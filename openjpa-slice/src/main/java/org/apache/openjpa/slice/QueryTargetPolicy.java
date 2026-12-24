@@ -31,23 +31,22 @@ import java.util.Map;
  *
  */
 public interface QueryTargetPolicy {
-	/**
+    /**
      * Gets the name of the slices where a given query will be executed.
-	 *
-	 * @param query The query string to be executed.
-	 * @param params the bound parameters of the query
-	 * @param language the query language
-	 * @param slices list of names of the active slices. The ordering of
-	 * the list is either explicit <code>openjpa.slice.Names</code> property
-	 * or implicit i.e. alphabetic order of available identifiers if
-	 * <code>openjpa.slice.Names</code> is unspecified.
+     *
+     * @param query The query string to be executed.
+     * @param params the bound parameters of the query
+     * @param language the query language
+     * @param slices list of names of the active slices. The ordering of
+     * the list is either explicit <code>openjpa.slice.Names</code> property
+     * or implicit i.e. alphabetic order of available identifiers if
+     * <code>openjpa.slice.Names</code> is unspecified.
      * @param context generic persistence context managing the given instance.
-	 *
-	 * @return identifier of the slices. This names must match one of the
-	 * given slice names.
-	 *
-	 * @see DistributedConfiguration#getActiveSliceNames()
-	 */
-	String[] getTargets(String query, Map<Object,Object> params, String language,
-	        List<String> slices, Object context);
+     *
+     * @return identifier of the slices. This names must match one of the
+     * given slice names.
+     *
+     * @see DistributedConfiguration#getActiveSliceNames()
+     */
+    String[] getTargets(String query, Map<Object, Object> params, String language, List<String> slices, Object context);
 }

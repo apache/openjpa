@@ -40,50 +40,50 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestMapKey
-    extends SingleEMFTestCase {
+class TestMapKey extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
         setUp(Flat1.class, AnnoTest1.class, AnnoTest2.class, CLEAR_TABLES);
-
     }
 
     @Test
     void defaultMapKeyMapping() {
         ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance().getMapping(AnnoTest1.class,
-                null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(AnnoTest1.class, null, true);
         FieldMapping fm = mapping.getFieldMapping("defaultMapKey");
         assertInstanceOf(RelationMapTableFieldStrategy.class, fm.getStrategy());
         assertEquals("pk", fm.getKey().getValueMappedBy());
-        assertEquals(mapping.getRepository().getMetaData(Flat1.class, null,
-            true).getField("pk"), fm.getKey().getValueMappedByMetaData());
+        assertEquals(
+                mapping.getRepository().getMetaData(Flat1.class, null, true).getField("pk"),
+                fm.getKey().getValueMappedByMetaData());
     }
 
     @Test
     void namedMapKeyMapping() {
         ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance().getMapping(AnnoTest1.class,
-                null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(AnnoTest1.class, null, true);
         FieldMapping fm = mapping.getFieldMapping("namedMapKey");
         assertInstanceOf(RelationMapTableFieldStrategy.class, fm.getStrategy());
         assertEquals("basic", fm.getKey().getValueMappedBy());
-        assertEquals(mapping.getRepository().getMetaData(Flat1.class, null,
-            true).getField("basic"), fm.getKey().getValueMappedByMetaData());
+        assertEquals(
+                mapping.getRepository().getMetaData(Flat1.class, null, true).getField("basic"),
+                fm.getKey().getValueMappedByMetaData());
     }
 
     @Test
     void inverseOwnerMapKeyMapping() {
         ClassMapping mapping = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance().getMapping(AnnoTest1.class,
-                null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(AnnoTest1.class, null, true);
         FieldMapping fm = mapping.getFieldMapping("inverseOwnerMapKey");
         assertInstanceOf(RelationMapInverseKeyFieldStrategy.class, fm.getStrategy());
         assertEquals("basic", fm.getKey().getValueMappedBy());
-        assertEquals(mapping.getRepository().getMetaData(AnnoTest2.class,
-            null, true).getField("basic"), fm.getKey().
-            getValueMappedByMetaData());
+        assertEquals(
+                mapping.getRepository().getMetaData(AnnoTest2.class, null, true).getField("basic"),
+                fm.getKey().getValueMappedByMetaData());
     }
 
     @Test
@@ -109,7 +109,7 @@ class TestMapKey
 
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        em.persistAll(new Object[]{ pc, f1, f2, a1, a2 });
+        em.persistAll(new Object[] {pc, f1, f2, a1, a2});
         em.getTransaction().commit();
         em.close();
 
@@ -122,10 +122,8 @@ class TestMapKey
         assertEquals(100, pc.getNamedMapKey().get(100).getBasic());
         assertEquals(200, pc.getNamedMapKey().get(200).getBasic());
         assertEquals(2, pc.getInverseOwnerMapKey().size());
-        assertEquals("100", pc.getInverseOwnerMapKey().get("100").
-            getBasic());
-        assertEquals("200", pc.getInverseOwnerMapKey().get("200").
-            getBasic());
+        assertEquals("100", pc.getInverseOwnerMapKey().get("100").getBasic());
+        assertEquals("200", pc.getInverseOwnerMapKey().get("200").getBasic());
         em.close();
     }
 }

@@ -33,13 +33,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestQueryEscapeCharacters
-    extends SingleEMFTestCase {
+class TestQueryEscapeCharacters extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Employee.class, CLEAR_TABLES,
-            "openjpa.jdbc.QuerySQLCache", "true");
+        setUp(Employee.class, CLEAR_TABLES, "openjpa.jdbc.QuerySQLCache", "true");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -79,35 +77,34 @@ class TestQueryEscapeCharacters
 
     @Test
     void normalQuery() {
-        performFind ("Employee.findByName", "%Dick", 1);
+        performFind("Employee.findByName", "%Dick", 1);
     }
 
     @Test
     void multiResultQuery() {
-        performFind ("Employee.findByName", "Mike%", 3);
+        performFind("Employee.findByName", "Mike%", 3);
     }
 
     @Test
     void escapedQuery() {
-        performFind ("Employee.findByNameEscaped",
-                "M\\%%", 1);
+        performFind("Employee.findByNameEscaped", "M\\%%", 1);
     }
 
     @Test
     void doubleEscapedQuery() {
-        performFind ("Employee.findByName", "\\\\", 0);
+        performFind("Employee.findByName", "\\\\", 0);
     }
 
     @Test
     void wrongEscape() {
-        performFind ("Employee.findByName", "M|%%", 0);
+        performFind("Employee.findByName", "M|%%", 0);
     }
 
     @Test
     void doubleSlashQuery() {
         // a LIKE without an ESCAPE clause has no escape character on any
         // database, so this is a pattern of one ordinary backslash
-        performFind ("Employee.findByName", "\\", 0);
+        performFind("Employee.findByName", "\\", 0);
     }
 
     /**
@@ -121,7 +118,7 @@ class TestQueryEscapeCharacters
     @Test
     void differentEscapeCharacter() {
         OpenJPAEntityManagerFactorySPI ojpaEmf = emf;
-        JDBCConfiguration conf = (JDBCConfiguration)ojpaEmf.getConfiguration();
+        JDBCConfiguration conf = (JDBCConfiguration) ojpaEmf.getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
 
         String escape = dict.searchStringEscape;
@@ -138,8 +135,7 @@ class TestQueryEscapeCharacters
         dict.searchStringNoEscape = "'~'";
         EntityManager em = emf.createEntityManager();
 
-        String unnamedQuery =
-            "Select e from Employee e where e.name LIKE :name";
+        String unnamedQuery = "Select e from Employee e where e.name LIKE :name";
         try {
             Query q = em.createNamedQuery("Employee.findByName");
             q.setParameter("name", "M|%%");
@@ -240,8 +236,7 @@ class TestQueryEscapeCharacters
     }
 
     @SuppressWarnings("unchecked")
-    private void performFind (String namedQuery, String parameter,
-            int expected) {
+    private void performFind(String namedQuery, String parameter, int expected) {
         EntityManager em = emf.createEntityManager();
 
         Query q = em.createNamedQuery(namedQuery);
@@ -249,11 +244,9 @@ class TestQueryEscapeCharacters
         List<Employee> emps = q.getResultList();
         assertEquals(expected, emps.size());
 
-        String unnamedQuery =
-            "Select e from Employee e where e.name LIKE :name";
+        String unnamedQuery = "Select e from Employee e where e.name LIKE :name";
         if (namedQuery.equals("Employee.findByNameEscaped")) {
-            unnamedQuery =
-                "Select e from Employee e where e.name LIKE :name ESCAPE '\\'";
+            unnamedQuery = "Select e from Employee e where e.name LIKE :name ESCAPE '\\'";
         }
         q = em.createQuery(unnamedQuery);
         q.setParameter("name", parameter);

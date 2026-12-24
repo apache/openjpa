@@ -42,9 +42,8 @@ public class XMLEmbedFieldAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLEmbedFieldAccess) {
-            XMLEmbedFieldAccess ps = (XMLEmbedFieldAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName());
+            XMLEmbedFieldAccess ps = (XMLEmbedFieldAccess) obj;
+            return getFirstName().equals(ps.getFirstName()) && getLastName().equals(ps.getLastName());
         }
         return false;
     }

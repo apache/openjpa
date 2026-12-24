@@ -26,7 +26,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
 
-@Entity(name="oaopeEntityC")
+@Entity(name = "oaopeEntityC")
 public class EntityC {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,11 +35,10 @@ public class EntityC {
     @Version
     int version;
 
-    @ManyToOne(cascade = { CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST })
+    @ManyToOne(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST})
     private EntityB service;
 
-    public EntityC() {
-    }
+    public EntityC() {}
 
     public EntityC(EntityB service) {
         this.service = service;

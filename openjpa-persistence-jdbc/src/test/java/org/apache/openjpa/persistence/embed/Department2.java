@@ -41,8 +41,8 @@ public class Department2 {
         this.deptId = deptId;
     }
 
-    @OneToMany(mappedBy="department")
-    @MapKey(name="empPK")
+    @OneToMany(mappedBy = "department")
+    @MapKey(name = "empPK")
     public Map<EmployeePK2, Employee2> getEmpMap() {
         return empMap;
     }

@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.persistence.query.common.apps;
 
-public interface EntityInterface {
-
-}
+public interface EntityInterface {}

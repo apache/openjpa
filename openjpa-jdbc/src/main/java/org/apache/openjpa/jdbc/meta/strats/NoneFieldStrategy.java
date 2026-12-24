@@ -25,10 +25,8 @@ import org.apache.openjpa.jdbc.meta.FieldMapping;
  *
  * @author Abe White
  */
-public class NoneFieldStrategy
-    extends AbstractFieldStrategy {
+public class NoneFieldStrategy extends AbstractFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "none";
@@ -45,8 +43,7 @@ public class NoneFieldStrategy
     /**
      * Hide constructor.
      */
-    private NoneFieldStrategy() {
-    }
+    private NoneFieldStrategy() {}
 
     @Override
     public String getAlias() {
@@ -54,6 +51,5 @@ public class NoneFieldStrategy
     }
 
     @Override
-    public void setFieldMapping(FieldMapping owner) {
-    }
+    public void setFieldMapping(FieldMapping owner) {}
 }

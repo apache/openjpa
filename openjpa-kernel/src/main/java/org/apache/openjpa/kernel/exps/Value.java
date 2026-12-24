@@ -28,8 +28,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public interface Value
-    extends Serializable {
+public interface Value extends Serializable {
 
     /**
      * Return the expected type for this value, or <code>Object</code> if

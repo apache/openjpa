@@ -34,8 +34,14 @@ import org.junit.jupiter.api.Test;
 public class TestM2MInDataCache extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.DataCache", "true", "openjpa.RemoteCommitProvider", "sjvm", M2MEntityE.class, M2MEntityF.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                M2MEntityE.class,
+                M2MEntityF.class,
+                CLEAR_TABLES);
     }
 
     public void populate(EntityManager em) {

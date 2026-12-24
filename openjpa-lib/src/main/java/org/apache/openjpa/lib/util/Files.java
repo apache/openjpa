@@ -45,15 +45,17 @@ public class Files {
      * the file does not exist or a backup could not be created, returns null.
      */
     public static File backup(File file, boolean copy) {
-        if (file == null || !file.exists())
+        if (file == null || !file.exists()) {
             return null;
+        }
 
         // create new file object copy so we don't modify the original
         String aPath = file.getAbsolutePath();
         File clone = new File(aPath);
         File bk = new File(aPath + "~");
-        if (!clone.renameTo(bk))
+        if (!clone.renameTo(bk)) {
             return null;
+        }
         if (copy) {
             try {
                 copy(bk, file);
@@ -70,19 +72,23 @@ public class Files {
      * If the backup file does not exist or could not be reverted, returns null.
      */
     public static File revert(File backup, boolean copy) {
-        if (backup == null)
+        if (backup == null) {
             return null;
-        if (!backup.getName().endsWith("~"))
+        }
+        if (!backup.getName().endsWith("~")) {
             backup = new File(backup.getPath() + "~");
-        if (!backup.exists())
+        }
+        if (!backup.exists()) {
             return null;
+        }
 
         // create new file object copy so we don't modify the original
         String path = backup.getAbsolutePath();
         File clone = new File(path);
         File orig = new File(path.substring(0, path.length() - 1));
-        if (!clone.renameTo(orig))
+        if (!clone.renameTo(orig)) {
             return null;
+        }
         if (copy) {
             try {
                 copy(orig, backup);
@@ -117,12 +123,14 @@ public class Files {
 
         // if it's an inner class, use the parent class name
         int innerIdx = name.indexOf('$');
-        if (innerIdx != -1)
+        if (innerIdx != -1) {
             name = name.substring(0, innerIdx);
+        }
 
         URL rsrc = cls.getResource(name + ext);
-        if (rsrc != null && rsrc.getProtocol().equals("file"))
+        if (rsrc != null && rsrc.getProtocol().equals("file")) {
             return new File(URLDecoder.decode(rsrc.getFile()));
+        }
         return null;
     }
 
@@ -134,27 +142,31 @@ public class Files {
      * used as the base.
      */
     public static File getPackageFile(File base, String pkg, boolean mkdirs) {
-        if (base == null)
+        if (base == null) {
             base = new File(System.getProperty("user.dir"));
+        }
         if (StringUtil.isEmpty(pkg)) {
-            if (mkdirs && !base.exists())
-            	base.mkdirs();
+            if (mkdirs && !base.exists()) {
+                base.mkdirs();
+            }
             return base;
         }
 
         pkg = pkg.replace('.', File.separatorChar);
         File file = null;
         try {
-        	if(base.getCanonicalPath().endsWith(pkg))
+            if (base.getCanonicalPath().endsWith(pkg)) {
                 file = base;
-            else
+            } else {
                 file = new File(base, pkg);
+            }
         } catch (IOException ioe) {
             throw new RuntimeException(ioe);
         }
 
-        if (mkdirs && !file.exists())
-        	file.mkdirs();
+        if (mkdirs && !file.exists()) {
+            file.mkdirs();
+        }
         return file;
     }
 
@@ -170,22 +182,26 @@ public class Files {
      * to use the thread's context loader
      */
     public static File getFile(String name, ClassLoader loader) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         File file = new File(name);
-        if (file.exists())
+        if (file.exists()) {
             return file;
+        }
 
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         URL url = loader.getResource(name);
         if (url != null) {
             String urlFile = url.getFile();
             if (urlFile != null) {
                 File rsrc = new File(URLDecoder.decode(urlFile));
-                if (rsrc.exists())
+                if (rsrc.exists()) {
                     return rsrc;
+                }
             }
         }
 
@@ -199,14 +215,18 @@ public class Files {
      *
      * @see #getFile
      */
-    public static Writer getWriter(String file, ClassLoader loader)
-        throws IOException {
-        if (file == null)
+    public static Writer getWriter(String file, ClassLoader loader) throws IOException {
+        if (file == null) {
             return null;
-        if ("stdout".equals(file))
+        }
+        // spotless:off
+        if ("stdout".equals(file)) {
             return new PrintWriter(System.out);
-        if ("stderr".equals(file))
+        }
+        if ("stderr".equals(file)) {
             return new PrintWriter(System.err);
+        }
+        // spotless:on
         try {
             return new FileWriter(getFile(file, loader));
         } catch (IOException ioe) {
@@ -220,22 +240,25 @@ public class Files {
      *
      * @see #getOutputStream
      */
-    public static Writer getWriter(String file, ClassLoader loader, String enc)
-        throws IOException {
-        if (file == null)
+    public static Writer getWriter(String file, ClassLoader loader, String enc) throws IOException {
+        if (file == null) {
             return null;
+        }
         if (enc == null) {
             // call the non-encoded version of the method
             return getWriter(file, loader);
         }
 
         try {
-            if ("stdout".equals(file))
+            // spotless:off
+            if ("stdout".equals(file)) {
                 return new PrintWriter(new OutputStreamWriter(System.out, enc));
-            else if ("stderr".equals(file))
+            } else if ("stderr".equals(file)) {
                 return new PrintWriter(new OutputStreamWriter(System.err, enc));
-            else
+            } else {
                 return new BufferedWriter(new OutputStreamWriter(getOutputStream(file, loader), enc));
+            }
+            // spotless:on
         } catch (IOException ioe) {
             throw new RuntimeException(ioe);
         }
@@ -247,16 +270,20 @@ public class Files {
      *
      * @see #getFile
      */
-    public static OutputStream getOutputStream(String file,
-        ClassLoader loader) {
-        if (file == null)
+    public static OutputStream getOutputStream(String file, ClassLoader loader) {
+        if (file == null) {
             return null;
-        if ("stdout".equals(file))
+        }
+        // spotless:off
+        if ("stdout".equals(file)) {
             return System.out;
-        if ("stderr".equals(file))
+        }
+        if ("stderr".equals(file)) {
             return System.err;
+        }
+        // spotless:on
         try {
-        	return new FileOutputStream(getFile(file, loader));
+            return new FileOutputStream(getFile(file, loader));
         } catch (IOException ioe) {
             throw new RuntimeException(ioe);
         }
@@ -266,30 +293,33 @@ public class Files {
      * Copy a file. Return false if <code>from</code> does not exist.
      */
     public static boolean copy(File from, File to) throws IOException {
-        if (from == null || to == null || !from.exists())
+        if (from == null || to == null || !from.exists()) {
             return false;
+        }
 
         FileInputStream in = null;
         FileOutputStream out = null;
         try {
-        	in = new FileInputStream(from);
+            in = new FileInputStream(from);
             BufferedInputStream inbuf = new BufferedInputStream(in);
             out = new FileOutputStream(to);
             BufferedOutputStream outbuf = new BufferedOutputStream(out);
-            for (int b; (b = inbuf.read()) != -1; outbuf.write(b)) ;
+            for (int b; (b = inbuf.read()) != -1; outbuf.write(b)) {}
             outbuf.flush();
             return true;
         } finally {
-            if (in != null)
+            if (in != null) {
                 try {
                     in.close();
                 } catch (Exception e) {
                 }
-            if (out != null)
+            }
+            if (out != null) {
                 try {
                     out.close();
                 } catch (Exception e) {
                 }
+            }
         }
     }
 }

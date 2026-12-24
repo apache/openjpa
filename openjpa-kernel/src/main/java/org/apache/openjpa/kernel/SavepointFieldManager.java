@@ -40,15 +40,11 @@ import org.apache.openjpa.util.ProxyManager;
  * @author Steve Kim
  * @since 0.3.4
  */
-class SavepointFieldManager
-    extends ClearFieldManager
-    implements Serializable {
+class SavepointFieldManager extends ClearFieldManager implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (SavepointFieldManager.class);
+    private static final Localizer _loc = Localizer.forPackage(SavepointFieldManager.class);
 
     private final StateManagerImpl _sm;
     private final BitSet _loaded;
@@ -80,24 +76,25 @@ class SavepointFieldManager
 
         FieldMetaData[] fields = _sm.getMetaData().getFields();
         for (int i = 0; i < _loaded.length(); i++) {
-            if (!_loaded.get(i))
+            if (!_loaded.get(i)) {
                 continue;
-            if (copy || fields[i].getManagement() ==
-                FieldMetaData.MANAGE_TRANSACTIONAL) {
-                if (_copy == null)
-                    _copy = _sm.getPersistenceCapable().pcNewInstance
-                        (_sm, true);
+            }
+            if (copy || fields[i].getManagement() == FieldMetaData.MANAGE_TRANSACTIONAL) {
+                if (_copy == null) {
+                    _copy = _sm.getPersistenceCapable().pcNewInstance(_sm, true);
+                }
                 storeField(fields[i]);
-            } else
+            } else {
                 _loaded.clear(i);
+            }
         }
 
         // we need to proxy the fields so that we can track future changes
         // from this savepoint forward for PNew instances' mutable fields
         _sm.proxyFields(false, false);
 
-        _version = _sm.getVersion ();
-        _loadVersion = _sm.getLoadVersion ();
+        _version = _sm.getVersion();
+        _loadVersion = _sm.getLoadVersion();
     }
 
     /**
@@ -160,19 +157,20 @@ class SavepointFieldManager
             case JavaTypes.COLLECTION:
             case JavaTypes.MAP:
             case JavaTypes.OBJECT:
-                if (_mutable == null)
+                if (_mutable == null) {
                     _mutable = new BitSet(_sm.getMetaData().getFields().length);
+                }
                 _mutable.set(field.getIndex());
         }
         if (_mutable == null || !_mutable.get(field.getIndex())) {
             // immutable fields can just be copied over
-            if (_copyField == null)
+            if (_copyField == null) {
                 _copyField = new int[1];
+            }
             _copyField[0] = field.getIndex();
             _copy.pcCopyFields(_sm.getPersistenceCapable(), _copyField);
         } else {
-            _sm.provideField(_sm.getPersistenceCapable(), this,
-                field.getIndex());
+            _sm.provideField(_sm.getPersistenceCapable(), this, field.getIndex());
             _sm.replaceField(_copy, this, field.getIndex());
         }
     }
@@ -183,14 +181,17 @@ class SavepointFieldManager
      * manager's instance.
      */
     public boolean restoreField(int field) {
-        if (!_loaded.get(field))
+        if (!_loaded.get(field)) {
             return false;
-        if (_mutable != null && _mutable.get(field))
+        }
+        if (_mutable != null && _mutable.get(field)) {
             return true;
+        }
 
         // copy the saved field over
-        if (_copyField == null)
+        if (_copyField == null) {
             _copyField = new int[1];
+        }
         _copyField[0] = field;
         _sm.getPersistenceCapable().pcCopyFields(_copy, _copyField);
         return false;
@@ -204,8 +205,7 @@ class SavepointFieldManager
     @Override
     public void storeObjectField(int field, Object curVal) {
         // copy mutable fields
-        ProxyManager proxy = _sm.getContext().getConfiguration().
-            getProxyManagerInstance();
+        ProxyManager proxy = _sm.getContext().getConfiguration().getProxyManagerInstance();
         FieldMetaData fmd = _sm.getMetaData().getField(field);
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.ARRAY:
@@ -223,10 +223,11 @@ class SavepointFieldManager
             case JavaTypes.OBJECT:
                 // a converted value is copied through its converter
                 _field = fmd.isConvertedObject()
-                    ? fmd.copyConvertedValue(curVal, _sm.getContext())
-                    : proxy.copyCustom(curVal);
-                if (_field == null)
+                        ? fmd.copyConvertedValue(curVal, _sm.getContext())
+                        : proxy.copyCustom(curVal);
+                if (_field == null) {
                     _field = curVal;
+                }
                 break;
             default:
                 _field = curVal;
@@ -234,17 +235,17 @@ class SavepointFieldManager
 
         // if we couldn't get a copy of the sco, act like it wasn't saved
         // should throw an exception
-        if (curVal != null && _field == null)
+        if (curVal != null && _field == null) {
             throw new InternalException(_loc.get("no-savepoint-copy", fmd));
-	}
+        }
+    }
 
     private void writeObject(ObjectOutputStream oos) throws IOException {
         oos.defaultWriteObject();
         _sm.writePC(oos, _copy);
     }
 
-    private void readObject(ObjectInputStream ois)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream ois) throws IOException, ClassNotFoundException {
         ois.defaultReadObject();
         _copy = _sm.readPC(ois);
     }

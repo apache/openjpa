@@ -27,7 +27,6 @@ import org.apache.openjpa.lib.util.StringUtil;
  */
 public final class StringId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final String key;
 

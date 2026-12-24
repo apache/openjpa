@@ -35,8 +35,7 @@ public class DecimalString {
 
     private BigDecimal amount;
 
-    public DecimalString() {
-    }
+    public DecimalString() {}
 
     public DecimalString(long id, BigDecimal amount) {
         this.id = id;

@@ -25,14 +25,13 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PH_MBI")
+@Table(name = "PH_MBI")
 public class PhoneNumber {
     @Id
     int phNumber;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     Employee emp;
-
 
     public int getPhNumber() {
         return phNumber;

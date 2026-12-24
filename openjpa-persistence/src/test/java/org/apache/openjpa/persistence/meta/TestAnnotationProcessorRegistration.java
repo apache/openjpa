@@ -52,14 +52,13 @@ import org.junit.jupiter.api.io.TempDir;
  * it only generates sources when -Aopenjpa.metamodel=true is given.
  */
 class TestAnnotationProcessorRegistration {
-    private static final String ENTITY_SOURCE =
-        "package sample;\n"
-        + "@jakarta.persistence.Entity\n"
-        + "public class Item {\n"
-        + "    @jakarta.persistence.Id\n"
-        + "    private long id;\n"
-        + "    private String name;\n"
-        + "}\n";
+    private static final String ENTITY_SOURCE = "package sample;\n"
+            + "@jakarta.persistence.Entity\n"
+            + "public class Item {\n"
+            + "    @jakarta.persistence.Id\n"
+            + "    private long id;\n"
+            + "    private String name;\n"
+            + "}\n";
 
     @TempDir
     Path tmp;
@@ -67,7 +66,7 @@ class TestAnnotationProcessorRegistration {
     @Test
     void processorIsRegisteredAsService() {
         boolean found = ServiceLoader.load(Processor.class, AnnotationProcessor6.class.getClassLoader()).stream()
-            .anyMatch(p -> p.type() == AnnotationProcessor6.class);
+                .anyMatch(p -> p.type() == AnnotationProcessor6.class);
         assertTrue(found, "AnnotationProcessor6 is not registered in META-INF/services");
     }
 
@@ -75,8 +74,7 @@ class TestAnnotationProcessorRegistration {
     void metamodelIsGeneratedWhenEnabled() throws IOException {
         List<Diagnostic<? extends JavaFileObject>> diagnostics = compile("-Aopenjpa.metamodel=true");
         assertNoProblems(diagnostics);
-        assertTrue(Files.exists(tmp.resolve("generated/sample/Item_.java")),
-            "metamodel class was not generated");
+        assertTrue(Files.exists(tmp.resolve("generated/sample/Item_.java")), "metamodel class was not generated");
     }
 
     @Test
@@ -84,20 +82,22 @@ class TestAnnotationProcessorRegistration {
         List<Diagnostic<? extends JavaFileObject>> diagnostics = compile();
         assertNoProblems(diagnostics);
         assertEquals(0, diagnostics.size(), "unexpected compiler messages: " + diagnostics);
-        assertFalse(Files.exists(tmp.resolve("generated/sample/Item_.java")),
-            "metamodel class was generated without -Aopenjpa.metamodel=true");
+        assertFalse(
+                Files.exists(tmp.resolve("generated/sample/Item_.java")),
+                "metamodel class was generated without -Aopenjpa.metamodel=true");
         assertTrue(Files.exists(tmp.resolve("classes/sample/Item.class")));
     }
 
     @Test
     void annotationsAreNotClaimedByDefault() {
-        ProcessingEnvironment env = (ProcessingEnvironment) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] { ProcessingEnvironment.class },
-            (proxy, method, args) -> "getOptions".equals(method.getName()) ? Collections.emptyMap() : null);
-        RoundEnvironment round = (RoundEnvironment) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] { RoundEnvironment.class }, (proxy, method, args) -> {
-                throw new AssertionError("round environment used by an inactive processor");
-            });
+        ProcessingEnvironment env = (ProcessingEnvironment) Proxy.newProxyInstance(
+                getClass().getClassLoader(),
+                new Class<?>[] {ProcessingEnvironment.class},
+                (proxy, method, args) -> "getOptions".equals(method.getName()) ? Collections.emptyMap() : null);
+        RoundEnvironment round = (RoundEnvironment) Proxy.newProxyInstance(
+                getClass().getClassLoader(), new Class<?>[] {RoundEnvironment.class}, (proxy, method, args) -> {
+                    throw new AssertionError("round environment used by an inactive processor");
+                });
         AnnotationProcessor6 processor = new AnnotationProcessor6();
         processor.init(env);
         assertFalse(processor.process(Collections.emptySet(), round));
@@ -131,10 +131,10 @@ class TestAnnotationProcessorRegistration {
         Collections.addAll(options, extraOptions);
 
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-        try (StandardJavaFileManager fm = compiler.getStandardFileManager(diagnostics, null,
-            StandardCharsets.UTF_8)) {
+        try (StandardJavaFileManager fm = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
             Iterable<? extends JavaFileObject> units = fm.getJavaFileObjects(new File(src.toString()));
-            boolean ok = compiler.getTask(null, fm, diagnostics, options, null, units).call();
+            boolean ok = compiler.getTask(null, fm, diagnostics, options, null, units)
+                    .call();
             assertTrue(ok, "compilation failed: " + diagnostics.getDiagnostics());
         }
         return diagnostics.getDiagnostics();
@@ -142,10 +142,11 @@ class TestAnnotationProcessorRegistration {
 
     private static void assertNoProblems(List<Diagnostic<? extends JavaFileObject>> diagnostics) {
         for (Diagnostic<? extends JavaFileObject> d : diagnostics) {
-            assertFalse(d.getKind() == Diagnostic.Kind.ERROR
-                || d.getKind() == Diagnostic.Kind.WARNING
-                || d.getKind() == Diagnostic.Kind.MANDATORY_WARNING,
-                "unexpected compiler message: " + d);
+            assertFalse(
+                    d.getKind() == Diagnostic.Kind.ERROR
+                            || d.getKind() == Diagnostic.Kind.WARNING
+                            || d.getKind() == Diagnostic.Kind.MANDATORY_WARNING,
+                    "unexpected compiler message: " + d);
         }
     }
 }

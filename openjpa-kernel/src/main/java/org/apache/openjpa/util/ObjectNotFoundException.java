@@ -28,13 +28,10 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  *
  * @author Abe White
  */
-public class ObjectNotFoundException
-    extends StoreException {
+public class ObjectNotFoundException extends StoreException {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final transient Localizer _loc = Localizer.forPackage
-        (ObjectNotFoundException.class);
+    private static final transient Localizer _loc = Localizer.forPackage(ObjectNotFoundException.class);
 
     public ObjectNotFoundException(Message msg) {
         super(msg);
@@ -55,4 +52,3 @@ public class ObjectNotFoundException
         return OBJECT_NOT_FOUND;
     }
 }
-

@@ -25,10 +25,8 @@ import java.util.Collection;
  *
  * @author Abe White
  */
-class Max
-    extends AggregateVal {
+class Max extends AggregateVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -49,8 +47,9 @@ class Max
         Comparable cur;
         for (Object o : os) {
             cur = (Comparable) o;
-            if (cur != null && (max == null || max.compareTo(cur) < 0))
+            if (cur != null && (max == null || max.compareTo(cur) < 0)) {
                 max = cur;
+            }
         }
         return max;
     }

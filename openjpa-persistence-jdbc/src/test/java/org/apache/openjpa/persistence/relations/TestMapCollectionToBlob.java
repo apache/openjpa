@@ -39,14 +39,16 @@ class TestMapCollectionToBlob extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(HandlerToHandlerMapInstance.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "StoreMapCollectionInEntityAsBlob=true");
+        setUp(
+                HandlerToHandlerMapInstance.class,
+                CLEAR_TABLES,
+                "openjpa.Compatibility",
+                "StoreMapCollectionInEntityAsBlob=true");
     }
 
     @Test
     void handlerToHandlerMaps() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em,
-            HandlerToHandlerMapInstance.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em, HandlerToHandlerMapInstance.class);
         FieldMapping fm = cm.getFieldMapping("map");
         assertEquals(getBlobFieldStrategy(), fm.getStrategy().getClass());
         assertEquals("NONSTD_MAPPING_MAP", fm.getTable().getName());
@@ -65,7 +67,7 @@ class TestMapCollectionToBlob extends SingleEMTestCase {
      * the configuration of the dictionary.
      */
     private Class<?> getBlobFieldStrategy() {
-        DBDictionary dict = ((JDBCConfiguration)(emf.getConfiguration())).getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) (emf.getConfiguration())).getDBDictionaryInstance();
         if (dict.maxEmbeddedBlobSize == -1) {
             return HandlerFieldStrategy.class;
         }

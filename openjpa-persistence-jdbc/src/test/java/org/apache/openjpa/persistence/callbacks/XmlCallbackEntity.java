@@ -47,8 +47,7 @@ public class XmlCallbackEntity implements Serializable {
     @Transient
     private List<String> postLoadCalls = new ArrayList<>();
 
-    public XmlCallbackEntity() {
-    }
+    public XmlCallbackEntity() {}
 
     public XmlCallbackEntity(String id, String name) {
         this.id = id;

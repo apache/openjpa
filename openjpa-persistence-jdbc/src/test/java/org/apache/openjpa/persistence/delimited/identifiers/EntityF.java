@@ -37,27 +37,36 @@ import jakarta.persistence.TableGenerator;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="\"primary entityF\"", schema="\"delim id\"",
-    uniqueConstraints=
-        @UniqueConstraint(columnNames={"\"f name\"", "f_nonDelimName"}))
-@SecondaryTable(name="\"secondary entityF\"", schema="\"delim id\"",
-    uniqueConstraints=
-        @UniqueConstraint(name="\"sec unq\"",
-            columnNames={"\"secondary name\""}))
-public class EntityF {
-    @TableGenerator(name = "f_id_gen", table = "\"f_id_gen\"",
+@Table(
+        name = "\"primary entityF\"",
         schema = "\"delim id\"",
-        pkColumnName = "\"gen_pk\"", valueColumnName = "\"gen_value\"")
+        uniqueConstraints = @UniqueConstraint(columnNames = {"\"f name\"", "f_nonDelimName"}))
+@SecondaryTable(
+        name = "\"secondary entityF\"",
+        schema = "\"delim id\"",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "\"sec unq\"",
+                        columnNames = {"\"secondary name\""}))
+public class EntityF {
+    @TableGenerator(
+            name = "f_id_gen",
+            table = "\"f_id_gen\"",
+            schema = "\"delim id\"",
+            pkColumnName = "\"gen_pk\"",
+            valueColumnName = "\"gen_value\"")
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "f_id_gen")
     @Id
     private int id;
     // Note: Delimited columnDefinition is not supported on some DBs
     // TODO: copy into a separate entity and conditionally run a different test
-    @Column(name="\"f name\"", columnDefinition="char(15)")
+    @Column(name = "\"f name\"", columnDefinition = "char(15)")
     private String name;
-    @Column(name="f_nonDelimName")
+
+    @Column(name = "f_nonDelimName")
     private String nonDelimName;
-    @Column(name="\"secondary name\"", table="\"secondary entityF\"")
+
+    @Column(name = "\"secondary name\"", table = "\"secondary entityF\"")
     private String secName;
 
     @ElementCollection
@@ -66,7 +75,7 @@ public class EntityF {
     private Set<String> cSet = new HashSet<>();
 
     @ElementCollection
-    @CollectionTable(name="\"collectionDelimSet\"", schema="\"delim id\"")
+    @CollectionTable(name = "\"collectionDelimSet\"", schema = "\"delim id\"")
     private Set<String> collectionDelimSet = new HashSet<>();
 
     @ElementCollection
@@ -78,9 +87,8 @@ public class EntityF {
     // Note: Delimited column definition is not supported on some DBs, so
     // it is not delimited here
     // TODO: create a separate entity and conditionally run the test on a supported DB
-    @MapKeyColumn(name="\"mapKey\"", columnDefinition="varchar(20)", table="\"d colmap\"")
-    private Map<String, String> dcMap =
-        new HashMap<>();
+    @MapKeyColumn(name = "\"mapKey\"", columnDefinition = "varchar(20)", table = "\"d colmap\"")
+    private Map<String, String> dcMap = new HashMap<>();
 
     public EntityF(String name) {
         this.name = name;

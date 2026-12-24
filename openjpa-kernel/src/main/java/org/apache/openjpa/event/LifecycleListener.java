@@ -25,7 +25,11 @@ package org.apache.openjpa.event;
  * @author Abe White
  */
 public interface LifecycleListener
-    extends PersistListener, LoadListener, StoreListener, ClearListener,
-    DeleteListener, DirtyListener, DetachListener, AttachListener {
-
-}
+        extends PersistListener,
+                LoadListener,
+                StoreListener,
+                ClearListener,
+                DeleteListener,
+                DirtyListener,
+                DetachListener,
+                AttachListener {}

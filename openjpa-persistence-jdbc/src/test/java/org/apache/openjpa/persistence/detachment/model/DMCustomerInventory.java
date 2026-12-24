@@ -29,23 +29,26 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
 
 @Entity
-public class DMCustomerInventory  {
+public class DMCustomerInventory {
     private static long idCounter = System.currentTimeMillis();
-    @Id private long id = idCounter++;
 
-    @ManyToOne(cascade={PERSIST, MERGE, REFRESH})
+    @Id
+    private long id = idCounter++;
+
+    @ManyToOne(cascade = {PERSIST, MERGE, REFRESH})
     @JoinColumn(name = "CI_ITEMID")
-    private DMItem  item;
+    private DMItem item;
+
     private int quantity;
 
-    @ManyToOne(cascade=MERGE)
-    @JoinColumn(name="CI_CUSTOMERID")
+    @ManyToOne(cascade = MERGE)
+    @JoinColumn(name = "CI_CUSTOMERID")
     private DMCustomer customer;
 
-    @Version int version;
+    @Version
+    int version;
 
-    public DMCustomerInventory() {
-    }
+    public DMCustomerInventory() {}
 
     public long getId() {
         return id;

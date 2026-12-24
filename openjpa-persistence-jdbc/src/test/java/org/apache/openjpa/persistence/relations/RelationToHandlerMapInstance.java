@@ -34,11 +34,9 @@ public class RelationToHandlerMapInstance {
     private int id;
 
     @PersistentMap(keyCascade = CascadeType.PERSIST)
+    private Map<AllFieldTypes, String> aftMap = new HashMap<>();
 
-    private Map<AllFieldTypes,String> aftMap =
-        new HashMap<>();
-
-    public Map<AllFieldTypes,String> getMap() {
+    public Map<AllFieldTypes, String> getMap() {
         return aftMap;
     }
 }

@@ -31,8 +31,7 @@ import jakarta.persistence.Table;
 @Convert(attributeName = "street", converter = DotConverter.class)
 public class ConvertInheritedEntity extends ConvertInheritedBase {
 
-    public ConvertInheritedEntity() {
-    }
+    public ConvertInheritedEntity() {}
 
     public ConvertInheritedEntity(String id, String street) {
         super(id, street);

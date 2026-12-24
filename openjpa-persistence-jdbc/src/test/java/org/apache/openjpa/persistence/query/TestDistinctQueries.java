@@ -40,9 +40,18 @@ class TestDistinctQueries extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Address.class, Company.class, Customer.class, Employee.class,
-            FullTimeEmployee.class, LineItem.class, PartTimeEmployee.class,
-            Person.class, Product.class, ProductOrder.class, CLEAR_TABLES);
+        setUp(
+                Address.class,
+                Company.class,
+                Customer.class,
+                Employee.class,
+                FullTimeEmployee.class,
+                LineItem.class,
+                PartTimeEmployee.class,
+                Person.class,
+                Product.class,
+                ProductOrder.class,
+                CLEAR_TABLES);
 
         ProductOrder order = new ProductOrder();
         LineItem item0 = new LineItem();
@@ -64,41 +73,41 @@ class TestDistinctQueries extends SingleEMTestCase {
     void noDuplicateResultsInNonDistinctJoinFetchQuery() {
         // the order and its items are managed; the order is returned once
         // nonetheless, as with a new persistence context (OPENJPA-3175)
-        List l = em.createQuery("select o from LAZ_ProductOrder o " +
-            "left join fetch o.items").getResultList();
+        List l = em.createQuery("select o from LAZ_ProductOrder o " + "left join fetch o.items")
+                .getResultList();
         assertEquals(1, l.size());
     }
 
     @Test
     void duplicateResultsInNonDistinctJoinQuery() {
-        List l = em.createQuery("select o from LAZ_ProductOrder o " +
-            "left join o.items item").getResultList();
+        List l = em.createQuery("select o from LAZ_ProductOrder o " + "left join o.items item")
+                .getResultList();
         assertEquals(3, l.size());
     }
 
     @Test
     void noDuplicateResultsInDistinctQuery() {
-        List l = em.createQuery("select distinct o from LAZ_ProductOrder o " +
-            "left join o.items item").getResultList();
+        List l = em.createQuery("select distinct o from LAZ_ProductOrder o " + "left join o.items item")
+                .getResultList();
         assertEquals(1, l.size());
     }
 
     @Test
     void duplicateResultsInNonDistinctConstructorJoinQuery() {
-        List l = em.createQuery("select new " +
-            "org.apache.openjpa.persistence.query.TestDistinctQueries$Holder(" +
-            "o.id) from LAZ_ProductOrder o " +
-            "left join o.items item").getResultList();
+        List l = em.createQuery("select new " + "org.apache.openjpa.persistence.query.TestDistinctQueries$Holder("
+                        + "o.id) from LAZ_ProductOrder o "
+                        + "left join o.items item")
+                .getResultList();
         assertEquals(3, l.size());
     }
 
     @Test
-    void noDuplicateResultsInDistinctConstructorQuery()
-        throws Exception {
-        List l = em.createQuery("select distinct new " +
-            "org.apache.openjpa.persistence.query.TestDistinctQueries$Holder(" +
-            "o.id) from LAZ_ProductOrder o " +
-            "left join o.items item").getResultList();
+    void noDuplicateResultsInDistinctConstructorQuery() throws Exception {
+        List l = em.createQuery(
+                        "select distinct new " + "org.apache.openjpa.persistence.query.TestDistinctQueries$Holder("
+                                + "o.id) from LAZ_ProductOrder o "
+                                + "left join o.items item")
+                .getResultList();
         assertEquals(1, l.size());
     }
 

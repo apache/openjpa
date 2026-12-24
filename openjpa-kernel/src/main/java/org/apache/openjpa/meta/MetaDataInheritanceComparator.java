@@ -24,42 +24,45 @@ package org.apache.openjpa.meta;
  *
  * @author Abe White
  */
-public class MetaDataInheritanceComparator
-    extends InheritanceComparator {
+public class MetaDataInheritanceComparator extends InheritanceComparator {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
     protected Class toClass(Object elem) {
-        if (elem == null)
+        if (elem == null) {
             return null;
+        }
         return ((ClassMetaData) elem).getDescribedType();
     }
 
     @Override
     public int compare(Object o1, Object o2) {
-        if (o1 == o2)
+        if (o1 == o2) {
             return 0;
-        if (o1 == null)
+        }
+        if (o1 == null) {
             return -1;
-        if (o2 == null)
+        }
+        if (o2 == null) {
             return 1;
+        }
 
         ClassMetaData m1 = (ClassMetaData) o1;
         ClassMetaData m2 = (ClassMetaData) o2;
 
         FieldMetaData[] fmds = m1.getDeclaredFields();
         for (FieldMetaData fieldMetaData : fmds) {
-            if (fieldMetaData.isPrimaryKey() && m2.getDescribedType().
-                    isAssignableFrom(fieldMetaData.getDeclaredType()))
+            if (fieldMetaData.isPrimaryKey()
+                    && m2.getDescribedType().isAssignableFrom(fieldMetaData.getDeclaredType())) {
                 return 1;
+            }
         }
         fmds = m2.getDeclaredFields();
         for (FieldMetaData fmd : fmds) {
-            if (fmd.isPrimaryKey() && m1.getDescribedType().
-                    isAssignableFrom(fmd.getDeclaredType()))
+            if (fmd.isPrimaryKey() && m1.getDescribedType().isAssignableFrom(fmd.getDeclaredType())) {
                 return -1;
+            }
         }
         return super.compare(o1, o2);
     }

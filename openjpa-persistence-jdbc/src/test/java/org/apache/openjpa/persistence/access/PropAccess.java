@@ -28,10 +28,10 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Version;
 
 @Entity
-@Access(value=PROPERTY)
-@NamedQuery(name="PropertyAccess.query",
-    query="SELECT pa FROM PropAccess pa WHERE " +
-        "pa.id = :id AND pa.strProp = :strVal")
+@Access(value = PROPERTY)
+@NamedQuery(
+        name = "PropertyAccess.query",
+        query = "SELECT pa FROM PropAccess pa WHERE " + "pa.id = :id AND pa.strProp = :strVal")
 public class PropAccess {
 
     private int id;
@@ -70,9 +70,8 @@ public class PropAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof PropAccess) {
-            PropAccess pa = (PropAccess)obj;
-            return getId() == pa.getId() &&
-                getStrProp().equals(pa.getStrProp());
+            PropAccess pa = (PropAccess) obj;
+            return getId() == pa.getId() && getStrProp().equals(pa.getStrProp());
         }
         return false;
     }

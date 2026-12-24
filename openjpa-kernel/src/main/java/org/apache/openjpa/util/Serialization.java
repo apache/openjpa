@@ -81,8 +81,8 @@ public class Serialization {
     public static Object deserialize(InputStream in, StoreContext ctx) {
         try {
             return ctx == null
-                ? new ClassResolvingObjectInputStream(in).readObject()
-                : new PersistentObjectInputStream(in, ctx).readObject();
+                    ? new ClassResolvingObjectInputStream(in).readObject()
+                    : new PersistentObjectInputStream(in, ctx).readObject();
         } catch (Exception e) {
             throw new StoreException(e);
         }
@@ -180,16 +180,16 @@ public class Serialization {
         }
 
         @SuppressWarnings("deprecation")
-        private static Class<?> getProxyClass(ClassLoader loader, String[] interfaces)
-            throws ClassNotFoundException {
+        private static Class<?> getProxyClass(ClassLoader loader, String[] interfaces) throws ClassNotFoundException {
             ClassLoader nonPublicLoader = null;
             Class<?>[] classes = new Class<?>[interfaces.length];
             for (int i = 0; i < interfaces.length; i++) {
                 Class<?> cls = Class.forName(interfaces[i], false, loader);
                 if (!Modifier.isPublic(cls.getModifiers())) {
                     if (nonPublicLoader != null && nonPublicLoader != cls.getClassLoader()) {
-                        throw new ClassNotFoundException(_loc.get("proxy-nonpublic-loaders",
-                            Arrays.toString(interfaces)).getMessage());
+                        throw new ClassNotFoundException(
+                                _loc.get("proxy-nonpublic-loaders", Arrays.toString(interfaces))
+                                        .getMessage());
                     }
                     nonPublicLoader = cls.getClassLoader();
                 }
@@ -208,10 +208,8 @@ public class Serialization {
                 addContextClassLoaders(candidates);
                 candidates.add(getClass().getClassLoader());
                 candidates.add(MultiClassLoader.SYSTEM_LOADER);
-                _loaders = candidates.stream()
-                    .filter(Objects::nonNull)
-                    .distinct()
-                    .toArray(ClassLoader[]::new);
+                _loaders =
+                        candidates.stream().filter(Objects::nonNull).distinct().toArray(ClassLoader[]::new);
             }
             return _loaders;
         }

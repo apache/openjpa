@@ -46,267 +46,272 @@ import java.util.concurrent.Executor;
  */
 public class DistributedConnection implements Connection {
 
-	private final List<Connection> real;
-	private final Connection master;
+    private final List<Connection> real;
+    private final Connection master;
 
-	public DistributedConnection(List<Connection> connections) {
-		if (connections == null || connections.isEmpty())
-			throw new NullPointerException();
-		real = connections;
-		master = connections.get(0);
-	}
+    public DistributedConnection(List<Connection> connections) {
+        if (connections == null || connections.isEmpty()) {
+            throw new NullPointerException();
+        }
+        real = connections;
+        master = connections.get(0);
+    }
 
-	public boolean contains(Connection c) {
-		return real.contains(c);
-	}
+    public boolean contains(Connection c) {
+        return real.contains(c);
+    }
 
-	@Override
+    @Override
     public void clearWarnings() throws SQLException {
-		for (Connection c : real)
-			c.clearWarnings();
-	}
+        for (Connection c : real) {
+            c.clearWarnings();
+        }
+    }
 
-	@Override
+    @Override
     public void close() throws SQLException {
-		for (Connection c : real)
-			c.close();
-	}
+        for (Connection c : real) {
+            c.close();
+        }
+    }
 
-	@Override
+    @Override
     public void commit() throws SQLException {
-		for (Connection c : real)
-			c.commit();
-	}
+        for (Connection c : real) {
+            c.commit();
+        }
+    }
 
-	@Override
+    @Override
     public Statement createStatement() throws SQLException {
-		DistributedStatement ret = new DistributedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.createStatement());
-		}
-		return ret;
-	}
+        DistributedStatement ret = new DistributedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.createStatement());
+        }
+        return ret;
+    }
 
     @Override
     public Statement createStatement(int arg0, int arg1) throws SQLException {
-		DistributedStatement ret = new DistributedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.createStatement(arg0, arg1));
-		}
-		return ret;
-	}
+        DistributedStatement ret = new DistributedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.createStatement(arg0, arg1));
+        }
+        return ret;
+    }
 
-	@Override
-    public Statement createStatement(int arg0, int arg1, int arg2)
-			throws SQLException {
-		DistributedStatement ret = new DistributedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.createStatement(arg0, arg1, arg2));
-		}
-		return ret;
-	}
+    @Override
+    public Statement createStatement(int arg0, int arg1, int arg2) throws SQLException {
+        DistributedStatement ret = new DistributedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.createStatement(arg0, arg1, arg2));
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public boolean getAutoCommit() throws SQLException {
-		return master.getAutoCommit();
-	}
+        return master.getAutoCommit();
+    }
 
-	@Override
+    @Override
     public String getCatalog() throws SQLException {
-		return master.getCatalog();
-	}
+        return master.getCatalog();
+    }
 
-	@Override
+    @Override
     public int getHoldability() throws SQLException {
-		return master.getHoldability();
-	}
+        return master.getHoldability();
+    }
 
-	@Override
+    @Override
     public DatabaseMetaData getMetaData() throws SQLException {
-		return master.getMetaData();
-	}
+        return master.getMetaData();
+    }
 
-	@Override
+    @Override
     public int getTransactionIsolation() throws SQLException {
-		return master.getTransactionIsolation();
-	}
+        return master.getTransactionIsolation();
+    }
 
-	@Override
+    @Override
     public Map<String, Class<?>> getTypeMap() throws SQLException {
-		return master.getTypeMap();
-	}
+        return master.getTypeMap();
+    }
 
-	@Override
+    @Override
     public SQLWarning getWarnings() throws SQLException {
-		return master.getWarnings();
-	}
+        return master.getWarnings();
+    }
 
-	@Override
+    @Override
     public boolean isClosed() throws SQLException {
-		boolean ret = true;
-		for (Connection c : real) {
-			ret &= c.isClosed();
-		}
-		return ret;
-	}
+        boolean ret = true;
+        for (Connection c : real) {
+            ret &= c.isClosed();
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public boolean isReadOnly() throws SQLException {
-		boolean ret = true;
-		for (Connection c : real) {
-			ret &= c.isReadOnly();
-		}
-		return ret;
-	}
+        boolean ret = true;
+        for (Connection c : real) {
+            ret &= c.isReadOnly();
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
     public String nativeSQL(String arg0) throws SQLException {
-		return master.nativeSQL(arg0);
-	}
+        return master.nativeSQL(arg0);
+    }
 
-	@Override
+    @Override
     public CallableStatement prepareCall(String arg0) throws SQLException {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
-    public CallableStatement prepareCall(String arg0, int arg1, int arg2)
-			throws SQLException {
-		throw new UnsupportedOperationException();
-	}
+    @Override
+    public CallableStatement prepareCall(String arg0, int arg1, int arg2) throws SQLException {
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
-    public CallableStatement prepareCall(String arg0, int arg1, int arg2,
-			int arg3) throws SQLException {
-		throw new UnsupportedOperationException();
-	}
+    @Override
+    public CallableStatement prepareCall(String arg0, int arg1, int arg2, int arg3) throws SQLException {
+        throw new UnsupportedOperationException();
+    }
 
     @Override
     public PreparedStatement prepareStatement(String arg0) throws SQLException {
-		// TODO: Big hack
+        // TODO: Big hack
         if (arg0.indexOf("OPENJPA_SEQUENCE_TABLE") != -1) {
-			return master.prepareStatement(arg0);
+            return master.prepareStatement(arg0);
         }
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0));
-		}
-		return ret;
-	}
-
-	@Override
-    public PreparedStatement prepareStatement(String arg0, int arg1)
-			throws SQLException {
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0, arg1));
-		}
-		return ret;
-	}
-
-	@Override
-    public PreparedStatement prepareStatement(String arg0, int[] arg1)
-			throws SQLException {
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0, arg1));
-		}
-		return ret;
-	}
-
-	@Override
-    public PreparedStatement prepareStatement(String arg0, String[] arg1)
-			throws SQLException {
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0, arg1));
-		}
-		return ret;
-	}
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0));
+        }
+        return ret;
+    }
 
     @Override
-    public PreparedStatement prepareStatement(String arg0, int arg1, int arg2)
-			throws SQLException {
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0, arg1, arg2));
-		}
-		return ret;
-	}
+    public PreparedStatement prepareStatement(String arg0, int arg1) throws SQLException {
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0, arg1));
+        }
+        return ret;
+    }
 
     @Override
-    public PreparedStatement prepareStatement(String arg0, int arg1, int arg2,
-			int arg3) throws SQLException {
-		DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
-		for (Connection c : real) {
-			ret.add(c.prepareStatement(arg0, arg1, arg2));
-		}
-		return ret;
-	}
+    public PreparedStatement prepareStatement(String arg0, int[] arg1) throws SQLException {
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0, arg1));
+        }
+        return ret;
+    }
 
-	@Override
+    @Override
+    public PreparedStatement prepareStatement(String arg0, String[] arg1) throws SQLException {
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0, arg1));
+        }
+        return ret;
+    }
+
+    @Override
+    public PreparedStatement prepareStatement(String arg0, int arg1, int arg2) throws SQLException {
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0, arg1, arg2));
+        }
+        return ret;
+    }
+
+    @Override
+    public PreparedStatement prepareStatement(String arg0, int arg1, int arg2, int arg3) throws SQLException {
+        DistributedPreparedStatement ret = new DistributedPreparedStatement(this);
+        for (Connection c : real) {
+            ret.add(c.prepareStatement(arg0, arg1, arg2));
+        }
+        return ret;
+    }
+
+    @Override
     public void releaseSavepoint(Savepoint arg0) throws SQLException {
-		for (Connection c : real)
-			c.releaseSavepoint(arg0);
-	}
+        for (Connection c : real) {
+            c.releaseSavepoint(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void rollback() throws SQLException {
-		for (Connection c : real)
-			c.rollback();
-	}
+        for (Connection c : real) {
+            c.rollback();
+        }
+    }
 
-	@Override
+    @Override
     public void rollback(Savepoint arg0) throws SQLException {
-		for (Connection c : real)
-			c.rollback(arg0);
-	}
+        for (Connection c : real) {
+            c.rollback(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void setAutoCommit(boolean arg0) throws SQLException {
-		for (Connection c : real)
-			c.setAutoCommit(arg0);
-	}
+        for (Connection c : real) {
+            c.setAutoCommit(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void setCatalog(String arg0) throws SQLException {
-		for (Connection c : real)
-			c.setCatalog(arg0);
-	}
+        for (Connection c : real) {
+            c.setCatalog(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void setHoldability(int arg0) throws SQLException {
-		for (Connection c : real)
-			c.setHoldability(arg0);
-	}
+        for (Connection c : real) {
+            c.setHoldability(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void setReadOnly(boolean arg0) throws SQLException {
-		for (Connection c : real)
-			c.setReadOnly(arg0);
-	}
+        for (Connection c : real) {
+            c.setReadOnly(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public Savepoint setSavepoint() throws SQLException {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public Savepoint setSavepoint(String arg0) throws SQLException {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public void setTransactionIsolation(int arg0) throws SQLException {
-		for (Connection c : real)
-			c.setTransactionIsolation(arg0);
-	}
+        for (Connection c : real) {
+            c.setTransactionIsolation(arg0);
+        }
+    }
 
-	@Override
+    @Override
     public void setTypeMap(Map<String, Class<?>> arg0) throws SQLException {
-		for (Connection c : real)
-			c.setTypeMap(arg0);
-	}
+        for (Connection c : real) {
+            c.setTypeMap(arg0);
+        }
+    }
 
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
@@ -369,8 +374,7 @@ public class DistributedConnection implements Connection {
     }
 
     @Override
-    public void setClientInfo(String arg0, String arg1)
-        throws SQLClientInfoException {
+    public void setClientInfo(String arg0, String arg1) throws SQLClientInfoException {
         throw new UnsupportedOperationException();
     }
 
@@ -378,26 +382,26 @@ public class DistributedConnection implements Connection {
 
     @Override
     public void abort(Executor executor) throws SQLException {
-    	throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public int getNetworkTimeout() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public int getNetworkTimeout() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException{
-    	throw new UnsupportedOperationException();
+    public void setNetworkTimeout(Executor executor, int milliseconds) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
     public String getSchema() throws SQLException {
-    	throw new UnsupportedOperationException();
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void setSchema(String schema)throws SQLException {
-    	throw new UnsupportedOperationException();
+    public void setSchema(String schema) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }

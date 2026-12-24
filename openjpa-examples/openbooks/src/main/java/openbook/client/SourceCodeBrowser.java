@@ -88,7 +88,9 @@ public class SourceCodeBrowser {
      * @param uri the URI of the page content.
      */
     public void showPage(String key, URI uri) {
+        // spotless:off
         System.err.println("Going to show [" + uri + "] for anchor " + key);
+        // spotless:on
         try {
             if (_useExternal) {
                 Desktop.getDesktop().browse(uri);
@@ -112,8 +114,8 @@ public class SourceCodeBrowser {
         }
         File srcDir = new File(new File("."), srcPath);
         if (!srcDir.exists()) {
-            throw new RuntimeException(srcDir.getAbsolutePath() + " does not exist." +
-                    "The source root must be relative to current dir");
+            throw new RuntimeException(
+                    srcDir.getAbsolutePath() + " does not exist." + "The source root must be relative to current dir");
         }
         if (!srcDir.isDirectory()) {
             throw new RuntimeException(srcDir.getAbsolutePath() + " is not a directory");

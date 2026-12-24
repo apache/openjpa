@@ -25,27 +25,27 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class ElseExpression extends ExpressionImpl {
-	
+
     private static final long serialVersionUID = 1L;
     private final CaseExpressionImpl _caseClause;
-	private final Expression _elseClause;
+    private final Expression _elseClause;
 
-	public ElseExpression(CaseExpressionImpl owner, Expression op) {
-		_caseClause = owner;
-		_elseClause = op;
-	}
+    public ElseExpression(CaseExpressionImpl owner, Expression op) {
+        _caseClause = owner;
+        _elseClause = op;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return ((Visitable)_caseClause).asExpression(ctx)
-		    + " ELSE " + ((Visitable)_elseClause).asExpression(ctx)
-		    + " END";
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return ((Visitable) _caseClause).asExpression(ctx)
+                + " ELSE " + ((Visitable) _elseClause).asExpression(ctx)
+                + " END";
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		return ((Visitable)_caseClause).asProjection(ctx)
-	    + " ELSE " + ((Visitable)_elseClause).asProjection(ctx)
-	    + " END";
-	}
+    @Override
+    public String asProjection(AliasContext ctx) {
+        return ((Visitable) _caseClause).asProjection(ctx)
+                + " ELSE " + ((Visitable) _elseClause).asProjection(ctx)
+                + " END";
+    }
 }

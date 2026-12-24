@@ -47,8 +47,7 @@ import org.junit.jupiter.api.io.TempDir;
 class TestSchemaGenAnnotations extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(SchemaGenDept.class, SchemaGenEmp.class,
-              SchemaGenSecondary.class);
+        setUp(SchemaGenDept.class, SchemaGenEmp.class, SchemaGenSecondary.class);
     }
 
     /**
@@ -62,12 +61,15 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
         File dropFile = new File(tempDir, "fk_drop.sql");
 
         EntityManagerFactory emf2 = createEMF(
-            SchemaGenDept.class, SchemaGenEmp.class,
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "drop-and-create",
-            "jakarta.persistence.schema-generation.scripts.create-target",
+                SchemaGenDept.class,
+                SchemaGenEmp.class,
+                "jakarta.persistence.schema-generation.database.action",
+                "none",
+                "jakarta.persistence.schema-generation.scripts.action",
+                "drop-and-create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
                 createFile.toURI().toString(),
-            "jakarta.persistence.schema-generation.scripts.drop-target",
+                "jakarta.persistence.schema-generation.scripts.drop-target",
                 dropFile.toURI().toString());
         try {
         } finally {
@@ -78,14 +80,14 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
         String createSql = new String(Files.readAllBytes(createFile.toPath()));
         String createUpper = createSql.toUpperCase(Locale.ROOT);
 
-        assertTrue(createUpper.contains("CREATE TABLE SCHEMAGENEMP"),
-            "Should contain CREATE TABLE SCHEMAGENEMP: " + createSql);
-        assertTrue(createUpper.contains("CREATE TABLE SCHEMAGENDEPT"),
-            "Should contain CREATE TABLE SCHEMAGENDEPT: " + createSql);
-        assertTrue(createUpper.contains("FK_DEPT"),
-            "Should contain FK_DEPT column: " + createSql);
-        assertTrue(createUpper.contains("THEORDERCOLUMN"),
-            "Should contain THEORDERCOLUMN: " + createSql);
+        assertTrue(
+                createUpper.contains("CREATE TABLE SCHEMAGENEMP"),
+                "Should contain CREATE TABLE SCHEMAGENEMP: " + createSql);
+        assertTrue(
+                createUpper.contains("CREATE TABLE SCHEMAGENDEPT"),
+                "Should contain CREATE TABLE SCHEMAGENDEPT: " + createSql);
+        assertTrue(createUpper.contains("FK_DEPT"), "Should contain FK_DEPT column: " + createSql);
+        assertTrue(createUpper.contains("THEORDERCOLUMN"), "Should contain THEORDERCOLUMN: " + createSql);
         // The key check: named FK constraint, "CONSTRAINT <name> FOREIGN KEY (<cols>)"
         // (the TCK checks exactly this form).
         String expected = namedForeignKey("MYCONSTRANT", "(FK_DEPT)");
@@ -94,10 +96,12 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
         // Check drop script
         String dropSql = new String(Files.readAllBytes(dropFile.toPath()));
         String dropUpper = dropSql.toUpperCase(Locale.ROOT);
-        assertTrue(dropUpper.contains("DROP TABLE") && dropUpper.contains("SCHEMAGENEMP"),
-            "Drop script should contain DROP TABLE SCHEMAGENEMP: " + dropSql);
-        assertTrue(dropUpper.contains("DROP TABLE") && dropUpper.contains("SCHEMAGENDEPT"),
-            "Drop script should contain DROP TABLE SCHEMAGENDEPT: " + dropSql);
+        assertTrue(
+                dropUpper.contains("DROP TABLE") && dropUpper.contains("SCHEMAGENEMP"),
+                "Drop script should contain DROP TABLE SCHEMAGENEMP: " + dropSql);
+        assertTrue(
+                dropUpper.contains("DROP TABLE") && dropUpper.contains("SCHEMAGENDEPT"),
+                "Drop script should contain DROP TABLE SCHEMAGENDEPT: " + dropSql);
     }
 
     /**
@@ -111,12 +115,16 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
 
         // Use the same entities as setUp (which include SchemaGenSecondary)
         EntityManagerFactory emf2 = createEMF(
-            SchemaGenDept.class, SchemaGenEmp.class, SchemaGenSecondary.class,
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "drop-and-create",
-            "jakarta.persistence.schema-generation.scripts.create-target",
+                SchemaGenDept.class,
+                SchemaGenEmp.class,
+                SchemaGenSecondary.class,
+                "jakarta.persistence.schema-generation.database.action",
+                "none",
+                "jakarta.persistence.schema-generation.scripts.action",
+                "drop-and-create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
                 createFile.toURI().toString(),
-            "jakarta.persistence.schema-generation.scripts.drop-target",
+                "jakarta.persistence.schema-generation.scripts.drop-target",
                 dropFile.toURI().toString());
         try {
         } finally {
@@ -127,13 +135,14 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
         String createSql = new String(Files.readAllBytes(createFile.toPath()));
         String createUpper = createSql.toUpperCase(Locale.ROOT);
 
-        assertTrue(createUpper.contains("CREATE TABLE SCHEMAGENSIMPLE"),
-            "Should contain CREATE TABLE SCHEMAGENSIMPLE: " + createSql);
+        assertTrue(
+                createUpper.contains("CREATE TABLE SCHEMAGENSIMPLE"),
+                "Should contain CREATE TABLE SCHEMAGENSIMPLE: " + createSql);
         // The key check: secondary table is created
-        assertTrue(createUpper.contains("CREATE TABLE SCHEMAGENSIMPLE_SECOND"),
-            "Should contain CREATE TABLE SCHEMAGENSIMPLE_SECOND: " + createSql);
-        assertTrue(createUpper.contains("SECONDARY_ID"),
-            "Should contain SECONDARY_ID column: " + createSql);
+        assertTrue(
+                createUpper.contains("CREATE TABLE SCHEMAGENSIMPLE_SECOND"),
+                "Should contain CREATE TABLE SCHEMAGENSIMPLE_SECOND: " + createSql);
+        assertTrue(createUpper.contains("SECONDARY_ID"), "Should contain SECONDARY_ID column: " + createSql);
         // FK constraint: "CONSTRAINT <name> FOREIGN KEY (<cols>)", as checked by the TCK.
         String expected = namedForeignKey("MYCONSTRAINT", "");
         assertTrue(createUpper.contains(expected), "Should contain " + expected + ": " + createSql);
@@ -141,23 +150,24 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
         // Drop script
         String dropSql = new String(Files.readAllBytes(dropFile.toPath()));
         String dropUpper = dropSql.toUpperCase(Locale.ROOT);
-        assertTrue(dropUpper.contains("SCHEMAGENSIMPLE"),
-            "Drop should contain SCHEMAGENSIMPLE: " + dropSql);
-        assertTrue(dropUpper.contains("SCHEMAGENSIMPLE_SECOND"),
-            "Drop should contain SCHEMAGENSIMPLE_SECOND: " + dropSql);
+        assertTrue(dropUpper.contains("SCHEMAGENSIMPLE"), "Drop should contain SCHEMAGENSIMPLE: " + dropSql);
+        assertTrue(
+                dropUpper.contains("SCHEMAGENSIMPLE_SECOND"), "Drop should contain SCHEMAGENSIMPLE_SECOND: " + dropSql);
 
         // TCK secondaryTableTest expects either:
         // 1. ALTER TABLE ... SCHEMAGENSIMPLE_SECOND DROP (constraint), or
         // 2. DROP TABLE ... SCHEMAGENSIMPLE_SECOND ... CASCADE CONSTRAINTS
         boolean hasAlterDrop = dropUpper.contains("ALTER TABLE")
-            && dropUpper.contains("SCHEMAGENSIMPLE_SECOND")
-            && dropUpper.contains("DROP");
+                && dropUpper.contains("SCHEMAGENSIMPLE_SECOND")
+                && dropUpper.contains("DROP");
         boolean hasCascade = dropUpper.contains("DROP TABLE")
-            && dropUpper.contains("SCHEMAGENSIMPLE_SECOND")
-            && dropUpper.contains("CASCADE CONSTRAINTS");
-        assertTrue(hasAlterDrop || hasCascade, "Drop script should contain ALTER TABLE DROP CONSTRAINT "
-            + "or DROP TABLE CASCADE CONSTRAINTS for secondary table FK: "
-            + dropSql);
+                && dropUpper.contains("SCHEMAGENSIMPLE_SECOND")
+                && dropUpper.contains("CASCADE CONSTRAINTS");
+        assertTrue(
+                hasAlterDrop || hasCascade,
+                "Drop script should contain ALTER TABLE DROP CONSTRAINT "
+                        + "or DROP TABLE CASCADE CONSTRAINTS for secondary table FK: "
+                        + dropSql);
     }
 
     /**
@@ -170,21 +180,17 @@ class TestSchemaGenAnnotations extends SingleEMFTestCase {
     void sequenceGeneratorNameUsedAsSequenceName() throws Exception {
         // Use a separate EMF that includes the sequence entity
         // Disable SynchronizeMappings to avoid Derby sequence errors
-        EntityManagerFactory emf2 = createEMF(
-            SchemaGenSeqEntity.class,
-            "openjpa.jdbc.SynchronizeMappings", "");
+        EntityManagerFactory emf2 = createEMF(SchemaGenSeqEntity.class, "openjpa.jdbc.SynchronizeMappings", "");
         try {
-            OpenJPAEntityManagerFactory oemf2 =
-                OpenJPAPersistence.cast(emf2);
+            OpenJPAEntityManagerFactory oemf2 = OpenJPAPersistence.cast(emf2);
             // Force metadata parsing by requesting the metadata
-            oemf2.getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData(SchemaGenSeqEntity.class, null, true);
+            oemf2.getConfiguration().getMetaDataRepositoryInstance().getMetaData(SchemaGenSeqEntity.class, null, true);
             SequenceMetaData seqMeta = oemf2.getConfiguration()
-                .getMetaDataRepositoryInstance()
-                .getSequenceMetaData("MYSEQGENERATOR", null, true);
+                    .getMetaDataRepositoryInstance()
+                    .getSequenceMetaData("MYSEQGENERATOR", null, true);
             assertNotNull(seqMeta, "Sequence metadata should be found");
-            assertEquals("MYSEQGENERATOR",
-                seqMeta.getSequence(), "Sequence name should be MYSEQGENERATOR (generator name)");
+            assertEquals(
+                    "MYSEQGENERATOR", seqMeta.getSequence(), "Sequence name should be MYSEQGENERATOR (generator name)");
         } finally {
             closeEMF(emf2);
         }

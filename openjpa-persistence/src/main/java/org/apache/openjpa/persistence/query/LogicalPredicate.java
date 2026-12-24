@@ -24,20 +24,18 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class LogicalPredicate extends AbstractVisitable
-    implements Predicate, Visitable {
-    
+public class LogicalPredicate extends AbstractVisitable implements Predicate, Visitable {
+
     private static final long serialVersionUID = 1L;
     private final Predicate _p1;
     private final Predicate _p2;
     private final ConditionalOperator _op;
     private final ConditionalOperator _nop;
 
-    public LogicalPredicate(Predicate p1, ConditionalOperator op,
-            ConditionalOperator nop, Predicate p2) {
-        _p1  = p1;
-        _p2  = p2;
-        _op  = op;
+    public LogicalPredicate(Predicate p1, ConditionalOperator op, ConditionalOperator nop, Predicate p2) {
+        _p1 = p1;
+        _p2 = p2;
+        _op = op;
         _nop = nop;
     }
 
@@ -58,7 +56,12 @@ public class LogicalPredicate extends AbstractVisitable
 
     @Override
     public String asExpression(AliasContext ctx) {
-        return OPEN_BRACE + ((Visitable)_p1).asExpression(ctx) + SPACE + _op +
-               SPACE + ((Visitable)_p2).asExpression(ctx) + CLOSE_BRACE;
+        return OPEN_BRACE
+                + ((Visitable) _p1).asExpression(ctx)
+                + SPACE
+                + _op
+                + SPACE
+                + ((Visitable) _p2).asExpression(ctx)
+                + CLOSE_BRACE;
     }
 }

@@ -31,17 +31,16 @@ import org.apache.openjpa.kernel.exps.QueryExpressions;
  *
  * @author Pinaki Poddar
  */
-class PreparedProjectionResultObjectProvider
-    extends ProjectionResultObjectProvider {
+class PreparedProjectionResultObjectProvider extends ProjectionResultObjectProvider {
 
-    public PreparedProjectionResultObjectProvider(SelectExecutor sel,
-        QueryExpressions exps, QueryExpressionsState state, ExpContext ctx, Result res) {
+    public PreparedProjectionResultObjectProvider(
+            SelectExecutor sel, QueryExpressions exps, QueryExpressionsState state, ExpContext ctx, Result res) {
         super(sel, exps, state, ctx);
         _res = res;
     }
 
-    public PreparedProjectionResultObjectProvider(SelectExecutor sel,
-        QueryExpressions[] exps, QueryExpressionsState[] state, ExpContext ctx, Result res){
+    public PreparedProjectionResultObjectProvider(
+            SelectExecutor sel, QueryExpressions[] exps, QueryExpressionsState[] state, ExpContext ctx, Result res) {
         super(sel, exps, state, ctx);
         _res = res;
     }
@@ -55,5 +54,4 @@ class PreparedProjectionResultObjectProvider
     public void open() throws SQLException {
         // do nothing
     }
-
 }

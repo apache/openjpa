@@ -31,16 +31,16 @@ import jakarta.persistence.OneToOne;
  *
  */
 @Entity
-@Inheritance(strategy=InheritanceType.TABLE_PER_CLASS)
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class FetchA extends FetchBase {
-	@OneToOne
-	private FetchB b;
+    @OneToOne
+    private FetchB b;
 
-	public FetchB getB() {
-		return b;
-	}
+    public FetchB getB() {
+        return b;
+    }
 
-	public void setB(FetchB b) {
-		this.b = b;
-	}
+    public void setB(FetchB b) {
+        this.b = b;
+    }
 }

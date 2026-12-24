@@ -26,10 +26,10 @@ public interface QueryHints {
     // Declaring a public static final String variable in this class will
     // make it register as a supported hint key
     // if you do not want that then annotate as {@link Reflectable(false)}.
-    String HINT_SUBCLASSES          = "openjpa.Subclasses";
-    String HINT_FILTER_LISTENER     = "openjpa.FilterListener";
-    String HINT_FILTER_LISTENERS    = "openjpa.FilterListeners";
-    String HINT_AGGREGATE_LISTENER  = "openjpa.AggregateListener";
+    String HINT_SUBCLASSES = "openjpa.Subclasses";
+    String HINT_FILTER_LISTENER = "openjpa.FilterListener";
+    String HINT_FILTER_LISTENERS = "openjpa.FilterListeners";
+    String HINT_AGGREGATE_LISTENER = "openjpa.AggregateListener";
     String HINT_AGGREGATE_LISTENERS = "openjpa.AggregateListeners";
 
     /**
@@ -94,8 +94,7 @@ public interface QueryHints {
     /**
      * A directive to overwrite a cached finder query by a new query.
      */
-    String HINT_RECACHE_FINDER =
-        "openjpa.hint.RecacheFinder";
+    String HINT_RECACHE_FINDER = "openjpa.hint.RecacheFinder";
 
     /**
      * A boolean directive to relax checking of binding parameter value and the predicate

@@ -72,12 +72,10 @@ public class XMLFactory {
     /**
      * Return a SAXParser with the specified configuration.
      */
-    public static SAXParser getSAXParser(boolean validating,
-        boolean namespaceAware) {
+    public static SAXParser getSAXParser(boolean validating, boolean namespaceAware) {
         SAXParser sp;
         try {
-            sp = _saxFactories[factoryIndex(validating, namespaceAware)].
-                newSAXParser();
+            sp = _saxFactories[factoryIndex(validating, namespaceAware)].newSAXParser();
         } catch (ParserConfigurationException | SAXException pce) {
             throw new RuntimeException(pce);
         }
@@ -96,18 +94,17 @@ public class XMLFactory {
     /**
      * Return a DocumentBuilder with the specified configuration.
      */
-    public static DocumentBuilder getDOMParser(boolean validating,
-        boolean namespaceAware) {
+    public static DocumentBuilder getDOMParser(boolean validating, boolean namespaceAware) {
         DocumentBuilder db;
         try {
-            db = _domFactories[factoryIndex(validating, namespaceAware)].
-                newDocumentBuilder();
+            db = _domFactories[factoryIndex(validating, namespaceAware)].newDocumentBuilder();
         } catch (ParserConfigurationException pce) {
             throw new RuntimeException(pce);
         }
 
-        if (validating)
+        if (validating) {
             db.setErrorHandler(_validating);
+        }
         return db;
     }
 
@@ -121,13 +118,14 @@ public class XMLFactory {
     /**
      * Return the array index of the factory with the given properties.
      */
-    private static int factoryIndex(boolean validating,
-        boolean namespaceAware) {
+    private static int factoryIndex(boolean validating, boolean namespaceAware) {
         int arrayIndex = 0;
-        if (validating)
+        if (validating) {
             arrayIndex += 2;
-        if (namespaceAware)
+        }
+        if (namespaceAware) {
             arrayIndex += 1;
+        }
         return arrayIndex;
     }
 }

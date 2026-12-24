@@ -54,7 +54,7 @@ class TestTimestampPKDeletion extends SQLListenerTestCase {
 
         final List<EntityWithTimestampPK> testEntities = q.getResultList();
         for (EntityWithTimestampPK t : testEntities) {
-              em.remove(t);
+            em.remove(t);
         }
         tx.commit();
         em.close();

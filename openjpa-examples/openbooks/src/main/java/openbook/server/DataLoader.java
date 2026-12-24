@@ -40,7 +40,7 @@ public class DataLoader {
      */
     public static void main(String[] args) throws Exception {
         String unit = args.length > 0 ? args[0] : OpenBookService.DEFAULT_UNIT_NAME;
-        Map<String,Object> params = args.length > 1 ? PropertyHelper.load(args[1]) : null;
+        Map<String, Object> params = args.length > 1 ? PropertyHelper.load(args[1]) : null;
         OpenBookService service = ServiceFactory.getService(unit);
         service.clean();
         service.initialize(params);

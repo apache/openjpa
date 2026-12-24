@@ -60,5 +60,6 @@ public interface QueryResultCache {
      * @deprecated cast to {@link QueryResultCacheImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated QueryCache getDelegate();
+    @Deprecated
+    QueryCache getDelegate();
 }

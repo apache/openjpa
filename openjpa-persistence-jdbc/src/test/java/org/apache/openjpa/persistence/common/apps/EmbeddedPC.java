@@ -22,41 +22,32 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-
 /**
  *	<p>Embedded type used in testing.</p>
  *
  *	@author		Abe White
  */
 @Entity
-@Table(name="embpc")
-public class EmbeddedPC
-{
-	@Id
-	private int		intField;
+@Table(name = "embpc")
+public class EmbeddedPC {
+    @Id
+    private int intField;
 
-	private String 	stringField;
+    private String stringField;
 
+    public int getIntField() {
+        return this.intField;
+    }
 
-	public int getIntField ()
-	{
-		return this.intField;
-	}
+    public void setIntField(int intField) {
+        this.intField = intField;
+    }
 
-	public void setIntField (int intField)
-	{
-		this.intField = intField;
-	}
+    public String getStringField() {
+        return this.stringField;
+    }
 
-
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
-
-
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 }

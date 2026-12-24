@@ -21,10 +21,8 @@ package org.apache.openjpa.persistence.query;
 import jakarta.persistence.Entity;
 
 @Entity
-public class ManyOneEntitySub
-    extends ManyOneEntity {
+public class ManyOneEntitySub extends ManyOneEntity {
 
-    
     private static final long serialVersionUID = 1L;
     private int subInt;
 

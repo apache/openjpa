@@ -45,11 +45,9 @@ public class NumericOperands {
     private double doubleA;
     private BigInteger bigIntA;
 
-    public NumericOperands() {
-    }
+    public NumericOperands() {}
 
-    public NumericOperands(long id, int intA, Integer intB, short shortA,
-        long longA, Long longB, BigDecimal decA) {
+    public NumericOperands(long id, int intA, Integer intB, short shortA, long longA, Long longB, BigDecimal decA) {
         this.id = id;
         this.intA = intA;
         this.intB = intB;

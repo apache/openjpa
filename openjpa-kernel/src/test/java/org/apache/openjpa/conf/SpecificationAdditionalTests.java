@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.conf;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
@@ -26,51 +25,49 @@ import org.junit.jupiter.api.Test;
 
 class SpecificationAdditionalTests {
 
-	String myString = "JPA";
-	String myCompleteString = "JPA 2.0-draft";
-	String myCompleteString2 = "JPA 2.1-draft";
-	String myHalfCompleteString = "JPA 2";
-	String myHalfCompleteString2 = "JPQ 2";
-	String myNullString = null;
-
+    String myString = "JPA";
+    String myCompleteString = "JPA 2.0-draft";
+    String myCompleteString2 = "JPA 2.1-draft";
+    String myHalfCompleteString = "JPA 2";
+    String myHalfCompleteString2 = "JPQ 2";
+    String myNullString = null;
 
     @Test
     void EqualsTest() {
-		Specification spec = new Specification(myString);
+        Specification spec = new Specification(myString);
         assertEquals(spec, spec); // parse() is overidded in Specification
-	}
+    }
 
     @Test
     void EqualsTest2() {
-		Specification spec = new Specification(myString);
+        Specification spec = new Specification(myString);
         assertNotEquals(spec, myNullString); // parse() is overidded in Specification
-	}
-
+    }
 
     @Test
     void EqualsTest3() {
-		Specification spec = new Specification(myString);
-		Specification spec2 = new Specification(myHalfCompleteString);
+        Specification spec = new Specification(myString);
+        Specification spec2 = new Specification(myHalfCompleteString);
         assertNotEquals(spec, spec2); // parse() is overidded in Specification
-	}
+    }
 
     @Test
     void EqualsTest4() {
-		Specification spec = new Specification(myString);
+        Specification spec = new Specification(myString);
         assertNotEquals(1, spec); // parse() is overidded in Specification
-	}
+    }
 
     @Test
     void EqualsTest5() {
-		Specification spec = new Specification(myHalfCompleteString);
-		Specification spec2 = new Specification(myHalfCompleteString2);
+        Specification spec = new Specification(myHalfCompleteString);
+        Specification spec2 = new Specification(myHalfCompleteString2);
         assertNotEquals(spec, spec2);
-	}
+    }
 
     @Test
     void EqualsTest6() {
-		Specification spec = new Specification(myCompleteString);
-		Specification spec2 = new Specification(myHalfCompleteString2);
+        Specification spec = new Specification(myCompleteString);
+        Specification spec2 = new Specification(myHalfCompleteString2);
         assertNotEquals(spec, spec2);
-	}
+    }
 }

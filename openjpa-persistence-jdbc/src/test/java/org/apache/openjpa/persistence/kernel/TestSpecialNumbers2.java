@@ -42,8 +42,7 @@ class TestSpecialNumbers2 extends BaseKernelTest {
     void setUp() {
         try {
             deleteAll(AllFieldTypesTest.class);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // catch errors when deleting ... PostgreSQL has
             // a couple problems with some of the values that
             // try to get inserted.
@@ -62,11 +61,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         AllFieldTypesTest aftt = new AllFieldTypesTest();
         aftt.setTestshort(Short.MIN_VALUE);
         try {
-            saveAndQuery(aftt, "testshort =",
-                    Short.MIN_VALUE);
+            saveAndQuery(aftt, "testshort =", Short.MIN_VALUE);
         } catch (Throwable t) {
-            bug(AbstractTestCase.Platform.EMPRESS, 889, t,
-                    "Empress cannot store min values");
+            bug(AbstractTestCase.Platform.EMPRESS, 889, t, "Empress cannot store min values");
         }
     }
 
@@ -84,8 +81,7 @@ class TestSpecialNumbers2 extends BaseKernelTest {
             aftt.setTestlong(Long.MIN_VALUE);
             saveAndQuery(aftt, "testlong =", Long.MIN_VALUE);
         } catch (Throwable t) {
-            bug(AbstractTestCase.Platform.HYPERSONIC, 474, t,
-                    "Some databases cannot store Long.MIN_VALUE");
+            bug(AbstractTestCase.Platform.HYPERSONIC, 474, t, "Some databases cannot store Long.MIN_VALUE");
         }
     }
 
@@ -93,8 +89,7 @@ class TestSpecialNumbers2 extends BaseKernelTest {
     void integerMax() {
         AllFieldTypesTest aftt = new AllFieldTypesTest();
         aftt.setTestint(Integer.MAX_VALUE);
-        saveAndQuery(aftt, "testint =",
-                Integer.MAX_VALUE);
+        saveAndQuery(aftt, "testint =", Integer.MAX_VALUE);
     }
 
     @Test
@@ -102,24 +97,20 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         AllFieldTypesTest aftt = new AllFieldTypesTest();
         aftt.setTestint(Integer.MIN_VALUE);
         try {
-            saveAndQuery(aftt, "testint =",
-                    Integer.MIN_VALUE);
+            saveAndQuery(aftt, "testint =", Integer.MIN_VALUE);
         } catch (Throwable t) {
-            bug(AbstractTestCase.Platform.EMPRESS, 889, t,
-                    "Empress cannot store min values");
+            bug(AbstractTestCase.Platform.EMPRESS, 889, t, "Empress cannot store min values");
         }
     }
 
     @Test
     void floatMax() {
         try {
-        	AllFieldTypesTest aftt = new AllFieldTypesTest();
+            AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestfloat(Float.MAX_VALUE);
-            saveAndQuery(aftt, "testfloat =",
-                    Float.MAX_VALUE);
+            saveAndQuery(aftt, "testfloat =", Float.MAX_VALUE);
         } catch (Exception e) {
-            bug(getCurrentPlatform(), 494, e,
-                    "Some datastores cannot store Float.MAX_VALUE");
+            bug(getCurrentPlatform(), 494, e, "Some datastores cannot store Float.MAX_VALUE");
         }
     }
 
@@ -128,11 +119,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestfloat(Float.MIN_VALUE);
-            saveAndQuery(aftt, "testfloat =",
-                    Float.MIN_VALUE);
+            saveAndQuery(aftt, "testfloat =", Float.MIN_VALUE);
         } catch (Exception | AssertionFailedError e) {
-            bug(getCurrentPlatform(), 494, e,
-                    "Some databases cannot store Float.MIN_VALUE");
+            bug(getCurrentPlatform(), 494, e, "Some databases cannot store Float.MIN_VALUE");
         }
     }
 
@@ -152,11 +141,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestfloat(Float.NEGATIVE_INFINITY);
-            saveAndQuery(aftt, "testfloat =",
-                    Float.NEGATIVE_INFINITY);
+            saveAndQuery(aftt, "testfloat =", Float.NEGATIVE_INFINITY);
         } catch (Exception e) {
-            bug(getCurrentPlatform(), 494, e,
-                    "Some databases cannot store Float.NEGATIVE_INFINITY");
+            bug(getCurrentPlatform(), 494, e, "Some databases cannot store Float.NEGATIVE_INFINITY");
         }
     }
 
@@ -165,11 +152,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestfloat(Float.POSITIVE_INFINITY);
-            saveAndQuery(aftt, "testfloat =",
-                    Float.POSITIVE_INFINITY);
+            saveAndQuery(aftt, "testfloat =", Float.POSITIVE_INFINITY);
         } catch (Exception e) {
-            bug(getCurrentPlatform(), 494, e,
-                    "Some databases cannot store Float.POSITIVE_INFINITY");
+            bug(getCurrentPlatform(), 494, e, "Some databases cannot store Float.POSITIVE_INFINITY");
         }
     }
 
@@ -178,11 +163,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestdouble(Double.MAX_VALUE);
-            saveAndQuery(aftt, "testdouble =",
-                    Double.MAX_VALUE);
+            saveAndQuery(aftt, "testdouble =", Double.MAX_VALUE);
         } catch (Exception e) {
-            bug(getCurrentPlatform(), 494, e,
-                    "Some databases cannot store Double.MAX_VALUE");
+            bug(getCurrentPlatform(), 494, e, "Some databases cannot store Double.MAX_VALUE");
         }
     }
 
@@ -191,19 +174,25 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestdouble(Double.MIN_VALUE);
-            saveAndQuery(aftt, "testdouble =",
-                    Double.MIN_VALUE);
+            saveAndQuery(aftt, "testdouble =", Double.MIN_VALUE);
         } catch (Exception e) {
-            bug(EnumSet.of(AbstractTestCase.Platform.POSTGRESQL,
-                AbstractTestCase.Platform.SQLSERVER,
-                AbstractTestCase.Platform.ORACLE,
-                AbstractTestCase.Platform.EMPRESS,
-                AbstractTestCase.Platform.DB2,
-                AbstractTestCase.Platform.INFORMIX,
-                AbstractTestCase.Platform.DERBY), 494, e,
-                "Some databases cannot store Double.MIN_VALUE");
+            bug(
+                    EnumSet.of(
+                            AbstractTestCase.Platform.POSTGRESQL,
+                            AbstractTestCase.Platform.SQLSERVER,
+                            AbstractTestCase.Platform.ORACLE,
+                            AbstractTestCase.Platform.EMPRESS,
+                            AbstractTestCase.Platform.DB2,
+                            AbstractTestCase.Platform.INFORMIX,
+                            AbstractTestCase.Platform.DERBY),
+                    494,
+                    e,
+                    "Some databases cannot store Double.MIN_VALUE");
         } catch (AssertionFailedError e) {
-            bug(EnumSet.of(AbstractTestCase.Platform.MARIADB, AbstractTestCase.Platform.MYSQL), 494, e,
+            bug(
+                    EnumSet.of(AbstractTestCase.Platform.MARIADB, AbstractTestCase.Platform.MYSQL),
+                    494,
+                    e,
                     "Some databases cannot store Double.MIN_VALUE");
         }
     }
@@ -224,8 +213,7 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestdouble(Double.NEGATIVE_INFINITY);
-            saveAndQuery(aftt, "testdouble =",
-                    Double.NEGATIVE_INFINITY);
+            saveAndQuery(aftt, "testdouble =", Double.NEGATIVE_INFINITY);
         } catch (Throwable t) {
             bug(461, t, "infinity problems");
         }
@@ -236,8 +224,7 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             AllFieldTypesTest aftt = new AllFieldTypesTest();
             aftt.setTestdouble(Double.POSITIVE_INFINITY);
-            saveAndQuery(aftt, "testdouble =",
-                    Double.POSITIVE_INFINITY);
+            saveAndQuery(aftt, "testdouble =", Double.POSITIVE_INFINITY);
         } catch (Throwable t) {
             bug(461, t, "infinity problems");
         }
@@ -250,11 +237,9 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         try {
             saveAndQuery(aftt, "testbyte =", Byte.MIN_VALUE);
         } catch (Throwable t) {
-            //bug(AbstractTestCase.Platform.EMPRESS, 889, t,
+            // bug(AbstractTestCase.Platform.EMPRESS, 889, t,
             //    "Empress cannot store min values");
-            fail(
-                "Exception was thrown while storing Byte.MIN_VALUE : \n" +
-                    getStackTrace(t));
+            fail("Exception was thrown while storing Byte.MIN_VALUE : \n" + getStackTrace(t));
         }
     }
 
@@ -287,15 +272,12 @@ class TestSpecialNumbers2 extends BaseKernelTest {
         endEm(pm);
 
         pm = getPM(false, false);
-//        Query q = pm.newQuery(obj.getClassquery);
-//        q.declareParameters("Object param");
-//        Collection c = (Collection) q.execute(param);
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT a FROM AllFieldTypesTest a WHERE a." + query + " " + param);
+        //        Query q = pm.newQuery(obj.getClassquery);
+        //        q.declareParameters("Object param");
+        //        Collection c = (Collection) q.execute(param);
+        OpenJPAQuery q = pm.createQuery("SELECT a FROM AllFieldTypesTest a WHERE a." + query + " " + param);
         Collection c = (Collection) q.getResultList();
         assertSize(1, c);
         pm.close();
     }
 }
-
-

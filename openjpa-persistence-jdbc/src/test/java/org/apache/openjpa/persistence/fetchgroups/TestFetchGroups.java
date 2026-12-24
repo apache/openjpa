@@ -45,7 +45,7 @@ class TestFetchGroups extends SingleEMTestCase {
     private HashSet<FGManager> managerSet = new HashSet<>();
 
     private static final String empDescriptionFieldStr =
-        "org.apache.openjpa.persistence.fetchgroups.FGEmployee.description";
+            "org.apache.openjpa.persistence.fetchgroups.FGEmployee.description";
 
     @BeforeEach
     public void setUp() {
@@ -70,7 +70,6 @@ class TestFetchGroups extends SingleEMTestCase {
         FGEmployee e3 = em.find(FGEmployee.class, emp.getId());
         assertEquals(emp.getFirstName(), e3.getFirstName());
         em.close();
-
     }
 
     /**
@@ -85,8 +84,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertEquals(1, fp.getFetchGroups().size());
         assertTrue(fp.getFetchGroups().contains("default"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -117,8 +117,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertFalse(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -149,8 +150,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFields().contains(empDescriptionFieldStr));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertFalse(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -171,9 +173,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void pctxDefaultFetchPlan001() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -183,8 +190,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -209,9 +217,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void pctxDefaultFetchPlan002() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "Default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "Default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -221,8 +234,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("Default")); // Not the same as "default"
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -247,9 +261,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void clearFetchGroups001() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "Default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "Default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -259,8 +278,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("Default")); // Not the same as "default"
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         fp.clearFetchGroups(); // OPENJPA-2413: now places "default" in the list of active fetch groups.
@@ -287,9 +307,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void resetFetchGroups001() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "Default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "Default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -299,10 +324,10 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("Default")); // Not the same as "default"
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
-
 
         // OPENJPA-2413: now places "default" in the list of active fetch groups.
         fp.clearFetchGroups();
@@ -348,8 +373,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertEquals(1, fp.getFetchGroups().size());
         assertTrue(fp.getFetchGroups().contains("default"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -398,8 +424,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertEquals(1, fp.getFetchGroups().size());
         assertTrue(fp.getFetchGroups().contains("default"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -562,10 +589,10 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertFalse(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
-
 
         FGManager mgr = managerSet.iterator().next();
         assertNotNull(mgr);
@@ -720,9 +747,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void finderCache004() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -732,8 +764,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -868,9 +901,14 @@ class TestFetchGroups extends SingleEMTestCase {
      */
     @Test
     void finderCache005() {
-        OpenJPAEntityManagerFactory emf2 =
-            createNamedEMF(getPersistenceUnitName(), FGManager.class, FGDepartment.class, FGEmployee.class,
-                FGAddress.class, "openjpa.FetchGroups", "default,DescFetchGroup");
+        OpenJPAEntityManagerFactory emf2 = createNamedEMF(
+                getPersistenceUnitName(),
+                FGManager.class,
+                FGDepartment.class,
+                FGEmployee.class,
+                FGAddress.class,
+                "openjpa.FetchGroups",
+                "default,DescFetchGroup");
 
         OpenJPAEntityManager em = emf2.createEntityManager();
         FetchPlan fp = em.getFetchPlan();
@@ -880,8 +918,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFetchGroups().contains("DescFetchGroup"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -1016,8 +1055,9 @@ class TestFetchGroups extends SingleEMTestCase {
         assertEquals(1, fp.getFetchGroups().size());
         assertTrue(fp.getFetchGroups().contains("default"));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertTrue(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
 
         FGManager mgr = managerSet.iterator().next();
@@ -1180,10 +1220,10 @@ class TestFetchGroups extends SingleEMTestCase {
         assertTrue(fp.getFetchGroups().contains("default"));
         assertTrue(fp.getFields().contains(empDescriptionFieldStr));
 
-        FetchConfiguration fetchCfg =
-            ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        FetchConfiguration fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
         assertFalse(fetchCfg.isDefaultPUFetchGroupConfigurationOnly());
-
 
         FGManager mgr = managerSet.iterator().next();
         assertNotNull(mgr);

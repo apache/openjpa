@@ -31,31 +31,28 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 public class TestAnnotationBasics extends AnnotationTestCase {
 
-	public TestAnnotationBasics()
-	{
-		super("annotationcactusapp");
-	}
+    public TestAnnotationBasics() {
+        super("annotationcactusapp");
+    }
 
     @Test
-    void singleFieldIdentity()
-    {
+    void singleFieldIdentity() {
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         ClassMetaData meta = JPAFacadeHelper.getMetaData(em, Entity1.class);
         assertEquals(ClassMetaData.ID_APPLICATION, meta.getIdentityType(), "Entity1 should use application identity");
-        assertTrue(meta.isOpenJPAIdentity(),
-            "Entity1 should use single-field identity");
+        assertTrue(meta.isOpenJPAIdentity(), "Entity1 should use single-field identity");
         endEm(em);
     }
-/*
-    @Test
-    void versionField() {
-        ClassMapping mapping = (ClassMapping) getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(Entity1.class,
-            null, true);
-        FieldMapping fm = mapping.getFieldMapping("versionField");
-        assertTrue(fm.isVersion());
-        String col = mapping.getVersion().getColumns()[0].getName();
-        assertTrue(col, "VERSIONFIELD".equalsIgnoreCase(col));
-    }
-*/
+    /*
+        @Test
+        void versionField() {
+            ClassMapping mapping = (ClassMapping) getConfiguration().
+                getMetaDataRepositoryInstance().getMetaData(Entity1.class,
+                null, true);
+            FieldMapping fm = mapping.getFieldMapping("versionField");
+            assertTrue(fm.isVersion());
+            String col = mapping.getVersion().getColumns()[0].getName();
+            assertTrue(col, "VERSIONFIELD".equalsIgnoreCase(col));
+        }
+    */
 }

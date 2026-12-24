@@ -32,8 +32,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public interface JDBCLockManager
-    extends LockManager {
+public interface JDBCLockManager extends LockManager {
 
     /**
      * Return whether to issue the given select FOR UPDATE, depending on

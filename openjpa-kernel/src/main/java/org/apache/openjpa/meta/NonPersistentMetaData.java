@@ -29,16 +29,14 @@ import org.apache.openjpa.lib.xml.Commentable;
  *
  * @author Pinaki Poddar
  */
-public class NonPersistentMetaData
-	implements Comparable, SourceTracker, Commentable, MetaDataContext,
-        Serializable {
-    
+public class NonPersistentMetaData implements Comparable, SourceTracker, Commentable, MetaDataContext, Serializable {
+
     private static final long serialVersionUID = 1L;
     public static final int TYPE_PERSISTENCE_AWARE = 1;
     public static final int TYPE_NON_MAPPED_INTERFACE = 2;
 
     private final MetaDataRepository _repos;
-	private final Class _class;
+    private final Class _class;
     private final int _type;
 
     private File _srcFile = null;
@@ -49,27 +47,26 @@ public class NonPersistentMetaData
     private String[] _comments = null;
     private int _listIndex = -1;
 
-	protected NonPersistentMetaData(Class cls, MetaDataRepository repos,
-        int type) {
-		_repos = repos;
-		_class = cls;
+    protected NonPersistentMetaData(Class cls, MetaDataRepository repos, int type) {
+        _repos = repos;
+        _class = cls;
         _type = type;
-	}
+    }
 
     /**
      * Owning repository.
      */
-	@Override
+    @Override
     public MetaDataRepository getRepository() {
-		return _repos;
-	}
+        return _repos;
+    }
 
     /**
      * Persistence-aware type.
      */
-	public Class getDescribedType() {
-		return _class;
-	}
+    public Class getDescribedType() {
+        return _class;
+    }
 
     /**
      * The type of metadata.
@@ -149,13 +146,16 @@ public class NonPersistentMetaData
 
     @Override
     public int compareTo(Object o) {
-        if (o == this)
+        if (o == this) {
             return 0;
-        if (!(o instanceof NonPersistentMetaData))
-        	return 1;
+        }
+        if (!(o instanceof NonPersistentMetaData)) {
+            return 1;
+        }
         NonPersistentMetaData other = (NonPersistentMetaData) o;
-        if (_type != other.getType())
+        if (_type != other.getType()) {
             return _type - other.getType();
+        }
         return _class.getName().compareTo(other.getDescribedType().getName());
     }
 }

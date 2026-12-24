@@ -18,9 +18,9 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
-import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +30,7 @@ class DBDictionaryFactoryTest {
     void dictionaryClassForString() {
         JDBCConfiguration conf = new JDBCConfigurationImpl();
 
-        String[] aliases = new String[]{
+        String[] aliases = new String[] {
             "access", AccessDictionary.class.getName(),
             "db2", DB2Dictionary.class.getName(),
             "derby", DerbyDictionary.class.getName(),
@@ -61,5 +61,4 @@ class DBDictionaryFactoryTest {
             assertEquals(expected, DBDictionaryFactory.dictionaryClassForString(key, conf));
         }
     }
-
 }

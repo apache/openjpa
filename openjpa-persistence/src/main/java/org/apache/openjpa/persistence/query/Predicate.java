@@ -47,7 +47,7 @@ public interface Predicate {
      * Creates a negation of the predicate with the argument.
      *
      * @return the predicate that is the negation of the original simple or
-	 *         compound predicate.
-	 */
-	Predicate not();
+     *         compound predicate.
+     */
+    Predicate not();
 }

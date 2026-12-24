@@ -34,17 +34,15 @@ import org.apache.openjpa.util.MetaDataException;
 class JDBCRelatedFieldOrder implements JDBCOrder {
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (JDBCRelatedFieldOrder.class);
+    private static final Localizer _loc = Localizer.forPackage(JDBCRelatedFieldOrder.class);
 
     private final FieldMapping _fm;
     private final boolean _asc;
 
-    public JDBCRelatedFieldOrder(FieldMapping owner, FieldMapping rel,
-        boolean asc) {
-        if (!rel.isInDefaultFetchGroup() && !rel.isPrimaryKey())
-            throw new MetaDataException(_loc.get("nondfg-field-orderable",
-                owner, rel.getName()));
+    public JDBCRelatedFieldOrder(FieldMapping owner, FieldMapping rel, boolean asc) {
+        if (!rel.isInDefaultFetchGroup() && !rel.isPrimaryKey()) {
+            throw new MetaDataException(_loc.get("nondfg-field-orderable", owner, rel.getName()));
+        }
 
         _fm = rel;
         _asc = asc;
@@ -84,17 +82,18 @@ class JDBCRelatedFieldOrder implements JDBCOrder {
         FieldMapping fm = _fm;
         if (elem != null) {
             fm = getOrderByField(elem, fm);
-            if (fm == null)
+            if (fm == null) {
                 fm = elem.getFieldMapping(_fm.getIndex());
+            }
         }
         sel.orderBy(fm.getColumns(), _asc, joins, false);
     }
 
     private FieldMapping getOrderByField(ClassMapping elem, FieldMapping fm) {
-        ClassMapping owner = (ClassMapping)_fm.getDefiningMetaData();
-        if (owner.getDescribedType() == elem.getDescribedType())
+        ClassMapping owner = (ClassMapping) _fm.getDefiningMetaData();
+        if (owner.getDescribedType() == elem.getDescribedType()) {
             return elem.getFieldMapping(_fm.getIndex());
-        else {
+        } else {
             FieldMapping fms[] = elem.getFieldMappings();
             for (FieldMapping fieldMapping : fms) {
                 ValueMapping vm = (ValueMapping) fieldMapping.getValue();
@@ -102,11 +101,11 @@ class JDBCRelatedFieldOrder implements JDBCOrder {
                 if (clm != null) {
                     if (clm.getDescribedType() == owner.getDescribedType()) {
                         return owner.getFieldMapping(_fm.getIndex());
-                    }
-                    else {
+                    } else {
                         FieldMapping fm1 = getOrderByField(clm, fm);
-                        if (fm1 != null)
+                        if (fm1 != null) {
                             return fm1;
+                        }
                     }
                 }
             }

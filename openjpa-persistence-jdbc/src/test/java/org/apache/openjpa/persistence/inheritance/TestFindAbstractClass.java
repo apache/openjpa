@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestFindAbstractClass
-    extends SingleEMFTestCase {
+class TestFindAbstractClass extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -74,4 +73,3 @@ class TestFindAbstractClass
         em.close();
     }
 }
-

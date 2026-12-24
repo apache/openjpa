@@ -25,23 +25,21 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.
-    PrimitiveIDMappedSuperclass;
-import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.
-    RootEntity;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.PrimitiveIDMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.RootEntity;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
-@DiscriminatorColumn(name="TYPE", discriminatorType=DiscriminatorType.INTEGER)
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "TYPE", discriminatorType = DiscriminatorType.INTEGER)
 @DiscriminatorValue("1")
-public class PIdJTIDMSCRootEntity
-    extends PrimitiveIDMappedSuperclass implements RootEntity {
+public class PIdJTIDMSCRootEntity extends PrimitiveIDMappedSuperclass implements RootEntity {
     private String rootEntityData;
 
     @Override
     public String getRootEntityData() {
         return rootEntityData;
     }
+
     @Override
     public void setRootEntityData(String rootEntityData) {
         this.rootEntityData = rootEntityData;

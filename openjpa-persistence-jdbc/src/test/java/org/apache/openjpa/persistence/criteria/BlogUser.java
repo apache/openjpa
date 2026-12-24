@@ -35,8 +35,8 @@ public class BlogUser {
 
     private String username;
     private byte[] pic;
-    private Character [] characters;
-    private char [] chars;
+    private Character[] characters;
+    private char[] chars;
 
     public char[] getChars() {
         return chars;

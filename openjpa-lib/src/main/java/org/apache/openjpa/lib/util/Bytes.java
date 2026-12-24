@@ -30,8 +30,7 @@ public final class Bytes {
     /**
      * <p>Hide constructor in utility class.</p>
      */
-    private Bytes() {
-    }
+    private Bytes() {}
 
     /**
      * Appends two bytes array into one.
@@ -103,12 +102,12 @@ public final class Bytes {
     }
 
     /**
-    * Compares two byte arrays for equality.
-    *
-    * @param a A byte[].
-    * @param b A byte[].
-    * @return True if the arrays have identical contents.
-    */
+     * Compares two byte arrays for equality.
+     *
+     * @param a A byte[].
+     * @param b A byte[].
+     * @return True if the arrays have identical contents.
+     */
     public static boolean areEqual(byte[] a, byte[] b) {
         int aLength = a.length;
         if (aLength != b.length) {
@@ -162,6 +161,6 @@ public final class Bytes {
      * @return A short.
      */
     public static short toShort(byte[] b) {
-        return  (short) ((b[1] & 0xFF) + ((b[0] & 0xFF) << 8));
+        return (short) ((b[1] & 0xFF) + ((b[0] & 0xFF) << 8));
     }
 }

@@ -49,10 +49,8 @@ class TestMerge extends AbstractPersistenceTestCase {
 
     @BeforeEach
     void setUp() throws Exception {
-        emf = (OpenJPAEntityManagerFactorySPI)
-        OpenJPAPersistence.createEntityManagerFactory(
-                "ConstraintPU",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                "ConstraintPU", "org/apache/openjpa/integration/validation/persistence.xml");
     }
 
     @AfterEach
@@ -79,8 +77,7 @@ class TestMerge extends AbstractPersistenceTestCase {
             @SuppressWarnings("deprecation")
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
 
             Person p = createPerson(em);
             em.getTransaction().begin();
@@ -101,7 +98,7 @@ class TestMerge extends AbstractPersistenceTestCase {
         try {
             Person p = createPerson(em);
             em.getTransaction().begin();
-            p.setLastName(null);  // Force a CVE
+            p.setLastName(null); // Force a CVE
             p = em.merge(p);
             getLog().trace("testMergeNew() Part 2 of 2 failed");
             fail("Expected a ConstraintViolationException");
@@ -131,8 +128,7 @@ class TestMerge extends AbstractPersistenceTestCase {
             @SuppressWarnings("deprecation")
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
 
             // Create and persist a new entity
             Person p = createPerson(em);
@@ -200,7 +196,6 @@ class TestMerge extends AbstractPersistenceTestCase {
             closeEM(em);
         }
     }
-
 
     private Person createPerson(EntityManager em) {
         Person p = new Person();

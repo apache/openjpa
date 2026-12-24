@@ -42,109 +42,110 @@ class TestEntityManagerFactory {
      */
     @Test
     void closeUnusedEMF() {
-        EntityManagerFactory emf =
-                Persistence.createEntityManagerFactory("invalid");
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("invalid");
         emf.close();
     }
 
     @Test
     void emfCreation() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.managedClass(AllFieldTypes.class);
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.managedClass(AllFieldTypes.class);
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
 
-		EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
-		assertNotNull(emf);
-		EntityManager em = emf.createEntityManager();
-		assertNotNull(em);
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
+        assertNotNull(emf);
+        EntityManager em = emf.createEntityManager();
+        assertNotNull(em);
 
-		String countJPQL = "SELECT COUNT(DISTINCT a) FROM AllFieldTypes AS a";
-		long count = em.createQuery(countJPQL, Long.class).getSingleResult();
-		assertEquals(0L, count);
+        String countJPQL = "SELECT COUNT(DISTINCT a) FROM AllFieldTypes AS a";
+        long count = em.createQuery(countJPQL, Long.class).getSingleResult();
+        assertEquals(0L, count);
 
-		AllFieldTypes aft = new AllFieldTypes();
-		em.getTransaction().begin();
-		em.persist(aft);
-		em.getTransaction().commit();
+        AllFieldTypes aft = new AllFieldTypes();
+        em.getTransaction().begin();
+        em.persist(aft);
+        em.getTransaction().commit();
 
-		assertNotNull(aft.getUniqueId());
-		count = em.createQuery(countJPQL, Long.class).getSingleResult();
-		assertEquals(1l, count);
+        assertNotNull(aft.getUniqueId());
+        count = em.createQuery(countJPQL, Long.class).getSingleResult();
+        assertEquals(1l, count);
 
-		// do not leave the row behind: its datastore id comes from the shared
-		// OPENJPA_SEQUENCE_TABLE, which other tests reset (deleteTableContents)
-		em.getTransaction().begin();
-		em.remove(aft);
-		em.getTransaction().commit();
+        // do not leave the row behind: its datastore id comes from the shared
+        // OPENJPA_SEQUENCE_TABLE, which other tests reset (deleteTableContents)
+        em.getTransaction().begin();
+        em.remove(aft);
+        em.getTransaction().commit();
 
-		em.close();
-		emf.close();
-	}
+        em.close();
+        emf.close();
+    }
 
     @Test
     void emfCreationDoesNotMutateConfiguration() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.managedClass(AllFieldTypes.class);
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
-		Map<String, Object> before = new HashMap<>(conf.properties());
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.managedClass(AllFieldTypes.class);
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        Map<String, Object> before = new HashMap<>(conf.properties());
 
-		EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
-		emf.close();
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
+        emf.close();
 
-		assertEquals(before, conf.properties());
-	}
+        assertEquals(before, conf.properties());
+    }
 
     @Test
     void repeatedEMFCreationFromSameConfiguration() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.managedClass(AllFieldTypes.class);
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.managedClass(AllFieldTypes.class);
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
 
-		EntityManagerFactory emf1 = Persistence.createEntityManagerFactory(conf);
-		String mdf1 = OpenJPAPersistence.cast(emf1).getConfiguration().getMetaDataFactory();
-		emf1.close();
-		EntityManagerFactory emf2 = Persistence.createEntityManagerFactory(conf);
-		String mdf2 = OpenJPAPersistence.cast(emf2).getConfiguration().getMetaDataFactory();
-		assertCount(emf2, 0L);
-		emf2.close();
+        EntityManagerFactory emf1 = Persistence.createEntityManagerFactory(conf);
+        String mdf1 = OpenJPAPersistence.cast(emf1).getConfiguration().getMetaDataFactory();
+        emf1.close();
+        EntityManagerFactory emf2 = Persistence.createEntityManagerFactory(conf);
+        String mdf2 = OpenJPAPersistence.cast(emf2).getConfiguration().getMetaDataFactory();
+        assertCount(emf2, 0L);
+        emf2.close();
 
-		assertEquals(mdf1, mdf2);
-	}
+        assertEquals(mdf1, mdf2);
+    }
 
     @Test
     void emfCreationMergesUserMetaDataFactory() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.managedClass(AllFieldTypes.class);
-		conf.property("openjpa.MetaDataFactory", "jpa");
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.managedClass(AllFieldTypes.class);
+        conf.property("openjpa.MetaDataFactory", "jpa");
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
 
-		EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
-		assertEquals("jpa(Types=" + AllFieldTypes.class.getName() + ")",
-				OpenJPAPersistence.cast(emf).getConfiguration().getMetaDataFactory());
-		assertCount(emf, 0L);
-		emf.close();
-	}
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
+        assertEquals(
+                "jpa(Types=" + AllFieldTypes.class.getName() + ")",
+                OpenJPAPersistence.cast(emf).getConfiguration().getMetaDataFactory());
+        assertCount(emf, 0L);
+        emf.close();
+    }
 
     @Test
     void emfCreationHonoursMappingFiles() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.managedClass(AllFieldTypes.class);
-		conf.mappingFile("org/apache/openjpa/persistence/simple/persistence-configuration-orm.xml");
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.managedClass(AllFieldTypes.class);
+        conf.mappingFile("org/apache/openjpa/persistence/simple/persistence-configuration-orm.xml");
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
 
-		EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
-		EntityManager em = emf.createEntityManager();
-		long count = em.createNamedQuery("AllFieldTypes.countFromMappingFile", Long.class).getSingleResult();
-		assertEquals(0L, count);
-		em.close();
-		emf.close();
-	}
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory(conf);
+        EntityManager em = emf.createEntityManager();
+        long count = em.createNamedQuery("AllFieldTypes.countFromMappingFile", Long.class)
+                .getSingleResult();
+        assertEquals(0L, count);
+        em.close();
+        emf.close();
+    }
 
-	private void assertCount(EntityManagerFactory emf, long expected) {
-		EntityManager em = emf.createEntityManager();
-		long count = em.createQuery("SELECT COUNT(a) FROM AllFieldTypes AS a", Long.class).getSingleResult();
-		assertEquals(expected, count);
-		em.close();
-	}
-
+    private void assertCount(EntityManagerFactory emf, long expected) {
+        EntityManager em = emf.createEntityManager();
+        long count = em.createQuery("SELECT COUNT(a) FROM AllFieldTypes AS a", Long.class)
+                .getSingleResult();
+        assertEquals(expected, count);
+        em.close();
+    }
 }

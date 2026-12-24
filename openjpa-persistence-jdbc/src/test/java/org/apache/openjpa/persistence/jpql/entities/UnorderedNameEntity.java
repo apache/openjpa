@@ -24,7 +24,6 @@ import jakarta.persistence.Id;
 @Entity
 public class UnorderedNameEntity implements INameEntity, java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -32,9 +31,7 @@ public class UnorderedNameEntity implements INameEntity, java.io.Serializable {
 
     private String name;
 
-
-    public UnorderedNameEntity() {
-    }
+    public UnorderedNameEntity() {}
 
     public UnorderedNameEntity(String name) {
         this.id = name.charAt(0) - 'A' + 1;

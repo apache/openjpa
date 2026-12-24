@@ -32,20 +32,17 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test for serialized, clob, and lob types.
  *
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestSerializedLobs extends AnnotationTestCase
-{
+public class TestSerializedLobs extends AnnotationTestCase {
 
-	public TestSerializedLobs()
-	{
-		super("annotationcactusapp");
-	}
+    public TestSerializedLobs() {
+        super("annotationcactusapp");
+    }
 
     private static final Date DATE = new Date();
 
@@ -57,7 +54,7 @@ public class TestSerializedLobs extends AnnotationTestCase
     // Serialized fields not being read properly
     @Test
     void serialized() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         AnnoTest1 pc1 = new AnnoTest1(1);
         AnnoTest1 pc2 = new AnnoTest1(2);
@@ -68,7 +65,7 @@ public class TestSerializedLobs extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc1 = em.find(AnnoTest1.class, em.getObjectId(pc1));
         pc2 = em.find(AnnoTest1.class, em.getObjectId(pc2));
         assertEquals("ASDASD", pc1.getSerialized());
@@ -77,8 +74,7 @@ public class TestSerializedLobs extends AnnotationTestCase
     }
 
     @Test
-    void blob()
-        throws Exception {
+    void blob() throws Exception {
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
@@ -93,58 +89,58 @@ public class TestSerializedLobs extends AnnotationTestCase
         assertEquals("Not Null", new String(pc.getBlob()));
         Connection conn = (Connection) em.getConnection();
         Statement stmnt = conn.createStatement();
-        ResultSet rs = stmnt.executeQuery("SELECT BLOBVAL FROM ANNOTEST1 "
-            + "WHERE PK = 1");
+        ResultSet rs = stmnt.executeQuery("SELECT BLOBVAL FROM ANNOTEST1 " + "WHERE PK = 1");
         assertTrue(rs.next());
 
-       /** JDBCConfiguration conf = (JDBCConfiguration) em.getConfiguration();
-        DBDictionary dict = conf.getDBDictionaryInstance();
-        if (dict.useGetBytesForBlobs)
-            rs.getBytes(1);
-        else if (dict.useGetObjectForBlobs)
-            rs.getObject(1);
-        else {
-            Blob blob = rs.getBlob(1);
-            blob.getBytes(1L, (int) blob.length());
-        }
-        assertEquals("Not Null", new String(pc.getBlob()));
-
-        try {
-            rs.close();
-        } catch (SQLException e) {
-        }
-        try {
-            stmnt.close();
-        } catch (SQLException e) {
-        }
-        try {
-            conn.close();
-        } catch (SQLException e) {
-        }**/
+        /** JDBCConfiguration conf = (JDBCConfiguration) em.getConfiguration();
+         * DBDictionary dict = conf.getDBDictionaryInstance();
+         * if (dict.useGetBytesForBlobs)
+         * rs.getBytes(1);
+         * else if (dict.useGetObjectForBlobs)
+         * rs.getObject(1);
+         * else {
+         * Blob blob = rs.getBlob(1);
+         * blob.getBytes(1L, (int) blob.length());
+         * }
+         * assertEquals("Not Null", new String(pc.getBlob()));
+         *
+         * try {
+         * rs.close();
+         * } catch (SQLException e) {
+         * }
+         * try {
+         * stmnt.close();
+         * } catch (SQLException e) {
+         * }
+         * try {
+         * conn.close();
+         * } catch (SQLException e) {
+         * }**/
         endEm(em);
     }
 
     @Test
-    void clob()
-        throws Exception {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+    void clob() throws Exception {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         AnnoTest1 pc = new AnnoTest1(1);
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 1000; i++) {
             buf.append((char) ('a' + (i % 24)));
+        }
         pc.setClob(buf.toString());
         em.persist(pc);
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
-        pc = em.find(AnnoTest1.class,em.getObjectId(pc));
+        em = (OpenJPAEntityManager) currentEntityManager();
+        pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         String str = pc.getClob();
         assertEquals(1000, str.length());
-        for (int i = 0; i < str.length(); i++)
+        for (int i = 0; i < str.length(); i++) {
             assertEquals('a' + (i % 24), str.charAt(i));
+        }
         endEm(em);
     }
 }

@@ -33,21 +33,18 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.QueryHint;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSE1x1LfJTNormal"
-            , query="SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSE1x1LfJTExtended"
-            , query="SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSE1x1LfJTNormal",
+                    query = "SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSE1x1LfJTExtended",
+                    query = "SELECT c FROM LSE1x1LfJT c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
 public class LSE1x1LfJT implements Externalizable {
 
@@ -60,7 +57,7 @@ public class LSE1x1LfJT implements Externalizable {
     private String firstName;
 
     @OneToOne
-    @JoinTable(name="Uni1x1LfJT_Uni1x1RT")
+    @JoinTable(name = "Uni1x1LfJT_Uni1x1RT")
     private LSE1x1Rt uniRightJT;
 
     public int getId() {
@@ -95,13 +92,11 @@ public class LSE1x1LfJT implements Externalizable {
     public String toString() {
         return this.getClass().getName() + '@' + Integer.toHexString(System.identityHashCode(this)) + "[id=" + getId()
                 + ", ver=" + getVersion() + ", firstName=" + firstName + "]"
-                + " uniRightJT=" + getUniRightJT()
-                ;
+                + " uniRightJT=" + getUniRightJT();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = in.readUTF();

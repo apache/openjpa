@@ -45,11 +45,9 @@ public class UnenhancedObOwnerProperty implements java.io.Serializable {
     protected String name;
     protected List<UnenhancedObAddress> addressList = new ArrayList<>();
 
-    public UnenhancedObOwnerProperty() {
-    }
+    public UnenhancedObOwnerProperty() {}
 
-    public UnenhancedObOwnerProperty(String id, String name,
-            List<UnenhancedObAddress> addr) {
+    public UnenhancedObOwnerProperty(String id, String name, List<UnenhancedObAddress> addr) {
         this.id = id;
         this.name = name;
         this.addressList = addr;
@@ -74,8 +72,7 @@ public class UnenhancedObOwnerProperty implements java.io.Serializable {
     }
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "UOB_OWNER_PROP_ADDR",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "UOB_OWNER_PROP_ADDR", joinColumns = @JoinColumn(name = "OWNER_ID"))
     @OrderBy("zipCode.zip DESC")
     public List<UnenhancedObAddress> getAddressList() {
         return addressList;

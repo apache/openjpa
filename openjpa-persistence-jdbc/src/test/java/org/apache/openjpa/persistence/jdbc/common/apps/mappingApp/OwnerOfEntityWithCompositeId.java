@@ -31,99 +31,91 @@ import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.SqlResultSetMappings;
 import jakarta.persistence.Table;
 
-@SqlResultSetMappings(value={
-@SqlResultSetMapping(name="SQLSelectsBothEndOfTheRelation",
-		entities={
-            @EntityResult(entityClass=OwnerOfEntityWithCompositeId.class,
-                fields={
-                    @FieldResult(name="name",          column="OWNER_NAME"),
-                    @FieldResult(name="relation.id",   column="REL_ID"),
-                    @FieldResult(name="relation.name", column="REL_NAME")
-				}
-			),
-			@EntityResult(entityClass=EntityWithCompositeId.class,
-				fields={
-					@FieldResult(name="id",  column="C_ID"),
-                    @FieldResult(name="name", column="C_NAME"),
-                    @FieldResult(name="value", column="C_VALUE")
-				}
-			)
-		}
-),
-@SqlResultSetMapping(name="SQLSelectsOnlyOneEndOfTheRelation",
-		entities={
-            @EntityResult(entityClass=OwnerOfEntityWithCompositeId.class,
-                fields={
-                    @FieldResult(name="name",          column="OWNER_NAME"),
-                    @FieldResult(name="relation.id",   column="REL_ID"),
-                    @FieldResult(name="relation.name", column="REL_NAME")
-				}
-			)
-		}
-),
-@SqlResultSetMapping(name="SQLSelectsUnrelatedInstances",
-		entities={
-            @EntityResult(entityClass=OwnerOfEntityWithCompositeId.class,
-                fields={
-                    @FieldResult(name="name",          column="OWNER_NAME"),
-                    @FieldResult(name="relation.id",   column="REL_ID"),
-                    @FieldResult(name="relation.name", column="REL_NAME")
-				}
-			),
-			@EntityResult(entityClass=EntityWithCompositeId.class,
-				fields={
-                    @FieldResult(name="id",    column="C_ID"),
-                    @FieldResult(name="name",  column="C_NAME"),
-                    @FieldResult(name="value", column="C_VALUE")
-				}
-			)
-		}
-)
-
-})
-
+@SqlResultSetMappings(
+        value = {
+            @SqlResultSetMapping(
+                    name = "SQLSelectsBothEndOfTheRelation",
+                    entities = {
+                        @EntityResult(
+                                entityClass = OwnerOfEntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "name", column = "OWNER_NAME"),
+                                    @FieldResult(name = "relation.id", column = "REL_ID"),
+                                    @FieldResult(name = "relation.name", column = "REL_NAME")
+                                }),
+                        @EntityResult(
+                                entityClass = EntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "id", column = "C_ID"),
+                                    @FieldResult(name = "name", column = "C_NAME"),
+                                    @FieldResult(name = "value", column = "C_VALUE")
+                                })
+                    }),
+            @SqlResultSetMapping(
+                    name = "SQLSelectsOnlyOneEndOfTheRelation",
+                    entities = {
+                        @EntityResult(
+                                entityClass = OwnerOfEntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "name", column = "OWNER_NAME"),
+                                    @FieldResult(name = "relation.id", column = "REL_ID"),
+                                    @FieldResult(name = "relation.name", column = "REL_NAME")
+                                })
+                    }),
+            @SqlResultSetMapping(
+                    name = "SQLSelectsUnrelatedInstances",
+                    entities = {
+                        @EntityResult(
+                                entityClass = OwnerOfEntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "name", column = "OWNER_NAME"),
+                                    @FieldResult(name = "relation.id", column = "REL_ID"),
+                                    @FieldResult(name = "relation.name", column = "REL_NAME")
+                                }),
+                        @EntityResult(
+                                entityClass = EntityWithCompositeId.class,
+                                fields = {
+                                    @FieldResult(name = "id", column = "C_ID"),
+                                    @FieldResult(name = "name", column = "C_NAME"),
+                                    @FieldResult(name = "value", column = "C_VALUE")
+                                })
+                    })
+        })
 @Entity
-@Table(name="OWNER_OF_COMPOSITE_ID")
+@Table(name = "OWNER_OF_COMPOSITE_ID")
 public class OwnerOfEntityWithCompositeId {
 
-	private String                 name;
-	private EntityWithCompositeId  relation;
+    private String name;
+    private EntityWithCompositeId relation;
 
-	public OwnerOfEntityWithCompositeId() {
-		super();
-	}
+    public OwnerOfEntityWithCompositeId() {
+        super();
+    }
 
-	public OwnerOfEntityWithCompositeId (String name)
-	{
-		setName (name);
-	}
+    public OwnerOfEntityWithCompositeId(String name) {
+        setName(name);
+    }
 
-	@Id
-	@Column(name="NAME")
-	public String getName ()
-	{
-		return name;
-	}
+    @Id
+    @Column(name = "NAME")
+    public String getName() {
+        return name;
+    }
 
-	@OneToOne(cascade=CascadeType.ALL)
-	@JoinColumns({
-		@JoinColumn(name="RELATION_ID",referencedColumnName="ID"),
-		@JoinColumn(name="RELATION_NAME", referencedColumnName="NAME")
-	})
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumns({
+        @JoinColumn(name = "RELATION_ID", referencedColumnName = "ID"),
+        @JoinColumn(name = "RELATION_NAME", referencedColumnName = "NAME")
+    })
+    public EntityWithCompositeId getRelation() {
+        return relation;
+    }
 
-	public EntityWithCompositeId getRelation()
-	{
-		return relation;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-
-	public void setName (String name)
-	{
-		this.name = name;
-	}
-
-	public void setRelation (EntityWithCompositeId relation)
-	{
-		this.relation = relation;
-	}
+    public void setRelation(EntityWithCompositeId relation) {
+        this.relation = relation;
+    }
 }

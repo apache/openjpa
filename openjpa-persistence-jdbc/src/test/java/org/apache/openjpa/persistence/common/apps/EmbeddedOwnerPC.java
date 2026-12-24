@@ -28,132 +28,109 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  *	<p>Persistent type used in testing embedded instances.</p>
  *
  *	@author		Abe White
  */
 @Entity
-@Table(name="embownpc")
+@Table(name = "embownpc")
 @IdClass(EmbeddedOwnerPC.EmbKey.class)
-public class EmbeddedOwnerPC
-{
-	@Id
-	private int					id1;
-	@Id
-	private int					id2;
-	@Basic
-	private String				stringField;
+public class EmbeddedOwnerPC {
+    @Id
+    private int id1;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private EmbeddedPC 			embedded;
+    @Id
+    private int id2;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private ComplexEmbeddedPC	complexEmbedded;
+    @Basic
+    private String stringField;
 
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private EmbeddedPC embedded;
 
-	protected EmbeddedOwnerPC ()
-	{
-	}
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private ComplexEmbeddedPC complexEmbedded;
 
-	public EmbeddedOwnerPC (int id1, int id2)
-	{
-		this.id1 = id1;
-		this.id2 = id2;
-	}
+    protected EmbeddedOwnerPC() {}
 
+    public EmbeddedOwnerPC(int id1, int id2) {
+        this.id1 = id1;
+        this.id2 = id2;
+    }
 
-	public int getId1 ()
-	{
-		return id1;
-	}
+    public int getId1() {
+        return id1;
+    }
 
+    public int getId2() {
+        return id2;
+    }
 
-	public int getId2 ()
-	{
-		return id2;
-	}
+    public EmbeddedPC getEmbedded() {
+        return this.embedded;
+    }
 
+    public void setEmbedded(EmbeddedPC embedded) {
+        this.embedded = embedded;
+    }
 
-	public EmbeddedPC getEmbedded ()
-	{
-		return this.embedded;
-	}
+    public String getStringField() {
+        return this.stringField;
+    }
 
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
-	public void setEmbedded (EmbeddedPC embedded)
-	{
-		this.embedded = embedded;
-	}
+    public ComplexEmbeddedPC getComplexEmbedded() {
+        return this.complexEmbedded;
+    }
 
+    public void setComplexEmbedded(ComplexEmbeddedPC complexEmbedded) {
+        this.complexEmbedded = complexEmbedded;
+    }
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public static class EmbKey implements Serializable {
 
-
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
-
-
-	public ComplexEmbeddedPC getComplexEmbedded ()
-	{
-		return this.complexEmbedded;
-	}
-
-
-	public void setComplexEmbedded (ComplexEmbeddedPC complexEmbedded)
-	{
-		this.complexEmbedded = complexEmbedded;
-	}
-
-	public static class EmbKey implements Serializable
-	{
-		
         private static final long serialVersionUID = 1L;
-        public int					id1;
-		public int					id2;
+        public int id1;
+        public int id2;
 
-		public EmbKey()
-		{
-		}
+        public EmbKey() {}
 
-		public EmbKey (String str)
-		{
-			int index = str.indexOf (":");
-			if (index != -1)
-			{
-                id1 = Integer.parseInt (str.substring (0, index));
-                id2 = Integer.parseInt(str.substring (index + 1));
-			}
-		}
+        public EmbKey(String str) {
+            int index = str.indexOf(':');
+            if (index != -1) {
+                id1 = Integer.parseInt(str.substring(0, index));
+                id2 = Integer.parseInt(str.substring(index + 1));
+            }
+        }
 
-		@Override
-		public boolean equals(Object other)
-		{
-			if(!(other instanceof EmbKey))
-				  return false;
+        @Override
+        public boolean equals(Object other) {
+            if (!(other instanceof EmbKey)) {
+                return false;
+            }
 
-	     	EmbKey touse = (EmbKey)other;
+            EmbKey touse = (EmbKey) other;
 
-			if (id2 == 0 && touse.id2 != 0)
-				return false;
-			if (id2 != 0 && touse.id2 == 0)
-				return false;
-			if (!(id1 == touse.id1))
-				return false;
+            if (id2 == 0 && touse.id2 != 0) {
+                return false;
+            }
+            if (id2 != 0 && touse.id2 == 0) {
+                return false;
+            }
+            if (!(id1 == touse.id1)) {
+                return false;
+            }
 
-			return true;
-		}
+            return true;
+        }
 
-		@Override
-		public int hashCode()
-		{
-			return (id1 + id2+"").hashCode();
-		}
-	}
+        @Override
+        public int hashCode() {
+            return (id1 + id2 + "").hashCode();
+        }
+    }
 }

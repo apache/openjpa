@@ -38,16 +38,13 @@ import org.apache.openjpa.lib.conf.ConfigurationProvider;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
-
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 
 public class BaseJDBCTest extends AbstractTestCase {
 
-
     private static Map _sysprops = new HashMap();
 
-    public BaseJDBCTest()
-    {
+    public BaseJDBCTest() {
         super("jdbccactusapp");
     }
 
@@ -57,12 +54,11 @@ public class BaseJDBCTest extends AbstractTestCase {
     }
 
     protected OpenJPAEntityManager getPM() {
-        return (OpenJPAEntityManager)currentEntityManager();
+        return (OpenJPAEntityManager) currentEntityManager();
     }
 
-    protected OpenJPAEntityManager getPM(boolean optimistic,
-            boolean retainValues) {
-        OpenJPAEntityManager em = (OpenJPAEntityManager)currentEntityManager();
+    protected OpenJPAEntityManager getPM(boolean optimistic, boolean retainValues) {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         em.setNontransactionalRead(true);
         em.setRetainState(retainValues);
         em.setOptimistic(optimistic);
@@ -72,25 +68,22 @@ public class BaseJDBCTest extends AbstractTestCase {
     /**
      * Delete all instances of the given class.
      */
-    protected  int deleteAll(Broker broker, Class clazz) {
+    protected int deleteAll(Broker broker, Class clazz) {
         return deleteAll(broker, clazz, true);
     }
 
     /**
      * Delete all instances of the given class.
      */
-    protected int deleteAll(Broker broker, Class clazz,
-            boolean subclasses) {
+    protected int deleteAll(Broker broker, Class clazz, boolean subclasses) {
         final boolean useDeleteByQuery = false;
 
         if (useDeleteByQuery) {
-            org.apache.openjpa.kernel.Query query = broker.newQuery(
-                    JPQLParser.LANG_JPQL, clazz, "");
+            org.apache.openjpa.kernel.Query query = broker.newQuery(JPQLParser.LANG_JPQL, clazz, "");
             query.setCandidateType(clazz, subclasses);
             return (int) query.deleteAll();
         } else {
-            org.apache.openjpa.kernel.Extent extent =
-                    broker.newExtent(clazz, subclasses);
+            org.apache.openjpa.kernel.Extent extent = broker.newExtent(clazz, subclasses);
             List list = extent.list();
             int size = list.size();
             broker.deleteAll(list, null);
@@ -108,11 +101,9 @@ public class BaseJDBCTest extends AbstractTestCase {
     /**
      * Delete all instances of the given class.
      */
-    protected int deleteAll(OpenJPAEntityManager pm, Class clazz,
-            boolean subclasses) {
+    protected int deleteAll(OpenJPAEntityManager pm, Class clazz, boolean subclasses) {
         return deleteAll(JPAFacadeHelper.toBroker(pm), clazz, subclasses);
     }
-
 
     protected Object persist(Object ob) {
         Broker broker = getBrokerFactory().newBroker();
@@ -141,11 +132,11 @@ public class BaseJDBCTest extends AbstractTestCase {
             Properties loaded = (Properties) _sysprops.get(str);
             if (loaded == null) {
                 loaded = new Properties();
-                ConfigurationProvider cp = (ConfigurationProvider)
-                        Configurations.getProperty(str, null);
+                ConfigurationProvider cp = (ConfigurationProvider) Configurations.getProperty(str, null);
 
-                if (cp != null)
+                if (cp != null) {
                     loaded.putAll(cp.getProperties());
+                }
                 _sysprops.put(str, loaded);
             }
             p.putAll(loaded);
@@ -154,10 +145,11 @@ public class BaseJDBCTest extends AbstractTestCase {
         for (int i = 0; props != null && i < props.length; i += 2) {
             if (props[i + 1] != null) {
                 // remove any duplicate kodo/openjpa property so we don't clash
-                if (props[i].startsWith("openjpa."))
+                if (props[i].startsWith("openjpa.")) {
                     p.remove("openjpa." + props[i].substring(5));
-                else if (props[i].startsWith("openjpa."))
+                } else if (props[i].startsWith("openjpa.")) {
                     p.remove("openjpa." + props[i].substring(8));
+                }
 
                 p.setProperty(props[i], props[i + 1]);
             } else {
@@ -166,9 +158,4 @@ public class BaseJDBCTest extends AbstractTestCase {
         }
         return p;
     }
-
-
-
-
-
 }

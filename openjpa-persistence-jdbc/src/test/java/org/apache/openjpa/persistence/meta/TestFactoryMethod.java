@@ -80,8 +80,10 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(String.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                String.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 
     /**
@@ -101,8 +103,10 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(long.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                long.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 
     /**
@@ -122,8 +126,10 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(Integer.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                Integer.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 
     /**
@@ -143,8 +149,10 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(Integer.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                Integer.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 
     /**
@@ -164,8 +172,10 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(int.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                int.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 
     /**
@@ -186,7 +196,9 @@ public class TestFactoryMethod extends AbstractTestCase {
 
         Class<?>[] parameterTypes = factoryMethod.getParameterTypes();
         assertEquals(1, parameterTypes.length, "Both valueOf methods take just 1 parameter");
-        assertEquals(long.class,
-            parameterTypes[0], "Need to match the type of the underlying field " + "or the factory method will fail when called");
+        assertEquals(
+                long.class,
+                parameterTypes[0],
+                "Need to match the type of the underlying field " + "or the factory method will fail when called");
     }
 }

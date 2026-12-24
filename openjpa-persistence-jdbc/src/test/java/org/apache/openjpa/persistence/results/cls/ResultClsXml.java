@@ -19,8 +19,7 @@
 package org.apache.openjpa.persistence.results.cls;
 
 public class ResultClsXml {
-    public ResultClsXml() {
-    }
+    public ResultClsXml() {}
 
     public String id;
     public String description;
@@ -40,5 +39,4 @@ public class ResultClsXml {
     public void setDescription(String description) {
         this.description = description;
     }
-
 }

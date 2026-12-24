@@ -80,9 +80,7 @@ public class EmbeddableWithRelationships {
 
     @Override
     public String toString() {
-        return "EmbeddableWithRelationships [colM2M=" + colM2M + ", colO2M="
-            + colO2M + ", m2o=" + m2o + ", o2o=" + o2o + "]";
+        return "EmbeddableWithRelationships [colM2M=" + colM2M + ", colO2M=" + colO2M + ", m2o=" + m2o + ", o2o=" + o2o
+                + "]";
     }
-
-
 }

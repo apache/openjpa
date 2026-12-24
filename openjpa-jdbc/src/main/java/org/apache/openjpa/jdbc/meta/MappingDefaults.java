@@ -100,7 +100,8 @@ public interface MappingDefaults {
      * only called for classes mapped to their own table.
      * @deprecated
      */
-    @Deprecated String getTableName(ClassMapping cls, Schema defaultSchema);
+    @Deprecated
+    String getTableName(ClassMapping cls, Schema defaultSchema);
 
     /**
      * Return the default table name for the given class. This method is
@@ -114,7 +115,8 @@ public interface MappingDefaults {
      * table.
      * @deprecated
      */
-    @Deprecated String getTableName(FieldMapping fm, Schema defaultSchema);
+    @Deprecated
+    String getTableName(FieldMapping fm, Schema defaultSchema);
 
     /**
      * Return the default secondary table name for the given field. This
@@ -128,8 +130,7 @@ public interface MappingDefaults {
      * The columns' name and Java type will already be populated with generic
      * defaults that may be replaced.
      */
-    void populateDataStoreIdColumns(ClassMapping cls, Table table,
-        Column[] cols);
+    void populateDataStoreIdColumns(ClassMapping cls, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given version columns.
@@ -143,8 +144,7 @@ public interface MappingDefaults {
      * The columns' name and Java type will already be populated with generic
      * defaults that may be replaced.
      */
-    void populateColumns(Discriminator disc, Table table,
-        Column[] cols);
+    void populateColumns(Discriminator disc, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given column used to join a class
@@ -157,8 +157,7 @@ public interface MappingDefaults {
      * @param pos the index of this column in the logical foreign key
      * @param cols the number of columns in the logical foreign key
      */
-    void populateJoinColumn(ClassMapping cm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols);
+    void populateJoinColumn(ClassMapping cm, Table local, Table foreign, Column col, Object target, int pos, int cols);
 
     /**
      * Fill in default information for the given column used to join a field
@@ -171,8 +170,7 @@ public interface MappingDefaults {
      * @param pos the index of this column in the logical foreign key
      * @param cols the number of columns in the logical foreign key
      */
-    void populateJoinColumn(FieldMapping fm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols);
+    void populateJoinColumn(FieldMapping fm, Table local, Table foreign, Column col, Object target, int pos, int cols);
 
     /**
      * Fill in default information for the given column used to join a value
@@ -188,9 +186,17 @@ public interface MappingDefaults {
      * @param cols the number of columns in the logical foreign key
      * @deprecated
      */
-    @Deprecated void populateForeignKeyColumn(ValueMapping vm, String name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols);
+    @Deprecated
+    void populateForeignKeyColumn(
+            ValueMapping vm,
+            String name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols);
 
     /**
      * Fill in default information for the given column used to join a value
@@ -205,9 +211,16 @@ public interface MappingDefaults {
      * @param pos the index of this column in the logical foreign key
      * @param cols the number of columns in the logical foreign key
      */
-    void populateForeignKeyColumn(ValueMapping vm, DBIdentifier name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols);
+    void populateForeignKeyColumn(
+            ValueMapping vm,
+            DBIdentifier name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols);
 
     /**
      * Fill in default information for the given value columns.
@@ -217,8 +230,8 @@ public interface MappingDefaults {
      * @param name base name for value, as decided by mapping
      * @deprecated
      */
-    @Deprecated void populateColumns(ValueMapping vm, String name, Table table,
-        Column[] cols);
+    @Deprecated
+    void populateColumns(ValueMapping vm, String name, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given value columns.
@@ -227,8 +240,7 @@ public interface MappingDefaults {
      *
      * @param name base name for value, as decided by mapping
      */
-    void populateColumns(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols);
+    void populateColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given order columns.
@@ -239,8 +251,7 @@ public interface MappingDefaults {
      * by default; fill in default information even when returning
      * false in case the user forces ordering
      */
-    boolean populateOrderColumns(FieldMapping fm, Table table,
-        Column[] cols);
+    boolean populateOrderColumns(FieldMapping fm, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given null indicator columns.
@@ -253,8 +264,8 @@ public interface MappingDefaults {
      * when returning false in case the user forces an indicator
      * @deprecated
      */
-    @Deprecated boolean populateNullIndicatorColumns(ValueMapping vm, String name,
-        Table table, Column[] cols);
+    @Deprecated
+    boolean populateNullIndicatorColumns(ValueMapping vm, String name, Table table, Column[] cols);
 
     /**
      * Fill in default information for the given null indicator columns.
@@ -266,8 +277,7 @@ public interface MappingDefaults {
      * columns by default; fill in default information even
      * when returning false in case the user forces an indicator
      */
-    boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name,
-        Table table, Column[] cols);
+    boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols);
 
     /**
      * Return a default foreign key for the join from this class' table to its
@@ -275,8 +285,7 @@ public interface MappingDefaults {
      * add columns to the key or add the key to the table; only fill in
      * its information such as name, delete action, etc.
      */
-    ForeignKey getJoinForeignKey(ClassMapping cls, Table local,
-        Table foreign);
+    ForeignKey getJoinForeignKey(ClassMapping cls, Table local, Table foreign);
 
     /**
      * Return a default foreign key for the join from this field's table to its
@@ -284,8 +293,7 @@ public interface MappingDefaults {
      * add columns to the key or add the key to the table; only fill in
      * its information such as name, delete action, etc.
      */
-    ForeignKey getJoinForeignKey(FieldMapping fm, Table local,
-        Table foreign);
+    ForeignKey getJoinForeignKey(FieldMapping fm, Table local, Table foreign);
 
     /**
      * Return a default foreign key for the join from this value to its
@@ -297,8 +305,8 @@ public interface MappingDefaults {
      * @param inverse whether this is an inverse key
      * @deprecated
      */
-    @Deprecated ForeignKey getForeignKey(ValueMapping vm, String name, Table local,
-        Table foreign, boolean inverse);
+    @Deprecated
+    ForeignKey getForeignKey(ValueMapping vm, String name, Table local, Table foreign, boolean inverse);
 
     /**
      * Return a default foreign key for the join from this value to its
@@ -309,8 +317,7 @@ public interface MappingDefaults {
      * @param name base name for value, as decided by mapping
      * @param inverse whether this is an inverse key
      */
-    ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local,
-        Table foreign, boolean inverse);
+    ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local, Table foreign, boolean inverse);
 
     /**
      * Return a default index for the join, or null if the
@@ -329,8 +336,8 @@ public interface MappingDefaults {
      * @param name base name for value, as decided by mapping
      * @deprecated
      */
-    @Deprecated Index getIndex(ValueMapping vm, String name, Table table,
-        Column[] cols);
+    @Deprecated
+    Index getIndex(ValueMapping vm, String name, Table table, Column[] cols);
 
     /**
      * Return a default index for the value, or null if the value columns
@@ -340,8 +347,7 @@ public interface MappingDefaults {
      *
      * @param name base name for value, as decided by mapping
      */
-    Index getIndex(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols);
+    Index getIndex(ValueMapping vm, DBIdentifier name, Table table, Column[] cols);
 
     /**
      * Return a default index for the version, or null if the
@@ -376,8 +382,8 @@ public interface MappingDefaults {
      * @param name base name for value, as decided by mapping
      * @deprecated
      */
-    @Deprecated Unique getUnique(ValueMapping vm, String name, Table table,
-        Column[] cols);
+    @Deprecated
+    Unique getUnique(ValueMapping vm, String name, Table table, Column[] cols);
 
     /**
      * Return a default constraint for the value, or null if the value columns
@@ -387,15 +393,15 @@ public interface MappingDefaults {
      *
      * @param name base name for value, as decided by mapping
      */
-    Unique getUnique(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols);
+    Unique getUnique(ValueMapping vm, DBIdentifier name, Table table, Column[] cols);
 
     /**
      * Return the name of the primary key for the table of the given class,
      * or null for database default.
      * @deprecated
      */
-    @Deprecated String getPrimaryKeyName(ClassMapping cm, Table table);
+    @Deprecated
+    String getPrimaryKeyName(ClassMapping cm, Table table);
 
     /**
      * Return the name of the primary key for the table of the given class,

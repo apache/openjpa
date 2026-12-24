@@ -41,10 +41,10 @@ import org.apache.openjpa.util.Id;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestDistributedKodoDataCache extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestDistributedKodoDataCache.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestDistributedKodoDataCache.class.getCanonicalName());
 
     // We want more than 1 instance of each type of class.
     private static final int NUM_OBJECTS = 4;
@@ -69,8 +69,7 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
 
         String getName();
 
-        void operation(OpenJPAEntityManagerFactory kpmf,
-            boolean asLarge);
+        void operation(OpenJPAEntityManagerFactory kpmf, boolean asLarge);
     }
 
     private class performAsModify implements ChangeOperation {
@@ -81,13 +80,13 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
         }
 
         @Override
-        public void operation(OpenJPAEntityManagerFactory kpmf,
-            boolean asLarge) {
+        public void operation(OpenJPAEntityManagerFactory kpmf, boolean asLarge) {
             OpenJPAEntityManager pm;
             pm = (OpenJPAEntityManager) kpmf.createEntityManager();
-            if (asLarge)
-                //pm.setLargeTransaction(true);
+            if (asLarge) {
+                // pm.setLargeTransaction(true);
                 pm.setTrackChangesByType(true);
+            }
             startTx(pm);
             RuntimeTest1 special = pm.find(RuntimeTest1.class, spec_oid);
             assertNotNull(special);
@@ -106,13 +105,13 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
         }
 
         @Override
-        public void operation(OpenJPAEntityManagerFactory kpmf,
-            boolean asLarge) {
+        public void operation(OpenJPAEntityManagerFactory kpmf, boolean asLarge) {
             OpenJPAEntityManager pm;
             pm = (OpenJPAEntityManager) kpmf.createEntityManager();
-            if (asLarge)
-                //pm.setLargeTransaction(true);
+            if (asLarge) {
+                // pm.setLargeTransaction(true);
                 pm.setTrackChangesByType(true);
+            }
             startTx(pm);
             RuntimeTest1 specialObj = pm.find(RuntimeTest1.class, spec_oid);
             assertNotNull(specialObj);
@@ -144,22 +143,21 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
         coreTestTransAndChange(new performAsModify(), true, false);
     }
 
-    public void coreTestTransAndChange(ChangeOperation changeOperation,
-        boolean asLargeTransaction, boolean isDelete) {
+    public void coreTestTransAndChange(ChangeOperation changeOperation, boolean asLargeTransaction, boolean isDelete) {
         // Create two pmfs in a cluster that are using RCPTCP.
-        OpenJPAEntityManagerFactory pmfSender = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=5636, Addresses=127.0.0.1:6636");
-        OpenJPAEntityManagerFactory pmfReceiver = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6636, Addresses=127.0.0.1:5636");
+        OpenJPAEntityManagerFactory pmfSender =
+                createDistinctFactory(TCPRemoteCommitProvider.class, "Port=5636, Addresses=127.0.0.1:6636");
+        OpenJPAEntityManagerFactory pmfReceiver =
+                createDistinctFactory(TCPRemoteCommitProvider.class, "Port=6636, Addresses=127.0.0.1:5636");
         // Get the datacaches from each pmf
-        DataCache dcSender =
-            ((OpenJPAEntityManagerFactorySPI) pmfSender).getConfiguration()
-                .getDataCacheManagerInstance().getSystemDataCache();
-        DataCache dcReceiver =
-            ((OpenJPAEntityManagerFactorySPI) pmfReceiver).getConfiguration()
-                .getDataCacheManagerInstance().getSystemDataCache();
+        DataCache dcSender = ((OpenJPAEntityManagerFactorySPI) pmfSender)
+                .getConfiguration()
+                .getDataCacheManagerInstance()
+                .getSystemDataCache();
+        DataCache dcReceiver = ((OpenJPAEntityManagerFactorySPI) pmfReceiver)
+                .getConfiguration()
+                .getDataCacheManagerInstance()
+                .getSystemDataCache();
 
         deleteAll(RuntimeTest1.class);
         deleteAll(RuntimeTest2.class);
@@ -174,8 +172,7 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
             rcpType = "classes";
         }
         logger.fine("-------------------");
-        logger.fine(
-            "2 PMFs created, acting as a cluster using ports 5636 and 6636");
+        logger.fine("2 PMFs created, acting as a cluster using ports 5636 and 6636");
         logger.fine("Testing scenario:");
         logger.fine("  1 Seed datastore with instances of RuntimeTest1 AND "
                 + "RuntimeTest2 objs.\n"
@@ -191,8 +188,7 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
 
         // Create runtimes1s and 2s.
         // Noraml transaction
-        OpenJPAEntityManager pmSender = (OpenJPAEntityManager) pmfSender
-            .createEntityManager();
+        OpenJPAEntityManager pmSender = (OpenJPAEntityManager) pmfSender.createEntityManager();
         seedDataStore(pmSender, NUM_OBJECTS);
         endEm(pmSender);
 
@@ -210,12 +206,10 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
 
         // assert that pmf2's data cache now has all the Runtime1 and 2s.
         for (Object o : _runtime1sOids) {
-            assertTrue(dcReceiver.contains(
-                    Id.newInstance(RuntimeTest1.class, o)));
+            assertTrue(dcReceiver.contains(Id.newInstance(RuntimeTest1.class, o)));
         }
         for (Object oid : _runtime2sOids) {
-            assertTrue(dcReceiver.contains(
-                    Id.newInstance(RuntimeTest2.class, oid)));
+            assertTrue(dcReceiver.contains(Id.newInstance(RuntimeTest2.class, oid)));
         }
 
         // Modify or delete exactly 1 RuntimeTest1 object during a
@@ -225,50 +219,42 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
         // assert that pmf1's data cache now only has Runtime2 objects
         if (asLargeTransaction) {
             for (Object runtime1sOid : _runtime1sOids) {
-                assertFalse(dcSender.contains(
-                        Id.newInstance(RuntimeTest1.class, runtime1sOid)));
+                assertFalse(dcSender.contains(Id.newInstance(RuntimeTest1.class, runtime1sOid)));
             }
         } else {
             // Normal transaction
             for (int i = 0; i < _runtime1sOids.length; i++) {
                 if (isDelete && i == 0) {
-                    assertFalse(dcSender.contains(
-                        Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
+                    assertFalse(dcSender.contains(Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
                 } else {
                     // modified the first elemnt, which just updated it.
                     // (for Kodo's data cache).
-                    assertTrue(dcSender.contains(
-                        Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
+                    assertTrue(dcSender.contains(Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
                 }
             }
         }
         for (Object sOid : _runtime2sOids) {
-            assertTrue(dcSender.contains(
-                    Id.newInstance(RuntimeTest2.class, sOid)));
+            assertTrue(dcSender.contains(Id.newInstance(RuntimeTest2.class, sOid)));
         }
         // wait a tiny bit so the rce propagates
         pause(2);
         // assert the pmf2's data cache also now only has Runtime2 objects
         if (asLargeTransaction) {
             for (Object runtime1sOid : _runtime1sOids) {
-                assertFalse(dcReceiver.contains(Id.newInstance(
-                        RuntimeTest1.class, runtime1sOid))); //failing here
+                assertFalse(dcReceiver.contains(Id.newInstance(RuntimeTest1.class, runtime1sOid))); // failing here
             }
         } else {
             for (int i = 0; i < _runtime1sOids.length; i++) {
                 if (i == 0) {
-                    assertFalse(dcReceiver.contains(Id.newInstance(
-                        RuntimeTest1.class,
-                        _runtime1sOids[i])));  //failing here
+                    assertFalse(
+                            dcReceiver.contains(Id.newInstance(RuntimeTest1.class, _runtime1sOids[i]))); // failing here
                 } else {
-                    assertTrue(dcReceiver.contains(
-                        Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
+                    assertTrue(dcReceiver.contains(Id.newInstance(RuntimeTest1.class, _runtime1sOids[i])));
                 }
             }
         }
         for (Object runtime2sOid : _runtime2sOids) {
-            assertTrue(dcReceiver.contains(
-                    Id.newInstance(RuntimeTest2.class, runtime2sOid)));
+            assertTrue(dcReceiver.contains(Id.newInstance(RuntimeTest2.class, runtime2sOid)));
         }
 
         // shutdown
@@ -277,19 +263,23 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
     }
 
     protected void performLoadAll(OpenJPAEntityManager pm)
-    // load in (and thus cache) all the 1s and 2s
-    {
+                // load in (and thus cache) all the 1s and 2s
+            {
         startTx(pm);
         RuntimeTest1 temp1;
-        Collection runtime1s = (Collection) pm
-            .createQuery("SELECT a FROM RuntimeTest1 a").getResultList();
+        Collection runtime1s =
+                (Collection) pm.createQuery("SELECT a FROM RuntimeTest1 a").getResultList();
 
-        for (Object runtime1 : runtime1s) temp1 = (RuntimeTest1) runtime1;
+        for (Object runtime1 : runtime1s) {
+            temp1 = (RuntimeTest1) runtime1;
+        }
         RuntimeTest2 temp2;
-        Collection runtime2s = (Collection) pm
-            .createQuery("SELECT a FROM RuntimeTest2 a").getResultList();
+        Collection runtime2s =
+                (Collection) pm.createQuery("SELECT a FROM RuntimeTest2 a").getResultList();
 
-        for (Object runtime2 : runtime2s) temp2 = (RuntimeTest2) runtime2;
+        for (Object runtime2 : runtime2s) {
+            temp2 = (RuntimeTest2) runtime2;
+        }
         endTx(pm);
     }
 
@@ -319,8 +309,7 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
 
     static int _fetchGroupSerial = 0;
 
-    protected OpenJPAEntityManagerFactory createDistinctFactory(
-        Class providerClass, String classProps1) {
+    protected OpenJPAEntityManagerFactory createDistinctFactory(Class providerClass, String classProps1) {
         Map propsMap;
 
         if (providerClass != null) {
@@ -330,16 +319,14 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
 
             propsMap = new HashMap();
             propsMap.put("openjpa.DataCache", "lru");
-            propsMap.put("openjpa.RemoteCommitProvider",
-                Configurations.getPlugin(providerClass.getName(), classProps1));
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup"
-                + _fetchGroupSerial);
+            propsMap.put(
+                    "openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps1));
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         } else {
             // No RCP
             propsMap = new HashMap();
             propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup"
-                + _fetchGroupSerial);
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         }
         _fetchGroupSerial += 1;
 
@@ -352,22 +339,20 @@ public class TestDistributedKodoDataCache extends AbstractTestCase {
             Thread.yield();
             Thread.currentThread();
             Thread.sleep((int) seconds * 1000);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         }
     }
 }
 
 /*
- remove all Runteim1, and 2
- create a few 1 and 2s
- get them into the cache, assert
- large transaction, and modify a runtime2, assert cache only has runtime1s
+remove all Runteim1, and 2
+create a few 1 and 2s
+get them into the cache, assert
+large transaction, and modify a runtime2, assert cache only has runtime1s
 
 
- remove all Runteim1, and 2
- create a few 1 and 2s
- get them into the cache, assert
- large transaction, delete a runtime2, assert cache only has runteime1s
- */
-
+remove all Runteim1, and 2
+create a few 1 and 2s
+get them into the cache, assert
+large transaction, delete a runtime2, assert cache only has runteime1s
+*/

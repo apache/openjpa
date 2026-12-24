@@ -22,5 +22,4 @@ package org.apache.openjpa.persistence.query;
 /**
  * Interface used for the result of a fetch join.
  */
-public interface FetchJoinObject {
-}
+public interface FetchJoinObject {}

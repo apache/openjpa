@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Marc Prud'hommeaux
  */
-class IsNotEmptyExpression
-    implements Exp {
+class IsNotEmptyExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -49,16 +47,14 @@ class IsNotEmptyExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         _val.calculateValue(sel, ctx, state, null, null);
         _val.appendIsNotEmpty(sel, ctx, state, buf);
         sel.append(buf, state.joins);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _val.selectColumns(sel, ctx, state, true);
     }
 

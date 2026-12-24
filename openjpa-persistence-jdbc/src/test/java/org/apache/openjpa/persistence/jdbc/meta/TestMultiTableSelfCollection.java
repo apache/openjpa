@@ -38,7 +38,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MultiC;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestMultiTableSelfCollection extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     private Object a1oid;
     private Object a2oid;
@@ -52,9 +51,9 @@ class TestMultiTableSelfCollection extends org.apache.openjpa.persistence.jdbc.k
 
     @BeforeEach
     void setUp() {
-       deleteAll(MultiA.class);
+        deleteAll(MultiA.class);
 
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
 
         Collection os = new ArrayList();
@@ -113,7 +112,7 @@ class TestMultiTableSelfCollection extends org.apache.openjpa.persistence.jdbc.k
 
     @Test
     void selfCollections() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         // check that all the sets are the right size, and equal where
         // they should be.
@@ -196,6 +195,4 @@ class TestMultiTableSelfCollection extends org.apache.openjpa.persistence.jdbc.k
 
         pm.close();
     }
-
-
 }

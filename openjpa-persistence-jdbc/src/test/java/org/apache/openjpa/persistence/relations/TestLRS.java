@@ -47,9 +47,14 @@ class TestLRS extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(LrsEntityA.class, LrsEntityB.class, LRSEntity.class, BasicEntity.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "default(copyOnDetach=true," +
-            		"cascadeWithDetach=true)");
+        setUp(
+                LrsEntityA.class,
+                LrsEntityB.class,
+                LRSEntity.class,
+                BasicEntity.class,
+                CLEAR_TABLES,
+                "openjpa.Compatibility",
+                "default(copyOnDetach=true," + "cascadeWithDetach=true)");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -102,7 +107,7 @@ class TestLRS extends SingleEMFTestCase {
     }
 
     @Test
-    void relationships(){
+    void relationships() {
         OpenJPAEntityManager em = emf.createEntityManager();
         LrsEntityA a = new LrsEntityA("name");
         LrsEntityB b = new LrsEntityB("name-b", a);
@@ -116,6 +121,7 @@ class TestLRS extends SingleEMFTestCase {
         LrsEntityA a1 = em.find(LrsEntityA.class, a.getId());
         assertEquals(1, a1.getEntitybs().size());
     }
+
     private void assertLRS(LRSEntity lrs, String name) {
         assertNotNull(lrs);
         assertEquals(name, lrs.getName());

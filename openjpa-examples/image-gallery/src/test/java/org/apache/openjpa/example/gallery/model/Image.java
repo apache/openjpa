@@ -36,7 +36,7 @@ import org.apache.openjpa.example.gallery.constraint.ImageGroup;
  * Image entity which makes use of several BV constraints.
  */
 @Entity
-@ImageConstraint(groups=ImageGroup.class)
+@ImageConstraint(groups = ImageGroup.class)
 public class Image {
 
     private long id;
@@ -56,7 +56,7 @@ public class Image {
         this.id = id;
     }
 
-    @NotNull(message="Image type must be specified.")
+    @NotNull(message = "Image type must be specified.")
     @Enumerated(EnumType.STRING)
     public ImageType getType() {
         return type;
@@ -66,7 +66,7 @@ public class Image {
         this.type = type;
     }
 
-    @NotNull(message="Image file name must not be null.")
+    @NotNull(message = "Image file name must not be null.")
     public String getFileName() {
         return fileName;
     }
@@ -75,7 +75,7 @@ public class Image {
         this.fileName = fileName;
     }
 
-    @NotNull(message="Image data must not be null.")
+    @NotNull(message = "Image data must not be null.")
     public byte[] getData() {
         return data;
     }

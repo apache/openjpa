@@ -43,8 +43,7 @@ public class Phone {
     @OneToOne(mappedBy = "ci.phone", cascade = CascadeType.ALL)
     Person owner;
 
-    public Phone() {
-    }
+    public Phone() {}
 
     public String getSomethingElse() {
         return somethingElse;
@@ -73,5 +72,4 @@ public class Phone {
     public String getNumber() {
         return number;
     }
-
 }

@@ -59,21 +59,18 @@ class TestStringCriteria extends CriteriaTest {
         Root<Customer> cust = q.from(Customer.class);
         SetJoin<Customer, Order> order = cust.joinSet("orders");
         ListJoin<Order, LineItem> item = order.joinList("lineItems");
-        q.select(cust.get(Customer_.name)).where(
-                cb.equal(item.get("product").get("productType"), "printer"));
+        q.select(cust.get(Customer_.name)).where(cb.equal(item.get("product").get("productType"), "printer"));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void joins2() {
-        String jpql = "SELECT c FROM Customer c LEFT JOIN c.orders o WHERE "
-                + "c.status = 1";
+        String jpql = "SELECT c FROM Customer c LEFT JOIN c.orders o WHERE " + "c.status = 1";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
         SetJoin<Customer, Order> o = c.joinSet("orders", JoinType.LEFT);
-        q.where(cb.equal(c.get("status"), 1))
-         .select(c);
+        q.where(cb.equal(c.get("status"), 1)).select(c);
 
         assertEquivalence(q, jpql);
     }
@@ -110,8 +107,7 @@ class TestStringCriteria extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Item> item = q.from(Item.class);
         MapJoin<Item, String, Photo> photo = item.joinMap("photos");
-        q.multiselect(item.get("name"), photo)
-                .where(cb.like(photo.key(), "%egret%"));
+        q.multiselect(item.get("name"), photo).where(cb.like(photo.key(), "%egret%"));
 
         assertEquivalence(q, jpql);
     }
@@ -123,9 +119,7 @@ class TestStringCriteria extends CriteriaTest {
         CriteriaQuery<TransactionHistory> q = cb.createQuery(TransactionHistory.class);
         Root<CreditCard> c = q.from(CreditCard.class);
         ListJoin<CreditCard, TransactionHistory> t = c.joinList("transactionHistory");
-        q.select(t).where(
-                cb.equal(c.get("customer").get("accountNum"), 321987),
-                cb.between(t.index(), 0, 9));
+        q.select(t).where(cb.equal(c.get("customer").get("accountNum"), 321987), cb.between(t.index(), 0, 9));
 
         assertEquivalence(q, jpql);
     }
@@ -133,12 +127,12 @@ class TestStringCriteria extends CriteriaTest {
     @Test
     void isEmpty() {
         String jpql = "SELECT o FROM Order o WHERE o.lineItems IS EMPTY";
-          CriteriaQuery<Order> q = cb.createQuery(Order.class);
-          Root<Order> o = q.from(Order.class);
-          q.where(cb.isEmpty(o.get("lineItems").as(Collection.class)));
-          q.select(o);
+        CriteriaQuery<Order> q = cb.createQuery(Order.class);
+        Root<Order> o = q.from(Order.class);
+        q.where(cb.isEmpty(o.get("lineItems").as(Collection.class)));
+        q.select(o);
 
-          assertEquivalence(q, jpql);
+        assertEquivalence(q, jpql);
     }
 
     @Test
@@ -149,10 +143,10 @@ class TestStringCriteria extends CriteriaTest {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
         SetJoin<Customer, Order> o = c.joinSet("orders");
-        Join<Customer, Address> a  = c.join("address");
+        Join<Customer, Address> a = c.join("address");
         q.where(cb.equal(a.get("state"), "CA"), cb.equal(a.get("county"), "Santa Clara"));
-        Expression<Float> productTerm = (Expression<Float>)cb.toFloat(cb.prod(o.get("totalCost").as(Float.class), 1.08))
-           .alias("taxedCost");
+        Expression<Float> productTerm = (Expression<Float>)
+                cb.toFloat(cb.prod(o.get("totalCost").as(Float.class), 1.08)).alias("taxedCost");
         q.multiselect(o.get("quantity"), productTerm, a.get("zipCode"));
 
         assertEquivalence(q, jpql);
@@ -160,13 +154,13 @@ class TestStringCriteria extends CriteriaTest {
 
     @Test
     void index() {
-        String jpql = "SELECT w.name FROM Course c JOIN c.studentWaitList w "
-                + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
+        String jpql =
+                "SELECT w.name FROM Course c JOIN c.studentWaitList w " + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Course> course = q.from(Course.class);
         ListJoin<Course, Student> w = course.joinList("studentWaitList");
-        q.where(cb.equal(course.get("name"), "Calculus"),
-                cb.equal(w.index(), 0)).select(w.get("name").as(String.class));
+        q.where(cb.equal(course.get("name"), "Calculus"), cb.equal(w.index(), 0))
+                .select(w.get("name").as(String.class));
 
         assertEquivalence(q, jpql);
     }
@@ -187,8 +181,7 @@ class TestStringCriteria extends CriteriaTest {
 
     @Test
     void size() {
-        String jpql = "SELECT SIZE(d.employees) FROM Department d "
-                + "WHERE d.name = 'Sales'";
+        String jpql = "SELECT SIZE(d.employees) FROM Department d " + "WHERE d.name = 'Sales'";
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Department> d = q.from(Department.class);
         q.where(cb.equal(d.get("name"), "Sales"));
@@ -205,23 +198,28 @@ class TestStringCriteria extends CriteriaTest {
         CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
         Root<Employee> e = q.from(Employee.class);
         q.where(cb.equal(e.get("department").get("name"), "Engineering"));
-        q.multiselect(e.get("name"),
+        q.multiselect(
+                e.get("name"),
                 cb.selectCase()
-                  .when(cb.equal(e.get("rating"), 1), cb.prod(e.get("salary").as(Float.class), 1.1))
-                  .when(cb.equal(e.get("rating"), 2), cb.prod(e.get("salary").as(Float.class), 1.2))
-                  .otherwise(cb.prod(e.get("salary").as(Float.class), 1.01)));
+                        .when(
+                                cb.equal(e.get("rating"), 1),
+                                cb.prod(e.get("salary").as(Float.class), 1.1))
+                        .when(
+                                cb.equal(e.get("rating"), 2),
+                                cb.prod(e.get("salary").as(Float.class), 1.2))
+                        .otherwise(cb.prod(e.get("salary").as(Float.class), 1.01)));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void literals() {
-          String jpql = "SELECT p FROM Person p where 'Joe' MEMBER OF " + "p.nickNames";
-          CriteriaQuery<Person> q = cb.createQuery(Person.class);
-          Root<Person> p = q.from(Person.class);
-          q.select(p).where(cb.isMember("Joe", p.get("nickNames").as(Collection.class)));
+        String jpql = "SELECT p FROM Person p where 'Joe' MEMBER OF " + "p.nickNames";
+        CriteriaQuery<Person> q = cb.createQuery(Person.class);
+        Root<Person> p = q.from(Person.class);
+        q.select(p).where(cb.isMember("Joe", p.get("nickNames").as(Collection.class)));
 
-          assertEquivalence(q, jpql);
-     }
+        assertEquivalence(q, jpql);
+    }
 
     @Test
     void parameters() {
@@ -232,12 +230,15 @@ class TestStringCriteria extends CriteriaTest {
         param.alias("stat");
         q.select(c).where(cb.equal(c.get("status"), param));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -276,8 +277,9 @@ class TestStringCriteria extends CriteriaTest {
         Root<Customer> goodCustomer = q.from(Customer.class);
         Subquery<Double> sq = q.subquery(Double.class);
         Root<Customer> c = sq.from(Customer.class);
-        q.where(cb.lt(goodCustomer.get("balanceOwed").as(Double.class),
-                      sq.select(cb.avg(c.get("balanceOwed").as(Double.class)))));
+        q.where(cb.lt(
+                goodCustomer.get("balanceOwed").as(Double.class),
+                sq.select(cb.avg(c.get("balanceOwed").as(Double.class)))));
         q.select(goodCustomer);
 
         assertEquivalence(q, jpql);
@@ -319,8 +321,7 @@ class TestStringCriteria extends CriteriaTest {
 
     @Test
     void subquery4() {
-        String jpql = "SELECT c FROM Customer c WHERE "
-                + "(SELECT COUNT(o) FROM c.orders o) > 10";
+        String jpql = "SELECT c FROM Customer c WHERE " + "(SELECT COUNT(o) FROM c.orders o) > 10";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c1 = q.from(Customer.class);
         q.select(c1);
@@ -334,8 +335,8 @@ class TestStringCriteria extends CriteriaTest {
 
     @Test
     void subquery5() {
-        String jpql = "SELECT o FROM Order o WHERE 10000 < ALL ("
-                + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o WHERE 10000 < ALL (" + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o1 = q.from(Order.class);
         q.select(o1);
@@ -351,8 +352,8 @@ class TestStringCriteria extends CriteriaTest {
 
     @Test
     void subquery6() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-                + "ALL (SELECT a.balance FROM c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < " + "ALL (SELECT a.balance FROM c.accounts a)";
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
         q.select(o);
@@ -423,12 +424,11 @@ class TestStringCriteria extends CriteriaTest {
         SetJoin<Customer, Order> o = c.joinSet("orders");
         Join<Customer, Address> a = c.join("address");
         q.where(cb.equal(a.get("state"), "CA"), cb.equal(a.get("county"), "Santa Clara"));
-        Expression<Float> productTerm = (Expression<Float>)cb.toFloat(cb.prod(o.get("totalCost").as(Float.class), 1.08))
-            .alias("taxedCost");
+        Expression<Float> productTerm = (Expression<Float>)
+                cb.toFloat(cb.prod(o.get("totalCost").as(Float.class), 1.08)).alias("taxedCost");
         q.orderBy(cb.asc(o.get("quantity")), cb.asc(productTerm), cb.asc(a.get("zipCode")));
         q.multiselect(o.get("quantity"), productTerm, a.get("zipCode"));
 
         assertEquivalence(q, jpql);
     }
-
 }

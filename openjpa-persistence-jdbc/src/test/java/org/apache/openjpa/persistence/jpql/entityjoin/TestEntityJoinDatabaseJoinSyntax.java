@@ -34,8 +34,7 @@ class TestEntityJoinDatabaseJoinSyntax extends TestEntityJoin {
     @Override
     protected Object[] getProperties() {
         return new Object[] {
-            "openjpa.jdbc.DBDictionary",
-            NativeJoinDerbyDictionary.class.getName(),
+            "openjpa.jdbc.DBDictionary", NativeJoinDerbyDictionary.class.getName(),
         };
     }
 
@@ -49,8 +48,7 @@ class TestEntityJoinDatabaseJoinSyntax extends TestEntityJoin {
      * dictionary does not support.
      */
     @Override
-    void selectJoinedEntity() {
-    }
+    void selectJoinedEntity() {}
 
     /**
      * Derby with the native join syntax by default and no outer join in it.

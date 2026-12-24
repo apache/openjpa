@@ -29,33 +29,30 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "ADDRESSES")
 public class AddressEntity implements Serializable {
-	private static final long serialVersionUID = -6392378887188492506L;
+    private static final long serialVersionUID = -6392378887188492506L;
 
-	@EmbeddedId
+    @EmbeddedId
     private AddressPk id;
 
     @ManyToOne
-    @JoinColumn(name = "USERID",
-        nullable = false,
-        insertable = false,
-        updatable = false)
+    @JoinColumn(name = "USERID", nullable = false, insertable = false, updatable = false)
     private MyUserEntity user;
 
-    public AddressEntity() {
+    public AddressEntity() {}
 
-    }
     public AddressEntity(AddressPk p) {
         id = p;
     }
+
     public MyUserEntity getUser() {
         return user;
     }
 
-	public AddressPk getId() {
-		return id;
-	}
+    public AddressPk getId() {
+        return id;
+    }
 
-	public void setId(AddressPk id) {
-		this.id = id;
-	}
+    public void setId(AddressPk id) {
+        this.id = id;
+    }
 }

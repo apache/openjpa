@@ -24,8 +24,8 @@ package org.apache.openjpa.persistence.query;
  */
 public interface Expression extends SelectItem, PredicateOperand {
     /*
-         * Conditional predicates over expression items
-         */
+     * Conditional predicates over expression items
+     */
     /**
      * Create a predicate for testing whether the expression is a member of the
      * association or element collection denoted by the path expression. The
@@ -102,8 +102,8 @@ public interface Expression extends SelectItem, PredicateOperand {
     Predicate in(Subquery subquery);
 
     /*
-         * Operations on strings
-         */
+     * Operations on strings
+     */
     /**
      * String length This method must be invoked on an expression corresponding
      * to a string.
@@ -380,8 +380,8 @@ public interface Expression extends SelectItem, PredicateOperand {
     Expression locate(Expression str, Expression position);
 
     /*
-         * Arithmetic operations
-         */
+     * Arithmetic operations
+     */
     /**
      * Addition. This method must be invoked on an expression corresponding to a
      * number.
@@ -479,38 +479,38 @@ public interface Expression extends SelectItem, PredicateOperand {
      * @return expression denoting the result of multiplying the number denoted
      *         by the argument with the number corresponding to the expression
      *         on which the method was invoked.
-         */
-	Expression times(Expression expr);
+     */
+    Expression times(Expression expr);
 
-	/**
-	 * Absolute value. This method must be invoked on an expression
-	 * corresponding to a number.
-	 *
-	 * @return expression corresponding to the absolute value
-	 */
-	Expression abs();
+    /**
+     * Absolute value. This method must be invoked on an expression
+     * corresponding to a number.
+     *
+     * @return expression corresponding to the absolute value
+     */
+    Expression abs();
 
-	/**
+    /**
      * Square root. This method must be invoked on an expression corresponding
-	 * to a number.
-	 *
-	 * @return expression corresponding to the square root
-	 */
-	Expression sqrt();
+     * to a number.
+     *
+     * @return expression corresponding to the square root
+     */
+    Expression sqrt();
 
-	/**
+    /**
      * Modulo operation. This must be invoked on an expression corresponding to
-	 * an integer value
-	 *
-	 * @param num -
-	 *            integer divisor
+     * an integer value
+     *
+     * @param num -
+     *            integer divisor
      * @return expression corresponding to the integer remainder of the division
-	 *         of the integer corresponding to the expression on which the
-	 *         method was invoked by the argument.
-	 */
-	Expression mod(int num);
+     *         of the integer corresponding to the expression on which the
+     *         method was invoked by the argument.
+     */
+    Expression mod(int num);
 
-	/**
+    /**
      * Modulo operation. This must be invoked on an expression corresponding to
      * an integer value
      *
@@ -520,5 +520,5 @@ public interface Expression extends SelectItem, PredicateOperand {
      *         of the integer corresponding to the expression on which the
      *         method was invoked by the argument.
      */
-	Expression mod(Expression expr);
+    Expression mod(Expression expr);
 }

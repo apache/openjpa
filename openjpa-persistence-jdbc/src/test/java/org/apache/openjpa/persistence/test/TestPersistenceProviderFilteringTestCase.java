@@ -18,27 +18,28 @@
  */
 package org.apache.openjpa.persistence.test;
 
-import org.apache.openjpa.persistence.PersistenceProviderImpl;
-import org.apache.openjpa.persistence.entity.EntityA;
-import org.apache.openjpa.persistence.entity.EntityB;
-import org.apache.openjpa.persistence.entity.EntityC;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.Map;
+
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.spi.PersistenceProvider;
 import jakarta.persistence.spi.PersistenceUnitInfo;
 import jakarta.persistence.spi.ProviderUtil;
 
-import java.util.HashMap;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import java.util.Map;
+import org.apache.openjpa.persistence.PersistenceProviderImpl;
+import org.apache.openjpa.persistence.entity.EntityA;
+import org.apache.openjpa.persistence.entity.EntityB;
+import org.apache.openjpa.persistence.entity.EntityC;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /*
-* This tests that OpenJPA should not be doing anything if another provider is specified.
-*/
+ * This tests that OpenJPA should not be doing anything if another provider is specified.
+ */
 class TestPersistenceProviderFilteringTestCase extends SQLListenerTestCase {
 
     private final String persistenceUnitName = "test";
@@ -46,7 +47,6 @@ class TestPersistenceProviderFilteringTestCase extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
         setUp(DROP_TABLES, EntityA.class, EntityB.class, EntityC.class);
-
     }
 
     @Test
@@ -80,33 +80,35 @@ class TestPersistenceProviderFilteringTestCase extends SQLListenerTestCase {
         assertFalse(ppi.generateSchema(persistenceUnitName, map));
     }
 
-
     public static final class FakeProvider implements PersistenceProvider {
 
-        @Override public EntityManagerFactory createEntityManagerFactory(final String s, final Map map) {
+        @Override
+        public EntityManagerFactory createEntityManagerFactory(final String s, final Map map) {
             return null;
         }
 
-        @Override public EntityManagerFactory createContainerEntityManagerFactory(
-            final PersistenceUnitInfo persistenceUnitInfo, final Map map) {
+        @Override
+        public EntityManagerFactory createContainerEntityManagerFactory(
+                final PersistenceUnitInfo persistenceUnitInfo, final Map map) {
             return null;
         }
 
-        @Override public void generateSchema(final PersistenceUnitInfo persistenceUnitInfo, final Map map) {
+        @Override
+        public void generateSchema(final PersistenceUnitInfo persistenceUnitInfo, final Map map) {}
 
-        }
-
-        @Override public boolean generateSchema(final String s, final Map map) {
+        @Override
+        public boolean generateSchema(final String s, final Map map) {
             return false;
         }
 
-        @Override public ProviderUtil getProviderUtil() {
+        @Override
+        public ProviderUtil getProviderUtil() {
             return null;
         }
 
-		@Override
-		public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration configuration) {
-			return null;
-		}
+        @Override
+        public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration configuration) {
+            return null;
+        }
     }
 }

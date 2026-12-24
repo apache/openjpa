@@ -24,10 +24,8 @@ import org.apache.openjpa.kernel.Filters;
  * Value produced by one value being rounded to the another precision.
  *
  */
-class Round
-    extends MathVal {
+class Round extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -42,4 +40,3 @@ class Round
         return Filters.round(o1, c1, o2, c2);
     }
 }
-

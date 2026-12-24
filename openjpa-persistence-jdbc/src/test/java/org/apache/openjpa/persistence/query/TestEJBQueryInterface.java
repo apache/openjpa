@@ -47,7 +47,7 @@ class TestEJBQueryInterface extends BaseQueryTest {
 
         startTx(em);
 
-        //create and persist multiple entity1 instances
+        // create and persist multiple entity1 instances
         for (int i = 0; i < instNum; i++) {
             Entity1 ent = new Entity1(i, "string" + i, i + 2);
             Entity2 ent2 = new Entity2(i * 2, "ent2" + i, i);
@@ -62,8 +62,7 @@ class TestEJBQueryInterface extends BaseQueryTest {
     @Test
     void resultList() {
         EntityManager em = currentEntityManager();
-        List list = em.createQuery("Select object(o) from Entity1 o")
-            .getResultList();
+        List list = em.createQuery("Select object(o) from Entity1 o").getResultList();
 
         assertEquals(10, list.size());
 
@@ -74,9 +73,8 @@ class TestEJBQueryInterface extends BaseQueryTest {
     void getSingleList() {
         EntityManager em = currentEntityManager();
 
-        Entity1 ret =
-            (Entity1) em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = 2")
-                .getSingleResult();
+        Entity1 ret = (Entity1)
+                em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = 2").getSingleResult();
 
         assertNotNull(ret);
         assertEquals("string2", ret.getStringField());
@@ -89,13 +87,11 @@ class TestEJBQueryInterface extends BaseQueryTest {
     void executeUpdate() {
         EntityManager em = currentEntityManager();
         startTx(em);
-        int ret = em.createQuery("DELETE FROM Entity1 o WHERE o.pk = 2")
-            .executeUpdate();
+        int ret = em.createQuery("DELETE FROM Entity1 o WHERE o.pk = 2").executeUpdate();
 
         assertEquals(1, ret);
 
-        int ret2 = em.createQuery("DELETE FROM Entity1 o WHERE o.pk = 22")
-            .executeUpdate();
+        int ret2 = em.createQuery("DELETE FROM Entity1 o WHERE o.pk = 22").executeUpdate();
 
         assertEquals(0, ret2);
 
@@ -108,8 +104,8 @@ class TestEJBQueryInterface extends BaseQueryTest {
         EntityManager em = currentEntityManager();
 
         List l = em.createQuery("Select object(o) from Entity1 o")
-            .setMaxResults(5)
-            .getResultList();
+                .setMaxResults(5)
+                .getResultList();
 
         assertNotNull(l);
         assertEquals(5, l.size());
@@ -122,8 +118,8 @@ class TestEJBQueryInterface extends BaseQueryTest {
         EntityManager em = currentEntityManager();
 
         List l = em.createQuery("Select object(o) from Entity1 o order by o.pk")
-            .setFirstResult(3)
-            .getResultList();
+                .setFirstResult(3)
+                .getResultList();
 
         Entity1 ent = (Entity1) l.get(0);
 
@@ -141,17 +137,14 @@ class TestEJBQueryInterface extends BaseQueryTest {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        List ret =
-            em.createQuery("SELECT o FROM Entity1 o WHERE o.stringField = :fld")
+        List ret = em.createQuery("SELECT o FROM Entity1 o WHERE o.stringField = :fld")
                 .setParameter("fld", "string1")
                 .getResultList();
 
         assertNotNull(ret);
         assertEquals(1, ret.size());
 
-        ret = em.createNamedQuery("setParam1")
-            .setParameter("fld", "string1")
-            .getResultList();
+        ret = em.createNamedQuery("setParam1").setParameter("fld", "string1").getResultList();
 
         assertNotNull(ret);
         assertEquals(1, ret.size());
@@ -172,5 +165,5 @@ class TestEJBQueryInterface extends BaseQueryTest {
             fail(e.getMessage());
         }
     }
-    //rest of the interface is tested by the CTS
+    // rest of the interface is tested by the CTS
 }

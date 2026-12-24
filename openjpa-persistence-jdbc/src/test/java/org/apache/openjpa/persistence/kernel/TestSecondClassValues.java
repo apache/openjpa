@@ -77,8 +77,9 @@ public class TestSecondClassValues extends BaseKernelTest {
         Map map = new HashMap();
         map.put("foo", 1);
         map.put("bar", 2);
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 10; i++) {
             map.put("baz#" + i, i);
+        }
 
         test.setStrIntMap(map);
         Object id = pm.getObjectId(test);
@@ -115,54 +116,53 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void stringCollection()
-        throws Exception {
+    void stringCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomString());
+        }
 
         saveSecondClassCollection(list);
     }
 
     @Test
-    void longCollection()
-        throws Exception {
+    void longCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomLong());
+        }
         try {
             saveSecondClassCollection(list);
         } catch (AssertionFailedError afe) {
-            bug(AbstractTestCase.Platform.EMPRESS, 889, afe,
-                "Empress cannot store large long values");
+            bug(AbstractTestCase.Platform.EMPRESS, 889, afe, "Empress cannot store large long values");
         }
     }
 
     @Test
-    void shortCollection()
-        throws Exception {
+    void shortCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomShort());
+        }
         saveSecondClassCollection(list);
     }
 
     @Test
-    void bigIntegerCollection()
-        throws Exception {
+    void bigIntegerCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomBigInteger());
+        }
         saveSecondClassCollection(list);
     }
 
     @Test
-    void bigDecimalCollection()
-        throws Exception {
+    void bigDecimalCollection() throws Exception {
         try {
             ArrayList list = new ArrayList();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 list.add(randomBigDecimal());
+            }
             saveSecondClassCollection(list);
         } catch (AssertionFailedError e) {
             bug(3, e, "Precision loss for BigDecimals");
@@ -170,39 +170,39 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void integerCollection()
-        throws Exception {
+    void integerCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomInt());
+        }
         saveSecondClassCollection(list);
     }
 
     @Test
-    void byteCollection()
-        throws Exception {
+    void byteCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomByte());
+        }
         saveSecondClassCollection(list);
     }
 
     @Test
-    void booleanCollection()
-        throws Exception {
+    void booleanCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomBoolean());
+        }
         saveSecondClassCollection(list, true);
     }
 
     @Test
-    void floatCollection()
-        throws Exception {
+    void floatCollection() throws Exception {
         try {
             ArrayList list = new ArrayList();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 list.add(randomFloat());
+            }
             saveSecondClassCollection(list);
         } catch (AssertionFailedError afe) {
             bug(3, afe, "Loss of BigDecimal precision");
@@ -210,12 +210,12 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void doubleCollection()
-        throws Exception {
+    void doubleCollection() throws Exception {
         try {
             ArrayList list = new ArrayList();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 list.add(randomDouble());
+            }
             saveSecondClassCollection(list);
         } catch (AssertionFailedError afe) {
             bug(3, afe, "Loss of BigDecimal precision");
@@ -223,11 +223,11 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void dateCollection()
-        throws Exception {
+    void dateCollection() throws Exception {
         ArrayList list = new ArrayList();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             list.add(randomDate());
+        }
 
         list.add(new Date(472246800000L));
 
@@ -235,12 +235,12 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void bigDecimalBigIntegerMap()
-        throws Exception {
+    void bigDecimalBigIntegerMap() throws Exception {
         try {
             HashMap map = new HashMap();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 map.put(randomBigDecimal(), randomBigInteger());
+            }
             saveSecondClassMap(map);
         } catch (AssertionFailedError e) {
             bug(3, e, "Precision loss for BigDecimals");
@@ -248,35 +248,34 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void strIntMap()
-        throws Exception {
+    void strIntMap() throws Exception {
         HashMap map = new HashMap();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             map.put(randomString(), randomInt());
+        }
         saveSecondClassMap(map);
     }
 
     @Test
     void intLongMap() throws Exception {
         HashMap map = new HashMap();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             map.put(randomInt(), randomLong());
+        }
         try {
             saveSecondClassMap(map);
-        }
-        catch (AssertionFailedError afe) {
-            bug(AbstractTestCase.Platform.EMPRESS, 889, afe,
-                "Empress cannot store large long values");
+        } catch (AssertionFailedError afe) {
+            bug(AbstractTestCase.Platform.EMPRESS, 889, afe, "Empress cannot store large long values");
         }
     }
 
     @Test
-    void floatByteMap()
-        throws Exception {
+    void floatByteMap() throws Exception {
         try {
             HashMap map = new HashMap();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 map.put(randomFloat(), randomByte());
+            }
             saveSecondClassMap(map);
         } catch (AssertionFailedError afe) {
             bug(3, afe, "Loss of BigDecimal precision");
@@ -284,12 +283,12 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void byteDoubleMap()
-        throws Exception {
+    void byteDoubleMap() throws Exception {
         try {
             HashMap map = new HashMap();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 map.put(randomByte(), randomDouble());
+            }
             saveSecondClassMap(map);
         } catch (AssertionFailedError afe) {
             bug(3, afe, "Loss of BigDecimal precision");
@@ -297,12 +296,12 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void doubleCharMap()
-        throws Exception {
+    void doubleCharMap() throws Exception {
         try {
             HashMap map = new HashMap();
-            for (int i = 0; i < rnd(); i++)
+            for (int i = 0; i < rnd(); i++) {
                 map.put(randomDouble(), randomChar());
+            }
             saveSecondClassMap(map);
         } catch (AssertionFailedError afe) {
             bug(3, afe, "Loss of BigDecimal precision");
@@ -310,28 +309,27 @@ public class TestSecondClassValues extends BaseKernelTest {
     }
 
     @Test
-    void charBooleanMap()
-        throws Exception {
+    void charBooleanMap() throws Exception {
         HashMap map = new HashMap();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             map.put(randomChar(), randomBoolean());
+        }
         saveSecondClassMap(map);
     }
 
     @Test
     void dateStrMap() throws Exception {
         HashMap map = new HashMap();
-        for (int i = 0; i < rnd(); i++)
+        for (int i = 0; i < rnd(); i++) {
             map.put(randomDate(), randomString());
+        }
 
-        map.put(new Date(472246800000L),
-            "PostgreSQL ain't gonna like this date");
+        map.put(new Date(472246800000L), "PostgreSQL ain't gonna like this date");
         assertNotNull(map, "map is null testDateStrMap");
         saveSecondClassMap(map);
     }
 
-    private void saveSecondClassMap(HashMap map)
-        throws Exception {
+    private void saveSecondClassMap(HashMap map) throws Exception {
         try {
             saveSecondClassMapInternal(map);
         } finally {
@@ -343,12 +341,11 @@ public class TestSecondClassValues extends BaseKernelTest {
         try {
             assertNotNull(pm);
 
-//  		EntityTransaction trans = pm.getTransaction();
-//  		if (trans != null && trans.isActive()) {
-//  		trans.commit();
+            //  		EntityTransaction trans = pm.getTransaction();
+            //  		if (trans != null && trans.isActive()) {
+            //  		trans.commit();
             endTx(pm);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
@@ -380,37 +377,34 @@ public class TestSecondClassValues extends BaseKernelTest {
 
         for (Object keyToDelete : ((HashMap) map.clone()).keySet()) {
             begin();
-            SCOTest retrievedObject =
-                    (SCOTest) pm.find(SCOTest.class, testID);
+            SCOTest retrievedObject = (SCOTest) pm.find(SCOTest.class, testID);
 
-            assertNotNull(
-                    retrievedObject,
-                    "retrievedObject Obj is null - saveSecondClassMapInternal");
+            assertNotNull(retrievedObject, "retrievedObject Obj is null - saveSecondClassMapInternal");
 
             Map retrievedMap = setGetMap(retrievedObject, map, false);
 
-            assertNotNull(
-                    retrievedMap,
-                    "retrievedMap Obj is null - saveSecondClassMapInternal");
+            assertNotNull(retrievedMap, "retrievedMap Obj is null - saveSecondClassMapInternal");
 
             assertTrue(map.size() != 0);
             assertEquals(map.size(), retrievedMap.size());
 
-            assertTrue(map.keySet().iterator().next().
-                    getClass().isAssignableFrom(retrievedMap.keySet().
-                    iterator().next().getClass()), "Incompatible types");
+            assertTrue(
+                    map.keySet()
+                            .iterator()
+                            .next()
+                            .getClass()
+                            .isAssignableFrom(
+                                    retrievedMap.keySet().iterator().next().getClass()),
+                    "Incompatible types");
 
             // check to make sure all the keys match up to the appropriate
             // values.
             for (Object key : map.keySet()) {
                 assertTrue(key != null);
                 assertTrue(map.get(key) != null);
-                if (key.getClass() == Date.class
-                        && retrievedMap.get(key) == null) {
-                    getLog().trace("Time: "
-                            + (((Date) key).getTime()));
-                    getLog().trace("List: "
-                            + dumpDates(retrievedMap.keySet()));
+                if (key.getClass() == Date.class && retrievedMap.get(key) == null) {
+                    getLog().trace("Time: " + (((Date) key).getTime()));
+                    getLog().trace("List: " + dumpDates(retrievedMap.keySet()));
 
                     /*
                         bug (6, "Dates lose precision in some data stores "
@@ -418,24 +412,24 @@ public class TestSecondClassValues extends BaseKernelTest {
                             + "[" + dumpDates (retrievedMap.keySet ()) + "])");
                     */
                 }
-                if ((key.getClass() == Double.class ||
-                        key.getClass() == Float.class ||
-                        key.getClass() == BigDecimal.class)
+                if ((key.getClass() == Double.class
+                                || key.getClass() == Float.class
+                                || key.getClass() == BigDecimal.class)
                         && retrievedMap.get(key) == null) {
                     /*
-                         bug (3, "Doubles and Floats "
-                             + " lose precision in some data stores");
-                     */
+                        bug (3, "Doubles and Floats "
+                            + " lose precision in some data stores");
+                    */
                 }
 
-                assertTrue(retrievedMap.get(key) != null,
+                assertTrue(
+                        retrievedMap.get(key) != null,
                         "The original map contained the object (class="
                                 + key.getClass().getName() + ", value="
                                 + key.toString() + "), but that object was null "
                                 + "in the map that was retrieved "
                                 + dump(retrievedMap.keySet()) + ".");
-                assertClassAndValueEquals(
-                        map.get(key), retrievedMap.get(key));
+                assertClassAndValueEquals(map.get(key), retrievedMap.get(key));
             }
 
             // now delete the first key in both maps, and make sure
@@ -445,14 +439,11 @@ public class TestSecondClassValues extends BaseKernelTest {
         }
     }
 
-    private void saveSecondClassCollection(ArrayList collection)
-        throws Exception {
+    private void saveSecondClassCollection(ArrayList collection) throws Exception {
         saveSecondClassCollection(collection, false);
     }
 
-    private void saveSecondClassCollection(ArrayList collection,
-        boolean useCustomCollator)
-        throws Exception {
+    private void saveSecondClassCollection(ArrayList collection, boolean useCustomCollator) throws Exception {
         try {
             saveSecondClassCollectionInternal(collection, useCustomCollator);
         } finally {
@@ -460,16 +451,14 @@ public class TestSecondClassValues extends BaseKernelTest {
         }
     }
 
-    private void saveSecondClassCollectionInternal(ArrayList collection,
-        boolean useCustomCollator)
-        throws Exception {
+    private void saveSecondClassCollectionInternal(ArrayList collection, boolean useCustomCollator) throws Exception {
         Object elementToDelete = null;
 
-        if (useCustomCollator)
-            Collections.sort(collection,
-                new CollectionSorter());
-        else
+        if (useCustomCollator) {
+            Collections.sort(collection, new CollectionSorter());
+        } else {
             Collections.sort(collection);
+        }
 
         OpenJPAEntityManager pm1 = getPM();
         startTx(pm1);
@@ -478,16 +467,17 @@ public class TestSecondClassValues extends BaseKernelTest {
         pm1.persist(test);
         int testID = test.getId();
 
-        Collection storedCollection = setGetCollection(test,
-            (Collection) ((ArrayList) collection).clone(), true);
+        Collection storedCollection = setGetCollection(test, (Collection) ((ArrayList) collection).clone(), true);
 
         assertNotNull(storedCollection, "retrieved storedCollection is null");
 
         // make sure the pre-commit collections are identical!
-        assertEquals(collection.size(),
-            storedCollection.size(), "Pre-commit collections were not equal: " + newline
-            + dump(collection) + newline + "!=" + newline
-            + dump(storedCollection));
+        assertEquals(
+                collection.size(),
+                storedCollection.size(),
+                "Pre-commit collections were not equal: " + newline
+                        + dump(collection) + newline + "!=" + newline
+                        + dump(storedCollection));
 
         endTx(pm1);
 
@@ -499,36 +489,30 @@ public class TestSecondClassValues extends BaseKernelTest {
             deletionIndex++;
 
             startTx(pm2);
-            SCOTest retrievedObject =
-                (SCOTest) pm2.find(SCOTest.class, testID);
+            SCOTest retrievedObject = (SCOTest) pm2.find(SCOTest.class, testID);
 
-            assertNotNull(
-                retrievedObject,
-                "retrieved obj is null saveSecondClassCollectionInternal");
+            assertNotNull(retrievedObject, "retrieved obj is null saveSecondClassCollectionInternal");
 
             Collection identityCollection = new LinkedList(collection);
-            assertNotNull(
-                identityCollection,
-                "identityCollection is null saveSecondClassCollectionInternal");
-            Collection retrievedCollection = setGetCollection(
-                retrievedObject, identityCollection, false);
+            assertNotNull(identityCollection, "identityCollection is null saveSecondClassCollectionInternal");
+            Collection retrievedCollection = setGetCollection(retrievedObject, identityCollection, false);
 
-            assertNotNull(
-                retrievedCollection,
-                "retrievedCollection is null saveSecondClassCollectionInternal");
+            assertNotNull(retrievedCollection, "retrievedCollection is null saveSecondClassCollectionInternal");
 
             validateCollection(retrievedCollection);
 
             assertNotNull(retrievedCollection);
             assertTrue(collection.size() != 0);
 
-            assertEquals(collection.size(),
-                retrievedCollection.size(), "Retreived collection does not match original "
-                + "after the " + deletionIndex + "th deletion ("
-                + elementToDelete + "): "
-                + newline
-                + dump(collection) + newline + "!=" + newline
-                + dump(retrievedCollection) + newline);
+            assertEquals(
+                    collection.size(),
+                    retrievedCollection.size(),
+                    "Retreived collection does not match original "
+                            + "after the " + deletionIndex + "th deletion ("
+                            + elementToDelete + "): "
+                            + newline
+                            + dump(collection) + newline + "!=" + newline
+                            + dump(retrievedCollection) + newline);
 
             /*
             try
@@ -552,32 +536,31 @@ public class TestSecondClassValues extends BaseKernelTest {
             assertNotNull(rco);
             assertEquals(co.getClass(), rco.getClass());
 
-            List sortedRetreivedCollection =
-                new ArrayList(retrievedCollection);
+            List sortedRetreivedCollection = new ArrayList(retrievedCollection);
 
-            if (useCustomCollator)
-                Collections.sort(sortedRetreivedCollection,
-                    new CollectionSorter());
-            else
+            if (useCustomCollator) {
+                Collections.sort(sortedRetreivedCollection, new CollectionSorter());
+            } else {
                 Collections.sort(sortedRetreivedCollection);
+            }
 
             // make sure the collection is OK
-            for (Iterator i = collection.iterator(),
-                j = sortedRetreivedCollection.iterator();
-                i.hasNext() && j.hasNext();) {
+            for (Iterator i = collection.iterator(), j = sortedRetreivedCollection.iterator();
+                    i.hasNext() && j.hasNext(); ) {
                 assertClassAndValueEquals(i.next(), j.next());
             }
 
             elementToDelete = collection.iterator().next();
-            if (!(collection.remove(elementToDelete)))
+            if (!(collection.remove(elementToDelete))) {
                 fail("Could not delete element "
-                    + "(<" + elementToDelete.getClass().getName() + ">"
-                    + elementToDelete + ") "
-                    + "from " + dump(collection));
+                        + "(<" + elementToDelete.getClass().getName() + ">"
+                        + elementToDelete + ") "
+                        + "from " + dump(collection));
+            }
 
-            if (!(retrievedCollection.remove(elementToDelete)))
-                fail("Could not delete element (" + elementToDelete + ") "
-                    + "from " + dump(retrievedCollection));
+            if (!(retrievedCollection.remove(elementToDelete))) {
+                fail("Could not delete element (" + elementToDelete + ") " + "from " + dump(retrievedCollection));
+            }
 
             endTx(pm2);
         }
@@ -587,34 +570,37 @@ public class TestSecondClassValues extends BaseKernelTest {
         assertTrue(o1 != null, "First object was null");
         assertTrue(o2 != null, "Second object was null");
 
-        assertTrue(o1.getClass().isAssignableFrom(o2.getClass()),
-            "Types did not match (class1="
-            + o1.getClass().getName() + ", class2="
-            + o2.getClass().getName() + ")");
+        assertTrue(
+                o1.getClass().isAssignableFrom(o2.getClass()),
+                "Types did not match (class1="
+                        + o1.getClass().getName() + ", class2="
+                        + o2.getClass().getName() + ")");
 
         // floats and doubles are a little special: we only
         // compare them to a certain precision, after which
         // we give up.
         /*
-          if (o1 instanceof Double)
-              assertEquals (((Double)o1).doubleValue (),
-                  ((Double)o2).doubleValue (),
-                  DOUBLE_PRECISION);
-          else if (o1 instanceof Float)
-              assertEquals (((Float)o1).floatValue (),
-                  ((Float)o2).floatValue (),
-                  FLOAT_PRECISION);
-          else if (o1 instanceof BigDecimal)
-              // BigDecimal equalist is a little special: see
-              // JDORuntimeTestCase.assertEquals(BigDecimal,BigDecimal)
-              assertEquals ("BigDecimal did not match",
-                  (BigDecimal)o1, (BigDecimal)o2);
-          else
-         */
-        assertEquals(o1,
-            o2, "Object did not match (class1="
-            + o1.getClass().getName() + ", class2="
-            + o2.getClass().getName() + ")");
+         if (o1 instanceof Double)
+             assertEquals (((Double)o1).doubleValue (),
+                 ((Double)o2).doubleValue (),
+                 DOUBLE_PRECISION);
+         else if (o1 instanceof Float)
+             assertEquals (((Float)o1).floatValue (),
+                 ((Float)o2).floatValue (),
+                 FLOAT_PRECISION);
+         else if (o1 instanceof BigDecimal)
+             // BigDecimal equalist is a little special: see
+             // JDORuntimeTestCase.assertEquals(BigDecimal,BigDecimal)
+             assertEquals ("BigDecimal did not match",
+                 (BigDecimal)o1, (BigDecimal)o2);
+         else
+        */
+        assertEquals(
+                o1,
+                o2,
+                "Object did not match (class1="
+                        + o1.getClass().getName() + ", class2="
+                        + o2.getClass().getName() + ")");
     }
 
     private String dump(Collection coll) {
@@ -625,24 +611,29 @@ public class TestSecondClassValues extends BaseKernelTest {
 
         }
 
-        StringBuilder buf = new StringBuilder().append("[")
-            .append("(size=").append(list.size()).append(")");
+        StringBuilder buf = new StringBuilder()
+                .append("[")
+                .append("(size=")
+                .append(list.size())
+                .append(")");
 
         Iterator it = list.iterator();
-        if (it.hasNext())
+        if (it.hasNext()) {
             buf.append("<class=" + it.next().getClass().getName() + ">");
+        }
 
-        for (Iterator i = list.iterator(); i.hasNext();)
+        for (Iterator i = list.iterator(); i.hasNext(); ) {
             buf.append(i.next()).append(i.hasNext() ? "," : "");
+        }
 
         return buf.append("]").toString();
     }
 
     private String dumpDates(Collection coll) {
         StringBuilder buf = new StringBuilder();
-        for (Iterator i = coll.iterator(); i.hasNext();)
-            buf.append(((Date) i.next()).getTime()).append(
-                i.hasNext() ? "," : "");
+        for (Iterator i = coll.iterator(); i.hasNext(); ) {
+            buf.append(((Date) i.next()).getTime()).append(i.hasNext() ? "," : "");
+        }
 
         return buf.toString();
     }
@@ -651,47 +642,57 @@ public class TestSecondClassValues extends BaseKernelTest {
      * Generic setter/getter for setting the maps purposes.
      */
     private Map setGetMap(SCOTest test, HashMap map, boolean doSet) {
-        if (map == null)
+        if (map == null) {
             return null;
+        }
 
         Object key = map.keySet().iterator().next();
         Object val = map.get(key);
 
         if (key instanceof Date && val instanceof String) {
-            if (doSet)
+            if (doSet) {
                 test.setDateStrMap(map);
+            }
             return test.getDateStrMap();
         } else if (key instanceof Character && val instanceof Boolean) {
-            if (doSet)
+            if (doSet) {
                 test.setCharBooleanMap(map);
+            }
             return test.getCharBooleanMap();
         } else if (key instanceof Double && val instanceof Character) {
-            if (doSet)
+            if (doSet) {
                 test.setDoubleCharMap(map);
+            }
             return test.getDoubleCharMap();
         } else if (key instanceof Byte && val instanceof Double) {
-            if (doSet)
+            if (doSet) {
                 test.setByteDoubleMap(map);
+            }
             return test.getByteDoubleMap();
         } else if (key instanceof Float && val instanceof Byte) {
-            if (doSet)
+            if (doSet) {
                 test.setFloatByteMap(map);
+            }
             return test.getFloatByteMap();
         } else if (key instanceof Long && val instanceof Float) {
-            if (doSet)
+            if (doSet) {
                 test.setLongFloatMap(map);
+            }
             return test.getLongFloatMap();
         } else if (key instanceof Integer && val instanceof Long) {
-            if (doSet)
+            if (doSet) {
                 test.setIntLongMap(map);
+            }
             return test.getIntLongMap();
         } else if (key instanceof String && val instanceof Integer) {
-            if (doSet)
+            if (doSet) {
                 test.setStrIntMap(map);
+            }
             return test.getStrIntMap();
         } else if (key instanceof BigDecimal && val instanceof BigInteger) {
-            if (doSet)
+            if (doSet) {
                 test.setBigDecimalBigIntegerMap(map);
+            }
             return test.getBigDecimalBigIntegerMap();
         }
 
@@ -702,60 +703,72 @@ public class TestSecondClassValues extends BaseKernelTest {
     /**
      * Generic setter/getter for setting the collections purposes.
      */
-    private Collection setGetCollection(SCOTest test,
-        Collection collection, boolean doSet) {
-        if (collection == null)
+    private Collection setGetCollection(SCOTest test, Collection collection, boolean doSet) {
+        if (collection == null) {
             return null;
+        }
 
         Object first = collection.iterator().next();
 
         if (first instanceof BigInteger) {
-            if (doSet)
+            if (doSet) {
                 test.setCBigInteger(collection);
+            }
             return test.getCBigInteger();
         } else if (first instanceof BigDecimal) {
-            if (doSet)
+            if (doSet) {
                 test.setCBigDecimal(collection);
+            }
             return test.getCBigDecimal();
         } else if (first instanceof Date) {
-            if (doSet)
+            if (doSet) {
                 test.setCDate(collection);
+            }
             return test.getCDate();
         } else if (first instanceof Character) {
-            if (doSet)
+            if (doSet) {
                 test.setCCharacter(collection);
+            }
             return test.getCCharacter();
         } else if (first instanceof Double) {
-            if (doSet)
+            if (doSet) {
                 test.setCDouble(collection);
+            }
             return test.getCDouble();
         } else if (first instanceof Byte) {
-            if (doSet)
+            if (doSet) {
                 test.setCByte(collection);
+            }
             return test.getCByte();
         } else if (first instanceof Float) {
-            if (doSet)
+            if (doSet) {
                 test.setCFloat(collection);
+            }
             return test.getCFloat();
         } else if (first instanceof Long) {
-            if (doSet)
+            if (doSet) {
                 test.setCLong(collection);
+            }
             return test.getCLong();
         } else if (first instanceof Integer) {
-            if (doSet)
+            if (doSet) {
                 test.setCInteger(collection);
+            }
             return test.getCInteger();
         } else if (first instanceof String) {
-            if (doSet)
+            if (doSet) {
                 test.setCString(collection);
+            }
             return test.getCString();
         } else if (first instanceof Short) {
-            if (doSet)
+            if (doSet) {
                 test.setCShort(collection);
+            }
             return test.getCShort();
         } else if (first instanceof Boolean) {
-            if (doSet)
+            if (doSet) {
                 test.setCBoolean(collection);
+            }
             return test.getCBoolean();
         }
 
@@ -770,19 +783,17 @@ public class TestSecondClassValues extends BaseKernelTest {
      * a bug somewhere that prevents sorting on collections of Boolean
      * objects.
      */
-    public static class CollectionSorter
-        implements Comparator {
+    public static class CollectionSorter implements Comparator {
 
         private Collator collator = Collator.getInstance();
 
-        public CollectionSorter() {
-
-        }
+        public CollectionSorter() {}
 
         @Override
         public int compare(Object o1, Object o2) {
-            if (o1 != null && !(o1 instanceof Boolean))
+            if (o1 != null && !(o1 instanceof Boolean)) {
                 return collator.compare(o1, o2);
+            }
 
             return collator.compare(o1.toString(), o2.toString());
         }

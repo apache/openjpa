@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.util;
 
-import org.apache.openjpa.lib.util.J2DoPrivHelper;
-
 /**
  * Utility methods when generating classes, including at runtime.
  *
@@ -34,14 +32,17 @@ public class GeneratedClasses {
     public static ClassLoader getMostDerivedLoader(Class c1, Class c2) {
         ClassLoader l1 = c1.getClassLoader();
         ClassLoader l2 = c2.getClassLoader();
-        if (l1 == l2)
+        if (l1 == l2) {
             return l1;
-        if (l1 == null)
+        }
+        if (l1 == null) {
             return l2;
-        if (l2 == null)
+        }
+        if (l2 == null) {
             return l1;
+        }
 
-        if(canLoad(l1, c2)) {
+        if (canLoad(l1, c2)) {
             return l1;
         }
         return l2;

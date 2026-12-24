@@ -50,65 +50,59 @@ class TestPCClass extends BaseKernelTest {
     @Test
     void metaData() {
 
-        MetaDataRepository repos = getConfiguration()
-            .getMetaDataRepositoryInstance();
+        MetaDataRepository repos = getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getMetaData(PCClassPC.class, null, true);
 
         FieldMetaData fmd = meta.getField("specificPC");
         assertNotNull(fmd, "fmd is nulll");
-        assertEquals(JavaTypes.PC, fmd.getTypeCode(),
-            "JavaTypes.PC != fmd.getTypeCode()");
-        assertEquals(PCClassPC.class.getName(),
-            fmd.getType().getName(), "PCClassPC.class.getName() != fmd.getType().getName()");
+        assertEquals(JavaTypes.PC, fmd.getTypeCode(), "JavaTypes.PC != fmd.getTypeCode()");
         assertEquals(
-            Object.class.getName(),
-            fmd.getDeclaredType().getName(), "Object.class.getName() != fmd.getDeclaredType().getName()");
+                PCClassPC.class.getName(),
+                fmd.getType().getName(),
+                "PCClassPC.class.getName() != fmd.getType().getName()");
+        assertEquals(
+                Object.class.getName(),
+                fmd.getDeclaredType().getName(),
+                "Object.class.getName() != fmd.getDeclaredType().getName()");
 
         fmd = meta.getField("genericPC");
         assertNotNull(fmd, "fmd is null");
-        assertEquals(JavaTypes.PC_UNTYPED,
-            fmd.getTypeCode(), "JavaTypes.PC_UNTYPE != fmd.getTypeCode()");
+        assertEquals(JavaTypes.PC_UNTYPED, fmd.getTypeCode(), "JavaTypes.PC_UNTYPE != fmd.getTypeCode()");
         assertEquals(
-            PersistenceCapable.class.getName(),
-            fmd.getType().getName(), "PersistenceCapable.class.getName() != fmd.getType().getName()");
-        assertEquals(Object.class.getName(),
-            fmd.getDeclaredType().getName());
+                PersistenceCapable.class.getName(),
+                fmd.getType().getName(),
+                "PersistenceCapable.class.getName() != fmd.getType().getName()");
+        assertEquals(Object.class.getName(), fmd.getDeclaredType().getName());
 
         fmd = meta.getField("genericObject");
         assertNotNull(fmd);
         assertEquals(JavaTypes.OBJECT, fmd.getTypeCode());
         assertEquals(Object.class.getName(), fmd.getType().getName());
-        assertEquals(Object.class.getName(),
-            fmd.getDeclaredType().getName());
+        assertEquals(Object.class.getName(), fmd.getDeclaredType().getName());
 
         fmd = meta.getField("specificInterface");
         assertNotNull(fmd);
         assertEquals(JavaTypes.PC, fmd.getTypeCode());
         assertEquals(PCClassPC.class.getName(), fmd.getType().getName());
-        assertEquals(PCClassInterface.class.getName(),
-            fmd.getDeclaredType().getName());
+        assertEquals(PCClassInterface.class.getName(), fmd.getDeclaredType().getName());
 
         fmd = meta.getField("defaultInterface");
         assertNotNull(fmd);
         assertEquals(JavaTypes.PC_UNTYPED, fmd.getTypeCode());
-        assertEquals(PCClassInterface.class.getName(),
-            fmd.getType().getName());
-        assertEquals(PCClassInterface.class.getName(),
-            fmd.getDeclaredType().getName());
+        assertEquals(PCClassInterface.class.getName(), fmd.getType().getName());
+        assertEquals(PCClassInterface.class.getName(), fmd.getDeclaredType().getName());
 
         fmd = meta.getField("serializableInterface");
         assertNotNull(fmd);
         assertEquals(JavaTypes.OBJECT, fmd.getTypeCode());
         assertEquals(Serializable.class.getName(), fmd.getType().getName());
-        assertEquals(Serializable.class.getName(),
-            fmd.getDeclaredType().getName());
+        assertEquals(Serializable.class.getName(), fmd.getDeclaredType().getName());
 
         fmd = meta.getField("genericInterface");
         assertNotNull(fmd);
         assertEquals(JavaTypes.OBJECT, fmd.getTypeCode());
         assertEquals(Object.class.getName(), fmd.getType().getName());
-        assertEquals(PCClassInterface.class.getName(),
-            fmd.getDeclaredType().getName());
+        assertEquals(PCClassInterface.class.getName(), fmd.getDeclaredType().getName());
     }
 
     @Test

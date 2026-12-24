@@ -42,25 +42,26 @@ import org.junit.jupiter.api.Test;
 public class TestInstrumentationProvider extends SingleEMFTestCase {
 
     public static final String SINGLE_PROVIDER =
-        "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache,QueryCache,QuerySQLCache')";
+            "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache,QueryCache,QuerySQLCache')";
 
     public static final String MULTI_PROVIDER =
-        "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache,QueryCache,QuerySQLCache'), " +
-        "org.apache.openjpa.instrumentation.SecondProvider(Instrument='DataCache,QuerySQLCache')";
+            "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache,QueryCache,QuerySQLCache'), "
+                    + "org.apache.openjpa.instrumentation.SecondProvider(Instrument='DataCache,QuerySQLCache')";
 
     public static final String DC_PROVIDER =
-        "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache')";
+            "org.apache.openjpa.instrumentation.SimpleProvider(Instrument='DataCache')";
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp("openjpa.Instrumentation",
-                    SINGLE_PROVIDER,
-                    "openjpa.DataCache",
-                    "true(EnableStatistics=true)",
-                    "openjpa.QueryCache",
-                    "true",
-                    "openjpa.RemoteCommitProvider",
-                    "sjvm");
+        super.setUp(
+                "openjpa.Instrumentation",
+                SINGLE_PROVIDER,
+                "openjpa.DataCache",
+                "true(EnableStatistics=true)",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
     }
 
     /**
@@ -90,13 +91,13 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
         // Verify the provider has instruments registered for the caches
         Set<Instrument> instruments = provider.getInstruments();
         assertNotNull(instruments);
-        assertEquals(3,instruments.size());
+        assertEquals(3, instruments.size());
 
         // Lightweight verification of the instruments
         Instrument inst = provider.getInstrumentByName(DCInstrument.NAME);
         assertNotNull(inst);
         assertInstanceOf(DataCacheInstrument.class, inst);
-        DataCacheInstrument dci = (DataCacheInstrument)inst;
+        DataCacheInstrument dci = (DataCacheInstrument) inst;
         assertEquals("default", dci.getCacheName());
         inst = provider.getInstrumentByName(QCInstrument.NAME);
         assertNotNull(inst);
@@ -167,11 +168,15 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
     @Test
     void dataCacheInstrument() {
         OpenJPAEntityManagerFactorySPI oemf = createEMF(
-            "openjpa.Instrumentation", DC_PROVIDER,
-            "openjpa.DataCache", "true(EnableStatistics=true)",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.jdbc.SynchronizeMappings", "buildSchema",
-            CacheableEntity.class);
+                "openjpa.Instrumentation",
+                DC_PROVIDER,
+                "openjpa.DataCache",
+                "true(EnableStatistics=true)",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema",
+                CacheableEntity.class);
 
         // Verify an EMF was created with the supplied instrumentation
         assertNotNull(oemf);
@@ -193,7 +198,7 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
         Instrument inst = provider.getInstrumentByName(DCInstrument.NAME);
         assertNotNull(inst);
         assertInstanceOf(DataCacheInstrument.class, inst);
-        DataCacheInstrument dci = (DataCacheInstrument)inst;
+        DataCacheInstrument dci = (DataCacheInstrument) inst;
         assertEquals("default", dci.getCacheName());
 
         OpenJPAEntityManagerSPI oem = oemf.createEntityManager();
@@ -217,7 +222,6 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
         assertTrue(dci.getReadCount(CacheableEntity.class.getName()) > 0);
         assertTrue(dci.getWriteCount(CacheableEntity.class.getName()) > 0);
 
-
         closeEMF(oemf);
     }
 
@@ -227,14 +231,14 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
     @Test
     void multipleProviderConfig() {
         OpenJPAEntityManagerFactorySPI oemf = createEMF(
-            "openjpa.Instrumentation",
-            MULTI_PROVIDER,
-            "openjpa.DataCache",
-            "true(EnableStatistics=true)",
-            "openjpa.QueryCache",
-            "true",
-            "openjpa.RemoteCommitProvider",
-            "sjvm");
+                "openjpa.Instrumentation",
+                MULTI_PROVIDER,
+                "openjpa.DataCache",
+                "true(EnableStatistics=true)",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
 
         // Verify an EMF was created with the supplied instrumentation
         assertNotNull(oemf);
@@ -252,8 +256,7 @@ public class TestInstrumentationProvider extends SingleEMFTestCase {
         assertNotNull(providers);
         assertEquals(2, providers.size());
         for (InstrumentationProvider provider : providers) {
-            assertTrue( provider instanceof SimpleProvider ||
-                        provider instanceof SecondProvider);
+            assertTrue(provider instanceof SimpleProvider || provider instanceof SecondProvider);
             if (provider instanceof SimpleProvider) {
                 assertEquals(3, provider.getInstruments().size());
             } else {

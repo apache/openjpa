@@ -29,15 +29,12 @@ import org.apache.openjpa.util.ObjectNotFoundException;
  * @author Abe White
  * @since 0.3.2.2
  */
-public class ExceptionOrphanedKeyAction
-    implements OrphanedKeyAction {
+public class ExceptionOrphanedKeyAction implements OrphanedKeyAction {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ExceptionOrphanedKeyAction.class);
+    private static final Localizer _loc = Localizer.forPackage(ExceptionOrphanedKeyAction.class);
 
     @Override
-    public Object orphan(Object oid, OpenJPAStateManager sm,
-        ValueMetaData vmd) {
+    public Object orphan(Object oid, OpenJPAStateManager sm, ValueMetaData vmd) {
         throw new ObjectNotFoundException(_loc.get("orphaned-key", oid, vmd));
     }
 }

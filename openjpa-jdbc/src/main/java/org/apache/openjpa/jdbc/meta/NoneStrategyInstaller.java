@@ -30,10 +30,8 @@ import org.apache.openjpa.meta.MetaDataModes;
  * @author Abe White
  * @since 0.4.0
  */
-public class NoneStrategyInstaller
-    extends StrategyInstaller {
+public class NoneStrategyInstaller extends StrategyInstaller {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.criteria;
+package org.apache.openjpa.persistence.criteria;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -56,10 +56,11 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 class TestWrapperExtension implements InvocationInterceptor {
 
     @Override
-    public void interceptTestMethod(Invocation<Void> invocation,
-                                    ReflectiveInvocationContext<Method> invocationContext,
-                                    ExtensionContext extensionContext) throws Throwable
-    {
+    public void interceptTestMethod(
+            Invocation<Void> invocation,
+            ReflectiveInvocationContext<Method> invocationContext,
+            ExtensionContext extensionContext)
+            throws Throwable {
         Throwable exception = null;
         try {
             invocation.proceed();
@@ -67,7 +68,7 @@ class TestWrapperExtension implements InvocationInterceptor {
             exception = running;
         } finally {
             try {
-                ((AbstractCriteriaTestCase)extensionContext.getRequiredTestInstance()).releaseResources();
+                ((AbstractCriteriaTestCase) extensionContext.getRequiredTestInstance()).releaseResources();
             } catch (Throwable tearingDown) {
                 if (exception == null) {
                     exception = tearingDown;
@@ -90,6 +91,7 @@ public abstract class AbstractCriteriaTestCase {
     protected abstract OpenJPAEntityManagerFactorySPI getEntityManagerFactory();
 
     protected abstract EntityManager getEntityManager();
+
     private DBDictionary dict = null;
 
     public DBDictionary getDictionary() {
@@ -206,12 +208,13 @@ public abstract class AbstractCriteriaTestCase {
         map.put("openjpa.DynamicEnhancementAgent", "false");
         map.put("openjpa.RuntimeUnenhancedClasses", "unsupported");
         map.put("openjpa.Compatibility", "QuotedNumbersInQueries=true");
-        map.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] { getAuditor() });
+        map.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] {getAuditor()});
 
         StringBuilder buf = new StringBuilder();
         for (Class<?> c : types) {
-            if (buf.length() > 0)
+            if (buf.length() > 0) {
                 buf.append(";");
+            }
             buf.append(c.getName());
         }
 
@@ -263,7 +266,7 @@ public abstract class AbstractCriteriaTestCase {
      */
     void assertEquivalence(QueryDecorator decorator, CriteriaQuery<?> c, String jpql, String expectedSQL) {
         logger.fine("JPQL:[" + jpql + "]");
-        logger.fine("CQL :[" + ((OpenJPACriteriaQuery<?>)c).toCQL());
+        logger.fine("CQL :[" + ((OpenJPACriteriaQuery<?>) c).toCQL());
         Query cQ = getEntityManager().createQuery(c);
         Query jQ = getEntityManager().createQuery(jpql);
         if (decorator != null) {
@@ -274,10 +277,10 @@ public abstract class AbstractCriteriaTestCase {
     }
 
     protected boolean same(String expected, String sql) {
-        return sql.equalsIgnoreCase(expected) ||
-                sql.replace(dict.getLeadingDelimiter(), "")
-                    .replace(dict.getTrailingDelimiter(), "")
-                    .equalsIgnoreCase(expected);
+        return sql.equalsIgnoreCase(expected)
+                || sql.replace(dict.getLeadingDelimiter(), "")
+                        .replace(dict.getTrailingDelimiter(), "")
+                        .equalsIgnoreCase(expected);
     }
 
     /**
@@ -310,12 +313,17 @@ public abstract class AbstractCriteriaTestCase {
         if (jSQL.size() != cSQL.size()) {
             printSQL("Target SQL for JPQL", jSQL);
             printSQL("Target SQL for CriteriaQuery", cSQL);
-            assertEquals(jSQL.size(), cSQL.size(),
-                "No. of SQL generated for JPQL and CriteriaQuery for " + jpql + " is different");
+            assertEquals(
+                    jSQL.size(),
+                    cSQL.size(),
+                    "No. of SQL generated for JPQL and CriteriaQuery for " + jpql + " is different");
         }
 
-        if (!(dict instanceof DerbyDictionary || dict instanceof MySQLDictionary || dict instanceof MariaDBDictionary))
+        if (!(dict instanceof DerbyDictionary
+                || dict instanceof MySQLDictionary
+                || dict instanceof MariaDBDictionary)) {
             return;
+        }
 
         for (int i = 0; i < jSQL.size(); i++) {
             boolean eq = same(cSQL.get(i), jSQL.get(i));
@@ -323,16 +331,17 @@ public abstract class AbstractCriteriaTestCase {
                 printSQL("Target SQL for JPQL", jSQL);
                 printSQL("Target SQL for CriteriaQuery", cSQL);
             }
-            assertTrue(eq,
-                    i + "-th SQL for JPQL and CriteriaQuery for " + jpql + " is different\r\n" +
-                    "JPQL = [" + jSQL.get(i) + "]\r\n" +
-                    "CSQL = [" + cSQL.get(i) + "]\r\n");
+            assertTrue(
+                    eq,
+                    i + "-th SQL for JPQL and CriteriaQuery for " + jpql + " is different\r\n" + "JPQL = ["
+                            + jSQL.get(i) + "]\r\n" + "CSQL = ["
+                            + cSQL.get(i) + "]\r\n");
         }
 
         if (expectedSQL != null) {
-            assertTrue(same(expectedSQL, jSQL.get(0)),
+            assertTrue(
+                    same(expectedSQL, jSQL.get(0)),
                     "SQL for JPQL " + jpql + " is different than expecetd " + expectedSQL);
-
         }
     }
 
@@ -348,8 +357,11 @@ public abstract class AbstractCriteriaTestCase {
             fail("JPQL " + jpql + " failed to execute\r\n" + w);
         }
 
-        if (!(dict instanceof DerbyDictionary || dict instanceof MySQLDictionary || dict instanceof MariaDBDictionary))
+        if (!(dict instanceof DerbyDictionary
+                || dict instanceof MySQLDictionary
+                || dict instanceof MariaDBDictionary)) {
             return;
+        }
 
         for (int i = 0; i < jSQL.size(); i++) {
             boolean eq = same(expectedSQL, jSQL.get(i));
@@ -371,7 +383,9 @@ public abstract class AbstractCriteriaTestCase {
             fail(w.toString());
         }
 
-        if (!(dict instanceof DerbyDictionary || dict instanceof MySQLDictionary || dict instanceof MariaDBDictionary)) {
+        if (!(dict instanceof DerbyDictionary
+                || dict instanceof MySQLDictionary
+                || dict instanceof MariaDBDictionary)) {
             return;
         }
 
@@ -400,8 +414,9 @@ public abstract class AbstractCriteriaTestCase {
     void executeExpectFail(CriteriaQuery<?> c, String jpql, String[] paramNames, Object[] params) {
         try {
             Query cQ = getEntityManager().createQuery(c);
-            for (int i = 0; i < params.length; i++)
+            for (int i = 0; i < params.length; i++) {
                 cQ.setParameter(paramNames[i], params[i]);
+            }
             executeQueryAndCollectSQL(cQ);
             fail("CriteriaQuery corresponding to " + jpql + " is expected to fail\r\n");
         } catch (Exception e) {
@@ -422,8 +437,9 @@ public abstract class AbstractCriteriaTestCase {
     void executeExpectFail(String jpql, String[] paramNames, Object[] params) {
         try {
             Query jQ = getEntityManager().createQuery(jpql);
-            for (int i = 0; i < params.length; i++)
+            for (int i = 0; i < params.length; i++) {
                 jQ.setParameter(paramNames[i], params[i]);
+            }
             executeQueryAndCollectSQL(jQ);
             fail("JPQL " + jpql + " is expected to Failed to execute\r\n");
         } catch (Exception e) {
@@ -442,7 +458,6 @@ public abstract class AbstractCriteriaTestCase {
             logger.fine(i + ":" + sqls.get(i));
         }
     }
-
 
     /**
      * Execute the given query and return the generated SQL. If the query execution fail because the generated SQL is

@@ -59,7 +59,6 @@ class TestDropAddSequence extends SingleEMFTestCase {
         return "TestDropAddSequence";
     }
 
-
     /**
      * Verifies a new EMF can be created when the runtime forward mapping tool
      * is enabled with drop then add schema action when an entity contains a
@@ -72,9 +71,8 @@ class TestDropAddSequence extends SingleEMFTestCase {
             return;
         }
 
-        Object[] props = new Object[] { "openjpa.jdbc.SynchronizeMappings",
-            "buildSchema(SchemaAction='drop,add')" };
-        OpenJPAEntityManagerFactorySPI oemf = createNamedEMF("TestDropAddSequence",props);
+        Object[] props = new Object[] {"openjpa.jdbc.SynchronizeMappings", "buildSchema(SchemaAction='drop,add')"};
+        OpenJPAEntityManagerFactorySPI oemf = createNamedEMF("TestDropAddSequence", props);
 
         OpenJPAEntityManager em = oemf.createEntityManager();
 
@@ -86,7 +84,7 @@ class TestDropAddSequence extends SingleEMFTestCase {
         if (oemf == null) {
             return false;
         }
-        DBDictionary dict = ((JDBCConfiguration)oemf.getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) oemf.getConfiguration()).getDBDictionaryInstance();
         if (dict != null) {
             return dict.nextSequenceQuery != null;
         }

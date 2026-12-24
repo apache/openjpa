@@ -50,8 +50,9 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
     }
 
     private ClassMapping getMapping() {
-        return (ClassMapping) emf.getConfiguration().getMetaDataRepositoryInstance()
-            .getMetaData(CheckCommentEntity.class, null, true);
+        return (ClassMapping) emf.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(CheckCommentEntity.class, null, true);
     }
 
     @Test
@@ -74,32 +75,42 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
     void checkAndCommentInDdl() {
         ClassMapping mapping = getMapping();
         DBDictionary dict = getDBDictionary();
-        String[] ddl = dict.getCreateTableSQL(mapping.getTable(), mapping.getMappingRepository().getSchemaGroup());
+        String[] ddl = dict.getCreateTableSQL(
+                mapping.getTable(), mapping.getMappingRepository().getSchemaGroup());
         String sql = String.join("\n", ddl).toUpperCase(Locale.ROOT);
 
         if (dict.supportsCheckConstraints) {
-            assertTrue(sql.contains("CC_ITEM_MIN_CHK") && sql.contains("CHECK (CC_AMOUNT >= 0)"),
-                "DDL should contain the first table check constraint: " + Arrays.toString(ddl));
-            assertTrue(sql.contains("CC_ITEM_NOT13_CHK") && sql.contains("CHECK (CC_AMOUNT <> 13)"),
-                "DDL should contain the second table check constraint: " + Arrays.toString(ddl));
-            assertTrue(sql.contains("CC_AMOUNT_MAX_CHK") && sql.contains("CHECK (CC_AMOUNT < 1000)"),
-                "DDL should contain the first column check constraint: " + Arrays.toString(ddl));
-            assertTrue(sql.contains("CC_AMOUNT_NOT500_CHK") && sql.contains("CHECK (CC_AMOUNT <> 500)"),
-                "DDL should contain the second column check constraint: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("CC_ITEM_MIN_CHK") && sql.contains("CHECK (CC_AMOUNT >= 0)"),
+                    "DDL should contain the first table check constraint: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("CC_ITEM_NOT13_CHK") && sql.contains("CHECK (CC_AMOUNT <> 13)"),
+                    "DDL should contain the second table check constraint: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("CC_AMOUNT_MAX_CHK") && sql.contains("CHECK (CC_AMOUNT < 1000)"),
+                    "DDL should contain the first column check constraint: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("CC_AMOUNT_NOT500_CHK") && sql.contains("CHECK (CC_AMOUNT <> 500)"),
+                    "DDL should contain the second column check constraint: " + Arrays.toString(ddl));
         }
         if (dict instanceof AbstractMySQLDictionary) {
-            assertTrue(sql.contains("COMMENT = 'CC TABLE COMMENT'"),
-                "DDL should contain the table comment: " + Arrays.toString(ddl));
-            assertTrue(sql.contains("COMMENT 'CC COLUMN COMMENT'"),
-                "DDL should contain the column comment: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("COMMENT = 'CC TABLE COMMENT'"),
+                    "DDL should contain the table comment: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("COMMENT 'CC COLUMN COMMENT'"),
+                    "DDL should contain the column comment: " + Arrays.toString(ddl));
         } else if (dict.supportsCommentOn) {
-            assertTrue(sql.contains("COMMENT ON TABLE") && sql.contains("'CC TABLE COMMENT'"),
-                "DDL should contain the table comment: " + Arrays.toString(ddl));
-            assertTrue(sql.contains("COMMENT ON COLUMN") && sql.contains("'CC COLUMN COMMENT'"),
-                "DDL should contain the column comment: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("COMMENT ON TABLE") && sql.contains("'CC TABLE COMMENT'"),
+                    "DDL should contain the table comment: " + Arrays.toString(ddl));
+            assertTrue(
+                    sql.contains("COMMENT ON COLUMN") && sql.contains("'CC COLUMN COMMENT'"),
+                    "DDL should contain the column comment: " + Arrays.toString(ddl));
         } else {
-            assertTrue(Arrays.stream(ddl).noneMatch(s -> s.toUpperCase(Locale.ROOT).startsWith("COMMENT ON")),
-                "DDL should not contain COMMENT ON statements: " + Arrays.toString(ddl));
+            assertTrue(
+                    Arrays.stream(ddl).noneMatch(s -> s.toUpperCase(Locale.ROOT).startsWith("COMMENT ON")),
+                    "DDL should not contain COMMENT ON statements: " + Arrays.toString(ddl));
         }
     }
 
@@ -132,8 +143,10 @@ class TestDdlCheckAndComment extends SingleEMFTestCase {
             e.setId(id);
             e.setAmount(amount);
             em.persist(e);
-            assertThrows(PersistenceException.class, () -> em.getTransaction().commit(),
-                "Amount " + amount + " should violate a check constraint");
+            assertThrows(
+                    PersistenceException.class,
+                    () -> em.getTransaction().commit(),
+                    "Amount " + amount + " should violate a check constraint");
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }

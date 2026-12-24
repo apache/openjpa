@@ -27,10 +27,8 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @author Abe White
  */
-public final class Id
-    extends OpenJPAId {
+public final class Id extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Localizer _loc = Localizer.forPackage(Id.class);
@@ -42,16 +40,19 @@ public final class Id
      * id instance, a stringified id, or a primary key value.
      */
     public static Id newInstance(Class cls, Object val) {
-        if (val instanceof Id)
+        if (val instanceof Id) {
             return (Id) val;
-        if (val instanceof String)
+        }
+        if (val instanceof String) {
             return new Id(cls, (String) val);
-        if (val instanceof Number)
+        }
+        if (val instanceof Number) {
             return new Id(cls, ((Number) val).longValue());
-        if (val == null)
+        }
+        if (val == null) {
             return new Id(cls, 0L);
-        throw new UserException(_loc.get("unknown-oid", cls, val,
-            val.getClass()));
+        }
+        throw new UserException(_loc.get("unknown-oid", cls, val, val.getClass()));
     }
 
     /**
@@ -67,8 +68,9 @@ public final class Id
      * instance.
      */
     public Id(String str, OpenJPAConfiguration conf, ClassLoader brokerLoader) {
-        this(str, (conf == null) ? brokerLoader : conf.
-            getClassResolverInstance().getClassLoader(Id.class, brokerLoader));
+        this(
+                str,
+                (conf == null) ? brokerLoader : conf.getClassResolverInstance().getClassLoader(Id.class, brokerLoader));
     }
 
     /**
@@ -76,12 +78,13 @@ public final class Id
      * instance.
      */
     public Id(String str, ClassLoader loader) {
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
-        if (str == null)
+        if (str == null) {
             _id = 0L;
-        else {
+        } else {
             int dash = str.indexOf(TYPE_VALUE_SEP);
             try {
                 type = Class.forName(str.substring(0, dash), true, loader);
@@ -99,13 +102,14 @@ public final class Id
     public Id(Class cls, String key) {
         super(cls);
 
-        if (key == null)
+        if (key == null) {
             _id = 0L;
-        else {
+        } else {
             // allow either stringified long or result of Id.toString
             int dash = key.indexOf(TYPE_VALUE_SEP);
-            if (dash > 0) // don't check for -1; might be negative number
+            if (dash > 0) { // don't check for -1; might be negative number
                 key = key.substring(dash + 1);
+            }
             _id = Long.parseLong(key);
         }
     }
@@ -153,5 +157,5 @@ public final class Id
     @Override
     protected boolean idEquals(OpenJPAId other) {
         return _id == ((Id) other)._id;
-	}
+    }
 }

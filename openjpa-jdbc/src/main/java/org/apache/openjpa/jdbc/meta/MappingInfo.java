@@ -64,8 +64,7 @@ public abstract class MappingInfo implements Serializable {
 
     private static final Object NULL = new Object();
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MappingInfo.class);
+    private static final Localizer _loc = Localizer.forPackage(MappingInfo.class);
 
     private String _strategy = null;
     private List<Column> _cols = null;
@@ -116,13 +115,14 @@ public abstract class MappingInfo implements Serializable {
      * Gets the columns whose table name matches the given table name.
      */
     public List<Column> getColumns(DBIdentifier tableName) {
-        if (_cols == null)
-        	return Collections.emptyList();
+        if (_cols == null) {
+            return Collections.emptyList();
+        }
         List<Column> result = new ArrayList<>();
         for (Column col : _cols) {
-        	if (DBIdentifier.equal(col.getTableIdentifier(),
-        			tableName))
-        		result.add(col);
+            if (DBIdentifier.equal(col.getTableIdentifier(), tableName)) {
+                result.add(col);
+            }
         }
         return result;
     }
@@ -165,12 +165,12 @@ public abstract class MappingInfo implements Serializable {
     /**
      *  Affirms if this instance represents an implicit relation. For example, a
      *  relation expressed as the value of primary key of the related class and
-	 *  not as object reference.
+     *  not as object reference.
      *
      * @since 1.3.0
      */
     public boolean isImplicitRelation() {
-    	return _implicitRelation;
+        return _implicitRelation;
     }
 
     /**
@@ -183,7 +183,7 @@ public abstract class MappingInfo implements Serializable {
      * @since 1.3.0
      */
     public void setImplicitRelation(boolean flag) {
-    	_implicitRelation |= flag;
+        _implicitRelation |= flag;
     }
 
     /**
@@ -198,8 +198,9 @@ public abstract class MappingInfo implements Serializable {
      */
     public void setForeignKey(ForeignKey fk) {
         _fk = fk;
-        if (fk != null && _join == JOIN_NONE)
+        if (fk != null && _join == JOIN_NONE) {
             _join = JOIN_FORWARD;
+        }
     }
 
     /**
@@ -316,36 +317,41 @@ public abstract class MappingInfo implements Serializable {
      * Copy missing info from the instance to this one.
      */
     public void copy(MappingInfo info) {
-        if (_strategy == null)
+        if (_strategy == null) {
             _strategy = info.getStrategy();
+        }
         if (_canIdx && _idx == null) {
-            if (info.getIndex() != null)
+            if (info.getIndex() != null) {
                 _idx = info.getIndex();
-            else
+            } else {
                 _canIdx = info.canIndex();
+            }
         }
         if (_canUnq && _unq == null) {
-            if (info.getUnique() != null)
+            if (info.getUnique() != null) {
                 _unq = info.getUnique();
-            else
+            } else {
                 _canUnq = info.canUnique();
+            }
         }
         if (_canFK && _fk == null) {
-            if (info.getForeignKey() != null)
+            if (info.getForeignKey() != null) {
                 _fk = info.getForeignKey();
-            else
+            } else {
                 _canFK = info.canForeignKey();
+            }
         }
         _implicitRelation = info.isImplicitRelation();
         List<Column> cols = getColumns();
         List<Column> icols = info.getColumns();
-        if (!icols.isEmpty() && (cols.isEmpty()
-            || cols.size() == icols.size())) {
-            if (cols.isEmpty())
+        if (!icols.isEmpty() && (cols.isEmpty() || cols.size() == icols.size())) {
+            if (cols.isEmpty()) {
                 cols = new ArrayList<>(icols.size());
+            }
             for (int i = 0; i < icols.size(); i++) {
-                if (cols.size() == i)
+                if (cols.size() == i) {
                     cols.add(new Column());
+                }
                 cols.get(i).copy(icols.get(i));
             }
             setColumns(cols);
@@ -358,12 +364,12 @@ public abstract class MappingInfo implements Serializable {
      */
     public boolean hasSchemaComponents() {
         return (_cols != null && !_cols.isEmpty())
-            || _idx != null
-            || _unq != null
-            || _fk != null
-            || !_canIdx
-            || !_canFK
-            || !_canUnq;
+                || _idx != null
+                || _unq != null
+                || _fk != null
+                || !_canIdx
+                || !_canFK
+                || !_canUnq;
     }
 
     /**
@@ -379,38 +385,42 @@ public abstract class MappingInfo implements Serializable {
         }
 
         Message msg = _loc.get("unexpected-cols", context);
-        if (die)
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
     /**
      * Assert that this info has the given strategy or no strategy.
      */
-    public void assertStrategy(MetaDataContext context, Object contextStrat,
-        Object expected, boolean die) {
-        if (contextStrat == expected)
+    public void assertStrategy(MetaDataContext context, Object contextStrat, Object expected, boolean die) {
+        if (contextStrat == expected) {
             return;
+        }
 
         String strat;
         if (contextStrat == null) {
-            if (_strategy == null)
+            if (_strategy == null) {
                 return;
-            if (_strategy.equals(expected.getClass().getName()))
+            }
+            if (_strategy.equals(expected.getClass().getName())) {
                 return;
-            if (expected instanceof Strategy
-                && _strategy.equals(((Strategy) expected).getAlias()))
+            }
+            if (expected instanceof Strategy && _strategy.equals(((Strategy) expected).getAlias())) {
                 return;
+            }
             strat = _strategy;
-        } else if (contextStrat instanceof Strategy)
+        } else if (contextStrat instanceof Strategy) {
             strat = ((Strategy) contextStrat).getAlias();
-        else
+        } else {
             strat = contextStrat.getClass().getName();
+        }
 
-        Message msg = _loc.get("unexpected-strategy", context, expected,
-            strat);
-        if (die)
+        Message msg = _loc.get("unexpected-strategy", context, expected, strat);
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
@@ -418,12 +428,14 @@ public abstract class MappingInfo implements Serializable {
      * Assert that the user did not try to place an index on this mapping.
      */
     public void assertNoIndex(MetaDataContext context, boolean die) {
-        if (_idx == null)
+        if (_idx == null) {
             return;
+        }
 
         Message msg = _loc.get("unexpected-index", context);
-        if (die)
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
@@ -432,12 +444,14 @@ public abstract class MappingInfo implements Serializable {
      * mapping.
      */
     public void assertNoUnique(MetaDataContext context, boolean die) {
-        if (_unq == null)
+        if (_unq == null) {
             return;
+        }
 
         Message msg = _loc.get("unexpected-unique", context);
-        if (die)
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
@@ -446,12 +460,14 @@ public abstract class MappingInfo implements Serializable {
      * or placed an implicit foreign key.
      */
     public void assertNoForeignKey(MetaDataContext context, boolean die) {
-        if (_fk == null || isImplicitRelation())
+        if (_fk == null || isImplicitRelation()) {
             return;
+        }
 
         Message msg = _loc.get("unexpected-fk", context);
-        if (die)
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
@@ -464,16 +480,19 @@ public abstract class MappingInfo implements Serializable {
             Column col;
             for (int i = 0; !join && i < _cols.size(); i++) {
                 col = _cols.get(i);
-                if (!DBIdentifier.isNull(col.getTargetIdentifier()))
+                if (!DBIdentifier.isNull(col.getTargetIdentifier())) {
                     join = true;
+                }
             }
         }
-        if (!join)
+        if (!join) {
             return;
+        }
 
         Message msg = _loc.get("unexpected-join", context);
-        if (die)
+        if (die) {
             throw new MetaDataException(msg);
+        }
         context.getRepository().getLog().warn(msg);
     }
 
@@ -488,27 +507,26 @@ public abstract class MappingInfo implements Serializable {
      * @deprecated
      */
     @Deprecated
-    public Table createTable(MetaDataContext context, TableDefaults def,
-        String schemaName, String given, boolean adapt) {
-        return createTable(context, def, DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(given), adapt);
+    public Table createTable(
+            MetaDataContext context, TableDefaults def, String schemaName, String given, boolean adapt) {
+        return createTable(context, def, DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(given), adapt);
     }
 
-    public Table createTable(MetaDataContext context, TableDefaults def,
-        DBIdentifier schemaName, DBIdentifier given, boolean adapt) {
+    public Table createTable(
+            MetaDataContext context, TableDefaults def, DBIdentifier schemaName, DBIdentifier given, boolean adapt) {
         MappingRepository repos = (MappingRepository) context.getRepository();
-        if (DBIdentifier.isNull(given) && (def == null || (!adapt
-            && !repos.getMappingDefaults().defaultMissingInfo())))
+        if (DBIdentifier.isNull(given)
+                && (def == null || (!adapt && !repos.getMappingDefaults().defaultMissingInfo()))) {
             throw new MetaDataException(_loc.get("no-table", context));
+        }
         // the given names may not be named for the dictionary yet
         DBDictionary dict = repos.getDBDictionary();
         given = dict.normalize(given);
         schemaName = dict.normalize(schemaName);
 
         if (DBIdentifier.isNull(schemaName)) {
-            //Check the configuration first for a set Schema to use
-            schemaName = Schemas.getNewTableSchemaIdentifier((JDBCConfiguration)
-                repos.getConfiguration());
+            // Check the configuration first for a set Schema to use
+            schemaName = Schemas.getNewTableSchemaIdentifier((JDBCConfiguration) repos.getConfiguration());
 
             // If the schemaName is still NULL type then check for a system default schema name
             // and if available use it.
@@ -523,8 +541,9 @@ public abstract class MappingInfo implements Serializable {
         Schema schema = null;
         if (DBIdentifier.isNull(given)) {
             schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 schema = group.addSchema(schemaName);
+            }
             given = def.getIdentifier(schema);
         }
 
@@ -541,20 +560,24 @@ public abstract class MappingInfo implements Serializable {
         // look for named table using full name and findTable, which allows
         // the dynamic schema factory to create the table if needed
         Table table = group.findTable(path);
-        if (table != null)
+        if (table != null) {
             return table;
-        if (!adapt)
+        }
+        if (!adapt) {
             throw new MetaDataException(_loc.get("bad-table", given, context));
+        }
 
         // named table doesn't exist; create it
         if (schema == null) {
             schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 schema = group.addSchema(schemaName);
+            }
         }
         table = schema.getTable(given);
-        if (table == null)
+        if (table == null) {
             table = schema.addTable(given);
+        }
         return table;
     }
 
@@ -568,11 +591,12 @@ public abstract class MappingInfo implements Serializable {
      * @param table the table for the columns
      * @param adapt whether we can modify the existing mapping or schema
      */
-    protected Column[] createColumns(MetaDataContext context, String prefix,
-        Column[] tmplates, Table table, boolean adapt) {
+    protected Column[] createColumns(
+            MetaDataContext context, String prefix, Column[] tmplates, Table table, boolean adapt) {
         assertTable(context, table);
-        if (prefix == null)
+        if (prefix == null) {
             prefix = "generic";
+        }
 
         // the user has to give the right number of expected columns for this
         // mapping, or none at all if we're adapting.  can't just given one of
@@ -580,21 +604,24 @@ public abstract class MappingInfo implements Serializable {
         // applies to
         List<Column> given = getColumns();
 
-        if (context instanceof FieldMapping && ((FieldMapping)context).hasMapsIdCols())
-            given = ((FieldMapping)context).getValueInfo().getMapsIdColumns();
+        if (context instanceof FieldMapping && ((FieldMapping) context).hasMapsIdCols()) {
+            given = ((FieldMapping) context).getValueInfo().getMapsIdColumns();
+        }
 
-        boolean fill = ((MappingRepository) context.getRepository()).
-            getMappingDefaults().defaultMissingInfo();
-        if ((!given.isEmpty() || (!adapt && !fill))
-            && given.size() != tmplates.length) {
+        boolean fill = ((MappingRepository) context.getRepository())
+                .getMappingDefaults()
+                .defaultMissingInfo();
+        if ((!given.isEmpty() || (!adapt && !fill)) && given.size() != tmplates.length) {
             // also consider when this info has columns from multiple tables
             given = getColumns(table.getIdentifier());
             if ((!adapt && !fill) && given.size() != tmplates.length) {
                 // try default table
                 given = getColumns("");
                 if ((!adapt && !fill) && given.size() != tmplates.length) {
-                    throw new MetaDataException(_loc.get(prefix + "-num-cols",
-                            context, String.valueOf(tmplates.length),
+                    throw new MetaDataException(_loc.get(
+                            prefix + "-num-cols",
+                            context,
+                            String.valueOf(tmplates.length),
                             String.valueOf(given.size())));
                 }
             }
@@ -605,8 +632,7 @@ public abstract class MappingInfo implements Serializable {
         Column col;
         for (int i = 0; i < tmplates.length; i++) {
             col = (given.isEmpty()) ? null : given.get(i);
-            cols[i] = mergeColumn(context, prefix, tmplates[i], true, col,
-                table, adapt, fill);
+            cols[i] = mergeColumn(context, prefix, tmplates[i], true, col, table, adapt, fill);
             setIOFromColumnFlags(col, i);
         }
         return cols;
@@ -616,13 +642,16 @@ public abstract class MappingInfo implements Serializable {
      * Set the proper internal column I/O metadata for the given column's flags.
      */
     private void setIOFromColumnFlags(Column col, int i) {
-        if (col == null || (!col.getFlag(Column.FLAG_UNINSERTABLE)
-            && !col.getFlag(Column.FLAG_UNUPDATABLE)
-            && !col.isNotNull()))
+        if (col == null
+                || (!col.getFlag(Column.FLAG_UNINSERTABLE)
+                        && !col.getFlag(Column.FLAG_UNUPDATABLE)
+                        && !col.isNotNull())) {
             return;
+        }
 
-        if (_io == null)
+        if (_io == null) {
             _io = new ColumnIO();
+        }
         _io.setInsertable(i, !col.getFlag(Column.FLAG_UNINSERTABLE));
         _io.setUpdatable(i, !col.getFlag(Column.FLAG_UNUPDATABLE));
         _io.setNullInsertable(i, !col.isNotNull());
@@ -633,8 +662,9 @@ public abstract class MappingInfo implements Serializable {
      * Assert that the given table is non-null.
      */
     private static void assertTable(MetaDataContext context, Table table) {
-        if (table == null)
+        if (table == null) {
             throw new MetaDataException(_loc.get("unmapped", context));
+        }
     }
 
     /**
@@ -650,16 +680,22 @@ public abstract class MappingInfo implements Serializable {
      * @param adapt whether we can modify the existing mapping or schema
      * @param fill whether to default missing column information
      */
-    protected static Column mergeColumn(MetaDataContext context, String prefix,
-        Column tmplate, boolean compat, Column given, Table table,
-        boolean adapt, boolean fill) {
+    protected static Column mergeColumn(
+            MetaDataContext context,
+            String prefix,
+            Column tmplate,
+            boolean compat,
+            Column given,
+            Table table,
+            boolean adapt,
+            boolean fill) {
         assertTable(context, table);
 
         // if not adapting must provide column name at a minimum
         DBIdentifier colName = (given == null) ? DBIdentifier.NULL : given.getIdentifier();
-        if (DBIdentifier.isNull(colName) && !adapt && !fill)
-            throw new MetaDataException(_loc.get(prefix + "-no-col-name",
-                context));
+        if (DBIdentifier.isNull(colName) && !adapt && !fill) {
+            throw new MetaDataException(_loc.get(prefix + "-no-col-name", context));
+        }
 
         MappingRepository repos = (MappingRepository) context.getRepository();
         DBDictionary dict = repos.getDBDictionary();
@@ -667,16 +703,16 @@ public abstract class MappingInfo implements Serializable {
         // determine the column name based on given info, or template if none;
         // also make sure that if the user gave a column name, he didn't try
         // to put the column in an unexpected table
-        if (DBIdentifier.isNull(colName))
+        if (DBIdentifier.isNull(colName)) {
             colName = tmplate.getIdentifier();
+        }
         // the template name was not named for the dictionary yet
         colName = dict.normalize(colName);
         QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(colName);
         if (path.isUnqualifiedColumn()) {
             colName = path.getIdentifier();
         } else if (!DBIdentifier.isNull(path.getObjectTableName())) {
-            findTable(context, path.getObjectTableName(), table,
-                null, null);
+            findTable(context, path.getObjectTableName(), table, null, null);
             colName = path.getUnqualifiedName();
         }
 
@@ -689,19 +725,17 @@ public abstract class MappingInfo implements Serializable {
             // should seldom if ever occur as long as the database dictionaries
             // are kept up-to-date.
             //
-            if ((colName.getName().length() > dict.maxColumnNameLength) ||
-               dict.getInvalidColumnWordSet().contains(DBIdentifier.toUpper(colName).getName()) &&
-              !(table.getClass().getName().contains("DynamicTable"))) {
-                colName=dict.getValidColumnName(colName, new Table());
+            if ((colName.getName().length() > dict.maxColumnNameLength)
+                    || dict.getInvalidColumnWordSet()
+                                    .contains(DBIdentifier.toUpper(colName).getName())
+                            && !(table.getClass().getName().contains("DynamicTable"))) {
+                colName = dict.getValidColumnName(colName, new Table());
                 col = table.getColumn(colName);
                 if (col == null && !adapt) {
-                    throw new MetaDataException(_loc.
-                        get(prefix + "-bad-col-name", context, colName, table));
+                    throw new MetaDataException(_loc.get(prefix + "-bad-col-name", context, colName, table));
                 }
-            }
-            else {
-                throw new MetaDataException(_loc.
-                    get(prefix + "-bad-col-name", context, colName, table));
+            } else {
+                throw new MetaDataException(_loc.get(prefix + "-bad-col-name", context, colName, table));
             }
         }
 
@@ -712,13 +746,11 @@ public abstract class MappingInfo implements Serializable {
         if (type == Types.OTHER) {
             int precis = 0;
             int scale = 0;
-            if(given != null) {
+            if (given != null) {
                 precis = given.getSize();
                 scale = given.getDecimalDigits();
             }
-            type =
-                dict.getJDBCType(tmplate.getJavaType(), size == -1, precis,
-                    scale, tmplate.isXML());
+            type = dict.getJDBCType(tmplate.getJavaType(), size == -1, precis, scale, tmplate.isXML());
         }
 
         boolean ttype = true;
@@ -726,8 +758,9 @@ public abstract class MappingInfo implements Serializable {
         int otype = type;
         String typeName = tmplate.getTypeName();
         Boolean notNull = null;
-        if (tmplate.isNotNullExplicit())
+        if (tmplate.isNotNullExplicit()) {
             notNull = (tmplate.isNotNull()) ? Boolean.TRUE : Boolean.FALSE;
+        }
         int decimals = tmplate.getDecimalDigits();
         int secondPrecision = tmplate.getSecondPrecision();
         String options = tmplate.getOptions();
@@ -741,37 +774,44 @@ public abstract class MappingInfo implements Serializable {
             // the expected column type
             if (given.getType() != Types.OTHER) {
                 ttype = false;
-                if (compat && !given.isCompatible(type, typeName, size,
-                    decimals)) {
+                if (compat && !given.isCompatible(type, typeName, size, decimals)) {
                     Log log = repos.getLog();
-                    if (log.isWarnEnabled())
-                        log.warn(_loc.get(prefix + "-incompat-col",
-                            context, colName, Schemas.getJDBCName(type)));
+                    if (log.isWarnEnabled()) {
+                        log.warn(_loc.get(prefix + "-incompat-col", context, colName, Schemas.getJDBCName(type)));
+                    }
                 }
                 otype = given.getType();
                 type = dict.getPreferredType(otype);
             }
             typeName = given.getTypeName();
-            if (given.getSize() > 0)
+            if (given.getSize() > 0) {
                 size = given.getSize();
+            }
             decimals = given.getDecimalDigits();
-            if (given.getSecondPrecision() >= 0)
+            if (given.getSecondPrecision() >= 0) {
                 secondPrecision = given.getSecondPrecision();
-            if (given.getOptions() != null)
+            }
+            if (given.getOptions() != null) {
                 options = given.getOptions();
+            }
 
             // leave this info as the template defaults unless the user
             // explicitly turns it on in the given column
-            if (given.isNotNullExplicit())
+            if (given.isNotNullExplicit()) {
                 notNull = (given.isNotNull()) ? Boolean.TRUE : Boolean.FALSE;
-            if (given.getDefaultString() != null)
+            }
+            if (given.getDefaultString() != null) {
                 defStr = given.getDefaultString();
-            if (given.isAutoAssigned())
+            }
+            if (given.isAutoAssigned()) {
                 autoAssign = true;
-            if (given.isRelationId())
+            }
+            if (given.isRelationId()) {
                 relationId = true;
-            if (given.isImplicitRelation())
+            }
+            if (given.isImplicitRelation()) {
                 implicitRelation = true;
+            }
         }
 
         // default char column size if original type is char (test original
@@ -779,8 +819,8 @@ public abstract class MappingInfo implements Serializable {
         // to an unsized varchar, which is supported by some dbs); a Java
         // char stored as CHAR holds a single character (OPENJPA-3033)
         if (size == 0 && (otype == Types.VARCHAR || otype == Types.CHAR)) {
-            if (otype == Types.CHAR && (tmplate.getJavaType() == JavaTypes.CHAR
-                || tmplate.getJavaType() == JavaTypes.CHAR_OBJ)) {
+            if (otype == Types.CHAR
+                    && (tmplate.getJavaType() == JavaTypes.CHAR || tmplate.getJavaType() == JavaTypes.CHAR_OBJ)) {
                 size = 1;
             } else {
                 size = dict.characterColumnSize;
@@ -791,19 +831,15 @@ public abstract class MappingInfo implements Serializable {
         if (col == null) {
             col = table.addColumn(colName);
             col.setType(type);
-        } else if ((compat || !ttype) &&
-                !col.isCompatible(type, typeName, size, decimals)) {
+        } else if ((compat || !ttype) && !col.isCompatible(type, typeName, size, decimals)) {
             // When multiple mappings share the same column with different
             // enum types (ORDINAL=SMALLINT vs STRING=VARCHAR), always
             // resolve to VARCHAR since it can hold both ordinal numbers
             // as strings and enum name strings.
             int existingType = col.getType();
-            boolean isExistingVarchar = existingType == Types.VARCHAR
-                    || existingType == Types.CHAR
-                    || existingType == Types.LONGVARCHAR;
-            boolean isNewVarchar = type == Types.VARCHAR
-                    || type == Types.CHAR
-                    || type == Types.LONGVARCHAR;
+            boolean isExistingVarchar =
+                    existingType == Types.VARCHAR || existingType == Types.CHAR || existingType == Types.LONGVARCHAR;
+            boolean isNewVarchar = type == Types.VARCHAR || type == Types.CHAR || type == Types.LONGVARCHAR;
 
             if (isExistingVarchar && isNumericType(type)) {
                 // Existing VARCHAR, new wants numeric: keep VARCHAR
@@ -817,13 +853,14 @@ public abstract class MappingInfo implements Serializable {
                 }
                 keepExistingType = true;
             } else {
-                Message msg = _loc.get(prefix + "-bad-col", context,
-                    Schemas.getJDBCName(type), col.getDescription());
-                if (!adapt && !dict.disableSchemaFactoryColumnTypeErrors)
+                Message msg = _loc.get(prefix + "-bad-col", context, Schemas.getJDBCName(type), col.getDescription());
+                if (!adapt && !dict.disableSchemaFactoryColumnTypeErrors) {
                     throw new MetaDataException(msg);
+                }
                 Log log = repos.getLog();
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(msg);
+                }
                 col.setType(type);
             }
         } else if (given != null && given.getType() != Types.OTHER) {
@@ -835,19 +872,17 @@ public abstract class MappingInfo implements Serializable {
         // an existing column, since we don't get this from the DB.
         // When we preserved the existing VARCHAR type above, also preserve
         // its java type (STRING) so that handlers can store data correctly.
-        if (compat && !keepExistingType)
+        if (compat && !keepExistingType) {
             col.setJavaType(tmplate.getJavaType());
-        else if (col.getJavaType() == JavaTypes.OBJECT) {
-            if (given != null && given.getJavaType() != JavaTypes.OBJECT)
+        } else if (col.getJavaType() == JavaTypes.OBJECT) {
+            if (given != null && given.getJavaType() != JavaTypes.OBJECT) {
                 col.setJavaType(given.getJavaType());
-            else {
-                int derivedType = JavaTypes.getTypeCode
-                    (Schemas.getJavaType(col.getType(), col.getSize(),
-                        col.getDecimalDigits()));
+            } else {
+                int derivedType = JavaTypes.getTypeCode(
+                        Schemas.getJavaType(col.getType(), col.getSize(), col.getDecimalDigits()));
                 // If the SQL type couldn't determine a specific Java type
                 // (e.g., Types.OTHER for UUID), use the template's Java type
-                if (derivedType == JavaTypes.OBJECT
-                        && tmplate.getJavaType() != JavaTypes.OBJECT) {
+                if (derivedType == JavaTypes.OBJECT && tmplate.getJavaType() != JavaTypes.OBJECT) {
                     col.setJavaType(tmplate.getJavaType());
                 } else {
                     col.setJavaType(derivedType);
@@ -861,30 +896,38 @@ public abstract class MappingInfo implements Serializable {
 
         // we need this for runtime, and the dynamic schema factory might
         // not know it, so set it even if not adapting
-        if (defStr != null)
+        if (defStr != null) {
             col.setDefaultString(defStr);
-        if (notNull != null)
+        }
+        if (notNull != null) {
             col.setNotNull(notNull);
+        }
 
         // secondPrecision and options are always set regardless of adapt mode,
         // as they're needed at runtime for SQL generation
-        if (secondPrecision >= 0)
+        if (secondPrecision >= 0) {
             col.setSecondPrecision(secondPrecision);
-        if (options != null)
+        }
+        if (options != null) {
             col.setOptions(options);
+        }
 
         // add other details if adapting
         if (adapt) {
-            if (typeName != null)
+            if (typeName != null) {
                 col.setTypeName(typeName);
-            if (size != 0)
+            }
+            if (size != 0) {
                 col.setSize(size);
-            if (decimals != 0)
+            }
+            if (decimals != 0) {
                 col.setDecimalDigits(decimals);
+            }
         }
 
-        if (tmplate.hasComment())
+        if (tmplate.hasComment()) {
             col.setComment(tmplate.getComment());
+        }
         if (given != null) {
             if (given.getComment() != null) {
                 col.setComment(given.getComment());
@@ -893,8 +936,9 @@ public abstract class MappingInfo implements Serializable {
                 col.addCheckConstraint(check);
             }
         }
-        if (tmplate.isXML())
+        if (tmplate.isXML()) {
             col.setXML(tmplate.isXML());
+        }
         return col;
     }
 
@@ -954,38 +998,41 @@ public abstract class MappingInfo implements Serializable {
      * @param rel if we're finding the target table of a join, the
      * joined-to type; allows us to also look in its superclass tables
      */
-    private static Table findTable(MetaDataContext context, DBIdentifier name,
-        Table expected, Table inverse, ClassMapping rel) {
+    private static Table findTable(
+            MetaDataContext context, DBIdentifier name, Table expected, Table inverse, ClassMapping rel) {
         // is this the expected table?
-        if (expected == null && rel != null)
+        if (expected == null && rel != null) {
             expected = rel.getTable();
-        if (expected != null && isTableName(name, expected))
+        }
+        if (expected != null && isTableName(name, expected)) {
             return expected;
+        }
 
         // check for inverse
-        if (inverse != null && isTableName(name, inverse))
+        if (inverse != null && isTableName(name, inverse)) {
             return inverse;
+        }
 
         // superclass table?
-        if (rel != null)
+        if (rel != null) {
             rel = rel.getJoinablePCSuperclassMapping();
+        }
         while (rel != null) {
-            if (isTableName(name, rel.getTable()))
+            if (isTableName(name, rel.getTable())) {
                 return rel.getTable();
+            }
             rel = rel.getJoinablePCSuperclassMapping();
         }
 
         // none of the possible tables
-        throw new MetaDataException(_loc.get("col-wrong-table", context,
-            expected, name.getName()));
+        throw new MetaDataException(_loc.get("col-wrong-table", context, expected, name.getName()));
     }
 
     /**
      * Return whether the given name matches the given table.
      */
     private static boolean isTableName(DBIdentifier name, Table table) {
-        return DBIdentifier.equal(name, table.getIdentifier())
-            || DBIdentifier.equal(name, table.getFullIdentifier());
+        return DBIdentifier.equal(name, table.getIdentifier()) || DBIdentifier.equal(name, table.getFullIdentifier());
     }
 
     /**
@@ -1012,16 +1059,16 @@ public abstract class MappingInfo implements Serializable {
      * @param cols the indexed columns
      * @param adapt whether we can modify the existing mapping or schema
      */
-    protected Index createIndex(MetaDataContext context, String prefix,
-        Index tmplate, Column[] cols, boolean adapt) {
-        if (prefix == null)
+    protected Index createIndex(MetaDataContext context, String prefix, Index tmplate, Column[] cols, boolean adapt) {
+        if (prefix == null) {
             prefix = "generic";
+        }
 
         // can't create an index if there are no cols
         if (cols == null || cols.length == 0) {
-            if (_idx != null)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-no-index-cols", context));
+            if (_idx != null) {
+                throw new MetaDataException(_loc.get(prefix + "-no-index-cols", context));
+            }
             return null;
         }
 
@@ -1038,11 +1085,12 @@ public abstract class MappingInfo implements Serializable {
 
         // remove existing index?
         if (!_canIdx) {
-            if (exist == null)
+            if (exist == null) {
                 return null;
-            if (!adapt)
-                throw new MetaDataException(_loc.get(prefix + "-index-exists",
-                    context));
+            }
+            if (!adapt) {
+                throw new MetaDataException(_loc.get(prefix + "-index-exists", context));
+            }
             table.removeIndex(exist);
             return null;
         }
@@ -1050,9 +1098,9 @@ public abstract class MappingInfo implements Serializable {
         // if we have an existing index, merge given info into it
         if (exist != null) {
             if (_idx != null && _idx.isUnique() && !exist.isUnique()) {
-                if (!adapt)
-                    throw new MetaDataException(_loc.get(prefix
-                        + "-index-not-unique", context));
+                if (!adapt) {
+                    throw new MetaDataException(_loc.get(prefix + "-index-not-unique", context));
+                }
                 exist.setUnique(true);
             }
             return exist;
@@ -1061,8 +1109,9 @@ public abstract class MappingInfo implements Serializable {
         // if no defaults return null
         MappingRepository repos = (MappingRepository) context.getRepository();
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
-        if (_idx == null && (tmplate == null || (!adapt && !fill)))
+        if (_idx == null && (tmplate == null || (!adapt && !fill))) {
             return null;
+        }
 
         DBIdentifier name = DBIdentifier.NULL;
         boolean unq;
@@ -1072,8 +1121,9 @@ public abstract class MappingInfo implements Serializable {
             unq = _idx.isUnique();
             options = _idx.getOptions();
             // preserve multiple columns if they are specified in the index
-            if (_idx.getColumns() != null && _idx.getColumns().length > 1)
+            if (_idx.getColumns() != null && _idx.getColumns().length > 1) {
                 cols = _idx.getColumns();
+            }
         } else {
             unq = tmplate.isUnique();
             options = tmplate.getOptions();
@@ -1095,8 +1145,9 @@ public abstract class MappingInfo implements Serializable {
         // Copy per-column sort direction from template
         if (tmplate != null) {
             for (Column col : cols) {
-                if (tmplate.isColumnDescending(col))
+                if (tmplate.isColumnDescending(col)) {
                     idx.setColumnSortDirection(col.getIdentifier(), true);
+                }
             }
         }
         return idx;
@@ -1112,16 +1163,17 @@ public abstract class MappingInfo implements Serializable {
      * @param cols the constraint columns
      * @param adapt whether we can modify the existing mapping or schema
      */
-    protected Unique createUnique(MetaDataContext context, String prefix,
-        Unique tmplate, Column[] cols, boolean adapt) {
-        if (prefix == null)
+    protected Unique createUnique(
+            MetaDataContext context, String prefix, Unique tmplate, Column[] cols, boolean adapt) {
+        if (prefix == null) {
             prefix = "generic";
+        }
 
         // can't create a constraint if there are no cols
         if (cols == null || cols.length == 0) {
-            if (_unq != null || tmplate != null)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-no-unique-cols", context));
+            if (_unq != null || tmplate != null) {
+                throw new MetaDataException(_loc.get(prefix + "-no-unique-cols", context));
+            }
             return null;
         }
 
@@ -1138,25 +1190,28 @@ public abstract class MappingInfo implements Serializable {
 
         // remove existing unique?
         if (!_canUnq) {
-            if (exist == null)
+            if (exist == null) {
                 return null;
-            if (!adapt)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-unique-exists", context));
+            }
+            if (!adapt) {
+                throw new MetaDataException(_loc.get(prefix + "-unique-exists", context));
+            }
             table.removeUnique(exist);
             return null;
         }
 
         // no defaults; return existing constraint (if any)
-        if (tmplate == null && _unq == null)
+        if (tmplate == null && _unq == null) {
             return exist;
+        }
 
         MappingRepository repos = (MappingRepository) context.getRepository();
         if (exist != null) {
             if (_unq != null && _unq.isDeferred() && !exist.isDeferred()) {
                 Log log = repos.getLog();
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(_loc.get(prefix + "-defer-unique", context));
+                }
             }
             return exist;
         }
@@ -1165,14 +1220,16 @@ public abstract class MappingInfo implements Serializable {
         DBDictionary dict = repos.getDBDictionary();
         if (_unq != null && !dict.supportsUniqueConstraints) {
             Log log = repos.getLog();
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(_loc.get(prefix + "-unique-support", context));
+            }
             return null;
         }
 
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
-        if (!adapt && !fill && _unq == null)
+        if (!adapt && !fill && _unq == null) {
             return null;
+        }
 
         DBIdentifier name = DBIdentifier.NULL;
         boolean deferred;
@@ -1189,15 +1246,15 @@ public abstract class MappingInfo implements Serializable {
 
         if (deferred && !dict.supportsDeferredConstraints) {
             Log log = repos.getLog();
-            if (log.isWarnEnabled())
-                log.warn(_loc.get(prefix + "-create-defer-unique",
-                    context, dict.platform));
+            if (log.isWarnEnabled()) {
+                log.warn(_loc.get(prefix + "-create-defer-unique", context, dict.platform));
+            }
             deferred = false;
         }
 
         if (DBIdentifier.isEmpty(name)) {
-        	name = cols[0].getIdentifier();
-        	name = repos.getDBDictionary().getValidUniqueName(name, table);
+            name = cols[0].getIdentifier();
+            name = repos.getDBDictionary().getValidUniqueName(name, table);
         }
 
         Unique unq = table.addUnique(name);
@@ -1222,16 +1279,23 @@ public abstract class MappingInfo implements Serializable {
      * @param inversable whether the foreign key can be inversed
      * @param adapt whether we can modify the existing mapping or schema
      */
-    protected ForeignKey createForeignKey(MetaDataContext context,
-        String prefix, List<Column> given, ForeignKeyDefaults def, Table table,
-        ClassMapping cls, ClassMapping rel, boolean inversable, boolean adapt) {
+    protected ForeignKey createForeignKey(
+            MetaDataContext context,
+            String prefix,
+            List<Column> given,
+            ForeignKeyDefaults def,
+            Table table,
+            ClassMapping cls,
+            ClassMapping rel,
+            boolean inversable,
+            boolean adapt) {
         assertTable(context, table);
-        if (prefix == null)
+        if (prefix == null) {
             prefix = "generic";
+        }
 
         // collect the foreign key columns and their targets
-        Object[][] joins = createJoins(context, prefix, table, cls, rel,
-            given, def, inversable, adapt);
+        Object[][] joins = createJoins(context, prefix, table, cls, rel, given, def, inversable, adapt);
         _join = JOIN_FORWARD;
 
         // establish local table using any join between two columns; if we only
@@ -1247,17 +1311,17 @@ public abstract class MappingInfo implements Serializable {
                 if (!localSet) {
                     local = tmp;
                     localSet = true;
+                } else if (tmp != local) {
+                    throw new MetaDataException(_loc.get(prefix + "-mult-fk-tables", context, local, tmp));
                 }
-                else if (tmp != local)
-                    throw new MetaDataException(_loc.get(prefix
-                            + "-mult-fk-tables", context, local, tmp));
                 foreign = ((Column) objects[1]).getTable();
 
-                if (objects[2] == Boolean.TRUE)
+                if (objects[2] == Boolean.TRUE) {
                     _join = JOIN_INVERSE;
-            }
-            else
+                }
+            } else {
                 constant = true;
+            }
         }
 
         // if this is not a constant join, look for existing foreign key
@@ -1287,25 +1351,28 @@ public abstract class MappingInfo implements Serializable {
         if (exist != null) {
             // make existing key logical?
             if (!_canFK) {
-                if (exist.getDeleteAction() != ForeignKey.ACTION_NONE && !adapt)
-                    throw new MetaDataException(_loc.get(prefix
-                        + "-fk-exists", context));
+                if (exist.getDeleteAction() != ForeignKey.ACTION_NONE && !adapt) {
+                    throw new MetaDataException(_loc.get(prefix + "-fk-exists", context));
+                }
                 exist.setDeleteAction(ForeignKey.ACTION_NONE);
             }
 
             if (_fk != null && _fk.isDeferred() && !exist.isDeferred()) {
                 Log log = repos.getLog();
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(_loc.get(prefix + "-defer-fk", context));
+                }
             }
 
             // allow user-given info to override existing key if we're adapting;
             // template info cannot override existing key
             if (adapt && _fk != null) {
-                if (_fk.getUpdateAction() != ForeignKey.ACTION_NONE)
+                if (_fk.getUpdateAction() != ForeignKey.ACTION_NONE) {
                     exist.setUpdateAction(_fk.getUpdateAction());
-                if (_fk.getDeleteAction() != ForeignKey.ACTION_NONE)
+                }
+                if (_fk.getDeleteAction() != ForeignKey.ACTION_NONE) {
                     exist.setDeleteAction(_fk.getDeleteAction());
+                }
             }
             setIOFromJoins(exist, joins);
             return exist;
@@ -1318,8 +1385,7 @@ public abstract class MappingInfo implements Serializable {
         String definition = null;
         String options = null;
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
-        ForeignKey tmplate = (def == null) ? null
-            : def.get(local, foreign, _join == JOIN_INVERSE);
+        ForeignKey tmplate = (def == null) ? null : def.get(local, foreign, _join == JOIN_INVERSE);
         if (_fk != null && (tmplate == null || (!adapt && !fill))) {
             // if not adapting or no template info use given data
             name = _fk.getIdentifier();
@@ -1340,33 +1406,36 @@ public abstract class MappingInfo implements Serializable {
             } else if (_fk != null && tmplate != null) {
                 // merge user and template data, always letting user info win
                 name = _fk.getIdentifier();
-                if (DBIdentifier.isNull(name) && !DBIdentifier.isNull(tmplate.getIdentifier()))
+                if (DBIdentifier.isNull(name) && !DBIdentifier.isNull(tmplate.getIdentifier())) {
                     name = tmplate.getIdentifier();
+                }
                 delAction = _fk.getDeleteAction();
-                if (delAction == ForeignKey.ACTION_NONE)
+                if (delAction == ForeignKey.ACTION_NONE) {
                     delAction = tmplate.getDeleteAction();
+                }
                 upAction = _fk.getUpdateAction();
-                if (upAction == ForeignKey.ACTION_NONE)
+                if (upAction == ForeignKey.ACTION_NONE) {
                     upAction = tmplate.getUpdateAction();
+                }
                 deferred = _fk.isDeferred();
                 definition = _fk.getDefinition();
                 options = _fk.getOptions();
             }
         }
 
-        if (!dict.supportsDeleteAction(delAction)
-            || !dict.supportsUpdateAction(upAction)) {
+        if (!dict.supportsDeleteAction(delAction) || !dict.supportsUpdateAction(upAction)) {
             Log log = repos.getLog();
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(_loc.get(prefix + "-unsupported-fk-action", context));
+            }
             delAction = ForeignKey.ACTION_NONE;
             upAction = ForeignKey.ACTION_NONE;
         }
         if (deferred && !dict.supportsDeferredConstraints) {
             Log log = repos.getLog();
-            if (log.isWarnEnabled())
-                log.warn(_loc.get(prefix + "-create-defer-fk",
-                    context, dict.platform));
+            if (log.isWarnEnabled()) {
+                log.warn(_loc.get(prefix + "-create-defer-fk", context, dict.platform));
+            }
             deferred = false;
         }
 
@@ -1382,12 +1451,13 @@ public abstract class MappingInfo implements Serializable {
         Column col;
         for (Object[] join : joins) {
             col = (Column) join[0];
-            if (join[1] instanceof Column)
+            if (join[1] instanceof Column) {
                 fk.join(col, (Column) join[1]);
-            else if ((join[2] == Boolean.TRUE) != (_join == JOIN_INVERSE))
+            } else if ((join[2] == Boolean.TRUE) != (_join == JOIN_INVERSE)) {
                 fk.joinConstant(join[1], col);
-            else
+            } else {
                 fk.joinConstant(col, join[1]);
+            }
         }
         setIOFromJoins(fk, joins);
         return fk;
@@ -1399,19 +1469,21 @@ public abstract class MappingInfo implements Serializable {
     private void setIOFromJoins(ForeignKey fk, Object[][] joins) {
         List<Column> cols = getColumns();
         _io = null;
-        if (cols.isEmpty())
+        if (cols.isEmpty()) {
             return;
+        }
 
         int constIdx = 0;
         int idx;
         for (int i = 0; i < joins.length; i++) {
             // const columns are indexed after std join columns in fk IO
-            if (joins[i][1]instanceof Column)
+            if (joins[i][1] instanceof Column) {
                 idx = i - constIdx;
-            else if ((joins[i][2] == Boolean.TRUE) == (_join == JOIN_INVERSE))
+            } else if ((joins[i][2] == Boolean.TRUE) == (_join == JOIN_INVERSE)) {
                 idx = fk.getColumns().length + constIdx++;
-            else
+            } else {
                 continue;
+            }
             setIOFromColumnFlags(cols.get(i), idx);
         }
     }
@@ -1434,18 +1506,25 @@ public abstract class MappingInfo implements Serializable {
      * constant), and the third is {@link Boolean#TRUE} if
      * this is an inverse join
      */
-    private Object[][] createJoins(MetaDataContext context,
-        String prefix, Table table, ClassMapping cls, ClassMapping rel,
-        List<Column> given, ForeignKeyDefaults def, boolean inversable, boolean adapt) {
+    private Object[][] createJoins(
+            MetaDataContext context,
+            String prefix,
+            Table table,
+            ClassMapping cls,
+            ClassMapping rel,
+            List<Column> given,
+            ForeignKeyDefaults def,
+            boolean inversable,
+            boolean adapt) {
         MappingRepository repos = (MappingRepository) context.getRepository();
         boolean fill = repos.getMappingDefaults().defaultMissingInfo();
         Object[][] joins;
 
         // if no columns given, just create mirrors of target columns
         if (given.isEmpty()) {
-            if (!adapt && !fill)
-                throw new MetaDataException(_loc.get(prefix + "-no-fk-cols",
-                    context));
+            if (!adapt && !fill) {
+                throw new MetaDataException(_loc.get(prefix + "-no-fk-cols", context));
+            }
 
             Column[] targets = rel.getPrimaryKeyColumns();
             joins = new Object[targets.length][3];
@@ -1459,11 +1538,10 @@ public abstract class MappingInfo implements Serializable {
                 tmplate.setSize(targets[i].getSize());
                 tmplate.setDecimalDigits(targets[i].getDecimalDigits());
 
-                if (def != null)
-                    def.populate(table, rel.getTable(), tmplate, targets[i],
-                        false, i, targets.length);
-                joins[i][0] = mergeColumn(context, prefix, tmplate, true,
-                    null, table, adapt, fill);
+                if (def != null) {
+                    def.populate(table, rel.getTable(), tmplate, targets[i], false, i, targets.length);
+                }
+                joins[i][0] = mergeColumn(context, prefix, tmplate, true, null, table, adapt, fill);
                 joins[i][1] = targets[i];
             }
             return joins;
@@ -1480,9 +1558,19 @@ public abstract class MappingInfo implements Serializable {
         Column col;
         for (int i = 0; i < joins.length; i++) {
             col = given.get(i);
-            mergeJoinColumn(context, prefix, col, joins, i, table, cls, rel,
-                def, inversable && !col.getFlag(Column.FLAG_PK_JOIN), adapt,
-                fill);
+            mergeJoinColumn(
+                    context,
+                    prefix,
+                    col,
+                    joins,
+                    i,
+                    table,
+                    cls,
+                    rel,
+                    def,
+                    inversable && !col.getFlag(Column.FLAG_PK_JOIN),
+                    adapt,
+                    fill);
         }
         return joins;
     }
@@ -1504,22 +1592,32 @@ public abstract class MappingInfo implements Serializable {
      * @param adapt whether we can modify the existing mapping or schema
      * @param fill whether to default missing column information
      */
-    private void mergeJoinColumn(MetaDataContext context, String prefix,
-        Column given, Object[][] joins, int idx, Table table, ClassMapping cls,
-        ClassMapping rel, ForeignKeyDefaults def, boolean inversable,
-        boolean adapt, boolean fill) {
+    private void mergeJoinColumn(
+            MetaDataContext context,
+            String prefix,
+            Column given,
+            Object[][] joins,
+            int idx,
+            Table table,
+            ClassMapping cls,
+            ClassMapping rel,
+            ForeignKeyDefaults def,
+            boolean inversable,
+            boolean adapt,
+            boolean fill) {
         // default to the primary key column name if this is a pk join
         DBIdentifier name = given.getIdentifier();
         if (DBIdentifier.isNull(name) && given.getFlag(Column.FLAG_PK_JOIN) && cls != null) {
             Column[] pks = cls.getPrimaryKeyColumns();
-            if (pks.length == 1)
+            if (pks.length == 1) {
                 name = pks[0].getIdentifier();
+            }
         }
 
         // if we can't adapt, then the user must at least give a column name
-        if (DBIdentifier.isNull(name) && !adapt && !fill)
-            throw new MetaDataException(_loc.get(prefix + "-no-fkcol-name",
-                context));
+        if (DBIdentifier.isNull(name) && !adapt && !fill) {
+            throw new MetaDataException(_loc.get(prefix + "-no-fkcol-name", context));
+        }
 
         // check to see if the column isn't in the expected table; it might
         // be an inverse join or a join to a base class of the target type
@@ -1530,11 +1628,11 @@ public abstract class MappingInfo implements Serializable {
         if (!DBIdentifier.isNull(name)) {
             QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(name);
             if (!DBIdentifier.isNull(path.getObjectTableName())) {
-                if (DBIdentifier.isEmpty(path.getObjectTableName()))
+                if (DBIdentifier.isEmpty(path.getObjectTableName())) {
                     local = foreign;
-                else
-                    local = findTable(context, path.getObjectTableName(),
-                        local, foreign, null);
+                } else {
+                    local = findTable(context, path.getObjectTableName(), local, foreign, null);
+                }
                 fullName = true;
                 name = path.getIdentifier().getUnqualifiedName();
 
@@ -1567,28 +1665,30 @@ public abstract class MappingInfo implements Serializable {
             if (names.length > 1 && StringUtil.isEmpty(names[0])) {
                 // allow use of '.' without prefix to mean "use expected local
                 // cls"; but if we already inversed no need to switch again
-                if (!inverse)
+                if (!inverse) {
                     tcls = cls;
+                }
                 fieldName = names[1];
             } else if (names.length > 1) {
                 // must be class + field name
                 tcls = findClassMapping(context, names[0], cls, rel);
                 fieldName = names[1];
             }
-            if (tcls == null)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-bad-fktargetcls", context, fieldName, name));
+            if (tcls == null) {
+                throw new MetaDataException(_loc.get(prefix + "-bad-fktargetcls", context, fieldName, name));
+            }
 
             FieldMapping field = tcls.getFieldMapping(fieldName);
-            if (field == null)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-bad-fktargetfield", new Object[]{ context, fieldName,
-                    name, tcls }));
-            if (field.getColumns().length != 1)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-fktargetfield-cols", context, fieldName, name));
-            ttable = (field.getJoinForeignKey() != null) ? field.getTable()
-                : field.getDefiningMapping().getTable();
+            if (field == null) {
+                throw new MetaDataException(
+                        _loc.get(prefix + "-bad-fktargetfield", new Object[] {context, fieldName, name, tcls}));
+            }
+            if (field.getColumns().length != 1) {
+                throw new MetaDataException(_loc.get(prefix + "-fktargetfield-cols", context, fieldName, name));
+            }
+            ttable = (field.getJoinForeignKey() != null)
+                    ? field.getTable()
+                    : field.getDefiningMapping().getTable();
             targetName = field.getColumns()[0].getIdentifier();
         } else if (!DBIdentifier.isNull(targetName)) {
             String targetNameStr = targetName.getName();
@@ -1596,29 +1696,30 @@ public abstract class MappingInfo implements Serializable {
                 constant = true;
                 target = targetNameStr.substring(1, targetNameStr.length() - 1);
             } else if (targetNameStr.charAt(0) == '-'
-                || targetNameStr.charAt(0) == '.'
-                || Character.isDigit(targetNameStr.charAt(0))) {
+                    || targetNameStr.charAt(0) == '.'
+                    || Character.isDigit(targetNameStr.charAt(0))) {
                 constant = true;
                 try {
-                    if (targetNameStr.indexOf('.') == -1)
+                    if (targetNameStr.indexOf('.') == -1) {
                         target = Integer.valueOf(targetNameStr);
-                    else
+                    } else {
                         target = Double.valueOf(targetNameStr);
+                    }
                 } catch (RuntimeException re) {
-                    throw new MetaDataException(_loc.get(prefix
-                        + "-bad-fkconst", context, targetName, name));
+                    throw new MetaDataException(_loc.get(prefix + "-bad-fkconst", context, targetName, name));
                 }
-            } else if ("null".equalsIgnoreCase(targetNameStr))
+            } else if ("null".equalsIgnoreCase(targetNameStr)) {
                 constant = true;
-            else {
+            } else {
                 QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(targetName);
                 fullTarget = (!DBIdentifier.isNull(path.getObjectTableName()));
-                if (!DBIdentifier.isNull(path.getObjectTableName()) &&
-                    DBIdentifier.isEmpty(path.getObjectTableName())) {
+                if (!DBIdentifier.isNull(path.getObjectTableName())
+                        && DBIdentifier.isEmpty(path.getObjectTableName())) {
                     // allow use of '.' without prefix to mean "use expected
                     // local table", but ignore if we're already inversed
-                    if (!inverse)
+                    if (!inverse) {
                         ttable = local;
+                    }
                     targetName = path.getIdentifier().getUnqualifiedName();
                 } else if (!DBIdentifier.isNull(path.getObjectTableName())) {
                     ttable = findTable(context, path.getObjectTableName(), foreign, local, (inverse) ? cls : rel);
@@ -1630,10 +1731,10 @@ public abstract class MappingInfo implements Serializable {
         // use explicit target table if available
         if (ttable == local && local != foreign) {
             // swap, unless user gave incompatible table in column name
-            if (fullName)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-bad-fktarget-inverse", new Object[]{ context, name,
-                    foreign, ttable }));
+            if (fullName) {
+                throw new MetaDataException(
+                        _loc.get(prefix + "-bad-fktarget-inverse", new Object[] {context, name, foreign, ttable}));
+            }
             local = foreign;
             foreign = ttable;
         } else if (ttable != null) {
@@ -1645,26 +1746,26 @@ public abstract class MappingInfo implements Serializable {
         // consider it an implicit inverse if the user includes the table name
         // in the column name, but not in the column target, or if the user
         // gives no column name but a full target name
-        inverse = inverse || local != table || (local == foreign
-            && ((fullName && !fullTarget) || (DBIdentifier.isNull(name) && fullTarget)));
+        inverse = inverse
+                || local != table
+                || (local == foreign && ((fullName && !fullTarget) || (DBIdentifier.isNull(name) && fullTarget)));
         if (!inversable && !constant && inverse) {
-            if (local == foreign)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-bad-fk-self-inverse", context, local));
-            throw new MetaDataException(_loc.get(prefix + "-bad-fk-inverse",
-                context, local, table));
+            if (local == foreign) {
+                throw new MetaDataException(_loc.get(prefix + "-bad-fk-self-inverse", context, local));
+            }
+            throw new MetaDataException(_loc.get(prefix + "-bad-fk-inverse", context, local, table));
         }
-        if (DBIdentifier.isNull(name) && constant)
-            throw new MetaDataException(_loc.get(prefix
-                + "-no-fkcol-name-adapt", context));
+        if (DBIdentifier.isNull(name) && constant) {
+            throw new MetaDataException(_loc.get(prefix + "-no-fkcol-name-adapt", context));
+        }
 
         if (DBIdentifier.isNull(name) && DBIdentifier.isNull(targetName)) {
             // if no name or target is provided and there's more than one likely
             // join possibility, too ambiguous
             PrimaryKey pk = foreign.getPrimaryKey();
-            if (joins.length != 1 || pk == null || pk.getColumns().length != 1)
-                throw new MetaDataException(_loc.get(prefix
-                    + "-no-fkcol-name-adapt", context));
+            if (joins.length != 1 || pk == null || pk.getColumns().length != 1) {
+                throw new MetaDataException(_loc.get(prefix + "-no-fkcol-name-adapt", context));
+            }
 
             // assume target is pk column
             targetName = pk.getColumns()[0].getIdentifier();
@@ -1674,13 +1775,10 @@ public abstract class MappingInfo implements Serializable {
             PrimaryKey pk = foreign.getPrimaryKey();
             if (joins.length == 1 && pk != null && pk.getColumns().length == 1) {
                 targetName = pk.getColumns()[0].getIdentifier();
-            }
-            else if (foreign.getColumn(name) != null) {
+            } else if (foreign.getColumn(name) != null) {
                 targetName = name;
-            }
-            else {
-                throw new MetaDataException(_loc.get(prefix
-                    + "-no-fkcol-target-adapt", context, name));
+            } else {
+                throw new MetaDataException(_loc.get(prefix + "-no-fkcol-target-adapt", context, name));
             }
         }
 
@@ -1691,48 +1789,51 @@ public abstract class MappingInfo implements Serializable {
         if (!constant) {
             Column tcol = foreign.getColumn(targetName, false);
             if (tcol == null) {
-            	String schemaCase = rel.getMappingRepository().getDBDictionary().schemaCase;
-            	if (DBDictionary.SCHEMA_CASE_LOWER.equals(schemaCase)) {
-                	tcol = foreign.getColumn(DBIdentifier.toLower(targetName, true), false);
-            	} else if (DBDictionary.SCHEMA_CASE_UPPER.equals(schemaCase)) {
-            		tcol = foreign.getColumn(DBIdentifier.toUpper(targetName, true), false);
-            	}
+                String schemaCase = rel.getMappingRepository().getDBDictionary().schemaCase;
+                if (DBDictionary.SCHEMA_CASE_LOWER.equals(schemaCase)) {
+                    tcol = foreign.getColumn(DBIdentifier.toLower(targetName, true), false);
+                } else if (DBDictionary.SCHEMA_CASE_UPPER.equals(schemaCase)) {
+                    tcol = foreign.getColumn(DBIdentifier.toUpper(targetName, true), false);
+                }
             }
-        	if (tcol == null) {
-        		// give up
-        		throw new MetaDataException(_loc.get(prefix + "-bad-fktarget",
-    				new Object[]{ context, targetName, name, foreign }));
-        	}
-            if (DBIdentifier.isNull(name))
+            if (tcol == null) {
+                // give up
+                throw new MetaDataException(
+                        _loc.get(prefix + "-bad-fktarget", new Object[] {context, targetName, name, foreign}));
+            }
+            if (DBIdentifier.isNull(name)) {
                 tmplate.setIdentifier(tcol.getIdentifier());
+            }
             tmplate.setJavaType(tcol.getJavaType());
             tmplate.setType(tcol.getType());
             tmplate.setTypeName(tcol.getTypeName());
             tmplate.setSize(tcol.getSize());
             tmplate.setDecimalDigits(tcol.getDecimalDigits());
             target = tcol;
-        } else if (target instanceof String)
+        } else if (target instanceof String) {
             tmplate.setJavaType(JavaTypes.STRING);
-        else if (target instanceof Integer)
+        } else if (target instanceof Integer) {
             tmplate.setJavaType(JavaTypes.INT);
-        else if (target instanceof Double)
+        } else if (target instanceof Double) {
             tmplate.setJavaType(JavaTypes.DOUBLE);
+        }
 
         // populate template, but let user-given name override default name
-        if (def != null)
-            def.populate(local, foreign, tmplate, target, inverse, idx,
-                joins.length);
-        if (!DBIdentifier.isNull(name))
+        if (def != null) {
+            def.populate(local, foreign, tmplate, target, inverse, idx, joins.length);
+        }
+        if (!DBIdentifier.isNull(name)) {
             tmplate.setIdentifier(name);
+        }
 
         // create or merge local column
-        Column col = mergeColumn(context, prefix, tmplate, true, given, local,
-            adapt, fill);
+        Column col = mergeColumn(context, prefix, tmplate, true, given, local, adapt, fill);
 
         joins[idx][0] = col;
         joins[idx][1] = target;
-        if (inverse)
+        if (inverse) {
             joins[idx][2] = Boolean.TRUE;
+        }
     }
 
     /**
@@ -1743,25 +1844,28 @@ public abstract class MappingInfo implements Serializable {
      * @param cls original source mapping
      * @param rel original target mapping
      */
-    private static ClassMapping findClassMapping(MetaDataContext context,
-        String clsName, ClassMapping cls, ClassMapping rel) {
-        if (isClassMappingName(clsName, cls))
+    private static ClassMapping findClassMapping(
+            MetaDataContext context, String clsName, ClassMapping cls, ClassMapping rel) {
+        if (isClassMappingName(clsName, cls)) {
             return cls;
-        if (isClassMappingName(clsName, rel))
+        }
+        if (isClassMappingName(clsName, rel)) {
             return rel;
-        throw new MetaDataException(_loc.get("target-wrong-cls", new Object[]
-            { context, clsName, cls, rel }));
+        }
+        throw new MetaDataException(_loc.get("target-wrong-cls", new Object[] {context, clsName, cls, rel}));
     }
 
     /**
      * Return whether the given name matches the given mapping.
      */
     private static boolean isClassMappingName(String name, ClassMapping cls) {
-        if (cls == null)
+        if (cls == null) {
             return false;
+        }
         if (name.equals(cls.getDescribedType().getName())
-            || name.equals(ClassUtil.getClassName(cls.getDescribedType())))
+                || name.equals(ClassUtil.getClassName(cls.getDescribedType()))) {
             return true;
+        }
         return isClassMappingName(name, cls.getPCSuperclassMapping());
     }
 
@@ -1771,16 +1875,14 @@ public abstract class MappingInfo implements Serializable {
      * @param forceJDBCType whether to force the jdbc-type of the columns
      * to be set, even when it matches the default for the columns' java type
      */
-    protected void syncColumns(MetaDataContext context, Column[] cols,
-        boolean forceJDBCType) {
-        if (cols == null || cols.length == 0)
+    protected void syncColumns(MetaDataContext context, Column[] cols, boolean forceJDBCType) {
+        if (cols == null || cols.length == 0) {
             _cols = null;
-        else {
+        } else {
             _cols = new ArrayList<>(cols.length);
             Column col;
             for (int i = 0; i < cols.length; i++) {
-                col = syncColumn(context, cols[i], cols.length,
-                    forceJDBCType, cols[i].getTable(), null, null, false);
+                col = syncColumn(context, cols[i], cols.length, forceJDBCType, cols[i].getTable(), null, null, false);
                 setColumnFlagsFromIO(col, i);
                 _cols.add(col);
             }
@@ -1791,8 +1893,9 @@ public abstract class MappingInfo implements Serializable {
      * Set I/O flags on the column.
      */
     private void setColumnFlagsFromIO(Column col, int i) {
-        if (_io == null)
+        if (_io == null) {
             return;
+        }
         col.setFlag(Column.FLAG_UNUPDATABLE, !_io.isUpdatable(i, false));
         col.setFlag(Column.FLAG_UNINSERTABLE, !_io.isInsertable(i, false));
     }
@@ -1810,8 +1913,9 @@ public abstract class MappingInfo implements Serializable {
         _idx = new Index();
         _idx.setIdentifier(idx.getIdentifier());
         _idx.setUnique(idx.isUnique());
-        if (idx.getColumns() != null && idx.getColumns().length > 1)
+        if (idx.getColumns() != null && idx.getColumns().length > 1) {
             _idx.setColumns(idx.getColumns());
+        }
     }
 
     /**
@@ -1836,20 +1940,20 @@ public abstract class MappingInfo implements Serializable {
      * @param local default local table
      * @param target default target table
      */
-    protected void syncForeignKey(MetaDataContext context, ForeignKey fk,
-        Table local, Table target) {
+    protected void syncForeignKey(MetaDataContext context, ForeignKey fk, Table local, Table target) {
         if (fk == null) {
             _fk = null;
             _cols = null;
             _join = JOIN_NONE;
             return;
         }
-        if (_join == JOIN_NONE)
+        if (_join == JOIN_NONE) {
             _join = JOIN_FORWARD;
+        }
 
-        if (fk.isLogical())
+        if (fk.isLogical()) {
             _fk = null;
-        else {
+        } else {
             _canFK = true;
             _fk = new ForeignKey();
             _fk.setIdentifier(fk.getIdentifier());
@@ -1869,23 +1973,20 @@ public abstract class MappingInfo implements Serializable {
         _cols = new ArrayList<>(size);
         Column col;
         for (int i = 0; i < cols.length; i++) {
-            col = syncColumn(context, cols[i], size, false, local,
-                target, pkCols[i], _join == JOIN_INVERSE);
+            col = syncColumn(context, cols[i], size, false, local, target, pkCols[i], _join == JOIN_INVERSE);
             setColumnFlagsFromIO(col, i);
             _cols.add(col);
         }
         Object constant;
         for (int i = 0; i < ccols.length; i++) {
             constant = (cs[i] == null) ? NULL : cs[i];
-            col = syncColumn(context, ccols[i], size, false, local,
-                target, constant, _join == JOIN_INVERSE);
+            col = syncColumn(context, ccols[i], size, false, local, target, constant, _join == JOIN_INVERSE);
             setColumnFlagsFromIO(col, cols.length + i);
             _cols.add(col);
         }
         for (int i = 0; i < cpkCols.length; i++) {
             constant = (cpks[i] == null) ? NULL : cpks[i];
-            _cols.add(syncColumn(context, cpkCols[i], size, false, target,
-                local, constant, _join != JOIN_INVERSE));
+            _cols.add(syncColumn(context, cpkCols[i], size, false, target, local, constant, _join != JOIN_INVERSE));
         }
     }
 
@@ -1903,56 +2004,65 @@ public abstract class MappingInfo implements Serializable {
      * constant null target, use {@link #NULL}
      * @param inverse whether join column is for inverse join
      */
-    protected static Column syncColumn(MetaDataContext context, Column col,
-        int num, boolean forceJDBCType, Table colTable, Table targetTable,
-        Object target, boolean inverse) {
+    protected static Column syncColumn(
+            MetaDataContext context,
+            Column col,
+            int num,
+            boolean forceJDBCType,
+            Table colTable,
+            Table targetTable,
+            Object target,
+            boolean inverse) {
         // use full name for cols that aren't in the expected table, or that
         // are inverse joins
-        DBDictionary dict = ((MappingRepository) context.getRepository()).
-            getDBDictionary();
+        DBDictionary dict = ((MappingRepository) context.getRepository()).getDBDictionary();
         Column copy = new Column();
-        if (col.getTable() != colTable || inverse)
-            copy.setIdentifier(QualifiedDBIdentifier.newPath(dict.getFullIdentifier(col.getTable(), true),
-                col.getIdentifier()));
-        else
+        if (col.getTable() != colTable || inverse) {
+            copy.setIdentifier(
+                    QualifiedDBIdentifier.newPath(dict.getFullIdentifier(col.getTable(), true), col.getIdentifier()));
+        } else {
             copy.setIdentifier(col.getIdentifier());
+        }
 
         // set target if not default
         if (target != null) {
-            if (target == NULL)
+            if (target == NULL) {
                 copy.setTargetIdentifier(DBIdentifier.newColumn("null"));
-            else if (target instanceof Column tcol) {
-                if ((!inverse && tcol.getTable() != targetTable)
-                    || (inverse && tcol.getTable() != colTable))
-                    copy.setTargetIdentifier(
-                        QualifiedDBIdentifier.newPath(dict.getFullIdentifier(tcol.getTable(), true),
-                        tcol.getIdentifier()));
-                else if (!defaultTarget(col, tcol, num))
+            } else if (target instanceof Column tcol) {
+                if ((!inverse && tcol.getTable() != targetTable) || (inverse && tcol.getTable() != colTable)) {
+                    copy.setTargetIdentifier(QualifiedDBIdentifier.newPath(
+                            dict.getFullIdentifier(tcol.getTable(), true), tcol.getIdentifier()));
+                } else if (!defaultTarget(col, tcol, num)) {
                     copy.setTargetIdentifier(tcol.getIdentifier());
-            } else if (target instanceof Number)
+                }
+            } else if (target instanceof Number) {
                 copy.setTargetIdentifier(DBIdentifier.newConstant(target.toString()));
-            else
+            } else {
                 copy.setTargetIdentifier(DBIdentifier.newConstant("'" + target + "'"));
-        } else if (num > 1)
+            }
+        } else if (num > 1) {
             copy.setTargetField(col.getTargetField());
+        }
 
-        if (col.getSize() != 0 && col.getSize() != dict.characterColumnSize
-            && (col.getSize() != -1 || !col.isLob()))
+        if (col.getSize() != 0 && col.getSize() != dict.characterColumnSize && (col.getSize() != -1 || !col.isLob())) {
             copy.setSize(col.getSize());
-        if (col.getDecimalDigits() != 0)
+        }
+        if (col.getDecimalDigits() != 0) {
             copy.setDecimalDigits(col.getDecimalDigits());
-        if (col.getSecondPrecision() >= 0)
+        }
+        if (col.getSecondPrecision() >= 0) {
             copy.setSecondPrecision(col.getSecondPrecision());
-        if (col.getDefaultString() != null)
+        }
+        if (col.getDefaultString() != null) {
             copy.setDefaultString(col.getDefaultString());
-        if (col.isNotNull() && !col.isPrimaryKey()
-            && (!isPrimitive(col.getJavaType()) || isForeignKey(col)))
+        }
+        if (col.isNotNull() && !col.isPrimaryKey() && (!isPrimitive(col.getJavaType()) || isForeignKey(col))) {
             copy.setNotNull(true);
+        }
 
         // set type name if not default
         String typeName = col.getTypeName();
-        if (typeName != null || copy.getSize() != 0
-            || copy.getDecimalDigits() != 0) {
+        if (typeName != null || copy.getSize() != 0 || copy.getDecimalDigits() != 0) {
             // is this the dict default type? have to ensure jdbc-type set
             // prior to finding dict default
             copy.setType(col.getType());
@@ -1962,26 +2072,29 @@ public abstract class MappingInfo implements Serializable {
             // copy should not have size info set if it isn't used in type name
             boolean defSized = defName.indexOf('(') != -1;
             if (!defSized) {
-                if (copy.getSize() > 0)
+                if (copy.getSize() > 0) {
                     copy.setSize(0);
+                }
                 copy.setDecimalDigits(0);
             }
 
             if (typeName != null) {
                 // make sure to strip size for comparison
-                if (typeName.indexOf('(') == -1 && defSized)
+                if (typeName.indexOf('(') == -1 && defSized) {
                     defName = defName.substring(0, defName.indexOf('('));
-                if (!typeName.equalsIgnoreCase(defName))
+                }
+                if (!typeName.equalsIgnoreCase(defName)) {
                     copy.setTypeName(typeName);
+                }
             }
         }
 
         // set jdbc-type if not default or if forced
         if (forceJDBCType
-            || (target != null && !(target instanceof Column)
-            && col.getType() != Types.VARCHAR)
-            || dict.getJDBCType(col.getJavaType(), false) != col.getType())
+                || (target != null && !(target instanceof Column) && col.getType() != Types.VARCHAR)
+                || dict.getJDBCType(col.getJavaType(), false) != col.getType()) {
             copy.setType(col.getType());
+        }
 
         return copy;
     }
@@ -1989,15 +2102,16 @@ public abstract class MappingInfo implements Serializable {
     /**
      * Return whether the given column belongs to a foreign key.
      */
-    private static boolean isForeignKey(Column col)
-    {
-        if (col.getTable() == null)
+    private static boolean isForeignKey(Column col) {
+        if (col.getTable() == null) {
             return false;
+        }
         ForeignKey[] fks = col.getTable().getForeignKeys();
-        for (ForeignKey fk : fks)
-            if (fk.containsColumn(col)
-                    || fk.containsConstantColumn(col))
+        for (ForeignKey fk : fks) {
+            if (fk.containsColumn(col) || fk.containsConstantColumn(col)) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -2026,16 +2140,18 @@ public abstract class MappingInfo implements Serializable {
      * single target table pk column, or if the column name is the same as
      * the target column name, then the target is the default.
      */
-    private static boolean defaultTarget(Column col, Column targetCol,
-        int num) {
-        if (col.getIdentifier().equals(targetCol.getIdentifier()))
+    private static boolean defaultTarget(Column col, Column targetCol, int num) {
+        if (col.getIdentifier().equals(targetCol.getIdentifier())) {
             return true;
-        if (num > 1)
+        }
+        if (num > 1) {
             return false;
+        }
 
         PrimaryKey pk = targetCol.getTable().getPrimaryKey();
-        if (pk == null || pk.getColumns().length != 1)
+        if (pk == null || pk.getColumns().length != 1) {
             return false;
+        }
         return targetCol == pk.getColumns()[0];
     }
 
@@ -2048,7 +2164,9 @@ public abstract class MappingInfo implements Serializable {
          * Return the default table name.
          * @deprecated
          */
-        @Deprecated String get(Schema schema);
+        @Deprecated
+        String get(Schema schema);
+
         DBIdentifier getIdentifier(Schema schema);
     }
 
@@ -2072,7 +2190,6 @@ public abstract class MappingInfo implements Serializable {
          * @param pos the index of this column in the foreign key
          * @param cols the number of columns in the foreign key
          */
-        void populate(Table local, Table foreign, Column col,
-            Object target, boolean inverse, int pos, int cols);
-	}
+        void populate(Table local, Table foreign, Column col, Object target, boolean inverse, int pos, int cols);
+    }
 }

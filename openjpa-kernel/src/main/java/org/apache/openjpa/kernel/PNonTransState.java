@@ -32,13 +32,13 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 class PNonTransState extends PCState {
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (PNonTransState.class);
+    private static final Localizer _loc = Localizer.forPackage(PNonTransState.class);
 
     @Override
     void initialize(StateManagerImpl context, PCState previous) {
-        if (previous == null)
-         return;
+        if (previous == null) {
+            return;
+        }
         // If our previous state is clean, we don't need to do any sort of cleanup
         if (previous != PCLEAN) {
             // spec says all proxies to second class objects should be reset
@@ -51,17 +51,18 @@ class PNonTransState extends PCState {
     @Override
     PCState delete(StateManagerImpl context) {
         context.preDelete();
-        if (!context.getBroker().isActive())
+        if (!context.getBroker().isActive()) {
             return PNONTRANSDELETED;
+        }
         return PDELETED;
     }
 
     @Override
     PCState transactional(StateManagerImpl context) {
         // state is discarded when entering the transaction
-        if (!context.getBroker().getOptimistic()
-            || context.getBroker().getAutoClear() == AutoClear.CLEAR_ALL)
+        if (!context.getBroker().getOptimistic() || context.getBroker().getAutoClear() == AutoClear.CLEAR_ALL) {
             context.clearFields();
+        }
         return PCLEAN;
     }
 
@@ -88,15 +89,14 @@ class PNonTransState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
-        if (context.getBroker().getAutoClear() == AutoClear.CLEAR_ALL)
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
+        if (context.getBroker().getAutoClear() == AutoClear.CLEAR_ALL) {
             return beforeWrite(context, field, mutate, true);
+        }
         return PDIRTY;
     }
 
-    private PCState beforeWrite(StateManagerImpl context, int field,
-        boolean mutate, boolean optimistic) {
+    private PCState beforeWrite(StateManagerImpl context, int field, boolean mutate, boolean optimistic) {
         // if this is a direct mutation on an SCO field, we can't clear our
         // fields because that would also null the SCO; depending on whether
         // the user was directly manipulating the field or was using a method,
@@ -104,17 +104,16 @@ class PNonTransState extends PCState {
         // from its owning object, making the user's change have no affect
 
         if (mutate && !optimistic) {
-            Log log = context.getBroker().getConfiguration().getLog
-                (OpenJPAConfiguration.LOG_RUNTIME);
+            Log log = context.getBroker().getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
             if (log.isWarnEnabled()) {
-                log.warn(_loc.get("pessimistic-mutate",
-                    context.getMetaData().getField(field),
-                    context.getManagedInstance()));
+                log.warn(_loc.get(
+                        "pessimistic-mutate", context.getMetaData().getField(field), context.getManagedInstance()));
             }
         } else if (!mutate) {
             // state is stored for rollback and fields are reloaded
-            if (context.getDirty().length() > 0)
+            if (context.getDirty().length() > 0) {
                 context.saveFields(true);
+            }
             context.clearFields();
             context.load(null, StateManagerImpl.LOAD_FGS, null, null, true);
         }
@@ -122,8 +121,7 @@ class PNonTransState extends PCState {
     }
 
     @Override
-    PCState beforeNontransactionalWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeNontransactionalWrite(StateManagerImpl context, int field, boolean mutate) {
         return PNONTRANSDIRTY;
     }
 
@@ -137,4 +135,3 @@ class PNonTransState extends PCState {
         return "Persistent-Notransactional";
     }
 }
-

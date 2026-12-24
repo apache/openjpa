@@ -20,5 +20,6 @@ package org.apache.openjpa.persistence.criteria;
 
 public interface BindableParameter {
     void setValue(Object value);
+
     Object value();
 }

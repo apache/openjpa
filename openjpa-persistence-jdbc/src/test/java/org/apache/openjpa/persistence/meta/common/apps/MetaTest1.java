@@ -31,10 +31,10 @@ public class MetaTest1 {
     private final String finalField = null;
     private transient char transientField;
     private MetaTest4 metaTest4Field;
-    //@OneToMany(mappedBy="MetaTest4", fetch=FetchType.LAZY)
+    // @OneToMany(mappedBy="MetaTest4", fetch=FetchType.LAZY)
     @PersistentCollection
     private java.util.Set<MetaTest4> metaTest4ArrayField;
-    //private MetaTest4[] metaTest4ArrayField;
+    // private MetaTest4[] metaTest4ArrayField;
     private Object objectField;
     private Long longWrapperField;
     private double doubleField;
@@ -44,15 +44,15 @@ public class MetaTest1 {
     private Integer intWrapperField;
     private int intField;
     private MetaTest2 metaTest2Field;
-    //@OneToMany(mappedBy="MetaTest2", fetch=FetchType.LAZY)
+    // @OneToMany(mappedBy="MetaTest2", fetch=FetchType.LAZY)
     @PersistentCollection
     private java.util.Set<MetaTest2> metaTest2ArrayField;
-    //private MetaTest2[] metaTest2ArrayField;
+    // private MetaTest2[] metaTest2ArrayField;
     @PersistentCollection
     private int[] intArrayField;
 
     @Entity
-    @Table(name="MetaTest1_Inner")
+    @Table(name = "MetaTest1_Inner")
     public static class Inner {
 
         private long longField;

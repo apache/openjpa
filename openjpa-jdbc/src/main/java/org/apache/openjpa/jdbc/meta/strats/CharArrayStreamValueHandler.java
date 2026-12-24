@@ -37,13 +37,10 @@ import org.apache.openjpa.util.StoreException;
  * Handler for char array values.
  *
  */
-public class CharArrayStreamValueHandler
-    extends AbstractValueHandler {
+public class CharArrayStreamValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final CharArrayStreamValueHandler _instance =
-        new CharArrayStreamValueHandler();
+    private static final CharArrayStreamValueHandler _instance = new CharArrayStreamValueHandler();
 
     /**
      * Singleton instance.
@@ -57,41 +54,41 @@ public class CharArrayStreamValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaSQLTypes.CHAR_STREAM);
         col.setSize(-1);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
-        if (val == null)
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
+        if (val == null) {
             return null;
+        }
         char[] chars = PrimitiveWrapperArrays.toCharArray(val);
         return new Sized(new CharArrayReader(chars), chars.length);
     }
 
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         Reader reader = (Reader) val;
         CharArrayWriter writer = new CharArrayWriter();
         try {
-            for (int c; (c = reader.read()) != -1;)
+            for (int c; (c = reader.read()) != -1; ) {
                 writer.write(c);
+            }
         } catch (IOException ioe) {
             throw new StoreException(ioe);
         }

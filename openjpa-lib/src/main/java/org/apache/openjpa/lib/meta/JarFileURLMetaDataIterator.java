@@ -51,8 +51,8 @@ public class JarFileURLMetaDataIterator implements MetaDataIterator, MetaDataFil
             JarURLConnection jarURLConn = (JarURLConnection) url.openConnection();
             jarURLConn.setDefaultUseCaches(false);
 
-        	_jarFile = jarURLConn.getJarFile();
-        	_jarTargetEntry = jarURLConn.getJarEntry();
+            _jarFile = jarURLConn.getJarFile();
+            _jarTargetEntry = jarURLConn.getJarEntry();
 
             if (_jarTargetEntry.isDirectory()) {
                 Enumeration<JarEntry> jarEntryEnum = _jarFile.entries();
@@ -112,8 +112,9 @@ public class JarFileURLMetaDataIterator implements MetaDataIterator, MetaDataFil
      */
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_last == null)
+        if (_last == null) {
             throw new IllegalStateException();
+        }
         return _jarFile.getInputStream(_last);
     }
 
@@ -122,8 +123,9 @@ public class JarFileURLMetaDataIterator implements MetaDataIterator, MetaDataFil
      */
     @Override
     public File getFile() throws IOException {
-        if (_last == null)
+        if (_last == null) {
             throw new IllegalStateException();
+        }
         return null;
     }
 
@@ -133,8 +135,9 @@ public class JarFileURLMetaDataIterator implements MetaDataIterator, MetaDataFil
     @Override
     public void close() {
         try {
-            if (_jarFile != null)
+            if (_jarFile != null) {
                 _jarFile.close();
+            }
         } catch (IOException ioe) {
         }
     }
@@ -165,16 +168,16 @@ public class JarFileURLMetaDataIterator implements MetaDataIterator, MetaDataFil
         }
 
         long size = _entryList.get(index).getSize();
-        if (size == 0)
+        if (size == 0) {
             return new byte[0];
+        }
 
         InputStream in = _jarFile.getInputStream(_entryList.get(index));
         byte[] content;
         if (size < 0) {
             ByteArrayOutputStream bout = new ByteArrayOutputStream();
             byte[] buf = new byte[1024];
-            for (int r; (r = in.read(buf)) != -1; bout.write(buf, 0, r))
-                ;
+            for (int r; (r = in.read(buf)) != -1; bout.write(buf, 0, r)) {}
             content = bout.toByteArray();
         } else {
             content = new byte[(int) size];

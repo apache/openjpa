@@ -49,8 +49,7 @@ public class ListResultObjectProvider implements ResultObjectProvider {
     }
 
     @Override
-    public void open() throws Exception {
-    }
+    public void open() throws Exception {}
 
     @Override
     public Object getResultObject() throws Exception {
@@ -83,11 +82,12 @@ public class ListResultObjectProvider implements ResultObjectProvider {
 
     @Override
     public void close() throws Exception {
-        if (_list instanceof Closeable)
+        if (_list instanceof Closeable) {
             try {
                 ((Closeable) _list).close();
             } catch (Exception e) {
             }
+        }
     }
 
     @Override

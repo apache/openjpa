@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
  */
 public class TestSwitchConnection extends SingleEMFTestCase {
     private String defaultJndiName = "jdbc/mocked";
-    private String[] jndiNames = { "jdbc/mocked1" };
+    private String[] jndiNames = {"jdbc/mocked1"};
 
     protected void init(String cfName) {
         EntityManagerFactory emf1 = getEmf(true, "openjpa.ConnectionFactoryName", cfName);
@@ -69,11 +69,11 @@ public class TestSwitchConnection extends SingleEMFTestCase {
         init(jndiNames[0]);
     }
 
-    protected EntityManagerFactory getEmf(String ...props) {
+    protected EntityManagerFactory getEmf(String... props) {
         return getEmf(false, props);
     }
 
-    protected EntityManagerFactory getEmf(boolean syncMappings, String ...props) {
+    protected EntityManagerFactory getEmf(boolean syncMappings, String... props) {
         // null out the driver to prevent system properties from taking effect.
         // do not set connectionFactoryModeManaged - or connectionFactory2 will be used.
         int additionalProp = syncMappings ? 4 : 2;
@@ -115,7 +115,7 @@ public class TestSwitchConnection extends SingleEMFTestCase {
 
     public void overridePropertyOnEM(String name, String value) {
         // use the default JndiName for the base EntityManagerFactory
-        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI)getEmf(name, defaultJndiName);
+        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI) getEmf(name, defaultJndiName);
         assertNotNull(emf1);
         try {
             OpenJPAEntityManagerSPI em = emf1.createEntityManager();
@@ -195,8 +195,7 @@ public class TestSwitchConnection extends SingleEMFTestCase {
         EntityManagerFactory emf1 = null;
 
         try {
-            emf1 = getEmf("openjpa.DataCache", "true",
-                          "openjpa.ConnectionFactoryName", defaultJndiName);
+            emf1 = getEmf("openjpa.DataCache", "true", "openjpa.ConnectionFactoryName", defaultJndiName);
             getEm(emf1, "openjpa.ConnectionFactoryName", "jdbc/NotReal");
             fail("Expected an excepton when creating an EM with a bogus JNDI name");
         } catch (ArgumentException e) {
@@ -213,8 +212,7 @@ public class TestSwitchConnection extends SingleEMFTestCase {
         EntityManagerFactory emf1 = null;
 
         try {
-            emf1 = getEmf("openjpa.QueryCache", "true",
-                          "openjpa.ConnectionFactoryName", defaultJndiName);
+            emf1 = getEmf("openjpa.QueryCache", "true", "openjpa.ConnectionFactoryName", defaultJndiName);
             getEm(emf1, "openjpa.ConnectionFactoryName", "jdbc/NotReal");
             fail("Expected an excepton when creating an EM with a bogus JNDI name");
         } catch (ArgumentException e) {
@@ -231,8 +229,11 @@ public class TestSwitchConnection extends SingleEMFTestCase {
         EntityManagerFactory emf1 = null;
 
         try {
-            emf1 = getEmf("openjpa.jdbc.SynchronizeMappings", "buildSchema",
-                          "openjpa.ConnectionFactoryName", defaultJndiName);
+            emf1 = getEmf(
+                    "openjpa.jdbc.SynchronizeMappings",
+                    "buildSchema",
+                    "openjpa.ConnectionFactoryName",
+                    defaultJndiName);
             getEm(emf1, "openjpa.ConnectionFactoryName", "jdbc/NotReal");
             fail("Expected an excepton when creating an EM with a bogus JNDI name");
         } catch (ArgumentException e) {

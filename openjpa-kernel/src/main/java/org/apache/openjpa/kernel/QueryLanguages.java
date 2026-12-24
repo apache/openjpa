@@ -45,10 +45,11 @@ public class QueryLanguages {
     public static final String LANG_CRITERIA = "jakarta.persistence.criteria";
 
     private static Map _expressionParsers = new HashMap();
+
     static {
         // Load and cache all the query languages available in the system.
-        Class[] classes = Services.getImplementorClasses(
-            ExpressionParser.class, ExpressionParser.class.getClassLoader());
+        Class[] classes =
+                Services.getImplementorClasses(ExpressionParser.class, ExpressionParser.class.getClassLoader());
         for (Class aClass : classes) {
             ExpressionParser ep;
             try {

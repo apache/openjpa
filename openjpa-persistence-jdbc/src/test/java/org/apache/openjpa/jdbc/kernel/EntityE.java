@@ -47,8 +47,7 @@ public class EntityE {
     @Version
     private Integer optLock;
 
-    public EntityE() {
-    }
+    public EntityE() {}
 
     public void setId(Integer id) {
         this.id = id;

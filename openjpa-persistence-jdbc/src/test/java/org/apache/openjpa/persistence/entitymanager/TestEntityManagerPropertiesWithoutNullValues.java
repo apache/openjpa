@@ -26,10 +26,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import javax.sql.DataSource;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+
+import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.persistence.ArgumentException;
@@ -55,13 +55,12 @@ public class TestEntityManagerPropertiesWithoutNullValues extends AbstractPersis
     public void propertiesHaveNoNullValuesWithoutConnectionUser() {
         try (OpenJPAEntityManagerFactorySPI configured = createEMF(AllFieldTypes.class)) {
             // like a container, pass a data source that brings its own credentials
-            DataSource dataSource = (DataSource) ((JDBCConfiguration) configured.getConfiguration())
-                .getConnectionFactory();
+            DataSource dataSource =
+                    (DataSource) ((JDBCConfiguration) configured.getConfiguration()).getConnectionFactory();
             String user = System.clearProperty(USER);
             String password = System.clearProperty(PASSWORD);
-            try (EntityManagerFactory emf = createEMF(AllFieldTypes.class,
-                    "openjpa.ConnectionFactory", dataSource);
-                 EntityManager em = emf.createEntityManager()) {
+            try (EntityManagerFactory emf = createEMF(AllFieldTypes.class, "openjpa.ConnectionFactory", dataSource);
+                    EntityManager em = emf.createEntityManager()) {
                 Map<String, Object> props = em.getProperties();
                 assertTrue(props.containsKey("openjpa.Multithreaded"), "properties: " + props.keySet());
                 assertEquals(Map.of(), nullValuedEntries(props));
@@ -86,8 +85,8 @@ public class TestEntityManagerPropertiesWithoutNullValues extends AbstractPersis
 
     @Test
     public void propertiesHaveNoNullValuesWithSynchronizeMappingsFalse() {
-        try (EntityManagerFactory emf = createNamedEMF("empty-pu", AllFieldTypes.class,
-                SYNCHRONIZE_MAPPINGS, "false")) {
+        try (EntityManagerFactory emf =
+                createNamedEMF("empty-pu", AllFieldTypes.class, SYNCHRONIZE_MAPPINGS, "false")) {
             assertSynchronizeMappingsFalse(emf);
         }
     }
@@ -101,10 +100,10 @@ public class TestEntityManagerPropertiesWithoutNullValues extends AbstractPersis
     @Test
     public void perEntityManagerDataSourceNameAfterGetProperties() {
         try (OpenJPAEntityManagerFactorySPI configured = createNamedEMF("empty-pu", AllFieldTypes.class)) {
-            DataSource dataSource = (DataSource) ((JDBCConfiguration) configured.getConfiguration())
-                .getConnectionFactory();
-            try (EntityManagerFactory emf = createNamedEMF("empty-pu", AllFieldTypes.class,
-                    "openjpa.ConnectionFactory", dataSource)) {
+            DataSource dataSource =
+                    (DataSource) ((JDBCConfiguration) configured.getConfiguration()).getConnectionFactory();
+            try (EntityManagerFactory emf =
+                    createNamedEMF("empty-pu", AllFieldTypes.class, "openjpa.ConnectionFactory", dataSource)) {
                 assertEquals("false", emf.getProperties().get(SYNCHRONIZE_MAPPINGS));
                 assertCreatesEntityManagersWithDataSourceName(emf);
             }
@@ -113,18 +112,19 @@ public class TestEntityManagerPropertiesWithoutNullValues extends AbstractPersis
 
     @Test
     public void perEntityManagerDataSourceNameWithSynchronizeMappingsFalse() {
-        try (EntityManagerFactory emf = createNamedEMF("empty-pu", AllFieldTypes.class,
-                SYNCHRONIZE_MAPPINGS, "false")) {
+        try (EntityManagerFactory emf =
+                createNamedEMF("empty-pu", AllFieldTypes.class, SYNCHRONIZE_MAPPINGS, "false")) {
             assertCreatesEntityManagersWithDataSourceName(emf);
         }
     }
 
     @Test
     public void perEntityManagerDataSourceNameWithSynchronizeMappingsRejected() {
-        try (EntityManagerFactory emf = createNamedEMF("empty-pu", AllFieldTypes.class,
-                SYNCHRONIZE_MAPPINGS, "buildSchema")) {
-            ArgumentException e = assertThrows(ArgumentException.class,
-                () -> emf.createEntityManager(Map.of("openjpa.ConnectionFactoryName", "jdbc/mocked")));
+        try (EntityManagerFactory emf =
+                createNamedEMF("empty-pu", AllFieldTypes.class, SYNCHRONIZE_MAPPINGS, "buildSchema")) {
+            ArgumentException e = assertThrows(
+                    ArgumentException.class,
+                    () -> emf.createEntityManager(Map.of("openjpa.ConnectionFactoryName", "jdbc/mocked")));
             assertTrue(e.getMessage().contains(SYNCHRONIZE_MAPPINGS), e.getMessage());
         }
     }

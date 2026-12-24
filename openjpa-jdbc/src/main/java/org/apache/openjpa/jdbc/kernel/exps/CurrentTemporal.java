@@ -18,10 +18,7 @@
  */
 package org.apache.openjpa.jdbc.kernel.exps;
 
-import java.sql.Date;
 import java.sql.SQLException;
-import java.sql.Time;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -37,10 +34,8 @@ import org.apache.openjpa.util.InternalException;
  * A literal current LOCALDATE, LOCALTIME or LOCALDATETIME value in a filter.
  *
  */
-class CurrentTemporal
-    extends Const {
+class CurrentTemporal extends Const {
 
-    
     private static final long serialVersionUID = 1L;
     private final Class<? extends Temporal> _type;
 
@@ -54,8 +49,7 @@ class CurrentTemporal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {

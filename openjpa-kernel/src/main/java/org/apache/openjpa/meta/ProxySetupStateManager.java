@@ -35,11 +35,9 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Abe White
  */
-class ProxySetupStateManager
-    implements StateManager {
+class ProxySetupStateManager implements StateManager {
 
-	private static final Localizer _loc = Localizer
-		.forPackage(ProxySetupStateManager.class);
+    private static final Localizer _loc = Localizer.forPackage(ProxySetupStateManager.class);
 
     private Object _object = null;
 
@@ -54,34 +52,35 @@ class ProxySetupStateManager
                     pc.pcProvideField(fmd.getIndex());
                     if (_object != null) {
                         // specified timezone
-                        fmd
-                                .setInitializer(((Calendar) _object).getTimeZone());
+                        fmd.setInitializer(((Calendar) _object).getTimeZone());
                     }
                     break;
                 case JavaTypes.COLLECTION:
                     pc.pcProvideField(fmd.getIndex());
                     if (_object != null) {
                         // more specific type?
-                        if (_object.getClass() != fmd.getDeclaredType())
+                        if (_object.getClass() != fmd.getDeclaredType()) {
                             fmd.setProxyType(_object.getClass());
+                        }
 
                         // custom comparator?
-                        if (_object instanceof SortedSet)
-                            fmd.setInitializer(((SortedSet) _object).
-                                    comparator());
+                        if (_object instanceof SortedSet) {
+                            fmd.setInitializer(((SortedSet) _object).comparator());
+                        }
                     }
                     break;
                 case JavaTypes.MAP:
                     pc.pcProvideField(fmd.getIndex());
                     if (_object != null) {
                         // more specific type?
-                        if (_object.getClass() != fmd.getDeclaredType())
+                        if (_object.getClass() != fmd.getDeclaredType()) {
                             fmd.setProxyType(_object.getClass());
+                        }
 
                         // custom comparator?
-                        if (_object instanceof SortedMap)
-                            fmd.setInitializer(((SortedMap) _object).
-                                    comparator());
+                        if (_object instanceof SortedMap) {
+                            fmd.setInitializer(((SortedMap) _object).comparator());
+                        }
                     }
                     break;
             }
@@ -169,126 +168,107 @@ class ProxySetupStateManager
     }
 
     @Override
-    public void settingBooleanField(PersistenceCapable pc, int i, boolean b,
-        boolean b2, int set) {
+    public void settingBooleanField(PersistenceCapable pc, int i, boolean b, boolean b2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingCharField(PersistenceCapable pc, int i, char c, char c2,
-        int set) {
+    public void settingCharField(PersistenceCapable pc, int i, char c, char c2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingByteField(PersistenceCapable pc, int i, byte b, byte b2,
-        int set) {
+    public void settingByteField(PersistenceCapable pc, int i, byte b, byte b2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingShortField(PersistenceCapable pc, int i, short s,
-        short s2, int set) {
+    public void settingShortField(PersistenceCapable pc, int i, short s, short s2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingIntField(PersistenceCapable pc, int i, int i2, int i3,
-        int set) {
+    public void settingIntField(PersistenceCapable pc, int i, int i2, int i3, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingLongField(PersistenceCapable pc, int i, long l, long l2,
-        int set) {
+    public void settingLongField(PersistenceCapable pc, int i, long l, long l2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingFloatField(PersistenceCapable pc, int i, float f,
-        float f2, int set) {
+    public void settingFloatField(PersistenceCapable pc, int i, float f, float f2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingDoubleField(PersistenceCapable pc, int i, double d,
-        double d2, int set) {
+    public void settingDoubleField(PersistenceCapable pc, int i, double d, double d2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingStringField(PersistenceCapable pc, int i, String s,
-        String s2, int set) {
+    public void settingStringField(PersistenceCapable pc, int i, String s, String s2, int set) {
         throw new InternalException();
     }
 
     @Override
-    public void settingObjectField(PersistenceCapable pc, int i, Object o,
-        Object o2, int set) {
+    public void settingObjectField(PersistenceCapable pc, int i, Object o, Object o2, int set) {
         throw new InternalException();
     }
 
     @Override
     public void providedBooleanField(PersistenceCapable pc, int i, boolean b) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"boolean"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "boolean"));
     }
 
     @Override
     public void providedCharField(PersistenceCapable pc, int i, char c) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"char"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "char"));
     }
 
     @Override
     public void providedByteField(PersistenceCapable pc, int i, byte b) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"byte"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "byte"));
     }
 
     @Override
     public void providedShortField(PersistenceCapable pc, int i, short s) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"short"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "short"));
     }
 
     @Override
     public void providedIntField(PersistenceCapable pc, int i, int i2) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"int"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "int"));
     }
 
     @Override
     public void providedLongField(PersistenceCapable pc, int i, long l) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"long"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "long"));
     }
 
     @Override
     public void providedFloatField(PersistenceCapable pc, int i, float f) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"float"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "float"));
     }
 
     @Override
     public void providedDoubleField(PersistenceCapable pc, int i, double d) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"double"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "double"));
     }
 
     @Override
     public void providedStringField(PersistenceCapable pc, int i, String s) {
-        throw new InternalException(_loc.get(
-                "unexpected_proxy_sm_attribute_type", pc.getClass().getName(),
-				"String"));
+        throw new InternalException(
+                _loc.get("unexpected_proxy_sm_attribute_type", pc.getClass().getName(), "String"));
     }
 
     @Override

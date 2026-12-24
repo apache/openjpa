@@ -36,12 +36,9 @@ import java.util.Set;
  *     WHERE t0.ENTITYA_COLL_STRING_ID = ?
  * @author faywang
  */
-
-
 public class EntityA_Coll_StringXml implements Serializable {
     // contains a collection of basic types
 
-    
     private static final long serialVersionUID = 1L;
 
     Integer id;
@@ -84,4 +81,3 @@ public class EntityA_Coll_StringXml implements Serializable {
         nickNames.add(nickName);
     }
 }
-

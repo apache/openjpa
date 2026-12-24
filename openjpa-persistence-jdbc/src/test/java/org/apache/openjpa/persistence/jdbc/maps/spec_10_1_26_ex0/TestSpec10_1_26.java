@@ -54,15 +54,16 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES,
-            Department1.class,
-            Department2.class,
-            Department3.class,
-            Employee1.class,
-            Employee2.class,
-            Employee3.class,
-            EmployeeName3.class,
-            EmployeePK2.class);
+        super.setUp(
+                DROP_TABLES,
+                Department1.class,
+                Department2.class,
+                Department3.class,
+                Employee1.class,
+                Employee2.class,
+                Employee3.class,
+                EmployeeName3.class,
+                EmployeePK2.class);
         createObj();
         rsAllDepartment1 = getAll(Department1.class);
         rsAllDepartment2 = getAll(Department2.class);
@@ -74,10 +75,7 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         Employee1 e1 = em.find(Employee1.class, 1);
         em.clear();
-        String query = "select e from Department1 d, " +
-            " in (d.empMap) e " +
-            "group by e " +
-            "having e = ?1";
+        String query = "select e from Department1 d, " + " in (d.empMap) e " + "group by e " + "having e = ?1";
         Query q = em.createQuery(query);
         q.setParameter(1, e1);
         List<Employee1> rs = (List<Employee1>) q.getResultList();
@@ -85,10 +83,7 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         assertEquals(e1.getEmpId(), e2.getEmpId());
 
         em.clear();
-        query = "select e from Department1 d, " +
-            " in (d.empMap) e " +
-            "group by e " +
-            "having e <> ?1";
+        query = "select e from Department1 d, " + " in (d.empMap) e " + "group by e " + "having e <> ?1";
         q = em.createQuery(query);
         q.setParameter(1, e1);
         rs = (List<Employee1>) q.getResultList();
@@ -96,10 +91,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         assertNotEquals(e1.getEmpId(), e3.getEmpId());
 
         em.clear();
-        query = "select value(e) from Department1 d, " +
-            " in (d.empMap) e " +
-            "group by value(e) " +
-            "having value(e) = ?1";
+        query = "select value(e) from Department1 d, " + " in (d.empMap) e "
+                + "group by value(e) "
+                + "having value(e) = ?1";
         q = em.createQuery(query);
         q.setParameter(1, e1);
         rs = (List<Employee1>) q.getResultList();
@@ -119,54 +113,51 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class<?> clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class<?> clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == Department1.class)
+        if (clz == Department1.class) {
             qi.setCandidateCollection(rsAllDepartment1);
-        else if (clz == Department2.class)
+        } else if (clz == Department2.class) {
             qi.setCandidateCollection(rsAllDepartment2);
-        else if (clz == Department3.class)
+        } else if (clz == Department3.class) {
             qi.setCandidateCollection(rsAllDepartment3);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
-        String query = "select KEY(e) from Department1 d, " +
-            " in (d.empMap) e";
+        String query = "select KEY(e) from Department1 d, " + " in (d.empMap) e";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department1.class);
+        }
         List<?> rs = q.getResultList();
         Integer d = (Integer) rs.get(0);
 
-        query = "select KEY(e) from Department2 d, " +
-            " in (d.empMap) e";
+        query = "select KEY(e) from Department2 d, " + " in (d.empMap) e";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department2.class);
+        }
         rs = q.getResultList();
         EmployeePK2 d2 = (EmployeePK2) rs.get(0);
 
-        query = "select KEY(e) from Department3 d, " +
-            " in (d.emps) e";
+        query = "select KEY(e) from Department3 d, " + " in (d.emps) e";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department3.class);
+        }
         rs = q.getResultList();
         EmployeeName3 d3 = (EmployeeName3) rs.get(0);
 
         // Check HAVING clause support for KEY
-        query = "select KEY(e) from Department1 d, " +
-        " in (d.empMap) e " +
-        "group by KEY(e) " +
-        "having KEY(e) = 2";
+        query = "select KEY(e) from Department1 d, " + " in (d.empMap) e " + "group by KEY(e) " + "having KEY(e) = 2";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department1.class);
+        }
         rs = q.getResultList();
         Integer deptId = (Integer) rs.get(0);
         assertEquals(2, deptId.intValue(), "dept id is not 2");
@@ -174,11 +165,14 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         query = "select KEY(e).lName from Department3 d, " + "in (d.emps) e " + "group by KEY(e).lName "
                 + "having KEY(e).lName like 'l%'";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department1.class);
+        }
         rs = q.getResultList();
-        assertEquals(numDepartments
-                * numEmployeesPerDept, rs.size(), "number of employees is not equal to numDepartments*numEmployeesPerDept");
+        assertEquals(
+                numDepartments * numEmployeesPerDept,
+                rs.size(),
+                "number of employees is not equal to numDepartments*numEmployeesPerDept");
 
         em.close();
     }
@@ -191,14 +185,17 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
     public void createObj() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment1(em, deptId++);
+        }
 
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment2(em, deptId++);
+        }
 
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment3(em, deptId++);
+        }
 
         tran.begin();
         em.flush();
@@ -209,10 +206,10 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
     public void createDepartment1(EntityManager em, int id) {
         Department1 d = new Department1();
         d.setDeptId(id);
-        Map<Integer,Employee1> empMap = new HashMap<>();
+        Map<Integer, Employee1> empMap = new HashMap<>();
         for (int i = 0; i < numEmployeesPerDept; i++) {
             Employee1 e = createEmployee1(em, empId++);
-            //d.addEmployee1(e);
+            // d.addEmployee1(e);
             empMap.put(e.getEmpId(), e);
             e.setDepartment(d);
             em.persist(e);
@@ -294,7 +291,7 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
     public void assertDepartment1(Department1 d) {
         int id = d.getDeptId();
         Map<Integer, Employee1> es = d.getEmpMap();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set keys = es.keySet();
         for (Object obj : keys) {
             Integer empId = (Integer) obj;
@@ -306,7 +303,7 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
     public void assertDepartment2(Department2 d) {
         int id = d.getDeptId();
         Map<EmployeePK2, Employee2> es = d.getEmpMap();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set<EmployeePK2> keys = es.keySet();
         for (EmployeePK2 pk : keys) {
             Employee2 e = es.get(pk);
@@ -317,7 +314,7 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
     public void assertDepartment3(Department3 d) {
         int id = d.getDeptId();
         Map<EmployeeName3, Employee3> es = d.getEmployees();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set<EmployeeName3> keys = es.keySet();
         for (EmployeeName3 key : keys) {
             Employee3 e = es.get(key);
@@ -358,8 +355,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Department1 d");
         List<Department1> ds = q.getResultList();
-        for (Department1 d : ds)
+        for (Department1 d : ds) {
             assertDepartment1(d);
+        }
 
         tran.commit();
         em.close();
@@ -371,8 +369,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select e from Employee1 e");
         List<Employee1> es = q.getResultList();
-        for (Employee1 e : es)
+        for (Employee1 e : es) {
             assertEmployee1(e);
+        }
 
         tran.commit();
         em.close();
@@ -384,8 +383,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Department2 d");
         List<Department2> ds = q.getResultList();
-        for (Department2 d : ds)
+        for (Department2 d : ds) {
             assertDepartment2(d);
+        }
 
         tran.commit();
         em.close();
@@ -397,8 +397,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select e from Employee2 e");
         List<Employee2> es = q.getResultList();
-        for (Employee2 e : es)
+        for (Employee2 e : es) {
             assertEmployee2(e);
+        }
 
         tran.commit();
         em.close();
@@ -410,8 +411,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Department3 d");
         List<Department3> ds = q.getResultList();
-        for (Department3 d : ds)
+        for (Department3 d : ds) {
             assertDepartment3(d);
+        }
 
         tran.commit();
         em.close();
@@ -423,8 +425,9 @@ public class TestSpec10_1_26 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select e from Employee3 e");
         List<Employee3> es = q.getResultList();
-        for (Employee3 e : es)
+        for (Employee3 e : es) {
             assertEmployee3(e);
+        }
 
         tran.commit();
         em.close();

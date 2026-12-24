@@ -31,21 +31,18 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class DataSourceLogs {
 
-    private static final Localizer _loc =
-        Localizer.forPackage(DataSourceLogs.class);
+    private static final Localizer _loc = Localizer.forPackage(DataSourceLogs.class);
 
     private Log _jdbcLog = null;
     private Log _sqlLog = null;
 
-    public DataSourceLogs() {
-    }
+    public DataSourceLogs() {}
 
     /**
      * The log to write JDBC messages to.
      */
     public Log getJDBCLog() {
-        return (_jdbcLog == null) ? NoneLogFactory.NoneLog.getInstance()
-            : _jdbcLog;
+        return (_jdbcLog == null) ? NoneLogFactory.NoneLog.getInstance() : _jdbcLog;
     }
 
     /**
@@ -66,8 +63,7 @@ public class DataSourceLogs {
      * The log to write SQL messages to.
      */
     public Log getSQLLog() {
-        return (_sqlLog == null) ? NoneLogFactory.NoneLog.getInstance()
-            : _sqlLog;
+        return (_sqlLog == null) ? NoneLogFactory.NoneLog.getInstance() : _sqlLog;
     }
 
     /**
@@ -122,27 +118,29 @@ public class DataSourceLogs {
     /**
      * Log a message to the given logger.
      */
-    private static void log(String msg, Connection conn,
-        Log log, long startTime) {
-        if (log == null || !log.isTraceEnabled())
+    private static void log(String msg, Connection conn, Log log, long startTime) {
+        if (log == null || !log.isTraceEnabled()) {
             return;
+        }
 
         long totalTime = -1;
-        if (startTime != -1)
+        if (startTime != -1) {
             totalTime = System.currentTimeMillis() - startTime;
+        }
 
         StringBuilder buf = new StringBuilder(25 + msg.length());
         buf.append("<t ").append(Thread.currentThread().hashCode());
-        if (conn != null)
+        if (conn != null) {
             buf.append(", ").append(conn);
+        }
         buf.append("> ");
 
         // if the time != -1, append time profiling information
-        if (totalTime != -1)
+        if (totalTime != -1) {
             buf.append("[").append(totalTime).append(" ms] ");
+        }
 
         buf.append(msg);
         log.trace(_loc.get("datasource-trace-data", buf.toString()));
     }
 }
-

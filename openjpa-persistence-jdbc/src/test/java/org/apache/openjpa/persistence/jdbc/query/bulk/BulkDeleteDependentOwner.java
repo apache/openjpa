@@ -69,9 +69,10 @@ public class BulkDeleteDependentOwner {
     private BulkDeleteDependentChild category;
 
     @OneToMany
-    @JoinTable(name = "BULK_DEP_OWNER_PARTS",
-        joinColumns = @JoinColumn(name = "OWNER_ID"),
-        inverseJoinColumns = @JoinColumn(name = "PART_ID"))
+    @JoinTable(
+            name = "BULK_DEP_OWNER_PARTS",
+            joinColumns = @JoinColumn(name = "OWNER_ID"),
+            inverseJoinColumns = @JoinColumn(name = "PART_ID"))
     @ElementDependent
     private Set<BulkDeleteDependentChild> parts = new HashSet<>();
 
@@ -80,8 +81,7 @@ public class BulkDeleteDependentOwner {
     private List<BulkDeleteDependentNote> notes = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "BULK_DEP_OWNER_TAGS",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "BULK_DEP_OWNER_TAGS", joinColumns = @JoinColumn(name = "OWNER_ID"))
     private Set<String> tags = new HashSet<>();
 
     public long getId() {

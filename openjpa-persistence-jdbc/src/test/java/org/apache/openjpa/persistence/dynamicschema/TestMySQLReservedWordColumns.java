@@ -82,15 +82,17 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
     @Test
     void query() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery("SELECT e.id FROM RankedEntry e WHERE e.rank = :rank "
-                + "ORDER BY e.rowNumber DESC", Integer.class)
-                .setParameter("rank", 10)
-                .getResultList();
+            List<Integer> ids = em.createQuery(
+                            "SELECT e.id FROM RankedEntry e WHERE e.rank = :rank " + "ORDER BY e.rowNumber DESC",
+                            Integer.class)
+                    .setParameter("rank", 10)
+                    .getResultList();
             assertEquals(List.of(3, 1), ids);
 
-            List<Object[]> rows = em.createQuery("SELECT e.window, MAX(e.rank) FROM RankedEntry e "
-                + "GROUP BY e.window ORDER BY e.window", Object[].class)
-                .getResultList();
+            List<Object[]> rows = em.createQuery(
+                            "SELECT e.window, MAX(e.rank) FROM RankedEntry e " + "GROUP BY e.window ORDER BY e.window",
+                            Object[].class)
+                    .getResultList();
             assertEquals(2, rows.size());
             assertEquals("a", rows.get(0)[0]);
             assertEquals(10, ((Number) rows.get(0)[1]).intValue());
@@ -104,8 +106,8 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             int count = em.createQuery("UPDATE RankedEntry e SET e.rank = e.rank + 1 WHERE e.window = :window")
-                .setParameter("window", "b")
-                .executeUpdate();
+                    .setParameter("window", "b")
+                    .executeUpdate();
             assertEquals(2, count);
             RankedEntry entry = em.find(RankedEntry.class, 1);
             entry.setRank(5);
@@ -159,8 +161,10 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
             em.getTransaction().begin();
             em.find(Linear.class, 1).setOffset(6);
             em.find(Dual.class, 1).setReturning("changed");
-            assertEquals(1, em.createQuery("UPDATE Linear l SET l.ntile = l.ntile + l.limit WHERE l.offset = 7")
-                .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE Linear l SET l.ntile = l.ntile + l.limit WHERE l.offset = 7")
+                            .executeUpdate());
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
@@ -168,22 +172,25 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
             assertEquals(6, linear.getOffset());
             assertEquals(10, linear.getLimit());
             assertEquals(2, linear.getNtile());
-            List<Integer> ids = em.createQuery("SELECT l.id FROM Linear l WHERE l.limit > :limit "
-                + "ORDER BY l.ntile, l.offset", Integer.class)
-                .setParameter("limit", 5)
-                .getResultList();
+            List<Integer> ids = em.createQuery(
+                            "SELECT l.id FROM Linear l WHERE l.limit > :limit " + "ORDER BY l.ntile, l.offset",
+                            Integer.class)
+                    .setParameter("limit", 5)
+                    .getResultList();
             assertEquals(List.of(1, 2), ids);
             assertEquals(21, em.find(Linear.class, 2).getNtile());
 
             Dual dual = em.find(Dual.class, 1);
             assertEquals("a-z", dual.getRange());
             assertEquals("changed", dual.getReturning());
-            assertEquals(List.of("changed"), em.createQuery("SELECT d.returning FROM Dual d WHERE d.range = 'a-z'",
-                String.class).getResultList());
+            assertEquals(
+                    List.of("changed"),
+                    em.createQuery("SELECT d.returning FROM Dual d WHERE d.range = 'a-z'", String.class)
+                            .getResultList());
 
             assertEquals("k1,k2", em.find(Ntile.class, 1).getKeys());
-            assertEquals(1L, (long) em.createQuery("SELECT COUNT(n) FROM Ntile n WHERE n.keys LIKE 'k1%'",
-                Long.class).getSingleResult());
+            assertEquals(1L, (long) em.createQuery("SELECT COUNT(n) FROM Ntile n WHERE n.keys LIKE 'k1%'", Long.class)
+                    .getSingleResult());
         }
     }
 
@@ -197,7 +204,7 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             assertEquals("changed", em.find(Window.class, 1).getLabel());
             List<String> labels = em.createQuery("SELECT w.label FROM Window w ORDER BY w.id", String.class)
-                .getResultList();
+                    .getResultList();
             assertEquals(List.of("changed", "second"), labels);
         }
     }
@@ -222,6 +229,10 @@ class TestMySQLReservedWordColumns extends SingleEMFTestCase {
     }
 
     private static String columnName(ClassMapping mapping, String field) {
-        return mapping.getFieldMapping(field).getColumns()[0].getIdentifier().getName().toUpperCase(Locale.ROOT);
+        return mapping.getFieldMapping(field)
+                .getColumns()[0]
+                .getIdentifier()
+                .getName()
+                .toUpperCase(Locale.ROOT);
     }
 }

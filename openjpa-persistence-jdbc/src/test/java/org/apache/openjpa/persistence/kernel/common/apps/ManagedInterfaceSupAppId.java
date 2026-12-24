@@ -34,15 +34,13 @@ public interface ManagedInterfaceSupAppId {
 
     void setIntFieldSup(int i);
 
-    public static class Id implements java.io.Serializable {
+    class Id implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public int id1;
         public int id2;
 
-        public Id() {
-        }
+        public Id() {}
 
         public Id(String str) {
             StringTokenizer tok = new StringTokenizer(str, ",");
@@ -62,8 +60,9 @@ public interface ManagedInterfaceSupAppId {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof Id))
+            if (!(o instanceof Id)) {
                 return false;
+            }
             Id other = (Id) o;
             return id1 == other.id1 && id2 == other.id2;
         }

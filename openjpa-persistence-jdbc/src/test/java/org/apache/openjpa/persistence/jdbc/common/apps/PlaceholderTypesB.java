@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class PlaceholderTypesB
-    extends PlaceholderTypesA {
+public class PlaceholderTypesB extends PlaceholderTypesA {
 
     private boolean booleanB;
     private byte byteB;

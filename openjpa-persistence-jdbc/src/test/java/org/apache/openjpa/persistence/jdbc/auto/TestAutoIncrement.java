@@ -38,12 +38,14 @@ class TestAutoIncrement extends SingleEMTestCase {
     @BeforeEach
     public void setUp() {
         super.setUp(DROP_TABLES, AutoIncrementEntity.class);
-        DBDictionary dic = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        DBDictionary dic = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
         if (!dic.supportsAutoAssign) {
             disabled = true;
             return;
         }
-        if (dic instanceof SQLServerDictionary || dic instanceof OracleDictionary || dic instanceof SybaseDictionary
+        if (dic instanceof SQLServerDictionary
+                || dic instanceof OracleDictionary
+                || dic instanceof SybaseDictionary
                 || (dic instanceof H2Dictionary && dic.getMajorVersion() > 1)) {
             disabled = true;
             return;
@@ -78,7 +80,6 @@ class TestAutoIncrement extends SingleEMTestCase {
         em.getTransaction().commit();
 
         assertNotNull(e3);
-
     }
 
     /**
@@ -92,7 +93,8 @@ class TestAutoIncrement extends SingleEMTestCase {
         // If the created Entity has a non-zero id, update the Entity to have a zero id.
         if (aie.getId() != 0) {
             em.createQuery("UPDATE AutoIncrementEntity a SET a.id = 0 WHERE a.id = :id")
-                .setParameter("id", aie.getId()).executeUpdate();
+                    .setParameter("id", aie.getId())
+                    .executeUpdate();
         }
         em.getTransaction().commit();
     }

@@ -29,8 +29,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  * @author Abe White
  * @since 0.4.1
  */
-public class GeneratorImpl
-	implements Generator {
+public class GeneratorImpl implements Generator {
 
     private final DelegatingSeq _seq;
     private final String _name;
@@ -40,8 +39,7 @@ public class GeneratorImpl
     /**
      * Constructor; supply delegate.
      */
-    public GeneratorImpl(Seq seq, String name, StoreContext ctx,
-        ClassMetaData meta) {
+    public GeneratorImpl(Seq seq, String name, StoreContext ctx, ClassMetaData meta) {
         _seq = new DelegatingSeq(seq, PersistenceExceptions.TRANSLATOR);
         _name = name;
         _ctx = ctx;
@@ -78,17 +76,20 @@ public class GeneratorImpl
 
     @Override
     public int hashCode() {
-        return ((_seq == null) ? 0  : _seq.hashCode());
+        return ((_seq == null) ? 0 : _seq.hashCode());
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_seq == null)
+        }
+        if (_seq == null) {
             return false;
+        }
 
         return _seq.equals(((GeneratorImpl) other)._seq);
     }

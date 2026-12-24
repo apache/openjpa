@@ -29,36 +29,32 @@ import jakarta.persistence.Table;
 import jakarta.persistence.TableGenerator;
 
 @Entity
-@Table(name="WPerson")
-@Inheritance(strategy=InheritanceType.JOINED)
-@TableGenerator(name="JWTGen", table="JWT_GEN", pkColumnName="PK",
-        valueColumnName="ID")
-
+@Table(name = "WPerson")
+@Inheritance(strategy = InheritanceType.JOINED)
+@TableGenerator(name = "JWTGen", table = "JWT_GEN", pkColumnName = "PK", valueColumnName = "ID")
 public abstract class Person {
     @Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="JWTGen")
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "JWTGen")
     private long OID;
 
     @Basic
     private String name;
 
-    public Person() {
+    public Person() {}
+
+    public void setName(String name) {
+        this.name = name;
     }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public long getOID() {
+        return OID;
+    }
 
-	public long getOID() {
-		return OID;
-	}
-
-	public void setOID(long oid) {
-		this.OID = oid;
-	}
+    public void setOID(long oid) {
+        this.OID = oid;
+    }
 }
-

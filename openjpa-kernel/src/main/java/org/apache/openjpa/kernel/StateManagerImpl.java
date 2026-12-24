@@ -110,8 +110,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     private static final int FLAG_EMBED_DEREF = 2 << 17;
     private static final int FLAG_PK_GENERATED_ON_PERSIST = 2 << 18;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (StateManagerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(StateManagerImpl.class);
 
     // information about the instance
     private transient PersistenceCapable _pc = null;
@@ -189,11 +188,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _meta = meta;
         _broker = broker;
         _single = new SingleFieldManager(this, broker);
-        if (broker.getMultithreaded())
-        	_instanceLock = new ReentrantLock();
+        if (broker.getMultithreaded()) {
+            _instanceLock = new ReentrantLock();
+        }
 
-        if (_meta.getIdentityType() == ClassMetaData.ID_UNKNOWN && !_meta.isEmbeddable())
+        if (_meta.getIdentityType() == ClassMetaData.ID_UNKNOWN && !_meta.isEmbeddable()) {
             throw new UserException(_loc.get("meta-unknownid", _meta));
+        }
     }
 
     /**
@@ -232,8 +233,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _state = newState;
 
         // clone the field bitsets.
-        _dirty=(BitSet)sm.getDirty().clone();
-        _loaded = (BitSet)sm.getLoaded().clone();
+        _dirty = (BitSet) sm.getDirty().clone();
+        _loaded = (BitSet) sm.getLoaded().clone();
         _flush = (BitSet) sm.getFlushed().clone();
         _version = sm.getVersion();
 
@@ -264,10 +265,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * loading flag is set automatically.
      */
     void setLoading(boolean loading) {
-        if (loading)
+        if (loading) {
             _flags |= FLAG_LOADING;
-        else
+        } else {
             _flags &= ~FLAG_LOADING;
+        }
     }
 
     /**
@@ -278,8 +280,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * is the same as the current state, this method will have no effect.
      */
     private void setPCState(PCState state) {
-        if (_state == state)
+        if (_state == state) {
             return;
+        }
 
         PCState prev = _state;
         lock();
@@ -296,20 +299,23 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             // enlist/delist from transaction
             if (_state.isTransactional()) {
                 _broker.addToTransaction(this);
-                if (_state.isDeleted() != wasDeleted)
+                if (_state.isDeleted() != wasDeleted) {
                     _broker.setDirty(this, !wasDirty || isFlushed());
-                else if (_state.isDirty() && !wasDirty)
+                } else if (_state.isDirty() && !wasDirty) {
                     _broker.setDirty(this, true);
-            } else if (!wasPending && _state.isPendingTransactional())
+                }
+            } else if (!wasPending && _state.isPendingTransactional()) {
                 _broker.addToPendingTransaction(this);
-            else if (wasPending && !_state.isPendingTransactional())
+            } else if (wasPending && !_state.isPendingTransactional()) {
                 _broker.removeFromPendingTransaction(this);
-            else
+            } else {
                 _broker.removeFromTransaction(this);
+            }
 
             _state.initialize(this, prev);
-            if (_state.isDeleted() && !wasDeleted)
+            if (_state.isDeleted() && !wasDeleted) {
                 fireLifecycleEvent(LifecycleEvent.AFTER_DELETE);
+            }
         } finally {
             unlock();
         }
@@ -327,15 +333,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // metadata to a superclass id -- the subclass' id may be a
         // different class, so we need to reset it
         if (_meta.getDescribedType() != cls) {
-            ClassMetaData sub = _meta.getRepository().getMetaData
-                (cls, _broker.getClassLoader(), true);
+            ClassMetaData sub = _meta.getRepository().getMetaData(cls, _broker.getClassLoader(), true);
             if (_oid != null) {
-                if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE)
-                    _oid = _broker.getStoreManager().copyDataStoreId(_oid,
-                        sub);
-                else if (_meta.isOpenJPAIdentity())
+                if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
+                    _oid = _broker.getStoreManager().copyDataStoreId(_oid, sub);
+                } else if (_meta.isOpenJPAIdentity()) {
                     _oid = ApplicationIds.copy(_oid, sub);
-                else if (sub.getObjectIdType() != _meta.getObjectIdType()) {
+                } else if (sub.getObjectIdType() != _meta.getObjectIdType()) {
                     Object[] pkFields = ApplicationIds.toPKValues(_oid, _meta);
                     _oid = ApplicationIds.fromPKValues(pkFields, sub);
                 }
@@ -352,9 +356,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             // the instance was null: check to see if the instance is
             // abstract (as can sometimes be the case when the
             // class discriminator strategy is not configured correctly)
-            if (Modifier.isAbstract(cls.getModifiers()))
-                throw new UserException(_loc.get("instantiate-abstract",
-                    cls.getName(), _oid));
+            if (Modifier.isAbstract(cls.getModifiers())) {
+                throw new UserException(_loc.get("instantiate-abstract", cls.getName(), _oid));
+            }
             throw new InternalException();
         }
 
@@ -365,41 +369,44 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Initialize with the given instance and state.
      */
     protected void initialize(PersistenceCapable pc, PCState state) {
-        if (pc == null)
+        if (pc == null) {
             throw new UserException(_loc.get("init-null-pc", _meta));
-        if (pc.pcGetStateManager() != null && pc.pcGetStateManager() != this)
-            throw new UserException(_loc.get("init-sm-pc",
-                Exceptions.toString(pc))).setFailedObject(pc);
+        }
+        if (pc.pcGetStateManager() != null && pc.pcGetStateManager() != this) {
+            throw new UserException(_loc.get("init-sm-pc", Exceptions.toString(pc))).setFailedObject(pc);
+        }
         pc.pcReplaceStateManager(this);
 
         FieldMetaData[] fmds = _meta.getFields();
         _loaded = new BitSet(fmds.length);
 
         // mark primary key and non-persistent fields as loaded
-        for(int i : _meta.getPkAndNonPersistentManagedFmdIndexes()){
+        for (int i : _meta.getPkAndNonPersistentManagedFmdIndexes()) {
             _loaded.set(i);
         }
 
         _mappedByIdFields = _meta.getMappyedByIdFields();
 
         // record whether there are any managed inverse fields
-        if (_broker.getInverseManager() != null && _meta.hasInverseManagedFields())
+        if (_broker.getInverseManager() != null && _meta.hasInverseManagedFields()) {
             _flags |= FLAG_INVERSES;
+        }
 
         pc.pcSetDetachedState(null);
         _pc = pc;
 
-        if (_oid instanceof OpenJPAId)
+        if (_oid instanceof OpenJPAId) {
             ((OpenJPAId) _oid).setManagedInstanceType(_meta.getDescribedType());
+        }
 
         // initialize our state and add ourselves to the broker's cache
         setPCState(state);
-        if ( _oid == null ||
-            _broker.getStateManagerImplById(_oid, false) == null) {
-        	_broker.setStateManager(_id, this, BrokerImpl.STATUS_INIT);
+        if (_oid == null || _broker.getStateManagerImplById(_oid, false) == null) {
+            _broker.setStateManager(_id, this, BrokerImpl.STATUS_INIT);
         }
-        if (state == PCState.PNEW)
+        if (state == PCState.PNEW) {
             fireLifecycleEvent(LifecycleEvent.AFTER_PERSIST);
+        }
 
         // if this is a non-tracking PC, add a hard ref to the appropriate data
         // sets and give it an opportunity to make a state snapshot.
@@ -412,8 +419,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // pcsubclass entities, only getter/setter calls are intercepted by
         // the subclass — direct field access (e.g. in toString()) bypasses
         // that, so the proxy prevents NPE on unloaded collections.
-        if (!isNew() && !getMetaData().isIntercepting())
+        if (!isNew() && !getMetaData().isIntercepting()) {
             RedefinitionHelper.assignLazyLoadProxies(this);
+        }
     }
 
     /**
@@ -425,11 +433,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * @since 1.0.0
      */
     public boolean isIntercepting() {
-        if (getMetaData().isIntercepting())
+        if (getMetaData().isIntercepting()) {
             return true;
+        }
         // TODO:JRB Intercepting
-        return AccessCode.isProperty(getMetaData().getAccessType())
-                && _pc instanceof DynamicPersistenceCapable;
+        return AccessCode.isProperty(getMetaData().getAccessType()) && _pc instanceof DynamicPersistenceCapable;
     }
 
     /**
@@ -452,17 +460,17 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Load the state of this instance based on the given fetch configuration
      * and load mode. Return true if any data was loaded, false otherwise.
      */
-    protected boolean load(FetchConfiguration fetch, int loadMode,
-        BitSet exclude, Object sdata, boolean forWrite) {
-        if (!forWrite
-            && (!isPersistent() || (isNew() && !isFlushed()) || isDeleted()))
+    protected boolean load(FetchConfiguration fetch, int loadMode, BitSet exclude, Object sdata, boolean forWrite) {
+        if (!forWrite && (!isPersistent() || (isNew() && !isFlushed()) || isDeleted())) {
             return false;
+        }
 
         // if any fields being loaded, do state transitions for read
         BitSet fields = getUnloadedInternal(fetch, loadMode, exclude);
         boolean active = _broker.isActive();
-        if (!forWrite && fields != null)
+        if (!forWrite && fields != null) {
             beforeRead(-1);
+        }
 
         // call load even if no fields are being loaded, because it takes
         // care of checking if the DFG is loaded, making sure version info
@@ -475,10 +483,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
     @Override
     public Object getManagedInstance() {
-        if (_pc instanceof ManagedInstanceProvider)
+        if (_pc instanceof ManagedInstanceProvider) {
             return ((ManagedInstanceProvider) _pc).getManagedInstance();
-        else
+        } else {
             return _pc;
+        }
     }
 
     @Override
@@ -538,33 +547,34 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * creating an empty bit set by returning null when there are no unloaded
      * fields.
      */
-    private BitSet getUnloadedInternal(FetchConfiguration fetch, int mode,
-        BitSet exclude) {
-        if (exclude == StoreContext.EXCLUDE_ALL)
+    private BitSet getUnloadedInternal(FetchConfiguration fetch, int mode, BitSet exclude) {
+        if (exclude == StoreContext.EXCLUDE_ALL) {
             return null;
+        }
 
         BitSet fields = null;
         FieldMetaData[] fmds = _meta.getFields();
         boolean load;
         for (int i = 0; i < fmds.length; i++) {
-            if (_loaded.get(i) || (exclude != null && exclude.get(i)))
+            if (_loaded.get(i) || (exclude != null && exclude.get(i))) {
                 continue;
+            }
 
             switch (mode) {
                 case LOAD_SERIALIZE:
                     load = !fmds[i].isTransient();
                     break;
                 case LOAD_FGS:
-                    load = fetch == null || fetch.requiresFetch(fmds[i])
-                        != FetchConfiguration.FETCH_NONE;
+                    load = fetch == null || fetch.requiresFetch(fmds[i]) != FetchConfiguration.FETCH_NONE;
                     break;
                 default: // LOAD_ALL
                     load = true;
             }
 
             if (load) {
-                if (fields == null)
+                if (fields == null) {
                     fields = new BitSet(fmds.length);
+                }
                 fields.set(i);
             }
         }
@@ -591,26 +601,31 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object getObjectId() {
         StateManagerImpl sm = this;
-        while (sm.getOwner() != null)
+        while (sm.getOwner() != null) {
             sm = (StateManagerImpl) sm.getOwner();
-        if (sm.isEmbedded() && sm.getOwner() == null)
+        }
+        if (sm.isEmbedded() && sm.getOwner() == null) {
             return sm._ownerId;
+        }
         return sm._oid;
     }
 
     @Override
     public void setObjectId(Object oid) {
         _oid = oid;
-        if (_pc != null && oid instanceof OpenJPAId)
+        if (_pc != null && oid instanceof OpenJPAId) {
             ((OpenJPAId) oid).setManagedInstanceType(_meta.getDescribedType());
+        }
     }
 
     public StateManagerImpl getObjectIdOwner() {
         StateManagerImpl sm = this;
-        while (sm.getOwner() != null)
+        while (sm.getOwner() != null) {
             sm = (StateManagerImpl) sm.getOwner();
+        }
         return sm;
     }
+
     @Override
     public boolean assignObjectId(boolean flush) {
         lock();
@@ -626,16 +641,19 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * optionally recaching on the new oid.
      */
     boolean assignObjectId(boolean flush, boolean preFlushing) {
-        if (_oid != null || isEmbedded() || !isPersistent())
+        if (_oid != null || isEmbedded() || !isPersistent()) {
             return true;
+        }
 
         if (_broker.getStoreManager().assignObjectId(this, preFlushing)) {
-            if (!preFlushing)
+            if (!preFlushing) {
                 assertObjectIdAssigned(true);
-        } else if (flush)
+            }
+        } else if (flush) {
             _broker.flush();
-        else
+        } else {
             return false;
+        }
         return true;
     }
 
@@ -646,13 +664,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * @param recache whether to recache ourself on the new oid
      */
     private void assertObjectIdAssigned(boolean recache) {
-        if (!isNew() || isDeleted() || isProvisional()
-            || (_flags & FLAG_OID_ASSIGNED) != 0)
+        if (!isNew() || isDeleted() || isProvisional() || (_flags & FLAG_OID_ASSIGNED) != 0) {
             return;
+        }
         if (_oid == null) {
-            if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE)
-                throw new InternalException(Exceptions.toString
-                    (getManagedInstance()));
+            if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
+                throw new InternalException(Exceptions.toString(getManagedInstance()));
+            }
             _oid = ApplicationIds.create(_pc, _meta);
         }
 
@@ -660,8 +678,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _id = _oid;
         if (recache) {
             try {
-                _broker.setStateManager(orig, this,
-                    BrokerImpl.STATUS_OID_ASSIGN);
+                _broker.setStateManager(orig, this, BrokerImpl.STATUS_OID_ASSIGN);
             } catch (RuntimeException re) {
                 _id = orig;
                 _oid = null;
@@ -677,58 +694,66 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     private boolean assignField(int field, boolean preFlushing) {
         OpenJPAStateManager sm = this;
-        while (sm != null && sm.isEmbedded())
+        while (sm != null && sm.isEmbedded()) {
             sm = sm.getOwner();
-        if (sm == null)
+        }
+        if (sm == null) {
             return false;
-        if (!sm.isNew() || sm.isFlushed() || sm.isDeleted())
+        }
+        if (!sm.isNew() || sm.isFlushed() || sm.isDeleted()) {
             return false;
+        }
 
         // special-case oid fields, which require us to look inside the oid
         // object
         FieldMetaData fmd = _meta.getField(field);
         if (fmd.getDeclaredTypeCode() == JavaTypes.OID) {
             // try to shortcut if possible
-            if (_oid != null || isEmbedded() || !isPersistent())
+            if (_oid != null || isEmbedded() || !isPersistent()) {
                 return true;
+            }
 
             // check embedded fields of oid for value strategy + default value
             FieldMetaData[] pks = fmd.getEmbeddedMetaData().getFields();
             OpenJPAStateManager oidsm = null;
             boolean assign = false;
             for (int i = 0; !assign && i < pks.length; i++) {
-                if (pks[i].getValueStrategy() == ValueStrategies.NONE)
+                if (pks[i].getValueStrategy() == ValueStrategies.NONE) {
                     continue;
-                if (oidsm == null)
-                    oidsm = new ObjectIdStateManager(fetchObjectField(field),
-                        this, fmd);
+                }
+                if (oidsm == null) {
+                    oidsm = new ObjectIdStateManager(fetchObjectField(field), this, fmd);
+                }
                 assign = oidsm.isDefaultValue(i);
             }
             return assign && assignObjectId(!preFlushing, preFlushing);
         }
 
         // Just return if there's no value generation strategy
-        if (fmd.getValueStrategy() == ValueStrategies.NONE)
+        if (fmd.getValueStrategy() == ValueStrategies.NONE) {
             return false;
+        }
 
         // Throw exception if field already has a value assigned.
         // @GeneratedValue overrides POJO initial values and setter methods
-        if (!fmd.isValueGenerated() && !isDefaultValue(field))
-            throw new InvalidStateException(_loc.get(
-                "existing-value-override-excep", fmd.getFullName(false)));
+        if (!fmd.isValueGenerated() && !isDefaultValue(field)) {
+            throw new InvalidStateException(_loc.get("existing-value-override-excep", fmd.getFullName(false)));
+        }
 
         // for primary key fields, assign the object id and recache so that
         // to the user, so it looks like the oid always matches the pk fields
-        if (fmd.isPrimaryKey() && !isEmbedded())
+        if (fmd.isPrimaryKey() && !isEmbedded()) {
             return assignObjectId(!preFlushing, preFlushing);
+        }
 
         // for other fields just assign the field or flush if needed
         if (_broker.getStoreManager().assignField(this, field, preFlushing)) {
             fmd.setValueGenerated(true);
             return true;
         }
-        if (!preFlushing)
+        if (!preFlushing) {
             _broker.flush();
+        }
         return !preFlushing;
     }
 
@@ -770,7 +795,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         int nanos = rounded * datePrecision;
         if (nanos > 999999999) {
             // rollover to next second
-            time = time + 1000;
+            time += 1000;
             nanos = 0;
         }
 
@@ -787,7 +812,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                     OpenJPAConfiguration conf = _broker.getConfiguration();
                     Class confCls = Class.forName("org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl");
                     if (confCls.isAssignableFrom(conf.getClass())) {
-                        Object o = conf.getClass().getMethod("getDBDictionaryInstance").invoke(conf, (Object[]) null);
+                        Object o = conf.getClass()
+                                .getMethod("getDBDictionaryInstance")
+                                .invoke(conf, (Object[]) null);
                         _datePrecision = o.getClass().getField("datePrecision").getInt(o);
                     } else {
                         _datePrecision = 1000;
@@ -801,8 +828,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         }
         _version = version;
         FieldMetaData vfield = _meta.getVersionField();
-        if (vfield != null)
+        if (vfield != null) {
             store(vfield.getIndex(), JavaTypes.convert(version, vfield.getTypeCode()));
+        }
     }
 
     @Override
@@ -819,10 +847,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public synchronized Object setImplData(Object data, boolean cacheable) {
         Object old = _impl;
         _impl = data;
-        if (cacheable && data != null)
+        if (cacheable && data != null) {
             _flags |= FLAG_IMPL_CACHE;
-        else
+        } else {
             _flags &= ~FLAG_IMPL_CACHE;
+        }
         return old;
     }
 
@@ -843,10 +872,12 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
     @Override
     public synchronized boolean isImplDataCacheable(int field) {
-        if (_fieldImpl == null || !_loaded.get(field))
+        if (_fieldImpl == null || !_loaded.get(field)) {
             return false;
-        if (_meta.getField(field).usesImplData() != null)
+        }
+        if (_meta.getField(field).usesImplData() != null) {
             return false;
+        }
         int idx = _meta.getExtraFieldDataIndex(field);
         return idx != -1 && _fieldImpl[idx] != null;
     }
@@ -868,8 +899,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // only return the field data if the field is in the right loaded
         // state; otherwise we might return intermediate for impl data or
         // vice versa
-        if (_fieldImpl == null || _loaded.get(field) != isLoaded)
+        if (_fieldImpl == null || _loaded.get(field) != isLoaded) {
             return null;
+        }
         int idx = _meta.getExtraFieldDataIndex(field);
         return (idx == -1) ? null : _fieldImpl[idx];
     }
@@ -877,25 +909,27 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     /**
      * Set the data from to proper index of the extra field data array.
      */
-    private synchronized Object setExtraFieldData(int field, Object data,
-        boolean loaded) {
+    private synchronized Object setExtraFieldData(int field, Object data, boolean loaded) {
         int idx = _meta.getExtraFieldDataIndex(field);
-        if (idx == -1)
+        if (idx == -1) {
             throw new InternalException(String.valueOf(_meta.getField(field)));
+        }
 
         Object old = (_fieldImpl == null) ? null : _fieldImpl[idx];
         if (data != null) {
             // cannot set if field in wrong loaded state
-            if (_loaded.get(field) != loaded)
-                throw new InternalException(String.valueOf(_meta.getField
-                    (field)));
+            if (_loaded.get(field) != loaded) {
+                throw new InternalException(String.valueOf(_meta.getField(field)));
+            }
 
             // set data
-            if (_fieldImpl == null)
+            if (_fieldImpl == null) {
                 _fieldImpl = new Object[_meta.getExtraFieldDataLength()];
+            }
             _fieldImpl[idx] = data;
-        } else if (_fieldImpl != null && _loaded.get(field) == loaded)
+        } else if (_fieldImpl != null && _loaded.get(field) == loaded) {
             _fieldImpl[idx] = null;
+        }
         return old;
     }
 
@@ -905,8 +939,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         Object ext = _meta.getField(field).getExternalValue(val, _broker);
         // a flush writes a dirty field from this value, so it is the one
         // the next check of a field converted as a whole compares with
-        if (_dirty != null && _dirty.get(field) && _broker.isFlushing()
-            && isWholeConverted(field)) {
+        if (_dirty != null && _dirty.get(field) && _broker.isFlushing() && isWholeConverted(field)) {
             saveWholeConverted(field, ext);
         }
         return ext;
@@ -915,14 +948,18 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object fetchField(int field, boolean transitions) {
         FieldMetaData fmd = _meta.getField(field);
-        if (fmd == null)
-            throw new UserException(_loc.get("no-field",
-                String.valueOf(field), getManagedInstance().getClass())).
-                setFailedObject(getManagedInstance());
+        if (fmd == null) {
+            throw new UserException(_loc.get(
+                            "no-field",
+                            String.valueOf(field),
+                            getManagedInstance().getClass()))
+                    .setFailedObject(getManagedInstance());
+        }
 
         // do normal state transitions
-        if (!fmd.isPrimaryKey() && transitions)
+        if (!fmd.isPrimaryKey() && transitions) {
             accessingField(field);
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.STRING:
@@ -930,8 +967,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             case JavaTypes.OBJECT:
                 return fetchObjectField(field);
             case JavaTypes.BOOLEAN:
-                return (fetchBooleanField(field)) ? Boolean.TRUE
-                    : Boolean.FALSE;
+                return (fetchBooleanField(field)) ? Boolean.TRUE : Boolean.FALSE;
             case JavaTypes.BYTE:
                 return fetchByteField(field);
             case JavaTypes.CHAR:
@@ -1000,8 +1036,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             if (insert) {
                 return;
             }
-            throw new InternalException(_loc.get("no-saved-fields",
-                getMetaData().getDescribedType().getName()));
+            throw new InternalException(
+                    _loc.get("no-saved-fields", getMetaData().getDescribedType().getName()));
         }
 
         // a field that needs its preFlush is not dirtied after the preFlush
@@ -1011,10 +1047,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         for (int i = 0; i < fmds.length; i++) {
             // pk and version fields cannot be mutated; don't mark them
             // as such. ##### validate?
-            if (!fmds[i].isPrimaryKey() && !fmds[i].isVersion()
-                && _loaded.get(i)) {
-                if (!insert && !(preFlushed && needsPreFlush(fmds[i]))
-                    && !saved.isFieldEqual(i, fetch(i))) {
+            if (!fmds[i].isPrimaryKey() && !fmds[i].isVersion() && _loaded.get(i)) {
+                if (!insert && !(preFlushed && needsPreFlush(fmds[i])) && !saved.isFieldEqual(i, fetch(i))) {
                     dirty(i);
                 }
                 if (flushing && (insert || (isFieldDirty(i) && !isFieldFlushed(i)))) {
@@ -1044,19 +1078,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             }
             // a dirty field not yet flushed is written anyway, and the
             // value written is saved by fetch
-            if (_dirty != null && _dirty.get(i)
-                && (_flush == null || !_flush.get(i))) {
+            if (_dirty != null && _dirty.get(i) && (_flush == null || !_flush.get(i))) {
                 continue;
             }
             // a new instance has no saved value until its first check
-            boolean saved = _wholeConvertedSaved != null
-                && _wholeConvertedSaved.get(i);
+            boolean saved = _wholeConvertedSaved != null && _wholeConvertedSaved.get(i);
             Object cur = fetchField(i, false);
             Object val = toWholeConverted(i, cur);
             if (!saved) {
                 saveWholeConverted(i, val);
-            } else if (isWholeConvertedChanged(i, _wholeConverted[i], cur,
-                val)) {
+            } else if (isWholeConvertedChanged(i, _wholeConverted[i], cur, val)) {
                 // dirty the field before its new value is saved, so that the
                 // value saved for rollback is converted from the last one
                 dirty(i);
@@ -1075,11 +1106,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         if (!_loaded.get(field)) {
             return true;
         }
-        Object last = (_wholeConvertedSaved != null
-            && _wholeConvertedSaved.get(field)) ? _wholeConverted[field]
-            : toWholeConverted(field, fetchField(field, false));
-        return isWholeConvertedChanged(field, last, val,
-            toWholeConverted(field, val));
+        Object last = (_wholeConvertedSaved != null && _wholeConvertedSaved.get(field))
+                ? _wholeConverted[field]
+                : toWholeConverted(field, fetchField(field, false));
+        return isWholeConvertedChanged(field, last, val, toWholeConverted(field, val));
     }
 
     /**
@@ -1100,8 +1130,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                 continue;
             }
             Object cur = fetchField(i, false);
-            if (isWholeConvertedChanged(i, _wholeConverted[i], cur,
-                toWholeConverted(i, cur))) {
+            if (isWholeConvertedChanged(i, _wholeConverted[i], cur, toWholeConverted(i, cur))) {
                 if (changed == null) {
                     changed = new BitSet(_wholeConverted.length);
                 }
@@ -1126,8 +1155,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             return cur;
         }
         Object last = _wholeConverted[field];
-        if (last == UNCONVERTIBLE || !isWholeConvertedChanged(field, last,
-            cur, toWholeConverted(field, cur))) {
+        if (last == UNCONVERTIBLE || !isWholeConvertedChanged(field, last, cur, toWholeConverted(field, cur))) {
             return cur;
         }
         try {
@@ -1156,8 +1184,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         try {
             for (FieldMetaData fmd : fmds) {
                 int i = fmd.getIndex();
-                if (!_loaded.get(i) || !_wholeConvertedSaved.get(i)
-                    || (_dirty != null && _dirty.get(i))) {
+                if (!_loaded.get(i) || !_wholeConvertedSaved.get(i) || (_dirty != null && _dirty.get(i))) {
                     continue;
                 }
                 Object orig = fetchWholeConvertedOriginal(i);
@@ -1183,8 +1210,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         for (FieldMetaData fmd : _meta.getWholeConvertedFields()) {
             int i = fmd.getIndex();
             if (_loaded.get(i) && (_dirty == null || !_dirty.get(i))) {
-                saveWholeConverted(i,
-                    toWholeConverted(i, fetchField(i, false)));
+                saveWholeConverted(i, toWholeConverted(i, fetchField(i, false)));
             }
         }
     }
@@ -1225,20 +1251,18 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * instead, unless the <code>CompareConvertedValuesByEquals</code>
      * compatibility option is off.
      */
-    private boolean isWholeConvertedChanged(int field, Object last,
-        Object val, Object ext) {
+    private boolean isWholeConvertedChanged(int field, Object last, Object val, Object ext) {
         if (Objects.deepEquals(last, ext)) {
             return false;
         }
-        if (last == UNCONVERTIBLE || ext == UNCONVERTIBLE
-            || !_broker.getConfiguration().getCompatibilityInstance()
-                .getCompareConvertedValuesByEquals()
-            || Objects.deepEquals(ext, toWholeConverted(field, val))) {
+        if (last == UNCONVERTIBLE
+                || ext == UNCONVERTIBLE
+                || !_broker.getConfiguration().getCompatibilityInstance().getCompareConvertedValuesByEquals()
+                || Objects.deepEquals(ext, toWholeConverted(field, val))) {
             return true;
         }
         try {
-            return !Objects.deepEquals(
-                _meta.getField(field).getFieldValue(last, _broker), val);
+            return !Objects.deepEquals(_meta.getField(field).getFieldValue(last, _broker), val);
         } catch (RuntimeException re) {
             return true;
         }
@@ -1262,9 +1286,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public Object fetchInitialField(int field) {
         FieldMetaData fmd = _meta.getField(field);
         if (_broker.getRestoreState() == RestoreState.RESTORE_NONE
-            && ((_flags & FLAG_INVERSES) == 0
-            || fmd.getInverseMetaDatas().length == 0))
+                && ((_flags & FLAG_INVERSES) == 0 || fmd.getInverseMetaDatas().length == 0)) {
             throw new InvalidStateException(_loc.get("restore-unset"));
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.DATE:
@@ -1275,21 +1299,21 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             case JavaTypes.OBJECT:
                 // if we're not saving mutable types, throw an exception
                 if (_broker.getRestoreState() != RestoreState.RESTORE_ALL
-                    && ((_flags & FLAG_INVERSES) == 0
-                    || fmd.getInverseMetaDatas().length == 0))
-                    throw new InvalidStateException(_loc.get
-                        ("mutable-restore-unset"));
+                        && ((_flags & FLAG_INVERSES) == 0 || fmd.getInverseMetaDatas().length == 0)) {
+                    throw new InvalidStateException(_loc.get("mutable-restore-unset"));
+                }
         }
 
         lock();
         try {
-            if (_saved == null || !_loaded.get(field) || !isFieldDirty(field))
+            if (_saved == null || !_loaded.get(field) || !isFieldDirty(field)) {
                 return fetchField(field, false);
+            }
 
             // if the field is dirty but we never loaded it, we can't restore it
-            if (_saved.getUnloaded().get(field))
-                throw new InvalidStateException(_loc.get("initial-unloaded",
-                    fmd));
+            if (_saved.getUnloaded().get(field)) {
+                throw new InvalidStateException(_loc.get("initial-unloaded", fmd));
+            }
 
             provideField(_saved.getState(), _single, field);
             return fetchField(_single, fmd);
@@ -1307,8 +1331,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         int field = fmd.getIndex();
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
-                return (fm.fetchBooleanField(field)) ? Boolean.TRUE
-                    : Boolean.FALSE;
+                return (fm.fetchBooleanField(field)) ? Boolean.TRUE : Boolean.FALSE;
             case JavaTypes.BYTE:
                 return fm.fetchByteField(field);
             case JavaTypes.CHAR:
@@ -1355,19 +1378,21 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     void beforeRead(int field) {
         // allow unmediated reads of primary key fields
-        if (field != -1 && _meta.getField(field).isPrimaryKey())
+        if (field != -1 && _meta.getField(field).isPrimaryKey()) {
             return;
+        }
 
         if (_broker.isActive() && !_broker.isTransactionEnding()) {
-            if (_broker.getOptimistic())
+            if (_broker.getOptimistic()) {
                 setPCState(_state.beforeOptimisticRead(this, field));
-            else
+            } else {
                 setPCState(_state.beforeRead(this, field));
-        } else if (_broker.getNontransactionalRead())
+            }
+        } else if (_broker.getNontransactionalRead()) {
             setPCState(_state.beforeNontransactionalRead(this, field));
-        else
-            throw new InvalidStateException(_loc.get("non-trans-read")).
-                setFailedObject(getManagedInstance());
+        } else {
+            throw new InvalidStateException(_loc.get("non-trans-read")).setFailedObject(getManagedInstance());
+        }
     }
 
     /**
@@ -1386,17 +1411,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     void afterFlush(int reason) {
         // nothing happens when we flush non-persistent states
-        if (!isPersistent())
+        if (!isPersistent()) {
             return;
+        }
 
-        if (reason != BrokerImpl.FLUSH_ROLLBACK
-            && reason != BrokerImpl.FLUSH_LOGICAL) {
+        if (reason != BrokerImpl.FLUSH_ROLLBACK && reason != BrokerImpl.FLUSH_LOGICAL) {
             // analyze previous state for later
             boolean wasNew = isNew();
             boolean wasFlushed = isFlushed();
             boolean wasDeleted = isDeleted();
-            boolean needPostUpdate = !(wasNew && !wasFlushed)
-                    && (ImplHelper.getUpdateFields(this) != null);
+            boolean needPostUpdate = !(wasNew && !wasFlushed) && (ImplHelper.getUpdateFields(this) != null);
 
             // all dirty fields were flushed, we are referencing the _dirty BitSet directly here
             // because we don't want to instantiate it if we don't have to.
@@ -1415,26 +1439,30 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
             // if this was an inc flush during which we had our identity
             // assigned, tell the broker to cache us under our final oid
-            if (reason == BrokerImpl.FLUSH_INC)
+            if (reason == BrokerImpl.FLUSH_INC) {
                 assertObjectIdAssigned(true);
+            }
 
             // if this object was stored with preFlush, do post-store callback
-            if ((_flags & FLAG_PRE_FLUSHED) > 0)
+            if ((_flags & FLAG_PRE_FLUSHED) > 0) {
                 fireLifecycleEvent(LifecycleEvent.AFTER_STORE);
+            }
 
             // do post-update as needed
-            if (wasNew && !wasFlushed)
+            if (wasNew && !wasFlushed) {
                 fireLifecycleEvent(LifecycleEvent.AFTER_PERSIST_PERFORMED);
-            else if (wasDeleted)
+            } else if (wasDeleted) {
                 fireLifecycleEvent(LifecycleEvent.AFTER_DELETE_PERFORMED);
-            else if (needPostUpdate)
+            } else if (needPostUpdate) {
                 // updates and new-flushed with changes
                 fireLifecycleEvent(LifecycleEvent.AFTER_UPDATE_PERFORMED);
+            }
         } else if (reason == BrokerImpl.FLUSH_ROLLBACK) {
             // revert to last loaded version and original oid
             assignVersionField(_loadVersion);
-            if (isNew() && (_flags & FLAG_OID_ASSIGNED) == 0)
+            if (isNew() && (_flags & FLAG_OID_ASSIGNED) == 0) {
                 _oid = null;
+            }
         }
         _flags &= ~FLAG_PRE_FLUSHED;
     }
@@ -1460,14 +1488,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         assertObjectIdAssigned(false);
 
         boolean wasNew = isNew() && !isDeleted() && !isProvisional();
-        if (_broker.getRetainState())
+        if (_broker.getRetainState()) {
             setPCState(_state.commitRetain(this));
-        else
+        } else {
             setPCState(_state.commit(this));
+        }
 
         // ask the broker to re-cache us if we were new previously
-        if (wasNew)
+        if (wasNew) {
             _broker.setStateManager(orig, this, BrokerImpl.STATUS_COMMIT_NEW);
+        }
     }
 
     /**
@@ -1480,8 +1510,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void rollback() {
         // primary key values generated on persist were never written, so
         // the instance can be persisted again after the rollback
-        boolean clearGeneratedPrimaryKeys = (_flags & FLAG_PK_GENERATED_ON_PERSIST) != 0
-            && (_flags & FLAG_FLUSHED) == 0 && isNew();
+        boolean clearGeneratedPrimaryKeys =
+                (_flags & FLAG_PK_GENERATED_ON_PERSIST) != 0 && (_flags & FLAG_FLUSHED) == 0 && isNew();
         _flags &= ~FLAG_PK_GENERATED_ON_PERSIST;
 
         // release locks
@@ -1491,10 +1521,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         afterFlush(BrokerImpl.FLUSH_ROLLBACK);
 
         PCState next;
-        if (_broker.getRestoreState() != RestoreState.RESTORE_NONE)
+        if (_broker.getRestoreState() != RestoreState.RESTORE_NONE) {
             next = _state.rollbackRestore(this);
-        else
+        } else {
             next = _state.rollback(this);
+        }
         if (clearGeneratedPrimaryKeys) {
             clearGeneratedPrimaryKeyFields();
         }
@@ -1552,13 +1583,15 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Whether the field preFlush may persist, embed or check the value.
      */
     private static boolean needsPreFlush(FieldMetaData fmd) {
-        return fmd.isExternalized() || fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION
-            || isRelation(fmd) || isRelation(fmd.getKey()) || isRelation(fmd.getElement());
+        return fmd.isExternalized()
+                || fmd.getNullValue() == FieldMetaData.NULL_EXCEPTION
+                || isRelation(fmd)
+                || isRelation(fmd.getKey())
+                || isRelation(fmd.getElement());
     }
 
     private static boolean isRelation(ValueMetaData vmd) {
-        return vmd.getDeclaredTypeCode() == JavaTypes.PC
-            || vmd.getDeclaredTypeCode() == JavaTypes.PC_UNTYPED;
+        return vmd.getDeclaredTypeCode() == JavaTypes.PC || vmd.getDeclaredTypeCode() == JavaTypes.PC_UNTYPED;
     }
 
     /**
@@ -1633,13 +1666,15 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void release(boolean unproxy, boolean force) {
         // optimization for detach-in-place special case when fields are
         // already (un)proxied correctly
-        if (!unproxy)
+        if (!unproxy) {
             _flags |= FLAG_NO_UNPROXY;
+        }
         try {
-            if (force)
+            if (force) {
                 setPCState(PCState.TRANSIENT);
-            else
+            } else {
                 setPCState(_state.release(this));
+            }
         } finally {
             _flags &= ~FLAG_NO_UNPROXY;
         }
@@ -1662,14 +1697,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void gatherCascadeRefresh(OpCallbacks call) {
         FieldMetaData[] fmds = _meta.getFields();
         for (int i = 0; i < fmds.length; i++) {
-            if (!_loaded.get(i))
+            if (!_loaded.get(i)) {
                 continue;
+            }
 
             if (fmds[i].getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE
-                || fmds[i].getKey().getCascadeRefresh()
-                == ValueMetaData.CASCADE_IMMEDIATE
-                || fmds[i].getElement().getCascadeRefresh()
-                == ValueMetaData.CASCADE_IMMEDIATE) {
+                    || fmds[i].getKey().getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE
+                    || fmds[i].getElement().getCascadeRefresh() == ValueMetaData.CASCADE_IMMEDIATE) {
                 _single.storeObjectField(i, fetchField(i, false));
                 _single.gatherCascadeRefresh(call);
                 _single.clear();
@@ -1683,8 +1717,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // optimization; this method public b/c used by remote package
 
         // nothing to do for non persistent or new unflushed instances
-        if (!isPersistent() || (isNew() && !isFlushed()))
+        if (!isPersistent() || (isNew() && !isFlushed())) {
             return false;
+        }
 
         // the fields of an untracked instance are not reloaded
         if (!isIntercepting()) {
@@ -1702,14 +1737,14 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             // if some fields have been loaded but the instance is out of
             // date or this is part of a refreshAll() and we don't want to
             // take the extra hit to see if the instance is out of date, clear
-            if (_loaded.length() > 0 && (refreshAll || isEmbedded()
-                || !syncVersion(null))) {
+            if (_loaded.length() > 0 && (refreshAll || isEmbedded() || !syncVersion(null))) {
                 Object version = _version;
                 clearFields();
 
                 // if syncVersion just replaced the version, reset it
-                if (!refreshAll && !isEmbedded())
+                if (!refreshAll && !isEmbedded()) {
                     setVersion(version);
+                }
                 return true;
             }
             return false;
@@ -1726,12 +1761,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         lock();
         try {
             // transition to clean or nontransactional depending on trans status
-            if (!_broker.isActive())
+            if (!_broker.isActive()) {
                 setPCState(_state.afterNontransactionalRefresh());
-            else if (_broker.getOptimistic())
+            } else if (_broker.getOptimistic()) {
                 setPCState(_state.afterOptimisticRefresh());
-            else
+            } else {
                 setPCState(_state.afterRefresh());
+            }
         } finally {
             unlock();
         }
@@ -1742,13 +1778,15 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     void setDereferencedDependent(boolean deref, boolean notify) {
         if (!deref && (_flags & FLAG_DEREF) > 0) {
-            if (notify)
+            if (notify) {
                 _broker.removeDereferencedDependent(this);
+            }
             _flags &= ~FLAG_DEREF;
         } else if (deref && (_flags & FLAG_DEREF) == 0) {
             _flags |= FLAG_DEREF;
-            if (notify)
+            if (notify) {
                 _broker.addDereferencedDependent(this);
+            }
         }
     }
 
@@ -1776,8 +1814,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void readLocked(int readLockLevel, int writeLockLevel) {
         // make sure object is added to transaction so lock will get
         // cleared on commit/rollback
-        if (readLockLevel != LockLevels.LOCK_NONE)
+        if (readLockLevel != LockLevels.LOCK_NONE) {
             transactional();
+        }
 
         _readLockLevel = readLockLevel;
         _writeLockLevel = writeLockLevel;
@@ -1788,40 +1827,44 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     /**
      * Return the lock level to use when loading state.
      */
-    private int calculateLockLevel(boolean active, boolean forWrite,
-        FetchConfiguration fetch) {
-        if (!active)
+    private int calculateLockLevel(boolean active, boolean forWrite, FetchConfiguration fetch) {
+        if (!active) {
             return LockLevels.LOCK_NONE;
-        if (fetch == null)
+        }
+        if (fetch == null) {
             fetch = _broker.getFetchConfiguration();
+        }
 
-        if (_readLockLevel == -1 || _readLockLevel < fetch.getReadLockLevel())
+        if (_readLockLevel == -1 || _readLockLevel < fetch.getReadLockLevel()) {
             _readLockLevel = fetch.getReadLockLevel();
-        if (_writeLockLevel == -1 || _writeLockLevel < fetch.getWriteLockLevel())
+        }
+        if (_writeLockLevel == -1 || _writeLockLevel < fetch.getWriteLockLevel()) {
             _writeLockLevel = fetch.getWriteLockLevel();
+        }
         return (forWrite) ? _writeLockLevel : _readLockLevel;
     }
 
     /**
      * Make sure we're locked at the given level.
      */
-    private void obtainLocks(boolean active, boolean forWrite, int lockLevel,
-        FetchConfiguration fetch, Object sdata) {
-        if (!active)
+    private void obtainLocks(boolean active, boolean forWrite, int lockLevel, FetchConfiguration fetch, Object sdata) {
+        if (!active) {
             return;
+        }
 
         // if we haven't been locked yet, lock now at the given level
         int flag = (forWrite) ? FLAG_WRITE_LOCKED : FLAG_READ_LOCKED;
         if ((_flags & flag) == 0) {
             // make sure object is added to transaction so lock will get
             // cleared on commit/rollback
-            if (lockLevel != LockLevels.LOCK_NONE)
+            if (lockLevel != LockLevels.LOCK_NONE) {
                 transactional();
+            }
 
-            if (fetch == null)
+            if (fetch == null) {
                 fetch = _broker.getFetchConfiguration();
-            _broker.getLockManager().lock(this, lockLevel,
-                fetch.getLockTimeout(), sdata);
+            }
+            _broker.getLockManager().lock(this, lockLevel, fetch.getLockTimeout(), sdata);
             _flags |= FLAG_READ_LOCKED;
             _flags |= flag;
         }
@@ -1831,8 +1874,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Release locks.
      */
     private void releaseLocks() {
-        if (_lock != null)
+        if (_lock != null) {
             _broker.getLockManager().release(this);
+        }
         _readLockLevel = -1;
         _writeLockLevel = -1;
         _flags &= ~FLAG_READ_LOCKED;
@@ -1851,15 +1895,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // if the broker is in the midst of a serialization, then no special
         // handling should be performed on the instance, and no subsequent
         // load should happen
-        if (_broker.isSerializing())
+        if (_broker.isSerializing()) {
             return false;
+        }
 
         try {
-            if (_meta.isDetachable())
+            if (_meta.isDetachable()) {
                 return DetachManager.preSerialize(this);
+            }
 
-            load(_broker.getFetchConfiguration(), LOAD_SERIALIZE, null, null,
-                false);
+            load(_broker.getFetchConfiguration(), LOAD_SERIALIZE, null, null, false);
             return false;
         } catch (RuntimeException re) {
             throw translate(re);
@@ -1867,19 +1912,20 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public boolean writeDetached(ObjectOutput out)
-        throws IOException {
+    public boolean writeDetached(ObjectOutput out) throws IOException {
         BitSet idxs = new BitSet(_meta.getFields().length);
         lock();
         try {
             boolean detsm = DetachManager.writeDetachedState(this, out, idxs);
-            if (detsm)
+            if (detsm) {
                 _flags |= FLAG_DETACHING;
+            }
 
             FieldMetaData[] fmds = _meta.getFields();
             for (int i = 0; i < fmds.length; i++) {
-                if (fmds[i].isTransient())
+                if (fmds[i].isTransient()) {
                     continue;
+                }
                 provideField(_pc, _single, i);
                 _single.serialize(out, !idxs.get(i));
                 _single.clear();
@@ -1948,16 +1994,18 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object fetchObjectId() {
         try {
-            if (hasGeneratedKey() && _state instanceof PNewState &&
-                _oid == null)
+            if (hasGeneratedKey() && _state instanceof PNewState && _oid == null) {
                 return _oid;
+            }
             assignObjectId(true);
-            if (_oid == null || !_broker.getConfiguration().
-                getCompatibilityInstance().getCopyObjectIds())
+            if (_oid == null
+                    || !_broker.getConfiguration().getCompatibilityInstance().getCopyObjectIds()) {
                 return _oid;
+            }
 
-            if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE)
+            if (_meta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
                 return _broker.getStoreManager().copyDataStoreId(_oid, _meta);
+            }
             return ApplicationIds.copy(_oid, _meta);
         } catch (RuntimeException re) {
             throw translate(re);
@@ -1967,8 +2015,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     private boolean hasGeneratedKey() {
         FieldMetaData[] pkFields = _meta.getPrimaryKeyFields();
         for (FieldMetaData pkField : pkFields) {
-            if (pkField.getValueStrategy() == ValueStrategies.AUTOASSIGN)
+            if (pkField.getValueStrategy() == ValueStrategies.AUTOASSIGN) {
                 return true;
+            }
         }
         return false;
     }
@@ -1977,17 +2026,19 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public Object getPCPrimaryKey(Object oid, int field) {
         FieldMetaData fmd = _meta.getField(field);
         Object pk = ApplicationIds.get(oid, fmd);
-        if (pk == null)
+        if (pk == null) {
             return null;
+        }
 
         ClassMetaData relmeta = fmd.getDeclaredTypeMetaData();
         pk = ApplicationIds.wrap(relmeta, pk);
         if (relmeta.getIdentityType() == ClassMetaData.ID_DATASTORE
-            && fmd.getObjectIdFieldTypeCode() == JavaTypes.LONG)
+                && fmd.getObjectIdFieldTypeCode() == JavaTypes.LONG) {
             pk = _broker.getStoreManager().newDataStoreId(pk, relmeta);
-        else if (relmeta.getIdentityType() == ClassMetaData.ID_APPLICATION
-            && fmd.getObjectIdFieldType() != relmeta.getObjectIdType())
-            pk = ApplicationIds.fromPKValues(new Object[] { pk }, relmeta);
+        } else if (relmeta.getIdentityType() == ClassMetaData.ID_APPLICATION
+                && fmd.getObjectIdFieldType() != relmeta.getObjectIdType()) {
+            pk = ApplicationIds.fromPKValues(new Object[] {pk}, relmeta);
+        }
         return _broker.find(pk, false, null);
     }
 
@@ -2008,8 +2059,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         try {
             // If this field is loaded, and not a PK field allow pass through
             // TODO -- what about version fields? Could probably UT this
-            if(_loaded.get(field) && !_meta.getField(field).isPrimaryKey())
+            if (_loaded.get(field) && !_meta.getField(field).isPrimaryKey()) {
                 return;
+            }
 
             beforeRead(field);
             beforeAccessField(field);
@@ -2059,8 +2111,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             BitSet fields = new BitSet();
             fields.set(field);
             if (!_broker.getStoreManager().load(this, fields, _broker.getFetchConfiguration(), lockLevel, null)) {
-                throw new ObjectNotFoundException(_loc.get("del-instance", _meta.getDescribedType(), _oid)).
-                    setFailedObject(getManagedInstance());
+                throw new ObjectNotFoundException(_loc.get("del-instance", _meta.getDescribedType(), _oid))
+                        .setFailedObject(getManagedInstance());
             }
             // Cleared the delayed bit
             _delayed.clear(field);
@@ -2080,10 +2132,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         try {
             boolean active = _broker.isActive();
             int lockLevel = calculateLockLevel(active, false, null);
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, lockLevel, false, true);
-            else
+            } else {
                 assignField(field, false);
+            }
             obtainLocks(active, false, lockLevel, null, null);
         } catch (RuntimeException re) {
             throw translate(re);
@@ -2095,10 +2148,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void dirty(String field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (fmd == null)
-            throw translate(new UserException(_loc.get("no-field", field,
-                ImplHelper.getManagedInstance(_pc).getClass()))
-                .setFailedObject(getManagedInstance()));
+        if (fmd == null) {
+            throw translate(new UserException(_loc.get(
+                            "no-field",
+                            field,
+                            ImplHelper.getManagedInstance(_pc).getClass()))
+                    .setFailedObject(getManagedInstance()));
+        }
 
         dirty(fmd.getIndex(), null, true);
     }
@@ -2129,21 +2185,23 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         try {
             FieldMetaData fmd = _meta.getField(field);
             if (!isNew() || isFlushed()) {
-                if (fmd.getUpdateStrategy() == UpdateStrategies.RESTRICT)
-                    throw new InvalidStateException(_loc.get
-                        ("update-restrict", fmd));
-                if (fmd.getUpdateStrategy() == UpdateStrategies.IGNORE)
+                if (fmd.getUpdateStrategy() == UpdateStrategies.RESTRICT) {
+                    throw new InvalidStateException(_loc.get("update-restrict", fmd));
+                }
+                if (fmd.getUpdateStrategy() == UpdateStrategies.IGNORE) {
                     return Boolean.FALSE;
+                }
             }
 
             if (isEmbedded()) {
-                if (isEmbeddedNotUpdatable())
+                if (isEmbeddedNotUpdatable()) {
                     // JPA spec: embeddable objects returned from query
                     // projections are not managed; allow free modification
                     return Boolean.FALSE;
-                else if (!_owner.isDeleted())
+                } else if (!_owner.isDeleted()) {
                     // notify owner of change
                     _owner.dirty(_ownerIndex, Boolean.TRUE, loadFetchGroup);
+                }
             }
 
             // is this a direct mutation of an sco field?
@@ -2158,8 +2216,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                         mutate = Boolean.TRUE;
                         break;
                     case JavaTypes.PC:
-                        mutate =
-                            (fmd.isEmbedded()) ? Boolean.TRUE : Boolean.FALSE;
+                        mutate = (fmd.isEmbedded()) ? Boolean.TRUE : Boolean.FALSE;
                         break;
                     default:
                         mutate = Boolean.FALSE; // not sco
@@ -2171,23 +2228,21 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             clean = !_state.isDirty(); // intentional direct access
 
             // fire event fast before state change.
-            if (clean)
+            if (clean) {
                 fireLifecycleEvent(LifecycleEvent.BEFORE_DIRTY);
+            }
             if (active) {
-                if (_broker.getOptimistic())
-                    setPCState(_state.beforeOptimisticWrite(this, field,
-                            mutate));
-                else
-                    setPCState(_state.beforeWrite(this, field,
-                            mutate));
+                if (_broker.getOptimistic()) {
+                    setPCState(_state.beforeOptimisticWrite(this, field, mutate));
+                } else {
+                    setPCState(_state.beforeWrite(this, field, mutate));
+                }
             } else if (fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
-                if (isPersistent() && !_broker.getNontransactionalWrite())
-                    throw new InvalidStateException(_loc.get
-                        ("non-trans-write")).setFailedObject
-                        (getManagedInstance());
+                if (isPersistent() && !_broker.getNontransactionalWrite()) {
+                    throw new InvalidStateException(_loc.get("non-trans-write")).setFailedObject(getManagedInstance());
+                }
 
-                setPCState(_state.beforeNontransactionalWrite(this, field,
-                        mutate));
+                setPCState(_state.beforeNontransactionalWrite(this, field, mutate));
             }
 
             if ((_flags & FLAG_FLUSHED) != 0) {
@@ -2213,20 +2268,22 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                 setFieldDirty(field);
 
                 // make sure the field's fetch group is loaded
-                if (loadFetchGroup && isPersistent()
-                    && fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT)
+                if (loadFetchGroup && isPersistent() && fmd.getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
                     loadField(field, lockLevel, true, true);
+                }
             }
             obtainLocks(active, true, lockLevel, null, null);
         } catch (RuntimeException re) {
             throw translate(re);
         } finally {
-            if (locked)
+            if (locked) {
                 unlock();
+            }
         }
 
-        if (clean)
+        if (clean) {
             return Boolean.TRUE;
+        }
         if (newFlush) {
             // this event can be fired later cause we're already dirty.
             fireLifecycleEvent(LifecycleEvent.BEFORE_DIRTY_FLUSHED);
@@ -2241,25 +2298,28 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * @param status return value from {@link #dirty(int, Boolean, boolean)}
      */
     private void postDirty(Boolean status) {
-        if (Boolean.TRUE.equals(status))
+        if (Boolean.TRUE.equals(status)) {
             fireLifecycleEvent(LifecycleEvent.AFTER_DIRTY);
-        else if (status == null)
+        } else if (status == null) {
             fireLifecycleEvent(LifecycleEvent.AFTER_DIRTY_FLUSHED);
+        }
     }
 
     @Override
     public void removed(int field, Object removed, boolean key) {
-        if (removed == null)
+        if (removed == null) {
             return;
+        }
 
         try {
             // dereference dependent fields, delete embedded
             FieldMetaData fmd = _meta.getField(field);
             ValueMetaData vmd = (key) ? fmd.getKey() : fmd.getElement();
-            if (vmd.isEmbeddedPC())
+            if (vmd.isEmbeddedPC()) {
                 _single.delete(vmd, removed, null);
-            else if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO)
+            } else if (vmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
                 _single.dereferenceDependent(removed);
+            }
         } catch (RuntimeException re) {
             throw translate(re);
         }
@@ -2268,17 +2328,21 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object newProxy(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return newFieldProxy(field);
+        }
 
         switch (fmd.getTypeCode()) {
             case JavaTypes.DATE:
-                if (fmd.getDeclaredType() == java.sql.Date.class)
+                if (fmd.getDeclaredType() == java.sql.Date.class) {
                     return new java.sql.Date(System.currentTimeMillis());
-                if (fmd.getDeclaredType() == java.sql.Timestamp.class)
+                }
+                if (fmd.getDeclaredType() == java.sql.Timestamp.class) {
                     return new java.sql.Timestamp(System.currentTimeMillis());
-                if (fmd.getDeclaredType() == java.sql.Time.class)
+                }
+                if (fmd.getDeclaredType() == java.sql.Time.class) {
                     return new java.sql.Time(System.currentTimeMillis());
+                }
                 return new Date();
             case JavaTypes.CALENDAR:
                 return Calendar.getInstance();
@@ -2293,26 +2357,26 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object newFieldProxy(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        ProxyManager mgr = _broker.getConfiguration().
-            getProxyManagerInstance();
+        ProxyManager mgr = _broker.getConfiguration().getProxyManagerInstance();
         Object init = fmd.getInitializer();
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.DATE:
                 return mgr.newDateProxy(fmd.getDeclaredType());
             case JavaTypes.CALENDAR:
-                return mgr.newCalendarProxy(fmd.getDeclaredType(),
-                    init instanceof TimeZone ? (TimeZone) init : null);
+                return mgr.newCalendarProxy(fmd.getDeclaredType(), init instanceof TimeZone ? (TimeZone) init : null);
             case JavaTypes.COLLECTION:
-                return mgr.newCollectionProxy(fmd.getProxyType(),
-                    fmd.getElement().getDeclaredType(),
-                    init instanceof Comparator ? (Comparator) init : null,
+                return mgr.newCollectionProxy(
+                        fmd.getProxyType(),
+                        fmd.getElement().getDeclaredType(),
+                        init instanceof Comparator ? (Comparator) init : null,
                         _broker.getConfiguration().getCompatibilityInstance().getAutoOff());
             case JavaTypes.MAP:
-                return mgr.newMapProxy(fmd.getProxyType(),
-                    fmd.getKey().getDeclaredType(),
-                    fmd.getElement().getDeclaredType(),
-                    init instanceof Comparator ? (Comparator) init : null,
+                return mgr.newMapProxy(
+                        fmd.getProxyType(),
+                        fmd.getKey().getDeclaredType(),
+                        fmd.getElement().getDeclaredType(),
+                        init instanceof Comparator ? (Comparator) init : null,
                         _broker.getConfiguration().getCompatibilityInstance().getAutoOff());
         }
         return null;
@@ -2337,11 +2401,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     /////////////////////////////////////////////////////////
 
     @Override
-    public void settingBooleanField(PersistenceCapable pc, int field,
-        boolean curVal, boolean newVal, int set) {
+    public void settingBooleanField(PersistenceCapable pc, int field, boolean curVal, boolean newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2357,11 +2421,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingByteField(PersistenceCapable pc, int field,
-        byte curVal, byte newVal, int set) {
+    public void settingByteField(PersistenceCapable pc, int field, byte curVal, byte newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2377,11 +2441,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingCharField(PersistenceCapable pc, int field,
-        char curVal, char newVal, int set) {
+    public void settingCharField(PersistenceCapable pc, int field, char curVal, char newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2397,11 +2461,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingDoubleField(PersistenceCapable pc, int field,
-        double curVal, double newVal, int set) {
+    public void settingDoubleField(PersistenceCapable pc, int field, double curVal, double newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2417,11 +2481,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingFloatField(PersistenceCapable pc, int field,
-        float curVal, float newVal, int set) {
+    public void settingFloatField(PersistenceCapable pc, int field, float curVal, float newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2437,11 +2501,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingIntField(PersistenceCapable pc, int field,
-        int curVal, int newVal, int set) {
+    public void settingIntField(PersistenceCapable pc, int field, int curVal, int newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2457,11 +2521,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingLongField(PersistenceCapable pc, int field,
-        long curVal, long newVal, int set) {
+    public void settingLongField(PersistenceCapable pc, int field, long curVal, long newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2477,13 +2541,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingObjectField(PersistenceCapable pc, int field,
-        Object curVal, Object newVal, int set) {
+    public void settingObjectField(PersistenceCapable pc, int field, Object curVal, Object newVal, int set) {
         if (set != SET_REMOTE) {
             FieldMetaData fmd = _meta.getField(field);
             if (_loaded.get(field)) {
-                if (newVal == curVal)
+                if (newVal == curVal) {
                     return;
+                }
 
                 // only compare new to old values if the comparison is going to
                 // be cheap -- don't compare collections, maps, UDTs
@@ -2496,36 +2560,40 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                     case JavaTypes.PC:
                         if (_meta.getField(field).isPrimaryKey()) {
                             // this field is a derived identity
-                            //if (newVal != null && newVal.equals(curVal))
+                            // if (newVal != null && newVal.equals(curVal))
                             //    return;
-                            //else {
-                                if (curVal != null && newVal != null &&
-                                        curVal instanceof PersistenceCapable curPc && newVal instanceof PersistenceCapable newPc) {
-                                    if (curPc.pcFetchObjectId().equals(newPc.pcFetchObjectId()))
-                                        return;
-
+                            // else {
+                            if (curVal != null
+                                    && newVal != null
+                                    && curVal instanceof PersistenceCapable curPc
+                                    && newVal instanceof PersistenceCapable newPc) {
+                                if (curPc.pcFetchObjectId().equals(newPc.pcFetchObjectId())) {
+                                    return;
                                 }
-                            //}
-                        } else
+                            }
+                            // }
+                        } else {
                             break;
+                        }
                     default:
-                        if (newVal != null && newVal.equals(curVal))
+                        if (newVal != null && newVal.equals(curVal)) {
                             return;
+                        }
                 }
             } else {
                 // if this is a dependent unloaded field, make sure to load
                 // it now
                 if (fmd.getCascadeDelete() == ValueMetaData.CASCADE_AUTO
-                    || fmd.getKey().getCascadeDelete()
-                    == ValueMetaData.CASCADE_AUTO
-                    || fmd.getElement().getCascadeDelete()
-                    == ValueMetaData.CASCADE_AUTO)
+                        || fmd.getKey().getCascadeDelete() == ValueMetaData.CASCADE_AUTO
+                        || fmd.getElement().getCascadeDelete() == ValueMetaData.CASCADE_AUTO) {
                     curVal = fetchObjectField(field);
+                }
             }
 
             assertNoPrimaryKeyChange(field);
-            if (fmd.getDeclaredTypeCode() == JavaTypes.OID)
+            if (fmd.getDeclaredTypeCode() == JavaTypes.OID) {
                 assertNotManagedObjectId(newVal);
+            }
         }
 
         lock();
@@ -2546,11 +2614,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingShortField(PersistenceCapable pc, int field,
-        short curVal, short newVal, int set) {
+    public void settingShortField(PersistenceCapable pc, int field, short curVal, short newVal, int set) {
         if (set != SET_REMOTE) {
-            if (newVal == curVal && _loaded.get(field))
+            if (newVal == curVal && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2566,11 +2634,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     }
 
     @Override
-    public void settingStringField(PersistenceCapable pc, int field,
-        String curVal, String newVal, int set) {
+    public void settingStringField(PersistenceCapable pc, int field, String curVal, String newVal, int set) {
         if (set != SET_REMOTE) {
-            if (Objects.equals(newVal, curVal) && _loaded.get(field))
+            if (Objects.equals(newVal, curVal) && _loaded.get(field)) {
                 return;
+            }
             assertNoPrimaryKeyChange(field);
         }
 
@@ -2589,9 +2657,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Disallows changing primary key fields for instances.
      */
     private void assertNoPrimaryKeyChange(int field) {
-        if (_oid != null && _meta.getField(field).isPrimaryKey())
-            throw translate(new InvalidStateException(_loc.get
-                ("change-identity")).setFailedObject(getManagedInstance()));
+        if (_oid != null && _meta.getField(field).isPrimaryKey()) {
+            throw translate(
+                    new InvalidStateException(_loc.get("change-identity")).setFailedObject(getManagedInstance()));
+        }
     }
 
     /**
@@ -2599,12 +2668,12 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     void assertNotManagedObjectId(Object val) {
         if (val != null
-            && (ImplHelper.toPersistenceCapable(val,
-                 getContext().getConfiguration())).pcGetGenericContext()!= null)
-            throw translate(new InvalidStateException(_loc.get
-                ("managed-oid", Exceptions.toString(val),
-                    Exceptions.toString(getManagedInstance()))).
-                setFailedObject(getManagedInstance()));
+                && (ImplHelper.toPersistenceCapable(val, getContext().getConfiguration())).pcGetGenericContext()
+                        != null) {
+            throw translate(new InvalidStateException(_loc.get(
+                            "managed-oid", Exceptions.toString(val), Exceptions.toString(getManagedInstance())))
+                    .setFailedObject(getManagedInstance()));
+        }
     }
 
     ////////////////////////////
@@ -2612,62 +2681,52 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     ////////////////////////////
 
     @Override
-    public void providedBooleanField(PersistenceCapable pc, int field,
-        boolean curVal) {
+    public void providedBooleanField(PersistenceCapable pc, int field, boolean curVal) {
         _fm.storeBooleanField(field, curVal);
     }
 
     @Override
-    public void providedByteField(PersistenceCapable pc, int field,
-        byte curVal) {
+    public void providedByteField(PersistenceCapable pc, int field, byte curVal) {
         _fm.storeByteField(field, curVal);
     }
 
     @Override
-    public void providedCharField(PersistenceCapable pc, int field,
-        char curVal) {
+    public void providedCharField(PersistenceCapable pc, int field, char curVal) {
         _fm.storeCharField(field, curVal);
     }
 
     @Override
-    public void providedDoubleField(PersistenceCapable pc, int field,
-        double curVal) {
+    public void providedDoubleField(PersistenceCapable pc, int field, double curVal) {
         _fm.storeDoubleField(field, curVal);
     }
 
     @Override
-    public void providedFloatField(PersistenceCapable pc, int field,
-        float curVal) {
+    public void providedFloatField(PersistenceCapable pc, int field, float curVal) {
         _fm.storeFloatField(field, curVal);
     }
 
     @Override
-    public void providedIntField(PersistenceCapable pc, int field,
-        int curVal) {
+    public void providedIntField(PersistenceCapable pc, int field, int curVal) {
         _fm.storeIntField(field, curVal);
     }
 
     @Override
-    public void providedLongField(PersistenceCapable pc, int field,
-        long curVal) {
+    public void providedLongField(PersistenceCapable pc, int field, long curVal) {
         _fm.storeLongField(field, curVal);
     }
 
     @Override
-    public void providedObjectField(PersistenceCapable pc, int field,
-        Object curVal) {
+    public void providedObjectField(PersistenceCapable pc, int field, Object curVal) {
         _fm.storeObjectField(field, curVal);
     }
 
     @Override
-    public void providedShortField(PersistenceCapable pc, int field,
-        short curVal) {
+    public void providedShortField(PersistenceCapable pc, int field, short curVal) {
         _fm.storeShortField(field, curVal);
     }
 
     @Override
-    public void providedStringField(PersistenceCapable pc, int field,
-        String curVal) {
+    public void providedStringField(PersistenceCapable pc, int field, String curVal) {
         _fm.storeStringField(field, curVal);
     }
 
@@ -2728,8 +2787,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public boolean fetchBoolean(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchBooleanField(field);
+        }
 
         Object val = fetchField(field, false);
         return (Boolean) fmd.getExternalValue(val, _broker);
@@ -2739,8 +2799,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public boolean fetchBooleanField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchBooleanField(field);
@@ -2752,8 +2813,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public byte fetchByte(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchByteField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).byteValue();
@@ -2763,8 +2825,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public byte fetchByteField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchByteField(field);
@@ -2776,8 +2839,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public char fetchChar(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchCharField(field);
+        }
 
         Object val = fetchField(field, false);
         return (Character) fmd.getExternalValue(val, _broker);
@@ -2787,8 +2851,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public char fetchCharField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchCharField(field);
@@ -2800,8 +2865,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public double fetchDouble(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchDoubleField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).doubleValue();
@@ -2811,8 +2877,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public double fetchDoubleField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchDoubleField(field);
@@ -2824,8 +2891,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public float fetchFloat(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchFloatField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).floatValue();
@@ -2835,8 +2903,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public float fetchFloatField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchFloatField(field);
@@ -2848,8 +2917,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public int fetchInt(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchIntField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).intValue();
@@ -2859,8 +2929,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public int fetchIntField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchIntField(field);
@@ -2872,8 +2943,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public long fetchLong(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchLongField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).longValue();
@@ -2883,8 +2955,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public long fetchLongField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchLongField(field);
@@ -2896,8 +2969,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public Object fetchObject(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchObjectField(field);
+        }
 
         Object val = fetchField(field, false);
         return fmd.getExternalValue(val, _broker);
@@ -2907,8 +2981,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public Object fetchObjectField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchObjectField(field);
@@ -2920,8 +2995,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public short fetchShort(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchShortField(field);
+        }
 
         Object val = fetchField(field, false);
         return ((Number) fmd.getExternalValue(val, _broker)).shortValue();
@@ -2931,8 +3007,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public short fetchShortField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchShortField(field);
@@ -2944,8 +3021,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public String fetchString(int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             return fetchStringField(field);
+        }
 
         Object val = fetchField(field, false);
         return (String) fmd.getExternalValue(val, _broker);
@@ -2955,8 +3033,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public String fetchStringField(int field) {
         lock();
         try {
-            if (!_loaded.get(field))
+            if (!_loaded.get(field)) {
                 loadField(field, LockLevels.LOCK_NONE, false, false);
+            }
 
             provideField(_pc, _single, field);
             return _single.fetchStringField(field);
@@ -2968,9 +3047,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeBoolean(int field, boolean externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeBooleanField(field, externalVal);
-        else {
+        } else {
             Object val = (externalVal) ? Boolean.TRUE : Boolean.FALSE;
             storeField(field, fmd.getFieldValue(val, _broker));
         }
@@ -2992,11 +3071,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeByte(int field, byte externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeByteField(field, externalVal);
-        else
-            storeField(field, fmd.getFieldValue(externalVal,
-                _broker));
+        } else {
+            storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3015,11 +3094,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeChar(int field, char externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeCharField(field, externalVal);
-        else
-            storeField(field, fmd.getFieldValue(externalVal,
-                _broker));
+        } else {
+            storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3038,10 +3117,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeDouble(int field, double externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeDoubleField(field, externalVal);
-        else
+        } else {
             storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3060,10 +3140,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeFloat(int field, float externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeFloatField(field, externalVal);
-        else
+        } else {
             storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3082,11 +3163,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeInt(int field, int externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeIntField(field, externalVal);
-        else
-            storeField(field, fmd.getFieldValue(externalVal,
-                _broker));
+        } else {
+            storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3105,11 +3186,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeLong(int field, long externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeLongField(field, externalVal);
-        else
-            storeField(field, fmd.getFieldValue(externalVal,
-                _broker));
+        } else {
+            storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3129,10 +3210,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     public void storeObject(int field, Object externalVal) {
         FieldMetaData fmd = _meta.getField(field);
         externalVal = fmd.order(externalVal);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeObjectField(field, externalVal);
-        else
+        } else {
             storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3144,8 +3226,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             replaceField(_pc, _single, field);
             setLoaded(field, true);
             if (isWholeConverted(field)) {
-                saveWholeConverted(field,
-                    toWholeConverted(field, fetchField(field, false)));
+                saveWholeConverted(field, toWholeConverted(field, fetchField(field, false)));
             }
             postLoad(field, null);
         } finally {
@@ -3156,11 +3237,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeShort(int field, short externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeShortField(field, externalVal);
-        else
-            storeField(field, fmd.getFieldValue(externalVal,
-                _broker));
+        } else {
+            storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3179,10 +3260,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public void storeString(int field, String externalVal) {
         FieldMetaData fmd = _meta.getField(field);
-        if (!fmd.isExternalized())
+        if (!fmd.isExternalized()) {
             storeStringField(field, externalVal);
-        else
+        } else {
             storeField(field, fmd.getFieldValue(externalVal, _broker));
+        }
     }
 
     @Override
@@ -3203,10 +3285,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     private void storeField(int field, Object val, FieldManager fm) {
         FieldMetaData fmd = _meta.getField(field);
-        if (fmd == null)
-            throw new UserException(_loc.get("no-field-index",
-                String.valueOf(field), _meta.getDescribedType())).
-                setFailedObject(getManagedInstance());
+        if (fmd == null) {
+            throw new UserException(_loc.get("no-field-index", String.valueOf(field), _meta.getDescribedType()))
+                    .setFailedObject(getManagedInstance());
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
@@ -3277,15 +3359,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void setLoaded(boolean val) {
         FieldMetaData[] fmds = _meta.getFields();
         for (int i = 0; i < fmds.length; i++) {
-            if (!fmds[i].isPrimaryKey()
-                && fmds[i].getManagement() == FieldMetaData.MANAGE_PERSISTENT)
+            if (!fmds[i].isPrimaryKey() && fmds[i].getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
                 setLoaded(i, val);
+            }
         }
         if (!val) {
             _flags &= ~FLAG_LOADED;
             setDirty(false);
-        } else
+        } else {
             _flags |= FLAG_LOADED;
+        }
     }
 
     /**
@@ -3296,9 +3379,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         FieldMetaData[] fmds = _meta.getFields();
         boolean update = !isNew() || isFlushed();
         for (int i = 0; i < fmds.length; i++) {
-            if (val && (!update || fmds[i].getUpdateStrategy() != UpdateStrategies.IGNORE))
+            if (val && (!update || fmds[i].getUpdateStrategy() != UpdateStrategies.IGNORE)) {
                 setFieldDirty(i);
-            else if (!val) {
+            } else if (!val) {
                 // we never consider clean fields flushed; this also takes
                 // care of clearing the flushed fields on commit/rollback
                 clearFlushField(i);
@@ -3306,8 +3389,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             }
         }
 
-        if (val)
+        if (val) {
             _flags |= FLAG_LOADED;
+        }
     }
 
     /**
@@ -3317,8 +3401,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * values the constructor assigns instead of Java defaults.
      */
     void clearFields() {
-        if (!isIntercepting())
+        if (!isIntercepting()) {
             return;
+        }
 
         fireLifecycleEvent(LifecycleEvent.BEFORE_CLEAR);
 
@@ -3335,8 +3420,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             int[] cleared = new int[fmds.length];
             int count = 0;
             for (int i = 0; i < fmds.length; i++) {
-                if (!fmds[i].isPrimaryKey() && fmds[i].getManagement()
-                    == FieldMetaData.MANAGE_PERSISTENT) {
+                if (!fmds[i].isPrimaryKey() && fmds[i].getManagement() == FieldMetaData.MANAGE_PERSISTENT) {
                     if (constructorValues) {
                         cleared[count++] = i;
                     } else {
@@ -3352,8 +3436,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             setLoaded(false);
             _version = null;
             _loadVersion = null;
-            if (_fieldImpl != null)
+            if (_fieldImpl != null) {
                 Arrays.fill(_fieldImpl, null);
+            }
         } finally {
             unlock();
         }
@@ -3366,20 +3451,22 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * forward.
      */
     void saveFields(boolean immediate) {
-        if (_broker.getRestoreState() == RestoreState.RESTORE_NONE
-            && (_flags & FLAG_INVERSES) == 0)
+        if (_broker.getRestoreState() == RestoreState.RESTORE_NONE && (_flags & FLAG_INVERSES) == 0) {
             return;
+        }
 
         _flags |= FLAG_SAVE;
         if (immediate) {
-            for (int i = 0, len = _loaded.length(); i < len; i++)
+            for (int i = 0, len = _loaded.length(); i < len; i++) {
                 saveField(i);
+            }
             _flags &= ~FLAG_SAVE;
             // OPENJPA-659
             // record a saved field manager even if no field is currently loaded
             // as existence of a SaveFieldManager is critical for a dirty check
-            if (_saved == null)
+            if (_saved == null) {
                 _saved = new SaveFieldManager(this, getPersistenceCapable(), getDirty());
+            }
         }
     }
 
@@ -3389,22 +3476,25 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * {@link #restoreFields}.
      */
     private void saveField(int field) {
-        if ((_flags & FLAG_SAVE) == 0)
+        if ((_flags & FLAG_SAVE) == 0) {
             return;
+        }
 
         // if this is a managed inverse field, load it so we're sure to have
         // the original value
-        if (!_loaded.get(field) && ((_flags & FLAG_INVERSES) != 0
-            && _meta.getField(field).getInverseMetaDatas().length > 0))
+        if (!_loaded.get(field)
+                && ((_flags & FLAG_INVERSES) != 0 && _meta.getField(field).getInverseMetaDatas().length > 0)) {
             loadField(field, LockLevels.LOCK_NONE, false, false);
+        }
 
         // don't bother creating the save field manager if we're not going to
         // save the old field value anyway
         if (_saved == null) {
-            if (_loaded.get(field))
+            if (_loaded.get(field)) {
                 _saved = new SaveFieldManager(this, null, getDirty());
-            else
+            } else {
                 return;
+            }
         }
 
         // copy the field to save field manager; if the field is not directly
@@ -3445,25 +3535,27 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         lock();
         try {
             if (_saved == null) {
-                if ((_flags & FLAG_SAVE) == 0)
+                if ((_flags & FLAG_SAVE) == 0) {
                     clearFields();
-                else // only unloaded fields were dirtied
+                } else { // only unloaded fields were dirtied
                     _loaded.andNot(_loaded);
+                }
             }
             // we direct state transitions based on our own getRestoreState
             // method, but to decide whether to actually rollback field
             // values, we consult the broker for the user's setting
             else if (_broker.getRestoreState() != RestoreState.RESTORE_NONE) {
                 // rollback all currently-loaded fields
-                for (int i = 0, len = _loaded.length(); i < len; i++)
-                    if (_loaded.get(i) && _saved.restoreField(i))
+                for (int i = 0, len = _loaded.length(); i < len; i++) {
+                    if (_loaded.get(i) && _saved.restoreField(i)) {
                         replaceField(_pc, _saved, i);
+                    }
+                }
 
                 // rollback loaded set
                 _loaded.andNot(_saved.getUnloaded());
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
@@ -3475,14 +3567,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * <B>Note:</B> Proxying is bypassed if {@link AutoDetach#DETACH_NONE} option is set.
      */
     void proxyFields(boolean reset, boolean replaceNull) {
-    	if (getBroker().getAutoDetach() == AutoDetach.DETACH_NONE)
-           return;
+        if (getBroker().getAutoDetach() == AutoDetach.DETACH_NONE) {
+            return;
+        }
         // we only replace nulls if the runtime can't differentiate between
         // null and empty containers.  we replace nulls in this case to
         // maintain consistency whether values are being retained or not
-        if (replaceNull)
-            replaceNull = !_broker.getConfiguration().supportedOptions().
-                contains(OpenJPAConfiguration.OPTION_NULL_CONTAINER);
+        if (replaceNull) {
+            replaceNull =
+                    !_broker.getConfiguration().supportedOptions().contains(OpenJPAConfiguration.OPTION_NULL_CONTAINER);
+        }
 
         lock();
         try {
@@ -3507,8 +3601,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Unproxy all fields.
      */
     void unproxyFields() {
-        if ((_flags & FLAG_NO_UNPROXY) != 0)
+        if ((_flags & FLAG_NO_UNPROXY) != 0) {
             return;
+        }
 
         lock();
         try {
@@ -3518,8 +3613,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                 _single.releaseEmbedded();
                 _single.clear();
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
@@ -3530,17 +3624,18 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * for all strategies that don't require flushing.
      */
     void preFlush(boolean logical, OpCallbacks call) {
-        if ((_flags & FLAG_PRE_FLUSHED) != 0)
+        if ((_flags & FLAG_PRE_FLUSHED) != 0) {
             return;
+        }
 
         if (isPersistent()) {
             fireLifecycleEvent(LifecycleEvent.BEFORE_STORE);
             // BEFORE_PERSIST is handled during Broker.persist and Broker.attach
-            if (isDeleted())
+            if (isDeleted()) {
                 fireLifecycleEvent(LifecycleEvent.BEFORE_DELETE);
-            else if (!(isNew() && !isFlushed())
-				&& (ImplHelper.getUpdateFields(this) != null))
+            } else if (!(isNew() && !isFlushed()) && (ImplHelper.getUpdateFields(this) != null)) {
                 fireLifecycleEvent(LifecycleEvent.BEFORE_UPDATE);
+            }
             // detect changes the callbacks made to an untracked instance
             if (!isNew() || isFlushed()) {
                 dirtyCheck();
@@ -3550,15 +3645,17 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
         lock();
         try {
-            if (!logical)
+            if (!logical) {
                 assignObjectId(false, true);
+            }
             for (int i = 0, len = _meta.getFields().length; i < len; i++) {
                 if ((logical || !assignField(i, true)) && !isFieldFlushed(i) && isFieldDirty(i)) {
                     provideField(_pc, _single, i);
-                    if (_single.preFlush(logical, call))
+                    if (_single.preFlush(logical, call)) {
                         replaceField(_pc, _single, i);
-                    else
+                    } else {
                         _single.clear();
+                    }
                 }
             }
 
@@ -3592,10 +3689,8 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         FieldMetaData[] fmds = _meta.getFields();
         for (int i = 0; i < fmds.length; i++) {
             if (fmds[i].getCascadeDelete() != ValueMetaData.CASCADE_NONE
-                || fmds[i].getKey().getCascadeDelete()
-                != ValueMetaData.CASCADE_NONE
-                || fmds[i].getElement().getCascadeDelete()
-                != ValueMetaData.CASCADE_NONE) {
+                    || fmds[i].getKey().getCascadeDelete() != ValueMetaData.CASCADE_NONE
+                    || fmds[i].getElement().getCascadeDelete() != ValueMetaData.CASCADE_NONE) {
                 _single.storeObjectField(i, fetchField(i, false));
                 _single.delete(call);
                 _single.clear();
@@ -3611,12 +3706,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     void cascadePersist(OpCallbacks call) {
         FieldMetaData[] fmds = _meta.getFields();
         for (int i = 0; i < fmds.length; i++) {
-            if (!_loaded.get(i))
+            if (!_loaded.get(i)) {
                 continue;
+            }
 
             if (fmds[i].getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE
-             || fmds[i].getKey().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE
-             || fmds[i].getElement().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
+                    || fmds[i].getKey().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE
+                    || fmds[i].getElement().getCascadePersist() == ValueMetaData.CASCADE_IMMEDIATE) {
                 _single.storeObjectField(i, fetchField(i, false));
                 _single.persist(call);
                 _single.clear();
@@ -3628,13 +3724,13 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Load the given field set from the data store into the instance.
      * Return true if any data is loaded, false otherwise.
      */
-    boolean loadFields(BitSet fields, FetchConfiguration fetch, int lockLevel,
-        Object sdata) {
+    boolean loadFields(BitSet fields, FetchConfiguration fetch, int lockLevel, Object sdata) {
         // can't load version field from store
         if (fields != null) {
             FieldMetaData vfield = _meta.getVersionField();
-            if (vfield != null)
+            if (vfield != null) {
                 fields.clear(vfield.getIndex());
+            }
         }
 
         boolean ret = false;
@@ -3643,11 +3739,12 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             // if any fields given, load them
             int len = (fields == null) ? 0 : fields.length();
             if (len > 0) {
-                if (fetch == null)
+                if (fetch == null) {
                     fetch = _broker.getFetchConfiguration();
+                }
                 if (!_broker.getStoreManager().load(this, fields, fetch, lockLevel, sdata)) {
-                    throw new ObjectNotFoundException(_loc.get("del-instance", _meta.getDescribedType(), _oid)).
-                        setFailedObject(getManagedInstance());
+                    throw new ObjectNotFoundException(_loc.get("del-instance", _meta.getDescribedType(), _oid))
+                            .setFailedObject(getManagedInstance());
                 }
                 ret = true;
             }
@@ -3663,8 +3760,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
                 syncVersion(sdata);
                 ret = ret || _loadVersion != null;
             }
-        }
-        finally {
+        } finally {
             setLoading(false);
         }
 
@@ -3679,15 +3775,14 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Load the given field's fetch group; the field itself may already be
      * loaded if it is being set by the user.
      */
-    protected void loadField(int field, int lockLevel, boolean forWrite,
-        boolean fgs) {
+    protected void loadField(int field, int lockLevel, boolean forWrite, boolean fgs) {
         FetchConfiguration fetch = _broker.getFetchConfiguration();
         FieldMetaData fmd = _meta.getField(field);
         BitSet fields = null;
         boolean unloadedDFGFieldMarked = false;
 
         // if this is a dfg field or we need to load our dfg, do so
-        if (fgs && (_flags & FLAG_LOADED) == 0){
+        if (fgs && (_flags & FLAG_LOADED) == 0) {
             fields = getUnloadedInternal(fetch, LOAD_FGS, null);
             unloadedDFGFieldMarked = true;
         }
@@ -3697,10 +3792,10 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         if (lfg != null) {
             FieldMetaData[] fmds = _meta.getFields();
             for (int i = 0; i < fmds.length; i++) {
-                if (!_loaded.get(i) && (i == field
-                    || fmds[i].isInFetchGroup(lfg))) {
-                    if (fields == null)
+                if (!_loaded.get(i) && (i == field || fmds[i].isInFetchGroup(lfg))) {
+                    if (fields == null) {
                         fields = new BitSet(fmds.length);
+                    }
                     fields.set(i);
                 }
             }
@@ -3713,12 +3808,14 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             }
         } else if (fetch.hasFetchGroup(FetchGroup.NAME_DEFAULT) && fmd.isInDefaultFetchGroup() && fields == null) {
             // no load group but dfg: add dfg fields if we haven't already
-            if (!unloadedDFGFieldMarked)
+            if (!unloadedDFGFieldMarked) {
                 fields = getUnloadedInternal(fetch, LOAD_FGS, null);
+            }
         } else if (!_loaded.get(fmd.getIndex())) {
             // no load group or dfg: load individual field
-            if (fields == null)
+            if (fields == null) {
                 fields = new BitSet();
+            }
             fields.set(fmd.getIndex());
         }
 
@@ -3727,8 +3824,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         try {
             loadFields(fields, fetch, lockLevel, null);
         } finally {
-            if (lfgAdded)
+            if (lfgAdded) {
                 fetch.removeFetchGroup(lfg);
+            }
         }
     }
 
@@ -3742,7 +3840,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
             _fm = store;
             pc.pcProvideField(field);
             // Retaining original FM because of the possibility of reentrant calls
-            if (beforeFM != null) _fm = beforeFM;
+            if (beforeFM != null) {
+                _fm = beforeFM;
+            }
         }
     }
 
@@ -3755,7 +3855,9 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         _fm = load;
         pc.pcReplaceField(field);
         // Retaining original FM because of the possibility of reentrant calls
-        if (beforeFM != null) _fm = beforeFM;
+        if (beforeFM != null) {
+            _fm = beforeFM;
+        }
     }
 
     /**
@@ -3764,14 +3866,16 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     private void setLoaded(int field, boolean isLoaded) {
         // don't continue if loaded state is already correct; otherwise we
         // can end up clearing _fieldImpl when we shouldn't
-        if (_loaded.get(field) == isLoaded)
+        if (_loaded.get(field) == isLoaded) {
             return;
+        }
 
         // if loading, clear intermediate data; if unloading, clear impl data
         if (_fieldImpl != null) {
             int idx = _meta.getExtraFieldDataIndex(field);
-            if (idx != -1)
+            if (idx != -1) {
                 _fieldImpl[idx] = null;
+            }
         }
 
         if (isLoaded) {
@@ -3809,36 +3913,44 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     private void postLoad(int field, FetchConfiguration fetch) {
         // no need for postLoad callback?
-        if ((_flags & FLAG_LOADED) != 0)
+        if ((_flags & FLAG_LOADED) != 0) {
             return;
+        }
 
         // in the middle of a group load, after which this method will be
         // called again?
-        if (field != -1 && isLoading())
+        if (field != -1 && isLoading()) {
             return;
+        }
 
         // no listeners?
         LifecycleEventManager mgr = _broker.getLifecycleEventManager();
-        if (mgr == null || !mgr.isActive(_meta) || !mgr.hasLoadListeners(getManagedInstance(), _meta))
+        if (mgr == null || !mgr.isActive(_meta) || !mgr.hasLoadListeners(getManagedInstance(), _meta)) {
             return;
+        }
 
-        if (fetch == null)
+        if (fetch == null) {
             fetch = _broker.getFetchConfiguration();
+        }
         // is this field a post-load field?
         if (field != -1) {
             FieldMetaData fmd = _meta.getField(field);
             if (fmd.isInDefaultFetchGroup()
-                && fetch.hasFetchGroup(FetchGroup.NAME_DEFAULT)
-                && postLoad(FetchGroup.NAME_DEFAULT, fetch))
+                    && fetch.hasFetchGroup(FetchGroup.NAME_DEFAULT)
+                    && postLoad(FetchGroup.NAME_DEFAULT, fetch)) {
                 return;
+            }
             String[] fgs = fmd.getCustomFetchGroups();
-            for (String fg : fgs)
-                if (fetch.hasFetchGroup(fg) && postLoad(fg, fetch))
+            for (String fg : fgs) {
+                if (fetch.hasFetchGroup(fg) && postLoad(fg, fetch)) {
                     return;
+                }
+            }
         } else {
             for (String s : fetch.getFetchGroups()) {
-                if (postLoad(s, fetch))
+                if (postLoad(s, fetch)) {
                     return;
+                }
             }
         }
     }
@@ -3849,17 +3961,21 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      */
     private boolean postLoad(String fgName, FetchConfiguration fetch) {
         FetchGroup fg = _meta.getFetchGroup(fgName);
-        if (fg == null || !fg.isPostLoad())
+        if (fg == null || !fg.isPostLoad()) {
             return false;
+        }
 
         FieldMetaData[] fmds = _meta.getFields();
-        for (int i = 0; i < fmds.length; i++)
-            if (!_loaded.get(i) && fmds[i].isInFetchGroup(fgName))
+        for (int i = 0; i < fmds.length; i++) {
+            if (!_loaded.get(i) && fmds[i].isInFetchGroup(fgName)) {
                 return false;
+            }
+        }
 
         _flags |= FLAG_LOADED;
-        if (postLoadCallback)
+        if (postLoadCallback) {
             _broker.fireLifecycleEvent(getManagedInstance(), fetch, _meta, LifecycleEvent.AFTER_LOAD);
+        }
         return true;
     }
 
@@ -3876,12 +3992,14 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
     @Override
     public boolean isVersionCheckRequired() {
         // explicit flag for version check
-        if ((_flags & FLAG_VERSION_CHECK) != 0)
+        if ((_flags & FLAG_VERSION_CHECK) != 0) {
             return true;
+        }
 
-        if (!_broker.getOptimistic() && !_broker.getConfiguration().
-            getCompatibilityInstance().getNonOptimisticVersionCheck())
+        if (!_broker.getOptimistic()
+                && !_broker.getConfiguration().getCompatibilityInstance().getNonOptimisticVersionCheck()) {
             return false;
+        }
         return _state.isVersionCheckRequired(this);
     }
 
@@ -3889,10 +4007,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Set whether this instance requires a version check on the next flush.
      */
     void setCheckVersion(boolean versionCheck) {
-        if (versionCheck)
+        if (versionCheck) {
             _flags |= FLAG_VERSION_CHECK;
-        else
+        } else {
             _flags &= ~FLAG_VERSION_CHECK;
+        }
     }
 
     /**
@@ -3907,10 +4026,11 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Set whether this instance requires a version update on the next flush.
      */
     void setUpdateVersion(boolean versionUpdate) {
-        if (versionUpdate)
+        if (versionUpdate) {
             _flags |= FLAG_VERSION_UPDATE;
-        else
+        } else {
             _flags &= ~FLAG_VERSION_UPDATE;
+        }
     }
 
     /**
@@ -3928,17 +4048,19 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      * Lock the state manager if the multithreaded option is set.
      */
     protected void lock() {
-        if (_instanceLock != null)
-        	_instanceLock.lock();
+        if (_instanceLock != null) {
+            _instanceLock.lock();
+        }
     }
 
     /**
      * Unlock the state manager.
      */
-	protected void unlock () {
-        if (_instanceLock != null)
-        	_instanceLock.unlock();
-	}
+    protected void unlock() {
+        if (_instanceLock != null) {
+            _instanceLock.unlock();
+        }
+    }
 
     private void writeObject(ObjectOutputStream oos) throws IOException {
         oos.writeObject(_broker);
@@ -3954,16 +4076,15 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      *
      * @since 1.1.0
      */
-    void writePC(ObjectOutputStream oos, PersistenceCapable pc)
-        throws IOException {
-        if (!Serializable.class.isAssignableFrom(_meta.getDescribedType()))
+    void writePC(ObjectOutputStream oos, PersistenceCapable pc) throws IOException {
+        if (!Serializable.class.isAssignableFrom(_meta.getDescribedType())) {
             throw new NotSerializableException(_meta.getDescribedType().getName());
+        }
 
         oos.writeObject(pc);
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _broker = (BrokerImpl) in.readObject();
         in.defaultReadObject();
 
@@ -3972,8 +4093,7 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
         // non-null when reconstituting ReflectingPC instances. Sadly, this
         // penalizes the serialization footprint of non-ReflectingPC SMs also.
         Class managedType = (Class) in.readObject();
-        _meta = _broker.getConfiguration().getMetaDataRepositoryInstance()
-            .getMetaData(managedType, null, true);
+        _meta = _broker.getConfiguration().getMetaDataRepositoryInstance().getMetaData(managedType, null, true);
 
         _pc = readPC(in);
     }
@@ -3984,18 +4104,19 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
      *
      * @since 1.1.0
      */
-    PersistenceCapable readPC(ObjectInputStream in)
-        throws ClassNotFoundException, IOException {
+    PersistenceCapable readPC(ObjectInputStream in) throws ClassNotFoundException, IOException {
         Object o = in.readObject();
 
-        if (o == null)
+        if (o == null) {
             return null;
+        }
 
         PersistenceCapable pc;
-        if (!(o instanceof PersistenceCapable))
+        if (!(o instanceof PersistenceCapable)) {
             pc = ImplHelper.toPersistenceCapable(o, this);
-        else
+        } else {
             pc = (PersistenceCapable) o;
+        }
 
         pc.pcReplaceStateManager(this);
         return pc;
@@ -4071,7 +4192,6 @@ public class StateManagerImpl implements OpenJPAStateManager, Serializable {
 
     @Override
     public String toString() {
-    	return "SM[" + _meta.getDescribedType().getSimpleName() + "]:" + getObjectId();
+        return "SM[" + _meta.getDescribedType().getSimpleName() + "]:" + getObjectId();
     }
-
 }

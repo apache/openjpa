@@ -44,7 +44,7 @@ class TestQueryTimestampEviction extends AbstractQueryCacheTest {
                 "openjpa.DataCache", "true",
                 "openjpa.QueryCache", "true(CacheSize=1000, EvictPolicy='timestamp')",
                 "openjpa.RemoteCommitProvider", "sjvm",
-                "openjpa.jdbc.JDBCListeners",new JDBCListener[] { new FilteringJDBCListener(_sql) });
+                "openjpa.jdbc.JDBCListeners", new JDBCListener[] {new FilteringJDBCListener(_sql)});
     }
 
     @Test
@@ -77,7 +77,6 @@ class TestQueryTimestampEviction extends AbstractQueryCacheTest {
         // Make sure that we execute sql. This means that the query was properly kicked out of the cache.
         assertEquals(1, _sql.size());
         em.close();
-
     }
 
     /**
@@ -94,9 +93,8 @@ class TestQueryTimestampEviction extends AbstractQueryCacheTest {
     @Test
     void loadQueries() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-        	return;
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
         }
         loadQueryCache();
         int cacheSizeBeforeUpdate = queryCacheGet();
@@ -122,7 +120,8 @@ class TestQueryTimestampEviction extends AbstractQueryCacheTest {
      */
     @Test
     void writeLock() throws Exception {
-        final QueryCache qc = emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
+        final QueryCache qc =
+                emf.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
         Thread t2 = new Thread() {
             @Override
             public void run() {
@@ -138,4 +137,3 @@ class TestQueryTimestampEviction extends AbstractQueryCacheTest {
         }
     }
 }
-

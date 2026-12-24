@@ -25,14 +25,11 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  *
  * @author Abe White
  */
-public class GeneralException
-    extends OpenJPAException {
+public class GeneralException extends OpenJPAException {
 
-    
     private static final long serialVersionUID = 1L;
 
-    public GeneralException() {
-    }
+    public GeneralException() {}
 
     public GeneralException(String msg) {
         super(msg);

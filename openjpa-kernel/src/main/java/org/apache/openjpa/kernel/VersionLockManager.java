@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.kernel;
 
-
 /**
  * {@link LockManager} implementation that provides support
  * for version checking and version updating when locks are acquired.
@@ -26,8 +25,7 @@ package org.apache.openjpa.kernel;
  *
  * @author Marc Prud'hommeaux
  */
-public class VersionLockManager
-    extends AbstractLockManager {
+public class VersionLockManager extends AbstractLockManager {
 
     private boolean _versionCheckOnReadLock = true;
     private boolean _versionUpdateOnWriteLock = true;
@@ -40,8 +38,9 @@ public class VersionLockManager
      */
     @Override
     public int getLockLevel(OpenJPAStateManager sm) {
-        while (sm.getOwner() != null)
+        while (sm.getOwner() != null) {
             sm = sm.getOwner();
+        }
         Number level = (Number) sm.getLock();
         return (level == null) ? LOCK_NONE : level.intValue();
     }
@@ -69,31 +68,32 @@ public class VersionLockManager
      * locking, calls {@link #setLockLevel} with the given level.
      */
     @Override
-    public void lock(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata) {
+    public void lock(OpenJPAStateManager sm, int level, int timeout, Object sdata) {
         commonLock(sm, level, timeout, sdata, !_refreshing);
     }
 
     @Override
-    public void refreshLock(OpenJPAStateManager sm, int level, int timeout,
-            Object sdata) {
-    	try {
-        	_refreshing = true;
-    		commonLock(sm, level, timeout, sdata, false);
-    	} finally {
-        	_refreshing = false;
-    	}
+    public void refreshLock(OpenJPAStateManager sm, int level, int timeout, Object sdata) {
+        try {
+            _refreshing = true;
+            commonLock(sm, level, timeout, sdata, false);
+        } finally {
+            _refreshing = false;
+        }
     }
 
-    private void commonLock(OpenJPAStateManager sm, int level, int timeout,
-            Object sdata, boolean postLockVersionCheck) {
-        if (level == LOCK_NONE)
+    private void commonLock(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postLockVersionCheck) {
+        if (level == LOCK_NONE) {
             return;
-        while (sm.getOwner() != null)
+        }
+        while (sm.getOwner() != null) {
             sm = sm.getOwner();
+        }
         int oldLevel = getLockLevel(sm);
-        if (!sm.isPersistent() || sm.isNew() || level <= oldLevel)
+        if (!sm.isPersistent() || sm.isNew() || level <= oldLevel) {
             return;
+        }
 
         try {
             lockInternal(sm, level, timeout, sdata, postLockVersionCheck);
@@ -112,20 +112,21 @@ public class VersionLockManager
      *
      * @see StoreContext#transactional
      */
-    protected void lockInternal(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata, boolean postLockVersionCheck) {
+    protected void lockInternal(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postLockVersionCheck) {
         optimisticLockInternal(sm, level, timeout, sdata, postLockVersionCheck);
     }
 
-    protected void optimisticLockInternal(OpenJPAStateManager sm, int level,
-        int timeout, Object sdata, boolean postLockVersionCheck) {
+    protected void optimisticLockInternal(
+            OpenJPAStateManager sm, int level, int timeout, Object sdata, boolean postLockVersionCheck) {
         // Set lock level first to prevent infinite recursion with
         // transactional(..) call
         setLockLevel(sm, level);
-        if (level >= LockLevels.LOCK_WRITE && _versionUpdateOnWriteLock)
+        if (level >= LockLevels.LOCK_WRITE && _versionUpdateOnWriteLock) {
             getContext().transactional(sm.getManagedInstance(), true, null);
-        else if (level >= LockLevels.LOCK_READ && _versionCheckOnReadLock)
+        } else if (level >= LockLevels.LOCK_READ && _versionCheckOnReadLock) {
             getContext().transactional(sm.getManagedInstance(), false, null);
+        }
     }
 
     /**

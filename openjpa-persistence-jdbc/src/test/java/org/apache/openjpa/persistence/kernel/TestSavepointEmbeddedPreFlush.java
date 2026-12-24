@@ -26,10 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
-
-
 public class TestSavepointEmbeddedPreFlush extends TestSavepointEmbedded {
     @Override
     protected String getSavepointPlugin() {

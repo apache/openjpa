@@ -24,10 +24,8 @@ package org.apache.openjpa.util;
  *
  * @author Abe White
  */
-public final class ObjectId
-    extends OpenJPAId {
+public final class ObjectId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private Object _key;
 

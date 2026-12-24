@@ -31,7 +31,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="LIBSUBJECT")
+@Table(name = "LIBSUBJECT")
 public class Subject {
     @Id
     @GeneratedValue
@@ -49,11 +49,13 @@ public class Subject {
     }
 
     public Subject(String name) {
-        if (name != null)
+        if (name != null) {
             name = name.trim();
+        }
 
-        if ((name == null) || (name.length() <= 0))
+        if ((name == null) || (name.length() <= 0)) {
             throw new IllegalArgumentException("name cannot be empty or null");
+        }
 
         this.name = name;
         books = new HashSet<>();
@@ -68,15 +70,17 @@ public class Subject {
     }
 
     boolean addBook(Book book) {
-        if (book != null)
+        if (book != null) {
             return books.add(book);
+        }
 
         return false;
     }
 
     boolean removeBook(Book book) {
-        if (book != null)
+        if (book != null) {
             return books.remove(book);
+        }
 
         return false;
     }
@@ -97,14 +101,16 @@ public class Subject {
     @Override
     public boolean equals(Object other) {
         // standard fare
-        if (other == this)
+        if (other == this) {
             return true;
+        }
 
         // if the oid is 0, then this object is not persistent.
         // in that case, it cannot be considered equivalent to
         // other managed or unmanaged objects
-        if (oid == 0)
+        if (oid == 0) {
             return false;
+        }
 
         if (other instanceof Subject) {
             Subject oc = (Subject) other;

@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.persistence.EntityManager;
+
 import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -96,12 +97,10 @@ class TestForeignKeyCountViolation extends SingleEMFTestCase {
         ForeignKey fks[] = tableG.getForeignKeys();
 
         DataSource ds = (DataSource) _conf.getConnectionFactory();
-        Connection c = ds.getConnection(_conf.getConnectionUserName(),
-            _conf.getConnectionPassword());
+        Connection c = ds.getConnection(_conf.getConnectionUserName(), _conf.getConnectionPassword());
 
         for (ForeignKey fk : fks) {
-            fk.loadNameFromDB(
-                    _conf.getDBDictionaryInstance(), c);
+            fk.loadNameFromDB(_conf.getDBDictionaryInstance(), c);
         }
 
         assertEquals(b4Count, tableG.getForeignKeys().length);
@@ -149,13 +148,10 @@ class TestForeignKeyCountViolation extends SingleEMFTestCase {
         em.getTransaction().commit();
 
         DataSource ds = (DataSource) _conf.getConnectionFactory();
-        Connection c = ds.getConnection(_conf.getConnectionUserName(),
-            _conf.getConnectionPassword());
+        Connection c = ds.getConnection(_conf.getConnectionUserName(), _conf.getConnectionPassword());
 
-        ForeignKey fkfromDB[] = _conf.getDBDictionaryInstance().getImportedKeys(
-            c.getMetaData(), c.getCatalog() , tableG.getSchemaName()
-            , tableG.getName(), c);
-
+        ForeignKey fkfromDB[] = _conf.getDBDictionaryInstance()
+                .getImportedKeys(c.getMetaData(), c.getCatalog(), tableG.getSchemaName(), tableG.getName(), c);
 
         ArrayList<String> fkListfromDB = new ArrayList<>();
         ArrayList<String> fkListfromTable = new ArrayList<>();
@@ -166,24 +162,21 @@ class TestForeignKeyCountViolation extends SingleEMFTestCase {
 
         ForeignKey fks[] = tableG.getForeignKeys();
         for (ForeignKey fk : fks) {
-            String fkNamefromDB = fk.loadNameFromDB(
-                    _conf.getDBDictionaryInstance(), c);
-            if (fkNamefromDB != null)
+            String fkNamefromDB = fk.loadNameFromDB(_conf.getDBDictionaryInstance(), c);
+            if (fkNamefromDB != null) {
                 fkListfromTable.add(fkNamefromDB);
+            }
         }
 
-        assertEquals(fkListfromDB.toArray().length,
-            fkListfromTable.toArray().length);
+        assertEquals(fkListfromDB.toArray().length, fkListfromTable.toArray().length);
 
         Collections.sort(fkListfromTable);
         Collections.sort(fkListfromDB);
 
-        for(int i=0; i< fkListfromDB.size(); i++)
-        {
-            assertEquals(fkListfromDB.get(i),fkListfromTable.get(i));
+        for (int i = 0; i < fkListfromDB.size(); i++) {
+            assertEquals(fkListfromDB.get(i), fkListfromTable.get(i));
         }
 
         em.close();
     }
-
 }

@@ -64,10 +64,12 @@ public class Edge {
      * @param    directed    whether the edge is directed
      */
     public Edge(Object from, Object to, boolean directed) {
-        if (from == null)
+        if (from == null) {
             throw new NullPointerException("from == null");
-        if (to == null)
+        }
+        if (to == null) {
             throw new NullPointerException("to == null");
+        }
         _from = from;
         _to = to;
         _directed = directed;
@@ -105,10 +107,12 @@ public class Edge {
      * given node is not part of this edge.
      */
     public Object getOther(Object node) {
-        if (_to.equals(node))
+        if (_to.equals(node)) {
             return _from;
-        if (_from.equals(node))
+        }
+        if (_from.equals(node)) {
             return _to;
+        }
         return null;
     }
 
@@ -218,7 +222,7 @@ public class Edge {
 
     @Override
     public String toString() {
-        return super.toString() + "[from=" + getFrom() + ";to=" + getTo()
-            + ";directed=" + isDirected () + ";weight=" + getWeight () + "]";
-	}
+        return super.toString() + "[from=" + getFrom() + ";to=" + getTo() + ";directed=" + isDirected() + ";weight="
+                + getWeight() + "]";
+    }
 }

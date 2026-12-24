@@ -59,14 +59,13 @@ public class ModRuntimeTest1 {
     @Column(length = 35)
     public String transString;
 
-    @ManyToOne(cascade = { CascadeType.PERSIST })
+    @ManyToOne(cascade = {CascadeType.PERSIST})
     private ModRuntimeTest1 selfOneOne;
 
-    @OneToMany(cascade = { CascadeType.PERSIST })
+    @OneToMany(cascade = {CascadeType.PERSIST})
     private Set<ModRuntimeTest1> selfOneMany = new HashSet<>();
 
-    public ModRuntimeTest1() {
-    }
+    public ModRuntimeTest1() {}
 
     public ModRuntimeTest1(String str, int i) {
         stringField = str;

@@ -27,6 +27,4 @@ import java.util.ListIterator;
  * @param <E> the type of elements returned by this iterator
  * @since 3.0
  */
-public interface ResettableListIterator<E> extends ListIterator<E>, ResettableIterator<E>, OrderedIterator<E> {
-
-}
+public interface ResettableListIterator<E> extends ListIterator<E>, ResettableIterator<E>, OrderedIterator<E> {}

@@ -30,19 +30,16 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test for 1-m
  *
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestOneToMany extends AnnotationTestCase
-{
-	public TestOneToMany()
-	{
-		super("annotationcactusapp");
-	}
+public class TestOneToMany extends AnnotationTestCase {
+    public TestOneToMany() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {
@@ -97,7 +94,7 @@ public class TestOneToMany extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em = (OpenJPAEntityManager)currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, em.getObjectId(pc));
         Collection<AnnoTest2> many = pc.getInverseOwnerOneMany();
         assertEquals(2, many.size());

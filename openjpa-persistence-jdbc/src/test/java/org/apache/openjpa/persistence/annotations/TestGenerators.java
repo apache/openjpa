@@ -35,23 +35,20 @@ import org.junit.jupiter.api.Test;
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestGenerators extends AnnotationTestCase
-{
+public class TestGenerators extends AnnotationTestCase {
 
-	public TestGenerators()
-	{
-		super("annotationcactusapp");
-	}
+    public TestGenerators() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         deleteAll(Generator.class);
     }
 
     @Test
     void get() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         Generator g = new Generator();
         g.setPk(5);
@@ -64,7 +61,7 @@ public class TestGenerators extends AnnotationTestCase
 
     @Test
     void flush() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         Generator g = new Generator();
         g.setPk(5);
@@ -78,7 +75,7 @@ public class TestGenerators extends AnnotationTestCase
 
     @Test
     void commit() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         Generator g = new Generator();
         g.setPk(5);
@@ -89,18 +86,18 @@ public class TestGenerators extends AnnotationTestCase
     }
 
     private void assertNew() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-        Query q = em.createQuery("select g from Generator g where "
-            + "g.stringField = 'foo'");
-        for (Object o : q.getResultList())
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        Query q = em.createQuery("select g from Generator g where " + "g.stringField = 'foo'");
+        for (Object o : q.getResultList()) {
             assertPks((Generator) o);
+        }
         endEm(em);
     }
 
     private void assertPks(Generator g) {
         assertNotEquals(0, g.getPk());
         assertNotNull(g.getPk2());
-       // assertNotEquals(new Integer(0), g);
+        // assertNotEquals(new Integer(0), g);
         assertNotEquals(0, g.getPk3());
     }
 }

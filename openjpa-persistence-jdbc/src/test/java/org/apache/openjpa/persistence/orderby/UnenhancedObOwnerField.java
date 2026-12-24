@@ -52,16 +52,13 @@ public class UnenhancedObOwnerField implements java.io.Serializable {
     protected String name;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "UOB_OWNER_FIELD_ADDR",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "UOB_OWNER_FIELD_ADDR", joinColumns = @JoinColumn(name = "OWNER_ID"))
     @OrderBy("zipcode.zip DESC")
     protected List<UnenhancedObAddress> lAddress = new ArrayList<>();
 
-    public UnenhancedObOwnerField() {
-    }
+    public UnenhancedObOwnerField() {}
 
-    public UnenhancedObOwnerField(String id, String name,
-            List<UnenhancedObAddress> addr) {
+    public UnenhancedObOwnerField(String id, String name, List<UnenhancedObAddress> addr) {
         this.id = id;
         this.name = name;
         this.lAddress = addr;

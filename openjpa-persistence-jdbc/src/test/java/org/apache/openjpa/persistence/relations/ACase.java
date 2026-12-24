@@ -29,33 +29,36 @@ import jakarta.persistence.OneToOne;
 @Entity
 public class ACase {
 
-	private int id;
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	public int getId() {
-		return id;
-	}
+    private int id;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     private String name;
+
     public String getName() {
-    	return this.name;
+        return this.name;
     }
 
     public void setName(String name) {
-    	this.name = name;
+        this.name = name;
     }
 
-	private AText aText;
-	@OneToOne(fetch=FetchType.LAZY, mappedBy="aCase", cascade=CascadeType.MERGE)
-	public AText getAText() {
-		return aText;
-	}
+    private AText aText;
 
-	public void setAText(AText aText) {
-		this.aText = aText;
-	}
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "aCase", cascade = CascadeType.MERGE)
+    public AText getAText() {
+        return aText;
+    }
+
+    public void setAText(AText aText) {
+        this.aText = aText;
+    }
 }

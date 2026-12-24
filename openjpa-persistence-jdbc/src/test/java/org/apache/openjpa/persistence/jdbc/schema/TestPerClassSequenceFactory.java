@@ -42,28 +42,21 @@ import org.apache.openjpa.persistence.jdbc.common.apps.PerClassTestObject2;
 import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest1;
 import org.junit.jupiter.api.Test;
 
-
 class TestPerClassSequenceFactory extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     @Test
-    void perClassSequenceFactory()
-        throws Exception {
-        Map props=new HashMap();
+    void perClassSequenceFactory() throws Exception {
+        Map props = new HashMap();
         props.put("openjpa.Sequence", "table");
 
-        OpenJPAEntityManagerFactory factory =(OpenJPAEntityManagerFactory)
-                getEmf(props);
+        OpenJPAEntityManagerFactory factory = (OpenJPAEntityManagerFactory) getEmf(props);
 
-        JDBCConfiguration conf = (JDBCConfiguration)
-            factory.getConfiguration();
-        ClassMapping mapping1 = conf.getMappingRepositoryInstance().
-            getMapping(RuntimeTest1.class, null, true);
-        ClassMapping mapping2 = conf.getMappingRepositoryInstance().
-            getMapping(PerClassTestObject.class, null, true);
-        ClassMapping mapping3 = conf.getMappingRepositoryInstance().
-            getMapping(PerClassTestObject2.class, null, true);
+        JDBCConfiguration conf = (JDBCConfiguration) factory.getConfiguration();
+        ClassMapping mapping1 = conf.getMappingRepositoryInstance().getMapping(RuntimeTest1.class, null, true);
+        ClassMapping mapping2 = conf.getMappingRepositoryInstance().getMapping(PerClassTestObject.class, null, true);
+        ClassMapping mapping3 = conf.getMappingRepositoryInstance().getMapping(PerClassTestObject2.class, null, true);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        //FIXME jthomas
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        // FIXME jthomas
         /*
         Sequence s1 = pm.getIdentitySequence(mapping1.getDescribedType());
         Sequence s2 = pm.getIdentitySequence(mapping2.getDescribedType());
@@ -79,14 +72,12 @@ class TestPerClassSequenceFactory extends org.apache.openjpa.persistence.jdbc.ke
          */
     }
 
-    public static class DummySequenceFactory
-        implements Seq {
+    public static class DummySequenceFactory implements Seq {
 
         private long _val = 1;
 
         @Override
-        public void setType(int type) {
-        }
+        public void setType(int type) {}
 
         @Override
         public Object next(StoreContext ctx, ClassMetaData meta) {
@@ -100,13 +91,9 @@ class TestPerClassSequenceFactory extends org.apache.openjpa.persistence.jdbc.ke
         }
 
         @Override
-        public void allocate(int num, StoreContext ctx, ClassMetaData meta) {
-        }
+        public void allocate(int num, StoreContext ctx, ClassMetaData meta) {}
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
-
-
 }

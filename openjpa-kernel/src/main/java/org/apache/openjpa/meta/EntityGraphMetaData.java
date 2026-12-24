@@ -95,10 +95,9 @@ public class EntityGraphMetaData {
     }
 
     /**
-         * Raw data for a single {@code @NamedAttributeNode}.
-         */
-        public record AttributeNodeData(String attributeName, String subgraphName, String keySubgraphName) {
-    }
+     * Raw data for a single {@code @NamedAttributeNode}.
+     */
+    public record AttributeNodeData(String attributeName, String subgraphName, String keySubgraphName) {}
 
     /**
      * Raw data for a single {@code @NamedSubgraph}.

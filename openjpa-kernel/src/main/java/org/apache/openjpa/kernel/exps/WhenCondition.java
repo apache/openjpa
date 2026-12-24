@@ -18,10 +18,8 @@
  */
 package org.apache.openjpa.kernel.exps;
 
-public class WhenCondition
-    extends Exp {
+public class WhenCondition extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp;
     private final Val _val;

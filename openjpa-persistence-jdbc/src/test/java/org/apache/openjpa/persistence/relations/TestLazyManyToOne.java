@@ -57,13 +57,14 @@ class TestLazyManyToOne extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         UnidirectionalManyToOne pc = em.find(UnidirectionalManyToOne.class, id);
         if (pc instanceof PersistenceCapable // unenhanced has inefficiencies
-            && !(pc instanceof DynamicPersistenceCapable))
+                && !(pc instanceof DynamicPersistenceCapable)) {
             assertEquals(1, sql.size());
+        }
         assertNotNull(pc.getRelated());
         if (pc instanceof PersistenceCapable // unenhanced has inefficiencies
-            && !(pc instanceof DynamicPersistenceCapable))
+                && !(pc instanceof DynamicPersistenceCapable)) {
             assertEquals(2, sql.size());
+        }
         em.close();
     }
-
 }

@@ -80,7 +80,7 @@ public class SequenceMapping extends SequenceMetaData {
     private DBIdentifier _sequenceColumn = DBIdentifier.NULL;
     private DBIdentifier _primaryKeyColumn = DBIdentifier.NULL;
     private String _primaryKeyValue = null;
-    private DBIdentifier[] _uniqueColumns   = null;
+    private DBIdentifier[] _uniqueColumns = null;
     private DBIdentifier _uniqueConstraintName = DBIdentifier.NULL;
     private String _uniqueConstraintOptions = null;
     private List<Index> _indexes = null;
@@ -131,7 +131,7 @@ public class SequenceMapping extends SequenceMetaData {
     }
 
     public DBIdentifier getTableIdentifier() {
-        return _table == null ? DBIdentifier.NULL : _table ;
+        return _table == null ? DBIdentifier.NULL : _table;
     }
 
     /**
@@ -235,7 +235,7 @@ public class SequenceMapping extends SequenceMetaData {
     }
 
     public DBIdentifier[] getUniqueColumnsIdentifier() {
-    	return _uniqueColumns;
+        return _uniqueColumns;
     }
 
     /**
@@ -249,7 +249,6 @@ public class SequenceMapping extends SequenceMetaData {
         }
         _indexes.add(idx);
     }
-
 
     @Override
     protected PluginValue newPluginValue(String property) {
@@ -298,9 +297,11 @@ public class SequenceMapping extends SequenceMetaData {
         JDBCConfiguration conf = (JDBCConfiguration) getRepository().getConfiguration();
         Log log = conf.getLog(OpenJPAConfiguration.LOG_METADATA);
         if (log.isWarnEnabled()) {
-            log.warn(_loc.get("seq-table-fallback", getName(),
-                conf.getDBDictionaryInstance().platform,
-                fallback.getPrimaryKeyValue()));
+            log.warn(_loc.get(
+                    "seq-table-fallback",
+                    getName(),
+                    conf.getDBDictionaryInstance().platform,
+                    fallback.getPrimaryKeyValue()));
         }
         return fallback.instantiate(envLoader);
     }
@@ -316,7 +317,7 @@ public class SequenceMapping extends SequenceMetaData {
         }
         OpenJPAConfiguration conf = getRepository().getConfiguration();
         if (!(conf instanceof JDBCConfiguration)
-            || !conf.getCompatibilityInstance().getEmulateNativeSequences()) {
+                || !conf.getCompatibilityInstance().getEmulateNativeSequences()) {
             return null;
         }
 
@@ -325,7 +326,7 @@ public class SequenceMapping extends SequenceMetaData {
         PluginValue plugin = newPluginValue("sequence-plugin");
         plugin.setString(getSequencePlugin());
         if (!NativeJDBCSeq.class.getName().equals(plugin.getClassName())
-            || !StringUtil.isEmpty(plugin.getProperties())) {
+                || !StringUtil.isEmpty(plugin.getProperties())) {
             return null;
         }
 
@@ -358,16 +359,15 @@ public class SequenceMapping extends SequenceMetaData {
                 // other nodes of the same deployment do not use. Fail with
                 // the cause instead of substituting silently; a missing
                 // driver class arriving as a LinkageError is wrapped too.
-                throw new MetaDataException(_loc.get("seq-native-no-connection",
-                    getName(), dict.platform)).setCause(e);
+                throw new MetaDataException(_loc.get("seq-native-no-connection", getName(), dict.platform)).setCause(e);
             }
             if (dict.nextSequenceQuery != null) {
                 return null;
             }
         }
 
-        SequenceMapping sub = new SequenceMapping(DBIdentifier.newSequence(getName()),
-            (MappingRepository) getRepository());
+        SequenceMapping sub =
+                new SequenceMapping(DBIdentifier.newSequence(getName()), (MappingRepository) getRepository());
         sub.setSequencePlugin(IMPL_VALUE_TABLE);
         // the sequence name identifies the counter, so two generators naming
         // the same sequence share it, as they would natively; the schema and
@@ -427,8 +427,9 @@ public class SequenceMapping extends SequenceMetaData {
     @Override
     protected String getConfiguredSequence() {
         String seq = super.getConfiguredSequence();
-        if (!isDefaultSequence() || StringUtil.isEmpty(seq)
-            || !(getRepository().getConfiguration() instanceof JDBCConfiguration conf)) {
+        if (!isDefaultSequence()
+                || StringUtil.isEmpty(seq)
+                || !(getRepository().getConfiguration() instanceof JDBCConfiguration conf)) {
             return seq;
         }
         DBIdentifier sName = DBIdentifier.newSequence(seq);
@@ -453,7 +454,8 @@ public class SequenceMapping extends SequenceMetaData {
         // Array of unique column names are passed to configuration
         // as a single string "x|y|z". The configurable (TableJDBCSeq) must
         // parse it back.
-        if (!DBIdentifier.isNull(_uniqueConstraintName) && _uniqueConstraintName.getName().length() > 0) {
+        if (!DBIdentifier.isNull(_uniqueConstraintName)
+                && _uniqueConstraintName.getName().length() > 0) {
             appendProperty(props, PROP_UNIQUE_CONSTRAINT, addQuotes(_uniqueConstraintName.getName()));
         }
 
@@ -492,7 +494,6 @@ public class SequenceMapping extends SequenceMetaData {
 
     public DBIdentifier getUniqueConstraintIdentifier() {
         return _uniqueConstraintName == null ? DBIdentifier.NULL : _uniqueConstraintName;
-
     }
 
     /**

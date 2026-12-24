@@ -36,8 +36,7 @@ public class UUIDIdEntity {
 
     private String name;
 
-    public UUIDIdEntity() {
-    }
+    public UUIDIdEntity() {}
 
     public UUIDIdEntity(UUID id, String name) {
         this.id = id;

@@ -34,7 +34,6 @@ import jakarta.persistence.OneToMany;
  *
  * @author faywang
  */
-
 @Entity
 public class Uni_1ToM_JT {
 
@@ -44,14 +43,11 @@ public class Uni_1ToM_JT {
 
     private String name;
 
-    @OneToMany(fetch=FetchType.EAGER)
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
-        name="Uni1MJT_C",
-        joinColumns=
-            @JoinColumn(name="Uni1MJT_ID", referencedColumnName="ID"),
-        inverseJoinColumns=
-            @JoinColumn(name="C_ID", referencedColumnName="ID")
-    )
+            name = "Uni1MJT_C",
+            joinColumns = @JoinColumn(name = "Uni1MJT_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "ID"))
     private List<EntityC> entityCs = null;
 
     public long getId() {
@@ -81,13 +77,20 @@ public class Uni_1ToM_JT {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_1ToM_JT)) return false;
-        Uni_1ToM_JT b = (Uni_1ToM_JT)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Uni_1ToM_JT)) {
+            return false;
+        }
+        Uni_1ToM_JT b = (Uni_1ToM_JT) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         if (b.entityCs.size() == 1) {
-            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName()))
+            if (!b.entityCs.get(0).getName().equals(entityCs.get(0).getName())) {
                 return false;
+            }
         }
         return true;
     }

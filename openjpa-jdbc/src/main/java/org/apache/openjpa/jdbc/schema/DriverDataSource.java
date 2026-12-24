@@ -32,8 +32,7 @@ import org.apache.openjpa.lib.jdbc.ConnectionDecorator;
  *
  * @author Marc Prud'hommeaux
  */
-public interface DriverDataSource
-    extends DataSource {
+public interface DriverDataSource extends DataSource {
 
     /**
      * JDBC URL.
@@ -110,4 +109,3 @@ public interface DriverDataSource
      */
     void initDBDictionary(DBDictionary dict);
 }
-

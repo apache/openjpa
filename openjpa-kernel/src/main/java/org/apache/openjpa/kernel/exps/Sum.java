@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Sum
-    extends AggregateVal {
+class Sum extends AggregateVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,25 +41,26 @@ class Sum
     @Override
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
-        if (wrap == Integer.class
-            || wrap == Short.class
-            || wrap == Byte.class)
+        if (wrap == Integer.class || wrap == Short.class || wrap == Byte.class) {
             return long.class;
+        }
         return c;
     }
 
     @Override
     protected Object operate(Collection os, Class c) {
-        if (os.isEmpty())
+        if (os.isEmpty()) {
             return null;
+        }
 
         Class type = getType(c);
         Object sum = Filters.convert(0, type);
         Object cur;
         for (Object o : os) {
             cur = o;
-            if (cur != null)
+            if (cur != null) {
                 sum = Filters.add(sum, type, cur, c);
+            }
         }
         return sum;
     }

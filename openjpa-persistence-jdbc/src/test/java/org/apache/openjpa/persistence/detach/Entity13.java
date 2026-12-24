@@ -30,13 +30,14 @@ import jakarta.persistence.OneToMany;
 public class Entity13 {
     @Id
     private long id;
+
     private String name;
+
     @MapKey(name = "name")
-    @OneToMany(cascade=(CascadeType.ALL))
+    @OneToMany(cascade = (CascadeType.ALL))
     private Map<String, Entity11> map;
 
-    public Entity13() {
-    }
+    public Entity13() {}
 
     public Entity13(long id, String name) {
         this.id = id;

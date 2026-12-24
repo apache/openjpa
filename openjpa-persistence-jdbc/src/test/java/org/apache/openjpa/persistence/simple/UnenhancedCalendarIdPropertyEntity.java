@@ -43,8 +43,7 @@ public class UnenhancedCalendarIdPropertyEntity implements Serializable {
 
     protected String stringVersion;
 
-    public UnenhancedCalendarIdPropertyEntity() {
-    }
+    public UnenhancedCalendarIdPropertyEntity() {}
 
     public UnenhancedCalendarIdPropertyEntity(Calendar id) {
         this.id = id;

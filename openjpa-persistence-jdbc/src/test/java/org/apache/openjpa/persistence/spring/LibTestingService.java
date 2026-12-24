@@ -18,10 +18,10 @@
  */
 package org.apache.openjpa.persistence.spring;
 
+import java.util.logging.Logger;
+
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
-
-import java.util.logging.Logger;
 
 import org.apache.openjpa.persistence.models.library.Book;
 import org.apache.openjpa.persistence.models.library.Borrower;
@@ -29,13 +29,12 @@ import org.apache.openjpa.persistence.models.library.Subject;
 import org.apache.openjpa.persistence.models.library.Volunteer;
 
 public class LibTestingService {
-	
-	private static final Logger logger = Logger.getLogger(LibTestingService.class.getCanonicalName());
-	
+
+    private static final Logger logger = Logger.getLogger(LibTestingService.class.getCanonicalName());
+
     private EntityManager em;
 
-    public LibTestingService() {
-    }
+    public LibTestingService() {}
 
     public void setEntityManager(EntityManager em) {
         this.em = em;
@@ -54,8 +53,9 @@ public class LibTestingService {
     public void repopulateDB() {
         depopulateDB();
 
-        if (!isDBClean())
+        if (!isDBClean()) {
             throw new IllegalStateException("Failed to clean the database");
+        }
 
         EntityTransaction tx = null;
 
@@ -128,7 +128,6 @@ public class LibTestingService {
         } catch (RuntimeException e) {
             logger.warning("Unable to repopulate the database");
             logger.warning("Caught exception: " + e.getMessage());
-            e.printStackTrace(System.err);
             throw e;
         } finally {
             if (tx != null && tx.isActive()) {
@@ -141,14 +140,10 @@ public class LibTestingService {
         // Do a series of counts
         // (Avoid any problem in generating a Cartesian join)
         long count = 0;
-        count += (Long) em.createQuery("select count(b) from Book b")
-                .getSingleResult();
-        count += (Long) em.createQuery("select count(b) from Borrower b")
-                .getSingleResult();
-        count += (Long) em.createQuery("select count(v) from Volunteer v")
-                .getSingleResult();
-        count += (Long) em.createQuery("select count(s) from Subject s")
-                .getSingleResult();
+        count += (Long) em.createQuery("select count(b) from Book b").getSingleResult();
+        count += (Long) em.createQuery("select count(b) from Borrower b").getSingleResult();
+        count += (Long) em.createQuery("select count(v) from Volunteer v").getSingleResult();
+        count += (Long) em.createQuery("select count(s) from Subject s").getSingleResult();
         return count <= 0;
     }
 

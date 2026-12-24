@@ -105,7 +105,6 @@ public class JavaTypes {
     public static final int INSTANT = 39;
     public static final int YEAR = 40;
 
-
     private static final Localizer _loc = Localizer.forPackage(JavaTypes.class);
 
     private static final Map<Class<?>, Integer> _typeCodes = new HashMap<>();
@@ -152,8 +151,9 @@ public class JavaTypes {
      * objects are not recognized in this method.
      */
     public static int getTypeCode(Class<?> type) {
-        if (type == null)
+        if (type == null) {
             return OBJECT;
+        }
 
         if (type.isPrimitive()) {
             switch (type.getName().charAt(0)) {
@@ -182,26 +182,34 @@ public class JavaTypes {
         // have to do this first to catch custom collection and map types;
         // on resolve we figure out if these custom types are
         // persistence-capable
-        if (Collection.class.isAssignableFrom(type))
+        if (Collection.class.isAssignableFrom(type)) {
             return COLLECTION;
-        if (Map.class.isAssignableFrom(type))
+        }
+        if (Map.class.isAssignableFrom(type)) {
             return MAP;
-        if (type.isArray())
+        }
+        if (type.isArray()) {
             return ARRAY;
-        if (Calendar.class.isAssignableFrom(type))
+        }
+        if (Calendar.class.isAssignableFrom(type)) {
             return CALENDAR;
+        }
 
         if (type.isInterface()) {
-            if (Serializable.class.isAssignableFrom(type))
+            if (Serializable.class.isAssignableFrom(type)) {
                 return OBJECT;
+            }
             return PC_UNTYPED;
         }
-        if (type.isAssignableFrom(Reader.class))
+        if (type.isAssignableFrom(Reader.class)) {
             return INPUT_READER;
-        if (type.isAssignableFrom (InputStream.class))
+        }
+        if (type.isAssignableFrom(InputStream.class)) {
             return INPUT_STREAM;
-        if (Enum.class.isAssignableFrom(type))
+        }
+        if (Enum.class.isAssignableFrom(type)) {
             return ENUM;
+        }
 
         return OBJECT;
     }
@@ -219,8 +227,7 @@ public class JavaTypes {
      * when parsing metadata.
      */
     public static Class<?> classForName(String name, ClassMetaData context, ClassLoader loader) {
-        return classForName(name, context, context.getDescribedType(), null,
-            loader);
+        return classForName(name, context, context.getDescribedType(), null, loader);
     }
 
     /**
@@ -247,12 +254,15 @@ public class JavaTypes {
      * when parsing metadata.
      */
     public static Class<?> classForName(String name, ValueMetaData context, ClassLoader loader) {
-        return classForName(name,
-            context.getFieldMetaData().getDefiningMetaData(),
-            context.getFieldMetaData().getDeclaringType(), context, loader);
+        return classForName(
+                name,
+                context.getFieldMetaData().getDefiningMetaData(),
+                context.getFieldMetaData().getDeclaringType(),
+                context,
+                loader);
     }
 
-     /**
+    /**
      * Try to load a class using the provided loader. Optionally tries the
      * configuration's ClassResolver if the supplied loader cannot find the class.
      *
@@ -261,40 +271,45 @@ public class JavaTypes {
      * @param mustExist Whether the supplied loader <b>must</b> be able to load the class. If true no attempt to use a
      *        different classloader will be made. If false the ClassResolver from the configuration will be used.
      */
-    public static Class<?> classForName(String name, ValueMetaData context,
-            ClassLoader loader, boolean mustExist) {
-            return classForName(name,
+    public static Class<?> classForName(String name, ValueMetaData context, ClassLoader loader, boolean mustExist) {
+        return classForName(
+                name,
                 context.getFieldMetaData().getDefiningMetaData(),
-                context.getFieldMetaData().getDeclaringType(), context, loader, mustExist);
-        }
+                context.getFieldMetaData().getDeclaringType(),
+                context,
+                loader,
+                mustExist);
+    }
 
     /**
      * OJ-758: Delegates to the final classForName.  This is needed
      * to maintain the existing code path prior to OJ-758.
      */
-    private static Class<?> classForName(String name, ClassMetaData meta,
-            Class<?> dec, ValueMetaData vmd, ClassLoader loader) {
-        return classForName(name, meta, dec, vmd,  loader, true);
+    private static Class<?> classForName(
+            String name, ClassMetaData meta, Class<?> dec, ValueMetaData vmd, ClassLoader loader) {
+        return classForName(name, meta, dec, vmd, loader, true);
     }
 
     /**
      * Check the given name against the same set of standard packages used
      * when parsing metadata.
      */
-    private static Class<?> classForName(String name, ClassMetaData meta, Class<?> dec, ValueMetaData vmd,
-        ClassLoader loader, boolean mustExist) {
+    private static Class<?> classForName(
+            String name, ClassMetaData meta, Class<?> dec, ValueMetaData vmd, ClassLoader loader, boolean mustExist) {
         // special case for PersistenceCapable and Object
         if ("PersistenceCapable".equals(name)
-            || "javax.jdo.PersistenceCapable".equals(name)) // backwards compatibility
+                || "javax.jdo.PersistenceCapable".equals(name)) { // backwards compatibility
             return PersistenceCapable.class;
-        if ("Object".equals(name))
+        }
+        if ("Object".equals(name)) {
             return Object.class;
+        }
 
         MetaDataRepository rep = meta.getRepository();
         boolean runtime = (rep.getValidate() & MetaDataRepository.VALIDATE_RUNTIME) != 0;
-        if (loader == null)
-            loader = rep.getConfiguration().getClassResolverInstance().
-                getClassLoader(dec, meta.getEnvClassLoader());
+        if (loader == null) {
+            loader = rep.getConfiguration().getClassResolverInstance().getClassLoader(dec, meta.getEnvClassLoader());
+        }
 
         // try the owner's package
         String pkg = ClassUtil.getPackageName(dec);
@@ -305,19 +320,18 @@ public class JavaTypes {
             cls = CFMetaDataParser.classForName(name, pkg, runtime, loader);
         }
 
-        //OJ-758 start: If the class is still null, as a last/final attempt to
-        //load the class, check with the ClassResolver to get a loader
-        //and use it to attempt to load the class.
-        if (cls == null  && !mustExist){
-            loader = rep.getConfiguration().getClassResolverInstance().
-            getClassLoader(dec, meta.getEnvClassLoader());
+        // OJ-758 start: If the class is still null, as a last/final attempt to
+        // load the class, check with the ClassResolver to get a loader
+        // and use it to attempt to load the class.
+        if (cls == null && !mustExist) {
+            loader = rep.getConfiguration().getClassResolverInstance().getClassLoader(dec, meta.getEnvClassLoader());
             cls = CFMetaDataParser.classForName(name, pkg, runtime, loader);
         }
-        //OJ-758 end
+        // OJ-758 end
 
-        if (cls == null)
-            throw new MetaDataException(_loc.get("bad-class", name,
-                (vmd == null) ? (Object) meta : (Object) vmd));
+        if (cls == null) {
+            throw new MetaDataException(_loc.get("bad-class", name, (vmd == null) ? (Object) meta : (Object) vmd));
+        }
 
         return cls;
     }
@@ -329,107 +343,138 @@ public class JavaTypes {
      * returns the original value.
      */
     public static Object convert(Object val, int typeCode) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         switch (typeCode) {
             case BIGDECIMAL:
-                if (val instanceof BigDecimal)
+                if (val instanceof BigDecimal) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return new BigDecimal(((Number) val).doubleValue());
-                if (val instanceof String)
+                }
+                if (val instanceof String) {
                     return new BigDecimal(val.toString());
+                }
                 return val;
             case BIGINTEGER:
-                if (val instanceof BigInteger)
+                if (val instanceof BigInteger) {
                     return val;
-                if (val instanceof Number || val instanceof String)
+                }
+                if (val instanceof Number || val instanceof String) {
                     return new BigInteger(val.toString());
+                }
                 return val;
             case BOOLEAN:
             case BOOLEAN_OBJ:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Boolean.valueOf(val.toString());
+                }
                 return val;
             case BYTE_OBJ:
-                if (val instanceof Byte)
+                if (val instanceof Byte) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).byteValue();
-                // no break
+                }
+            // no break
             case BYTE:
-                if (val instanceof String)
-                    return Byte.valueOf((String)val);
+                if (val instanceof String) {
+                    return Byte.valueOf((String) val);
+                }
                 return val;
             case CHAR:
             case CHAR_OBJ:
-                if (val instanceof Character)
+                if (val instanceof Character) {
                     return val;
-                if (val instanceof String)
+                }
+                if (val instanceof String) {
                     return val.toString().charAt(0);
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return (char) ((Number) val).intValue();
+                }
                 return val;
             case DATE:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return new Date(val.toString());
+                }
                 return val;
             case DOUBLE_OBJ:
-                if (val instanceof Double)
+                if (val instanceof Double) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).doubleValue();
-                // no break
+                }
+            // no break
             case DOUBLE:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Double.valueOf(val.toString());
+                }
                 return val;
             case FLOAT_OBJ:
-                if (val instanceof Float)
+                if (val instanceof Float) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).floatValue();
-                // no break
+                }
+            // no break
             case FLOAT:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Float.valueOf(val.toString());
+                }
                 return val;
             case INT_OBJ:
-                if (val instanceof Integer)
+                if (val instanceof Integer) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).intValue();
-                // no break
+                }
+            // no break
             case INT:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Integer.valueOf(val.toString());
+                }
                 return val;
             case LONG_OBJ:
-                if (val instanceof Long)
+                if (val instanceof Long) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).longValue();
-                // no break
+                }
+            // no break
             case LONG:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Long.valueOf(val.toString());
+                }
                 return val;
             case NUMBER:
-                if (val instanceof Number)
+                if (val instanceof Number) {
                     return val;
-                if (val instanceof String)
+                }
+                if (val instanceof String) {
                     return new BigDecimal(val.toString());
+                }
                 return val;
             case SHORT_OBJ:
-                if (val instanceof Short)
+                if (val instanceof Short) {
                     return val;
-                if (val instanceof Number)
+                }
+                if (val instanceof Number) {
                     return ((Number) val).shortValue();
-                // no break
+                }
+            // no break
             case SHORT:
-                if (val instanceof String)
+                if (val instanceof String) {
                     return Short.valueOf(val.toString());
+                }
                 return val;
             case UUID_OBJ:
                 if (val instanceof String) {
@@ -472,8 +517,9 @@ public class JavaTypes {
      * persistent object.
      */
     static boolean maybePC(int typeCode, Class<?> type) {
-        if (type == null)
+        if (type == null) {
             return false;
+        }
         switch (typeCode) {
             case JavaTypes.OBJECT:
             case JavaTypes.PC:
@@ -492,21 +538,24 @@ public class JavaTypes {
      */
     @SuppressWarnings("unchecked")
     public static <T> List<T> toList(Object val, Class<T> elem, boolean mutable) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         List<T> l;
         if (!elem.isPrimitive()) {
             // if an object array, use built-in list function
             l = Arrays.asList((T[]) val);
-            if (mutable)
+            if (mutable) {
                 l = new ArrayList<>(l);
+            }
         } else {
             // convert to list of wrapper objects
             int length = Array.getLength(val);
             l = new ArrayList<>(length);
-            for (int i = 0; i < length; i++)
-                l.add((T)Array.get(val, i));
+            for (int i = 0; i < length; i++) {
+                l.add((T) Array.get(val, i));
+            }
         }
         return l;
     }
@@ -515,15 +564,17 @@ public class JavaTypes {
      * Helper method to return the given collection as an array.
      */
     public static Object toArray(Collection<?> coll, Class<?> elem) {
-        if (coll == null)
+        if (coll == null) {
             return null;
+        }
 
         Object array = Array.newInstance(elem, coll.size());
         int idx = 0;
-        for (Iterator<?> itr = coll.iterator(); itr.hasNext(); idx++)
-            Array.set(array, idx, itr.next ());
-		return array;
-	}
+        for (Iterator<?> itr = coll.iterator(); itr.hasNext(); idx++) {
+            Array.set(array, idx, itr.next());
+        }
+        return array;
+    }
 
     /**
      * Determine whether or not the provided Object value is the default for the provided typeCode.

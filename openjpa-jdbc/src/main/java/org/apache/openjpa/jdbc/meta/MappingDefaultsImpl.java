@@ -47,8 +47,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class MappingDefaultsImpl
-    implements MappingDefaults, Configurable {
+public class MappingDefaultsImpl implements MappingDefaults, Configurable {
 
     protected transient DBDictionary dict = null;
     private String _baseClassStrategy = null;
@@ -146,8 +145,9 @@ public class MappingDefaultsImpl
      */
     public void setFieldStrategies(String fieldMapString) {
         Properties props = Configurations.parseProperties(fieldMapString);
-        if (props != null)
+        if (props != null) {
             _fieldMap.putAll(props);
+        }
     }
 
     /**
@@ -155,10 +155,11 @@ public class MappingDefaultsImpl
      * class name.
      */
     public void setFieldStrategy(String valueType, String handlerType) {
-        if (handlerType == null)
+        if (handlerType == null) {
             _fieldMap.remove(valueType);
-        else
+        } else {
             _fieldMap.put(valueType, handlerType);
+        }
     }
 
     /**
@@ -509,9 +510,9 @@ public class MappingDefaultsImpl
 
     @Override
     public Object getStrategy(ClassMapping cls, boolean adapt) {
-        if (adapt || defaultMissingInfo())
-            return (cls.getMappedPCSuperclassMapping() == null)
-                ? _baseClassStrategy : _subclassStrategy;
+        if (adapt || defaultMissingInfo()) {
+            return (cls.getMappedPCSuperclassMapping() == null) ? _baseClassStrategy : _subclassStrategy;
+        }
         return null;
     }
 
@@ -519,9 +520,10 @@ public class MappingDefaultsImpl
     public Object getStrategy(Version vers, boolean adapt) {
         ClassMapping cls = vers.getClassMapping();
         if ((adapt || defaultMissingInfo())
-            && cls.getJoinablePCSuperclassMapping() == null
-            && cls.getVersionField() == null)
+                && cls.getJoinablePCSuperclassMapping() == null
+                && cls.getVersionField() == null) {
             return _versionStrategy;
+        }
         return null;
     }
 
@@ -529,9 +531,10 @@ public class MappingDefaultsImpl
     public Object getStrategy(Discriminator disc, boolean adapt) {
         ClassMapping cls = disc.getClassMapping();
         if ((adapt || defaultMissingInfo())
-            && cls.getJoinablePCSuperclassMapping() == null
-            && disc.getMappingInfo().getValue() == null)
+                && cls.getJoinablePCSuperclassMapping() == null
+                && disc.getMappingInfo().getValue() == null) {
             return _discStrategy;
+        }
         return null;
     }
 
@@ -542,8 +545,9 @@ public class MappingDefaultsImpl
             return ret;
         }
 
-        if (_stringifyUnmapped && vm.getTypeMapping() != null
-            && !vm.getTypeMapping().isMapped()) {
+        if (_stringifyUnmapped
+                && vm.getTypeMapping() != null
+                && !vm.getTypeMapping().isMapped()) {
             return UntypedPCValueHandler.getInstance();
         }
 
@@ -584,8 +588,9 @@ public class MappingDefaultsImpl
      */
     @Override
     public Object getDiscriminatorValue(Discriminator disc, boolean adapt) {
-        if (!adapt && !defaultMissingInfo())
+        if (!adapt && !defaultMissingInfo()) {
             return null;
+        }
 
         // WARNING: CHANGING THIS WILL INVALIDATE EXISTING DATA IF DEFAULTING
         // MISSING MAPPING INFO
@@ -605,10 +610,11 @@ public class MappingDefaultsImpl
 
     @Override
     public String getTableName(ClassMapping cls, Schema schema) {
-        String name = ClassUtil.getClassName(cls.getDescribedType()).
-            replace(IdentifierUtil.DOLLAR_CHAR, IdentifierUtil.UNDERSCORE_CHAR);
-        if (!_defMissing)
+        String name = ClassUtil.getClassName(cls.getDescribedType())
+                .replace(IdentifierUtil.DOLLAR_CHAR, IdentifierUtil.UNDERSCORE_CHAR);
+        if (!_defMissing) {
             name = dict.getValidTableName(name, schema);
+        }
         return name;
     }
 
@@ -627,22 +633,23 @@ public class MappingDefaultsImpl
         DBIdentifier sName = dict.normalize(DBIdentifier.newTable(fm.getName()));
         Table table = fm.getDefiningMapping().getTable();
         if (table != null) {
-            DBIdentifier tableName = DBIdentifier.truncate(table.getIdentifier(),5);
+            DBIdentifier tableName = DBIdentifier.truncate(table.getIdentifier(), 5);
             sName = DBIdentifier.append(tableName, fm.getName());
         }
-        if (!_defMissing)
+        if (!_defMissing) {
             sName = dict.getValidTableName(sName, schema);
+        }
         return sName;
     }
 
     @Override
-    public void populateDataStoreIdColumns(ClassMapping cls, Table table,
-        Column[] cols) {
+    public void populateDataStoreIdColumns(ClassMapping cls, Table table, Column[] cols) {
         for (int i = 0; i < cols.length; i++) {
-            if (!DBIdentifier.isNull(_dsIdName) && cols.length == 1)
+            if (!DBIdentifier.isNull(_dsIdName) && cols.length == 1) {
                 cols[i].setIdentifier(_dsIdName);
-            else if (!DBIdentifier.isNull(_dsIdName))
+            } else if (!DBIdentifier.isNull(_dsIdName)) {
                 cols[i].setIdentifier(DBIdentifier.append(_dsIdName, Integer.toString(i)));
+            }
             correctName(table, cols[i]);
         }
     }
@@ -657,10 +664,10 @@ public class MappingDefaultsImpl
             name = dict.processDBColumnName(name);
             corrected = true;
         }
-        if (!_defMissing || _removeHungarianNotation)
-        {
-            if (_removeHungarianNotation)
+        if (!_defMissing || _removeHungarianNotation) {
+            if (_removeHungarianNotation) {
                 name = DBIdentifier.removeHungarianNotation(name);
+            }
             corrected = true;
         }
         if (corrected) {
@@ -677,41 +684,42 @@ public class MappingDefaultsImpl
     @Override
     public void populateColumns(Version vers, Table table, Column[] cols) {
         for (int i = 0; i < cols.length; i++) {
-            if (!DBIdentifier.isNull(_versName) && cols.length == 1)
+            if (!DBIdentifier.isNull(_versName) && cols.length == 1) {
                 cols[i].setIdentifier(_versName);
-            else if (!DBIdentifier.isNull(_versName)) {
+            } else if (!DBIdentifier.isNull(_versName)) {
                 if (i == 0) {
                     cols[i].setIdentifier(_versName);
                 } else {
                     cols[i].setIdentifier(DBIdentifier.append(_versName, Integer.toString(i)));
                 }
-            } else if (!DBIdentifier.isNull(_versName))
+            } else if (!DBIdentifier.isNull(_versName)) {
                 cols[i].setIdentifier(DBIdentifier.append(_versName, Integer.toString(i)));
+            }
             correctName(table, cols[i]);
         }
     }
 
     @Override
-    public void populateColumns(Discriminator disc, Table table,
-        Column[] cols) {
+    public void populateColumns(Discriminator disc, Table table, Column[] cols) {
         for (int i = 0; i < cols.length; i++) {
-            if (!DBIdentifier.isNull(_discName) && cols.length == 1)
+            if (!DBIdentifier.isNull(_discName) && cols.length == 1) {
                 cols[i].setIdentifier(_discName);
-            else if (!DBIdentifier.isNull(_discName))
+            } else if (!DBIdentifier.isNull(_discName)) {
                 cols[i].setIdentifier(DBIdentifier.append(_discName, Integer.toString(i)));
+            }
             correctName(table, cols[i]);
         }
     }
 
     @Override
-    public void populateJoinColumn(ClassMapping cm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols) {
+    public void populateJoinColumn(
+            ClassMapping cm, Table local, Table foreign, Column col, Object target, int pos, int cols) {
         correctName(local, col);
     }
 
     @Override
-    public void populateJoinColumn(FieldMapping fm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols) {
+    public void populateJoinColumn(
+            FieldMapping fm, Table local, Table foreign, Column col, Object target, int pos, int cols) {
         correctName(local, col);
     }
 
@@ -720,50 +728,63 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     @Override
-    public void populateForeignKeyColumn(ValueMapping vm, String name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols) {
-        populateForeignKeyColumn(vm, dict.normalize(DBIdentifier.newColumn(name)), local, foreign, col,
-            target, inverse, pos, cols);
+    public void populateForeignKeyColumn(
+            ValueMapping vm,
+            String name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols) {
+        populateForeignKeyColumn(
+                vm, dict.normalize(DBIdentifier.newColumn(name)), local, foreign, col, target, inverse, pos, cols);
     }
 
     @Override
-    public void populateForeignKeyColumn(ValueMapping vm, DBIdentifier name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols) {
-        if (cols == 1)
+    public void populateForeignKeyColumn(
+            ValueMapping vm,
+            DBIdentifier name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols) {
+        if (cols == 1) {
             col.setIdentifier(name);
-        else if (target instanceof Column)
-            col.setIdentifier(DBIdentifier.combine(name,((Column) target).getIdentifier().getName()));
+        } else if (target instanceof Column) {
+            col.setIdentifier(
+                    DBIdentifier.combine(name, ((Column) target).getIdentifier().getName()));
+        }
         correctName(local, col);
     }
 
     @Override
-    public void populateColumns(ValueMapping vm, String name, Table table,
-        Column[] cols) {
+    public void populateColumns(ValueMapping vm, String name, Table table, Column[] cols) {
         populateColumns(vm, dict.normalize(DBIdentifier.newColumn(name)), table, cols);
     }
 
     @Override
-    public void populateColumns(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
+    public void populateColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         for (Column col : cols) {
             correctName(table, col);
         }
     }
 
     @Override
-    public boolean populateOrderColumns(FieldMapping fm, Table table,
-        Column[] cols) {
+    public boolean populateOrderColumns(FieldMapping fm, Table table, Column[] cols) {
         for (int i = 0; i < cols.length; i++) {
-            if (!DBIdentifier.isNull(_orderName) && cols.length == 1)
+            if (!DBIdentifier.isNull(_orderName) && cols.length == 1) {
                 cols[i].setIdentifier(_orderName);
-            else if (!DBIdentifier.isNull(_orderName))
+            } else if (!DBIdentifier.isNull(_orderName)) {
                 cols[i].setIdentifier(DBIdentifier.append(_orderName, Integer.toString(i)));
+            }
             correctName(table, cols[i]);
         }
-        return _orderLists && (JavaTypes.ARRAY == fm.getTypeCode()
-            || List.class.isAssignableFrom(fm.getType()));
+        return _orderLists && (JavaTypes.ARRAY == fm.getTypeCode() || List.class.isAssignableFrom(fm.getType()));
     }
 
     /**
@@ -771,29 +792,28 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     @Override
-    public boolean populateNullIndicatorColumns(ValueMapping vm, String name,
-        Table table, Column[] cols) {
+    public boolean populateNullIndicatorColumns(ValueMapping vm, String name, Table table, Column[] cols) {
         return populateNullIndicatorColumns(vm, dict.normalize(DBIdentifier.newColumn(name)), table, cols);
     }
 
     @Override
-    public boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name,
-        Table table, Column[] cols) {
+    public boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         for (int i = 0; i < cols.length; i++) {
-            if (!DBIdentifier.isNull(_nullIndName) && cols.length == 1)
+            if (!DBIdentifier.isNull(_nullIndName) && cols.length == 1) {
                 cols[i].setIdentifier(_nullIndName);
-            else if (!DBIdentifier.isNull(_nullIndName))
+            } else if (!DBIdentifier.isNull(_nullIndName)) {
                 cols[i].setIdentifier(DBIdentifier.append(_nullIndName, Integer.toString(i)));
+            }
             correctName(table, cols[i]);
         }
         return _addNullInd;
     }
 
     @Override
-    public ForeignKey getJoinForeignKey(ClassMapping cls, Table local,
-        Table foreign) {
-        if (_joinFKAction == ForeignKey.ACTION_NONE)
+    public ForeignKey getJoinForeignKey(ClassMapping cls, Table local, Table foreign) {
+        if (_joinFKAction == ForeignKey.ACTION_NONE) {
             return null;
+        }
         ForeignKey fk = new ForeignKey();
         fk.setDeleteAction(_joinFKAction);
         fk.setDeferred(_defer);
@@ -801,10 +821,10 @@ public class MappingDefaultsImpl
     }
 
     @Override
-    public ForeignKey getJoinForeignKey(FieldMapping fm, Table local,
-        Table foreign) {
-        if (_joinFKAction == ForeignKey.ACTION_NONE)
+    public ForeignKey getJoinForeignKey(FieldMapping fm, Table local, Table foreign) {
+        if (_joinFKAction == ForeignKey.ACTION_NONE) {
             return null;
+        }
         ForeignKey fk = new ForeignKey();
         fk.setDeleteAction(_joinFKAction);
         fk.setDeferred(_defer);
@@ -816,16 +836,15 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     @Override
-    public ForeignKey getForeignKey(ValueMapping vm, String name, Table local,
-        Table foreign, boolean inverse) {
+    public ForeignKey getForeignKey(ValueMapping vm, String name, Table local, Table foreign, boolean inverse) {
         return getForeignKey(vm, dict.normalize(DBIdentifier.newForeignKey(name)), local, foreign, inverse);
     }
 
     @Override
-    public ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local,
-        Table foreign, boolean inverse) {
-        if (_fkAction == ForeignKey.ACTION_NONE)
+    public ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local, Table foreign, boolean inverse) {
+        if (_fkAction == ForeignKey.ACTION_NONE) {
             return null;
+        }
         ForeignKey fk = new ForeignKey();
         fk.setDeleteAction(_fkAction);
         fk.setDeferred(_defer);
@@ -847,8 +866,9 @@ public class MappingDefaultsImpl
     }
 
     private boolean needsFkIndex(ForeignKey fk) {
-        if (fk == null)
+        if (fk == null) {
             return false;
+        }
         boolean fkIsLogical = fk.isLogical();
         return (_indexLogicalFK && fkIsLogical) || (_indexPhysicalFK && !fkIsLogical && dict.indexPhysicalForeignKeys);
     }
@@ -857,9 +877,11 @@ public class MappingDefaultsImpl
      * Return whether all the given columns are primary key columns.
      */
     protected boolean areAllPrimaryKeyColumns(Column[] cols) {
-        for (Column col : cols)
-            if (!col.isPrimaryKey())
+        for (Column col : cols) {
+            if (!col.isPrimaryKey()) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -869,18 +891,21 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     protected String getIndexName(String name, Table table, Column[] cols) {
-        return getIndexName(dict.normalize(DBIdentifier.newIndex(name)), table, cols).getName();
+        return getIndexName(dict.normalize(DBIdentifier.newIndex(name)), table, cols)
+                .getName();
     }
 
     protected DBIdentifier getIndexName(DBIdentifier name, Table table, Column[] cols) {
         // always use dict for index names because no spec mandates them
         // based on defaults
         DBIdentifier sName = name;
-        if (DBIdentifier.isNull(sName))
+        if (DBIdentifier.isNull(sName)) {
             sName = cols[0].getIdentifier();
+        }
 
-        if (_removeHungarianNotation)
+        if (_removeHungarianNotation) {
             sName = DBIdentifier.removeHungarianNotation(sName);
+        }
 
         return dict.getValidIndexName(sName, table);
     }
@@ -890,19 +915,18 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     @Override
-    public Index getIndex(ValueMapping vm, String name, Table table,
-        Column[] cols) {
+    public Index getIndex(ValueMapping vm, String name, Table table, Column[] cols) {
         return getIndex(vm, dict.normalize(DBIdentifier.newIndex(name)), table, cols);
     }
 
     @Override
-    public Index getIndex(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
+    public Index getIndex(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         if (!needsFkIndex(vm.getForeignKey())) {
             return null;
         }
-        if (areAllPrimaryKeyColumns(cols))
+        if (areAllPrimaryKeyColumns(cols)) {
             return null;
+        }
 
         Index idx = new Index();
         idx.setIdentifier(getIndexName(name, table, cols));
@@ -911,8 +935,9 @@ public class MappingDefaultsImpl
 
     @Override
     public Index getIndex(Version vers, Table table, Column[] cols) {
-        if (!_indexVers)
+        if (!_indexVers) {
             return null;
+        }
         Index idx = new Index();
         idx.setIdentifier(getIndexName(_versName, table, cols));
         return idx;
@@ -920,8 +945,9 @@ public class MappingDefaultsImpl
 
     @Override
     public Index getIndex(Discriminator disc, Table table, Column[] cols) {
-        if (!_indexDisc)
+        if (!_indexDisc) {
             return null;
+        }
         Index idx = new Index();
         idx.setIdentifier(getIndexName(_discName, table, cols));
         return idx;
@@ -937,14 +963,12 @@ public class MappingDefaultsImpl
      */
     @Deprecated
     @Override
-    public Unique getUnique(ValueMapping vm, String name, Table table,
-        Column[] cols) {
+    public Unique getUnique(ValueMapping vm, String name, Table table, Column[] cols) {
         return null;
     }
 
     @Override
-    public Unique getUnique(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
+    public Unique getUnique(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         return null;
     }
 
@@ -963,8 +987,7 @@ public class MappingDefaultsImpl
     }
 
     @Override
-    public void installPrimaryKey(FieldMapping fm, Table table) {
-    }
+    public void installPrimaryKey(FieldMapping fm, Table table) {}
 
     ///////////////////////////////
     // Configurable implementation
@@ -976,10 +999,8 @@ public class MappingDefaultsImpl
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 }

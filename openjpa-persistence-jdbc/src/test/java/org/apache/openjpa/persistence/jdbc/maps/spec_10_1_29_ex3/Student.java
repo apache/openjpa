@@ -30,7 +30,7 @@ import jakarta.persistence.MapKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T29x3Stud")
+@Table(name = "T29x3Stud")
 public class Student {
     @Id
     int id;
@@ -38,12 +38,12 @@ public class Student {
     String name;
 
     @ManyToMany
-    @JoinTable(name="CENROLLS",
-            joinColumns=@JoinColumn(name="STUDENT"),
-            inverseJoinColumns=@JoinColumn(name="SEMESTER"))
-            @MapKeyJoinColumn(name="COURSE")
-            Map<Course, Semester> enrollment =
-                new HashMap<>();
+    @JoinTable(
+            name = "CENROLLS",
+            joinColumns = @JoinColumn(name = "STUDENT"),
+            inverseJoinColumns = @JoinColumn(name = "SEMESTER"))
+    @MapKeyJoinColumn(name = "COURSE")
+    Map<Course, Semester> enrollment = new HashMap<>();
 
     public int getId() {
         return id;

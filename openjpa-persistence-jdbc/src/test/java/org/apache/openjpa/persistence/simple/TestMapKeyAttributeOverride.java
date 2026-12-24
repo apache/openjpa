@@ -44,10 +44,7 @@ class TestMapKeyAttributeOverride extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            MapKeyEnumEntity.class,
-            MapKeyTemporalEntity.class,
-            MapValueEmbeddable.class);
+        setUp(DROP_TABLES, MapKeyEnumEntity.class, MapKeyTemporalEntity.class, MapValueEmbeddable.class);
     }
 
     /**
@@ -63,10 +60,8 @@ class TestMapKeyAttributeOverride extends SingleEMFTestCase {
 
         MapKeyEnumEntity dept = new MapKeyEnumEntity(1, "Engineering");
         Map<MapKeyEnum, MapValueEmbeddable> employees = new HashMap<>();
-        employees.put(MapKeyEnum.ONE,
-            new MapValueEmbeddable(100, "Alice"));
-        employees.put(MapKeyEnum.TWO,
-            new MapValueEmbeddable(200, "Bob"));
+        employees.put(MapKeyEnum.ONE, new MapValueEmbeddable(100, "Alice"));
+        employees.put(MapKeyEnum.TWO, new MapValueEmbeddable(200, "Bob"));
         dept.setLastNameEmployees(employees);
         em.persist(dept);
 
@@ -78,14 +73,12 @@ class TestMapKeyAttributeOverride extends SingleEMFTestCase {
         assertNotNull(found.getLastNameEmployees());
         assertEquals(2, found.getLastNameEmployees().size());
 
-        MapValueEmbeddable alice = found.getLastNameEmployees().get(
-            MapKeyEnum.ONE);
+        MapValueEmbeddable alice = found.getLastNameEmployees().get(MapKeyEnum.ONE);
         assertNotNull(alice);
         assertEquals(100, alice.employeeId);
         assertEquals("Alice", alice.employeeName);
 
-        MapValueEmbeddable bob = found.getLastNameEmployees().get(
-            MapKeyEnum.TWO);
+        MapValueEmbeddable bob = found.getLastNameEmployees().get(MapKeyEnum.TWO);
         assertNotNull(bob);
         assertEquals(200, bob.employeeId);
         assertEquals("Bob", bob.employeeName);
@@ -103,23 +96,19 @@ class TestMapKeyAttributeOverride extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        MapKeyTemporalEntity dept =
-            new MapKeyTemporalEntity(1, "Sales");
+        MapKeyTemporalEntity dept = new MapKeyTemporalEntity(1, "Sales");
         Map<Date, MapValueEmbeddable> employees = new HashMap<>();
         Date date1 = new Date(1000000000000L); // 2001-09-08
         Date date2 = new Date(1100000000000L); // 2004-11-09
-        employees.put(date1,
-            new MapValueEmbeddable(300, "Charlie"));
-        employees.put(date2,
-            new MapValueEmbeddable(400, "Diana"));
+        employees.put(date1, new MapValueEmbeddable(300, "Charlie"));
+        employees.put(date2, new MapValueEmbeddable(400, "Diana"));
         dept.setLastNameEmployees(employees);
         em.persist(dept);
 
         em.getTransaction().commit();
         em.clear();
 
-        MapKeyTemporalEntity found =
-            em.find(MapKeyTemporalEntity.class, 1);
+        MapKeyTemporalEntity found = em.find(MapKeyTemporalEntity.class, 1);
         assertNotNull(found);
         assertNotNull(found.getLastNameEmployees());
         assertEquals(2, found.getLastNameEmployees().size());

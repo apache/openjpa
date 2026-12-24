@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.query;
 
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,29 +45,27 @@ import org.junit.jupiter.api.Test;
 public class TestOrderByQuery extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-    	super.setUp(DROP_TABLES, Game.class, IndoorGame.class,
-    			Scrabble.class, Chess.class);
-		try {
-			createData();
-		} catch (Exception e) {
-			throw new RuntimeException(e);
-		}
+        super.setUp(DROP_TABLES, Game.class, IndoorGame.class, Scrabble.class, Chess.class);
+        try {
+            createData();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
-	void createData() throws Exception {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-        Class[] classes = { Game.class, IndoorGame.class, Scrabble.class,
-				Chess.class };
-		for (Class cls : classes) {
-			for (int i = 1; i <= 4; i++) {
-				Game p = (Game) cls.newInstance();
-				p.setName(cls.getSimpleName() + "-" + i);
-				em.persist(p);
-			}
-		}
-		em.getTransaction().commit();
-	}
+    void createData() throws Exception {
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        Class[] classes = {Game.class, IndoorGame.class, Scrabble.class, Chess.class};
+        for (Class cls : classes) {
+            for (int i = 1; i <= 4; i++) {
+                Game p = (Game) cls.newInstance();
+                p.setName(cls.getSimpleName() + "-" + i);
+                em.persist(p);
+            }
+        }
+        em.getTransaction().commit();
+    }
 
     @Test
     void orderByAliasAscending() {
@@ -81,8 +78,7 @@ public class TestOrderByQuery extends SingleEMFTestCase {
 
     @Test
     void orderByConcatAliasDescending() {
-        String jpql = "SELECT CONCAT(p.name, '123') as cname " +
-            "FROM Game p ORDER BY cname DESC";
+        String jpql = "SELECT CONCAT(p.name, '123') as cname " + "FROM Game p ORDER BY cname DESC";
         EntityManager em = emf.createEntityManager();
 
         List<String> names = em.createQuery(jpql).getResultList();
@@ -100,61 +96,59 @@ public class TestOrderByQuery extends SingleEMFTestCase {
 
     @Test
     void orderByQueryAscending() {
-    	String jpql = "SELECT p FROM Game p ORDER BY p.name ASC";
-    	EntityManager em = emf.createEntityManager();
+        String jpql = "SELECT p FROM Game p ORDER BY p.name ASC";
+        EntityManager em = emf.createEntityManager();
 
-    	List<Game> persons = em.createQuery(jpql).getResultList();
-    	assertOrdering(getNames(persons), true);
+        List<Game> persons = em.createQuery(jpql).getResultList();
+        assertOrdering(getNames(persons), true);
     }
 
     @Test
     void orderByQueryDescending() {
-    	String jpql = "SELECT p FROM Game p ORDER BY p.name DESC";
-    	EntityManager em = emf.createEntityManager();
+        String jpql = "SELECT p FROM Game p ORDER BY p.name DESC";
+        EntityManager em = emf.createEntityManager();
 
-    	List<Game> persons = em.createQuery(jpql).getResultList();
-    	assertOrdering(getNames(persons), false);
+        List<Game> persons = em.createQuery(jpql).getResultList();
+        assertOrdering(getNames(persons), false);
     }
 
     @Test
     void orderByQueryProjectionAscending() {
-    	String jpql = "SELECT p.name FROM Game p ORDER BY p.name ASC";
-    	EntityManager em = emf.createEntityManager();
+        String jpql = "SELECT p.name FROM Game p ORDER BY p.name ASC";
+        EntityManager em = emf.createEntityManager();
 
-    	List<String> names = em.createQuery(jpql).getResultList();
-    	assertOrdering(names.toArray(new String[names.size()]), true);
+        List<String> names = em.createQuery(jpql).getResultList();
+        assertOrdering(names.toArray(new String[names.size()]), true);
     }
 
     @Test
     void orderByQueryProjectionDescending() {
-    	String jpql = "SELECT p.name FROM Game p ORDER BY p.name DESC";
-    	EntityManager em = emf.createEntityManager();
+        String jpql = "SELECT p.name FROM Game p ORDER BY p.name DESC";
+        EntityManager em = emf.createEntityManager();
 
-    	List<String> names = em.createQuery(jpql).getResultList();
-    	assertOrdering(names.toArray(new String[names.size()]), false);
+        List<String> names = em.createQuery(jpql).getResultList();
+        assertOrdering(names.toArray(new String[names.size()]), false);
     }
 
-
-
     public String[] getNames(List<Game> persons) {
-    	assertNotNull(persons);
-    	String[] names = new String[persons.size()];
-    	int i = 0;
-    	for (Game p : persons) {
-    		names[i++] = p.getName();
-    	}
-    	return names;
+        assertNotNull(persons);
+        String[] names = new String[persons.size()];
+        int i = 0;
+        for (Game p : persons) {
+            names[i++] = p.getName();
+        }
+        return names;
     }
 
     public void assertOrdering(String[] names, boolean ascending) {
-    	assertNotNull(names);
-    	assertTrue(names.length>0);
-    	for (int i=1; i<names.length; i++) {
-    		if (ascending) {
-    			assertTrue(names[i].compareTo(names[i-1]) >= 0);
-    		} else {
-    			assertTrue(names[i].compareTo(names[i-1]) <= 0);
-    		}
-    	}
+        assertNotNull(names);
+        assertTrue(names.length > 0);
+        for (int i = 1; i < names.length; i++) {
+            if (ascending) {
+                assertTrue(names[i].compareTo(names[i - 1]) >= 0);
+            } else {
+                assertTrue(names[i].compareTo(names[i - 1]) <= 0);
+            }
+        }
     }
 }

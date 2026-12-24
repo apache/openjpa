@@ -45,8 +45,7 @@ public class PathFormEmployee {
     @ElementCollection
     private Map<String, String> phones = new HashMap<>();
 
-    public PathFormEmployee() {
-    }
+    public PathFormEmployee() {}
 
     public PathFormEmployee(int id, String name, PathFormDept dept) {
         this.id = id;

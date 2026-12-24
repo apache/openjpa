@@ -34,11 +34,11 @@ import org.apache.openjpa.lib.util.collections.ReferenceMap;
  * @author Abe White
  */
 public class ReferenceHashSet implements Set, Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     private static final Object DUMMY_VAL = new Serializable() {
-        
+
         private static final long serialVersionUID = 1L;
 
         @Override
@@ -53,10 +53,11 @@ public class ReferenceHashSet implements Set, Serializable {
      * Construct a set with the given reference type.
      */
     public ReferenceHashSet(AbstractReferenceMap.ReferenceStrength refType) {
-        if (refType == AbstractReferenceMap.ReferenceStrength.HARD)
+        if (refType == AbstractReferenceMap.ReferenceStrength.HARD) {
             _set = new HashSet();
-        else {
-            _set = MapBackedSet.mapBackedSet(new ReferenceMap(refType, AbstractReferenceMap.ReferenceStrength.HARD), DUMMY_VAL);
+        } else {
+            _set = MapBackedSet.mapBackedSet(
+                    new ReferenceMap(refType, AbstractReferenceMap.ReferenceStrength.HARD), DUMMY_VAL);
         }
     }
 
@@ -132,10 +133,12 @@ public class ReferenceHashSet implements Set, Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj instanceof ReferenceHashSet)
+        }
+        if (obj instanceof ReferenceHashSet) {
             obj = ((ReferenceHashSet) obj)._set;
+        }
         return _set.equals(obj);
     }
 }

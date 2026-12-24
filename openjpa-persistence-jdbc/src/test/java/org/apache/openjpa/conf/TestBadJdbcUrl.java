@@ -47,161 +47,154 @@ import org.junit.jupiter.api.Test;
  *
  */
 public class TestBadJdbcUrl {
-    public static final String GOOD_URL =
-        "jdbc:derby:target/database/openjpa-derby-database;create=true";
-    public static final String GOOD_DRIVER =
-        "org.apache.derby.jdbc.EmbeddedDriver";
-    public static final String GOOD_DATASOURCE =
-        "org.apache.commons.dbcp2.BasicDataSource";
+    public static final String GOOD_URL = "jdbc:derby:target/database/openjpa-derby-database;create=true";
+    public static final String GOOD_DRIVER = "org.apache.derby.jdbc.EmbeddedDriver";
+    public static final String GOOD_DATASOURCE = "org.apache.commons.dbcp2.BasicDataSource";
 
-	public static final String BAD_DRIVER = "bad.driver";
-	public static final String BAD_URL_PROTOCOL = "bad.url.protocol";
-	public static final String BAD_URL_SUBPROTOCOL = "bad.url.sub.protocol";
-    public static final String BAD_CONN_PROPS =
-        "connectionUrl=bad,connectionDriver=bad";
+    public static final String BAD_DRIVER = "bad.driver";
+    public static final String BAD_URL_PROTOCOL = "bad.url.protocol";
+    public static final String BAD_URL_SUBPROTOCOL = "bad.url.sub.protocol";
+    public static final String BAD_CONN_PROPS = "connectionUrl=bad,connectionDriver=bad";
 
     /*
      * Test specifying URL with bad protocol but a valid Driver.
      */
     @Test
     void badUrlProtocolValueWithValidDriverClass() {
-		Properties p = new Properties();
-		p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
-		p.put("openjpa.ConnectionURL", BAD_URL_PROTOCOL);
-		verifyConnectException(p, PersistenceException.class,
-                UserException.class, GOOD_DRIVER, BAD_URL_PROTOCOL);
-	}
+        Properties p = new Properties();
+        p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
+        p.put("openjpa.ConnectionURL", BAD_URL_PROTOCOL);
+        verifyConnectException(p, PersistenceException.class, UserException.class, GOOD_DRIVER, BAD_URL_PROTOCOL);
+    }
 
     /*
      * Test specifying URL with bad protocol but a valid DataSource.
      */
     @Test
     void badUrlProtocolValueWithValidDataSource() {
-		Properties p = new Properties();
-		p.put("openjpa.ConnectionDriverName", GOOD_DATASOURCE);
-		p.put("openjpa.ConnectionURL", BAD_URL_PROTOCOL);
-		p.put("openjpa.ConnectionProperties", BAD_CONN_PROPS);
-		verifyConnectException(p, PersistenceException.class,
-				null, (String[])null);
-	}
+        Properties p = new Properties();
+        p.put("openjpa.ConnectionDriverName", GOOD_DATASOURCE);
+        p.put("openjpa.ConnectionURL", BAD_URL_PROTOCOL);
+        p.put("openjpa.ConnectionProperties", BAD_CONN_PROPS);
+        verifyConnectException(p, PersistenceException.class, null, (String[]) null);
+    }
 
     /*
      * Test specifying URL with bad sub-protocol but a valid Driver.
      */
     @Test
     void badUrlSubprotocolValueWithValidDriverClass() {
-		Properties p = new Properties();
-		p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
-		p.put("openjpa.ConnectionURL", BAD_URL_SUBPROTOCOL);
-		verifyConnectException(p, PersistenceException.class,
-                UserException.class, GOOD_DRIVER, BAD_URL_SUBPROTOCOL);
-	}
+        Properties p = new Properties();
+        p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
+        p.put("openjpa.ConnectionURL", BAD_URL_SUBPROTOCOL);
+        verifyConnectException(p, PersistenceException.class, UserException.class, GOOD_DRIVER, BAD_URL_SUBPROTOCOL);
+    }
 
     /*
      * Test specifying URL with bad sub-protocol but a valid Driver.
      */
     @Test
     void badUrlSubprotocolValueWithValidDataSource() {
-		Properties p = new Properties();
-		p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
-		p.put("openjpa.ConnectionURL", BAD_URL_SUBPROTOCOL);
-		verifyConnectException(p, PersistenceException.class,
-                UserException.class, GOOD_DRIVER, BAD_URL_SUBPROTOCOL);
-	}
+        Properties p = new Properties();
+        p.put("openjpa.ConnectionDriverName", GOOD_DRIVER);
+        p.put("openjpa.ConnectionURL", BAD_URL_SUBPROTOCOL);
+        verifyConnectException(p, PersistenceException.class, UserException.class, GOOD_DRIVER, BAD_URL_SUBPROTOCOL);
+    }
 
     /*
      * Test specifying Valid URL with an invalid Driver.
      */
     @Test
     void validUrlWithInvalidDriver() {
-		Properties p = new Properties();
-		p.put("openjpa.ConnectionDriverName", BAD_DRIVER);
-		p.put("openjpa.ConnectionURL", GOOD_URL);
-		verifyConnectException(p, PersistenceException.class,
-				UserException.class, GOOD_URL, BAD_DRIVER);
-	}
+        Properties p = new Properties();
+        p.put("openjpa.ConnectionDriverName", BAD_DRIVER);
+        p.put("openjpa.ConnectionURL", GOOD_URL);
+        verifyConnectException(p, PersistenceException.class, UserException.class, GOOD_URL, BAD_DRIVER);
+    }
 
-	/**
+    /**
      * Attempts to connect with given properties and analyze exception for the
-	 * existence of given target exception and error message strings.
-	 *
-	 * @param props
-	 *            the properties to initialize the persistence unit
-	 * @param target
-	 *            the type expected exception to be raised.
-	 * @param nested
+     * existence of given target exception and error message strings.
+     *
+     * @param props
+     *            the properties to initialize the persistence unit
+     * @param target
+     *            the type expected exception to be raised.
+     * @param nested
      *            the type expected nested exception. null implies not to look
-	 *            for any.
-	 * @param keys
-	 *            the strings that must occur in the exception message.
-	 */
-	private void verifyConnectException(Properties props, Class targetType,
-			Class nestedType, String... keys) {
-		EntityManagerFactory emf = null;
-		EntityManager em = null;
-		try {
+     *            for any.
+     * @param keys
+     *            the strings that must occur in the exception message.
+     */
+    private void verifyConnectException(Properties props, Class targetType, Class nestedType, String... keys) {
+        EntityManagerFactory emf = null;
+        EntityManager em = null;
+        try {
             emf = Persistence.createEntityManagerFactory("test", props);
-			em = emf.createEntityManager();
-			OpenJPAPersistence.cast(em).getConnection();
-			fail("Should have caught a " + targetType.getName());
-		} catch (Throwable t) {
-			assertException(t, targetType, nestedType);
-			assertMessage(t, keys);
-		} finally {
-			if (em != null)
-				em.close();
-			if (emf != null)
-				emf.close();
-		}
-	}
+            em = emf.createEntityManager();
+            OpenJPAPersistence.cast(em).getConnection();
+            fail("Should have caught a " + targetType.getName());
+        } catch (Throwable t) {
+            assertException(t, targetType, nestedType);
+            assertMessage(t, keys);
+        } finally {
+            if (em != null) {
+                em.close();
+            }
+            if (emf != null) {
+                emf.close();
+            }
+        }
+    }
 
-	/**
+    /**
      * Asserts that the given targetType is assignable from actual. Asserts that
-	 * the nestedType is a nested within the given actual Throwable
-	 *
-	 * @param actual
-	 * @param targetType
-	 * @param nestedType
-	 */
-	void assertException(final Throwable actual, Class targetType,
-			Class nestedTargetType) {
-		if (targetType == null)
-			return;
-		assertNotNull(actual);
-		Class actualType = actual.getClass();
-		if (!targetType.isAssignableFrom(actualType)) {
-			fail(targetType.getName() + " is not assignable from "
-					+ actualType.getName());
-		}
+     * the nestedType is a nested within the given actual Throwable
+     *
+     * @param actual
+     * @param targetType
+     * @param nestedType
+     */
+    void assertException(final Throwable actual, Class targetType, Class nestedTargetType) {
+        if (targetType == null) {
+            return;
+        }
+        assertNotNull(actual);
+        Class actualType = actual.getClass();
+        if (!targetType.isAssignableFrom(actualType)) {
+            fail(targetType.getName() + " is not assignable from " + actualType.getName());
+        }
 
-		if (nestedTargetType != null) {
-			Throwable nested = actual.getCause();
+        if (nestedTargetType != null) {
+            Throwable nested = actual.getCause();
             Class nestedType = (nested == null) ? null : nested.getClass();
-			while (nestedType != null) {
+            while (nestedType != null) {
                 if (nestedType.isAssignableFrom(nestedTargetType)) {
-					return;
-				} else {
-					Throwable next = nested.getCause();
-					if (next == null || next == nested)
-						break;
-					nestedType = next.getClass();
-					nested     = next;
-				}
-			}
+                    return;
+                } else {
+                    Throwable next = nested.getCause();
+                    if (next == null || next == nested) {
+                        break;
+                    }
+                    nestedType = next.getClass();
+                    nested = next;
+                }
+            }
             fail("No nested type " + nestedTargetType + " in " + actual);
-		}
-	}
+        }
+    }
 
-	/**
+    /**
      * Assert that each of given keys are present in the message of the given
-	 * Throwable.
-	 */
-	void assertMessage(Throwable actual, String... keys) {
-		if (actual == null || keys == null)
-			return;
-		String message = actual.getMessage();
-		for (String key : keys) {
+     * Throwable.
+     */
+    void assertMessage(Throwable actual, String... keys) {
+        if (actual == null || keys == null) {
+            return;
+        }
+        String message = actual.getMessage();
+        for (String key : keys) {
             assertTrue(message.contains(key), key + " is not in " + message);
-		}
-	}
+        }
+    }
 }

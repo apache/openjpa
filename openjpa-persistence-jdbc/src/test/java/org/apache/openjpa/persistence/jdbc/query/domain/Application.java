@@ -36,24 +36,24 @@ import org.apache.openjpa.persistence.jdbc.ForeignKeyAction;
  */
 @Entity
 public class Application {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	@ManyToOne
-	@JoinColumn(nullable = true)
-	@ForeignKey(deleteAction = ForeignKeyAction.NULL)
-	private Applicant user;
+    @ManyToOne
+    @JoinColumn(nullable = true)
+    @ForeignKey(deleteAction = ForeignKeyAction.NULL)
+    private Applicant user;
 
-	public Applicant getUser() {
-		return user;
-	}
+    public Applicant getUser() {
+        return user;
+    }
 
-	public void setUser(Applicant user) {
-		this.user = user;
-	}
+    public void setUser(Applicant user) {
+        this.user = user;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 }

@@ -38,10 +38,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-class Variable
-    extends AbstractVal {
+class Variable extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final String _name;
     private Class _type;
@@ -141,8 +139,9 @@ class Variable
     @Override
     public void setMetaData(ClassMetaData meta) {
         _meta = meta;
-        if (meta != null)
+        if (meta != null) {
             _type = meta.getDescribedType();
+        }
     }
 
     @Override
@@ -152,16 +151,18 @@ class Variable
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return _type;
     }
 
     @Override
     public void setImplicitType(Class type) {
         _cast = type;
-        if (_path != null)
+        if (_path != null) {
             _path.setImplicitType(type);
+        }
     }
 
     @Override
@@ -174,35 +175,27 @@ class Variable
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    }
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {}
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    }
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {}
 
     @Override
-    public void groupBy(Select sel, ExpContext ctx, ExpState state) {
-    }
+    public void groupBy(Select sel, ExpContext ctx, ExpState state) {}
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
-    }
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {}
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return null;
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
-        if (_path != null)
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
+        if (_path != null) {
             _path.calculateValue(sel, ctx, state, other, otherState);
+        }
     }
 
     @Override
@@ -211,40 +204,29 @@ class Variable
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
-    }
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {}
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
-    }
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {}
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
-    }
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {}
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
-    }
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {}
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
-    }
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {}
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
-    }
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter(this);
-        if (_path != null)
+        if (_path != null) {
             _path.acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }

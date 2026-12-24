@@ -31,11 +31,8 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Catalina Wei
  */
-public class TypeLit
-    extends Const
-    implements Literal {
+public class TypeLit extends Const implements Literal {
 
-    
     private static final long serialVersionUID = 1L;
     private Object _val;
     private int _ptype;
@@ -86,8 +83,7 @@ public class TypeLit
     /**
      * Expression state.
      */
-    private static class LitExpState
-        extends ConstExpState {
+    private static class LitExpState extends ConstExpState {
 
         public Object sqlValue;
         public int otherLength;
@@ -97,14 +93,12 @@ public class TypeLit
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         super.calculateValue(sel, ctx, state, other, otherState);
         LitExpState lstate = (LitExpState) state;
         lstate.mapping = (ClassMapping) getMetaData();
         lstate.disc = lstate.mapping.getDiscriminator();
-        lstate.discValue = lstate.disc != null ? lstate.disc.getValue() :
-            null;
+        lstate.discValue = lstate.disc != null ? lstate.disc.getValue() : null;
     }
 
     /**
@@ -113,37 +107,34 @@ public class TypeLit
      * adds no table.
      */
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-        sel.select(((ClassMapping) getMetaData()).getPrimaryKeyColumns(),
-            state.joins);
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        sel.select(((ClassMapping) getMetaData()).getPrimaryKeyColumns(), state.joins);
         super.select(sel, ctx, state, pks);
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         LitExpState lstate = (LitExpState) state;
-        if (lstate.otherLength > 1)
-            sql.appendValue(((Object[]) lstate.sqlValue)[index],
-                lstate.getColumn(index));
-        else {
-            if (lstate.discValue != null)
+        if (lstate.otherLength > 1) {
+            sql.appendValue(((Object[]) lstate.sqlValue)[index], lstate.getColumn(index));
+        } else {
+            if (lstate.discValue != null) {
                 sql.append(getDiscriminator(lstate));
-            else
+            } else {
                 sql.append("1");
+            }
         }
     }
 
     private String getDiscriminator(LitExpState lstate) {
         StringBuilder disc = new StringBuilder(lstate.discValue.toString());
-        switch(lstate.disc.getJavaType()) {
-        case JavaTypes.INT:
-            return disc.toString();
-        case JavaTypes.CHAR:
-        case JavaTypes.STRING:
-        default:
-            return disc.insert(0, "'").append("'").toString();
+        switch (lstate.disc.getJavaType()) {
+            case JavaTypes.INT:
+                return disc.toString();
+            case JavaTypes.CHAR:
+            case JavaTypes.STRING:
+            default:
+                return disc.insert(0, "'").append("'").toString();
         }
     }
 }

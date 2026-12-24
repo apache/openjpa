@@ -60,20 +60,18 @@ public class TestMethodQLQuery extends SingleEMTestCase {
     @Test
     void methodQLWithoutParametersDeclared() {
         try {
-            OpenJPAQuery q = em.createQuery(QueryLanguages.LANG_METHODQL,
-                getClass().getName() + ".echo");
-            ((QueryImpl) q).getDelegate().setCandidateType(
-                SimpleEntity.class, true);
+            OpenJPAQuery q =
+                    em.createQuery(QueryLanguages.LANG_METHODQL, getClass().getName() + ".echo");
+            ((QueryImpl) q).getDelegate().setCandidateType(SimpleEntity.class, true);
             q.setParameter("param", 5);
             ((QueryImpl) q).getDelegate().declareParameters("Integer param");
             assertEquals(5, q.getResultList().get(0));
         } catch (ArgumentException ae) {
-            if ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3)) {
+            if ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3)) {
                 // new behavior - expected exception
             } else {
                 // unexpected exception
-               throw ae;
+                throw ae;
             }
         } catch (IllegalArgumentException iae) {
             if (OpenJPAVersion.MAJOR_RELEASE >= 2) {
@@ -85,18 +83,16 @@ public class TestMethodQLQuery extends SingleEMTestCase {
         }
     }
 
-    public static ResultObjectProvider echo(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
+    public static ResultObjectProvider echo(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
         return new ListResultObjectProvider(new ArrayList(params.values()));
     }
 
-    public static void voidMeth(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
-    }
+    public static void voidMeth(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {}
 
-    public static Object invalidReturnMeth(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
+    public static Object invalidReturnMeth(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
         return null;
     }
 }
-

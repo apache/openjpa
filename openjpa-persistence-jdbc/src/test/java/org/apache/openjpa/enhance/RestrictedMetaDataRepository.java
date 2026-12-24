@@ -42,7 +42,7 @@ public class RestrictedMetaDataRepository extends MetaDataRepository {
     }
 
     public void setExcludedTypes(String types) {
-        StringTokenizer strTok = new StringTokenizer(types,",");
+        StringTokenizer strTok = new StringTokenizer(types, ",");
         while (strTok.hasMoreTokens()) {
             _excludedTypes.add(strTok.nextToken());
         }
@@ -53,7 +53,7 @@ public class RestrictedMetaDataRepository extends MetaDataRepository {
         Set<String> types = super.getPersistentTypeNames(devpath, envLoader);
         String[] typeArray = types.toArray(new String[types.size()]);
         for (String type : typeArray) {
-            if(_excludedTypes.contains(type)) {
+            if (_excludedTypes.contains(type)) {
                 types.remove(type);
             }
         }

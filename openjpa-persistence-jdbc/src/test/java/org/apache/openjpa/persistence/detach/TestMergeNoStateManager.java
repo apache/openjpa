@@ -29,11 +29,14 @@ import org.junit.jupiter.api.Test;
  * Added for OPENJPA-1896
  */
 class TestMergeNoStateManager extends SingleEMFTestCase {
-    Object[] args =
-        new Object[] { TimestampVersionEntity.class, IntVersionEntity.class, NoVersionEntity.class,
-            IntegerVersionEntity.class, CLEAR_TABLES
-//            , "openjpa.Log", "SQL=trace"
-            };
+    Object[] args = new Object[] {
+        TimestampVersionEntity.class,
+        IntVersionEntity.class,
+        NoVersionEntity.class,
+        IntegerVersionEntity.class,
+        CLEAR_TABLES
+        //            , "openjpa.Log", "SQL=trace"
+    };
 
     IntVersionEntity _ive;
     NoVersionEntity _nve;
@@ -65,34 +68,34 @@ class TestMergeNoStateManager extends SingleEMFTestCase {
      * This test is commented out is it will fail.
      */
     //    @Test void ole() throws Exception {
-//        OpenJPAEntityManagerSPI em = emf.createEntityManager();
-//        try {
-//            String updatedName = "updatedName_" + System.currentTimeMillis();
-//            IntVersionEntity ive = em.find(IntVersionEntity.class, _ive.getId());
-//            em.clear();
-//
-//            IntVersionEntity detachedIve = new IntVersionEntity(_ive.getId());
-//            // Set the version to older than currently in the db to simulate having stale data
-//            detachedIve.setId(0);
-//            detachedIve.setName(updatedName);
-//            // serialize
-//            detachedIve = roundtrip(detachedIve);
-//
-//            em.getTransaction().begin();
-//            // This merge should throw an OLE since we have older version than current
-//            try {
-//                em.merge(detachedIve);
-//                throw new RuntimeException("Expected an OLE, but didn't get one!");
-//            } catch (OptimisticLockException ole) {
-//                // expected
-//            }
-//        } finally {
-//            if (em.getTransaction().isActive()) {
-//                em.getTransaction().rollback();
-//            }
-//            em.close();
-//        }
-//    }
+    //        OpenJPAEntityManagerSPI em = emf.createEntityManager();
+    //        try {
+    //            String updatedName = "updatedName_" + System.currentTimeMillis();
+    //            IntVersionEntity ive = em.find(IntVersionEntity.class, _ive.getId());
+    //            em.clear();
+    //
+    //            IntVersionEntity detachedIve = new IntVersionEntity(_ive.getId());
+    //            // Set the version to older than currently in the db to simulate having stale data
+    //            detachedIve.setId(0);
+    //            detachedIve.setName(updatedName);
+    //            // serialize
+    //            detachedIve = roundtrip(detachedIve);
+    //
+    //            em.getTransaction().begin();
+    //            // This merge should throw an OLE since we have older version than current
+    //            try {
+    //                em.merge(detachedIve);
+    //                throw new RuntimeException("Expected an OLE, but didn't get one!");
+    //            } catch (OptimisticLockException ole) {
+    //                // expected
+    //            }
+    //        } finally {
+    //            if (em.getTransaction().isActive()) {
+    //                em.getTransaction().rollback();
+    //            }
+    //            em.close();
+    //        }
+    //    }
 
     @Test
     void test() throws Exception {

@@ -71,8 +71,7 @@ import org.apache.openjpa.util.StoreFacadeTypeRegistry;
  * @author Abe White
  * @see Configuration
  */
-public interface OpenJPAConfiguration
-        extends Configuration {
+public interface OpenJPAConfiguration extends Configuration {
 
     /**
      * Name of logger for metadata-related messages:
@@ -113,26 +112,22 @@ public interface OpenJPAConfiguration
     /**
      * Option for runtimes that support nontransactional reads.
      */
-    String OPTION_NONTRANS_READ =
-            "openjpa.option.NontransactionalRead";
+    String OPTION_NONTRANS_READ = "openjpa.option.NontransactionalRead";
 
     /**
      * Option for runtimes that support optimistic transactions.
      */
-    String OPTION_OPTIMISTIC =
-            "openjpa.option.Optimistic";
+    String OPTION_OPTIMISTIC = "openjpa.option.Optimistic";
 
     /**
      * Option for runtimes that support application identity.
      */
-    String OPTION_ID_APPLICATION =
-            "openjpa.option.ApplicationIdentity";
+    String OPTION_ID_APPLICATION = "openjpa.option.ApplicationIdentity";
 
     /**
      * Option for runtimes that support datastore identity.
      */
-    String OPTION_ID_DATASTORE =
-            "openjpa.option.DatastoreIdentity";
+    String OPTION_ID_DATASTORE = "openjpa.option.DatastoreIdentity";
 
     /**
      * Option for SQL support.
@@ -142,8 +137,7 @@ public interface OpenJPAConfiguration
     /**
      * Option for runtimes that support persistent collection fields.
      */
-    String OPTION_TYPE_COLLECTION =
-            "openjpa.option.Collection";
+    String OPTION_TYPE_COLLECTION = "openjpa.option.Collection";
 
     /**
      * Option for runtimes that support persistent map fields.
@@ -159,73 +153,62 @@ public interface OpenJPAConfiguration
      * Option for runtime that can differentiate between null and empty
      * container fields.
      */
-    String OPTION_NULL_CONTAINER =
-            "openjpa.option.NullContainer";
+    String OPTION_NULL_CONTAINER = "openjpa.option.NullContainer";
 
     /**
      * Option for runtimes that support embedded relations to other
      * persistence capable objects.
      */
-    String OPTION_EMBEDDED_RELATION =
-            "openjpa.option.EmbeddedRelation";
+    String OPTION_EMBEDDED_RELATION = "openjpa.option.EmbeddedRelation";
 
     /**
      * Option for runtimes that support collections of embedded
      * relations to other persistence capable objects.
      */
-    String OPTION_EMBEDDED_COLLECTION_RELATION =
-            "openjpa.option.EmbeddedCollectionRelation";
+    String OPTION_EMBEDDED_COLLECTION_RELATION = "openjpa.option.EmbeddedCollectionRelation";
 
     /**
      * Option for runtimes that support maps of embedded
      * relations to other persistence capable objects.
      */
-    String OPTION_EMBEDDED_MAP_RELATION =
-            "openjpa.option.EmbeddedMapRelation";
+    String OPTION_EMBEDDED_MAP_RELATION = "openjpa.option.EmbeddedMapRelation";
 
     /**
      * Option for runtimes that support incremental flushing.
      */
-    String OPTION_INC_FLUSH =
-            "openjpa.option.IncrementalFlush";
+    String OPTION_INC_FLUSH = "openjpa.option.IncrementalFlush";
 
     /**
      * Option for runtimes that the autoassign value strategy.
      */
-    String OPTION_VALUE_AUTOASSIGN =
-            "openjpa.option.AutoassignValue";
+    String OPTION_VALUE_AUTOASSIGN = "openjpa.option.AutoassignValue";
 
     /**
      * Option for runtimes that the increment value strategy.
      */
-    String OPTION_VALUE_INCREMENT =
-            "openjpa.option.IncrementValue";
+    String OPTION_VALUE_INCREMENT = "openjpa.option.IncrementValue";
 
     /**
      * Option for runtimes that support returning the datastore connection.
      */
-    String OPTION_DATASTORE_CONNECTION =
-            "openjpa.option.DataStoreConnection";
+    String OPTION_DATASTORE_CONNECTION = "openjpa.option.DataStoreConnection";
 
     /**
      * Option for runtimes that support returning the datastore connection
      * that is a JDBC Connection.
      */
-    String OPTION_JDBC_CONNECTION =
-            "openjpa.option.JDBCConnection";
+    String OPTION_JDBC_CONNECTION = "openjpa.option.JDBCConnection";
 
     /**
      * Option for enable fire &#064;PostLoad events on merge operations
      */
-    String OPTION_POSTLOAD_ON_MERGE =
-            "openjpa.option.PostLoadOnMerge";
+    String OPTION_POSTLOAD_ON_MERGE = "openjpa.option.PostLoadOnMerge";
 
     /**
      * Option to enable TCCL if the result class for select new is not found
      * in the entities classloader
      */
-    String OPTION_USE_TCCL_IN_SELECT_NEW =
-            "openjpa.option.UseTCCLinSelectNew";
+    String OPTION_USE_TCCL_IN_SELECT_NEW = "openjpa.option.UseTCCLinSelectNew";
 
     /**
      * Return the set of option strings supported by this runtime. This set
@@ -716,7 +699,7 @@ public interface OpenJPAConfiguration
      * @since 0.3.0
      */
     void setMetaDataRepository(MetaDataRepository mdRepos);
-    
+
     /**
      * The user name for the data store connection.
      */
@@ -1468,7 +1451,7 @@ public interface OpenJPAConfiguration
     /**
      * Backwards compatibility options.
      */
-    Compatibility getCompatibilityInstance ();
+    Compatibility getCompatibilityInstance();
 
     /**
      * Options for configuring callbacks as a String.
@@ -1609,7 +1592,7 @@ public interface OpenJPAConfiguration
      *
      * @since 1.1.0
      */
-    Map<String,CacheMarshaller> getCacheMarshallerInstances();
+    Map<String, CacheMarshaller> getCacheMarshallerInstances();
 
     /**
      * Affirms if all configured elements are initialized eagerly as opposed
@@ -1800,7 +1783,6 @@ public interface OpenJPAConfiguration
      */
     EncryptionProvider getEncryptionProvider();
 
-
     /**
      * Set the {@link DataCacheMode}
      *
@@ -1877,7 +1859,6 @@ public interface OpenJPAConfiguration
      */
     InstrumentationManager getInstrumentationManagerInstance();
 
-
     /**
      * Gets the singular instance of {@link Auditor} associated with this configuration.
      *
@@ -1890,7 +1871,6 @@ public interface OpenJPAConfiguration
      *
      * @since 2.2.0
      */
-
     void setAuditorInstance(Auditor auditor);
 
     /**
@@ -2139,7 +2119,7 @@ public interface OpenJPAConfiguration
      * @since 3.1.1
      */
     void setTypesWithoutEnhancement(Collection<Class<?>> typesWithoutEnhancement);
-    
+
     /**
      * The CDI BeanManager passed by the container or application under the key
      * <code>jakarta.persistence.bean.manager</code>. It is kept as passed and only
@@ -2160,20 +2140,18 @@ public interface OpenJPAConfiguration
 
     /**
      * Indicates if a bean wrapper factory was initialized for the BrokerFactory
-     * 
+     *
      * @return true, if a bean wrapper factory was initialized for the BrokerFactory
      */
     boolean isBeanWrapperFactoryAvailable();
-    
+
     /**
-     * Retrieves a BeanWrapperFactory to allow CDI injection of contextual 
+     * Retrieves a BeanWrapperFactory to allow CDI injection of contextual
      * EntityListeners and AttributeConverters.
-     * 
+     *
      * Defaults to a no-op, cache aware, bean factory.
-     * 
+     *
      * @return the BeanWrapperFactory.
      */
     BeanWrapperFactory getBeanWrapperFactory();
-
 }
-

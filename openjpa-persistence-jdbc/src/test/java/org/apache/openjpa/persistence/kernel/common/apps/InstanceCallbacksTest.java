@@ -58,8 +58,10 @@ public class InstanceCallbacksTest {
 
     @Column(length = 35)
     private String stringField = null;
+
     @Basic
     private int intField = 0;
+
     @Basic
     private int nonDFGField = 0;
 
@@ -68,10 +70,10 @@ public class InstanceCallbacksTest {
 
     @OneToOne(cascade = CascadeType.PERSIST)
     private InstanceCallbacksTest rel;
+
     private transient Object relId;
 
-    public InstanceCallbacksTest() {
-    }
+    public InstanceCallbacksTest() {}
 
     public InstanceCallbacksTest(String stringField, int intField) {
         this.stringField = stringField;
@@ -119,8 +121,9 @@ public class InstanceCallbacksTest {
         postLoadInvocations++;
 
         postLoadCalled = true;
-        if (nonNullString == null)
+        if (nonNullString == null) {
             throw new IllegalStateException();
+        }
     }
 
     public void jdoPreClear() {
@@ -138,23 +141,24 @@ public class InstanceCallbacksTest {
 
         // ensure that whenever this object is persisted,
         // nonNullString is, in fact, not null.
-        if (nonNullString == null)
+        if (nonNullString == null) {
             nonNullString = "** this string is not null **";
+        }
 
         // assign new value to relation; should get persisted
-        if ("bar".equals(stringField))
-            oneOne = new RuntimeTest1("jdoPreStore",
-                (int) (Math.random() * Integer.MAX_VALUE));
+        if ("bar".equals(stringField)) {
+            oneOne = new RuntimeTest1("jdoPreStore", (int) (Math.random() * Integer.MAX_VALUE));
+        }
         OpenJPAEntityManager em = OpenJPAPersistence.getEntityManager(this);
         if (em != null) {
             if (relId != null) {
-                InstanceCallbacksTest rel = em.find(InstanceCallbacksTest.class,
-                    relId);
+                InstanceCallbacksTest rel = em.find(InstanceCallbacksTest.class, relId);
                 rel.setRel(this);
                 rel.setIntField(8888);
             }
-            if (flushInPreStore)
+            if (flushInPreStore) {
                 em.flush();
+            }
         }
     }
 

@@ -18,5 +18,4 @@
  */
 package org.apache.openjpa.integration.validation;
 
-public interface ValGroup1 {
-}
+public interface ValGroup1 {}

@@ -40,14 +40,17 @@ class TestOneToManySubQuery extends SingleEMFTestCase {
     void test() {
         EntityManager em = emf.createEntityManager();
         try {
-            assertEquals(0, em.createQuery(
-                "SELECT e FROM EagerEntity e WHERE EXISTS (SELECT e1 FROM e.eagerSelf e1 WHERE e1.id = 0)"
-                    + " OR EXISTS (SELECT e1 FROM e.eagerSelf e1 WHERE e1.id = 1)", EagerEntity.class).getResultList()
-                .size());
+            assertEquals(
+                    0,
+                    em.createQuery(
+                                    "SELECT e FROM EagerEntity e WHERE EXISTS (SELECT e1 FROM e.eagerSelf e1 WHERE e1.id = 0)"
+                                            + " OR EXISTS (SELECT e1 FROM e.eagerSelf e1 WHERE e1.id = 1)",
+                                    EagerEntity.class)
+                            .getResultList()
+                            .size());
 
         } finally {
             em.close();
-
         }
     }
 }

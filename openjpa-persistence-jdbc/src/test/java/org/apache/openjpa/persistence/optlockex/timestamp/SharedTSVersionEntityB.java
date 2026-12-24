@@ -41,8 +41,7 @@ public class SharedTSVersionEntityB {
 
     private String name;
 
-    public SharedTSVersionEntityB() {
-    }
+    public SharedTSVersionEntityB() {}
 
     public SharedTSVersionEntityB(String id) {
         this.id = id;

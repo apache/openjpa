@@ -25,6 +25,7 @@ import java.sql.Timestamp;
 import jakarta.persistence.Tuple;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.*;
+
 import org.junit.jupiter.api.Test;
 
 class TestSubqueries extends CriteriaTest {
@@ -45,7 +46,6 @@ class TestSubqueries extends CriteriaTest {
         assertEquivalence(q, query);
     }
 
-
     @Test
     void notExist() {
         String query = "SELECT DISTINCT o.name FROM CompUser o WHERE NOT EXISTS"
@@ -57,8 +57,9 @@ class TestSubqueries extends CriteriaTest {
         Subquery<CompUser> sq = q.subquery(CompUser.class);
         Root<CompUser> s = sq.from(CompUser.class);
         sq.select(s);
-        sq.where(cb.equal(s.get(CompUser_.address).get(Address_.country), o
-                .get(CompUser_.address).get(Address_.country)));
+        sq.where(cb.equal(
+                s.get(CompUser_.address).get(Address_.country),
+                o.get(CompUser_.address).get(Address_.country)));
         q.where(cb.exists(sq).not());
         q.select(o.get(CompUser_.name)).distinct(true);
 
@@ -68,9 +69,9 @@ class TestSubqueries extends CriteriaTest {
     @Test
     void any() {
         String query = "SELECT o.name FROM CompUser o "
-                     + "WHERE o.address.zipCode = "
-                     + " ANY (SELECT s.computerName "
-                     + " FROM CompUser s WHERE s.address.country IS NOT NULL)";
+                + "WHERE o.address.zipCode = "
+                + " ANY (SELECT s.computerName "
+                + " FROM CompUser s WHERE s.address.country IS NOT NULL)";
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<CompUser> o = q.from(CompUser.class);
@@ -78,10 +79,8 @@ class TestSubqueries extends CriteriaTest {
         Subquery<String> sq = q.subquery(String.class);
         Root<CompUser> s = sq.from(CompUser.class);
         sq.select(s.get(CompUser_.computerName));
-        sq.where(cb.notEqual(s.get(CompUser_.address).get(Address_.country),
-                null));
-        q.where(cb.equal(o.get(CompUser_.address).get(Address_.zipCode), cb
-                .any(sq)));
+        sq.where(cb.notEqual(s.get(CompUser_.address).get(Address_.country), null));
+        q.where(cb.equal(o.get(CompUser_.address).get(Address_.zipCode), cb.any(sq)));
 
         assertEquivalence(q, query);
     }
@@ -99,9 +98,9 @@ class TestSubqueries extends CriteriaTest {
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<LineItem> i = sq.from(LineItem.class);
         Root<Order> o = sq.from(Order.class);
-        sq.where(cb.and(cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o
-                .get(Order_.count), 1000)), cb.equal(i.get(LineItem_.id), o
-                .get(Order_.id))));
+        sq.where(cb.and(
+                cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o.get(Order_.count), 1000)),
+                cb.equal(i.get(LineItem_.id), o.get(Order_.id))));
         sq.select(o.get(Order_.id)).distinct(true);
         q.where(cb.in(o1.get(Order_.id)).value(sq));
 
@@ -119,11 +118,12 @@ class TestSubqueries extends CriteriaTest {
         q.select(o.get(Order_.id));
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
-        q.where(cb.equal(o.get(Order_.customer).get(Customer_.balanceOwed), sq
-                .select(cb.max(o2.get(Order_.customer).get(
-                        Customer_.balanceOwed)))));
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
+        q.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.balanceOwed),
+                sq.select(cb.max(o2.get(Order_.customer).get(Customer_.balanceOwed)))));
 
         assertEquivalence(q, query);
     }
@@ -139,19 +139,19 @@ class TestSubqueries extends CriteriaTest {
         q.select(o);
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
-        q.where(cb.equal(o.get(Order_.customer).get(Customer_.balanceOwed), sq
-                .select(cb.max(o2.get(Order_.customer).get(
-                        Customer_.balanceOwed)))));
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
+        q.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.balanceOwed),
+                sq.select(cb.max(o2.get(Order_.customer).get(Customer_.balanceOwed)))));
 
         assertEquivalence(q, query);
     }
 
     @Test
     void subquery04() {
-        String query = "select o.id from Order o where o.quantity >"
-                + " (select count(i) from o.lineItems i)";
+        String query = "select o.id from Order o where o.quantity >" + " (select count(i) from o.lineItems i)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
@@ -165,50 +165,42 @@ class TestSubqueries extends CriteriaTest {
 
     @Test
     void subquery05() {
-        String query = "select o.id from Order o where o.quantity >"
-                + " (select count(o.quantity) from Order o)";
+        String query = "select o.id from Order o where o.quantity >" + " (select count(o.quantity) from Order o)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
         q.select(o.get(Order_.id));
         Subquery<Long> sq = q.subquery(Long.class);
         Root<Order> o2 = sq.from(Order.class);
-        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.count(o2
-                .get(Order_.quantity)))));
+        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.count(o2.get(Order_.quantity)))));
 
         assertEquivalence(q, query);
     }
-
 
     @Test
     void subquery06() {
-        String query = "select o.id from Order o where o.quantity >"
-                + " (select count(o.id) from Order o)";
+        String query = "select o.id from Order o where o.quantity >" + " (select count(o.id) from Order o)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
         q.select(o.get(Order_.id));
         Subquery<Long> sq = q.subquery(Long.class);
         Root<Order> o2 = sq.from(Order.class);
-        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.count(o2
-                .get(Order_.id)))));
+        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.count(o2.get(Order_.id)))));
 
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery07() {
-        String query = "select o.id from Order o where o.quantity >"
-                + " (select avg(o.quantity) from Order o)";
+        String query = "select o.id from Order o where o.quantity >" + " (select avg(o.quantity) from Order o)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
         q.select(o.get(Order_.id));
         Subquery<Double> sq = q.subquery(Double.class);
         Root<Order> o2 = sq.from(Order.class);
-        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.avg(o2
-                .get(Order_.quantity)))));
+        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.avg(o2.get(Order_.quantity)))));
 
         assertEquivalence(q, query);
     }
@@ -236,7 +228,6 @@ class TestSubqueries extends CriteriaTest {
 
         assertEquivalence(q, query);
     }
-
 
     @Test
     void subquery09() {
@@ -283,7 +274,6 @@ class TestSubqueries extends CriteriaTest {
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery11() {
         String query = "select o.id from Order o where o.quantity between"
@@ -308,7 +298,6 @@ class TestSubqueries extends CriteriaTest {
         q.where(cb.between(o.get(Order_.quantity), sq1.as(Integer.class), sq2));
         assertEquivalence(q, query);
     }
-
 
     @Test
     void subquery12() {
@@ -351,41 +340,32 @@ class TestSubqueries extends CriteriaTest {
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery14() {
         String query = "SELECT p, m FROM Publisher p "
-            + "LEFT OUTER JOIN p.magazineCollection m "
-            + "WHERE m.id = (SELECT MAX(m2.id) FROM Magazine m2 "
-            + "WHERE m2.idPublisher.id = p.id AND m2.id = "
-            + "(SELECT MAX(m3.id) FROM Magazine m3 "
-            + "WHERE m3.idPublisher.id = p.id)) ";
+                + "LEFT OUTER JOIN p.magazineCollection m "
+                + "WHERE m.id = (SELECT MAX(m2.id) FROM Magazine m2 "
+                + "WHERE m2.idPublisher.id = p.id AND m2.id = "
+                + "(SELECT MAX(m3.id) FROM Magazine m3 "
+                + "WHERE m3.idPublisher.id = p.id)) ";
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Publisher> p = q.from(Publisher.class);
-        Join<Publisher, Magazine> m = p.join(Publisher_.magazineCollection,
-            JoinType.LEFT);
+        Join<Publisher, Magazine> m = p.join(Publisher_.magazineCollection, JoinType.LEFT);
         q.multiselect(p, m);
 
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<Magazine> m2 = sq.from(Magazine.class);
-        q.where(cb.equal(
-                m.get(Magazine_.id),
-                sq.select(cb.max(m2.get(Magazine_.id)))));
+        q.where(cb.equal(m.get(Magazine_.id), sq.select(cb.max(m2.get(Magazine_.id)))));
 
         Subquery<Integer> sq2 = q.subquery(Integer.class);
         Root<Magazine> m3 = sq2.from(Magazine.class);
 
-        sq2.where(cb.equal(
-                m3.get(Magazine_.idPublisher).get(Publisher_.id),
-                p.get(Publisher_.id)));
+        sq2.where(cb.equal(m3.get(Magazine_.idPublisher).get(Publisher_.id), p.get(Publisher_.id)));
 
-        sq.where(cb.and(cb.equal(
-                   m2.get(Magazine_.idPublisher).get(Publisher_.id),
-                   p.get(Publisher_.id)),
-                cb.equal(
-                   m2.get(Magazine_.id),
-                   sq2.select(cb.max(m3.get(Magazine_.id))))));
+        sq.where(cb.and(
+                cb.equal(m2.get(Magazine_.idPublisher).get(Publisher_.id), p.get(Publisher_.id)),
+                cb.equal(m2.get(Magazine_.id), sq2.select(cb.max(m3.get(Magazine_.id))))));
 
         assertEquivalence(q, query);
     }
@@ -404,26 +384,24 @@ class TestSubqueries extends CriteriaTest {
 
         Subquery<Object> sq = q.subquery(Object.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
-        sq.select(
-            cb.selectCase().when(cb.gt(o2.get(Order_.quantity), 10), true)
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
+        sq.select(cb.selectCase()
+                .when(cb.gt(o2.get(Order_.quantity), 10), true)
                 .when(cb.equal(o2.get(Order_.quantity), 10), false)
-                .otherwise(false)
-        );
+                .otherwise(false));
 
         q.where(cb.equal(o.get(Order_.delivered), sq));
 
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery16() {
         String query = "select o1.id from Order o1 where o1.quantity > "
                 + " (select o.quantity*2 from LineItem i, Order o"
-                + " where i.quantity > 10 and o.quantity > 1000 and i.id = " +
-                        "o.id)";
+                + " where i.quantity > 10 and o.quantity > 1000 and i.id = " + "o.id)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o1 = q.from(Order.class);
@@ -432,16 +410,14 @@ class TestSubqueries extends CriteriaTest {
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<LineItem> i = sq.from(LineItem.class);
         Root<Order> o = sq.from(Order.class);
-        sq.where(cb.and(cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o
-                .get(Order_.quantity), 1000)), cb.equal(i.get(LineItem_.id), o
-                .get(Order_.id))));
+        sq.where(cb.and(
+                cb.and(cb.gt(i.get(LineItem_.quantity), 10), cb.gt(o.get(Order_.quantity), 1000)),
+                cb.equal(i.get(LineItem_.id), o.get(Order_.id))));
 
-        q.where(cb.gt(o1.get(Order_.quantity), sq.select(cb.prod(o
-                .get(Order_.quantity), 2))));
+        q.where(cb.gt(o1.get(Order_.quantity), sq.select(cb.prod(o.get(Order_.quantity), 2))));
 
         assertEquivalence(q, query);
     }
-
 
     @Test
     void subquery17() {
@@ -455,20 +431,20 @@ class TestSubqueries extends CriteriaTest {
 
         Subquery<String> sq = q.subquery(String.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(o.get(Order_.customer).get(Customer_.id), o2.get(
-                Order_.customer).get(Customer_.id)));
+        sq.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.id),
+                o2.get(Order_.customer).get(Customer_.id)));
 
-        q.where(cb.equal(o.get(Order_.customer).get(Customer_.name), sq
-                .select(cb.substring(o2.get(Order_.customer)
-                        .get(Customer_.name), 3))));
+        q.where(cb.equal(
+                o.get(Order_.customer).get(Customer_.name),
+                sq.select(cb.substring(o2.get(Order_.customer).get(Customer_.name), 3))));
 
         assertEquivalence(q, query);
     }
 
     @Test
     void subquery18() {
-        String query = "select o.id from Order o where o.orderTs >"
-                + " (select CURRENT_TIMESTAMP from o.lineItems i)";
+        String query = "select o.id from Order o where o.orderTs >" + " (select CURRENT_TIMESTAMP from o.lineItems i)";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
@@ -478,17 +454,17 @@ class TestSubqueries extends CriteriaTest {
         Root<Order> o2 = sq.correlate(o);
         ListJoin<Order, LineItem> i = o2.join(Order_.lineItems);
 
-        q.where(cb.gt(o.get(Order_.orderTs).as(Long.class), sq.select(cb.currentTimestamp()).as(Long.class)));
+        q.where(cb.gt(
+                o.get(Order_.orderTs).as(Long.class),
+                sq.select(cb.currentTimestamp()).as(Long.class)));
 
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery19() {
         String query = "select o.id from Order o where o.quantity >"
-                + " (select SQRT(o.quantity) from Order o where o.delivered" +
-                        " = true)";
+                + " (select SQRT(o.quantity) from Order o where o.delivered" + " = true)";
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Order> o = q.from(Order.class);
         q.select(o.get(Order_.id));
@@ -497,11 +473,9 @@ class TestSubqueries extends CriteriaTest {
         Root<Order> o2 = sq.from(Order.class);
         sq.where(cb.equal(o2.get(Order_.delivered), true));
 
-        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.sqrt(o2
-                .get(Order_.quantity)))));
+        q.where(cb.gt(o.get(Order_.quantity), sq.select(cb.sqrt(o2.get(Order_.quantity)))));
         assertEquivalence(q, query);
     }
-
 
     @Test
     void subquery20() {
@@ -516,9 +490,8 @@ class TestSubqueries extends CriteriaTest {
         Root<Order> o2 = sq.from(Order.class);
         sq.where(cb.gt(o2.get(Order_.quantity), 10));
 
-        q.where(cb.in(o.get(Order_.customer).get(Customer_.name)).value(
-                sq.select(cb.concat(
-                        o2.get(Order_.customer).get(Customer_.name), "XX"))));
+        q.where(cb.in(o.get(Order_.customer).get(Customer_.name))
+                .value(sq.select(cb.concat(o2.get(Order_.customer).get(Customer_.name), "XX"))));
         assertEquivalence(q, query);
     }
 
@@ -527,11 +500,11 @@ class TestSubqueries extends CriteriaTest {
         String query = "select c from Customer c where c.creditRating ="
                 + " (select "
                 + "   CASE WHEN o2.quantity > 10 THEN "
-       + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.POOR "
+                + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.POOR "
                 + "WHEN o2.quantity = 10 THEN "
-       + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.GOOD "
+                + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.GOOD "
                 + "     ELSE "
-   + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.EXCELLENT "
+                + "org.apache.openjpa.persistence.criteria.Customer$CreditRating.EXCELLENT "
                 + "     END from Order o2"
                 + " where c.id = o2.customer.id)";
 
@@ -541,14 +514,10 @@ class TestSubqueries extends CriteriaTest {
 
         Subquery<Object> sq = q.subquery(Object.class);
         Root<Order> o2 = sq.from(Order.class);
-        sq.where(cb.equal(
-            c.get(Customer_.id),
-            o2.get(Order_.customer).get(Customer_.id)));
+        sq.where(cb.equal(c.get(Customer_.id), o2.get(Order_.customer).get(Customer_.id)));
         Expression<Object> generalCase = cb.selectCase()
-          .when(cb.gt(o2.get(Order_.quantity), 10),
-                  Customer.CreditRating.POOR)
-          .when(cb.equal(o2.get(Order_.quantity), 10),
-                  Customer.CreditRating.GOOD)
+                .when(cb.gt(o2.get(Order_.quantity), 10), Customer.CreditRating.POOR)
+                .when(cb.equal(o2.get(Order_.quantity), 10), Customer.CreditRating.GOOD)
                 .otherwise(Customer.CreditRating.EXCELLENT);
 
         sq.select(generalCase);
@@ -560,34 +529,28 @@ class TestSubqueries extends CriteriaTest {
     void subquery22() {
         String query = "select c from Customer c "
                 + "where c.creditRating = (select COALESCE (c1.creditRating, "
-                + "org.apache.openjpa.persistence.criteria.Customer$" +
-                        "CreditRating.POOR) "
-                + "from Customer c1 where c1.name = 'Famzy') order by c.name " +
-                        "DESC";
+                + "org.apache.openjpa.persistence.criteria.Customer$" + "CreditRating.POOR) "
+                + "from Customer c1 where c1.name = 'Famzy') order by c.name " + "DESC";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
         q.select(c);
         q.orderBy(cb.desc(c.get(Customer_.name)));
 
-        Subquery<Customer.CreditRating> sq =
-            q.subquery(Customer.CreditRating.class);
+        Subquery<Customer.CreditRating> sq = q.subquery(Customer.CreditRating.class);
         Root<Customer> c1 = sq.from(Customer.class);
         sq.where(cb.equal(c1.get(Customer_.name), "Famzy"));
 
-        Expression<Customer.CreditRating> coalesce = cb.coalesce(
-                c1.get(Customer_.creditRating),
-                Customer.CreditRating.POOR);
+        Expression<Customer.CreditRating> coalesce =
+                cb.coalesce(c1.get(Customer_.creditRating), Customer.CreditRating.POOR);
         sq.select(coalesce);
-        q.where(cb.equal(c.get(Customer_.creditRating),sq));
+        q.where(cb.equal(c.get(Customer_.creditRating), sq));
         assertEquivalence(q, query);
     }
 
-
     @Test
     void subquery23() {
-        String query =
-            "select c from Customer c "
+        String query = "select c from Customer c "
                 + "where c.creditRating = (select NULLIF (c1.creditRating, "
                 + "org.apache.openjpa.persistence.criteria."
                 + "Customer$CreditRating.POOR) "
@@ -598,14 +561,13 @@ class TestSubqueries extends CriteriaTest {
         q.select(c);
         q.orderBy(cb.desc(c.get(Customer_.name)));
 
-        Subquery<Customer.CreditRating> sq =
-            q.subquery(Customer.CreditRating.class);
+        Subquery<Customer.CreditRating> sq = q.subquery(Customer.CreditRating.class);
         Root<Customer> c1 = sq.from(Customer.class);
         sq.where(cb.equal(c1.get(Customer_.name), "Famzy"));
 
-        q.where(cb.equal(c.get(Customer_.creditRating),
-            sq.select(cb.nullif(c1.get(Customer_.creditRating),
-                Customer.CreditRating.POOR))));
+        q.where(cb.equal(
+                c.get(Customer_.creditRating),
+                sq.select(cb.nullif(c1.get(Customer_.creditRating), Customer.CreditRating.POOR))));
         assertEquivalence(q, query);
     }
 
@@ -624,15 +586,14 @@ class TestSubqueries extends CriteriaTest {
         Subquery<Customer> sq = q.subquery(Customer.class);
         Root<Order> sqRoot = sq.from(Order.class);
         sq.where(cb.and(
-                cb.equal(cb.parameter(String.class, "param2"), sqRoot.get(Order_.customer).get(Customer_.lastName)),
-                cb.equal(testParam, sqRoot.get(Order_.customer).get(Customer_.name))
-                ));
+                cb.equal(
+                        cb.parameter(String.class, "param2"),
+                        sqRoot.get(Order_.customer).get(Customer_.lastName)),
+                cb.equal(testParam, sqRoot.get(Order_.customer).get(Customer_.name))));
         sq.select(sqRoot.get(Order_.customer));
 
         q.where(cb.and(
-                cb.equal(testParam, root.get(Customer_.name)),
-                cb.in(root).value(sq)
-        ));
+                cb.equal(testParam, root.get(Customer_.name)), cb.in(root).value(sq)));
 
         // em.createQuery(q).getResultList();
         TypedQuery<Long> tq = em.createQuery(q);
@@ -666,15 +627,14 @@ class TestSubqueries extends CriteriaTest {
         Subquery<Customer> sq = q.subquery(Customer.class);
         Root<Order> sqRoot = sq.from(Order.class);
         sq.where(cb.and(
-                cb.equal(cb.parameter(String.class, "param2"), sqRoot.get(Order_.customer).get(Customer_.lastName)),
-                cb.equal(testParam, sqRoot.get(Order_.customer).get(Customer_.name))
-                ));
+                cb.equal(
+                        cb.parameter(String.class, "param2"),
+                        sqRoot.get(Order_.customer).get(Customer_.lastName)),
+                cb.equal(testParam, sqRoot.get(Order_.customer).get(Customer_.name))));
         sq.select(sqRoot.get(Order_.customer));
 
         q.where(cb.and(
-                cb.equal(testParam2, root.get(Customer_.name)),
-                cb.in(root).value(sq)
-        ));
+                cb.equal(testParam2, root.get(Customer_.name)), cb.in(root).value(sq)));
 
         // em.createQuery(q).getResultList();
         TypedQuery<Long> tq = em.createQuery(q);
@@ -713,7 +673,8 @@ class TestSubqueries extends CriteriaTest {
         if (!txActive) {
             em.getTransaction().begin();
         }
-        em.createQuery("delete from Order o where o.customer.name = 'Capricorn'").executeUpdate();
+        em.createQuery("delete from Order o where o.customer.name = 'Capricorn'")
+                .executeUpdate();
         em.createQuery("delete from Order o").executeUpdate();
         em.createQuery("delete from Customer c where c.name = 'Capricorn'").executeUpdate();
 
@@ -723,5 +684,4 @@ class TestSubqueries extends CriteriaTest {
             em.getTransaction().begin();
         }
     }
-
 }

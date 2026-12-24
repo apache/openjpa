@@ -31,27 +31,24 @@ import org.junit.jupiter.api.Test;
 class TestEJBQLSelectNPlusOne extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll (RuntimeTest1.class);
-		EntityManager pm = currentEntityManager();
-		pm.getTransaction ().begin ();
-		pm.persist(new RuntimeTest1("foo", 3));
-		endTx(pm);
-		endEm(pm);
-	}
+    void setUp() {
+        deleteAll(RuntimeTest1.class);
+        EntityManager pm = currentEntityManager();
+        pm.getTransaction().begin();
+        pm.persist(new RuntimeTest1("foo", 3));
+        endTx(pm);
+        endEm(pm);
+    }
 
     @Test
-    void simpleEJBQLQuery() throws Exception
-	{
-		EntityManager pm = currentEntityManager();
+    void simpleEJBQLQuery() throws Exception {
+        EntityManager pm = currentEntityManager();
         // run a JDOQL query first to take care of any class-loading issues
-        List l = pm.createQuery("select object(o) from "
-                + RuntimeTest1.class.getSimpleName() + " o").getResultList();
+        List l = pm.createQuery("select object(o) from " + RuntimeTest1.class.getSimpleName() + " o")
+                .getResultList();
 
-		// now run the actual test.
-		assertEquals(1, l.size());
-		endEm(pm);
-	}
-
+        // now run the actual test.
+        assertEquals(1, l.size());
+        endEm(pm);
+    }
 }

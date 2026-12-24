@@ -54,19 +54,19 @@ import org.junit.jupiter.api.Test;
  * @author Pinaki Poddar
  *
  */
-public class TestTablePerClassInheritanceWithAbstractRoot extends
-		SingleEMFTestCase {
-	Class<?>[] UNJOINED_SUBCLASSES = {
-			EnglishParagraph.class,
-			FrenchParagraph.class,
-			GermanParagraph.class};
+public class TestTablePerClassInheritanceWithAbstractRoot extends SingleEMFTestCase {
+    Class<?>[] UNJOINED_SUBCLASSES = {EnglishParagraph.class, FrenchParagraph.class, GermanParagraph.class};
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-        		Translation.class, BaseEntity.class,
-        		EnglishParagraph.class, FrenchParagraph.class,
-        		GermanParagraph.class, Translatable.class);
+        setUp(
+                CLEAR_TABLES,
+                Translation.class,
+                BaseEntity.class,
+                EnglishParagraph.class,
+                FrenchParagraph.class,
+                GermanParagraph.class,
+                Translatable.class);
     }
 
     public void populate() {
@@ -77,10 +77,9 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends
          * subclasses. Hence all concrete subclasses of abstract base
          * class is counted separately to count all Translatable instances.
          */
-
         EnglishParagraph english = new EnglishParagraph();
-        FrenchParagraph french   = new FrenchParagraph();
-        GermanParagraph german   = new GermanParagraph();
+        FrenchParagraph french = new FrenchParagraph();
+        GermanParagraph german = new GermanParagraph();
 
         Translation translation1 = new Translation();
         Translation translation2 = new Translation();
@@ -90,7 +89,6 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends
         english.setContent("Hello");
         french.setContent("Bon jour");
         german.setContent("Guten Tag");
-
 
         translation1.setTranslatable(english);
         translation2.setTranslatable(english);
@@ -119,111 +117,107 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends
         int nTranslationBefore = count(Translation.class);
 
         populate();
-		int nTranslatableAfter = count(UNJOINED_SUBCLASSES);
-		int nTranslationAfter  = count(Translation.class);
+        int nTranslatableAfter = count(UNJOINED_SUBCLASSES);
+        int nTranslationAfter = count(Translation.class);
 
-		assertEquals(nTranslatableBefore+3, nTranslatableAfter);
-		assertEquals(nTranslationBefore+4, nTranslationAfter);
+        assertEquals(nTranslatableBefore + 3, nTranslatableAfter);
+        assertEquals(nTranslationBefore + 4, nTranslationAfter);
 
-		/**
+        /**
          * Verify that if A refers to B then A must be a member of the set
-		 * referred by B
-		 */
-		em.getTransaction().begin();
-        List<Translation> result = em.createQuery("SELECT p FROM Translation p")
-			.getResultList();
-		assertFalse(result.isEmpty());
-		for (Translation translation : result) {
-			assertTrue(translation.getTranslatable()
-                    .getTranslations().contains(translation));
-		}
-		em.getTransaction().rollback();
-		em.close();
-	}
-
+         * referred by B
+         */
+        em.getTransaction().begin();
+        List<Translation> result = em.createQuery("SELECT p FROM Translation p").getResultList();
+        assertFalse(result.isEmpty());
+        for (Translation translation : result) {
+            assertTrue(translation.getTranslatable().getTranslations().contains(translation));
+        }
+        em.getTransaction().rollback();
+        em.close();
+    }
 
     void linkConsistently(Translation translation, Translatable translatable) {
-		translatable.addTranslation(translation);
-		translation.setTranslatable(translatable);
-	}
+        translatable.addTranslation(translation);
+        translation.setTranslatable(translatable);
+    }
 
-	/**
+    /**
      * Count the number of instances in the given class by aggregate JPQL query.
-	 */
-	@Override
+     */
+    @Override
     public int count(Class c) {
-		OpenJPAEntityManager em = emf.createEntityManager();
-		Number n = ((Number) em.createQuery("SELECT COUNT(p) FROM " +
-                c.getSimpleName() + " p").getSingleResult()).intValue();
-		closeEM(em);
-		return n.intValue();
-	}
+        OpenJPAEntityManager em = emf.createEntityManager();
+        Number n = ((Number) em.createQuery("SELECT COUNT(p) FROM " + c.getSimpleName() + " p")
+                        .getSingleResult())
+                .intValue();
+        closeEM(em);
+        return n.intValue();
+    }
 
-	/**
+    /**
      * Count total number of instances of all the given classes by separate JPQL
-	 * aggregate query. Useful when a base class has unjoined subclasses.
-	 */
-	public int count(Class<?>... classes) {
-		int total = 0;
-		for (Class<?> c:classes) {
-			total += count(c);
-		}
-		return total;
-	}
+     * aggregate query. Useful when a base class has unjoined subclasses.
+     */
+    public int count(Class<?>... classes) {
+        int total = 0;
+        for (Class<?> c : classes) {
+            total += count(c);
+        }
+        return total;
+    }
 
     @Test
     void entityTypeForTablePerClassInheritance() {
         populate();
         OpenJPAEntityManager em = emf.createEntityManager();
-        String query = "select tr from Translatable tr join tr.translations t where " +
-                "TYPE(tr) = EnglishParagraph";
+        String query = "select tr from Translatable tr join tr.translations t where " + "TYPE(tr) = EnglishParagraph";
         List rs = em.createQuery(query).getResultList();
         assertEquals(2, rs.size());
-        for (Object o : rs) assertInstanceOf(EnglishParagraph.class, o);
-
-        query = "select distinct tr from Translatable tr join tr.translations t where " +
-            "TYPE(tr) = EnglishParagraph or TYPE(tr) = FrenchParagraph";
-        rs = em.createQuery(query).getResultList();
-        assertEquals(2, rs.size());
-        for (Object r : rs) assertFalse((r instanceof GermanParagraph));
-
-        query = "select distinct tr from Translatable tr join tr.translations t where " +
-            "TYPE(tr) in (?1, ?2)";
-        try {
-            rs = em.createQuery(query).setParameter(1, EnglishParagraph.class).
-            setParameter(2, FrenchParagraph.class).getResultList();
-        } catch(ArgumentException e) {
-            // as expected
-            //System.out.println(e.getMessage());
+        for (Object o : rs) {
+            assertInstanceOf(EnglishParagraph.class, o);
         }
 
-        query = "select tr from Translatable tr join tr.translations t where " +
-            "TYPE(tr) <> EnglishParagraph";
+        query = "select distinct tr from Translatable tr join tr.translations t where "
+                + "TYPE(tr) = EnglishParagraph or TYPE(tr) = FrenchParagraph";
+        rs = em.createQuery(query).getResultList();
+        assertEquals(2, rs.size());
+        for (Object r : rs) {
+            assertFalse((r instanceof GermanParagraph));
+        }
+
+        query = "select distinct tr from Translatable tr join tr.translations t where " + "TYPE(tr) in (?1, ?2)";
+        try {
+            rs = em.createQuery(query)
+                    .setParameter(1, EnglishParagraph.class)
+                    .setParameter(2, FrenchParagraph.class)
+                    .getResultList();
+        } catch (ArgumentException e) {
+            // as expected
+        }
+
+        query = "select tr from Translatable tr join tr.translations t where " + "TYPE(tr) <> EnglishParagraph";
         try {
             rs = em.createQuery(query).getResultList();
-        } catch(ArgumentException e) {
+        } catch (ArgumentException e) {
             // as expected
-            //System.out.println(e.getMessage());
         }
 
         String query1 = "select t from Translation t where TYPE(t.translatable) = EnglishParagraph";
         try {
             rs = em.createQuery(query1).getResultList();
-        } catch(ArgumentException e) {
+        } catch (ArgumentException e) {
             // as expected
-            //System.out.println(e.getMessage());
         }
 
-        query1 = "select tr from Translatable tr join tr.translations t where " +
-                "TYPE(tr) in ?1";
-        Collection<Class <?>> params = new ArrayList(2);
+        query1 = "select tr from Translatable tr join tr.translations t where " + "TYPE(tr) in ?1";
+        Collection<Class<?>> params = new ArrayList(2);
         params.add(EnglishParagraph.class);
         params.add(FrenchParagraph.class);
         try {
             rs = em.createQuery(query).setParameter(1, params).getResultList();
-        } catch(ArgumentException e) {
+        } catch (ArgumentException e) {
             // as expected
-            //System.out.println("e.getMessages()");
         } finally {
             em.close();
         }

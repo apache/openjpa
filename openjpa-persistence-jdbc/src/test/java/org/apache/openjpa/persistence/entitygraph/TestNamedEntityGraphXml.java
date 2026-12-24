@@ -48,9 +48,13 @@ import org.junit.jupiter.api.Test;
  */
 class TestNamedEntityGraphXml extends SingleEMFTestCase {
 
-    private static final Object[] PROPS = {"openjpa.MetaDataFactory",
+    private static final Object[] PROPS = {
+        "openjpa.MetaDataFactory",
         "Resources=org/apache/openjpa/persistence/entitygraph/named-entity-graph-orm.xml",
-        XgEmployee.class, XgManager.class, XgDepartment.class};
+        XgEmployee.class,
+        XgManager.class,
+        XgDepartment.class
+    };
 
     @BeforeEach
     public void setUp() {
@@ -142,10 +146,12 @@ class TestNamedEntityGraphXml extends SingleEMFTestCase {
         _fresh = true;
         try (OpenJPAEntityManagerFactorySPI xmlFirst = createEMF(PROPS)) {
             MetaDataRepository repos = resolveMetaData(xmlFirst);
-            assertEquals(SourceTracker.SRC_XML, repos.getEntityGraphMetaData("XgEmployee.override").getSourceType());
+            assertEquals(
+                    SourceTracker.SRC_XML,
+                    repos.getEntityGraphMetaData("XgEmployee.override").getSourceType());
 
             AnnotationPersistenceMetaDataParser parser =
-                new AnnotationPersistenceMetaDataParser(xmlFirst.getConfiguration());
+                    new AnnotationPersistenceMetaDataParser(xmlFirst.getConfiguration());
             parser.setRepository(repos);
             parser.setMode(MetaDataModes.MODE_QUERY);
             parser.parse(XgEmployee.class);
@@ -153,8 +159,9 @@ class TestNamedEntityGraphXml extends SingleEMFTestCase {
             EntityGraphMetaData override = repos.getEntityGraphMetaData("XgEmployee.override");
             assertEquals(SourceTracker.SRC_XML, override.getSourceType());
             assertEquals("dept", override.getAttributeNodes().get(0).attributeName());
-            assertEquals(SourceTracker.SRC_ANNOTATIONS,
-                repos.getEntityGraphMetaData("XgEmployee.annotated").getSourceType());
+            assertEquals(
+                    SourceTracker.SRC_ANNOTATIONS,
+                    repos.getEntityGraphMetaData("XgEmployee.annotated").getSourceType());
         }
     }
 

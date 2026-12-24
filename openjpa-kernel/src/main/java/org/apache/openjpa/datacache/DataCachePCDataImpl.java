@@ -37,9 +37,7 @@ import org.apache.openjpa.meta.ValueMetaData;
  *
  * @author Patrick Linskey
  */
-public class DataCachePCDataImpl
-    extends PCDataImpl
-    implements DataCachePCData {
+public class DataCachePCDataImpl extends PCDataImpl implements DataCachePCData {
 
     private static final long serialVersionUID = 1L;
     private final long _exp;
@@ -55,10 +53,11 @@ public class DataCachePCDataImpl
         super(oid, meta, name);
 
         int timeout = meta.getDataCacheTimeout();
-        if (timeout > 0)
+        if (timeout > 0) {
             _exp = System.currentTimeMillis() + timeout;
-        else
+        } else {
             _exp = -1;
+        }
     }
 
     @Override
@@ -153,16 +152,18 @@ public class DataCachePCDataImpl
      */
     @Override
     protected void storeField(OpenJPAStateManager sm, FieldMetaData fmd) {
-        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return;
+        }
         int index = fmd.getIndex();
 
         // if the field is a collection and has "order by" set, don't cache
         // it if this store is coming from a create or update (i.e., only
         // enlist in cache if this is coming from a database read).
         if (fmd.getOrders().length > 0) {
-            if (sm.getPCState() == PCState.PNEW)
+            if (sm.getPCState() == PCState.PNEW) {
                 return;
+            }
             if (sm.getPCState() == PCState.PDIRTY) {
                 clearData(index);
                 return;
@@ -185,14 +186,16 @@ public class DataCachePCDataImpl
      */
     protected void clearInverseRelationCache(OpenJPAStateManager sm, FieldMetaData fmd) {
         DataCache cache = sm.getMetaData().getDataCache();
-        if (cache == null)
+        if (cache == null) {
             return;
+        }
         ClassMetaData cmd = sm.getMetaData();
         FieldMetaData[] fields = cmd.getFields();
         for (int i = 0; i < fields.length; i++) {
             FieldMetaData[] inverses = fields[i].getInverseMetaDatas();
-            if (inverses.length == 0)
+            if (inverses.length == 0) {
                 continue;
+            }
             for (FieldMetaData inverse : inverses) {
                 if (inverse.getOrderDeclaration().indexOf(fmd.getName()) != -1) {
                     Object oid = sm.getContext().getObjectId(sm.fetch(i));
@@ -208,16 +211,17 @@ public class DataCachePCDataImpl
     @Override
     protected Object toData(FieldMetaData fmd, Object val, StoreContext ctx) {
         // avoid caching large result set fields
-        if (fmd.isLRS() || fmd.isStream())
+        if (fmd.isLRS() || fmd.isStream()) {
             return NULL;
+        }
         return super.toData(fmd, val, ctx);
     }
 
     @Override
-    protected Object toNestedData(ValueMetaData vmd, Object val,
-        StoreContext ctx) {
-        if (val == null)
+    protected Object toNestedData(ValueMetaData vmd, Object val, StoreContext ctx) {
+        if (val == null) {
             return null;
+        }
 
         // don't try to cache nested containers
         switch (vmd.getDeclaredTypeCode()) {

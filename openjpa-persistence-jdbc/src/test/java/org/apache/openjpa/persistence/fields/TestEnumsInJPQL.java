@@ -26,8 +26,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEnumsInJPQL
-    extends SingleEMTestCase {
+class TestEnumsInJPQL extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -46,24 +45,23 @@ class TestEnumsInJPQL
 
     @Test
     void enumLiteralInSelect() {
-        Query q = em.createQuery("select count(o) from EnumFieldType o where " +
-            "o.enumField = " +
-            "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
+        Query q = em.createQuery("select count(o) from EnumFieldType o where " + "o.enumField = "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
         assertEquals(1, ((Number) q.getSingleResult()).intValue());
     }
 
     @Test
     void enumLiteralsInList() {
         Query q = em.createQuery("select count(o) from EnumFieldType o where o.enumField in ("
-            + "org.apache.openjpa.persistence.fields.SampleEnum.FOO, "
-            + "org.apache.openjpa.persistence.fields.SampleEnum.BAR)");
+                + "org.apache.openjpa.persistence.fields.SampleEnum.FOO, "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAR)");
         assertEquals(1, ((Number) q.getSingleResult()).intValue());
     }
 
     @Test
     void enumLiteralAndParameterNotInList() {
         Query q = em.createQuery("select count(o) from EnumFieldType o where o.enumField not in ("
-            + ":e, org.apache.openjpa.persistence.fields.SampleEnum.BAZ)");
+                + ":e, org.apache.openjpa.persistence.fields.SampleEnum.BAZ)");
         q.setParameter("e", SampleEnum.FOO);
         assertEquals(1, ((Number) q.getSingleResult()).intValue());
         q.setParameter("e", SampleEnum.BAR);
@@ -74,9 +72,8 @@ class TestEnumsInJPQL
     void enumLiteralInSetInUpdate() {
         enumLiteralInSelect();
         em.getTransaction().begin();
-        Query q = em.createQuery("update EnumFieldType o set " +
-            "o.enumField = " +
-            "org.apache.openjpa.persistence.fields.SampleEnum.BAZ");
+        Query q = em.createQuery("update EnumFieldType o set " + "o.enumField = "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAZ");
         assertEquals(1, ((Number) q.executeUpdate()).intValue());
         em.getTransaction().commit();
         postUpdateCheck(true);
@@ -86,40 +83,33 @@ class TestEnumsInJPQL
     void enumLiteralInWhereInUpdate() {
         enumLiteralInSelect();
         em.getTransaction().begin();
-        Query q = em.createQuery("update EnumFieldType o set o.intField = 3 " +
-            "where o.enumField = " +
-            "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
+        Query q = em.createQuery("update EnumFieldType o set o.intField = 3 " + "where o.enumField = "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
         assertEquals(1, ((Number) q.executeUpdate()).intValue());
         em.getTransaction().commit();
         postUpdateCheck(false);
     }
 
     private void postUpdateCheck(boolean wasEnumModified) {
-        Query q = em.createQuery("select count(o) from EnumFieldType o where " +
-            "o.enumField = " +
-            "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
-        assertEquals(wasEnumModified ? 0 : 1,
-            ((Number) q.getSingleResult()).intValue());
+        Query q = em.createQuery("select count(o) from EnumFieldType o where " + "o.enumField = "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAR");
+        assertEquals(wasEnumModified ? 0 : 1, ((Number) q.getSingleResult()).intValue());
 
-        q = em.createQuery("select count(o) from EnumFieldType o where " +
-            "o.enumField = " +
-            "org.apache.openjpa.persistence.fields.SampleEnum.BAZ");
-        assertEquals(wasEnumModified ? 1 : 0,
-            ((Number) q.getSingleResult()).intValue());
+        q = em.createQuery("select count(o) from EnumFieldType o where " + "o.enumField = "
+                + "org.apache.openjpa.persistence.fields.SampleEnum.BAZ");
+        assertEquals(wasEnumModified ? 1 : 0, ((Number) q.getSingleResult()).intValue());
     }
 
     @Test
     void enumPositionalParamInSelect() {
-        Query q = em.createQuery("select count(o) from EnumFieldType o where " +
-            "o.enumField = ?1");
+        Query q = em.createQuery("select count(o) from EnumFieldType o where " + "o.enumField = ?1");
         q.setParameter(1, SampleEnum.BAR);
         assertEquals(1, ((Number) q.getSingleResult()).intValue());
     }
 
     @Test
     void enumNamedParamInSelect() {
-        Query q = em.createQuery("select count(o) from EnumFieldType o where " +
-            "o.enumField = :e");
+        Query q = em.createQuery("select count(o) from EnumFieldType o where " + "o.enumField = :e");
         q.setParameter("e", SampleEnum.BAR);
         assertEquals(1, ((Number) q.getSingleResult()).intValue());
     }
@@ -139,8 +129,7 @@ class TestEnumsInJPQL
     void enumParamInWhereInUpdate() {
         enumLiteralInSelect();
         em.getTransaction().begin();
-        Query q = em.createQuery("update EnumFieldType o set o.intField = 3 " +
-            "where o.enumField = :e");
+        Query q = em.createQuery("update EnumFieldType o set o.intField = 3 " + "where o.enumField = :e");
         q.setParameter("e", SampleEnum.BAR);
         assertEquals(1, ((Number) q.executeUpdate()).intValue());
         em.getTransaction().commit();
@@ -149,11 +138,12 @@ class TestEnumsInJPQL
 
     @Test
     void memberOf() {
-        assertEquals(1L,
-            em.createQuery("select count(o) from EnumFieldType o where " +
-                "(:param member of o.enumList or :param2 member of o.enumList)")
-                .setParameter("param", SampleEnum.FOO)
-                .setParameter("param2", SampleEnum.BAR)
-                .getSingleResult());
+        assertEquals(
+                1L,
+                em.createQuery("select count(o) from EnumFieldType o where "
+                                + "(:param member of o.enumList or :param2 member of o.enumList)")
+                        .setParameter("param", SampleEnum.FOO)
+                        .setParameter("param2", SampleEnum.BAR)
+                        .getSingleResult());
     }
 }

@@ -55,7 +55,7 @@ public final class Procedures {
      */
     public static void deleteMarked(long[] deleted) throws SQLException {
         try (Connection c = DriverManager.getConnection("jdbc:default:connection");
-             Statement s = c.createStatement()) {
+                Statement s = c.createStatement()) {
             deleted[0] = s.executeUpdate("DELETE FROM SPQ_TX_ROW WHERE MARKED = 1");
         }
     }

@@ -27,34 +27,37 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+
 @Entity
 public class TblParent {
 
-	@Id
-	@Column(name = "PARENT_ID")
-	private Integer parentId;
+    @Id
+    @Column(name = "PARENT_ID")
+    private Integer parentId;
 
-	@OneToMany(mappedBy="tblParent",fetch = FetchType.LAZY,cascade = {
-		CascadeType.PERSIST,CascadeType.MERGE })
-	private Collection<TblChild> tblChildren = new ArrayList<>();
+    @OneToMany(
+            mappedBy = "tblParent",
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    private Collection<TblChild> tblChildren = new ArrayList<>();
 
-	public Integer getParentId() {
-		return parentId;
-	}
+    public Integer getParentId() {
+        return parentId;
+    }
 
-	public void setParentId(Integer parentId) {
-		this.parentId = parentId;
-	}
+    public void setParentId(Integer parentId) {
+        this.parentId = parentId;
+    }
 
-	public Collection<TblChild> getTblChildren() {
-		return tblChildren;
-	}
+    public Collection<TblChild> getTblChildren() {
+        return tblChildren;
+    }
 
-	public void setTblChildren(Collection<TblChild> tblChildren) {
-		this.tblChildren = tblChildren;
-	}
+    public void setTblChildren(Collection<TblChild> tblChildren) {
+        this.tblChildren = tblChildren;
+    }
 
-	public void addTblChild(TblChild tblChild) {
-		tblChildren.add(tblChild);
-	}
+    public void addTblChild(TblChild tblChild) {
+        tblChildren.add(tblChild);
+    }
 }

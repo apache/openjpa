@@ -57,8 +57,7 @@ public class UnenhancedBulkDeleteDocument {
     @ManyToOne(cascade = CascadeType.PERSIST)
     private UnenhancedBulkDeleteDocument next;
 
-    public UnenhancedBulkDeleteDocument() {
-    }
+    public UnenhancedBulkDeleteDocument() {}
 
     public UnenhancedBulkDeleteDocument(long id, String name) {
         this.id = id;

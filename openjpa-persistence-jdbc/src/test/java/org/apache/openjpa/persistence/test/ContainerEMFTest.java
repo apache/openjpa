@@ -62,27 +62,26 @@ public abstract class ContainerEMFTest extends SingleEMFTestCase {
     // a bit quirky, but provides some level of testing from within a JSE
     // environment.
     @Override
-    public void setUp(Object...props) {
+    public void setUp(Object... props) {
         Map<String, Object> map = getPropertiesMap(props);
-        emf = createContainerEMF(getPersistenceUnitName(),
-            getPersistenceResourceName(), map);
+        emf = createContainerEMF(getPersistenceUnitName(), getPersistenceResourceName(), map);
     }
 
     // Create an EMF through the path a container normally takes - calling
     // createContainerEntityManagerFactory directly on the persistence impl.
     @SuppressWarnings("unchecked")
-    protected OpenJPAEntityManagerFactorySPI createContainerEMF(final String pu,
-        final String persistenceFile, Map<String, Object> map) {
+    protected OpenJPAEntityManagerFactorySPI createContainerEMF(
+            final String pu, final String persistenceFile, Map<String, Object> map) {
         List<Class<?>> clist = null;
         OpenJPAEntityManagerFactorySPI oemf = null;
         Map<String, Object> config = new HashMap(System.getProperties());
         if (map != null) {
             config.putAll(map);
             // Get the persistent class list
-            clist = (List<Class<?>>)map.remove(PERSISTENT_CLASS_LIST);
+            clist = (List<Class<?>>) map.remove(PERSISTENT_CLASS_LIST);
         }
         PersistenceProductDerivation.ConfigurationParser cfgParser =
-            new PersistenceProductDerivation.ConfigurationParser(config);
+                new PersistenceProductDerivation.ConfigurationParser(config);
         try {
             URL url = getResourceURL(persistenceFile);
             cfgParser.parse(url);
@@ -99,30 +98,29 @@ public abstract class ContainerEMFTest extends SingleEMFTestCase {
             // If there is a persistent class list, add each class to the puinfo
             if (clist != null) {
                 for (Class<?> cl : clist) {
-                    ((PersistenceUnitInfoImpl)puinf).addManagedClassName(cl.getName());
+                    ((PersistenceUnitInfoImpl) puinf).addManagedClassName(cl.getName());
                 }
             }
 
             oemf = createContainerEMF(pu, puinf, config);
-        }
-        catch (IOException ioe) {
+        } catch (IOException ioe) {
             throw new RuntimeException("Failed to parse: " + getPersistenceResourceName(), ioe);
         }
         if (oemf == null) {
-            throw new NullPointerException("Expected an entity manager factory " + "for the persistence unit named: \""
-                + pu + "\"");
+            throw new NullPointerException(
+                    "Expected an entity manager factory " + "for the persistence unit named: \"" + pu + "\"");
         }
         return oemf;
     }
 
     // Creates an instance of the OpenJPA PersistenceProviderImpl and
     // returns an EMF via createContainerEntityManagerFactory
-    private OpenJPAEntityManagerFactorySPI createContainerEMF(String puName,
-        PersistenceUnitInfo pui, Map<String, Object> map) {
+    private OpenJPAEntityManagerFactorySPI createContainerEMF(
+            String puName, PersistenceUnitInfo pui, Map<String, Object> map) {
 
-        PersistenceProviderImpl  ppi = new PersistenceProviderImpl();
+        PersistenceProviderImpl ppi = new PersistenceProviderImpl();
 
-        return (OpenJPAEntityManagerFactorySPI)ppi.createContainerEntityManagerFactory(pui, map);
+        return (OpenJPAEntityManagerFactorySPI) ppi.createContainerEntityManagerFactory(pui, map);
     }
 
     // Build a resource URL for the given resource
@@ -132,6 +130,4 @@ public abstract class ContainerEMFTest extends SingleEMFTestCase {
         urls = cl.getResources(rsrc);
         return Collections.list(urls).get(0);
     }
-
-
 }

@@ -30,8 +30,7 @@ import org.apache.openjpa.util.OpenJPAException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestNoNoArgs
-    extends AbstractTestCase {
+public class TestNoNoArgs extends AbstractTestCase {
 
     OpenJPAConfiguration conf;
     MetaDataRepository repos;
@@ -44,8 +43,7 @@ public class TestNoNoArgs
 
     @BeforeEach
     void setUp() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         conf = ((OpenJPAEntityManagerSPI) em).getConfiguration();
         repos = conf.newMetaDataRepositoryInstance();
         loader = em.getClassLoader();
@@ -53,21 +51,16 @@ public class TestNoNoArgs
     }
 
     @Test
-    void noNoArgs()
-        throws Exception {
-        PCEnhancer.run((OpenJPAConfiguration) conf,
-            new String[]{ },
-            flags, repos, null, loader);
+    void noNoArgs() throws Exception {
+        PCEnhancer.run((OpenJPAConfiguration) conf, new String[] {}, flags, repos, null, loader);
     }
 
     @Test
-    void no2NoArgs()
-        throws Exception {
+    void no2NoArgs() throws Exception {
         flags.addDefaultConstructor = false;
         boolean caughtException = false;
         try {
-            PCEnhancer.run((OpenJPAConfiguration) conf, new String[]{ },
-                flags, repos, null, loader);
+            PCEnhancer.run((OpenJPAConfiguration) conf, new String[] {}, flags, repos, null, loader);
         } catch (OpenJPAException e) {
             caughtException = true;
         }
@@ -75,10 +68,13 @@ public class TestNoNoArgs
     }
 
     @Test
-    void no3NoArgs()
-        throws Exception {
-        PCEnhancer.run((OpenJPAConfiguration) conf,
-            new String[]{ "persistence.enhance.common.apps.Entity1" },
-            flags, repos, null, loader);
+    void no3NoArgs() throws Exception {
+        PCEnhancer.run(
+                (OpenJPAConfiguration) conf,
+                new String[] {"persistence.enhance.common.apps.Entity1"},
+                flags,
+                repos,
+                null,
+                loader);
     }
 }

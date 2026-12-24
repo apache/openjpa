@@ -70,7 +70,7 @@ class TestInstrumentationFactory {
 
         CapturingLog log = new CapturingLog();
         assertNull(InstrumentationFactory.getInstrumentation(log));
-        assertEquals( 1, log.messages.size(), log.messages.toString());
+        assertEquals(1, log.messages.size(), log.messages.toString());
         String msg = log.messages.get(0);
         assertTrue(msg.contains("-D" + ALLOW_ATTACH_SELF + "=true"), msg);
         assertTrue(msg.contains("-javaagent"), msg);
@@ -114,10 +114,14 @@ class TestInstrumentationFactory {
             CapturingLog log = new CapturingLog();
             Instrumentation inst = InstrumentationFactory.getInstrumentation(log);
             if (inst == null || !inst.isRedefineClassesSupported()) {
+                // spotless:off
                 System.out.println("no instrumentation: " + log.messages);
+                // spotless:on
                 System.exit(1);
             }
+            // spotless:off
             System.out.println(SUCCESS);
+            // spotless:on
         }
     }
 

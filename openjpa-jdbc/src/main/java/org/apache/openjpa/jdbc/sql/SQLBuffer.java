@@ -40,7 +40,6 @@ import org.apache.openjpa.jdbc.schema.Table;
 import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.exps.Parameter;
 
-
 /**
  * Buffer for SQL statements that can be used to create
  * java.sql.PreparedStatements.
@@ -54,10 +53,8 @@ import org.apache.openjpa.kernel.exps.Parameter;
  *
  * @since 0.2.4
  */
-public final class SQLBuffer
-    implements Serializable, Cloneable {
+public final class SQLBuffer implements Serializable, Cloneable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final String PARAMETER_TOKEN = "?";
@@ -113,7 +110,7 @@ public final class SQLBuffer
 
     /**
      * Append parameters only if the given buffer at the given positions.
-    */
+     */
     public SQLBuffer appendParamOnly(SQLBuffer buf) {
         append(buf, _sql.length(), (_params == null) ? 0 : _params.size(), true, true);
         return this;
@@ -122,74 +119,86 @@ public final class SQLBuffer
     /**
      * Append parameters and/or SQL of the given buffer at the given positions.
      */
-    private void append(SQLBuffer buf, int sqlIndex, int paramIndex,
-        boolean subsels, boolean paramOnly) {
+    private void append(SQLBuffer buf, int sqlIndex, int paramIndex, boolean subsels, boolean paramOnly) {
         if (subsels) {
             // only allow appending of buffers with subselects, not insertion
-            if (_subsels != null && !_subsels.isEmpty()
-                && sqlIndex != _sql.length())
+            if (_subsels != null && !_subsels.isEmpty() && sqlIndex != _sql.length()) {
                 throw new IllegalStateException();
+            }
             if (buf._subsels != null && !buf._subsels.isEmpty()) {
-                if (sqlIndex != _sql.length())
+                if (sqlIndex != _sql.length()) {
                     throw new IllegalStateException();
-                if (_subsels == null)
+                }
+                if (_subsels == null) {
                     _subsels = new ArrayList(buf._subsels.size());
-                for (int i = 0; i < buf._subsels.size(); i++)
-                    _subsels.add(((Subselect) buf._subsels.get(i)).
-                        clone(sqlIndex, paramIndex));
+                }
+                for (int i = 0; i < buf._subsels.size(); i++) {
+                    _subsels.add(((Subselect) buf._subsels.get(i)).clone(sqlIndex, paramIndex));
+                }
             }
         }
 
         if (!paramOnly) {
-            if (sqlIndex == _sql.length())
+            if (sqlIndex == _sql.length()) {
                 _sql.append(buf._sql);
-            else
+            } else {
                 _sql.insert(sqlIndex, buf._sql);
+            }
         }
 
         if (buf._params != null) {
-            if (_params == null)
+            if (_params == null) {
                 _params = new ArrayList();
+            }
             if (_cols == null && buf._cols != null) {
                 _cols = new ArrayList();
-                while (_cols.size() < _params.size())
+                while (_cols.size() < _params.size()) {
                     _cols.add(null);
+                }
             }
 
             if (paramIndex == _params.size()) {
                 _params.addAll(buf._params);
                 if (buf._userParams != null) {
-                    if (_userParams == null)
+                    if (_userParams == null) {
                         _userParams = new ArrayList();
-                   _userParams.addAll(paramIndex, buf._userParams);
-                }
-                if (buf._userIndex != null) {
-                    if (_userIndex == null)
-                        _userIndex = new ArrayList();
-                    _userIndex.addAll(buf._userIndex);
-                }
-                if (buf._cols != null)
-                    _cols.addAll(buf._cols);
-                else if (_cols != null)
-                    while (_cols.size() < _params.size())
-                        _cols.add(null);
-            } else {
-                _params.addAll(paramIndex, buf._params);
-                if ( buf._userParams != null) {
-                    if (_userParams == null)
-                        _userParams = new ArrayList();
+                    }
                     _userParams.addAll(paramIndex, buf._userParams);
                 }
                 if (buf._userIndex != null) {
-                     if (_userIndex == null)
-                         _userIndex = new ArrayList();
-                     _userIndex.addAll(buf._userIndex);
+                    if (_userIndex == null) {
+                        _userIndex = new ArrayList();
+                    }
+                    _userIndex.addAll(buf._userIndex);
                 }
-                if (buf._cols != null)
+                if (buf._cols != null) {
+                    _cols.addAll(buf._cols);
+                } else if (_cols != null) {
+                    while (_cols.size() < _params.size()) {
+                        _cols.add(null);
+                    }
+                }
+            } else {
+                _params.addAll(paramIndex, buf._params);
+                if (buf._userParams != null) {
+                    if (_userParams == null) {
+                        _userParams = new ArrayList();
+                    }
+                    _userParams.addAll(paramIndex, buf._userParams);
+                }
+                if (buf._userIndex != null) {
+                    if (_userIndex == null) {
+                        _userIndex = new ArrayList();
+                    }
+                    _userIndex.addAll(buf._userIndex);
+                }
+                if (buf._cols != null) {
                     _cols.addAll(paramIndex, buf._cols);
-                else if (_cols != null)
-                    while (_cols.size() < _params.size())
+                } else if (_cols != null) {
+                    while (_cols.size() < _params.size()) {
                         _cols.add(paramIndex, null);
+                    }
+                }
             }
         }
 
@@ -262,8 +271,7 @@ public final class SQLBuffer
     /**
      * Append a subselect. This delays resolution of the select SQL.
      */
-    private SQLBuffer append(Select sel, JDBCFetchConfiguration fetch,
-        boolean count) {
+    private SQLBuffer append(Select sel, JDBCFetchConfiguration fetch, boolean count) {
         _sql.append("(");
         Subselect sub = new Subselect();
         sub.select = sel;
@@ -273,8 +281,9 @@ public final class SQLBuffer
         sub.paramIndex = (_params == null) ? 0 : _params.size();
         _sql.append(")");
 
-        if (_subsels == null)
+        if (_subsels == null) {
             _subsels = new ArrayList(2);
+        }
         _subsels.add(sub);
         return this;
     }
@@ -283,8 +292,9 @@ public final class SQLBuffer
      * Replace a subselect.
      */
     public boolean replace(Select old, Select sel) {
-        if (_subsels == null)
+        if (_subsels == null) {
             return false;
+        }
         Subselect sub;
         for (Object subsel : _subsels) {
             sub = (Subselect) subsel;
@@ -323,11 +333,11 @@ public final class SQLBuffer
     }
 
     public SQLBuffer appendValue(Object o, Column col, Parameter userParam, boolean useParamToken) {
-        if (o == null)
+        if (o == null) {
             _sql.append("NULL");
-        else if (o instanceof Raw)
+        } else if (o instanceof Raw) {
             _sql.append(o);
-        else {
+        } else {
             Class<?> type = Filters.wrap(o.getClass());
             String literal = null;
             if (!useParamToken && validParamLiteralType(type)) {
@@ -338,32 +348,38 @@ public final class SQLBuffer
 
                 // initialize param and col lists; we hold off on col list until
                 // we get the first non-null col
-                if (_params == null)
+                if (_params == null) {
                     _params = new ArrayList();
-                if (_userParams == null)
+                }
+                if (_userParams == null) {
                     _userParams = new ArrayList();
+                }
                 if (col != null && _cols == null) {
                     _cols = new ArrayList();
-                    while (_cols.size() < _params.size())
+                    while (_cols.size() < _params.size()) {
                         _cols.add(null);
+                    }
                 }
 
                 _params.add(o);
                 if (userParam != null) {
                     Object param = userParam;
-                    if (userParam instanceof CollectionParam)
+                    if (userParam instanceof CollectionParam) {
                         param = ((CollectionParam) userParam).clone();
+                    }
                     _userParams.add(param);
-                    if (_userIndex == null)
+                    if (_userIndex == null) {
                         _userIndex = new ArrayList();
-                    int index = _params.size()-1;
+                    }
+                    int index = _params.size() - 1;
                     _userIndex.add(index);
                     _userIndex.add(param);
-                }
-                else
+                } else {
                     _userParams.add(o);
-                if (_cols != null)
+                }
+                if (_cols != null) {
                     _cols.add(col);
+                }
             } else {
                 _sql.append(literal);
             }
@@ -418,8 +434,9 @@ public final class SQLBuffer
      * may occur more than one in the parameters.
      */
     public List getUserParameters() {
-        if (_userIndex == null)
+        if (_userIndex == null) {
             return Collections.EMPTY_LIST;
+        }
         return _userIndex;
     }
 
@@ -439,8 +456,9 @@ public final class SQLBuffer
     public String getSQL(boolean replaceParams) {
         resolveSubselects();
         String sql = _sql.toString();
-        if (!replaceParams || _params == null || _params.isEmpty())
+        if (!replaceParams || _params == null || _params.isEmpty()) {
             return sql;
+        }
 
         StringBuilder buf = new StringBuilder();
         Iterator pi = _params.iterator();
@@ -451,14 +469,15 @@ public final class SQLBuffer
             }
 
             Object param = pi.hasNext() ? pi.next() : null;
-            if (param == null)
+            if (param == null) {
                 buf.append("NULL");
-            else if (param instanceof Number || param instanceof Boolean)
+            } else if (param instanceof Number || param instanceof Boolean) {
                 buf.append(param);
-            else if (param instanceof String || param instanceof Character)
+            } else if (param instanceof String || param instanceof Character) {
                 buf.append("'").append(param).append("'");
-            else
+            } else {
                 buf.append("?");
+            }
         }
         return buf.toString();
     }
@@ -467,8 +486,9 @@ public final class SQLBuffer
      * Resolve our delayed subselects.
      */
     private void resolveSubselects() {
-        if (_subsels == null || _subsels.isEmpty())
+        if (_subsels == null || _subsels.isEmpty()) {
             return;
+        }
 
         // add subsels backwards so that the stored insertion points of
         // later subsels remain valid
@@ -476,10 +496,11 @@ public final class SQLBuffer
         SQLBuffer buf;
         for (int i = _subsels.size() - 1; i >= 0; i--) {
             sub = (Subselect) _subsels.get(i);
-            if (sub.count)
+            if (sub.count) {
                 buf = sub.select.toSelectCount();
-            else
+            } else {
                 buf = sub.select.toSelect(false, sub.fetch);
+            }
             buf.resolveSubselects();
             append(buf, sub.sqlIndex, sub.paramIndex, false, false);
         }
@@ -490,19 +511,15 @@ public final class SQLBuffer
      * Create and populate the parameters of a prepared statement using
      * the SQL in this buffer.
      */
-    public PreparedStatement prepareStatement(Connection conn)
-        throws SQLException {
-        return prepareStatement(conn, ResultSet.TYPE_FORWARD_ONLY,
-            ResultSet.CONCUR_READ_ONLY);
+    public PreparedStatement prepareStatement(Connection conn) throws SQLException {
+        return prepareStatement(conn, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
     }
 
     /**
      * Create and populate the parameters of a prepared statement using
      * the SQL in this buffer.
      */
-    public PreparedStatement prepareStatement(Connection conn, int rsType,
-        int rsConcur)
-        throws SQLException {
+    public PreparedStatement prepareStatement(Connection conn, int rsType, int rsConcur) throws SQLException {
         return prepareStatement(conn, null, rsType, rsConcur);
     }
 
@@ -510,31 +527,32 @@ public final class SQLBuffer
      * Create and populate the parameters of a prepred statement using the
      * SQL in this buffer and the given fetch configuration.
      */
-    public PreparedStatement prepareStatement(Connection conn,
-        JDBCFetchConfiguration fetch, int rsType, int rsConcur)
-        throws SQLException {
-        if (rsType == -1 && fetch == null)
+    public PreparedStatement prepareStatement(Connection conn, JDBCFetchConfiguration fetch, int rsType, int rsConcur)
+            throws SQLException {
+        if (rsType == -1 && fetch == null) {
             rsType = ResultSet.TYPE_FORWARD_ONLY;
-        else if (rsType == -1)
+        } else if (rsType == -1) {
             rsType = fetch.getResultSetType();
-        if (rsConcur == -1)
+        }
+        if (rsConcur == -1) {
             rsConcur = ResultSet.CONCUR_READ_ONLY;
+        }
 
         PreparedStatement stmnt;
-        if (rsType == ResultSet.TYPE_FORWARD_ONLY
-            && rsConcur == ResultSet.CONCUR_READ_ONLY)
+        if (rsType == ResultSet.TYPE_FORWARD_ONLY && rsConcur == ResultSet.CONCUR_READ_ONLY) {
             stmnt = conn.prepareStatement(getSQL());
-        else
+        } else {
             stmnt = conn.prepareStatement(getSQL(), rsType, rsConcur);
+        }
         try {
             setParameters(stmnt);
             if (fetch != null) {
-                if (fetch.getFetchBatchSize() > 0)
-                    stmnt.setFetchSize(
-                        _dict.getBatchFetchSize(fetch.getFetchBatchSize()));
-                if (rsType != ResultSet.TYPE_FORWARD_ONLY
-                    && fetch.getFetchDirection() != ResultSet.FETCH_FORWARD)
+                if (fetch.getFetchBatchSize() > 0) {
+                    stmnt.setFetchSize(_dict.getBatchFetchSize(fetch.getFetchBatchSize()));
+                }
+                if (rsType != ResultSet.TYPE_FORWARD_ONLY && fetch.getFetchDirection() != ResultSet.FETCH_FORWARD) {
                     stmnt.setFetchDirection(fetch.getFetchDirection());
+                }
             }
             return stmnt;
         } catch (SQLException se) {
@@ -550,19 +568,15 @@ public final class SQLBuffer
      * Create and populate the parameters of a prepared statement using
      * the SQL in this buffer.
      */
-    public CallableStatement prepareCall(Connection conn)
-        throws SQLException {
-        return prepareCall(conn, ResultSet.TYPE_FORWARD_ONLY,
-            ResultSet.CONCUR_READ_ONLY);
+    public CallableStatement prepareCall(Connection conn) throws SQLException {
+        return prepareCall(conn, ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY);
     }
 
     /**
      * Create and populate the parameters of a prepared statement using
      * the SQL in this buffer.
      */
-    public CallableStatement prepareCall(Connection conn, int rsType,
-        int rsConcur)
-        throws SQLException {
+    public CallableStatement prepareCall(Connection conn, int rsType, int rsConcur) throws SQLException {
         return prepareCall(conn, null, rsType, rsConcur);
     }
 
@@ -570,31 +584,32 @@ public final class SQLBuffer
      * Create and populate the parameters of a prepred statement using the
      * SQL in this buffer and the given fetch configuration.
      */
-    public CallableStatement prepareCall(Connection conn,
-        JDBCFetchConfiguration fetch, int rsType, int rsConcur)
-        throws SQLException {
-        if (rsType == -1 && fetch == null)
+    public CallableStatement prepareCall(Connection conn, JDBCFetchConfiguration fetch, int rsType, int rsConcur)
+            throws SQLException {
+        if (rsType == -1 && fetch == null) {
             rsType = ResultSet.TYPE_FORWARD_ONLY;
-        else if (rsType == -1)
+        } else if (rsType == -1) {
             rsType = fetch.getResultSetType();
-        if (rsConcur == -1)
+        }
+        if (rsConcur == -1) {
             rsConcur = ResultSet.CONCUR_READ_ONLY;
+        }
 
         CallableStatement stmnt;
-        if (rsType == ResultSet.TYPE_FORWARD_ONLY
-            && rsConcur == ResultSet.CONCUR_READ_ONLY)
+        if (rsType == ResultSet.TYPE_FORWARD_ONLY && rsConcur == ResultSet.CONCUR_READ_ONLY) {
             stmnt = conn.prepareCall(getSQL());
-        else
+        } else {
             stmnt = conn.prepareCall(getSQL(), rsType, rsConcur);
+        }
         try {
             setParameters(stmnt);
             if (fetch != null) {
-                if (fetch.getFetchBatchSize() > 0)
-                    stmnt.setFetchSize(
-                        _dict.getBatchFetchSize(fetch.getFetchBatchSize()));
-                if (rsType != ResultSet.TYPE_FORWARD_ONLY
-                    && fetch.getFetchDirection() != ResultSet.FETCH_FORWARD)
+                if (fetch.getFetchBatchSize() > 0) {
+                    stmnt.setFetchSize(_dict.getBatchFetchSize(fetch.getFetchBatchSize()));
+                }
+                if (rsType != ResultSet.TYPE_FORWARD_ONLY && fetch.getFetchDirection() != ResultSet.FETCH_FORWARD) {
                     stmnt.setFetchDirection(fetch.getFetchDirection());
+                }
             }
             return stmnt;
         } catch (SQLException se) {
@@ -610,10 +625,10 @@ public final class SQLBuffer
      * Populate the parameters of an existing PreparedStatement
      * with values from this buffer.
      */
-    public void setParameters(PreparedStatement ps)
-        throws SQLException {
-        if (_params == null)
+    public void setParameters(PreparedStatement ps) throws SQLException {
+        if (_params == null) {
             return;
+        }
 
         Column col;
         for (int i = 0; i < _params.size(); i++) {
@@ -638,14 +653,15 @@ public final class SQLBuffer
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof SQLBuffer))
+        }
+        if (!(other instanceof SQLBuffer)) {
             return false;
+        }
 
         SQLBuffer buf = (SQLBuffer) other;
-        return _sql.equals(buf._sql)
-            && Objects.equals(_params, buf._params);
+        return _sql.equals(buf._sql) && Objects.equals(_params, buf._params);
     }
 
     /**
@@ -656,8 +672,9 @@ public final class SQLBuffer
     public void addCastForParam(String oper, Val val) {
         if (_sql.charAt(_sql.length() - 1) == '?') {
             String castString = _dict.addCastAsType(oper, val);
-            if (castString != null)
+            if (castString != null) {
                 _sql.replace(_sql.length() - 1, _sql.length(), castString);
+            }
         }
     }
 
@@ -684,8 +701,9 @@ public final class SQLBuffer
         public int paramIndex;
 
         public Subselect clone(int sqlIndex, int paramIndex) {
-            if (sqlIndex == 0 && paramIndex == 0)
+            if (sqlIndex == 0 && paramIndex == 0) {
                 return this;
+            }
 
             Subselect sub = new Subselect();
             sub.select = select;

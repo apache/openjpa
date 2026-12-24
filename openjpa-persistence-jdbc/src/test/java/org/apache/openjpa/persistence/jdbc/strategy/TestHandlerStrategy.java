@@ -32,8 +32,12 @@ class TestHandlerStrategy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(MappedEntity.class, MapperEntity.class, "openjpa.jdbc.MappingDefaults",
-            "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict", CLEAR_TABLES);
+        super.setUp(
+                MappedEntity.class,
+                MapperEntity.class,
+                "openjpa.jdbc.MappingDefaults",
+                "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict",
+                CLEAR_TABLES);
     }
 
     /**

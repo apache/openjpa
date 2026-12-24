@@ -36,7 +36,6 @@ import java.lang.annotation.Target;
  * @since 1.1.0
  * @published
  */
-@Target({ TYPE })
+@Target({TYPE})
 @Retention(RUNTIME)
-public @interface ManagedInterface {
-}
+public @interface ManagedInterface {}

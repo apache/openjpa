@@ -35,39 +35,37 @@ import jakarta.persistence.ManyToOne;
  */
 @Entity
 public class Child {
-	@Id
-	@GeneratedValue
-	private String id;
+    @Id
+    @GeneratedValue
+    private String id;
 
-	private String name;
+    private String name;
 
-	@ManyToOne(fetch=FetchType.LAZY)
-	private Parent parent;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Parent parent;
 
-	/**
-	 * Restrict access to constructor for Parent to create the Child.
-	 */
-	public Child() {
+    /**
+     * Restrict access to constructor for Parent to create the Child.
+     */
+    public Child() {}
 
-	}
+    public String getId() {
+        return id;
+    }
 
-	public String getId() {
-		return id;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setName(String city) {
+        this.name = city;
+    }
 
-	public void setName(String city) {
-		this.name = city;
-	}
+    public Parent getParent() {
+        return parent;
+    }
 
-	public Parent getParent() {
-		return parent;
-	}
-
-	void setParent(Parent owner) {
-		this.parent = owner;
-	}
+    void setParent(Parent owner) {
+        this.parent = owner;
+    }
 }

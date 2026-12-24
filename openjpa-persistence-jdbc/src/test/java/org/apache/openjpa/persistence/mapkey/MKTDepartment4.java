@@ -53,8 +53,7 @@ public class MKTDepartment4 implements java.io.Serializable {
     @Transient
     private Map<Date, MKTEmbeddedEmployee> lastNameEmployees;
 
-    public MKTDepartment4() {
-    }
+    public MKTDepartment4() {}
 
     public MKTDepartment4(int id, String name) {
         this.id = id;

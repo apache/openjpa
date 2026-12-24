@@ -42,8 +42,7 @@ public class MapConvertedCodeEntity {
     @Convert(converter = CodeConverter.class, attributeName = "key")
     private Map<Code, String> codes = new HashMap<>();
 
-    public MapConvertedCodeEntity() {
-    }
+    public MapConvertedCodeEntity() {}
 
     public MapConvertedCodeEntity(long id) {
         this.id = id;

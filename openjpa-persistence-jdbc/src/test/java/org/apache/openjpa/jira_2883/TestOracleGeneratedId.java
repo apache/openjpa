@@ -38,8 +38,11 @@ import org.junit.jupiter.api.Test;
 class TestOracleGeneratedId extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, OracleGeneratedIdEntity.class,
-                "openjpa.jdbc.DBDictionary", "oracle(UseTriggersForAutoAssign=true, MaxAutoAssignNameLength=28, BatchLimit=100)");
+        super.setUp(
+                CLEAR_TABLES,
+                OracleGeneratedIdEntity.class,
+                "openjpa.jdbc.DBDictionary",
+                "oracle(UseTriggersForAutoAssign=true, MaxAutoAssignNameLength=28, BatchLimit=100)");
     }
 
     @Test
@@ -47,13 +50,13 @@ class TestOracleGeneratedId extends SingleEMFTestCase {
         EntityManager em = null;
         try {
             em = emf.createEntityManager();
-            assertFalse((((JDBCConfiguration) emf.getConfiguration()).
-                    getDBDictionaryInstance().supportsAutoAssign), "'supportsAutoAssign' should be turned OFF");
+            assertFalse(
+                    (((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign),
+                    "'supportsAutoAssign' should be turned OFF");
         } finally {
             if (em != null) {
                 em.close();
             }
         }
     }
-
 }

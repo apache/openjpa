@@ -29,7 +29,6 @@ import jakarta.persistence.IdClass;
  *
  * @author Abe White
  */
-
 @Entity
 @IdClass(CompoundAppIdPC.Idkey.class)
 public class CompoundAppIdPC {
@@ -68,16 +67,14 @@ public class CompoundAppIdPC {
 
     public static class Idkey implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public String pk1;
         public int pk2;
 
-        public Idkey() {
-        }
+        public Idkey() {}
 
         public Idkey(String str) {
-            int index = str.indexOf("/");
+            int index = str.indexOf('/');
             if (index != -1) {
                 pk2 = Integer.parseInt(str.substring(0, index));
                 pk1 = str.substring(index + 1);
@@ -91,18 +88,23 @@ public class CompoundAppIdPC {
 
         @Override
         public boolean equals(Object other) {
-            if (!(other instanceof Idkey))
+            if (!(other instanceof Idkey)) {
                 return false;
+            }
 
             Idkey id = (Idkey) other;
-            if (pk1 == null && id.pk1 != null)
+            if (pk1 == null && id.pk1 != null) {
                 return false;
-            if (pk1 != null && id.pk1 == null)
+            }
+            if (pk1 != null && id.pk1 == null) {
                 return false;
-            if (!(pk1 == id.pk1))
+            }
+            if (!(pk1 == id.pk1)) {
                 return false;
-            if (!(pk1.equals(id.pk1)))
+            }
+            if (!(pk1.equals(id.pk1))) {
                 return false;
+            }
 
             return true;
         }

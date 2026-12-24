@@ -18,14 +18,13 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-import jakarta.persistence.EntityManager;
-
-import java.util.Locale;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
+import java.util.Locale;
+
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.persistence.jdbc.sqlcache.Address;
 import org.apache.openjpa.persistence.jdbc.sqlcache.Person;
@@ -67,15 +66,14 @@ class TestUpdateWithSubSelect extends SQLListenerTestCase {
         em.getTransaction().begin();
         sql.clear();
         em.createQuery(jpql)
-          .setParameter("age", (short)25)
-          .setParameter("city", "SFO")
-          .executeUpdate();
+                .setParameter("age", (short) 25)
+                .setParameter("city", "SFO")
+                .executeUpdate();
         em.getTransaction().commit();
-        assertEquals(1,sql.size());
+        assertEquals(1, sql.size());
         String sqlString = sql.get(0).toUpperCase(Locale.ROOT).trim();
         assertTrue(sqlString.startsWith("UPDATE"));
         // assert JOIN condition
         assertTrue(sqlString.indexOf("T0.ADDRESS_ID = T1.ID") != -1);
     }
-
 }

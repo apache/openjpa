@@ -40,8 +40,7 @@ import org.opentest4j.AssertionFailedError;
 public class TestBigDecimals extends BaseKernelTest {
 
     @Test
-    void bigDecimalDataIntegrity()
-        throws Exception {
+    void bigDecimalDataIntegrity() throws Exception {
         try {
             BigDecimal bd = new BigDecimal(Math.random() * 10000000 + "");
             bd = bd.setScale(100);
@@ -49,24 +48,23 @@ public class TestBigDecimals extends BaseKernelTest {
                 bd = bd.movePointLeft(1);
                 bigDecimalTest(bd);
             }
-        }
-        catch (AssertionFailedError e) {
+        } catch (AssertionFailedError e) {
             bug(3, e, "Precision loss for BigDecimals");
         }
     }
-//    FixMe aokeke: Passes but takes a long time --commenting for resource sake
-//    @Test void bigBigDecimals()
-//        throws Exception {
-//        try {
-//            BigDecimal bd = new BigDecimal("1234567890."
-//                + "12345678901234567890123456789012345678901234567890"
-//                + "12345678901234567890123456789012345678901234567890");
-//
-//            bigDecimalTest(bd);
-//        } catch (AssertionFailedError e) {
-//            bug(3, e, "Precision loss for BigDecimals");
-//        }
-//    }
+    //    FixMe aokeke: Passes but takes a long time --commenting for resource sake
+    //    @Test void bigBigDecimals()
+    //        throws Exception {
+    //        try {
+    //            BigDecimal bd = new BigDecimal("1234567890."
+    //                + "12345678901234567890123456789012345678901234567890"
+    //                + "12345678901234567890123456789012345678901234567890");
+    //
+    //            bigDecimalTest(bd);
+    //        } catch (AssertionFailedError e) {
+    //            bug(3, e, "Precision loss for BigDecimals");
+    //        }
+    //    }
 
     public void bigDecimalTest(final BigDecimal bd) {
         OpenJPAEntityManager pm = null, pm2 = null;
@@ -86,12 +84,10 @@ public class TestBigDecimals extends BaseKernelTest {
             AllFieldTypesTest aftt2 = (AllFieldTypesTest) pm2.getObjectId(id);
 
             // why wouldn't they be two different objects?
-            assertNotSame(bd, aftt2.getTestBigDecimal(),
-                "identitcal field values");
+            assertNotSame(bd, aftt2.getTestBigDecimal(), "identitcal field values");
 
             // this should always succeed
-            assertEquals(bd,
-                aftt2.getTestBigDecimal().setScale(bd.scale()));
+            assertEquals(bd, aftt2.getTestBigDecimal().setScale(bd.scale()));
 
             // this will fail if we are losing scale
             assertEquals(bd, aftt2.getTestBigDecimal());
@@ -101,15 +97,15 @@ public class TestBigDecimals extends BaseKernelTest {
             bug(3, afe, "floating point precision loss");
         } finally {
             if (pm != null) {
-                //if (pm.getTransaction().isActive())
-                //rollbackTx(pm,());
+                // if (pm.getTransaction().isActive())
+                // rollbackTx(pm,());
                 endEm(pm);
             }
 
             if (pm2 != null) {
-                //if (pm2.getTransaction().isActive())
-                //rollbackTx(pm2,());
-                //pm2.close();
+                // if (pm2.getTransaction().isActive())
+                // rollbackTx(pm2,());
+                // pm2.close();
                 endEm(pm2);
             }
         }

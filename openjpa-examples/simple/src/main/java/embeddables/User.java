@@ -38,6 +38,7 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
+
     @Embedded
     ContactInfo contactInfo;
 
@@ -45,20 +46,19 @@ public class User {
     @ElementCollection
     @CollectionTable(name = "user_addresses")
     private Set<Address> addresses = new HashSet<>();
+
     @Basic
     private String user_name;
 
     @Basic
     private String user;
 
-    public User() {
-    }
+    public User() {}
 
     public User(ContactInfo c, String u_n, String u) {
         contactInfo = c;
         user = u;
         user_name = u_n;
-
     }
 
     public void addAddress(Address a) {

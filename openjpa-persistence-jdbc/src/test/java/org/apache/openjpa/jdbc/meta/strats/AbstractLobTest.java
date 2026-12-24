@@ -32,8 +32,8 @@ import jakarta.persistence.Query;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.datacache.DataCachePCData;
-import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DB2Dictionary;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.MariaDBDictionary;
 import org.apache.openjpa.jdbc.sql.MySQLDictionary;
 import org.apache.openjpa.meta.ClassMetaData;
@@ -49,7 +49,6 @@ import org.junit.jupiter.api.Test;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 public abstract class AbstractLobTest extends SingleEMFTestCase {
     protected static boolean firstTestExecuted;
 
@@ -64,10 +63,15 @@ public abstract class AbstractLobTest extends SingleEMFTestCase {
         // Test CREATE TABLE but only once to save time.
         Object clearOrDropTables = (firstTestExecuted) ? CLEAR_TABLES : DROP_TABLES;
         firstTestExecuted = true;
-        super.setUp(getLobEntityClass(), clearOrDropTables,
-            "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.ConnectionRetainMode", "transaction");
+        super.setUp(
+                getLobEntityClass(),
+                clearOrDropTables,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.ConnectionRetainMode",
+                "transaction");
     }
 
     protected void doInsert(LobEntity le) {
@@ -205,8 +209,7 @@ public abstract class AbstractLobTest extends SingleEMFTestCase {
     }
 
     @Test
-    void readingMultipleTimesWithASingleConnection()
-        throws Exception {
+    void readingMultipleTimesWithASingleConnection() throws Exception {
         doInsert(newLobEntity(createLobData(), 1));
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -239,8 +242,7 @@ public abstract class AbstractLobTest extends SingleEMFTestCase {
         ClassMetaData meta = JPAFacadeHelper.getMetaData(le);
         Object objectId = JPAFacadeHelper.toOpenJPAObjectId(meta, o);
         DataCachePCData pcd =
-            conf.getDataCacheManagerInstance()
-                .getSystemDataCache().get(objectId);
+                conf.getDataCacheManagerInstance().getSystemDataCache().get(objectId);
         assertFalse(pcd.isLoaded(meta.getField("stream").getIndex()));
         em.close();
     }
@@ -289,8 +291,7 @@ public abstract class AbstractLobTest extends SingleEMFTestCase {
 
     protected abstract Class getLobEntityClass();
 
-    protected abstract String getStreamContentAsString(Object o)
-        throws IOException;
+    protected abstract String getStreamContentAsString(Object o) throws IOException;
 
     protected abstract LobEntity newLobEntity(String s, int id);
 

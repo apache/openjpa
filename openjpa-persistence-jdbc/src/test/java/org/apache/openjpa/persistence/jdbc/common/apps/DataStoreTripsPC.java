@@ -20,7 +20,6 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 
 import jakarta.persistence.Entity;
 
-
 /**
  * <p>Persistent type used in testing.</p>
  *
@@ -32,8 +31,7 @@ public class DataStoreTripsPC {
     private int intField;
     private String stringField;
 
-    public DataStoreTripsPC() {
-    }
+    public DataStoreTripsPC() {}
 
     public DataStoreTripsPC(int i) {
         this.intField = i;

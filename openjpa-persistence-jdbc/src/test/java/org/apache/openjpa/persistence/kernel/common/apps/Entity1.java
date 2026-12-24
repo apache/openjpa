@@ -36,9 +36,9 @@ import jakarta.persistence.Version;
 @Entity
 @Table(name = "kernentity_1")
 @Inheritance(strategy = InheritanceType.JOINED)
-@SqlResultSetMapping(name = "NativeTestResult", entities = @EntityResult(
-    entityClass =
-        org.apache.openjpa.persistence.kernel.common.apps.Entity1.class))
+@SqlResultSetMapping(
+        name = "NativeTestResult",
+        entities = @EntityResult(entityClass = org.apache.openjpa.persistence.kernel.common.apps.Entity1.class))
 public class Entity1 implements Serializable {
 
     private static final long serialVersionUID = 2882935803066041165L;
@@ -53,14 +53,13 @@ public class Entity1 implements Serializable {
     @Basic
     protected int intField;
 
-    @OneToOne(cascade = { CascadeType.REMOVE, CascadeType.PERSIST })
+    @OneToOne(cascade = {CascadeType.REMOVE, CascadeType.PERSIST})
     protected Entity2 entity2Field;
 
     @Version
     protected int versionField;
 
-    public Entity1() {
-    }
+    public Entity1() {}
 
     public Entity1(long pk, String stringField, int intField) {
         this.pk = pk;
@@ -98,7 +97,6 @@ public class Entity1 implements Serializable {
 
     @Override
     public String toString() {
-        return ("PK: " + pk + " StringField: " + stringField + " IntField: " +
-            intField);
+        return ("PK: " + pk + " StringField: " + stringField + " IntField: " + intField);
     }
 }

@@ -30,7 +30,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Size;
 
-
 @Entity(name = "VSIZE")
 @Table(name = "SIZE_ENTITY")
 public class ConstraintSize implements Serializable {
@@ -46,8 +45,7 @@ public class ConstraintSize implements Serializable {
     @Size(min = 0, max = 10)
     private String myString;
 
-    private Map<String,String> myMap;  // @Size(1,2) constraint is on the getter
-
+    private Map<String, String> myMap; // @Size(1,2) constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -80,12 +78,10 @@ public class ConstraintSize implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintSize() {
-    }
+    public ConstraintSize() {}
 
     public long getId() {
         return id;
@@ -100,17 +96,16 @@ public class ConstraintSize implements Serializable {
     }
 
     @Size(min = 1, max = 2)
-    public Map<String,String> getMyMap() {
+    public Map<String, String> getMyMap() {
         return myMap;
     }
 
-    public void setMyMap(Map<String,String> m) {
+    public void setMyMap(Map<String, String> m) {
         myMap = m;
     }
 
-
     private void setInvalidMap() {
-        Map<String,String> m = new HashMap<>();
+        Map<String, String> m = new HashMap<>();
         m.put("a", "a value");
         m.put("b", "b value");
         m.put("c", "c value");
@@ -118,9 +113,8 @@ public class ConstraintSize implements Serializable {
     }
 
     private void setValidMap() {
-        Map<String,String> m = new HashMap<>();
+        Map<String, String> m = new HashMap<>();
         m.put("a", "a value");
         setMyMap(m);
     }
-
 }

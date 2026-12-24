@@ -40,10 +40,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Marc Prud'hommeaux
  */
-class GetMapValue
-    extends AbstractVal {
+class GetMapValue extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _map;
     private final Val _key;
@@ -77,8 +75,9 @@ class GetMapValue
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return _map.getType();
     }
 
@@ -91,21 +90,18 @@ class GetMapValue
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
         ExpState mapState = _map.initialize(sel, ctx, 0);
         ExpState keyState = _key.initialize(sel, ctx, 0);
-        return new GetMapValueExpState(sel.and(mapState.joins, keyState.joins),
-            mapState, keyState);
+        return new GetMapValueExpState(sel.and(mapState.joins, keyState.joins), mapState, keyState);
     }
 
     /**
      * Expression state.
      */
-    private static class GetMapValueExpState
-        extends ExpState {
+    private static class GetMapValueExpState extends ExpState {
 
         public final ExpState mapState;
         public final ExpState keyState;
 
-        public GetMapValueExpState(Joins joins, ExpState mapState,
-            ExpState keyState) {
+        public GetMapValueExpState(Joins joins, ExpState mapState, ExpState keyState) {
             super(joins);
             this.mapState = mapState;
             this.keyState = keyState;
@@ -113,23 +109,18 @@ class GetMapValue
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
         GetMapValueExpState gstate = (GetMapValueExpState) state;
         return _map.toDataStoreValue(sel, ctx, gstate.mapState, val);
     }
 
-
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-        sel.select(newSQLBuffer(sel, ctx, state).append(" AS ").append(_alias),
-            this);
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        sel.select(newSQLBuffer(sel, ctx, state).append(" AS ").append(_alias), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         GetMapValueExpState gstate = (GetMapValueExpState) state;
         _map.selectColumns(sel, ctx, gstate.mapState, true);
         _key.selectColumns(sel, ctx, gstate.keyState, true);
@@ -141,8 +132,7 @@ class GetMapValue
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(_alias, asc, false);
     }
 
@@ -154,15 +144,12 @@ class GetMapValue
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         GetMapValueExpState gstate = (GetMapValueExpState) state;
         _map.calculateValue(sel, ctx, gstate.mapState, null, null);
         _key.calculateValue(sel, ctx, gstate.keyState, null, null);
@@ -174,24 +161,27 @@ class GetMapValue
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
-        if (!(_map instanceof PCPath))
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
+        if (!(_map instanceof PCPath)) {
             throw new UnsupportedOperationException();
-        if (!(_key instanceof Const))
+        }
+        if (!(_key instanceof Const)) {
             throw new UnsupportedOperationException();
+        }
 
         GetMapValueExpState gstate = (GetMapValueExpState) state;
         PCPath map = (PCPath) _map;
         Object key = ((Const) _key).getValue(ctx, gstate.keyState);
         FieldMapping field = map.getFieldMapping(gstate.mapState);
-        if (!(field.getStrategy() instanceof LRSMapFieldStrategy))
+        if (!(field.getStrategy() instanceof LRSMapFieldStrategy)) {
             throw new UnsupportedOperationException();
+        }
 
         LRSMapFieldStrategy strat = (LRSMapFieldStrategy) field.getStrategy();
         ClassMapping[] clss = strat.getIndependentValueMappings(true);
-        if (clss != null && clss.length > 1)
+        if (clss != null && clss.length > 1) {
             throw RelationStrategies.unjoinable(field);
+        }
 
         ClassMapping cls = (clss == null || clss.length == 0) ? null : clss[0];
         ForeignKey fk = strat.getJoinForeignKey(cls);
@@ -200,16 +190,16 @@ class GetMapValue
         sql.append("(SELECT ");
         Column[] values = field.getElementMapping().getColumns();
         for (int i = 0; i < values.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 sql.append(", ");
+            }
             sql.append(values[i].getTable()).append(".").append(values[i]);
         }
         sql.append(" FROM ").append(values[0].getTable());
         sql.append(" WHERE ");
 
         // add in the joins
-        ContainerFieldStrategy.appendUnaliasedJoin(sql, sel, null,
-            ctx.store.getDBDictionary(), field, fk);
+        ContainerFieldStrategy.appendUnaliasedJoin(sql, sel, null, ctx.store.getDBDictionary(), field, fk);
         sql.append(" AND ");
 
         key = strat.toKeyDataStoreValue(key, ctx.store);
@@ -218,12 +208,11 @@ class GetMapValue
 
         for (int i = 0; i < cols.length; i++) {
             sql.append(cols[i].getTable()).append(".").append(cols[i]);
-            if (vals == null)
-                sql.append((key == null) ? " IS " : " = ").
-                    appendValue(key, cols[i]);
-            else
-                sql.append((vals[i] == null) ? " IS " : " = ").
-                    appendValue(vals[i], cols[i]);
+            if (vals == null) {
+                sql.append((key == null) ? " IS " : " = ").appendValue(key, cols[i]);
+            } else {
+                sql.append((vals[i] == null) ? " IS " : " = ").appendValue(vals[i], cols[i]);
+            }
         }
         sql.append(")");
     }

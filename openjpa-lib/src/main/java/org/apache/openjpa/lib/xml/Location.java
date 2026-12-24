@@ -46,14 +46,14 @@ public class Location {
      */
     public String getLocation(String format) {
         if (_locator == null) {
-            if (_nullOnNoLocator)
+            if (_nullOnNoLocator) {
                 return null;
+            }
             return _loc.get("no-locator").getMessage();
         }
-        return MessageFormat.format(format, new Object []{
-            _locator.getLineNumber(),
-            _locator.getColumnNumber(), _locator.getPublicId(),
-            _locator.getSystemId() });
+        return MessageFormat.format(format, new Object[] {
+            _locator.getLineNumber(), _locator.getColumnNumber(), _locator.getPublicId(), _locator.getSystemId()
+        });
     }
 
     public String getLocation() {

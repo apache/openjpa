@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.Exceptions;
@@ -34,16 +33,14 @@ import org.apache.openjpa.util.StoreException;
  *
  * @since 2.0.0
  */
-public class LockTimeoutException
-    extends jakarta.persistence.LockTimeoutException
-    implements Serializable, ExceptionInfo {
+public class LockTimeoutException extends jakarta.persistence.LockTimeoutException implements ExceptionInfo {
 
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
     private transient Object _failed = null;
     private transient Throwable[] _nested = null;
 
-    public LockTimeoutException(String msg, Throwable[] nested,  Object failed) {
+    public LockTimeoutException(String msg, Throwable[] nested, Object failed) {
         super(msg, nested == null ? null : nested[0], failed);
         _nested = nested;
         _failed = failed;
@@ -86,7 +83,9 @@ public class LockTimeoutException
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override
@@ -101,18 +100,15 @@ public class LockTimeoutException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
         _nested = (Throwable[]) in.readObject();
     }
 }
-

@@ -30,8 +30,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestInMemoryQueryMatchEscapes
-    extends SingleEMFTestCase {
+class TestInMemoryQueryMatchEscapes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -70,8 +69,7 @@ class TestInMemoryQueryMatchEscapes
         aft.setStringField("foozbar");
         em.persist(aft);
 
-        return (OpenJPAQuery) em.createQuery(
-            "select e from AllFieldTypes e where e.stringField " +
-            "like 'foox_bar' escape 'x'");
+        return (OpenJPAQuery)
+                em.createQuery("select e from AllFieldTypes e where e.stringField " + "like 'foox_bar' escape 'x'");
     }
 }

@@ -36,39 +36,65 @@ class TestMappingToolTemporal extends SingleEMTestCase {
 
     @Test
     void mappingToolTemporal() throws Exception {
-        ClassMapping mapping = (ClassMapping)
-            ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf))
-                .getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData("TemporalFieldTypes", getClass().getClassLoader(),
-                        true);
+        ClassMapping mapping = (ClassMapping) ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(emf))
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData("TemporalFieldTypes", getClass().getClassLoader(), true);
 
-        assertEquals(java.sql.Types.TIMESTAMP, mapping.getFieldMapping(
-               "dateDefaultField").getValueMapping().getColumns()[0].getType());
+        assertEquals(
+                java.sql.Types.TIMESTAMP,
+                mapping.getFieldMapping("dateDefaultField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.DATE, mapping.getFieldMapping(
-                "dateDateField").getValueMapping().getColumns()[0].getType());
+        assertEquals(
+                java.sql.Types.DATE,
+                mapping.getFieldMapping("dateDateField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.TIME, mapping.getFieldMapping(
-                "dateTimeField").getValueMapping().getColumns()[0].getType());
+        assertEquals(
+                java.sql.Types.TIME,
+                mapping.getFieldMapping("dateTimeField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.TIMESTAMP, mapping.getFieldMapping(
-                "dateTimestampField").getValueMapping().getColumns()[0]
-                .getType());
+        assertEquals(
+                java.sql.Types.TIMESTAMP,
+                mapping.getFieldMapping("dateTimestampField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.TIMESTAMP, mapping.getFieldMapping(
-                "calendarDefaultField").getValueMapping().getColumns()[0]
-                .getType());
+        assertEquals(
+                java.sql.Types.TIMESTAMP,
+                mapping.getFieldMapping("calendarDefaultField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.DATE, mapping.getFieldMapping(
-                "calendarDateField").getValueMapping().getColumns()[0]
-                .getType());
+        assertEquals(
+                java.sql.Types.DATE,
+                mapping.getFieldMapping("calendarDateField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.TIME, mapping.getFieldMapping(
-                "calendarTimeField").getValueMapping().getColumns()[0]
-                .getType());
+        assertEquals(
+                java.sql.Types.TIME,
+                mapping.getFieldMapping("calendarTimeField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
 
-        assertEquals(java.sql.Types.TIMESTAMP, mapping.getFieldMapping(
-                "calendarTimestampField").getValueMapping().getColumns()[0]
-                .getType());
+        assertEquals(
+                java.sql.Types.TIMESTAMP,
+                mapping.getFieldMapping("calendarTimestampField")
+                        .getValueMapping()
+                        .getColumns()[0]
+                        .getType());
     }
 }

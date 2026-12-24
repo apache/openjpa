@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class NonPKJoinPC2
-    extends NonPKJoinPC {
+public class NonPKJoinPC2 extends NonPKJoinPC {
 
     private String stringField;
 

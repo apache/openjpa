@@ -28,11 +28,11 @@ import jakarta.persistence.ManyToOne;
 
 @Embeddable
 public class ContactInfo {
-	@ManyToOne
-	Address address;
+    @ManyToOne
+    Address address;
 
-	// Bidirectional
-	@ManyToMany
+    // Bidirectional
+    @ManyToMany
     List<PhoneNumber> phoneNumbers = new ArrayList<>();
 
     @Embedded
@@ -47,18 +47,18 @@ public class ContactInfo {
     }
 
     public Address getAddress() {
-    	return address;
+        return address;
     }
 
     public void setAddress(Address address) {
-    	this.address = address;
+        this.address = address;
     }
 
     public EmergencyContactInfo getEmergencyContactInfo() {
-    	return ecInfo;
+        return ecInfo;
     }
 
     public void setEmergencyContactInfo(EmergencyContactInfo ecInfo) {
-    	this.ecInfo = ecInfo;
+        this.ecInfo = ecInfo;
     }
 }

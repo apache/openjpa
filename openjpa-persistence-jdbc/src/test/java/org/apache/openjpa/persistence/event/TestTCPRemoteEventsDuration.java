@@ -42,10 +42,10 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestTCPRemoteEventsDuration extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestTCPRemoteEventsDuration.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestTCPRemoteEventsDuration.class.getCanonicalName());
 
     public TestTCPRemoteEventsDuration() {
         super("eventcactusapp");
@@ -56,9 +56,8 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
         deleteAll(RuntimeTest1.class);
     }
 
-    public void tearDownTestClass()
-        throws Exception {
-        //super.tearDownTestClass();
+    public void tearDownTestClass() throws Exception {
+        // super.tearDownTestClass();
     }
 
     // FYI For 1000 objects with MySQL -- 1005 transactions,
@@ -70,32 +69,28 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
     @Test
     void durationDifference() {
         // create a non-cluserted, single pmf
-        OpenJPAEntityManagerFactory factorySingle = createDistinctFactory(
-            null, "");
+        OpenJPAEntityManagerFactory factorySingle = createDistinctFactory(null, "");
         EntityManager pmSingle = factorySingle.createEntityManager();
 
         // Create 2 pmfs that are using RCPTCP. run same benachmark of
         // transactions
-        OpenJPAEntityManagerFactory senderFactory1TCP =
-            createDistinctFactory(TCPRemoteCommitProvider.class,
-                "MaxTotal=4, RecoveryTimeMillis=1000, Port=5636, " +
-                    "Addresses=127.0.0.1:5636;127.0.0.1:6636");
+        OpenJPAEntityManagerFactory senderFactory1TCP = createDistinctFactory(
+                TCPRemoteCommitProvider.class,
+                "MaxTotal=4, RecoveryTimeMillis=1000, Port=5636, " + "Addresses=127.0.0.1:5636;127.0.0.1:6636");
         OpenJPAEntityManagerFactory factory2TCP = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
+                TCPRemoteCommitProvider.class, "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
 
         // Register a RCEListener with the RCEM. The RCEListener
         // will record the number of
         // a,d, and u recevied when the sender PM performs commits.
-        RemoteCommitListenerTestImpl listenerAtReceiver
-            = new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) factory2TCP).getConfiguration()
-            .getRemoteCommitEventManager().
-            addListener(listenerAtReceiver);
+        RemoteCommitListenerTestImpl listenerAtReceiver = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) factory2TCP)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listenerAtReceiver);
 
         logger.fine("-------------------");
-        logger.fine("3 PMFs created, 1 as standalone, and 2 acting " +
-            "as a cluster using ports 5636 and 6636");
+        logger.fine("3 PMFs created, 1 as standalone, and 2 acting " + "as a cluster using ports 5636 and 6636");
         // This call is a "throw away" run to seed caches, etc.
         doTransactions(pmSingle, NUM_OBJECTS);
 
@@ -105,21 +100,19 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
         }
         benchmarkSingle /= NUM_TO_AVERAGE;
 
-        EntityManager pmOneThread =
-            senderFactory1TCP.createEntityManager();
-        double benchmarkClusterOneThread = doTransactions(pmOneThread,
-            NUM_OBJECTS);
+        EntityManager pmOneThread = senderFactory1TCP.createEntityManager();
+        double benchmarkClusterOneThread = doTransactions(pmOneThread, NUM_OBJECTS);
         pmOneThread.close();
 
-        Duration timeThreaded = new Duration("For " + NUM_CONCURRENT +
-            " concurrent threads performing Adds, removes, and dletes for " +
-            NUM_OBJECTS + " objects.");
+        Duration timeThreaded =
+                new Duration("For " + NUM_CONCURRENT + " concurrent threads performing Adds, removes, and dletes for "
+                        + NUM_OBJECTS
+                        + " objects.");
 
         Thread[] concurrentThreads = new Thread[NUM_CONCURRENT];
         timeThreaded.start();
         for (int i = 0; i < NUM_CONCURRENT; i++) {
-            Worker worker = new Worker
-                (senderFactory1TCP.createEntityManager());
+            Worker worker = new Worker(senderFactory1TCP.createEntityManager());
             concurrentThreads[i] = new Thread(worker);
             concurrentThreads[i].start();
         }
@@ -135,31 +128,28 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
         timeThreaded.stop();
         double benchmarkCluster = timeThreaded.getDurationAsSeconds();
 
-        logger.fine("For " + NUM_OBJECTS + " objects, and " +
-            NUM_CONCURRENT + " concurrent threads, the receiving pmf of the " +
-            "cluster received :" +
-            listenerAtReceiver.totalAddedClasses + " claases adds, " +
-            listenerAtReceiver.totalDeleted + " deletes, " +
-            listenerAtReceiver.totalUpdated + " updates");
-        logger.fine(
-            "\nSingle pmf - " + benchmarkSingle +
-                "(s).\n Clustered pmfs (one worker thread) -"
-                + benchmarkClusterOneThread +
-                "(s).\n Clustered pmfs (" + NUM_CONCURRENT
+        logger.fine("For " + NUM_OBJECTS + " objects, and " + NUM_CONCURRENT
+                + " concurrent threads, the receiving pmf of the " + "cluster received :"
+                + listenerAtReceiver.totalAddedClasses
+                + " claases adds, " + listenerAtReceiver.totalDeleted
+                + " deletes, " + listenerAtReceiver.totalUpdated
+                + " updates");
+        logger.fine("\nSingle pmf - " + benchmarkSingle + "(s).\n Clustered pmfs (one worker thread) -"
+                + benchmarkClusterOneThread + "(s).\n Clustered pmfs ("
+                + NUM_CONCURRENT
                 + " threads - " + benchmarkCluster + "(s).\n");
 
         Thread.currentThread();
         Thread.yield();
-        Assertions.assertDoesNotThrow(() -> {
-            Thread.currentThread();
-            Thread.sleep((int) 500);
-        }, "unexecpted exception during pause");
-        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS,
-            listenerAtReceiver.totalAddedClasses);
-        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS,
-            listenerAtReceiver.totalDeleted);
-        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS,
-            listenerAtReceiver.totalUpdated);
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    Thread.currentThread();
+                    Thread.sleep((int) 500);
+                },
+                "unexecpted exception during pause");
+        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS, listenerAtReceiver.totalAddedClasses);
+        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS, listenerAtReceiver.totalDeleted);
+        assertEquals((NUM_CONCURRENT + 1) * NUM_OBJECTS, listenerAtReceiver.totalUpdated);
 
         // shutdown
         pmSingle.close();
@@ -170,12 +160,11 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
     }
 
     /*
-      *	Worker thread that takes ownership of a PM to perform
-      *	transactions. Once transactions are complete the tread
-      *	will close the PM and end.
-      */
-    private class Worker
-        implements Runnable {
+     *	Worker thread that takes ownership of a PM to perform
+     *	transactions. Once transactions are complete the tread
+     *	will close the PM and end.
+     */
+    private class Worker implements Runnable {
 
         private EntityManager _pm;
 
@@ -193,8 +182,7 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
     protected double doTransactions(EntityManager pm, int numObjects) {
         // Perform a series of transactions  that will trigger
         // adds, deletes, and udpates
-        Duration timeToAMD = new Duration(
-            "Adds, removes, and dletes for " + numObjects + " objects.");
+        Duration timeToAMD = new Duration("Adds, removes, and dletes for " + numObjects + " objects.");
         timeToAMD.start();
 
         // create objects
@@ -233,38 +221,34 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
 
     static int _fetchGroupSerial = 0;
 
-    protected OpenJPAEntityManagerFactory createDistinctFactory(
-        Class providerClass, String classProps1) {
+    protected OpenJPAEntityManagerFactory createDistinctFactory(Class providerClass, String classProps1) {
         String transmit = "TransmitPersistedObjectIds=true";
-        if (classProps1 == null || classProps1.length() == 0)
+        if (classProps1 == null || classProps1.isEmpty()) {
             classProps1 = transmit;
-        else
+        } else {
             classProps1 += "," + transmit;
+        }
 
         Map propsMap;
         if (providerClass != null) {
 
             propsMap = new HashMap();
-            propsMap.put("openjpa.RemoteCommitProvider", Configurations.
-                getPlugin(providerClass.getName(), classProps1));
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put(
+                    "openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps1));
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         } else {
             // No RCP
 
             propsMap = new HashMap();
-            propsMap.put("openjpa.RemoteCommitProvider",
-                "sjvm(TransmitPersistedObjectIds=true)");
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put("openjpa.RemoteCommitProvider", "sjvm(TransmitPersistedObjectIds=true)");
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         }
         _fetchGroupSerial += 1;
 
         return getEmf(propsMap);
     }
 
-    protected static class RemoteCommitListenerTestImpl
-        implements RemoteCommitListener {
+    protected static class RemoteCommitListenerTestImpl implements RemoteCommitListener {
 
         Collection addClasses;
         Collection added;
@@ -286,7 +270,6 @@ public class TestTCPRemoteEventsDuration extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 }

@@ -32,13 +32,11 @@ import org.apache.openjpa.persistence.DataCache;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "TYP")
 @DataCache(name = "not-the-default-cache")
-public class CacheObjectC
-    implements CacheObjectInterface {
+public class CacheObjectC implements CacheObjectInterface {
 
     private String str = null;
 
-    public CacheObjectC() {
-    }
+    public CacheObjectC() {}
 
     public CacheObjectC(String s) {
         this.str = s;

@@ -27,9 +27,7 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class ToLowerCase
-    extends Val {
-
+class ToLowerCase extends Val {
 
     private static final long serialVersionUID = 1L;
     private final Val _val;
@@ -47,12 +45,10 @@ class ToLowerCase
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val.eval(candidate, orig, ctx, params).toString().toLowerCase(Locale.ROOT);
     }
 

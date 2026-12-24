@@ -38,8 +38,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  * Returns the date or time part of a given temporal.
  *
  */
-public class ExtractDateTimePart
-    extends AbstractVal {
+public class ExtractDateTimePart extends AbstractVal {
 
     private static final long serialVersionUID = 1L;
     private final Val _val;
@@ -89,22 +88,21 @@ public class ExtractDateTimePart
     @Override
     public void setImplicitType(Class type) {
         if ((_part == DateTimeExtractPart.DATE && type == LocalDate.class)
-            || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
+                || (_part == DateTimeExtractPart.TIME && type == LocalTime.class)) {
             _type = type;
         }
     }
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState valueState =  _val.initialize(sel, ctx, 0);
+        ExpState valueState = _val.initialize(sel, ctx, 0);
         return new ExtractDateTimePartExpState(valueState.joins, valueState);
     }
 
     /**
      * Expression state.
      */
-    private static class ExtractDateTimePartExpState
-        extends ExpState {
+    private static class ExtractDateTimePartExpState extends ExpState {
 
         public final ExpState valueState;
 
@@ -115,8 +113,7 @@ public class ExtractDateTimePart
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -132,8 +129,7 @@ public class ExtractDateTimePart
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -145,15 +141,12 @@ public class ExtractDateTimePart
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         ExtractDateTimePartExpState edtstate = (ExtractDateTimePartExpState) state;
         _val.calculateValue(sel, ctx, edtstate.valueState, null, null);
     }
@@ -164,8 +157,7 @@ public class ExtractDateTimePart
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         ExtractDateTimePartExpState edtstate = (ExtractDateTimePartExpState) state;
         String func = ctx.store.getDBDictionary().getExtractDateTimePartFunction(_part);
         int start = 0;
@@ -189,4 +181,3 @@ public class ExtractDateTimePart
         return Val.EXTRACTDTP_VAL;
     }
 }
-

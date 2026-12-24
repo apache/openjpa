@@ -103,21 +103,22 @@ public class TestConnectionRetainModeWarning extends AbstractPersistenceTestCase
     @Test
     void infoMessage() {
         EntityManagerFactory emf =
-            createEMF("openjpa.Log", this.getClass().getCanonicalName(), "openjpa.ConnectionRetainMode", "always");
+                createEMF("openjpa.Log", this.getClass().getCanonicalName(), "openjpa.ConnectionRetainMode", "always");
 
         assertNotNull(emf);
-        assertMessageContains(_loc.get("retain-always", getPersistenceUnitName()).toString());
+        assertMessageContains(
+                _loc.get("retain-always", getPersistenceUnitName()).toString());
         emf.close();
     }
 
     @Test
     void infoMessageNotFound() {
-        EntityManagerFactory emf =
-            createEMF("openjpa.Log", this.getClass().getCanonicalName(), "openjpa.ConnectionRetainMode", "on-demand");
+        EntityManagerFactory emf = createEMF(
+                "openjpa.Log", this.getClass().getCanonicalName(), "openjpa.ConnectionRetainMode", "on-demand");
 
         assertNotNull(emf);
-        assertMessageNotFound(_loc.get("retain-always", getPersistenceUnitName()).toString());
+        assertMessageNotFound(
+                _loc.get("retain-always", getPersistenceUnitName()).toString());
         emf.close();
     }
-
 }

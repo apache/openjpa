@@ -30,16 +30,13 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class FlatClassStrategy
-    extends AbstractClassStrategy {
+public class FlatClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "flat";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FlatClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(FlatClassStrategy.class);
 
     @Override
     public String getAlias() {
@@ -49,18 +46,19 @@ public class FlatClassStrategy
     @Override
     public void map(boolean adapt) {
         ClassMapping sup = cls.getMappedPCSuperclassMapping();
-        if (sup == null || cls.getEmbeddingMetaData() != null)
+        if (sup == null || cls.getEmbeddingMetaData() != null) {
             throw new MetaDataException(_loc.get("not-sub", cls));
+        }
 
         ClassMappingInfo info = cls.getMappingInfo();
         info.assertNoSchemaComponents(cls, true);
 
         if (!DBIdentifier.isNull(info.getTableIdentifier())) {
-            Table table = info.createTable(cls, null, info.getSchemaIdentifier(),
-                info.getTableIdentifier(), false);
-            if (table != sup.getTable())
-                throw new MetaDataException(_loc.get("flat-table", cls,
-                    table.getFullName(), sup.getTable().getFullName()));
+            Table table = info.createTable(cls, null, info.getSchemaIdentifier(), info.getTableIdentifier(), false);
+            if (table != sup.getTable()) {
+                throw new MetaDataException(_loc.get(
+                        "flat-table", cls, table.getFullName(), sup.getTable().getFullName()));
+            }
         }
 
         cls.setTable(sup.getTable());

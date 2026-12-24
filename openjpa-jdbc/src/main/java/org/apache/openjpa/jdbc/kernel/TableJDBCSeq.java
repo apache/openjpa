@@ -61,7 +61,6 @@ import org.apache.openjpa.meta.JavaTypes;
 import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.UserException;
 
-
 ////////////////////////////////////////////////////////////
 // NOTE: Do not change property names; see SequenceMetaData
 // and SequenceMapping for standard property names.
@@ -82,8 +81,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     public static final String ACTION_SET = "set";
     public static final String DEFAULT_TABLE = "OPENJPA_SEQUENCE_TABLE";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (TableJDBCSeq.class);
+    private static final Localizer _loc = Localizer.forPackage(TableJDBCSeq.class);
 
     private transient JDBCConfiguration _conf = null;
     private transient Log _log = null;
@@ -171,7 +169,8 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * <code>ID</code>.
      */
     public void setPrimaryKeyColumn(String primaryKeyColumn) {
-        _pkColumnName = DBIdentifier.newColumn(primaryKeyColumn, _conf.getDBDictionaryInstance().delimitAll());
+        _pkColumnName = DBIdentifier.newColumn(
+                primaryKeyColumn, _conf.getDBDictionaryInstance().delimitAll());
     }
 
     /**
@@ -218,12 +217,13 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * a '|' character. This method parses it back to array of Strings.
      */
     public void setUniqueColumns(String columnNames) {
-    	_uniqueColumnNames = (StringUtil.isEmpty(columnNames))
-    		? null : DBIdentifier.split(columnNames, DBIdentifierType.COLUMN, IdentifierUtil.BAR);
+        _uniqueColumnNames = (StringUtil.isEmpty(columnNames))
+                ? null
+                : DBIdentifier.split(columnNames, DBIdentifierType.COLUMN, IdentifierUtil.BAR);
     }
 
     public String getUniqueColumns() {
-    	return Normalizer.joinNames(DBIdentifier.toStringArray(_uniqueColumnNames), IdentifierUtil.BAR);
+        return Normalizer.joinNames(DBIdentifier.toStringArray(_uniqueColumnNames), IdentifierUtil.BAR);
     }
 
     /**
@@ -247,14 +247,12 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
         buildTable();
     }
-
 
     @Override
     public void addSchema(ClassMapping mapping, SchemaGroup group) {
@@ -303,8 +301,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             // Column.
             _pkColumn.resetTableIdentifier(QualifiedDBIdentifier.newPath(schemaName, _pkColumn.getTableIdentifier()));
             // some databases require to create an index for the sequence table
-            _conf.getDBDictionaryInstance().createIndexIfNecessary(schema,
-                    _table, _pkColumn);
+            _conf.getDBDictionaryInstance().createIndexIfNecessary(schema, _table, _pkColumn);
         }
     }
 
@@ -324,34 +321,32 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     protected Object nextInternal(JDBCStore store, ClassMapping mapping) throws Exception {
         // if needed, grab the next handful of ids
         Status stat = getStatus(mapping);
-        if (stat == null)
-            throw new InvalidStateException(_loc.get("bad-seq-type",
-                getClass(), mapping));
+        if (stat == null) {
+            throw new InvalidStateException(_loc.get("bad-seq-type", getClass(), mapping));
+        }
 
         while (true) {
             synchronized (stat) {
                 // make sure seq is at least 1, since autoassigned ids of 0 can
                 // conflict with uninitialized values
                 stat.seq = Math.max(stat.seq, 1);
-                if (stat.seq < stat.max)
+                if (stat.seq < stat.max) {
                     return stat.seq++;
+                }
                 allocateSequence(store, mapping, stat, _alloc, true);
             }
         }
     }
 
     @Override
-    protected Object currentInternal(JDBCStore store, ClassMapping mapping)
-        throws Exception {
+    protected Object currentInternal(JDBCStore store, ClassMapping mapping) throws Exception {
         if (current == null) {
-            CurrentSequenceRunnable runnable =
-                new CurrentSequenceRunnable(store, mapping);
+            CurrentSequenceRunnable runnable = new CurrentSequenceRunnable(store, mapping);
             try {
                 if (suspendInJTA()) {
                     // NotSupportedException is wrapped in a StoreException by
                     // the caller.
-                    _conf.getManagedRuntimeInstance().doNonTransactionalWork(
-                            runnable);
+                    _conf.getManagedRuntimeInstance().doNonTransactionalWork(runnable);
                 } else {
                     runnable.run();
                 }
@@ -363,19 +358,19 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     }
 
     @Override
-    protected void allocateInternal(int count, JDBCStore store,
-        ClassMapping mapping)
-        throws SQLException {
+    protected void allocateInternal(int count, JDBCStore store, ClassMapping mapping) throws SQLException {
         Status stat = getStatus(mapping);
-        if (stat == null)
+        if (stat == null) {
             return;
+        }
 
         while (true) {
             int available;
             synchronized (stat) {
                 available = (int) (stat.max - stat.seq);
-                if (available >= count)
+                if (available >= count) {
                     return;
+                }
             }
             allocateSequence(store, mapping, stat, count - available, false);
         }
@@ -387,7 +382,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      */
     protected Status getStatus(ClassMapping mapping) {
         Status status = _stat.get(mapping);
-        if (status == null){
+        if (status == null) {
             status = new Status();
             Status tStatus = _stat.putIfAbsent(mapping, status);
             // This can happen if another thread calls .put(..) sometime after our call to get. Return
@@ -430,8 +425,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         if (!DBIdentifier.isEmpty(path.getSchemaName())) {
             schemaName = path.getSchemaName();
             tableName = path.getUnqualifiedName();
-        }
-        else {
+        } else {
             tableName = _table;
         }
 
@@ -448,10 +442,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         PrimaryKey pk = table.addPrimaryKey();
         pk.addColumn(_pkColumn);
 
-        DBIdentifier _delimitedSeqColumnName = dict.delimitAll() ?
-                DBIdentifier.newColumn(this._seqColumnName.getName(), true) : this._seqColumnName;
-        _seqColumn = table.addColumn(dict.getValidColumnName
-            (_delimitedSeqColumnName, table));
+        DBIdentifier _delimitedSeqColumnName =
+                dict.delimitAll() ? DBIdentifier.newColumn(this._seqColumnName.getName(), true) : this._seqColumnName;
+        _seqColumn = table.addColumn(dict.getValidColumnName(_delimitedSeqColumnName, table));
         _seqColumn.setType(dict.getPreferredType(Types.BIGINT));
         _seqColumn.setJavaType(JavaTypes.LONG);
 
@@ -460,18 +453,17 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             if (DBIdentifier.isEmpty(uniqueName)) {
                 uniqueName = dict.getValidUniqueName(DBIdentifier.newConstraint("UNQ"), table);
             }
-    		Unique u = table.addUnique(uniqueName);
+            Unique u = table.addUnique(uniqueName);
             u.setOptions(_uniqueConstraintOptions);
-    		for (DBIdentifier columnName : _uniqueColumnNames) {
-    			if (!table.containsColumn(columnName, _conf.getDBDictionaryInstance()))
-                    throw new UserException(_loc.get("unique-missing-column",
-                            columnName, table.getIdentifier(),
-                            table.getColumnNames()));
-    			Column col = table.getColumn(columnName);
-    			u.addColumn(col);
-    		}
+            for (DBIdentifier columnName : _uniqueColumnNames) {
+                if (!table.containsColumn(columnName, _conf.getDBDictionaryInstance())) {
+                    throw new UserException(_loc.get(
+                            "unique-missing-column", columnName, table.getIdentifier(), table.getColumnNames()));
+                }
+                Column col = table.getColumn(columnName);
+                u.addColumn(col);
+            }
         }
-
     }
 
     /**
@@ -535,8 +527,11 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         for (int i = 0; i < cols.length; i++) {
             DBIdentifier columnName = templateColumns[i].getIdentifier();
             if (!table.containsColumn(columnName, dict)) {
-                throw new UserException(_loc.get("index-missing-column",
-                    columnName, table.getIdentifier(), Arrays.toString(table.getColumnNames())));
+                throw new UserException(_loc.get(
+                        "index-missing-column",
+                        columnName,
+                        table.getIdentifier(),
+                        Arrays.toString(table.getColumnNames())));
             }
             cols[i] = table.getColumn(columnName);
         }
@@ -562,22 +557,17 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     /**
      * Updates the max available sequence value.
      */
-    private void allocateSequence(JDBCStore store, ClassMapping mapping,
-            Status stat, int alloc, boolean updateStatSeq) throws SQLException {
-        Runnable runnable =
-            new AllocateSequenceRunnable(
-                    store, mapping, stat, alloc, updateStatSeq);
+    private void allocateSequence(JDBCStore store, ClassMapping mapping, Status stat, int alloc, boolean updateStatSeq)
+            throws SQLException {
+        Runnable runnable = new AllocateSequenceRunnable(store, mapping, stat, alloc, updateStatSeq);
         try {
             if (suspendInJTA()) {
                 // NotSupportedException is wrapped in a StoreException by
                 // the caller.
                 try {
-                _conf.getManagedRuntimeInstance().doNonTransactionalWork(
-                        runnable);
-                }
-                catch(NotSupportedException nse) {
-                    SQLException sqlEx = new SQLException(
-                            nse.getLocalizedMessage(), nse);
+                    _conf.getManagedRuntimeInstance().doNonTransactionalWork(runnable);
+                } catch (NotSupportedException nse) {
+                    SQLException sqlEx = new SQLException(nse.getLocalizedMessage(), nse);
                     throw sqlEx;
                 }
             } else {
@@ -585,10 +575,11 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             }
         } catch (RuntimeException re) {
             Throwable e = re.getCause();
-            if(e instanceof SQLException )
+            if (e instanceof SQLException) {
                 throw (SQLException) e;
-            else
+            } else {
                 throw re;
+            }
         }
     }
 
@@ -601,29 +592,36 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * @param conn
      *            Connection used issue SQL statements.
      */
-    private void insertSequence(ClassMapping mapping, Connection conn)
-        throws SQLException {
+    private void insertSequence(ClassMapping mapping, Connection conn) throws SQLException {
 
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("insert-seq"));
+        }
 
         Object pk = getPrimaryKey(mapping);
-        if (pk == null)
-            throw new InvalidStateException(_loc.get("bad-seq-type",
-                getClass(), mapping));
+        if (pk == null) {
+            throw new InvalidStateException(_loc.get("bad-seq-type", getClass(), mapping));
+        }
 
         DBDictionary dict = _conf.getDBDictionaryInstance();
         DBIdentifier tableName = resolveTableIdentifier(mapping, _pkColumn.getTable());
-        SQLBuffer insert = new SQLBuffer(dict).append("INSERT INTO ").
-            append(tableName).append(" (").
-            append(_pkColumn).append(", ").append(_seqColumn).
-            append(") VALUES (").
-            appendValue(pk, _pkColumn).append(", ").
-            appendValue(_intValue, _seqColumn).append(")");
+        SQLBuffer insert = new SQLBuffer(dict)
+                .append("INSERT INTO ")
+                .append(tableName)
+                .append(" (")
+                .append(_pkColumn)
+                .append(", ")
+                .append(_seqColumn)
+                .append(") VALUES (")
+                .appendValue(pk, _pkColumn)
+                .append(", ")
+                .appendValue(_intValue, _seqColumn)
+                .append(")");
 
         boolean wasAuto = conn.getAutoCommit();
-        if (!wasAuto && !suspendInJTA())
+        if (!wasAuto && !suspendInJTA()) {
             conn.setAutoCommit(true);
+        }
 
         PreparedStatement stmnt = null;
         try {
@@ -631,10 +629,15 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             dict.setTimeouts(stmnt, _conf, true);
             executeUpdate(_conf, conn, stmnt, insert, Row.ACTION_INSERT);
         } finally {
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se) {}
-            if (!wasAuto && !suspendInJTA())
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (!wasAuto && !suspendInJTA()) {
                 conn.setAutoCommit(false);
+            }
         }
     }
 
@@ -650,25 +653,36 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * @return The current sequence value, or <code>SEQUENCE_NOT_FOUND</code>
      *         if the sequence could not be found.
      */
-    protected long getSequence(ClassMapping mapping, Connection conn)
-        throws SQLException {
-        if (_log.isTraceEnabled())
+    protected long getSequence(ClassMapping mapping, Connection conn) throws SQLException {
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("get-seq"));
+        }
 
         Object pk = getPrimaryKey(mapping);
-        if (pk == null)
+        if (pk == null) {
             return -1;
+        }
 
         DBDictionary dict = _conf.getDBDictionaryInstance();
         SQLBuffer sel = new SQLBuffer(dict).append(_seqColumn);
-        SQLBuffer where = new SQLBuffer(dict).append(_pkColumn).append(" = ").
-            appendValue(pk, _pkColumn);
+        SQLBuffer where = new SQLBuffer(dict).append(_pkColumn).append(" = ").appendValue(pk, _pkColumn);
         DBIdentifier tableName = resolveTableIdentifier(mapping, _seqColumn.getTable());
         SQLBuffer tables = new SQLBuffer(dict).append(tableName);
 
-        SQLBuffer select = dict.toSelect(sel, null, tables, where, null, null,
-                null, false, dict.supportsSelectForUpdate, 0, Long.MAX_VALUE,
-                false, true);
+        SQLBuffer select = dict.toSelect(
+                sel,
+                null,
+                tables,
+                where,
+                null,
+                null,
+                null,
+                false,
+                dict.supportsSelectForUpdate,
+                0,
+                Long.MAX_VALUE,
+                false,
+                true);
 
         PreparedStatement stmnt = null;
         ResultSet rs = null;
@@ -678,10 +692,18 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             rs = executeQuery(_conf, conn, stmnt, select);
             return getSequence(rs, dict);
         } finally {
-            if (rs != null)
-                try { rs.close(); } catch (SQLException se) {}
-            if (stmnt != null)
-                try { stmnt.close(); } catch (SQLException se) {}
+            if (rs != null) {
+                try {
+                    rs.close();
+                } catch (SQLException se) {
+                }
+            }
+            if (stmnt != null) {
+                try {
+                    stmnt.close();
+                } catch (SQLException se) {
+                }
+            }
         }
     }
 
@@ -691,54 +713,66 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * @return true if the sequence was updated, false if no sequence
      * row existed for this mapping
      */
-    protected boolean setSequence(ClassMapping mapping, Status stat, int inc,
-        boolean updateStatSeq, Connection conn)
-        throws SQLException {
-        if (_log.isTraceEnabled())
+    protected boolean setSequence(ClassMapping mapping, Status stat, int inc, boolean updateStatSeq, Connection conn)
+            throws SQLException {
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("update-seq"));
+        }
 
         Object pk = getPrimaryKey(mapping);
-        if (pk == null)
-            throw new InvalidStateException(_loc.get("bad-seq-type",
-                getClass(), mapping));
+        if (pk == null) {
+            throw new InvalidStateException(_loc.get("bad-seq-type", getClass(), mapping));
+        }
 
         DBDictionary dict = _conf.getDBDictionaryInstance();
-        SQLBuffer where = new SQLBuffer(dict).append(_pkColumn).append(" = ").
-            appendValue(pk, _pkColumn);
+        SQLBuffer where = new SQLBuffer(dict).append(_pkColumn).append(" = ").appendValue(pk, _pkColumn);
 
         // loop until we have a successful atomic select/update sequence
         long cur = 0;
         PreparedStatement stmnt;
         ResultSet rs;
         SQLBuffer upd;
-        for (int updates = 0; updates == 0;) {
+        for (int updates = 0; updates == 0; ) {
             stmnt = null;
             rs = null;
             try {
                 cur = getSequence(mapping, conn);
-                if (cur == -1)
+                if (cur == -1) {
                     return false;
+                }
 
                 // update the value
                 upd = new SQLBuffer(dict);
-                DBIdentifier tableName = resolveTableIdentifier(mapping,
-                        _seqColumn.getTable());
-                upd.append("UPDATE ").append(tableName).
-                    append(" SET ").append(_seqColumn).append(" = ").
-                    appendValue(cur + inc, _seqColumn).
-                    append(" WHERE ").append(where).append(" AND ").
-                    append(_seqColumn).append(" = ").
-                    appendValue(cur, _seqColumn);
+                DBIdentifier tableName = resolveTableIdentifier(mapping, _seqColumn.getTable());
+                upd.append("UPDATE ")
+                        .append(tableName)
+                        .append(" SET ")
+                        .append(_seqColumn)
+                        .append(" = ")
+                        .appendValue(cur + inc, _seqColumn)
+                        .append(" WHERE ")
+                        .append(where)
+                        .append(" AND ")
+                        .append(_seqColumn)
+                        .append(" = ")
+                        .appendValue(cur, _seqColumn);
 
                 stmnt = prepareStatement(conn, upd);
                 dict.setTimeouts(stmnt, _conf, true);
-                updates = executeUpdate(_conf, conn, stmnt, upd,
-                        Row.ACTION_UPDATE);
+                updates = executeUpdate(_conf, conn, stmnt, upd, Row.ACTION_UPDATE);
             } finally {
-                if (rs != null)
-                    try { rs.close(); } catch (SQLException se) {}
-                if (stmnt != null)
-                    try { stmnt.close(); } catch (SQLException se) {}
+                if (rs != null) {
+                    try {
+                        rs.close();
+                    } catch (SQLException se) {
+                    }
+                }
+                if (stmnt != null) {
+                    try {
+                        stmnt.close();
+                    } catch (SQLException se) {
+                    }
+                }
             }
         }
 
@@ -750,8 +784,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             if (stat.seq < cur && (updateStatSeq || stat.max < cur)) {
                 stat.seq = cur;
             }
-            if (stat.max < cur + inc)
+            if (stat.max < cur + inc) {
                 stat.max = cur + inc;
+            }
         }
         return true;
     }
@@ -779,9 +814,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         DBIdentifier sName = mapping.getTable().getSchemaIdentifier();
         DBIdentifier tableName = DBIdentifier.NULL;
 
-        //OPENJPA-2650: Don't use a schema name if the user has requested,
-        //via useSchemaName, to not use one.
-        if (!_conf.getDBDictionaryInstance().useSchemaName){
+        // OPENJPA-2650: Don't use a schema name if the user has requested,
+        // via useSchemaName, to not use one.
+        if (!_conf.getDBDictionaryInstance().useSchemaName) {
             tableName = table.getIdentifier();
         } else if (DBIdentifier.isNull(sName)) {
             tableName = table.getFullIdentifier();
@@ -793,14 +828,13 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         return tableName;
     }
 
-
     /**
      * Creates the sequence table in the DB.
      */
-    public void refreshTable()
-        throws SQLException {
-        if (_log.isInfoEnabled())
+    public void refreshTable() throws SQLException {
+        if (_log.isInfoEnabled()) {
             _log.info(_loc.get("make-seq-table"));
+        }
 
         // create the table
         SchemaTool tool = new SchemaTool(_conf);
@@ -811,10 +845,10 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     /**
      * Drops the sequence table in the DB.
      */
-    public void dropTable()
-        throws SQLException {
-        if (_log.isInfoEnabled())
+    public void dropTable() throws SQLException {
+        if (_log.isInfoEnabled()) {
             _log.info(_loc.get("drop-seq-table"));
+        }
 
         // drop the table
         SchemaTool tool = new SchemaTool(_conf);
@@ -848,12 +882,10 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * <li><i>set</i>: Set the sequence value.</li>
      * </ul>
      */
-    public static void main(String[] args)
-        throws Exception {
+    public static void main(String[] args) throws Exception {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -865,18 +897,16 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("seq-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
     /**
      * Run the tool. Returns false if invalid options were given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts)
-        throws Exception {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts) throws Exception {
         String action = opts.removeProperty("action", "a", null);
         Configurations.populateConfiguration(conf, opts);
         return run(conf, args, action);
@@ -885,55 +915,56 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
     /**
      * Run the tool. Return false if an invalid option was given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        String action)
-        throws Exception {
-        if (args.length > 1 || (args.length != 0
-            && !ACTION_SET.equals(action)))
+    public static boolean run(JDBCConfiguration conf, String[] args, String action) throws Exception {
+        if (args.length > 1 || (args.length != 0 && !ACTION_SET.equals(action))) {
             return false;
+        }
 
         TableJDBCSeq seq = new TableJDBCSeq();
         String props = Configurations.getProperties(conf.getSequence());
         Configurations.configureInstance(seq, conf, props);
 
-        if (ACTION_DROP.equals(action))
+        if (ACTION_DROP.equals(action)) {
             seq.dropTable();
-        else if (ACTION_ADD.equals(action))
+        } else if (ACTION_ADD.equals(action)) {
             seq.refreshTable();
-        else if (ACTION_GET.equals(action) || ACTION_SET.equals(action)) {
+        } else if (ACTION_GET.equals(action) || ACTION_SET.equals(action)) {
             Connection conn = conf.getDataSource2(null).getConnection();
             try {
                 long cur = seq.getSequence(null, conn);
                 if (ACTION_GET.equals(action)) {
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.out.println(cur);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 } else {
                     long set;
-                    if (args.length > 0)
+                    if (args.length > 0) {
                         set = Long.parseLong(args[0]);
-                    else
+                    } else {
                         set = cur + seq.getAllocate();
-                    if (set < cur)
+                    }
+                    if (set < cur) {
                         set = cur;
-                    else {
+                    } else {
                         Status stat = seq.getStatus(null);
-                        seq.setSequence(null, stat, (int) (set - cur), true,
-                            conn);
+                        seq.setSequence(null, stat, (int) (set - cur), true, conn);
                         set = stat.seq;
                     }
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println(set);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 }
-            }
-            catch (NumberFormatException nfe) {
+            } catch (NumberFormatException nfe) {
                 return false;
             } finally {
-                try { conn.close(); } catch (SQLException se) {}
+                try {
+                    conn.close();
+                } catch (SQLException se) {
+                }
             }
-        } else
+        } else {
             return false;
+        }
         return true;
     }
 
@@ -950,8 +981,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer buf)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer buf) throws SQLException {
         return buf.prepareStatement(conn);
     }
 
@@ -959,9 +989,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing update.
      */
-    protected int executeUpdate(JDBCConfiguration conf, Connection conn,
-        PreparedStatement stmnt, SQLBuffer buf, int opcode) throws SQLException
-    {
+    protected int executeUpdate(
+            JDBCConfiguration conf, Connection conn, PreparedStatement stmnt, SQLBuffer buf, int opcode)
+            throws SQLException {
         return stmnt.executeUpdate();
     }
 
@@ -969,8 +999,8 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing query.
      */
-    protected ResultSet executeQuery(JDBCConfiguration conf, Connection conn,
-        PreparedStatement stmnt, SQLBuffer buf) throws SQLException {
+    protected ResultSet executeQuery(JDBCConfiguration conf, Connection conn, PreparedStatement stmnt, SQLBuffer buf)
+            throws SQLException {
         return stmnt.executeQuery();
     }
 
@@ -978,10 +1008,10 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of getting sequence from the result set.
      */
-    protected long getSequence(ResultSet rs, DBDictionary dict)
-            throws SQLException {
-        if (rs == null || !rs.next())
+    protected long getSequence(ResultSet rs, DBDictionary dict) throws SQLException {
+        if (rs == null || !rs.next()) {
             return -1;
+        }
         return dict.getLong(rs, 1);
     }
 
@@ -1013,8 +1043,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
         int alloc;
         boolean updateStatSeq;
 
-        AllocateSequenceRunnable(JDBCStore store, ClassMapping mapping,
-                Status stat, int alloc, boolean updateStatSeq) {
+        AllocateSequenceRunnable(JDBCStore store, ClassMapping mapping, Status stat, int alloc, boolean updateStatSeq) {
             this.store = store;
             this.mapping = mapping;
             this.stat = stat;
@@ -1039,8 +1068,7 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                 // Try to use the store's connection.
 
                 conn = getConnection(store);
-                boolean sequenceSet =
-                    setSequence(mapping, stat, alloc, updateStatSeq, conn);
+                boolean sequenceSet = setSequence(mapping, stat, alloc, updateStatSeq, conn);
                 closeConnection(conn);
 
                 if (!sequenceSet) {
@@ -1053,8 +1081,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                         // it is possible another thread already got in and inserted this sequence. Try to keep going
                         if (_log.isTraceEnabled()) {
                             _log.trace(
-                                "Caught an exception while trying to insert sequence. Will try to reselect the " +
-                                "seqence. ", e);
+                                    "Caught an exception while trying to insert sequence. Will try to reselect the "
+                                            + "seqence. ",
+                                    e);
                         }
                     }
 
@@ -1063,10 +1092,11 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                     // now we should be able to update using the connection per
                     // on the seq type.
                     conn = getConnection(store);
-                    if (!setSequence(mapping, stat, alloc, updateStatSeq, conn))
-                    {
-                        throw (err != null) ? err : new SQLException(_loc.get(
-                                "no-seq-row", mapping, _table).getMessage());
+                    if (!setSequence(mapping, stat, alloc, updateStatSeq, conn)) {
+                        throw (err != null)
+                                ? err
+                                : new SQLException(
+                                        _loc.get("no-seq-row", mapping, _table).getMessage());
                     }
                     closeConnection(conn);
                 }
@@ -1108,8 +1138,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             try {
                 conn = getConnection(_store);
                 long cur = getSequence(_mapping, conn);
-                if (cur != -1 ) // USE the constant
+                if (cur != -1) { // USE the constant
                     current = cur;
+                }
             } catch (SQLException sqle) {
                 RuntimeException re = new RuntimeException(sqle.getMessage(), sqle);
                 throw re;

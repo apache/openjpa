@@ -28,7 +28,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  *
  * @author Greg Campbell
  */
-class TestSimpleRegex  {
+class TestSimpleRegex {
 
     private boolean matchExpr(String target, String expr, boolean caseInsens) {
         SimpleRegex re = new SimpleRegex(expr, caseInsens);
@@ -65,5 +65,4 @@ class TestSimpleRegex  {
     void wildcards(String target, String expr, boolean caseInsens, boolean expected) {
         assertEquals(expected, matchExpr(target, expr, caseInsens));
     }
-
 }

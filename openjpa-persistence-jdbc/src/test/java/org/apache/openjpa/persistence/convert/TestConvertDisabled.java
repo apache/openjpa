@@ -36,23 +36,21 @@ class TestConvertDisabled extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, ConvertDisabledEntity.class, ConvertAddress.class,
-            AutoApplyStringConverter.class);
+        setUp(DROP_TABLES, ConvertDisabledEntity.class, ConvertAddress.class, AutoApplyStringConverter.class);
     }
 
     @Test
     void disabledConversionKeepsAutoApplyConverterOff() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        em.persist(new ConvertDisabledEntity(1, "abc",
-            new ConvertAddress("main", "town", 1)));
+        em.persist(new ConvertDisabledEntity(1, "abc", new ConvertAddress("main", "town", 1)));
         em.getTransaction().commit();
         em.clear();
         emf.getCache().evictAll();
 
         Object[] row = (Object[]) em.createNativeQuery(
-            "SELECT COOKED, PLAIN, CLASSPLAIN, STREET, CITY FROM CONV_DISABLED "
-            + "WHERE ID = 1").getSingleResult();
+                        "SELECT COOKED, PLAIN, CLASSPLAIN, STREET, CITY FROM CONV_DISABLED " + "WHERE ID = 1")
+                .getSingleResult();
         // the auto-apply converter itself is in effect
         assertEquals("AA_abc", row[0]);
         assertEquals("abc", row[1]);

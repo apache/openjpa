@@ -32,10 +32,9 @@ import jakarta.persistence.OneToMany;
 
 @Entity
 @NamedQueries({
-        @NamedQuery(name = "VertexType.findByName",
-                    query = "SELECT t FROM VertexType t where t.name=?1"),
-        @NamedQuery(name = "VertexType.findAll",
-                    query = "SELECT t FROM VertexType t") })
+    @NamedQuery(name = "VertexType.findByName", query = "SELECT t FROM VertexType t where t.name=?1"),
+    @NamedQuery(name = "VertexType.findAll", query = "SELECT t FROM VertexType t")
+})
 public class VertexType {
 
     @Id
@@ -51,7 +50,7 @@ public class VertexType {
         this.instances = new ArrayList<>();
     }
 
-    public VertexType( String name ) {
+    public VertexType(String name) {
         this();
         this.name = name;
     }

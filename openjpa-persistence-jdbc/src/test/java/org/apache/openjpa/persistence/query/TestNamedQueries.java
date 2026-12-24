@@ -53,10 +53,11 @@ class TestNamedQueries extends BaseQueryTest {
         QueryTest1 pc = null;
         for (int i = 0; i < 10; i++) {
             pc = new QueryTest1();
-            if (i < 5)
+            if (i < 5) {
                 pc.setNum(4);
-            else
+            } else {
                 pc.setNum(i + 10);
+            }
             pm.persist(pc);
         }
         endTx(pm);
@@ -73,7 +74,7 @@ class TestNamedQueries extends BaseQueryTest {
         assertEquals(QueryTest1.class, query.getResultClass());
         assertEquals("SELECT o FROM QueryTest1 o", query.getQueryString());
         assertEquals(QueryTest1.class, query.getResultClass());
-        //FIXME jthomas
+        // FIXME jthomas
         /*
         assertEquals("import java.util.*", query.getImports());
         assertEquals("int pnum", query.getParameters());
@@ -81,9 +82,10 @@ class TestNamedQueries extends BaseQueryTest {
         assertEquals("sum(num)", query.getResult());
         assertEquals("num", query.getGrouping());
         */
-        QueryMetaData meta = ((OpenJPAEntityManagerSPI) pm).getConfiguration().
-            getMetaDataRepositoryInstance().getQueryMetaData(null,
-            "named", pm.getClassLoader(), true);
+        QueryMetaData meta = ((OpenJPAEntityManagerSPI) pm)
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getQueryMetaData(null, "named", pm.getClassLoader(), true);
         assertNotNull(meta);
         assertEquals("SELECT o FROM QueryTest1 o", meta.getQueryString());
         assertNull(meta.getResultType());

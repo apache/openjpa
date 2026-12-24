@@ -30,6 +30,7 @@ import jakarta.persistence.criteria.MapJoin;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.SetJoin;
 import jakarta.persistence.metamodel.Bindable;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -43,7 +44,7 @@ class TestJoinCondition extends JoinDomainTestCase {
     void singleAttributeJoinModel() {
         CriteriaQuery<?> cq = cb.createQuery();
         Root<A> a = cq.from(A.class);
-        Join<A,B> b = a.join(A_.b);
+        Join<A, B> b = a.join(A_.b);
         assertInstanceOf(Bindable.class, b.getModel());
         assertSame(B.class, b.getJavaType());
     }
@@ -52,7 +53,7 @@ class TestJoinCondition extends JoinDomainTestCase {
     void collectionJoinModel() {
         CriteriaQuery<?> cq = cb.createQuery();
         Root<C> c = cq.from(C.class);
-        CollectionJoin<C,D> d = c.join(C_.coll);
+        CollectionJoin<C, D> d = c.join(C_.coll);
         assertSame(D.class, d.getJavaType());
     }
 
@@ -60,7 +61,7 @@ class TestJoinCondition extends JoinDomainTestCase {
     void setJoinModel() {
         CriteriaQuery<?> cq = cb.createQuery();
         Root<C> c = cq.from(C.class);
-        SetJoin<C,D> d = c.join(C_.set);
+        SetJoin<C, D> d = c.join(C_.set);
         assertSame(D.class, d.getJavaType());
     }
 
@@ -68,7 +69,7 @@ class TestJoinCondition extends JoinDomainTestCase {
     void listJoinModel() {
         CriteriaQuery<?> cq = cb.createQuery();
         Root<C> c = cq.from(C.class);
-        ListJoin<C,D> d = c.join(C_.list);
+        ListJoin<C, D> d = c.join(C_.list);
         assertSame(D.class, d.getJavaType());
     }
 
@@ -118,7 +119,7 @@ class TestJoinCondition extends JoinDomainTestCase {
         String jpql = "select a from A a INNER JOIN a.b b WHERE a.id=b.age";
         CriteriaQuery<A> cq = cb.createQuery(A.class);
         Root<A> a = cq.from(A.class);
-        Join<A,B> b = a.join(A_.b);
+        Join<A, B> b = a.join(A_.b);
         cq.where(cb.equal(a.get(A_.id), b.get(B_.age)));
 
         assertEquivalence(cq, jpql);
@@ -129,7 +130,7 @@ class TestJoinCondition extends JoinDomainTestCase {
         String jpql = "select a from A a LEFT JOIN a.b b";
         CriteriaQuery<A> cq = cb.createQuery(A.class);
         Root<A> a = cq.from(A.class);
-        Join<A,B> b = a.join(A_.b, JoinType.LEFT);
+        Join<A, B> b = a.join(A_.b, JoinType.LEFT);
 
         assertEquivalence(cq, jpql);
     }
@@ -139,7 +140,7 @@ class TestJoinCondition extends JoinDomainTestCase {
         String jpql = "select a from A a LEFT JOIN a.b b where a.id=b.age";
         CriteriaQuery<A> cq = cb.createQuery(A.class);
         Root<A> a = cq.from(A.class);
-        Join<A,B> b = a.join(A_.b, JoinType.LEFT);
+        Join<A, B> b = a.join(A_.b, JoinType.LEFT);
         cq.where(cb.equal(a.get(A_.id), b.get(B_.age)));
 
         assertEquivalence(cq, jpql);
@@ -186,8 +187,8 @@ class TestJoinCondition extends JoinDomainTestCase {
         String jpql = "select c from C c JOIN c.map d where KEY(d)=33";
         CriteriaQuery<C> cq = cb.createQuery(C.class);
         Root<C> c = cq.from(C.class);
-        MapJoin<C,Integer,D> d = c.join(C_.map);
-        cq.where(cb.equal(d.key(),33));
+        MapJoin<C, Integer, D> d = c.join(C_.map);
+        cq.where(cb.equal(d.key(), 33));
 
         assertEquivalence(cq, jpql);
     }
@@ -197,8 +198,8 @@ class TestJoinCondition extends JoinDomainTestCase {
         String jpql = "select c from C c JOIN c.map d where VALUE(d).name='xy'";
         CriteriaQuery<C> cq = cb.createQuery(C.class);
         Root<C> c = cq.from(C.class);
-        MapJoin<C,Integer,D> d = c.join(C_.map);
-        cq.where(cb.equal(d.value().get(D_.name),"xy"));
+        MapJoin<C, Integer, D> d = c.join(C_.map);
+        cq.where(cb.equal(d.value().get(D_.name), "xy"));
 
         assertEquivalence(cq, jpql);
     }

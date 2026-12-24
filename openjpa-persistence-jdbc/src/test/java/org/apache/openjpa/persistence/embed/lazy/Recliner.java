@@ -30,20 +30,20 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.Persistent;
 
 @Entity
-@Table(name="REC_TABLE")
+@Table(name = "REC_TABLE")
 public class Recliner {
 
     @EmbeddedId
     private ReclinerId id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name="REC_STYLE")
+    @Column(name = "REC_STYLE")
     private Style style;
 
-    @Embedded  // Lazy fetch set via xml mapping
+    @Embedded // Lazy fetch set via xml mapping
     private Guy guy;
 
-    @Persistent(fetch=FetchType.LAZY, embedded=true)
+    @Persistent(fetch = FetchType.LAZY, embedded = true)
     private BeverageHolder holder;
 
     public void setId(ReclinerId id) {

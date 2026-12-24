@@ -36,14 +36,10 @@ import org.junit.jupiter.api.Test;
  */
 class TestSchemaGenObjectProperties {
 
-    private static final String CREATE_TARGET =
-        "jakarta.persistence.schema-generation.scripts.create-target";
-    private static final String DROP_TARGET =
-        "jakarta.persistence.schema-generation.scripts.drop-target";
-    private static final String CREATE_SOURCE =
-        "jakarta.persistence.schema-generation.create-script-source";
-    private static final String DROP_SOURCE =
-        "jakarta.persistence.schema-generation.drop-script-source";
+    private static final String CREATE_TARGET = "jakarta.persistence.schema-generation.scripts.create-target";
+    private static final String DROP_TARGET = "jakarta.persistence.schema-generation.scripts.drop-target";
+    private static final String CREATE_SOURCE = "jakarta.persistence.schema-generation.create-script-source";
+    private static final String DROP_SOURCE = "jakarta.persistence.schema-generation.drop-script-source";
 
     private Map<String, Object> allFour() {
         Map<String, Object> props = new HashMap<>();

@@ -89,151 +89,143 @@ public class TradeScenario {
         return brc;
     }
 
-   /**
-	* Main service method for TradeScenarioServlet
-	*
-	* @param request Object that encapsulates the request to the servlet
-	* @param response Object that encapsulates the response from the servlet
-	*/
-	public String performTask(String scenarioAction, String userID) throws IOException {
+    /**
+     * Main service method for TradeScenarioServlet
+     *
+     * @param request Object that encapsulates the request to the servlet
+     * @param response Object that encapsulates the response from the servlet
+     */
+    public String performTask(String scenarioAction, String userID) throws IOException {
         StringBuilder sb = new StringBuilder(256);
-	    String results = "";
-		// Scenario generator for Trade2
-		char action = ' ';
+        String results = "";
+        // Scenario generator for Trade2
+        char action = ' ';
 
-		// String to create full dispatch path to TradeAppServlet w/ request Parameters
-		String dispPath = null; // Dispatch Path to TradeAppServlet
+        // String to create full dispatch path to TradeAppServlet w/ request Parameters
+        String dispPath = null; // Dispatch Path to TradeAppServlet
 
-		if ((scenarioAction != null) && (scenarioAction.length() >= 1))
-		{
-			action = scenarioAction.charAt(0);
-			if (action == 'n')
-			{ //null;
-				try
-				{
-					log(sb, "TradeScenario.performTask() scenarioAction=" + scenarioAction + ", userID=" + userID);
-				}
-				catch (Exception e)
-				{
-					log(sb, "ERROR - TradeScenario.performTask() - Exception ", e);
-				} finally {
+        if ((scenarioAction != null) && (scenarioAction.length() >= 1)) {
+            action = scenarioAction.charAt(0);
+            if (action == 'n') { // null;
+                try {
+                    log(sb, "TradeScenario.performTask() scenarioAction=" + scenarioAction + ", userID=" + userID);
+                } catch (Exception e) {
+                    log(sb, "ERROR - TradeScenario.performTask() - Exception ", e);
+                } finally {
                     return sb.toString();
-				}
-			} //end of action=='n'
-		}
+                }
+            } // end of action=='n'
+        }
 
-		if (userID == null || userID.trim().length() == 0) {
-	        // These operations require the user to be logged in. Verify the user and if not logged in
-	        // change the operation to a login
-			userID = null;
-			action = 'l';
+        if (userID == null || userID.trim().isEmpty()) {
+            // These operations require the user to be logged in. Verify the user and if not logged in
+            // change the operation to a login
+            userID = null;
+            action = 'l';
             TradeConfig.incrementScenarioCount();
-		} else if (action == ' ') {
-			//action is not specified perform a random operation according to current mix
-			// Tell getScenarioAction if we are an original user or a registered user
-			// -- sellDeficits should only be compensated for with original users.
-			action = TradeConfig.getScenarioAction(
-				userID.startsWith(TradeConfig.newUserPrefix));
-		}
+        } else if (action == ' ') {
+            // action is not specified perform a random operation according to current mix
+            // Tell getScenarioAction if we are an original user or a registered user
+            // -- sellDeficits should only be compensated for with original users.
+            action = TradeConfig.getScenarioAction(userID.startsWith(TradeConfig.newUserPrefix));
+        }
 
-		switch (action) {
-				case 'q' : //quote
-				    tAction.doQuotes(sb, userID, TradeConfig.rndSymbols());
-					break;
-				case 'a' : //account
-					tAction.doAccount(sb, userID, results);
-					break;
-				case 'u' : //update account profile
-					String fullName = "rnd" + System.currentTimeMillis();
-					String address = "rndAddress";
-					String   password = "xxx";
-					String email = "rndEmail";
-					String creditcard = "rndCC";
-					tAction.doAccountUpdate(sb, userID, password, password, fullName, address, creditcard, email);
-					break;
-				case 'h' : //home
-				    tAction.doHome(sb, userID, results);
-					break;
-				case 'l' : //login
-					userID = TradeConfig.getUserID();
-					String password2 = "xxx";
-					boolean brc = tAction.doLogin(sb, userID, password2);
-					// login is successful if the userID is written to the HTTP session
-					if (!brc) {
-						log(sb, "TradeScenario login failed. Reset DB between runs.");
-					}
-					break;
-				case 'o' : //logout
-				    tAction.doLogout(sb, userID);
-					break;
-				case 'p' : //portfolio
-				    tAction.doPortfolio(sb, userID, results);
-					break;
-				case 'r' : //register
-					//Logout the current user to become a new user
-					// see note in TradeServletAction
-                    tAction.doLogout(sb, userID);
+        switch (action) {
+            case 'q': // quote
+                tAction.doQuotes(sb, userID, TradeConfig.rndSymbols());
+                break;
+            case 'a': // account
+                tAction.doAccount(sb, userID, results);
+                break;
+            case 'u': // update account profile
+                String fullName = "rnd" + System.currentTimeMillis();
+                String address = "rndAddress";
+                String password = "xxx";
+                String email = "rndEmail";
+                String creditcard = "rndCC";
+                tAction.doAccountUpdate(sb, userID, password, password, fullName, address, creditcard, email);
+                break;
+            case 'h': // home
+                tAction.doHome(sb, userID, results);
+                break;
+            case 'l': // login
+                userID = TradeConfig.getUserID();
+                String password2 = "xxx";
+                boolean brc = tAction.doLogin(sb, userID, password2);
+                // login is successful if the userID is written to the HTTP session
+                if (!brc) {
+                    log(sb, "TradeScenario login failed. Reset DB between runs.");
+                }
+                break;
+            case 'o': // logout
+                tAction.doLogout(sb, userID);
+                break;
+            case 'p': // portfolio
+                tAction.doPortfolio(sb, userID, results);
+                break;
+            case 'r': // register
+                // Logout the current user to become a new user
+                // see note in TradeServletAction
+                tAction.doLogout(sb, userID);
 
-					userID = TradeConfig.rndNewUserID();
-					String passwd = "yyy";
-					fullName = TradeConfig.rndFullName();
-					creditcard = TradeConfig.rndCreditCard();
-					String money = TradeConfig.rndBalance();
-					email = TradeConfig.rndEmail(userID);
-					String smail = TradeConfig.rndAddress();
-					tAction.doRegister(sb, userID, passwd, passwd, fullName, creditcard, money, email, smail);
-					break;
-				case 's' : //sell
-				    Collection<HoldingDataBean> holdings = tAction.getHoldings(userID);
-					int numHoldings = holdings.size();
-					if (numHoldings > 0)
-					{
-						//sell first available security out of holding
-						Iterator it = holdings.iterator();
-						boolean foundHoldingToSell = false;
-						while (it.hasNext())
-						{
-							HoldingDataBean holdingData = (HoldingDataBean) it.next();
-							if ( !(holdingData.getPurchaseDate().equals(new java.util.Date(0)))  )
-							{
-								Integer holdingID = holdingData.getHoldingID();
-								tAction.doSell(sb, userID, holdingID);
-								foundHoldingToSell = true;
-								break;
-							}
-						}
-						if (foundHoldingToSell) break;
-						TradeJPADirect.log.warn("TradeScenario: No holdings sold for userID=" + userID +
-						    ", holdings=" + numHoldings);
-					} else {
-                        TradeJPADirect.log.warn("TradeScenario: No holdings to sell for userID=" + userID);
-					}
-					// At this point: A TradeScenario Sell was requested with No Stocks in Portfolio
-					// This can happen when a new registered user happens to request a sell before a buy
-					// In this case, fall through and perform a buy instead
-                    TradeJPADirect.log.warn("TradeScenario: No holdings sold - switching to buy -- userID=" + userID);
+                userID = TradeConfig.rndNewUserID();
+                String passwd = "yyy";
+                fullName = TradeConfig.rndFullName();
+                creditcard = TradeConfig.rndCreditCard();
+                String money = TradeConfig.rndBalance();
+                email = TradeConfig.rndEmail(userID);
+                String smail = TradeConfig.rndAddress();
+                tAction.doRegister(sb, userID, passwd, passwd, fullName, creditcard, money, email, smail);
+                break;
+            case 's': // sell
+                Collection<HoldingDataBean> holdings = tAction.getHoldings(userID);
+                int numHoldings = holdings.size();
+                if (numHoldings > 0) {
+                    // sell first available security out of holding
+                    Iterator it = holdings.iterator();
+                    boolean foundHoldingToSell = false;
+                    while (it.hasNext()) {
+                        HoldingDataBean holdingData = (HoldingDataBean) it.next();
+                        if (!(holdingData.getPurchaseDate().equals(new java.util.Date(0)))) {
+                            Integer holdingID = holdingData.getHoldingID();
+                            tAction.doSell(sb, userID, holdingID);
+                            foundHoldingToSell = true;
+                            break;
+                        }
+                    }
+                    if (foundHoldingToSell) {
+                        break;
+                    }
+                    TradeJPADirect.log.warn(
+                            "TradeScenario: No holdings sold for userID=" + userID + ", holdings=" + numHoldings);
+                } else {
+                    TradeJPADirect.log.warn("TradeScenario: No holdings to sell for userID=" + userID);
+                }
+                // At this point: A TradeScenario Sell was requested with No Stocks in Portfolio
+                // This can happen when a new registered user happens to request a sell before a buy
+                // In this case, fall through and perform a buy instead
+                TradeJPADirect.log.warn("TradeScenario: No holdings sold - switching to buy -- userID=" + userID);
 
-					/* Trade 2.037: Added sell_deficit counter to maintain correct buy/sell mix.
-					 * When a users portfolio is reduced to 0 holdings, a buy is requested instead of a sell.
-					 * This throws off the buy/sell mix by 1. This results in unwanted holding table growth
-					 * To fix we increment a sell deficit counter to maintain the correct ratio in getScenarioAction
-					 * The 'z' action from getScenario denotes that this is a sell action that was switched from a buy
-					 * to reduce a sellDeficit
-					 */
-					if (!userID.startsWith(TradeConfig.newUserPrefix))
-					{
-						TradeConfig.incrementSellDeficit();
-					}
-				case 'b' : //buy
-					String symbol = TradeConfig.rndSymbol();
-					String amount = TradeConfig.rndQuantity() + "";
-					tAction.doQuotes(sb, userID, symbol);
-					tAction.doBuy(sb, userID, symbol, amount);
-					break;
-			} //end of switch statement
-		log(sb, "Results", results);
-		return sb.toString();
-	}
+                /* Trade 2.037: Added sell_deficit counter to maintain correct buy/sell mix.
+                 * When a users portfolio is reduced to 0 holdings, a buy is requested instead of a sell.
+                 * This throws off the buy/sell mix by 1. This results in unwanted holding table growth
+                 * To fix we increment a sell deficit counter to maintain the correct ratio in getScenarioAction
+                 * The 'z' action from getScenario denotes that this is a sell action that was switched from a buy
+                 * to reduce a sellDeficit
+                 */
+                if (!userID.startsWith(TradeConfig.newUserPrefix)) {
+                    TradeConfig.incrementSellDeficit();
+                }
+            case 'b': // buy
+                String symbol = TradeConfig.rndSymbol();
+                String amount = TradeConfig.rndQuantity() + "";
+                tAction.doQuotes(sb, userID, symbol);
+                tAction.doBuy(sb, userID, symbol, amount);
+                break;
+        } // end of switch statement
+        log(sb, "Results", results);
+        return sb.toString();
+    }
 
     private void log(StringBuilder sb, String msg) {
         if (TradeJPADirect.log != null && TradeJPADirect.log.isTraceEnabled()) {

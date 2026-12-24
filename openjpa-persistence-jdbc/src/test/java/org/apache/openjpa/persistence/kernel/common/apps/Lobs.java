@@ -43,8 +43,7 @@ public class Lobs implements Serializable {
     @Id
     public int id;
 
-    public Lobs() {
-    }
+    public Lobs() {}
 
     public Lobs(int key) {
         id = key;

@@ -38,15 +38,12 @@ class TestConverterNullValues extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-            ConvertNullEntity.class,
-            NullDefaultConverter.class);
+        setUp(CLEAR_TABLES, ConvertNullEntity.class, NullDefaultConverter.class);
     }
 
     private Object rawValue(EntityManager em, int id) {
-        return em.createNativeQuery(
-            "SELECT CONV_VALUE FROM CONV_NULL_ENTITY WHERE ID = " + id)
-            .getSingleResult();
+        return em.createNativeQuery("SELECT CONV_VALUE FROM CONV_NULL_ENTITY WHERE ID = " + id)
+                .getSingleResult();
     }
 
     /**
@@ -108,19 +105,16 @@ class TestConverterNullValues extends SingleEMFTestCase {
         em.getTransaction().commit();
         em.clear();
 
-        assertEquals(List.of(5), ids(em,
-            "SELECT e FROM ConvertNullEntity e WHERE e.value IS NULL"));
-        assertEquals(List.of(3, 4), ids(em,
-            "SELECT e FROM ConvertNullEntity e WHERE e.value IS NOT NULL"
-                + " ORDER BY e.id"));
+        assertEquals(List.of(5), ids(em, "SELECT e FROM ConvertNullEntity e WHERE e.value IS NULL"));
+        assertEquals(
+                List.of(3, 4),
+                ids(em, "SELECT e FROM ConvertNullEntity e WHERE e.value IS NOT NULL" + " ORDER BY e.id"));
 
         List<ConvertNullEntity> res = em.createQuery(
-            "SELECT e FROM ConvertNullEntity e WHERE e.value = :v",
-            ConvertNullEntity.class)
-            .setParameter("v", null)
-            .getResultList();
-        assertEquals(List.of(5),
-            toIds(res), "= :nullParam must agree with IS NULL");
+                        "SELECT e FROM ConvertNullEntity e WHERE e.value = :v", ConvertNullEntity.class)
+                .setParameter("v", null)
+                .getResultList();
+        assertEquals(List.of(5), toIds(res), "= :nullParam must agree with IS NULL");
         em.close();
     }
 
@@ -138,23 +132,21 @@ class TestConverterNullValues extends SingleEMFTestCase {
         em.clear();
 
         em.getTransaction().begin();
-        em.createQuery("UPDATE ConvertNullEntity e SET e.value = NULL"
-            + " WHERE e.id = 6").executeUpdate();
-        em.createQuery("UPDATE ConvertNullEntity e SET e.value = :v"
-            + " WHERE e.id = 7")
-            .setParameter("v", null).executeUpdate();
+        em.createQuery("UPDATE ConvertNullEntity e SET e.value = NULL" + " WHERE e.id = 6")
+                .executeUpdate();
+        em.createQuery("UPDATE ConvertNullEntity e SET e.value = :v" + " WHERE e.id = 7")
+                .setParameter("v", null)
+                .executeUpdate();
         em.getTransaction().commit();
         em.clear();
 
         assertNull(rawValue(em, 6));
-        assertNull(rawValue(em, 7),
-            "SET x = :nullParam must agree with SET x = NULL");
+        assertNull(rawValue(em, 7), "SET x = :nullParam must agree with SET x = NULL");
         em.close();
     }
 
     private List<Integer> ids(EntityManager em, String jpql) {
-        return toIds(em.createQuery(jpql, ConvertNullEntity.class)
-            .getResultList());
+        return toIds(em.createQuery(jpql, ConvertNullEntity.class).getResultList());
     }
 
     private List<Integer> toIds(List<ConvertNullEntity> res) {

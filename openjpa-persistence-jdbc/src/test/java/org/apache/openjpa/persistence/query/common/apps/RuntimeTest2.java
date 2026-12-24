@@ -33,8 +33,7 @@ public class RuntimeTest2 extends RuntimeTest1 {
     private static final long serialVersionUID = 1L;
     private int intField2;
 
-    public RuntimeTest2() {
-    }
+    public RuntimeTest2() {}
 
     public RuntimeTest2(int key) {
         super(key);
@@ -54,7 +53,6 @@ public class RuntimeTest2 extends RuntimeTest1 {
 
     @Override
     public String toString() {
-        return "IntField: " + intField2 + ", StringField: " +
-            super.getStringField() + " .";
+        return "IntField: " + intField2 + ", StringField: " + super.getStringField() + " .";
     }
 }

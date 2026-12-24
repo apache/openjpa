@@ -25,7 +25,6 @@ import org.apache.openjpa.jdbc.schema.SchemaTool;
 import org.apache.openjpa.lib.ant.AbstractTask;
 import org.apache.openjpa.lib.conf.ConfigurationImpl;
 import org.apache.openjpa.lib.util.Files;
-import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.TemporaryClassLoader;
 import org.apache.openjpa.util.MultiLoaderClassResolver;
@@ -54,8 +53,7 @@ import org.apache.tools.ant.types.EnumeratedAttribute;
  * <li><code>tmpClassLoader</code></li>
  * </ul> Of these arguments, only <code>action</code> is required.
  */
-public class MappingToolTask
-    extends AbstractTask {
+public class MappingToolTask extends AbstractTask {
 
     private static final Localizer _loc = Localizer.forPackage(MappingToolTask.class);
 
@@ -199,10 +197,10 @@ public class MappingToolTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws Exception {
-        if (MappingTool.ACTION_IMPORT.equals(flags.action))
+    protected void executeOn(String[] files) throws Exception {
+        if (MappingTool.ACTION_IMPORT.equals(flags.action)) {
             assertFiles(files);
+        }
 
         ClassLoader toolLoader = MappingTool.class.getClassLoader();
         ClassLoader loader = toolLoader;
@@ -214,10 +212,11 @@ public class MappingToolTask
         }
         resolver.addClassLoader(toolLoader);
 
-        if (flags.meta && MappingTool.ACTION_ADD.equals(flags.action))
+        if (flags.meta && MappingTool.ACTION_ADD.equals(flags.action)) {
             flags.metaDataFile = Files.getFile(file, loader);
-        else
+        } else {
             flags.mappingWriter = Files.getWriter(file, loader);
+        }
 
         flags.schemaWriter = Files.getWriter(schemaFile, loader);
         flags.sqlWriter = Files.getWriter(sqlFile, loader, sqlEncode);
@@ -225,13 +224,12 @@ public class MappingToolTask
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
         conf.setClassResolver(resolver);
 
-        if (!MappingTool.run(conf, files, flags, loader))
-            throw new BuildException(_loc.get("bad-conf", "MappingToolTask")
-                .getMessage());
+        if (!MappingTool.run(conf, files, flags, loader)) {
+            throw new BuildException(_loc.get("bad-conf", "MappingToolTask").getMessage());
+        }
     }
 
-    public static class Action
-        extends EnumeratedAttribute {
+    public static class Action extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {
@@ -239,14 +237,12 @@ public class MappingToolTask
         }
     }
 
-    public static class SchemaAction
-        extends EnumeratedAttribute {
+    public static class SchemaAction extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {
             String[] actions = new String[SchemaTool.ACTIONS.length + 1];
-            System.arraycopy(SchemaTool.ACTIONS, 0, actions, 0,
-                SchemaTool.ACTIONS.length);
+            System.arraycopy(SchemaTool.ACTIONS, 0, actions, 0, SchemaTool.ACTIONS.length);
             actions[actions.length - 1] = "none";
             return actions;
         }
@@ -265,4 +261,3 @@ public class MappingToolTask
         this.tmpClassLoader = tmpClassLoader;
     }
 }
-

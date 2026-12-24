@@ -86,8 +86,7 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
      * use hard references to keys and soft references to values.
      */
     public ReferenceIdentityMap() {
-        super(ReferenceStrength.HARD, ReferenceStrength.SOFT, DEFAULT_CAPACITY,
-                DEFAULT_LOAD_FACTOR, false);
+        super(ReferenceStrength.HARD, ReferenceStrength.SOFT, DEFAULT_CAPACITY, DEFAULT_LOAD_FACTOR, false);
     }
 
     /**
@@ -122,8 +121,8 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
      * @param purgeValues should the value be automatically purged when the
      *   key is garbage collected
      */
-    public ReferenceIdentityMap(final ReferenceStrength keyType, final ReferenceStrength valueType,
-                                final boolean purgeValues) {
+    public ReferenceIdentityMap(
+            final ReferenceStrength keyType, final ReferenceStrength valueType, final boolean purgeValues) {
         super(keyType, valueType, DEFAULT_CAPACITY, DEFAULT_LOAD_FACTOR, purgeValues);
     }
 
@@ -142,8 +141,11 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
      * @param capacity  the initial capacity for the map
      * @param loadFactor  the load factor for the map
      */
-    public ReferenceIdentityMap(final ReferenceStrength keyType, final ReferenceStrength valueType,
-                                final int capacity, final float loadFactor) {
+    public ReferenceIdentityMap(
+            final ReferenceStrength keyType,
+            final ReferenceStrength valueType,
+            final int capacity,
+            final float loadFactor) {
         super(keyType, valueType, capacity, loadFactor, false);
     }
 
@@ -164,12 +166,16 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
      * @param purgeValues  should the value be automatically purged when the
      *   key is garbage collected
      */
-    public ReferenceIdentityMap(final ReferenceStrength keyType, final ReferenceStrength valueType,
-                                final int capacity, final float loadFactor, final boolean purgeValues) {
+    public ReferenceIdentityMap(
+            final ReferenceStrength keyType,
+            final ReferenceStrength valueType,
+            final int capacity,
+            final float loadFactor,
+            final boolean purgeValues) {
         super(keyType, valueType, capacity, loadFactor, purgeValues);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the hash code for the key specified.
      * <p>
@@ -194,8 +200,7 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
      */
     @Override
     protected int hashEntry(final Object key, final Object value) {
-        return System.identityHashCode(key) ^
-               System.identityHashCode(value);
+        return System.identityHashCode(key) ^ System.identityHashCode(value);
     }
 
     /**
@@ -228,7 +233,7 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
         return value1 == value2;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Write the map out using a custom routine.
      *
@@ -251,5 +256,4 @@ public class ReferenceIdentityMap<K, V> extends AbstractReferenceMap<K, V> imple
         in.defaultReadObject();
         doReadObject(in);
     }
-
 }

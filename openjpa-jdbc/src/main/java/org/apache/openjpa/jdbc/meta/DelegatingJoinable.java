@@ -44,8 +44,7 @@ import org.apache.openjpa.util.MetaDataException;
 public class DelegatingJoinable implements Joinable {
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (DelegatingJoinable.class);
+    private static final Localizer _loc = Localizer.forPackage(DelegatingJoinable.class);
 
     private final Joinable _join;
     private final ForeignKey _fk;
@@ -66,9 +65,9 @@ public class DelegatingJoinable implements Joinable {
         _cols = new Column[pks.length];
         for (int i = 0; i < pks.length; i++) {
             _cols[i] = fk.getColumn(pks[i]);
-            if (_cols[i] == null)
-                throw new MetaDataException(_loc.get("incomplete-join",
-                    pks[i].getFullDBIdentifier()));
+            if (_cols[i] == null) {
+                throw new MetaDataException(_loc.get("incomplete-join", pks[i].getFullDBIdentifier()));
+            }
         }
     }
 
@@ -82,9 +81,9 @@ public class DelegatingJoinable implements Joinable {
         _join = join;
         _fk = null;
         _cols = cols;
-        if (cols.length != join.getColumns().length)
-            throw new MetaDataException(_loc.get("bad-remap",
-                join.getColumns()[0].getFullDBIdentifier()));
+        if (cols.length != join.getColumns().length) {
+            throw new MetaDataException(_loc.get("bad-remap", join.getColumns()[0].getFullDBIdentifier()));
+        }
     }
 
     @Override
@@ -93,9 +92,8 @@ public class DelegatingJoinable implements Joinable {
     }
 
     @Override
-    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk,
-        JDBCStore store, Joins joins)
-        throws SQLException {
+    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk, JDBCStore store, Joins joins)
+            throws SQLException {
         return _join.getPrimaryKeyValue(res, cols, fk, store, joins);
     }
 
@@ -110,25 +108,26 @@ public class DelegatingJoinable implements Joinable {
     }
 
     @Override
-    public Object getJoinValue(OpenJPAStateManager sm, Column col,
-        JDBCStore store) {
+    public Object getJoinValue(OpenJPAStateManager sm, Column col, JDBCStore store) {
         return _join.getJoinValue(sm, translate(col), store);
     }
 
     @Override
-    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store,
-        Column col, Object autogen) {
+    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store, Column col, Object autogen) {
         _join.setAutoAssignedValue(sm, store, translate(col), autogen);
     }
 
     private Column translate(Column col) {
-        if (_fk != null)
+        if (_fk != null) {
             return _fk.getPrimaryKeyColumn(col);
+        }
 
         Column[] cols = _join.getColumns();
-        for (int i = 0; i < cols.length; i++)
-            if (col == cols[i])
+        for (int i = 0; i < cols.length; i++) {
+            if (col == cols[i]) {
                 return _cols[i];
+            }
+        }
         return null;
     }
 }

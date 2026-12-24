@@ -18,7 +18,9 @@
  */
 package org.apache.openjpa.jdbc.kernel.exps;
 
+// spotless:off
 import java.lang.Math;
+// spotless:on
 import java.sql.SQLException;
 
 import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
@@ -35,8 +37,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Marc Prud'hommeaux
  */
-public class Concat
-    extends AbstractVal {
+public class Concat extends AbstractVal {
 
     private static final long serialVersionUID = 1L;
     private final Val _val1;
@@ -75,8 +76,7 @@ public class Concat
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
@@ -86,14 +86,12 @@ public class Concat
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);
@@ -105,8 +103,7 @@ public class Concat
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -118,15 +115,12 @@ public class Concat
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, null, null);
         _val2.calculateValue(sel, ctx, bstate.state2, null, null);
@@ -138,8 +132,7 @@ public class Concat
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, null, null);
         _val2.calculateValue(sel, ctx, bstate.state2, null, null);
@@ -150,8 +143,7 @@ public class Concat
         int part1idx = func.indexOf("{0}");
         int part2idx = func.indexOf("{1}");
         String part1 = func.substring(0, Math.min(part1idx, part2idx));
-        String part2 = func.substring(Math.min(part1idx, part2idx) + 3,
-            Math.max(part1idx, part2idx));
+        String part2 = func.substring(Math.min(part1idx, part2idx) + 3, Math.max(part1idx, part2idx));
         String part3 = func.substring(Math.max(part1idx, part2idx) + 3);
 
         sql.append(part1);
@@ -174,4 +166,3 @@ public class Concat
         return Val.CONCAT_VAL;
     }
 }
-

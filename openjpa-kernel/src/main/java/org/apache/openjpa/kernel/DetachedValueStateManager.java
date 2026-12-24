@@ -37,26 +37,24 @@ import org.apache.openjpa.util.UnsupportedException;
  * values from a detached instance, including when managed by a
  * {@link DetachedStateManager}.
  */
-public class DetachedValueStateManager
-    extends TransferFieldManager
-    implements OpenJPAStateManager {
+public class DetachedValueStateManager extends TransferFieldManager implements OpenJPAStateManager {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (DetachedValueStateManager.class);
+    private static final Localizer _loc = Localizer.forPackage(DetachedValueStateManager.class);
 
     private PersistenceCapable _pc;
     private StoreContext _ctx;
     private ClassMetaData _meta;
 
     public DetachedValueStateManager(Object pc, StoreContext ctx) {
-        this(ImplHelper.toPersistenceCapable(pc, ctx.getConfiguration()),
-            ctx.getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData(ImplHelper.getManagedInstance(pc).getClass(),
-            ctx.getClassLoader(), true), ctx);
+        this(
+                ImplHelper.toPersistenceCapable(pc, ctx.getConfiguration()),
+                ctx.getConfiguration()
+                        .getMetaDataRepositoryInstance()
+                        .getMetaData(ImplHelper.getManagedInstance(pc).getClass(), ctx.getClassLoader(), true),
+                ctx);
     }
 
-    public DetachedValueStateManager(PersistenceCapable pc, ClassMetaData meta,
-        StoreContext ctx) {
+    public DetachedValueStateManager(PersistenceCapable pc, ClassMetaData meta, StoreContext ctx) {
         _pc = ImplHelper.toPersistenceCapable(pc, ctx.getConfiguration());
         _meta = meta;
         _ctx = ctx;
@@ -258,8 +256,9 @@ public class DetachedValueStateManager
     }
 
     void provideField(int field) {
-        if (_pc.pcGetStateManager() != null)
+        if (_pc.pcGetStateManager() != null) {
             throw new InternalException(_loc.get("detach-val-mismatch", _pc));
+        }
         _pc.pcReplaceStateManager(this);
         _pc.pcProvideField(field);
         _pc.pcReplaceStateManager(null);
@@ -328,8 +327,9 @@ public class DetachedValueStateManager
     public Object fetch(int field) {
         StateManager sm = _pc.pcGetStateManager();
         if (sm != null) {
-            if (sm instanceof DetachedStateManager)
+            if (sm instanceof DetachedStateManager) {
                 return fetchFromDetachedSM((DetachedStateManager) sm, field);
+            }
             if (_ctx.getAllowReferenceToSiblingContext() && sm instanceof StateManagerImpl) {
                 return ((StateManagerImpl) sm).fetch(field);
             }
@@ -343,15 +343,17 @@ public class DetachedValueStateManager
 
     @Override
     public Object fetchField(int field, boolean transitions) {
-        if (transitions)
+        if (transitions) {
             throw new IllegalArgumentException();
+        }
         return fetchField(this, field);
     }
 
     private Object fetchField(FieldManager fm, int field) {
         FieldMetaData fmd = _meta.getField(field);
-        if (fmd == null)
+        if (fmd == null) {
             throw new InternalException();
+        }
 
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.STRING:
@@ -359,8 +361,7 @@ public class DetachedValueStateManager
             case JavaTypes.OBJECT:
                 return fm.fetchObjectField(field);
             case JavaTypes.BOOLEAN:
-                return (fm.fetchBooleanField(field)) ? Boolean.TRUE
-                    : Boolean.FALSE;
+                return (fm.fetchBooleanField(field)) ? Boolean.TRUE : Boolean.FALSE;
             case JavaTypes.BYTE:
                 return fm.fetchByteField(field);
             case JavaTypes.CHAR:
@@ -545,8 +546,7 @@ public class DetachedValueStateManager
     }
 
     @Override
-    public void providedBooleanField(PersistenceCapable pc, int idx,
-        boolean cur) {
+    public void providedBooleanField(PersistenceCapable pc, int idx, boolean cur) {
         longval = cur ? 1 : 0;
     }
 
@@ -581,80 +581,67 @@ public class DetachedValueStateManager
     }
 
     @Override
-    public void providedDoubleField(PersistenceCapable pc, int idx,
-        double cur) {
+    public void providedDoubleField(PersistenceCapable pc, int idx, double cur) {
         dblval = cur;
     }
 
     @Override
-    public void providedStringField(PersistenceCapable pc, int idx,
-        String cur) {
+    public void providedStringField(PersistenceCapable pc, int idx, String cur) {
         objval = cur;
     }
 
     @Override
-    public void providedObjectField(PersistenceCapable pc, int idx,
-        Object cur) {
+    public void providedObjectField(PersistenceCapable pc, int idx, Object cur) {
         objval = cur;
     }
 
     @Override
-    public void settingBooleanField(PersistenceCapable pc, int idx,
-        boolean cur, boolean next, int set) {
+    public void settingBooleanField(PersistenceCapable pc, int idx, boolean cur, boolean next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingCharField(PersistenceCapable pc, int idx, char cur,
-        char next, int set) {
+    public void settingCharField(PersistenceCapable pc, int idx, char cur, char next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingByteField(PersistenceCapable pc, int idx, byte cur,
-        byte next, int set) {
+    public void settingByteField(PersistenceCapable pc, int idx, byte cur, byte next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingShortField(PersistenceCapable pc, int idx, short cur,
-        short next, int set) {
+    public void settingShortField(PersistenceCapable pc, int idx, short cur, short next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingIntField(PersistenceCapable pc, int idx, int cur,
-        int next, int set) {
+    public void settingIntField(PersistenceCapable pc, int idx, int cur, int next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingLongField(PersistenceCapable pc, int idx, long cur,
-        long next, int set) {
+    public void settingLongField(PersistenceCapable pc, int idx, long cur, long next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingFloatField(PersistenceCapable pc, int idx, float cur,
-        float next, int set) {
+    public void settingFloatField(PersistenceCapable pc, int idx, float cur, float next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingDoubleField(PersistenceCapable pc, int idx, double cur,
-        double next, int set) {
+    public void settingDoubleField(PersistenceCapable pc, int idx, double cur, double next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingStringField(PersistenceCapable pc, int idx, String cur,
-        String next, int set) {
+    public void settingStringField(PersistenceCapable pc, int idx, String cur, String next, int set) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public void settingObjectField(PersistenceCapable pc, int idx, Object cur,
-        Object next, int set) {
+    public void settingObjectField(PersistenceCapable pc, int idx, Object cur, Object next, int set) {
         throw new UnsupportedOperationException();
     }
 
@@ -723,4 +710,3 @@ public class DetachedValueStateManager
         throw new UnsupportedOperationException();
     }
 }
-

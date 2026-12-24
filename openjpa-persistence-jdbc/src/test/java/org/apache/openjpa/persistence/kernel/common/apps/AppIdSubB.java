@@ -29,8 +29,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public abstract class AppIdSubB
-    extends AppIdSubA {
+public abstract class AppIdSubB extends AppIdSubA {
 
     private String pkb;
     private String stringFieldB;
@@ -51,10 +50,8 @@ public abstract class AppIdSubB
         return this.pkb;
     }
 
-    public static abstract class ID
-        extends AppIdSubA.ID {
+    public abstract static class ID extends AppIdSubA.ID {
 
-        
         private static final long serialVersionUID = 1L;
         public String pkb;
 
@@ -69,15 +66,12 @@ public abstract class AppIdSubB
 
         @Override
         public int hashCode() {
-            return (super.hashCode() + (pkb == null ? 0 : pkb.hashCode()))
-                % Integer.MAX_VALUE;
+            return (super.hashCode() + (pkb == null ? 0 : pkb.hashCode())) % Integer.MAX_VALUE;
         }
 
         @Override
         public boolean equals(Object other) {
-            return super.equals(other)
-                && ((ID) other).pkb == null ? pkb == null
-                : ((ID) other).pkb.equals(pkb);
+            return super.equals(other) && ((ID) other).pkb == null ? pkb == null : ((ID) other).pkb.equals(pkb);
         }
 
         @Override

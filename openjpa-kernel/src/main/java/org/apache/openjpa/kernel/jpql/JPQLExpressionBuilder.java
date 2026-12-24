@@ -81,7 +81,6 @@ import org.apache.openjpa.meta.ValueMetaData;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Builder for JPQL expressions. This class takes the query parsed
  * in {@link JPQL} and converts it to an expression tree using
@@ -90,9 +89,7 @@ import org.apache.openjpa.util.UserException;
  * @author Marc Prud'hommeaux
  * @author Patrick Linskey
  */
-public class JPQLExpressionBuilder
-    extends AbstractExpressionBuilder
-    implements JPQLTreeConstants {
+public class JPQLExpressionBuilder extends AbstractExpressionBuilder implements JPQLTreeConstants {
 
     private static final int VAR_PATH = 1;
     private static final int VAR_ERROR = 2;
@@ -106,10 +103,9 @@ public class JPQLExpressionBuilder
     // name of a database function in FUNCTION(name, args...): an identifier,
     // optionally qualified by a schema or package name
     private static final Pattern FUNCTION_NAME =
-        Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*(\\.[A-Za-z_][A-Za-z0-9_$]*)*");
+            Pattern.compile("[A-Za-z_][A-Za-z0-9_$]*(\\.[A-Za-z_][A-Za-z0-9_$]*)*");
 
-    private static final Localizer _loc = Localizer.forPackage
-        (JPQLExpressionBuilder.class);
+    private static final Localizer _loc = Localizer.forPackage(JPQLExpressionBuilder.class);
 
     private final Stack<Context> contexts = new Stack<>();
     private OrderedMap<Object, Class<?>> parameterTypes;
@@ -130,18 +126,19 @@ public class JPQLExpressionBuilder
      * and class names used in the query
      * @param parsedQuery the parsed query
      */
-    public JPQLExpressionBuilder(ExpressionFactory factory,
-        ExpressionStoreQuery query, Object parsedQuery) {
+    public JPQLExpressionBuilder(ExpressionFactory factory, ExpressionStoreQuery query, Object parsedQuery) {
         super(factory, query.getResolver());
 
-        contexts.push(new Context(parsedQuery instanceof ParsedJPQL
-            ? (ParsedJPQL) parsedQuery
-            : parsedQuery instanceof String
-            ? getParsedQuery((String) parsedQuery)
-            : null, null, null));
+        contexts.push(new Context(
+                parsedQuery instanceof ParsedJPQL
+                        ? (ParsedJPQL) parsedQuery
+                        : parsedQuery instanceof String ? getParsedQuery((String) parsedQuery) : null,
+                null,
+                null));
 
-        if (ctx().parsed == null)
+        if (ctx().parsed == null) {
             throw new InternalException(parsedQuery + "");
+        }
     }
 
     @Override
@@ -166,11 +163,13 @@ public class JPQLExpressionBuilder
     private void setCandidate(ClassMetaData cmd, String schemaAlias) {
         addAccessPath(cmd);
 
-        if (cmd != null)
+        if (cmd != null) {
             ctx().meta = cmd;
+        }
 
-        if (schemaAlias != null)
+        if (schemaAlias != null) {
             ctx().schemaAlias = schemaAlias;
+        }
     }
 
     private String nextAlias() {
@@ -181,16 +180,18 @@ public class JPQLExpressionBuilder
         // handle looking up alias names
         String schemaName = assertSchemaName(node);
         ClassMetaData cmd = getClassMetaData(schemaName, false);
-        if (cmd != null)
+        if (cmd != null) {
             return cmd;
+        }
 
         // we might be referencing a collection field of a subquery's parent
         if (isPath(node)) {
             Path path = getPath(node);
             FieldMetaData fmd = path.last();
             cmd = getFieldType(fmd);
-            if (cmd == null && fmd.isElementCollection())
+            if (cmd == null && fmd.isElementCollection()) {
                 cmd = fmd.getDefiningMetaData();
+            }
             return cmd;
         }
 
@@ -200,33 +201,34 @@ public class JPQLExpressionBuilder
 
     private ClassMetaData getClassMetaData(String alias, boolean assertValid) {
         ClassLoader loader = getClassLoader();
-        MetaDataRepository repos = resolver.getConfiguration().
-            getMetaDataRepositoryInstance();
+        MetaDataRepository repos = resolver.getConfiguration().getMetaDataRepositoryInstance();
 
         // first check for the alias
         ClassMetaData cmd = repos.getMetaData(alias, loader, false);
 
-        if (cmd != null)
+        if (cmd != null) {
             return cmd;
+        }
 
         // now check for the class name; this is not technically permitted
         // by the JPA spec, but is required in order to be able to execute
         // JPQL queries from other facades (like JDO) that do not have
         // the concept of entity names or aliases
         Class<?> c = resolver.classForName(alias, null);
-        if (c != null)
+        if (c != null) {
             cmd = repos.getMetaData(c, loader, assertValid);
-        else if (assertValid)
+        } else if (assertValid) {
             cmd = repos.getMetaData(alias, loader, false);
+        }
 
         if (cmd == null && assertValid) {
             String close = repos.getClosestAliasName(alias);
-            if (close != null)
-                throw parseException(EX_USER, "not-schema-name-hint",
-                    new Object[]{ alias, close, repos.getAliasNames() }, null);
-            else
-                throw parseException(EX_USER, "not-schema-name",
-                    new Object[]{ alias, repos.getAliasNames() }, null);
+            if (close != null) {
+                throw parseException(
+                        EX_USER, "not-schema-name-hint", new Object[] {alias, close, repos.getAliasNames()}, null);
+            } else {
+                throw parseException(EX_USER, "not-schema-name", new Object[] {alias, repos.getAliasNames()}, null);
+            }
         }
 
         return cmd;
@@ -237,13 +239,14 @@ public class JPQLExpressionBuilder
     }
 
     private ClassMetaData getCandidateMetaData() {
-        if (ctx().meta != null)
+        if (ctx().meta != null) {
             return ctx().meta;
+        }
 
         ClassMetaData cls = getCandidateMetaData(root());
-        if (cls == null)
-            throw parseException(EX_USER, "not-schema-name",
-                new Object[]{ root() }, null);
+        if (cls == null) {
+            throw parseException(EX_USER, "not-schema-name", new Object[] {root()}, null);
+        }
 
         setCandidate(cls, null);
         return cls;
@@ -263,8 +266,7 @@ public class JPQLExpressionBuilder
             // OPENJPA-15 allow subquery without a FROMITEM
             if (node.id == JJTSUBSELECT) {
                 from = node.findChildByID(JJTFROM, true);
-            }
-            else {
+            } else {
                 throw parseException(EX_USER, "no-from-clause", null, null);
             }
         }
@@ -277,14 +279,15 @@ public class JPQLExpressionBuilder
                 // as resolved into a class
                 ClassMetaData cmd = resolveClassMetaData(n);
 
-                if (cmd != null)
+                if (cmd != null) {
                     return cmd;
+                }
 
                 // not a schema: treat it as a class
                 String cls = assertSchemaName(n);
-                if (cls == null)
-                    throw parseException(EX_USER, "not-schema-name",
-                        new Object[]{ root() }, null);
+                if (cls == null) {
+                    throw parseException(EX_USER, "not-schema-name", new Object[] {root()}, null);
+                }
 
                 return getClassMetaData(cls, true);
             }
@@ -295,18 +298,16 @@ public class JPQLExpressionBuilder
                     n = n.getChild(0);
                 }
                 if (n.id == JJTPATH || n.id == JJTTREATPATH) {
-                    Path path = n.id == JJTPATH ? getPath(n)
-                        : (Path) getTreatPath(n);
+                    Path path = n.id == JJTPATH ? getPath(n) : (Path) getTreatPath(n);
                     FieldMetaData fmd = path.last();
                     ClassMetaData cmd = getFieldType(fmd);
-                    if (cmd == null && fmd.isElementCollection())
+                    if (cmd == null && fmd.isElementCollection()) {
                         cmd = fmd.getDefiningMetaData();
+                    }
                     if (cmd != null) {
                         return cmd;
-                    }
-                    else {
-                        throw parseException(EX_USER, "no-alias",
-                                new Object[]{ n }, null);
+                    } else {
+                        throw parseException(EX_USER, "no-alias", new Object[] {n}, null);
                     }
                 }
             }
@@ -317,8 +318,7 @@ public class JPQLExpressionBuilder
 
     @Override
     protected String currentQuery() {
-        return ctx().parsed == null || root().parser == null ? null
-            : root().parser.jpql;
+        return ctx().parsed == null || root().parser == null ? null : root().parser.jpql;
     }
 
     QueryExpressions getQueryExpressions() {
@@ -333,8 +333,9 @@ public class JPQLExpressionBuilder
 
         Expression filter = null;
         Expression from = ctx().from;
-        if (from == null)
+        if (from == null) {
             from = evalFromClause(false);
+        }
         filter = and(from, filter);
         filter = and(evalWhereClause(), filter);
         filter = and(evalSelectClause(exps), filter);
@@ -347,8 +348,9 @@ public class JPQLExpressionBuilder
         evalSetClause(exps);
         evalOrderingClauses(exps);
 
-        if (parameterTypes != null)
+        if (parameterTypes != null) {
             exps.parameterTypes = parameterTypes;
+        }
 
         exps.accessPath = getAccessPath();
         exps.hasInExpression = this.hasParameterizedInExpression;
@@ -360,21 +362,30 @@ public class JPQLExpressionBuilder
     }
 
     private boolean isSetOperatorNode(int id) {
-        return id == JJTUNION || id == JJTUNIONALL
-            || id == JJTINTERSECT || id == JJTINTERSECTALL
-            || id == JJTEXCEPT || id == JJTEXCEPTALL;
+        return id == JJTUNION
+                || id == JJTUNIONALL
+                || id == JJTINTERSECT
+                || id == JJTINTERSECTALL
+                || id == JJTEXCEPT
+                || id == JJTEXCEPTALL;
     }
 
     private int mapSetOperationType(int nodeId) {
         switch (nodeId) {
-            case JJTUNION: return QueryExpressions.SET_OP_UNION;
-            case JJTUNIONALL: return QueryExpressions.SET_OP_UNION_ALL;
-            case JJTINTERSECT: return QueryExpressions.SET_OP_INTERSECT;
+            case JJTUNION:
+                return QueryExpressions.SET_OP_UNION;
+            case JJTUNIONALL:
+                return QueryExpressions.SET_OP_UNION_ALL;
+            case JJTINTERSECT:
+                return QueryExpressions.SET_OP_INTERSECT;
             case JJTINTERSECTALL:
                 return QueryExpressions.SET_OP_INTERSECT_ALL;
-            case JJTEXCEPT: return QueryExpressions.SET_OP_EXCEPT;
-            case JJTEXCEPTALL: return QueryExpressions.SET_OP_EXCEPT_ALL;
-            default: return QueryExpressions.SET_OP_NONE;
+            case JJTEXCEPT:
+                return QueryExpressions.SET_OP_EXCEPT;
+            case JJTEXCEPTALL:
+                return QueryExpressions.SET_OP_EXCEPT_ALL;
+            default:
+                return QueryExpressions.SET_OP_NONE;
         }
     }
 
@@ -387,15 +398,13 @@ public class JPQLExpressionBuilder
         JPQLNode left = root().children[0];
         JPQLNode right = root().children[1];
 
-        exps.setOperands = new QueryExpressions[]{
-            evalOperand(left),
-            evalOperand(right)
-        };
+        exps.setOperands = new QueryExpressions[] {evalOperand(left), evalOperand(right)};
 
         exps.useResultOfFirstSetOperand();
 
-        if (parameterTypes != null)
+        if (parameterTypes != null) {
             exps.parameterTypes = parameterTypes;
+        }
 
         exps.accessPath = getAccessPath();
         return exps;
@@ -427,15 +436,14 @@ public class JPQLExpressionBuilder
     private static String assemble(JPQLNode node, String delimiter, int last) {
         StringBuilder result = new StringBuilder();
         JPQLNode[] parts = node.children;
-        for (int i = 0; parts != null && i < parts.length - last; i++)
-            result.append(result.length() > 0 ? delimiter : "").
-                append(parts[i].text);
+        for (int i = 0; parts != null && i < parts.length - last; i++) {
+            result.append(result.length() > 0 ? delimiter : "").append(parts[i].text);
+        }
 
         return result.toString();
     }
 
-    private Expression assignSubselectProjection(JPQLNode node,
-        QueryExpressions exps) {
+    private Expression assignSubselectProjection(JPQLNode node, QueryExpressions exps) {
         inAssignSubselectProjection = true;
         exps.projections = new Value[1];
         exps.projectionClauses = new String[1];
@@ -443,9 +451,7 @@ public class JPQLExpressionBuilder
 
         Value val = getValue(node);
         exps.projections[0] = val;
-        exps.projectionClauses[0] =
-            projectionClause(node.id == JJTSCALAREXPRESSION ?
-                firstChild(node) : node);
+        exps.projectionClauses[0] = projectionClause(node.id == JJTSCALAREXPRESSION ? firstChild(node) : node);
         inAssignSubselectProjection = false;
         return null;
     }
@@ -454,23 +460,26 @@ public class JPQLExpressionBuilder
      * Assign projections for NEW contructor in selection list.
      *     Example:  SELECT NEW Person(p.name) FROM Person p WHERE ...
      */
-    private Expression assignProjections(JPQLNode parametersNode,
-        QueryExpressions exps, List<Value> projections,
-        List<String> projectionClauses, List<String> projectionAliases) {
+    private Expression assignProjections(
+            JPQLNode parametersNode,
+            QueryExpressions exps,
+            List<Value> projections,
+            List<String> projectionClauses,
+            List<String> projectionAliases) {
         int count = parametersNode.getChildCount();
 
         Expression exp = null;
         for (int i = 0; i < count; i++) {
             JPQLNode parent = parametersNode.getChild(i);
             JPQLNode node = firstChild(parent);
-            JPQLNode aliasNode = parent.children.length > 1 ? right(parent)
-                : null;
+            JPQLNode aliasNode = parent.children.length > 1 ? right(parent) : null;
             Value proj = getValue(node);
-            String alias = aliasNode != null ? aliasNode.text :
-                projectionClause(node.id == JJTSCALAREXPRESSION ?
-                        firstChild(node) : node);
-            if (aliasNode != null)
+            String alias = aliasNode != null
+                    ? aliasNode.text
+                    : projectionClause(node.id == JJTSCALAREXPRESSION ? firstChild(node) : node);
+            if (aliasNode != null) {
                 proj.setAlias(alias);
+            }
             projections.add(proj);
             projectionClauses.add(alias);
             projectionAliases.add(alias);
@@ -478,11 +487,12 @@ public class JPQLExpressionBuilder
         return exp;
     }
 
-    private void evalProjectionsResultShape(JPQLNode selectionsNode,
-        QueryExpressions exps,
-        List<Value> projections,
-        List<String> projectionClauses,
-        List<String> projectionAliases) {
+    private void evalProjectionsResultShape(
+            JPQLNode selectionsNode,
+            QueryExpressions exps,
+            List<Value> projections,
+            List<String> projectionClauses,
+            List<String> projectionAliases) {
         int count = selectionsNode.getChildCount();
         Class<?> resultClass = null;
         ResultShape<?> resultShape = null;
@@ -503,21 +513,22 @@ public class JPQLExpressionBuilder
                 if (constructor == null) {
                     // try resolve it again using simple name
                     int n = left(node).getChildCount();
-                    String baseName = left(node).getChild(n-1).text;
+                    String baseName = left(node).getChild(n - 1).text;
                     constructor = resolver.classForName(baseName, null);
                 }
 
                 if (constructor == null && resolver.getConfiguration().getUseTCCLinSelectNew()) {
                     try {
-                        constructor = Thread.currentThread().getContextClassLoader().loadClass(resultClassName);
+                        constructor =
+                                Thread.currentThread().getContextClassLoader().loadClass(resultClassName);
                     } catch (Exception e) {
                         // ignore
                     }
                 }
 
-                if (constructor == null)
-                    throw parseException(EX_USER, "no-constructor",
-                            new Object[]{ resultClassName }, null);
+                if (constructor == null) {
+                    throw parseException(EX_USER, "no-constructor", new Object[] {resultClassName}, null);
+                }
 
                 List<Value> terms = new ArrayList<>();
                 List<String> aliases = new ArrayList<>();
@@ -533,32 +544,33 @@ public class JPQLExpressionBuilder
                 if (count == 1) {
                     resultClass = constructor;
                     resultShape = cons;
-                }
-                else
+                } else {
                     resultShape.nest(cons);
+                }
                 projections.addAll(terms);
                 projectionAliases.addAll(aliases);
                 projectionClauses.addAll(clauses);
 
             } else {
-                JPQLNode aliasNode = parent.children.length > 1 ? right(parent)
-                        : null;
+                JPQLNode aliasNode = parent.children.length > 1 ? right(parent) : null;
                 Value proj = getValue(node);
-                String alias = aliasNode != null ? aliasNode.text :
-                    projectionClause(node.id == JJTSCALAREXPRESSION ?
-                            firstChild(node) : node);
-                if (aliasNode != null)
+                String alias = aliasNode != null
+                        ? aliasNode.text
+                        : projectionClause(node.id == JJTSCALAREXPRESSION ? firstChild(node) : node);
+                if (aliasNode != null) {
                     proj.setAlias(alias);
+                }
                 projections.add(proj);
                 projectionClauses.add(alias);
                 projectionAliases.add(alias);
                 Class<?> type = proj.getType();
                 ResultShape<?> projShape = new ResultShape(type, new FillStrategy.Assign(), type.isPrimitive());
 
-                if (count == 1)
+                if (count == 1) {
                     resultShape = projShape;
-                else
+                } else {
                     resultShape.nest(projShape);
+                }
             }
         }
         exps.shape = resultShape;
@@ -567,32 +579,33 @@ public class JPQLExpressionBuilder
 
     private String projectionClause(JPQLNode node) {
         switch (node.id) {
-        case JJTTYPE:
-            return projectionClause(firstChild(node));
-        default:
-            return assemble(node);
+            case JJTTYPE:
+                return projectionClause(firstChild(node));
+            default:
+                return assemble(node);
         }
     }
 
     private void evalQueryOperation(QueryExpressions exps) {
         // determine whether we want to select, delete, or update
-        if (root().id == JJTSELECT || root().id == JJTSUBSELECT)
+        if (root().id == JJTSELECT || root().id == JJTSUBSELECT) {
             exps.operation = QueryOperations.OP_SELECT;
-        else if (root().id == JJTDELETE)
+        } else if (root().id == JJTDELETE) {
             exps.operation = QueryOperations.OP_DELETE;
-        else if (root().id == JJTUPDATE)
+        } else if (root().id == JJTUPDATE) {
             exps.operation = QueryOperations.OP_UPDATE;
-        else
-            throw parseException(EX_UNSUPPORTED, "unrecognized-operation",
-                new Object[]{ root() }, null);
+        } else {
+            throw parseException(EX_UNSUPPORTED, "unrecognized-operation", new Object[] {root()}, null);
+        }
     }
 
     private void evalGroupingClause(QueryExpressions exps) {
         // handle GROUP BY clauses
         JPQLNode groupByNode = root().findChildByID(JJTGROUPBY, false);
 
-        if (groupByNode == null)
+        if (groupByNode == null) {
             return;
+        }
 
         int groupByCount = groupByNode.getChildCount();
 
@@ -603,9 +616,15 @@ public class JPQLExpressionBuilder
             Value val = getValue(node);
             if (val instanceof Path) {
                 FieldMetaData fmd = ((Path) val).last();
-                if (fmd != null && fmd.getValue().getTypeMetaData() != null && fmd.getValue().isEmbedded())
-                    throw parseException(EX_USER, "cant-groupby-embeddable",
-                        new Object[]{ node.getChildCount() > 1 ? assemble(node) : node.text }, null);
+                if (fmd != null
+                        && fmd.getValue().getTypeMetaData() != null
+                        && fmd.getValue().isEmbedded()) {
+                    throw parseException(
+                            EX_USER,
+                            "cant-groupby-embeddable",
+                            new Object[] {node.getChildCount() > 1 ? assemble(node) : node.text},
+                            null);
+                }
             }
             exps.grouping[i] = val;
         }
@@ -615,8 +634,9 @@ public class JPQLExpressionBuilder
         // handle HAVING clauses
         JPQLNode havingNode = root().findChildByID(JJTHAVING, false);
 
-        if (havingNode == null)
+        if (havingNode == null) {
             return;
+        }
 
         exps.having = getExpression(onlyChild(havingNode));
     }
@@ -658,12 +678,11 @@ public class JPQLExpressionBuilder
             }
             // check if order by select item result alias
             for (int i = 0; i < ordercount; i++) {
-                if (exps.orderingClauses[i] != null &&
-                    !exps.orderingClauses[i].equals(""))
+                if (exps.orderingClauses[i] != null && !exps.orderingClauses[i].equals("")) {
                     continue;
+                }
                 for (int j = 0; j < exps.projections.length; j++) {
-                    if (exps.projectionAliases[j].equalsIgnoreCase(
-                        exps.orderingAliases[i])) {
+                    if (exps.projectionAliases[j].equalsIgnoreCase(exps.orderingAliases[i])) {
                         exps.ordering[i] = exps.projections[j];
                         break;
                     }
@@ -673,22 +692,21 @@ public class JPQLExpressionBuilder
     }
 
     private Expression evalSelectClause(QueryExpressions exps) {
-        if (exps.operation != QueryOperations.OP_SELECT)
+        if (exps.operation != QueryOperations.OP_SELECT) {
             return null;
+        }
 
         JPQLNode selectNode = root();
 
-        JPQLNode selectClause = selectNode.
-            findChildByID(JJTSELECTCLAUSE, false);
-        if (selectClause != null && selectClause.hasChildID(JJTDISTINCT))
-            exps.distinct = QueryExpressions.DISTINCT_TRUE
-                          | QueryExpressions.DISTINCT_AUTO;
-        else
+        JPQLNode selectClause = selectNode.findChildByID(JJTSELECTCLAUSE, false);
+        if (selectClause != null && selectClause.hasChildID(JJTDISTINCT)) {
+            exps.distinct = QueryExpressions.DISTINCT_TRUE | QueryExpressions.DISTINCT_AUTO;
+        } else {
             exps.distinct = QueryExpressions.DISTINCT_FALSE;
+        }
 
         // handle SELECT clauses
-        JPQLNode expNode = selectNode.
-        findChildByID(JJTSELECTEXPRESSIONS, true);
+        JPQLNode expNode = selectNode.findChildByID(JJTSELECTEXPRESSIONS, true);
         if (expNode == null) {
             return null;
         }
@@ -702,12 +720,14 @@ public class JPQLExpressionBuilder
         }
         // if we are selecting just one thing and that thing is the
         // schema's alias, then do not treat it as a projection
-        if (selectCount == 1 && selectChild != null &&
-            selectChild.getChildCount() == 1 &&
-            onlyChild(selectChild) != null) {
+        if (selectCount == 1
+                && selectChild != null
+                && selectChild.getChildCount() == 1
+                && onlyChild(selectChild) != null) {
             JPQLNode child = onlyChild(selectChild);
-            if (child.id == JJTSCALAREXPRESSION)
+            if (child.id == JJTSCALAREXPRESSION) {
                 child = onlyChild(child);
+            }
             if (assertSchemaAlias().equalsIgnoreCase(child.text)) {
                 return null;
             }
@@ -728,9 +748,9 @@ public class JPQLExpressionBuilder
     private String assertSchemaAlias() {
         String alias = ctx().schemaAlias;
 
-        if (alias == null)
-            throw parseException(EX_USER, "alias-required",
-                new Object[]{ ctx().meta }, null);
+        if (alias == null) {
+            throw parseException(EX_USER, "alias-required", new Object[] {ctx().meta}, null);
+        }
 
         return alias;
     }
@@ -743,29 +763,27 @@ public class JPQLExpressionBuilder
         Set<String> innerJoins = null;
 
         JPQLNode[] outers = root().findChildrenByID(JJTOUTERFETCHJOIN);
-        for (int i = 0; outers != null && i < outers.length; i++)
-            (joins == null ? joins = new TreeSet<>() : joins).
-                add(getFetchPath(outers[i]));
+        for (int i = 0; outers != null && i < outers.length; i++) {
+            (joins == null ? joins = new TreeSet<>() : joins).add(getFetchPath(outers[i]));
+        }
 
         JPQLNode[] inners = root().findChildrenByID(JJTINNERFETCHJOIN);
         for (int i = 0; inners != null && i < inners.length; i++) {
             String path = getFetchPath(inners[i]);
             (joins == null ? joins = new TreeSet<>() : joins).add(path);
-            (innerJoins == null
-                    ? innerJoins = new TreeSet<>()
-                    : innerJoins).add(path);
+            (innerJoins == null ? innerJoins = new TreeSet<>() : innerJoins).add(path);
             JPQLNode target = onlyChild(inners[i]);
             if (target.id == JJTTREATJOIN) {
                 filter = and(filter, getFetchTreatRestriction(target));
             }
         }
 
-        if (joins != null)
-            exps.fetchPaths = joins.
-                toArray(new String[joins.size()]);
-        if (innerJoins != null)
-            exps.fetchInnerPaths = innerJoins.
-                toArray(new String[innerJoins.size()]);
+        if (joins != null) {
+            exps.fetchPaths = joins.toArray(new String[joins.size()]);
+        }
+        if (innerJoins != null) {
+            exps.fetchInnerPaths = innerJoins.toArray(new String[innerJoins.size()]);
+        }
 
         return filter;
     }
@@ -809,9 +827,9 @@ public class JPQLExpressionBuilder
             exps.setContexts(contexts);
             exps.distinct = QueryExpressions.DISTINCT_FALSE;
             exps.filter = filter;
-            exps.projections = new Value[]{ value };
-            exps.projectionClauses = new String[]{ alias };
-            exps.projectionAliases = new String[]{ null };
+            exps.projections = new Value[] {value};
+            exps.projectionClauses = new String[] {alias};
+            exps.projectionAliases = new String[] {null};
             exps.accessPath = getAccessPath();
             subquery.setQueryExpressions(exps);
             return factory.isNotEmpty(subquery);
@@ -825,15 +843,14 @@ public class JPQLExpressionBuilder
         JPQLNode[] nodes = root().findChildrenByID(JJTUPDATEITEM);
         for (int i = 0; nodes != null && i < nodes.length; i++) {
             JPQLNode target = firstChild(nodes[i]);
-            Path path = target.id == JJTPATH ? getPath(target)
-                : getImplicitAliasPath(target);
-            if (path.last().getValue().getEmbeddedMetaData() != null)
-                throw parseException(EX_USER, "cant-bulk-update-embeddable",
-                        new Object[]{assemble(firstChild(nodes[i]))}, null);
+            Path path = target.id == JJTPATH ? getPath(target) : getImplicitAliasPath(target);
+            if (path.last().getValue().getEmbeddedMetaData() != null) {
+                throw parseException(
+                        EX_USER, "cant-bulk-update-embeddable", new Object[] {assemble(firstChild(nodes[i]))}, null);
+            }
 
             JPQLNode lastChild = lastChild(nodes[i]);
-            Value val = (lastChild.children == null)
-                      ? null : getValue(onlyChild(lastChild));
+            Value val = (lastChild.children == null) ? null : getValue(onlyChild(lastChild));
             toExactDecimal(val, path);
             exps.putUpdate(path, val);
         }
@@ -842,16 +859,18 @@ public class JPQLExpressionBuilder
     private Expression evalWhereClause() {
         // evaluate the WHERE clause
         JPQLNode whereNode = root().findChildByID(JJTWHERE, false);
-        if (whereNode == null)
+        if (whereNode == null) {
             return null;
+        }
         return (Expression) eval(whereNode);
     }
 
     private Expression evalFromClause(boolean needsAlias) {
         // build up the alias map in the FROM clause
         JPQLNode from = root().findChildByID(JJTFROM, false);
-        if (from == null)
+        if (from == null) {
             throw parseException(EX_USER, "no-from-clause", null, null);
+        }
         return evalFromClause(from, needsAlias);
     }
 
@@ -861,19 +880,17 @@ public class JPQLExpressionBuilder
         for (int i = 0; i < from.children.length; i++) {
             JPQLNode node = from.children[i];
 
-            if (node.id == JJTFROMITEM)
+            if (node.id == JJTFROMITEM) {
                 exp = evalFromItem(exp, node, needsAlias);
-            else if (node.id == JJTOUTERJOIN)
+            } else if (node.id == JJTOUTERJOIN) {
                 exp = addJoin(node, false, exp);
-            else if (node.id == JJTINNERJOIN)
+            } else if (node.id == JJTINNERJOIN) {
                 exp = addJoin(node, true, exp);
-            else if (node.id == JJTINNERFETCHJOIN)
-                ; // we handle inner fetch joins in the evalFetchJoins() method
-            else if (node.id == JJTOUTERFETCHJOIN)
-                ; // we handle outer fetch joins in the evalFetchJoins() method
-            else
-                throw parseException(EX_USER, "not-schema-name",
-                    new Object[]{ node }, null);
+            } else if (node.id == JJTINNERFETCHJOIN) { // we handle inner fetch joins in the evalFetchJoins() method
+            } else if (node.id == JJTOUTERFETCHJOIN) { // we handle outer fetch joins in the evalFetchJoins() method
+            } else {
+                throw parseException(EX_USER, "not-schema-name", new Object[] {node}, null);
+            }
         }
 
         return exp;
@@ -885,18 +902,18 @@ public class JPQLExpressionBuilder
         Expression bindVar = factory.bindVariable(var, path);
         FieldMetaData fmd = path.last();
         ClassMetaData candidate = getFieldType(fmd);
-        if (candidate == null && fmd.isElementCollection())
+        if (candidate == null && fmd.isElementCollection()) {
             candidate = fmd.getDefiningMetaData();
+        }
 
         setCandidate(candidate, alias);
 
         Context subContext = ctx();
         Subquery subquery = ctx().getSubquery();
-        if (subquery == null){
+        if (subquery == null) {
             subquery = factory.newSubquery(candidate, true, alias);
             subContext.setSubquery(subquery);
-        }
-        else {
+        } else {
             subquery.setSubqAlias(alias);
         }
 
@@ -904,10 +921,11 @@ public class JPQLExpressionBuilder
         subpath.setSchemaAlias(path.getCorrelationVar());
         subpath.setMetaData(candidate);
         subquery.setMetaData(candidate);
-        if (fmd.isElementCollection())
+        if (fmd.isElementCollection()) {
             exp = and(exp, bindVar);
-        else
+        } else {
             exp = and(exp, factory.equal(path, subpath));
+        }
 
         return exp;
     }
@@ -941,8 +959,11 @@ public class JPQLExpressionBuilder
             // FROM TREAT(x AS Type).field alias in a subquery; the join
             // only holds for an x of the given type
             path = (Path) getTreatPath(firstChild);
-            exp = and(exp, factory.isInstance(getTreatBasePath(firstChild),
-                getTreatType(firstChild).getDescribedType()));
+            exp = and(
+                    exp,
+                    factory.isInstance(
+                            getTreatBasePath(firstChild),
+                            getTreatType(firstChild).getDescribedType()));
         } else if (firstChild.id == JJTQUALIFIEDPATH) {
             path = getQualifiedPath(firstChild);
         } else {
@@ -983,8 +1004,7 @@ public class JPQLExpressionBuilder
             // the ON condition of an outer join restricts the joined values
             // only; for an inner join it is the same as a WHERE condition
             if (!inner && alias != null) {
-                onCondition = factory.joinCondition(
-                    getVariable(alias.text, false), onCondition);
+                onCondition = factory.joinCondition(getVariable(alias.text, false), onCondition);
             }
             joinExp = and(joinExp, onCondition);
         }
@@ -999,8 +1019,7 @@ public class JPQLExpressionBuilder
      * @param exp an existing expression to AND, or null if none
      * @return the Expression with the join added
      */
-    private Expression addEntityJoin(JPQLNode node, boolean inner,
-        Expression exp) {
+    private Expression addEntityJoin(JPQLNode node, boolean inner, Expression exp) {
         ClassMetaData cmd = resolveClassMetaData(firstChild(node));
         JPQLNode aliasNode = null;
         JPQLNode onClauseNode = null;
@@ -1020,18 +1039,16 @@ public class JPQLExpressionBuilder
         bind(var);
         addAccessPath(cmd);
 
-        Expression cond = onClauseNode == null ? null
-            : getExpression(onClauseNode.children[0]);
+        Expression cond = onClauseNode == null ? null : getExpression(onClauseNode.children[0]);
         return and(exp, factory.entityJoin(var, !inner, cond));
     }
 
-    private Expression addJoin(Path path, JPQLNode aliasNode,
-        Expression exp) {
+    private Expression addJoin(Path path, JPQLNode aliasNode, Expression exp) {
         FieldMetaData fmd = path.last();
 
-        if (fmd == null)
-            throw parseException(EX_USER, "path-no-meta",
-                new Object[]{ path, null }, null);
+        if (fmd == null) {
+            throw parseException(EX_USER, "path-no-meta", new Object[] {path, null}, null);
+        }
 
         String alias = aliasNode != null ? aliasNode.text : nextAlias();
 
@@ -1052,8 +1069,9 @@ public class JPQLExpressionBuilder
 
         if (!fmd.isTypePC()) // multi-valued relation
         {
-            if (bound)
+            if (bound) {
                 join = and(join, factory.contains(path, var));
+            }
 
             setImplicitContainsTypes(path, var, CONTAINS_TYPE_ELEMENT);
         }
@@ -1061,16 +1079,15 @@ public class JPQLExpressionBuilder
         return and(exp, join);
     }
 
-    private Expression evalFromItem(Expression exp, JPQLNode node,
-        boolean needsAlias) {
+    private Expression evalFromItem(Expression exp, JPQLNode node, boolean needsAlias) {
         ClassMetaData cmd = resolveClassMetaData(firstChild(node));
 
         String alias = null;
 
         if (node.getChildCount() < 2) {
-            if (needsAlias)
-                throw parseException(EX_USER, "alias-required",
-                    new Object[]{ cmd }, null);
+            if (needsAlias) {
+                throw parseException(EX_USER, "alias-required", new Object[] {cmd}, null);
+            }
             // JPA 3.2: implicit identification variable "this"
             alias = IMPLICIT_ALIAS;
             addSchemaToContext(alias, cmd);
@@ -1099,10 +1116,11 @@ public class JPQLExpressionBuilder
         // the global candidate, which is incorrect: we should
         // instead be mapping this to the SELECTITEM to see
         // which is the desired candidate
-        if (ctx().schemaAlias == null)
+        if (ctx().schemaAlias == null) {
             setCandidate(cmd, alias);
-        else
+        } else {
             addAccessPath(cmd);
+        }
 
         return exp;
     }
@@ -1117,45 +1135,53 @@ public class JPQLExpressionBuilder
      * Check to see if the specific node is a path (vs. a schema name)
      */
     boolean isPath(JPQLNode node) {
-        if (node.getChildCount() < 2)
+        if (node.getChildCount() < 2) {
             return false;
+        }
 
         final String name = firstChild(node).text;
-        if (name == null)
+        if (name == null) {
             return false;
+        }
 
         // handle the case where the class name is the alias
         // for the candidate (we don't use variables for this)
-        if (getMetaDataForAlias(name) != null)
+        if (getMetaDataForAlias(name) != null) {
             return true;
+        }
 
-        if (!isSeenVariable(name))
+        if (!isSeenVariable(name)) {
             return false;
+        }
 
         final Value var = getVariable(name, false);
 
-        if (var != null)
+        if (var != null) {
             return isBound(var);
+        }
 
         return false;
     }
 
     private static ClassMetaData getFieldType(FieldMetaData fmd) {
-        if (fmd == null)
+        if (fmd == null) {
             return null;
+        }
 
         ClassMetaData cmd = null;
         ValueMetaData vmd;
 
-        if ((vmd = fmd.getElement()) != null)
+        if ((vmd = fmd.getElement()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
-        else if ((vmd = fmd.getKey()) != null)
+        } else if ((vmd = fmd.getKey()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
-        else if ((vmd = fmd.getValue()) != null)
+        } else if ((vmd = fmd.getValue()) != null) {
             cmd = vmd.getDeclaredTypeMetaData();
+        }
 
-        if (cmd == null || cmd.getDescribedType() == Object.class)
+        if (cmd == null || cmd.getDescribedType() == Object.class) {
             cmd = fmd.getDeclaredTypeMetaData();
+        }
 
         return cmd;
     }
@@ -1166,11 +1192,13 @@ public class JPQLExpressionBuilder
      */
     @Override
     protected Value getVariable(String id, boolean bind) {
-        if (id == null)
+        if (id == null) {
             return null;
+        }
 
-        if (bind && getDefinedVariable(id) == null)
+        if (bind && getDefinedVariable(id) == null) {
             return createVariable(id, bind);
+        }
 
         return super.getVariable(id.toLowerCase(Locale.ROOT), bind);
     }
@@ -1189,9 +1217,9 @@ public class JPQLExpressionBuilder
      * Returns the class name using the children of the JPQLNode.
      */
     private String assertSchemaName(JPQLNode node) {
-        if (node.id != JJTABSTRACTSCHEMANAME)
-            throw parseException(EX_USER, "not-identifer",
-                new Object[]{ node }, null);
+        if (node.id != JJTABSTRACTSCHEMANAME) {
+            throw parseException(EX_USER, "not-identifer", new Object[] {node}, null);
+        }
 
         return assemble(node);
     }
@@ -1202,20 +1230,21 @@ public class JPQLExpressionBuilder
 
     public static void checkEmbeddable(Value val, String currentQuery) {
         Path path = val instanceof Path ? (Path) val : null;
-        if (path == null)
+        if (path == null) {
             return;
+        }
 
         FieldMetaData fmd = path.last();
-        if (fmd == null)
+        if (fmd == null) {
             return;
+        }
 
-        ValueMetaData vm = fmd.isElementCollection() ? fmd.getElement()
-            : fmd.getValue();
+        ValueMetaData vm = fmd.isElementCollection() ? fmd.getElement() : fmd.getValue();
         if (vm.getEmbeddedMetaData() != null) {
-            //throw parseException(EX_USER, "bad-predicate",
+            // throw parseException(EX_USER, "bad-predicate",
             //    new Object[]{ currentQuery() }, null);
-            String argStr = _loc.get("bad-predicate",
-                new Object[] {fmd.getName()}).getMessage();
+            String argStr =
+                    _loc.get("bad-predicate", new Object[] {fmd.getName()}).getMessage();
             Message msg = _loc.get("parse-error", argStr, currentQuery);
             throw new UserException(msg, null);
         }
@@ -1269,9 +1298,8 @@ public class JPQLExpressionBuilder
                 return getExpression(onlyChild(node));
 
             case JJTBOOLEANLITERAL:
-                return factory.newLiteral("true".equalsIgnoreCase
-                    (node.text) ? Boolean.TRUE : Boolean.FALSE,
-                    Literal.TYPE_BOOLEAN);
+                return factory.newLiteral(
+                        "true".equalsIgnoreCase(node.text) ? Boolean.TRUE : Boolean.FALSE, Literal.TYPE_BOOLEAN);
 
             case JJTINTEGERLITERAL:
                 return factory.newLiteral(getIntegerLiteral(node), Literal.TYPE_NUMBER);
@@ -1282,12 +1310,10 @@ public class JPQLExpressionBuilder
             case JJTSTRINGLITERAL:
             case JJTTRIMCHARACTER:
             case JJTESCAPECHARACTER:
-                return factory.newLiteral(trimQuotes(node.text),
-                    Literal.TYPE_SQ_STRING);
+                return factory.newLiteral(trimQuotes(node.text), Literal.TYPE_SQ_STRING);
 
             case JJTSTRINGLITERAL2:
-                return factory.newLiteral(trimDoubleQuotes(node.text),
-                    Literal.TYPE_SQ_STRING);
+                return factory.newLiteral(trimDoubleQuotes(node.text), Literal.TYPE_SQ_STRING);
 
             case JJTPATTERNVALUE:
                 return eval(firstChild(node));
@@ -1301,18 +1327,16 @@ public class JPQLExpressionBuilder
             case JJTCOLLECTIONPARAMETER:
                 JPQLNode child = onlyChild(node);
                 boolean positional = child.id == JJTPOSITIONALINPUTPARAMETER;
-                if (!positional)
+                if (!positional) {
                     child = onlyChild(child);
-                return getParameter(child.text,
-                    positional, true);
+                }
+                return getParameter(child.text, positional, true);
 
             case JJTOR: // x OR y
-                return factory.or(getExpression(left(node)),
-                    getExpression(right(node)));
+                return factory.or(getExpression(left(node)), getExpression(right(node)));
 
             case JJTAND: // x AND y
-                return and(getExpression(left(node)),
-                    getExpression(right(node)));
+                return and(getExpression(left(node)), getExpression(right(node)));
 
             case JJTEQUALS: // x = y
                 val1 = getValue(left(node));
@@ -1365,8 +1389,7 @@ public class JPQLExpressionBuilder
             case JJTNEGATE: // -x
                 // rendered as 0 - x: the Integer literal 0 makes the result
                 // type that of the operand under numeric promotion
-                return factory.subtract(factory.newLiteral(0, Literal.TYPE_NUMBER),
-                    getValue(onlyChild(node)));
+                return factory.subtract(factory.newLiteral(0, Literal.TYPE_NUMBER), getValue(onlyChild(node)));
 
             case JJTMULTIPLY: // x * y
                 val1 = getValue(left(node));
@@ -1386,11 +1409,10 @@ public class JPQLExpressionBuilder
                 val3 = getValue(child(node, 2, 3));
                 setImplicitTypes(val1, val2, null);
                 setImplicitTypes(val1, val3, null);
-                return evalNot(not, and(factory.greaterThanEqual(val1, val2),
-                    factory.lessThanEqual(val1, val3)));
+                return evalNot(not, and(factory.greaterThanEqual(val1, val2), factory.lessThanEqual(val1, val3)));
 
             case JJTIN: // x.field [NOT] IN ('a', 'b', 'c')
-                        // TYPE(x...) [NOT] IN (entityTypeLiteral1,...)
+                // TYPE(x...) [NOT] IN (entityTypeLiteral1,...)
                 Expression inExp = null;
                 Iterator<JPQLNode> inIterator = node.iterator();
                 // the first child is the path
@@ -1403,8 +1425,8 @@ public class JPQLExpressionBuilder
                     } else {
                         val2 = getValue(next);
                         if (next.id == JJTPATH && !(val2 instanceof Literal)) {
-                            throw parseException(EX_USER, "not-in-literal",
-                                new Object[]{ assemble(next, ".", 0) }, null);
+                            throw parseException(
+                                    EX_USER, "not-in-literal", new Object[] {assemble(next, ".", 0)}, null);
                         }
                     }
                     if (val2 instanceof Parameter) {
@@ -1412,44 +1434,45 @@ public class JPQLExpressionBuilder
                     }
                     // special case for <value> IN (<subquery>) or
                     // <value> IN (<single value>)
-                    if (useContains(not, val1, val2, node))
+                    if (useContains(not, val1, val2, node)) {
                         return evalNot(not, factory.contains(val2, val1));
+                    }
 
                     // this is currently a sequence of OR expressions, since we
                     // do not have support for IN expressions
                     setImplicitTypes(val1, val2, null);
                     if (isVerticalTypeInExpr(val1, node) && not) {
-                        if (inExp == null)
+                        if (inExp == null) {
                             inExp = factory.notEqual(val1, val2);
-                        else
+                        } else {
                             inExp = factory.and(inExp, factory.notEqual(val1, val2));
+                        }
                     } else {
-                        if (inExp == null)
+                        if (inExp == null) {
                             inExp = factory.equal(val1, val2);
-                        else
+                        } else {
                             inExp = factory.or(inExp, factory.equal(val1, val2));
+                        }
                     }
                 }
-
 
                 // we additionally need to add in a "NOT NULL" clause, since
                 // the IN behavior that is expected by the CTS also expects
                 // to filter our NULLs
-                if (isVerticalTypeInExpr(val1, node))
+                if (isVerticalTypeInExpr(val1, node)) {
                     return inExp;
-                else
-                    return and(evalNot(not, inExp),
-                            factory.notEqual(val1, factory.getNull()));
+                } else {
+                    return and(evalNot(not, inExp), factory.notEqual(val1, factory.getNull()));
+                }
 
             case JJTISNULL: // x.field IS [NOT] NULL
                 val1 = getValue(onlyChild(node));
                 checkEmbeddable(val1);
-                if (not)
-                    return factory.notEqual
-                        (val1, factory.getNull());
-                else
-                    return factory.equal
-                        (val1, factory.getNull());
+                if (not) {
+                    return factory.notEqual(val1, factory.getNull());
+                } else {
+                    return factory.equal(val1, factory.getNull());
+                }
 
             case JJTPATH:
                 return getPathOrConstant(node);
@@ -1470,8 +1493,9 @@ public class JPQLExpressionBuilder
 
             case JJTGENERALIDENTIFIER:
                 // KEY(e), VALUE(e)
-                if (node.parent.parent.id == JJTWHERE || node.parent.id == JJTGROUPBY)
+                if (node.parent.parent.id == JJTWHERE || node.parent.id == JJTGROUPBY) {
                     return getGeneralIdentifier(onlyChild(node), true);
+                }
                 return getQualifiedIdentifier(onlyChild(node));
 
             case JJTNOT:
@@ -1486,8 +1510,7 @@ public class JPQLExpressionBuilder
 
                 // look for an escape character beneath the node
                 String escape = null;
-                JPQLNode escapeNode = right(node).
-                    findChildByID(JJTESCAPECHARACTER, true);
+                JPQLNode escapeNode = right(node).findChildByID(JJTESCAPECHARACTER, true);
                 if (escapeNode != null) {
                     JPQLNode escapeChar = onlyChild(escapeNode);
                     if (escapeChar.id != JJTESCAPECHARACTER) {
@@ -1502,14 +1525,14 @@ public class JPQLExpressionBuilder
                     escape = trimQuotes(escapeChar.text);
                 }
 
-                if (not)
+                if (not) {
                     return factory.notMatches(val1, val2, "_", "%", escape);
-                else
+                } else {
                     return factory.matches(val1, val2, "_", "%", escape);
+                }
 
             case JJTISEMPTY:
-                return evalNot(not,
-                    factory.isEmpty(getValue(onlyChild(node))));
+                return evalNot(not, factory.isEmpty(getValue(onlyChild(node))));
 
             case JJTSIZE:
                 return factory.size(getValue(onlyChild(node)));
@@ -1532,7 +1555,7 @@ public class JPQLExpressionBuilder
                 return factory.abs(getNumberValue(onlyChild(node)));
 
             case JJTCEILING:
-            	return factory.ceiling(getNumberValue(onlyChild(node)));
+                return factory.ceiling(getNumberValue(onlyChild(node)));
 
             case JJTEXP:
                 return factory.exp(getNumberValue(onlyChild(node)));
@@ -1570,38 +1593,37 @@ public class JPQLExpressionBuilder
                 JPQLNode firstTrimChild = firstChild(node);
 
                 if (node.getChildCount() > 1) {
-                    trimWhere =
-                        firstTrimChild.id == JJTTRIMLEADING ? Boolean.TRUE
-                            :
-                            firstTrimChild.id == JJTTRIMTRAILING ? Boolean.FALSE
-                                : null;
+                    trimWhere = firstTrimChild.id == JJTTRIMLEADING
+                            ? Boolean.TRUE
+                            : firstTrimChild.id == JJTTRIMTRAILING ? Boolean.FALSE : null;
                 }
 
                 Value trimChar;
 
                 // if there are 3 children, then we know the trim
                 // char is the second node
-                if (node.getChildCount() == 3)
+                if (node.getChildCount() == 3) {
                     trimChar = getValue(secondChild(node));
                     // if there are two children, then we need to check to see
                     // if the first child is a leading/trailing/both node,
                     // or the trim character node
-                else if (node.getChildCount() == 2
-                    && firstTrimChild.id != JJTTRIMLEADING
-                    && firstTrimChild.id != JJTTRIMTRAILING
-                    && firstTrimChild.id != JJTTRIMBOTH)
+                } else if (node.getChildCount() == 2
+                        && firstTrimChild.id != JJTTRIMLEADING
+                        && firstTrimChild.id != JJTTRIMTRAILING
+                        && firstTrimChild.id != JJTTRIMBOTH) {
                     trimChar = getValue(firstChild(node));
+                } else {
                     // othwerwise, we default to trimming the space character
-                else
                     trimChar = factory.newLiteral(" ", Literal.TYPE_STRING);
+                }
 
                 return factory.trim(val1, trimChar, trimWhere);
 
             case JJTCONCAT:
-                if (node.children.length < 2)
-                	throw parseException(EX_USER, "less-child-count",
-                        new Object[]{2, node,
-                            Arrays.asList(node.children) }, null);
+                if (node.children.length < 2) {
+                    throw parseException(
+                            EX_USER, "less-child-count", new Object[] {2, node, Arrays.asList(node.children)}, null);
+                }
 
                 val1 = getValue(firstChild(node));
                 val2 = getValue(secondChild(node));
@@ -1609,9 +1631,9 @@ public class JPQLExpressionBuilder
                 setImplicitType(val2, TYPE_STRING);
                 Value concat = factory.concat(val1, val2);
                 for (int i = 2; i < node.children.length; i++) {
-                	val2 = getValue(node.children[i]);
+                    val2 = getValue(node.children[i]);
                     setImplicitType(val2, TYPE_STRING);
-                	concat = factory.concat(concat, val2);
+                    concat = factory.concat(concat, val2);
                 }
                 return concat;
 
@@ -1635,35 +1657,36 @@ public class JPQLExpressionBuilder
                 }
                 setImplicitType(val1, TYPE_STRING);
                 setImplicitType(val2, Integer.TYPE);
-                if (node.children.length == 3)
+                if (node.children.length == 3) {
                     setImplicitType(val3, Integer.TYPE);
+                }
 
                 return convertSubstringArguments(factory, val1, val2, val3);
 
             case JJTLEFT:
-            	val1 = getValue(firstChild(node));
-            	child2 = secondChild(node);
-            	val2 = child2.id == JJTINTEGERLITERAL ? getIntegerValue(child2) : getValue(child2);
-            	setImplicitType(val1, TYPE_STRING);
-            	setImplicitType(val2, Integer.TYPE);
-            	return factory.left(val1, val2);
+                val1 = getValue(firstChild(node));
+                child2 = secondChild(node);
+                val2 = child2.id == JJTINTEGERLITERAL ? getIntegerValue(child2) : getValue(child2);
+                setImplicitType(val1, TYPE_STRING);
+                setImplicitType(val2, Integer.TYPE);
+                return factory.left(val1, val2);
 
             case JJTRIGHT:
-            	val1 = getValue(firstChild(node));
-            	child2 = secondChild(node);
-            	val2 = child2.id == JJTINTEGERLITERAL ? getIntegerValue(child2) : getValue(child2);
-            	setImplicitType(val1, TYPE_STRING);
-            	setImplicitType(val2, Integer.TYPE);
-            	return factory.right(val1, val2);
+                val1 = getValue(firstChild(node));
+                child2 = secondChild(node);
+                val2 = child2.id == JJTINTEGERLITERAL ? getIntegerValue(child2) : getValue(child2);
+                setImplicitType(val1, TYPE_STRING);
+                setImplicitType(val2, Integer.TYPE);
+                return factory.right(val1, val2);
 
             case JJTREPLACE:
-            	val1 = getValue(firstChild(node));
-            	val2 = getValue(secondChild(node));
-            	val3 = getValue(thirdChild(node));
-            	setImplicitType(val1, TYPE_STRING);
-            	setImplicitType(val2, TYPE_STRING);
-            	setImplicitType(val3, TYPE_STRING);
-            	return factory.replace(val1, val2, val3);
+                val1 = getValue(firstChild(node));
+                val2 = getValue(secondChild(node));
+                val3 = getValue(thirdChild(node));
+                setImplicitType(val1, TYPE_STRING);
+                setImplicitType(val2, TYPE_STRING);
+                setImplicitType(val3, TYPE_STRING);
+                return factory.replace(val1, val2, val3);
 
             case JJTLOCATE:
                 Value locatePath = getValue(firstChild(node));
@@ -1675,18 +1698,20 @@ public class JPQLExpressionBuilder
                     JPQLNode child3 = thirdChild(node);
                     if (child3.id == JJTINTEGERLITERAL) {
                         locateFromIndex = getIntegerValue(child3);
-                    } else
+                    } else {
                         locateFromIndex = getValue(child3);
+                    }
                 }
                 setImplicitType(locatePath, TYPE_STRING);
                 setImplicitType(locateSearch, TYPE_STRING);
 
-                if (locateFromIndex != null)
+                if (locateFromIndex != null) {
                     setImplicitType(locateFromIndex, Integer.TYPE);
+                }
 
-                return factory.indexOf(locateSearch,
-                    locateFromIndex == null ? locatePath
-                        : factory.newArgumentList(locatePath, locateFromIndex));
+                return factory.indexOf(
+                        locateSearch,
+                        locateFromIndex == null ? locatePath : factory.newArgumentList(locatePath, locateFromIndex));
 
             case JJTAGGREGATE:
                 // simply pass-through while asserting a single child
@@ -1694,9 +1719,10 @@ public class JPQLExpressionBuilder
 
             case JJTCOUNT:
                 JPQLNode c = lastChild(node);
-                if (c.id == JJTIDENTIFIER)
+                if (c.id == JJTIDENTIFIER) {
                     // count(e)
                     return factory.count(getPath(node, false, true));
+                }
                 return factory.count(getValue(c));
 
             case JJTMAX:
@@ -1782,10 +1808,12 @@ public class JPQLExpressionBuilder
                 return DateTimeExtractPart.TIME;
 
             case JJTEXTRACTDATETIMEFIELD:
-                return factory.getDateTimeField((DateTimeExtractField) eval(firstChild(node)), getValue(secondChild(node)));
+                return factory.getDateTimeField(
+                        (DateTimeExtractField) eval(firstChild(node)), getValue(secondChild(node)));
 
             case JJTEXTRACTDATETIMEPART:
-                return factory.getDateTimePart((DateTimeExtractPart) eval(firstChild(node)), getValue(secondChild(node)));
+                return factory.getDateTimePart(
+                        (DateTimeExtractPart) eval(firstChild(node)), getValue(secondChild(node)));
 
             case JJTSELECTEXTENSION:
                 assertQueryExtensions("SELECT");
@@ -1809,36 +1837,36 @@ public class JPQLExpressionBuilder
                 return factory.newLiteral(node.text, Literal.TYPE_TIMESTAMP);
 
             case JJTSTRINGCAST:
-            	return factory.newTypecastAsString(getValue(onlyChild(node)));
+                return factory.newTypecastAsString(getValue(onlyChild(node)));
 
             case JJTINTEGER:
-            	return TypecastAsNumberPart.INTEGER;
+                return TypecastAsNumberPart.INTEGER;
 
             case JJTLONG:
-            	return TypecastAsNumberPart.LONG;
+                return TypecastAsNumberPart.LONG;
 
             case JJTFLOAT:
-            	return TypecastAsNumberPart.FLOAT;
+                return TypecastAsNumberPart.FLOAT;
 
             case JJTDOUBLE:
-            	return TypecastAsNumberPart.DOUBLE;
+                return TypecastAsNumberPart.DOUBLE;
 
             case JJTCASTTONUMBER:
-            	return factory.newTypecastAsNumber(getValue(firstChild(node)),
-            			resolveNumberTargetType((TypecastAsNumberPart) eval(secondChild(node))));
+                return factory.newTypecastAsNumber(
+                        getValue(firstChild(node)),
+                        resolveNumberTargetType((TypecastAsNumberPart) eval(secondChild(node))));
 
             case JJTFUNCTIONINVOCATION:
                 return getFunctionInvocation(node);
 
             case JJTIDFUNCTION:
-            	return factory.getNativeObjectId(getIdOrVersionArgument(node, "ID"));
+                return factory.getNativeObjectId(getIdOrVersionArgument(node, "ID"));
 
             case JJTVERSIONFUNCTION:
-            	return factory.version(getIdOrVersionArgument(node, "VERSION"));
+                return factory.version(getIdOrVersionArgument(node, "VERSION"));
 
             default:
-                throw parseException(EX_FATAL, "bad-tree",
-                    new Object[]{ node }, null);
+                throw parseException(EX_FATAL, "bad-tree", new Object[] {node}, null);
         }
     }
 
@@ -1854,25 +1882,26 @@ public class JPQLExpressionBuilder
 
         Path path = getPath(arg);
         FieldMetaData last = path.last();
-        if (last == null || last.isEmbedded()
-            || (last.getDeclaredTypeCode() != JavaTypes.PC
-            && last.getDeclaredTypeCode() != JavaTypes.PC_UNTYPED)) {
-            throw parseException(EX_USER, "bad-id-version-path",
-                new Object[]{ function, assemble(arg) }, null);
+        if (last == null
+                || last.isEmbedded()
+                || (last.getDeclaredTypeCode() != JavaTypes.PC && last.getDeclaredTypeCode() != JavaTypes.PC_UNTYPED)) {
+            throw parseException(EX_USER, "bad-id-version-path", new Object[] {function, assemble(arg)}, null);
         }
         return path;
     }
 
     private boolean useContains(boolean not, Value val1, Value val2, JPQLNode node) {
-        if (isVerticalTypeInExpr(val1, node) && not)
+        if (isVerticalTypeInExpr(val1, node) && not) {
             return false;
-        else
+        } else {
             return (!(val2 instanceof Literal) && node.getChildCount() == 2);
+        }
     }
 
     private boolean isVerticalTypeInExpr(Value val, JPQLNode node) {
-        if (node.id != JJTIN)
+        if (node.id != JJTIN) {
             return false;
+        }
         return factory.isVerticalType(val);
     }
 
@@ -1890,8 +1919,7 @@ public class JPQLExpressionBuilder
     }
 
     private Value getIntegerValue(JPQLNode node) {
-        return factory.newLiteral(((Number) getIntegerLiteral(node)).intValue(),
-                Literal.TYPE_NUMBER);
+        return factory.newLiteral(((Number) getIntegerLiteral(node)).intValue(), Literal.TYPE_NUMBER);
     }
 
     /**
@@ -1922,8 +1950,7 @@ public class JPQLExpressionBuilder
         if (!(value instanceof BigDecimal)) {
             String text = node.text;
             int suffix = hasSuffix(text, "D") || hasSuffix(text, "F") ? 1 : 0;
-            decimalLiterals.put(lit, toBigDecimal(text.substring(0, text.length() - suffix),
-                negative(node) < 0));
+            decimalLiterals.put(lit, toBigDecimal(text.substring(0, text.length() - suffix), negative(node) < 0));
         }
         return lit;
     }
@@ -1984,17 +2011,17 @@ public class JPQLExpressionBuilder
      * @param val3 the length of the returned string as per JPQL semantics
      *
      */
-    public static Value convertSubstringArguments(ExpressionFactory factory,
-    		Value val1, Value val2, Value val3) {
-        if (val3 != null)
+    public static Value convertSubstringArguments(ExpressionFactory factory, Value val1, Value val2, Value val3) {
+        if (val3 != null) {
             return factory.substring(val1, factory.newArgumentList(val2, val3));
-        else
+        } else {
             return factory.substring(val1, val2);
+        }
     }
 
     private void assertQueryExtensions(String clause) {
         OpenJPAConfiguration conf = resolver.getConfiguration();
-        switch(conf.getCompatibilityInstance().getJPQL()) {
+        switch (conf.getCompatibilityInstance().getJPQL()) {
             case Compatibility.JPQL_WARN:
                 // check if we've already warned for this query-factory combo
                 StoreContext ctx = resolver.getQueryContext().getStoreContext();
@@ -2003,75 +2030,80 @@ public class JPQLExpressionBuilder
                     String key = getClass().getName() + ":" + query;
                     BrokerFactory factory = ctx.getBroker().getBrokerFactory();
                     Object hasWarned = factory.getUserObject(key);
-                    if (hasWarned != null)
+                    if (hasWarned != null) {
                         break;
-                    else
+                    } else {
                         factory.putUserObject(key, Boolean.TRUE);
+                    }
                 }
                 Log log = conf.getLog(OpenJPAConfiguration.LOG_QUERY);
-                if (log.isWarnEnabled())
-                    log.warn(_loc.get("query-extensions-warning", clause,
-                        currentQuery()));
+                if (log.isWarnEnabled()) {
+                    log.warn(_loc.get("query-extensions-warning", clause, currentQuery()));
+                }
                 break;
             case Compatibility.JPQL_STRICT:
-                throw new ParseException(_loc.get("query-extensions-error",
-                    clause, currentQuery()).getMessage());
+                throw new ParseException(_loc.get("query-extensions-error", clause, currentQuery())
+                        .getMessage());
             case Compatibility.JPQL_EXTENDED:
                 break;
             default:
-                throw new IllegalStateException(
-                    "Compatibility.getJPQL() == "
+                throw new IllegalStateException("Compatibility.getJPQL() == "
                         + conf.getCompatibilityInstance().getJPQL());
         }
     }
 
     @Override
-    public void setImplicitTypes(Value val1, Value val2,
-        Class<?> expected) {
+    public void setImplicitTypes(Value val1, Value val2, Class<?> expected) {
         toExactDecimal(val1, val2);
         toExactDecimal(val2, val1);
         String currQuery = currentQuery();
-        setImplicitTypes(val1, val2, expected, resolver, parameterTypes,
-            currQuery);
+        setImplicitTypes(val1, val2, expected, resolver, parameterTypes, currQuery);
     }
 
-
-    public static void setImplicitTypes(Value val1, Value val2,
-        Class<?> expected, Resolver resolver, OrderedMap<Object,Class<?>> parameterTypes,
-        String currentQuery) {
-        AbstractExpressionBuilder.setImplicitTypes(val1, val2, expected,
-            resolver);
+    public static void setImplicitTypes(
+            Value val1,
+            Value val2,
+            Class<?> expected,
+            Resolver resolver,
+            OrderedMap<Object, Class<?>> parameterTypes,
+            String currentQuery) {
+        AbstractExpressionBuilder.setImplicitTypes(val1, val2, expected, resolver);
 
         // as well as setting the types for conversions, we also need to
         // ensure that any parameters are declared with the correct type,
         // since the JPA spec expects that these will be validated
-        Parameter param = val1 instanceof Parameter ? (Parameter) val1
-            : val2 instanceof Parameter ? (Parameter) val2 : null;
-        Path path = val1 instanceof Path ? (Path) val1
-            : val2 instanceof Path ? (Path) val2 : null;
+        Parameter param =
+                val1 instanceof Parameter ? (Parameter) val1 : val2 instanceof Parameter ? (Parameter) val2 : null;
+        Path path = val1 instanceof Path ? (Path) val1 : val2 instanceof Path ? (Path) val2 : null;
 
         // we only check for parameter-to-path comparisons
-        if (param == null || path == null || parameterTypes == null)
+        if (param == null || path == null || parameterTypes == null) {
             return;
+        }
 
         FieldMetaData fmd = path.last();
-        if (fmd == null)
+        if (fmd == null) {
             return;
+        }
 
-        if (expected == null)
+        if (expected == null) {
             checkEmbeddable(path, currentQuery);
+        }
 
         Class<?> type = path.getType();
-        if (type == null)
+        if (type == null) {
             return;
+        }
 
         Object paramKey = param.getParameterKey();
-        if (paramKey == null)
+        if (paramKey == null) {
             return;
+        }
 
         // make sure we have already declared the parameter
-        if (parameterTypes.containsKey(paramKey))
+        if (parameterTypes.containsKey(paramKey)) {
             parameterTypes.put(paramKey, type);
+        }
     }
 
     private Value getStringValue(JPQLNode node) {
@@ -2111,8 +2143,9 @@ public class JPQLExpressionBuilder
         try {
             QueryExpressions subexp = getQueryExpressions();
             subq.setQueryExpressions(subexp);
-            if (subexp.projections.length > 0)
+            if (subexp.projections.length > 0) {
                 checkEmbeddable(subexp.projections[0]);
+            }
             return subq;
         } finally {
             // remove the subquery parse context
@@ -2130,10 +2163,10 @@ public class JPQLExpressionBuilder
      * @param positional if true the first argument is converted to an integer
      * @param isCollectionValued true for collection-valued parameters
      */
-    private Parameter getParameter(String id, boolean positional,
-        boolean isCollectionValued) {
-        if (parameterTypes == null)
+    private Parameter getParameter(String id, boolean positional, boolean isCollectionValued) {
+        if (parameterTypes == null) {
             parameterTypes = new OrderedMap<>();
+        }
         Object paramKey = id;
         int position = 0;
         if (positional) {
@@ -2141,8 +2174,7 @@ public class JPQLExpressionBuilder
                 position = Integer.parseInt(id);
             } catch (NumberFormatException e) {
                 // such as ?1L or ?1BI
-                throw parseException(EX_USER, "bad-positional-parameter",
-                    new Object[]{ id }, e);
+                throw parseException(EX_USER, "bad-positional-parameter", new Object[] {id}, e);
             }
             paramKey = position;
         }
@@ -2157,15 +2189,14 @@ public class JPQLExpressionBuilder
             // the core ExpressionFactory
             index = position - 1;
             if (index < 0) {
-                throw parseException(EX_USER, "bad-positional-parameter",
-                    new Object[]{ id }, null);
+                throw parseException(EX_USER, "bad-positional-parameter", new Object[] {id}, null);
             }
         } else {
             index = parameterTypes.indexOf(id);
         }
         Parameter param = isCollectionValued
-            ? factory.newCollectionValuedParameter(paramKey, TYPE_OBJECT)
-            : factory.newParameter(paramKey, TYPE_OBJECT);
+                ? factory.newCollectionValuedParameter(paramKey, TYPE_OBJECT)
+                : factory.newParameter(paramKey, TYPE_OBJECT);
         param.setMetaData(meta);
         param.setIndex(index);
 
@@ -2185,16 +2216,19 @@ public class JPQLExpressionBuilder
      * quote is the JPQL mechanism of escaping a single quote).
      */
     private String trimQuotes(String str) {
-        if (str == null || str.length() <= 1)
+        if (str == null || str.length() <= 1) {
             return str;
+        }
 
-        if (str.startsWith("'") && str.endsWith("'"))
+        if (str.startsWith("'") && str.endsWith("'")) {
             str = str.substring(1, str.length() - 1);
+        }
 
         int index = -1;
 
-        while ((index = str.indexOf("''", index + 1)) != -1)
+        while ((index = str.indexOf("''", index + 1)) != -1) {
             str = str.substring(0, index + 1) + str.substring(index + 2);
+        }
 
         return str;
     }
@@ -2203,11 +2237,13 @@ public class JPQLExpressionBuilder
      * Trim off leading and trailing double-quotes.
      */
     private String trimDoubleQuotes(String str) {
-        if (str == null || str.length() <= 1)
+        if (str == null || str.length() <= 1) {
             return str;
+        }
 
-        if (str.startsWith("\"") && str.endsWith("\""))
+        if (str.startsWith("\"") && str.endsWith("\"")) {
             str = str.substring(1, str.length() - 1);
+        }
 
         return str;
     }
@@ -2218,11 +2254,11 @@ public class JPQLExpressionBuilder
      * if so, this method returns -1, else it returns 1.
      */
     private short negative(JPQLNode node) {
-        if (node.children != null && node.children.length == 1
-            && firstChild(node).id == JJTNEGATIVE)
+        if (node.children != null && node.children.length == 1 && firstChild(node).id == JJTNEGATIVE) {
             return -1;
-        else
+        } else {
             return 1;
+        }
     }
 
     private Value getIdentifier(JPQLNode node) {
@@ -2238,16 +2274,16 @@ public class JPQLExpressionBuilder
             // handle the case where the class name is the alias
             // for the candidate (we don't use variables for this)
             Value thiz = null;
-            if (ctx().subquery == null ||
-                ctx().getSchema(name.toLowerCase(Locale.ROOT)) == null) {
-                if (ctx().subquery != null && inAssignSubselectProjection)
+            if (ctx().subquery == null || ctx().getSchema(name.toLowerCase(Locale.ROOT)) == null) {
+                if (ctx().subquery != null && inAssignSubselectProjection) {
                     thiz = factory.newPath(ctx().subquery);
-                else
+                } else {
                     thiz = factory.getThis();
+                }
             } else {
                 thiz = factory.newPath(ctx().subquery);
             }
-            ((Path)thiz).setSchemaAlias(name);
+            ((Path) thiz).setSchemaAlias(name);
             thiz.setMetaData(cmd);
             return thiz;
         } else if (val instanceof Path) {
@@ -2259,21 +2295,20 @@ public class JPQLExpressionBuilder
                 if (c != null) {
                     Value lit = factory.newTypeLiteral(c, Literal.TYPE_CLASS);
                     Class<?> candidate = getCandidateType();
-                    ClassMetaData can = getClassMetaData(candidate.getName(),
-                            false);
+                    ClassMetaData can = getClassMetaData(candidate.getName(), false);
                     ClassMetaData meta = getClassMetaData(name, false);
-                    if (candidate.isAssignableFrom(c))
+                    if (candidate.isAssignableFrom(c)) {
                         lit.setMetaData(meta);
-                    else
+                    } else {
                         lit.setMetaData(can);
+                    }
                     return lit;
                 }
             }
             return val;
         }
 
-        throw parseException(EX_USER, "unknown-identifier",
-            new Object[]{ name }, null);
+        throw parseException(EX_USER, "unknown-identifier", new Object[] {name}, null);
     }
 
     private Path validateMapPath(JPQLNode node, JPQLNode id) {
@@ -2292,17 +2327,16 @@ public class JPQLExpressionBuilder
             // validate the field is of type java.util.Map
             if (fld.getDeclaredTypeCode() != JavaTypes.MAP) {
                 String oper = "VALUE";
-                if (node.id == JJTENTRY)
+                if (node.id == JJTENTRY) {
                     oper = "ENTRY";
-                else if (node.id == JJTKEY)
+                } else if (node.id == JJTKEY) {
                     oper = "KEY";
-                throw parseException(EX_USER, "bad-qualified-identifier",
-                    new Object[]{ id.text, oper}, null);
+                }
+                throw parseException(EX_USER, "bad-qualified-identifier", new Object[] {id.text, oper}, null);
             }
+        } else {
+            throw parseException(EX_USER, "unknown-type", new Object[] {id.text}, null);
         }
-        else
-            throw parseException(EX_USER, "unknown-type",
-                new Object[]{ id.text}, null);
 
         return path;
     }
@@ -2311,21 +2345,30 @@ public class JPQLExpressionBuilder
         JPQLNode id = onlyChild(node);
         Path path = validateMapPath(node, id);
 
-        if (node.id == JJTKEY)
+        if (node.id == JJTKEY) {
             path = (Path) factory.getKey(path);
+        }
         FieldMetaData fld = path.last();
         ClassMetaData meta = fld.getKey().getTypeMetaData();
-        if (verifyEmbeddable &&
-            (node.id == JJTKEY && meta != null && fld.getKey().isEmbedded()) ||
-            (node.id == JJTVALUE && fld.isElementCollection() &&
-                 fld.getElement().getEmbeddedMetaData() != null)) {
-                 // check basic type
-            if (node.parent.parent.id == JJTGROUPBY)
-                throw parseException(EX_USER, "cant-groupby-key-value-embeddable",
-                    new Object[]{ node.id == JJTVALUE ? "VALUE" : "KEY", id.text }, null);
-            else
-                throw parseException(EX_USER, "bad-general-identifier",
-                    new Object[]{ node.id == JJTVALUE ? "VALUE" : "KEY", id.text }, null);
+        if (verifyEmbeddable
+                        && (node.id == JJTKEY && meta != null && fld.getKey().isEmbedded())
+                || (node.id == JJTVALUE
+                        && fld.isElementCollection()
+                        && fld.getElement().getEmbeddedMetaData() != null)) {
+            // check basic type
+            if (node.parent.parent.id == JJTGROUPBY) {
+                throw parseException(
+                        EX_USER,
+                        "cant-groupby-key-value-embeddable",
+                        new Object[] {node.id == JJTVALUE ? "VALUE" : "KEY", id.text},
+                        null);
+            } else {
+                throw parseException(
+                        EX_USER,
+                        "bad-general-identifier",
+                        new Object[] {node.id == JJTVALUE ? "VALUE" : "KEY", id.text},
+                        null);
+            }
         }
         return path;
     }
@@ -2334,46 +2377,46 @@ public class JPQLExpressionBuilder
         JPQLNode id = onlyChild(node);
         Path path = validateMapPath(node, id);
 
-        if (node.id == JJTVALUE)
+        if (node.id == JJTVALUE) {
             return path;
+        }
 
         Value value = getValue(id);
-        if (node.id == JJTKEY)
+        if (node.id == JJTKEY) {
             return factory.mapKey(path, value);
-        else
+        } else {
             return factory.mapEntry(path, value);
+        }
     }
 
     private Path getQualifiedPath(JPQLNode node) {
         return getQualifiedPath(node, false, true);
     }
 
-    private Path getQualifiedPath(JPQLNode node, boolean pcOnly, boolean inner)
-    {
+    private Path getQualifiedPath(JPQLNode node, boolean pcOnly, boolean inner) {
         int nChild = node.getChildCount();
         JPQLNode firstChild = firstChild(node);
-        JPQLNode id = firstChild.id == JJTKEY ? onlyChild(firstChild) :
-               firstChild;
+        JPQLNode id = firstChild.id == JJTKEY ? onlyChild(firstChild) : firstChild;
         Path path = validateMapPath(firstChild, id);
 
-        if (firstChild.id == JJTIDENTIFIER)
+        if (firstChild.id == JJTIDENTIFIER) {
             return getPath(node);
+        }
 
         FieldMetaData fld = path.last();
         path = (Path) factory.getKey(path);
         ClassMetaData meta = fld.getKey().getTypeMetaData();
 
-        if (meta == null)
-            throw parseException(EX_USER, "bad-qualified-path",
-                new Object[]{ id.text }, null);
+        if (meta == null) {
+            throw parseException(EX_USER, "bad-qualified-path", new Object[] {id.text}, null);
+        }
 
         path.setMetaData(meta);
 
         // walk through the children and assemble the path
         boolean allowNull = !inner;
         for (int i = 1; i < nChild; i++) {
-            path = (Path) traversePath(path, node.children[i].text, pcOnly,
-                allowNull);
+            path = (Path) traversePath(path, node.children[i].text, pcOnly, allowNull);
 
             // all traversals but the first one will always be inner joins
             allowNull = false;
@@ -2395,8 +2438,7 @@ public class JPQLExpressionBuilder
             }
         }
 
-        throw parseException(EX_USER, "not-type-literal",
-            new Object[]{ name }, null);
+        throw parseException(EX_USER, "not-type-literal", new Object[] {name}, null);
     }
 
     private Value getPathOrConstant(JPQLNode node) {
@@ -2417,16 +2459,24 @@ public class JPQLExpressionBuilder
             } catch (NoSuchFieldException nsfe) {
                 if (node.inEnumPath) {
                     String[] names = Arrays.stream(c.getFields())
-                        .filter(f -> Modifier.isStatic(f.getModifiers()))
-                        .map(Field::getName).toArray(String[]::new);
-                    throw parseException(EX_USER, "no-field", new Object[]{ fieldName, c.getSimpleName(),
-                        StringDistance.getClosestLevenshteinDistance(fieldName, names), c.getName(),
-                        Arrays.toString(names) }, nsfe);
+                            .filter(f -> Modifier.isStatic(f.getModifiers()))
+                            .map(Field::getName)
+                            .toArray(String[]::new);
+                    throw parseException(
+                            EX_USER,
+                            "no-field",
+                            new Object[] {
+                                fieldName,
+                                c.getSimpleName(),
+                                StringDistance.getClosestLevenshteinDistance(fieldName, names),
+                                c.getName(),
+                                Arrays.toString(names)
+                            },
+                            nsfe);
                 }
                 return getPath(node, false, true);
             } catch (Exception e) {
-                throw parseException(EX_USER, "unaccessible-field",
-                    new Object[]{ className, fieldName }, e);
+                throw parseException(EX_USER, "unaccessible-field", new Object[] {className, fieldName}, e);
             }
         } else {
             return getPath(node, false, true);
@@ -2483,27 +2533,27 @@ public class JPQLExpressionBuilder
      */
     private Value getType(JPQLNode node) {
         switch (node.id) {
-        case JJTIDENTIFIER:
-            return factory.type(getValue(node));
+            case JJTIDENTIFIER:
+                return factory.type(getValue(node));
 
-        case JJTNAMEDINPUTPARAMETER:
-            return factory.type(getParameter(node.text, false, false));
+            case JJTNAMEDINPUTPARAMETER:
+                return factory.type(getParameter(node.text, false, false));
 
-        case JJTPOSITIONALINPUTPARAMETER:
-            return factory.type(getParameter(node.text, true, false));
+            case JJTPOSITIONALINPUTPARAMETER:
+                return factory.type(getParameter(node.text, true, false));
 
-        case JJTGENERALIDENTIFIER:
-            return factory.type(getQualifiedIdentifier(onlyChild(node)));
+            case JJTGENERALIDENTIFIER:
+                return factory.type(getQualifiedIdentifier(onlyChild(node)));
 
-        default:
-            // TODO: enforce jpa2.0 spec rules.
-            // A single_valued_object_field is designated by the name of
-            // an association field in a one-to-one or many-to-one relationship
-            // or a field of embeddable class type.
-            // The type of a single_valued_object_field is the abstract schema
-            // type of the related entity or embeddable class
-            Value path = getPath(node, false, true);
-            return factory.type(path);
+            default:
+                // TODO: enforce jpa2.0 spec rules.
+                // A single_valued_object_field is designated by the name of
+                // an association field in a one-to-one or many-to-one relationship
+                // or a field of embeddable class type.
+                // The type of a single_valued_object_field is the abstract schema
+                // type of the related entity or embeddable class
+                Value path = getPath(node, false, true);
+                return factory.type(path);
         }
     }
 
@@ -2516,8 +2566,7 @@ public class JPQLExpressionBuilder
         ClassMetaData treatMeta = getTreatType(node);
         Path path = getTreatBasePath(node);
         if (treatRestrictions != null && treatRestrictionsContext == ctx()) {
-            treatRestrictions.add(factory.isInstance(getTreatBasePath(node),
-                treatMeta.getDescribedType()));
+            treatRestrictions.add(factory.isInstance(getTreatBasePath(node), treatMeta.getDescribedType()));
         }
 
         // Override the metadata to the treat target type
@@ -2576,8 +2625,7 @@ public class JPQLExpressionBuilder
         } else if (val.getMetaData() != null) {
             path = newPath(val, val.getMetaData());
         } else {
-            throw parseException(EX_USER, "path-invalid",
-                new Object[]{ assemble(node), name }, null);
+            throw parseException(EX_USER, "path-invalid", new Object[] {assemble(node), name}, null);
         }
 
         path.setSchemaAlias(name);
@@ -2600,8 +2648,7 @@ public class JPQLExpressionBuilder
             name = IMPLICIT_ALIAS;
             first = 0;
         }
-        return traversePathComponents(getPathRoot(node, name), name, node,
-            first, pcOnly, inner);
+        return traversePathComponents(getPathRoot(node, name), name, node, first, pcOnly, inner);
     }
 
     /**
@@ -2610,13 +2657,11 @@ public class JPQLExpressionBuilder
      */
     private Path getImplicitAliasPath(JPQLNode node) {
         if (getMetaDataForAlias(IMPLICIT_ALIAS) == null) {
-            throw parseException(EX_USER, "unknown-identifier",
-                new Object[]{ node.text }, null);
+            throw parseException(EX_USER, "unknown-identifier", new Object[] {node.text}, null);
         }
         Path path = getPathRoot(node, IMPLICIT_ALIAS);
         path = (Path) traversePath(path, node.text, false, false);
-        if (ctx().getParent() != null
-            && ctx().getVariable(path.getSchemaAlias()) == null) {
+        if (ctx().getParent() != null && ctx().getVariable(path.getSchemaAlias()) == null) {
             path.setSubqueryContext(ctx(), IMPLICIT_ALIAS);
         }
         return path;
@@ -2628,9 +2673,10 @@ public class JPQLExpressionBuilder
      * <code>this</code> of the innermost query that declares it.
      */
     private boolean isImplicitAliasField(String name) {
-        if (name == null || IMPLICIT_ALIAS.equalsIgnoreCase(name)
-            || getMetaDataForAlias(name) != null
-            || isSeenVariable(name.toLowerCase(Locale.ROOT))) {
+        if (name == null
+                || IMPLICIT_ALIAS.equalsIgnoreCase(name)
+                || getMetaDataForAlias(name) != null
+                || isSeenVariable(name.toLowerCase(Locale.ROOT))) {
             return false;
         }
         ClassMetaData meta = getMetaDataForAlias(IMPLICIT_ALIAS);
@@ -2655,15 +2701,15 @@ public class JPQLExpressionBuilder
                 path = factory.newPath();
                 path.setMetaData(ctx().meta);
             }
-        } else if (getMetaDataForAlias(name) != null)
+        } else if (getMetaDataForAlias(name) != null) {
             path = newPath(null, getMetaDataForAlias(name));
-        else if (val instanceof Path)
+        } else if (val instanceof Path) {
             path = (Path) val;
-        else if (val.getMetaData() != null)
+        } else if (val.getMetaData() != null) {
             path = newPath(val, val.getMetaData());
-        else
-            throw parseException(EX_USER, "path-invalid",
-                new Object[]{ assemble(node), name }, null);
+        } else {
+            throw parseException(EX_USER, "path-invalid", new Object[] {assemble(node), name}, null);
+        }
 
         path.setSchemaAlias(name);
         return path;
@@ -2673,20 +2719,20 @@ public class JPQLExpressionBuilder
      * Traverses the children of the given path node, starting at the child
      * with the given index, from the given root path.
      */
-    private Path traversePathComponents(Path root, String name, JPQLNode node,
-        int first, boolean pcOnly, boolean inner) {
+    private Path traversePathComponents(
+            Path root, String name, JPQLNode node, int first, boolean pcOnly, boolean inner) {
         Path path = root;
 
         // walk through the children and assemble the path
         boolean allowNull = !inner;
         for (int i = first; i < node.children.length; i++) {
             if (path.isXPath()) {
-                for (int j = i; j <node.children.length; j++)
+                for (int j = i; j < node.children.length; j++) {
                     path = (Path) traverseXPath(path, node.children[j].text);
+                }
                 return path;
             }
-            path = (Path) traversePath(path, node.children[i].text, pcOnly,
-                allowNull);
+            path = (Path) traversePath(path, node.children[i].text, pcOnly, allowNull);
             if (ctx().getParent() != null && ctx().getVariable(path.getSchemaAlias()) == null) {
                 path.setSubqueryContext(ctx(), name);
             }
@@ -2701,11 +2747,13 @@ public class JPQLExpressionBuilder
     @Override
     protected Class<?> getDeclaredVariableType(String name) {
         ClassMetaData cmd = getMetaDataForAlias(name);
-        if (cmd != null)
+        if (cmd != null) {
             return cmd.getDescribedType();
+        }
 
-        if (name != null && name.equals(ctx().schemaAlias))
+        if (name != null && name.equals(ctx().schemaAlias)) {
             return getCandidateType();
+        }
 
         // JPQL has no declared variables
         return null;
@@ -2723,8 +2771,7 @@ public class JPQLExpressionBuilder
             Object exp = eval(node);
 
             // check for boolean values used as expressions
-            Expression result = exp instanceof Expression
-                ? (Expression) exp : factory.asExpression((Value) exp);
+            Expression result = exp instanceof Expression ? (Expression) exp : factory.asExpression((Value) exp);
 
             // a predicate over TREAT(x AS Type) is false if x is not a Type
             for (Expression restriction : treatRestrictions) {
@@ -2746,11 +2793,11 @@ public class JPQLExpressionBuilder
 
         Object val = eval(lastChild(node));
         Object[] exp = new Expression[nChild - 2];
-        for (int i = 1; i < nChild - 1; i++)
-            exp[i-1] = eval(node.children[i]);
+        for (int i = 1; i < nChild - 1; i++) {
+            exp[i - 1] = eval(node.children[i]);
+        }
 
-        return factory.simpleCaseExpression((Value) caseOperand,
-            (Expression[]) exp, (Value) val);
+        return factory.simpleCaseExpression((Value) caseOperand, (Expression[]) exp, (Value) val);
     }
 
     /**
@@ -2761,8 +2808,9 @@ public class JPQLExpressionBuilder
 
         Object val = eval(lastChild(node));
         Object[] exp = new Expression[nChild - 1];
-        for (int i = 0; i < nChild - 1; i++)
+        for (int i = 0; i < nChild - 1; i++) {
             exp[i] = eval(node.children[i]);
+        }
 
         return factory.generalCaseExpression((Expression[]) exp, (Value) val);
     }
@@ -2783,8 +2831,9 @@ public class JPQLExpressionBuilder
         int nChild = node.getChildCount();
 
         Object[] vals = new Value[nChild];
-        for (int i = 0; i < nChild; i++)
+        for (int i = 0; i < nChild; i++) {
             vals[i] = eval(node.children[i]);
+        }
 
         return factory.coalesceExpression((Value[]) vals);
     }
@@ -2797,8 +2846,7 @@ public class JPQLExpressionBuilder
     private Value getFunctionInvocation(JPQLNode node) {
         String name = trimQuotes(firstChild(node).text);
         if (!FUNCTION_NAME.matcher(name).matches()) {
-            throw parseException(EX_USER, "bad-function-name",
-                new Object[]{ name }, null);
+            throw parseException(EX_USER, "bad-function-name", new Object[] {name}, null);
         }
         int nChild = node.getChildCount();
         Value[] args = new Value[nChild - 1];
@@ -2816,15 +2864,17 @@ public class JPQLExpressionBuilder
     }
 
     private Value getValue(JPQLNode node) {
-        if (node.id == JJTQUALIFIEDIDENTIFIER)
+        if (node.id == JJTQUALIFIEDIDENTIFIER) {
             return getQualifiedIdentifier(onlyChild(node));
+        }
         return getValue(node, VAR_PATH);
     }
 
     private Path newPath(Value val, ClassMetaData meta) {
         Path path = val == null ? factory.newPath() : factory.newPath(val);
-        if (meta != null)
+        if (meta != null) {
             path.setMetaData(meta);
+        }
         return path;
     }
 
@@ -2835,15 +2885,15 @@ public class JPQLExpressionBuilder
         Value val = (Value) eval(node);
 
         // determined how to evaluate a variable
-        if (!val.isVariable())
+        if (!val.isVariable()) {
             return val;
-        else if (handleVar == VAR_PATH && !(val instanceof Path))
+        } else if (handleVar == VAR_PATH && !(val instanceof Path)) {
             return newPath(val, val.getMetaData());
-        else if (handleVar == VAR_ERROR)
-            throw parseException(EX_USER, "unexpected-var",
-                new Object[]{ node.text }, null);
-        else
+        } else if (handleVar == VAR_ERROR) {
+            throw parseException(EX_USER, "unexpected-var", new Object[] {node.text}, null);
+        } else {
             return val;
+        }
     }
 
     ////////////////////////////
@@ -2851,7 +2901,7 @@ public class JPQLExpressionBuilder
     ////////////////////////////
 
     private Context ctx() {
-        return  contexts.peek();
+        return contexts.peek();
     }
 
     private JPQLNode root() {
@@ -2860,9 +2910,10 @@ public class JPQLExpressionBuilder
 
     private ClassMetaData getMetaDataForAlias(String alias) {
         for (int i = contexts.size() - 1; i >= 0; i--) {
-            Context context =  contexts.get(i);
-            if (alias.equalsIgnoreCase(context.schemaAlias))
+            Context context = contexts.get(i);
+            if (alias.equalsIgnoreCase(context.schemaAlias)) {
                 return context.meta;
+            }
         }
 
         return null;
@@ -2882,10 +2933,12 @@ public class JPQLExpressionBuilder
     protected Value getVariable(String var) {
         Context c = ctx();
         Value v = c.getVariable(var);
-        if (v != null)
+        if (v != null) {
             return v;
-        if (c.getParent() != null)
+        }
+        if (c.getParent() != null) {
             return c.getParent().findVariable(var);
+        }
 
         return null;
     }
@@ -2894,13 +2947,12 @@ public class JPQLExpressionBuilder
     // Node traversal utilities
     ////////////////////////////
 
-    private JPQLNode onlyChild(JPQLNode node)
-        throws UserException {
+    private JPQLNode onlyChild(JPQLNode node) throws UserException {
         JPQLNode child = firstChild(node);
 
-        if (node.children.length > 1)
-            throw parseException(EX_USER, "multi-children",
-                new Object[]{ node, Arrays.asList(node.children) }, null);
+        if (node.children.length > 1) {
+            throw parseException(EX_USER, "multi-children", new Object[] {node, Arrays.asList(node.children)}, null);
+        }
 
         return child;
     }
@@ -2922,18 +2974,18 @@ public class JPQLExpressionBuilder
     }
 
     private JPQLNode child(JPQLNode node, int childNum, int assertCount) {
-        if (node.children.length != assertCount)
-            throw parseException(EX_USER, "wrong-child-count",
-                new Object[]{assertCount, node,
-                    Arrays.asList(node.children) }, null);
+        if (node.children.length != assertCount) {
+            throw parseException(
+                    EX_USER, "wrong-child-count", new Object[] {assertCount, node, Arrays.asList(node.children)}, null);
+        }
 
         return node.children[childNum];
     }
 
     private JPQLNode firstChild(JPQLNode node) {
-        if (node.children == null || node.children.length == 0)
-            throw parseException(EX_USER, "no-children",
-                new Object[]{ node }, null);
+        if (node.children == null || node.children.length == 0) {
+            throw parseException(EX_USER, "no-children", new Object[] {node}, null);
+        }
         return node.children[0];
     }
 
@@ -2965,8 +3017,7 @@ public class JPQLExpressionBuilder
      * @see Node
      * @see SimpleNode
      */
-    protected abstract static class JPQLNode
-        implements Node, Serializable {
+    protected abstract static class JPQLNode implements Node, Serializable {
 
         private static final long serialVersionUID = 1L;
         final int id;
@@ -2983,11 +3034,9 @@ public class JPQLExpressionBuilder
             this.inEnumPath = parser.inEnumPath;
         }
 
-        public void jjtOpen() {
-        }
+        public void jjtOpen() {}
 
-        public void jjtClose() {
-        }
+        public void jjtClose() {}
 
         JPQLNode[] findChildrenByID(int id) {
             Collection<JPQLNode> set = new LinkedHashSet<>();
@@ -2997,8 +3046,9 @@ public class JPQLExpressionBuilder
 
         private void findChildrenByID(int id, Collection<JPQLNode> set) {
             for (int i = 0; children != null && i < children.length; i++) {
-                if (children[i].id == id)
+                if (children[i].id == id) {
                     set.add(children[i]);
+                }
 
                 children[i].findChildrenByID(id, set);
             }
@@ -3012,13 +3062,15 @@ public class JPQLExpressionBuilder
             for (int i = 0; children != null && i < children.length; i++) {
                 JPQLNode child = children[i];
 
-                if (child.id == id)
+                if (child.id == id) {
                     return children[i];
+                }
 
                 if (recurse) {
                     JPQLNode found = child.findChildByID(id, recurse);
-                    if (found != null)
+                    if (found != null) {
                         return found;
+                    }
                 }
             }
 
@@ -3089,7 +3141,9 @@ public class JPQLExpressionBuilder
          * @see #dump(java.io.PrintStream,String)
          */
         public void dump(String prefix) {
+            // spotless:off
             dump(System.out, prefix);
+            // spotless:on
         }
 
         public void dump() {
@@ -3107,8 +3161,7 @@ public class JPQLExpressionBuilder
         }
 
         public void dump(PrintStream out, String prefix, boolean text) {
-            out.println(toString(prefix)
-                + (text && this.text != null ? " [" + this.text + "]" : ""));
+            out.println(toString(prefix) + (text && this.text != null ? " [" + this.text + "]" : ""));
             if (children != null) {
                 for (JPQLNode n : children) {
                     if (n != null) {
@@ -3121,7 +3174,7 @@ public class JPQLExpressionBuilder
 
     /**
      * Public for unit testing purposes.
-         */
+     */
     public static class ParsedJPQL implements Serializable {
         private static final long serialVersionUID = 1L;
 
@@ -3146,16 +3199,16 @@ public class JPQLExpressionBuilder
         }
 
         private static JPQLNode parse(String jpql) {
-            if (jpql == null)
+            if (jpql == null) {
                 jpql = "";
+            }
 
             try {
                 return (JPQLNode) new JPQL(jpql).parseQuery();
             } catch (Error e) {
                 // special handling for Error subclasses, which the
                 // parser may sometimes (unfortunately) throw
-                throw new UserException(_loc.get("parse-error",
-                    new Object[]{ e.toString(), jpql }));
+                throw new UserException(_loc.get("parse-error", new Object[] {e.toString(), jpql}));
             }
         }
 
@@ -3165,9 +3218,9 @@ public class JPQLExpressionBuilder
             // if the owning query's context does not have
             // any candidate class, then set it here
             if (ctx.getCandidateType() == null) {
-                if (_candidateType == null)
-                    _candidateType = new JPQLExpressionBuilder
-                        (null, query, this).getCandidateType();
+                if (_candidateType == null) {
+                    _candidateType = new JPQLExpressionBuilder(null, query, this).getCandidateType();
+                }
                 ctx.setCandidateType(_candidateType, true);
             }
         }
@@ -3180,12 +3233,10 @@ public class JPQLExpressionBuilder
         }
 
         @Override
-        public String toString ()
-		{
-			return this.query;
-		}
-	}
-
+        public String toString() {
+            return this.query;
+        }
+    }
 
     // throws an exception if there are numeric parameters which do not start with 1.
     private void validateParameters() {
@@ -3200,14 +3251,18 @@ public class JPQLExpressionBuilder
 
             if (key instanceof Number) {
                 if (namedParms) {
-                    throw new UserException(_loc.get("mixed-parameter-types", resolver.getQueryContext()
-                        .getQueryString(), parameterTypes.keySet().toString()));
+                    throw new UserException(_loc.get(
+                            "mixed-parameter-types",
+                            resolver.getQueryContext().getQueryString(),
+                            parameterTypes.keySet().toString()));
                 }
                 numericParms = true;
             } else {
                 if (numericParms) {
-                    throw new UserException(_loc.get("mixed-parameter-types", resolver.getQueryContext()
-                        .getQueryString(), parameterTypes.keySet().toString()));
+                    throw new UserException(_loc.get(
+                            "mixed-parameter-types",
+                            resolver.getQueryContext().getQueryString(),
+                            parameterTypes.keySet().toString()));
                 }
                 namedParms = true;
             }
@@ -3215,8 +3270,10 @@ public class JPQLExpressionBuilder
 
         if (numericParms) {
             if (!parameterTypes.containsKey(1)) {
-                throw new UserException(_loc.get("missing-positional-parameter", resolver.getQueryContext()
-                    .getQueryString(), parameterTypes.keySet().toString()));
+                throw new UserException(_loc.get(
+                        "missing-positional-parameter",
+                        resolver.getQueryContext().getQueryString(),
+                        parameterTypes.keySet().toString()));
             }
         }
     }
@@ -3234,4 +3291,3 @@ public class JPQLExpressionBuilder
         };
     }
 }
-

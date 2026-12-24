@@ -74,13 +74,12 @@ class TestGenerateSchemaDefaults {
         String url = "jdbc:derby:memory:generateSchemaNamedUnit;create=true";
         Map<String, Object> props = new HashMap<>();
         props.put("openjpa.ConnectionDriverName", BasicDataSource.class.getName());
-        props.put("openjpa.ConnectionProperties",
-            "DriverClassName=org.apache.derby.jdbc.EmbeddedDriver,Url=" + url);
+        props.put("openjpa.ConnectionProperties", "DriverClassName=org.apache.derby.jdbc.EmbeddedDriver,Url=" + url);
         props.put("openjpa.MetaDataFactory", "jpa(Types=" + Item.class.getName() + ")");
         // empty-pu does not set openjpa.jdbc.SynchronizeMappings itself
         assertTrue(new PersistenceProviderImpl().generateSchema("empty-pu", props));
         try (Connection c = DriverManager.getConnection(url);
-             ResultSet rs = c.getMetaData().getTables(null, null, "I_ITEM", null)) {
+                ResultSet rs = c.getMetaData().getTables(null, null, "I_ITEM", null)) {
             assertFalse(rs.next(), "table was created although no database action was given");
         }
     }
@@ -125,7 +124,7 @@ class TestGenerateSchemaDefaults {
 
     private boolean tableExists(String table) throws SQLException {
         try (Connection c = ds.getConnection();
-             ResultSet rs = c.getMetaData().getTables(null, null, table, null)) {
+                ResultSet rs = c.getMetaData().getTables(null, null, table, null)) {
             return rs.next();
         }
     }

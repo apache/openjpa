@@ -39,30 +39,30 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestNativeQueryParameterBinding extends SingleEMFTestCase {
-	private static Class<? extends Exception> NO_ERROR = null;
+    private static Class<? extends Exception> NO_ERROR = null;
 
     @BeforeEach
     public void setUp() throws Exception {
-		super.setUp(CLEAR_TABLES);
-	}
+        super.setUp(CLEAR_TABLES);
+    }
 
     @Test
     void namedParameterInNativeQueryIsNotValid() {
-		String sql = "SELECT * FROM Application WHERE id=:id";
-		verifyParams(sql, IllegalArgumentException.class, "id", 10);
-	}
+        String sql = "SELECT * FROM Application WHERE id=:id";
+        verifyParams(sql, IllegalArgumentException.class, "id", 10);
+    }
 
     @Test
     void positionalParameterInNativeQueryIsValid() {
-		String sql = "SELECT * FROM Application WHERE id=?1";
-		verifyParams(sql, NO_ERROR, 1, 10);
-	}
+        String sql = "SELECT * FROM Application WHERE id=?1";
+        verifyParams(sql, NO_ERROR, 1, 10);
+    }
 
     @Test
     void zeroPositionalParameterInNativeQueryIsNotValid() {
-		String sql = "SELECT * FROM Application WHERE id=?1";
-		verifyParams(sql, IllegalArgumentException.class, 0, 10);
-	}
+        String sql = "SELECT * FROM Application WHERE id=?1";
+        verifyParams(sql, IllegalArgumentException.class, 0, 10);
+    }
 
     @Test
     void nativeQueryDeclaredParameters() {
@@ -73,32 +73,31 @@ class TestNativeQueryParameterBinding extends SingleEMFTestCase {
         assertTrue(query.getParameters().isEmpty());
         em.getTransaction().commit();
         em.close();
-	}
+    }
 
-	void verifyParams(String jpql, Class<? extends Exception> error,
-        Object... params) {
+    void verifyParams(String jpql, Class<? extends Exception> error, Object... params) {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createNativeQuery(jpql);
         for (int i = 0; params != null && i < params.length; i = +2) {
             try {
                 if (params[i] instanceof Number) {
-                    query.setParameter(((Number) params[i]).intValue(),
-                        params[i + 1]);
+                    query.setParameter(((Number) params[i]).intValue(), params[i + 1]);
                 } else {
                     query.setParameter(params[i].toString(), params[i + 1]);
                 }
-				if (error != null)
-					fail("Expected " + error.getName());
-			} catch (Exception e) {
-				if (!error.isAssignableFrom(e.getClass())) {
+                if (error != null) {
+                    fail("Expected " + error.getName());
+                }
+            } catch (Exception e) {
+                if (!error.isAssignableFrom(e.getClass())) {
                     // let the test harness handle the exception.
-                    throw new RuntimeException("An unexpected exception " +
-                            "occurred see the initCause for details", e);
-				}
-			}
-		}
+                    throw new RuntimeException(
+                            "An unexpected exception " + "occurred see the initCause for details", e);
+                }
+            }
+        }
         em.getTransaction().commit();
         em.close();
-	}
+    }
 }

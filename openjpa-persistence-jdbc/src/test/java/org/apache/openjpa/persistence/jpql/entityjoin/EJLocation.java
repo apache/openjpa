@@ -32,14 +32,18 @@ public class EJLocation {
     @Embedded
     private EJAddress address;
 
-    public EJLocation() {
-    }
+    public EJLocation() {}
 
     public EJLocation(int id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public int getId() { return id; }
-    public String getName() { return name; }
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
 }

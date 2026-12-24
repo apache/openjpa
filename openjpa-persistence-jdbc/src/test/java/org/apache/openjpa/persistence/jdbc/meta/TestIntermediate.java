@@ -41,7 +41,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest1;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestIntermediate extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private Object _pc;
@@ -53,7 +52,7 @@ class TestIntermediate extends org.apache.openjpa.persistence.jdbc.kernel.BaseJD
         RuntimeTest1 rel = new RuntimeTest1("rel", 2);
         pc.setSelfOneOne(rel);
 
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
         broker.begin();
         broker.persist(pc, null);
@@ -66,7 +65,7 @@ class TestIntermediate extends org.apache.openjpa.persistence.jdbc.kernel.BaseJD
 
     @Test
     void oneOneSetsIntermediate() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         Broker broker = JPAFacadeHelper.toBroker(em);
         try {
             oneOneIntermediateTest(broker);
@@ -78,7 +77,7 @@ class TestIntermediate extends org.apache.openjpa.persistence.jdbc.kernel.BaseJD
 
     @Test
     void dataCacheOneOneSetsIntermediate() {
-        BrokerFactory factory = getBrokerFactory(new String[]{
+        BrokerFactory factory = getBrokerFactory(new String[] {
             "openjpa.DataCache", "true",
             "openjpa.RemoteCommitProvider", "sjvm",
         });
@@ -117,6 +116,4 @@ class TestIntermediate extends org.apache.openjpa.persistence.jdbc.kernel.BaseJD
         assertEquals(_rel, broker.getObjectId(pc.getSelfOneOne()));
         assertNull(sm.getIntermediate(fmd.getIndex()));
     }
-
-
 }

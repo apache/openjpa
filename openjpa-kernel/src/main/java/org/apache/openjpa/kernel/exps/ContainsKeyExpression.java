@@ -26,10 +26,8 @@ import java.util.Map;
  *
  * @author Abe White
  */
-class ContainsKeyExpression
-    extends ContainsExpression {
+class ContainsKeyExpression extends ContainsExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -47,4 +45,3 @@ class ContainsKeyExpression
         return (obj == null) ? null : ((Map) obj).keySet();
     }
 }
-

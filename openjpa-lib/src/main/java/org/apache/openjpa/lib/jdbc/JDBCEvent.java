@@ -104,8 +104,7 @@ public class JDBCEvent extends EventObject {
     /**
      * Constructor.
      */
-    public JDBCEvent(Connection source, short type, JDBCEvent associatedEvent,
-        Statement statement, String sql) {
+    public JDBCEvent(Connection source, short type, JDBCEvent associatedEvent, Statement statement, String sql) {
         super(source);
         this.type = type;
         this.time = System.currentTimeMillis();
@@ -160,4 +159,3 @@ public class JDBCEvent extends EventObject {
         return statement;
     }
 }
-

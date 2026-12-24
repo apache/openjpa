@@ -27,47 +27,45 @@ import jakarta.persistence.ManyToOne;
 
 @Entity
 public class Request {
-     @Id
-     int id;
+    @Id
+    int id;
 
-     private short status;
+    private short status;
 
-     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-     private Account account;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    private Account account;
 
-     Date requestTime;
+    Date requestTime;
 
-     public int getId() {
-         return id;
-     }
+    public int getId() {
+        return id;
+    }
 
-     public void setId(int id) {
-         this.id = id;
-     }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-     public short getStatus() {
-         return status;
-     }
+    public short getStatus() {
+        return status;
+    }
 
-     public void setStatus(short status) {
-         this.status = status;
-     }
+    public void setStatus(short status) {
+        this.status = status;
+    }
 
+    public Account getAccount() {
+        return account;
+    }
 
-     public Account getAccount() {
-         return account;
-     }
+    public void setAccount(Account account) {
+        this.account = account;
+    }
 
-     public void setAccount(Account account) {
-         this.account = account;
-     }
+    public Date getRequestTime() {
+        return requestTime;
+    }
 
-     public Date getRequestTime() {
-         return requestTime;
-     }
-
-     public void setRequestTime(Date requestTime) {
-         this.requestTime = requestTime;
-     }
-
+    public void setRequestTime(Date requestTime) {
+        this.requestTime = requestTime;
+    }
 }

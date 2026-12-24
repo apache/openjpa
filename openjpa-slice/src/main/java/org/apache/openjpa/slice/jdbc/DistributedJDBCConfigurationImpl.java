@@ -46,7 +46,6 @@ import org.apache.openjpa.lib.jdbc.DecoratingDataSource;
 import org.apache.openjpa.lib.jdbc.DelegatingDataSource;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.log.LogFactory;
-import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.MetaDataRepository;
@@ -67,8 +66,7 @@ import org.apache.openjpa.util.UserException;
  * @author Pinaki Poddar
  *
  */
-public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
-        implements DistributedJDBCConfiguration {
+public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl implements DistributedJDBCConfiguration {
 
     private final List<Slice> _slices = new ArrayList<>();
     private Slice _master;
@@ -96,8 +94,9 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
      * Create a configuration and declare the plug-ins.
      */
     public DistributedJDBCConfigurationImpl() {
-        super(true,   // load derivations
-              false); // load globals
+        super(
+                true, // load derivations
+                false); // load globals
         brokerPlugin.setString(DistributedBrokerImpl.class.getName());
 
         distributionPolicyPlugin = addPlugin(PREFIX_SLICE + "DistributionPolicy", true);
@@ -124,8 +123,8 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         lenientPlugin = addBoolean(PREFIX_SLICE + "Lenient");
         lenientPlugin.setDefault("true");
 
-        masterPlugin  = addString(PREFIX_SLICE + "Master");
-        namesPlugin   = addStringList(PREFIX_SLICE + "Names");
+        masterPlugin = addString(PREFIX_SLICE + "Master");
+        namesPlugin = addStringList(PREFIX_SLICE + "Names");
     }
 
     /**
@@ -141,7 +140,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     private void setDiagnosticContext(OpenJPAConfiguration conf) {
         LogFactory logFactory = conf.getLogFactory();
         try {
-        	Method setter = logFactory.getClass().getDeclaredMethod("setDiagnosticContext", new Class[]{String.class});
+            Method setter = logFactory.getClass().getDeclaredMethod("setDiagnosticContext", new Class[] {String.class});
             setter.invoke(logFactory, conf.getId());
         } catch (Throwable t) {
             // no contextual logging
@@ -155,8 +154,9 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     public List<String> getActiveSliceNames() {
         List<String> result = new ArrayList<>();
         for (Slice slice : _slices) {
-           if (slice.isActive() && !result.contains(slice.getName()))
-              result.add(slice.getName());
+            if (slice.isActive() && !result.contains(slice.getName())) {
+                result.add(slice.getName());
+            }
         }
         return result;
     }
@@ -167,8 +167,9 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public List<String> getAvailableSliceNames() {
         List<String> result = new ArrayList<>();
-        for (Slice slice : _slices)
+        for (Slice slice : _slices) {
             result.add(slice.getName());
+        }
         return result;
     }
 
@@ -176,18 +177,20 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
      * Gets the slices of given status. Null returns all irrespective of status.
      */
     @Override
-    public List<Slice> getSlices(Slice.Status...statuses) {
-        if (statuses == null)
+    public List<Slice> getSlices(Slice.Status... statuses) {
+        if (statuses == null) {
             return _slices == null ? Collections.EMPTY_LIST : Collections.unmodifiableList(_slices);
+        }
         List<Slice> result = new ArrayList<>();
-        for (Slice slice:_slices) {
-            for (Slice.Status status:statuses)
-                if (slice.getStatus().equals(status))
+        for (Slice slice : _slices) {
+            for (Slice.Status status : statuses) {
+                if (slice.getStatus().equals(status)) {
                     result.add(slice);
+                }
+            }
         }
         return result;
     }
-
 
     @Override
     public Slice getSlice(String name) {
@@ -201,12 +204,13 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
      * is not a valid slice.
      */
     public Slice getSlice(String name, boolean mustExist) {
-        for (Slice slice : _slices)
-            if (slice.getName().equals(name))
+        for (Slice slice : _slices) {
+            if (slice.getName().equals(name)) {
                 return slice;
+            }
+        }
         if (mustExist) {
-            throw new UserException(_loc.get("slice-not-found", name,
-                    getActiveSliceNames()));
+            throw new UserException(_loc.get("slice-not-found", name, getActiveSliceNames()));
         }
         return null;
     }
@@ -214,8 +218,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public DistributionPolicy getDistributionPolicyInstance() {
         if (distributionPolicyPlugin.get() == null) {
-            distributionPolicyPlugin.instantiate(DistributionPolicy.class,
-                    this, true);
+            distributionPolicyPlugin.instantiate(DistributionPolicy.class, this, true);
         }
         return (DistributionPolicy) distributionPolicyPlugin.get();
     }
@@ -223,8 +226,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public String getDistributionPolicy() {
         if (distributionPolicyPlugin.get() == null) {
-            distributionPolicyPlugin.instantiate(DistributionPolicy.class,
-                    this, true);
+            distributionPolicyPlugin.instantiate(DistributionPolicy.class, this, true);
         }
         return distributionPolicyPlugin.getString();
     }
@@ -242,8 +244,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public ReplicationPolicy getReplicationPolicyInstance() {
         if (replicationPolicyPlugin.get() == null) {
-            replicationPolicyPlugin.instantiate(ReplicationPolicy.class,
-                    this, true);
+            replicationPolicyPlugin.instantiate(ReplicationPolicy.class, this, true);
         }
         return (ReplicationPolicy) replicationPolicyPlugin.get();
     }
@@ -251,8 +252,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public String getReplicationPolicy() {
         if (replicationPolicyPlugin.get() == null) {
-            replicationPolicyPlugin.instantiate(ReplicationPolicy.class,
-                    this, true);
+            replicationPolicyPlugin.instantiate(ReplicationPolicy.class, this, true);
         }
         return replicationPolicyPlugin.getString();
     }
@@ -270,8 +270,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public QueryTargetPolicy getQueryTargetPolicyInstance() {
         if (queryTargetPolicyPlugin.get() == null) {
-            queryTargetPolicyPlugin.instantiate(QueryTargetPolicy.class,
-                    this, true);
+            queryTargetPolicyPlugin.instantiate(QueryTargetPolicy.class, this, true);
         }
         return (QueryTargetPolicy) queryTargetPolicyPlugin.get();
     }
@@ -279,8 +278,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public String getQueryTargetPolicy() {
         if (queryTargetPolicyPlugin.get() == null) {
-            queryTargetPolicyPlugin.instantiate(QueryTargetPolicy.class,
-                    this, true);
+            queryTargetPolicyPlugin.instantiate(QueryTargetPolicy.class, this, true);
         }
         return queryTargetPolicyPlugin.getString();
     }
@@ -298,8 +296,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public FinderTargetPolicy getFinderTargetPolicyInstance() {
         if (finderTargetPolicyPlugin.get() == null) {
-            finderTargetPolicyPlugin.instantiate(FinderTargetPolicy.class,
-                    this, true);
+            finderTargetPolicyPlugin.instantiate(FinderTargetPolicy.class, this, true);
         }
         return (FinderTargetPolicy) finderTargetPolicyPlugin.get();
     }
@@ -307,8 +304,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public String getFinderTargetPolicy() {
         if (finderTargetPolicyPlugin.get() == null) {
-            finderTargetPolicyPlugin.instantiate(FinderTargetPolicy.class,
-                    this, true);
+            finderTargetPolicyPlugin.instantiate(FinderTargetPolicy.class, this, true);
         }
         return finderTargetPolicyPlugin.getString();
     }
@@ -327,8 +323,7 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     public DistributedDataSource getConnectionFactory() {
         if (virtualDataSource == null) {
             virtualDataSource = createDistributedDataStore();
-            DataSourceFactory.installDBDictionary(
-                getDBDictionaryInstance(), virtualDataSource, this, false);
+            DataSourceFactory.installDBDictionary(getDBDictionaryInstance(), virtualDataSource, this, false);
         }
         return virtualDataSource;
     }
@@ -378,24 +373,25 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
                 handleBadConnection(isLenient(), slice, ex);
             }
         }
-        if (dataSources.isEmpty())
+        if (dataSources.isEmpty()) {
             throw new UserException(_loc.get("no-slice"));
+        }
         DistributedDataSource result = new DistributedDataSource(dataSources);
         return result;
     }
 
     DataSource createDataSource(Slice slice) throws Exception {
-        JDBCConfiguration conf = (JDBCConfiguration)slice.getConfiguration();
-        DataSource ds = (DataSource)conf.getConnectionFactory();
+        JDBCConfiguration conf = (JDBCConfiguration) slice.getConfiguration();
+        DataSource ds = (DataSource) conf.getConnectionFactory();
         if (ds == null) {
             Log log = conf.getConfigurationLog();
             String url = getConnectionInfo(conf);
-            if (log.isInfoEnabled())
+            if (log.isInfoEnabled()) {
                 log.info(_loc.get("slice-connect", slice, url));
+            }
             ds = DataSourceFactory.newDataSource(conf, false);
             DecoratingDataSource dds = new DecoratingDataSource(ds);
-            ds = DataSourceFactory.installDBDictionary(
-                    conf.getDBDictionaryInstance(), dds, conf, false);
+            ds = DataSourceFactory.installDBDictionary(conf.getDBDictionaryInstance(), dds, conf, false);
         }
         verifyDataSource(slice, ds, conf);
 
@@ -407,16 +403,17 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         if (result == null) {
             result = conf.getConnectionDriverName();
             String props = conf.getConnectionProperties();
-            if (props != null)
+            if (props != null) {
                 result += "(" + props + ")";
+            }
         }
         return result;
     }
 
     boolean isXACompliant(DataSource ds) {
-        if (ds instanceof DelegatingDataSource)
-            return ((DelegatingDataSource) ds).getInnermostDelegate()
-               instanceof XADataSource;
+        if (ds instanceof DelegatingDataSource) {
+            return ((DelegatingDataSource) ds).getInnermostDelegate() instanceof XADataSource;
+        }
         return ds instanceof XADataSource;
     }
 
@@ -424,12 +421,10 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
      * Verify that a connection can be established to the given slice. If
      * connection can not be established then slice is set to INACTIVE state.
      */
-    private boolean verifyDataSource(Slice slice, DataSource ds,
-    		JDBCConfiguration conf) {
+    private boolean verifyDataSource(Slice slice, DataSource ds, JDBCConfiguration conf) {
         Connection con = null;
         try {
-            con = ds.getConnection(conf.getConnectionUserName(),
-            		conf.getConnectionPassword());
+            con = ds.getConnection(conf.getConnectionUserName(), conf.getConnectionPassword());
             slice.setStatus(Slice.Status.ACTIVE);
             if (con == null) {
                 slice.setStatus(Slice.Status.INACTIVE);
@@ -440,12 +435,13 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
             slice.setStatus(Slice.Status.INACTIVE);
             return false;
         } finally {
-            if (con != null)
+            if (con != null) {
                 try {
                     con.close();
                 } catch (SQLException ex) {
                     // ignore
                 }
+            }
         }
     }
 
@@ -480,16 +476,16 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     private Slice newSlice(String key, Map original) {
         JDBCConfiguration child = new JDBCConfigurationImpl();
         child.fromProperties(createSliceProperties(original, key));
-        child.setId(getId()+DOT+key);
+        child.setId(getId() + DOT + key);
         setDiagnosticContext(child);
         child.setMappingDefaults(this.getMappingDefaultsInstance());
         child.setDataCacheManager(this.getDataCacheManagerInstance());
         child.setMetaDataRepository(this.getMetaDataRepositoryInstance());
         Slice slice = new Slice(key, child);
         Log log = getConfigurationLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get("slice-configuration", key, child
-                    .toProperties(false)));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("slice-configuration", key, child.toProperties(false)));
+        }
         return slice;
     }
 
@@ -509,12 +505,15 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         boolean explicit = p.containsKey(key);
         if (explicit) {
             String[] values = p.get(key).toString().split("\\,");
-            for (String name:values)
-                if (!sliceNames.contains(name.trim()))
+            for (String name : values) {
+                if (!sliceNames.contains(name.trim())) {
                     sliceNames.add(name.trim());
+                }
+            }
         } else {
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(_loc.get("no-slice-names", key));
+            }
             sliceNames = scanForSliceNames(p);
             Collections.sort(sliceNames);
         }
@@ -535,10 +534,10 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         for (Object o : p.keySet()) {
             String key = o.toString();
             if (key.startsWith(PREFIX_SLICE) && getPartCount(key) > 3) {
-                String sliceName =
-                    chopTail(chopHead(o.toString(), PREFIX_SLICE), DOT);
-                if (!sliceNames.contains(sliceName))
+                String sliceName = chopTail(chopHead(o.toString(), PREFIX_SLICE), DOT);
+                if (!sliceNames.contains(sliceName)) {
                     sliceNames.add(sliceName);
+                }
             }
         }
         return sliceNames;
@@ -549,15 +548,17 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     }
 
     private static String chopHead(String s, String head) {
-        if (s.startsWith(head))
+        if (s.startsWith(head)) {
             return s.substring(head.length());
+        }
         return s;
     }
 
     private static String chopTail(String s, String tail) {
         int i = s.lastIndexOf(tail);
-        if (i == -1)
+        if (i == -1) {
             return s;
+        }
         return s.substring(0, i);
     }
 
@@ -583,8 +584,9 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         for (Object o : original.keySet()) {
             String key = o.toString();
             Object value = original.get(key);
-            if (value == null)
+            if (value == null) {
                 continue;
+            }
             if (key.startsWith(prefix)) {
                 String newKey = PREFIX_OPENJPA + key.substring(prefix.length());
                 result.put(newKey, value);
@@ -592,8 +594,9 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
                 // ignore keys that are in 'slice.' namespace but not this slice
             } else if (key.startsWith(PREFIX_OPENJPA)) {
                 String newKey = prefix + key.substring(PREFIX_OPENJPA.length());
-                if (!original.containsKey(newKey))
+                if (!original.containsKey(newKey)) {
                     result.put(key, value);
+                }
             } else { // keys that are neither "openjpa" nor "slice" namespace
                 result.put(key, value);
             }
@@ -604,16 +607,17 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     Slice addSlice(String name, Map newProps) {
         String prefix = PREFIX_SLICE + DOT + name + DOT;
         for (Object key : newProps.keySet()) {
-            if (!String.class.isInstance(key)
-             && key.toString().startsWith(prefix))
+            if (!String.class.isInstance(key) && key.toString().startsWith(prefix)) {
                 throw new UserException(_loc.get("slice-add-wrong-key", key));
+            }
         }
         Slice slice = getSlice(name);
-        if (slice != null)
+        if (slice != null) {
             throw new UserException(_loc.get("slice-exists", name));
-        Map<String,String> original = super.toProperties(true);
+        }
+        Map<String, String> original = super.toProperties(true);
         original.putAll(newProps);
-         slice = newSlice(name, original);
+        slice = newSlice(name, original);
         _slices.add(slice);
         try {
             getConnectionFactory().addDataSource(createDataSource(slice));
@@ -649,12 +653,11 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
     @Override
     public boolean isReplicated(Class<?> cls) {
         if (_replicationRepos == null) {
-            _replicationRepos = new ReplicatedTypeRepository(getMetaDataRepositoryInstance(),
-                    Arrays.asList(replicatedTypesPlugin.get()));
+            _replicationRepos = new ReplicatedTypeRepository(
+                    getMetaDataRepositoryInstance(), Arrays.asList(replicatedTypesPlugin.get()));
         }
         return _replicationRepos.contains(cls);
     }
-
 
     /**
      * A private repository of replicated types.
@@ -666,7 +669,6 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         private Set<Class<?>> _replicatedTypes = new HashSet<>();
         private Set<Class<?>> _nonreplicatedTypes = new HashSet<>();
 
-
         List<String> names;
         MetaDataRepository repos;
 
@@ -676,10 +678,12 @@ public class DistributedJDBCConfigurationImpl extends JDBCConfigurationImpl
         }
 
         boolean contains(Class<?> cls) {
-            if (_replicatedTypes.contains(cls))
+            if (_replicatedTypes.contains(cls)) {
                 return true;
-            if (_nonreplicatedTypes.contains(cls))
+            }
+            if (_nonreplicatedTypes.contains(cls)) {
                 return false;
+            }
             ClassMetaData meta = repos.getMetaData(cls, null, false);
             if (meta == null) {
                 _nonreplicatedTypes.add(cls);

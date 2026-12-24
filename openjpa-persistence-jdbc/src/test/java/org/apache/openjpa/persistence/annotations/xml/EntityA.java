@@ -36,27 +36,24 @@ import jakarta.persistence.InheritanceType;
  *
  */
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class EntityA {
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
 
-	@Basic(optional=true)
-	private String name;
+    @Basic(optional = true)
+    private String name;
 
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public String getName() {
+        return name;
+    }
 
-
-	public String getName() {
-		return name;
-	}
-
-
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

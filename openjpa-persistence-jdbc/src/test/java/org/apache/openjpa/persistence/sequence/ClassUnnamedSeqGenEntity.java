@@ -32,8 +32,10 @@ import jakarta.persistence.Table;
  */
 @Entity(name = ClassUnnamedSeqGenEntity.ENTITY)
 @Table(name = "OJPA3149_CLS_SEQ_ENT")
-@SequenceGenerator(sequenceName = "OJPA3149_CLS_SEQ", initialValue = ClassUnnamedSeqGenEntity.INITIAL,
-    allocationSize = 1)
+@SequenceGenerator(
+        sequenceName = "OJPA3149_CLS_SEQ",
+        initialValue = ClassUnnamedSeqGenEntity.INITIAL,
+        allocationSize = 1)
 public class ClassUnnamedSeqGenEntity {
 
     public static final String ENTITY = "OJPA3149ClsSeqEnt";

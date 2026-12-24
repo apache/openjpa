@@ -53,8 +53,10 @@ class TestOracleStoredProcedure extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         boolean created = false;
         try {
-            exec(em, "CREATE OR REPLACE PROCEDURE " + PROC + "(IN_PARAM IN INTEGER, P_RS OUT SYS_REFCURSOR) AS "
-                + "BEGIN OPEN P_RS FOR SELECT IN_PARAM AS X, IN_PARAM + 1 AS Y FROM DUAL; END;");
+            exec(
+                    em,
+                    "CREATE OR REPLACE PROCEDURE " + PROC + "(IN_PARAM IN INTEGER, P_RS OUT SYS_REFCURSOR) AS "
+                            + "BEGIN OPEN P_RS FOR SELECT IN_PARAM AS X, IN_PARAM + 1 AS Y FROM DUAL; END;");
             created = true;
 
             StoredProcedureQuery spq = em.createStoredProcedureQuery(PROC);
@@ -82,8 +84,10 @@ class TestOracleStoredProcedure extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         boolean created = false;
         try {
-            exec(em, "CREATE OR REPLACE PROCEDURE " + NUMBER_PROC + "(IN_PARAM IN NUMBER, OUT_PARAM OUT INTEGER) AS "
-                + "BEGIN OUT_PARAM := IN_PARAM; END;");
+            exec(
+                    em,
+                    "CREATE OR REPLACE PROCEDURE " + NUMBER_PROC + "(IN_PARAM IN NUMBER, OUT_PARAM OUT INTEGER) AS "
+                            + "BEGIN OUT_PARAM := IN_PARAM; END;");
             created = true;
 
             assertEquals(Integer.valueOf(7), callNumberProc(em, Integer.class, new BigDecimal("7")));

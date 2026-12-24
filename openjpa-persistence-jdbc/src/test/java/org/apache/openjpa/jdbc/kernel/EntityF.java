@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.jdbc.kernel;
+
 import java.util.List;
 
 import jakarta.persistence.CascadeType;
@@ -25,22 +26,26 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
 @Entity
-public class EntityF  {
-	@Id private int id;
+public class EntityF {
+    @Id
+    private int id;
 
-	@OneToMany(cascade=CascadeType.ALL, mappedBy="entityF")
-	private List<EntityG> listG;
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "entityF")
+    private List<EntityG> listG;
 
-	public List<EntityG> getListG() {
-		return listG;
-	}
-	public void setListG(List<EntityG> listG) {
-		this.listG = listG;
-	}
-	public int getId() {
-		return id;
-	}
-	public void setId(int id) {
-		this.id = id;
-	}
+    public List<EntityG> getListG() {
+        return listG;
+    }
+
+    public void setListG(List<EntityG> listG) {
+        this.listG = listG;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }

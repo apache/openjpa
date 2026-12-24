@@ -66,9 +66,7 @@ class TestListenerOverride extends SingleEMFTestCase {
         em.close();
 
         List<String> expected = Arrays.asList("ListenerA", "ListenerB", "ListenerC");
-        System.err.println("Listener calls: " + ListenerA.calls);
-        assertEquals(expected,
-            ListenerA.calls, "Each listener should fire exactly once: " + ListenerA.calls);
+        assertEquals(expected, ListenerA.calls, "Each listener should fire exactly once: " + ListenerA.calls);
     }
 
     /**
@@ -98,8 +96,6 @@ class TestListenerOverride extends SingleEMFTestCase {
         em.close();
 
         List<String> expected = Arrays.asList("ListenerA", "ListenerB", "ListenerC");
-        System.err.println("Listener calls (2nd EM): " + ListenerA.calls);
-        assertEquals(expected,
-            ListenerA.calls, "Each listener should fire exactly once on 2nd EM: " + ListenerA.calls);
+        assertEquals(expected, ListenerA.calls, "Each listener should fire exactly once on 2nd EM: " + ListenerA.calls);
     }
 }

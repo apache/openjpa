@@ -37,87 +37,91 @@ import java.util.Set;
  */
 public interface CacheStatistics extends Serializable {
 
-	/**
-	 * Gets number of total read requests since last reset.
-	 */
-	long getReadCount();
+    /**
+     * Gets number of total read requests since last reset.
+     */
+    long getReadCount();
 
-	/**
-	 * Gets number of total read requests that has been found in cache since
-	 * last reset.
-	 */
-	long getHitCount();
+    /**
+     * Gets number of total read requests that has been found in cache since
+     * last reset.
+     */
+    long getHitCount();
 
-	/**
-	 * Gets number of total write requests since last reset.
-	 */
-	long getWriteCount();
+    /**
+     * Gets number of total write requests since last reset.
+     */
+    long getWriteCount();
 
-	/**
-	 * Gets number of total read requests since start.
-	 */
-	long getTotalReadCount();
+    /**
+     * Gets number of total read requests since start.
+     */
+    long getTotalReadCount();
 
-	/**
-	 * Gets number of total read requests that has been found in cache since
-	 * start.
-	 */
-	long getTotalHitCount();
+    /**
+     * Gets number of total read requests that has been found in cache since
+     * start.
+     */
+    long getTotalHitCount();
 
-	/**
-	 * Gets number of total write requests since start.
-	 */
-	long getTotalWriteCount();
+    /**
+     * Gets number of total write requests since start.
+     */
+    long getTotalWriteCount();
 
     /**
      * Gets number of total read requests for the given class since last reset.
      *
      * @deprecated - should use getReadCount(String c)
      */
-    @Deprecated long getReadCount(Class<?> cls);
+    @Deprecated
+    long getReadCount(Class<?> cls);
 
     /**
      * Gets number of total read requests for the given class since last reset.
-	 */
-	long getReadCount(String c);
+     */
+    long getReadCount(String c);
 
     /**
      * Gets number of total read requests that has been found in cache for the given class since last reset.
      *
      * @deprecated - should use getHitCount(String c)
      */
-    @Deprecated long getHitCount(Class<?> cls);
+    @Deprecated
+    long getHitCount(Class<?> cls);
 
-	/**
+    /**
      * Gets number of total read requests that has been found in cache for the given class since last reset.
      */
-	long getHitCount(String c);
+    long getHitCount(String c);
 
-	/**
+    /**
      * Gets number of total write requests for the given class since last reset.
      *
      * @deprecated - should use getWriteCount(String c)
      */
-    @Deprecated long getWriteCount(Class<?> cls);
+    @Deprecated
+    long getWriteCount(Class<?> cls);
 
     /**
      * Gets number of total write requests for the given class since last reset.
-	 */
-	long getWriteCount(String c);
+     */
+    long getWriteCount(String c);
 
-	/**
+    /**
      * Gets number of total read requests for the given class since start.
      *
      * @deprecated - should use getTotalReadCount(String c)
      */
-    @Deprecated long getTotalReadCount(Class<?> cls);
+    @Deprecated
+    long getTotalReadCount(Class<?> cls);
 
-	/**
-	 * Gets number of total read requests for the given class since start.
-	 */
-	long getTotalReadCount(String c);
+    /**
+     * Gets number of total read requests for the given class since start.
+     */
+    long getTotalReadCount(String c);
 
-	/**
+    /**
      * Gets number of total read requests that has been found in cache for the given class since start.
      */
     long getTotalHitCount(String c);
@@ -127,9 +131,10 @@ public interface CacheStatistics extends Serializable {
      *
      * @deprecated - should use getTotalHitCount(String c)
      */
-    @Deprecated long getTotalHitCount(Class<?> cls);
+    @Deprecated
+    long getTotalHitCount(Class<?> cls);
 
-	/**
+    /**
      * Gets number of total write requests for the given class since start.
      */
     long getTotalWriteCount(String c);
@@ -139,33 +144,33 @@ public interface CacheStatistics extends Serializable {
      *
      * @deprecated - should use getTotalWriteCount(String c)
      */
-    @Deprecated long getTotalWriteCount(Class<?> cls);
+    @Deprecated
+    long getTotalWriteCount(Class<?> cls);
 
-	/**
-	 * Gets the time of last reset.
-	 */
-	Date since();
+    /**
+     * Gets the time of last reset.
+     */
+    Date since();
 
-	/**
-	 * Gets the time of start.
-	 */
-	Date start();
+    /**
+     * Gets the time of start.
+     */
+    Date start();
 
-	/**
-	 * Clears all accumulated statistics.
-	 */
-	void reset();
+    /**
+     * Clears all accumulated statistics.
+     */
+    void reset();
 
-	/**
-	 * Returns whether or not statistics will be collected.
-	 */
-	boolean isEnabled();
+    /**
+     * Returns whether or not statistics will be collected.
+     */
+    boolean isEnabled();
 
-	/**
-	 * Returns the types that are known to this cache being tracked.
-	 */
+    /**
+     * Returns the types that are known to this cache being tracked.
+     */
     Set<String> classNames();
 
     Map<String, long[]> toMap();
-
 }

@@ -28,6 +28,10 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.UUID;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.SchemaValidationException;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.OracleDictionary;
@@ -36,9 +40,6 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
 import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.SchemaValidationException;
 
 /**
  * Test that a {@link MappingTool#ACTION_REFRESH} uses the right
@@ -117,9 +118,12 @@ class TestJDBCSchemaManager extends AbstractPersistenceTestCase {
      */
     @Test
     void truncateReloadsLoadScript() {
-        try (EntityManagerFactory emf = createEMF(LoadScriptEntity.class,
-                "jakarta.persistence.schema-generation.database.action", "drop-and-create",
-                "jakarta.persistence.sql-load-script-source", "org/apache/openjpa/jdbc/meta/truncate-load.sql")) {
+        try (EntityManagerFactory emf = createEMF(
+                LoadScriptEntity.class,
+                "jakarta.persistence.schema-generation.database.action",
+                "drop-and-create",
+                "jakarta.persistence.sql-load-script-source",
+                "org/apache/openjpa/jdbc/meta/truncate-load.sql")) {
             try (EntityManager em = emf.createEntityManager()) {
                 assertNotNull(em.find(LoadScriptEntity.class, 1L));
                 em.getTransaction().begin();
@@ -140,7 +144,8 @@ class TestJDBCSchemaManager extends AbstractPersistenceTestCase {
 
     @Test
     void validate() {
-        OpenJPAEntityManagerFactorySPI emf = createEMF(UUIDEntity.class, EntityBoolChar.class, DROP_TABLES);;
+        OpenJPAEntityManagerFactorySPI emf = createEMF(UUIDEntity.class, EntityBoolChar.class, DROP_TABLES);
+        ;
         EntityManager em = emf.createEntityManager();
 
         em.getTransaction().begin();
@@ -164,10 +169,10 @@ class TestJDBCSchemaManager extends AbstractPersistenceTestCase {
             stmt.executeUpdate("ALTER TABLE UUIDEntity ADD "
                     + (dict instanceof OracleDictionary || dict instanceof SQLServerDictionary ? "" : "COLUMN")
                     + " value_ " + dict.blobTypeName);
-            Long n = (Long) em
-                    .createNativeQuery("SELECT COUNT(1) FROM UUIDEntity WHERE id_ = ? AND value_ IS NULL", Long.class)
-                    .setParameter(1, ue1.getId())
-                    .getSingleResult();
+            Long n = (Long)
+                    em.createNativeQuery("SELECT COUNT(1) FROM UUIDEntity WHERE id_ = ? AND value_ IS NULL", Long.class)
+                            .setParameter(1, ue1.getId())
+                            .getSingleResult();
             assertTrue(n > 0L);
 
             emf.getSchemaManager().validate();

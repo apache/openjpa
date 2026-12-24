@@ -35,13 +35,12 @@ import org.apache.openjpa.lib.conf.ConfigurationProvider;
 /**
  * Sets JDBC as default store.
  */
-public class JDBCProductDerivation extends AbstractProductDerivation
-    implements OpenJPAProductDerivation {
+public class JDBCProductDerivation extends AbstractProductDerivation implements OpenJPAProductDerivation {
 
     public static final String PREFIX = "openjpa.jdbc";
 
     @Override
-    public void putBrokerFactoryAliases(Map<String,String> m) {
+    public void putBrokerFactoryAliases(Map<String, String> m) {
         m.put("jdbc", JDBCBrokerFactory.class.getName());
     }
 
@@ -65,6 +64,7 @@ public class JDBCProductDerivation extends AbstractProductDerivation
      * The fully qualified key is prefixed with <code>openjpa.jdbc</code>.
      */
     private static Set<String> _hints = new HashSet<>();
+
     static {
         _hints.add(PREFIX + ".EagerFetchMode");
         _hints.add(PREFIX + ".FetchDirection");

@@ -22,18 +22,18 @@ package org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.ch
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.
-    EntityD;
+import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.EntityD;
+
 @Entity
 @DiscriminatorValue("G")
-public class PIdSTCDMSCEntityD
-extends PIdSTCDMSCMappedSuperclass implements EntityD {
-private String entityDData;
+public class PIdSTCDMSCEntityD extends PIdSTCDMSCMappedSuperclass implements EntityD {
+    private String entityDData;
 
     @Override
     public String getEntityDData() {
         return entityDData;
     }
+
     @Override
     public void setEntityDData(String entityDData) {
         this.entityDData = entityDData;

@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.ee;
 
-import javax.naming.Context;
-import javax.naming.InitialContext;
 import jakarta.transaction.HeuristicMixedException;
 import jakarta.transaction.HeuristicRollbackException;
 import jakarta.transaction.InvalidTransactionException;
@@ -30,6 +28,9 @@ import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
 import jakarta.transaction.TransactionManager;
 import jakarta.transaction.TransactionSynchronizationRegistry;
+
+import javax.naming.Context;
+import javax.naming.InitialContext;
 import javax.transaction.xa.XAResource;
 
 import org.apache.openjpa.lib.util.Localizer;
@@ -42,14 +43,11 @@ import org.apache.openjpa.lib.util.Localizer;
  * @author Marc Prud'hommeaux
  * @since 1.0.0
  */
-public class RegistryManagedRuntime
-    implements ManagedRuntime {
-    private String _registryName =
-        "java:comp/TransactionSynchronizationRegistry";
+public class RegistryManagedRuntime implements ManagedRuntime {
+    private String _registryName = "java:comp/TransactionSynchronizationRegistry";
     private TransactionManagerRegistryFacade _tm = null;
 
-    private static Localizer _loc =
-        Localizer.forPackage(RegistryManagedRuntime.class);
+    private static Localizer _loc = Localizer.forPackage(RegistryManagedRuntime.class);
 
     /**
      * Return the cached TransactionManager instance.
@@ -59,9 +57,8 @@ public class RegistryManagedRuntime
         if (_tm == null) {
             Context ctx = new InitialContext();
             try {
-                _tm = new TransactionManagerRegistryFacade
-                    ((TransactionSynchronizationRegistry) ctx.
-                        lookup(_registryName));
+                _tm = new TransactionManagerRegistryFacade(
+                        (TransactionSynchronizationRegistry) ctx.lookup(_registryName));
             } finally {
                 ctx.close();
             }
@@ -70,15 +67,13 @@ public class RegistryManagedRuntime
     }
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // there is no generic support for setting the rollback cause
         getTransactionManager().getTransaction().setRollbackOnly();
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // there is no generic support for setting the rollback cause
         return null;
     }
@@ -105,40 +100,31 @@ public class RegistryManagedRuntime
      *
      *  @author  Marc Prud'hommeaux
      */
-    public class TransactionManagerRegistryFacade
-        implements TransactionManager, Transaction {
+    public class TransactionManagerRegistryFacade implements TransactionManager, Transaction {
         private final TransactionSynchronizationRegistry _registry;
 
-        public TransactionManagerRegistryFacade
-            (TransactionSynchronizationRegistry registry) {
+        public TransactionManagerRegistryFacade(TransactionSynchronizationRegistry registry) {
             _registry = registry;
         }
 
-
         @Override
-        public Transaction getTransaction()
-            throws SystemException {
+        public Transaction getTransaction() throws SystemException {
             return TransactionManagerRegistryFacade.this;
         }
 
-
         @Override
         public void registerSynchronization(Synchronization sync)
-            throws RollbackException, IllegalStateException, SystemException {
+                throws RollbackException, IllegalStateException, SystemException {
             _registry.registerInterposedSynchronization(sync);
         }
 
-
         @Override
-        public void setRollbackOnly()
-            throws IllegalStateException, SystemException {
+        public void setRollbackOnly() throws IllegalStateException, SystemException {
             _registry.setRollbackOnly();
         }
 
-
         @Override
-        public int getStatus()
-            throws SystemException {
+        public int getStatus() throws SystemException {
             return _registry.getTransactionStatus();
         }
 
@@ -151,60 +137,46 @@ public class RegistryManagedRuntime
         //////////////////////////////
 
         @Override
-        public void begin()
-            throws NotSupportedException, SystemException {
+        public void begin() throws NotSupportedException, SystemException {
             throw new NotSupportedException();
         }
 
-
         @Override
         public void commit()
-            throws RollbackException, HeuristicMixedException, SystemException,
-                HeuristicRollbackException, SecurityException,
-                IllegalStateException {
+                throws RollbackException, HeuristicMixedException, SystemException, HeuristicRollbackException,
+                        SecurityException, IllegalStateException {
             throw new SystemException();
         }
-
 
         @Override
         public void resume(Transaction tobj)
-            throws InvalidTransactionException, IllegalStateException,
-                SystemException {
+                throws InvalidTransactionException, IllegalStateException, SystemException {
             throw new SystemException();
         }
-
 
         @Override
-        public void rollback()
-            throws IllegalStateException, SecurityException, SystemException {
+        public void rollback() throws IllegalStateException, SecurityException, SystemException {
             throw new SystemException();
         }
-
 
         @Override
-        public void setTransactionTimeout(int seconds)
-            throws SystemException {
+        public void setTransactionTimeout(int seconds) throws SystemException {
             throw new SystemException();
         }
-
 
         @Override
-        public Transaction suspend()
-            throws SystemException {
+        public Transaction suspend() throws SystemException {
             throw new SystemException();
         }
-
 
         @Override
-        public boolean delistResource(XAResource xaRes, int flag)
-            throws IllegalStateException, SystemException {
+        public boolean delistResource(XAResource xaRes, int flag) throws IllegalStateException, SystemException {
             throw new SystemException();
         }
-
 
         @Override
         public boolean enlistResource(XAResource xaRes)
-            throws RollbackException, IllegalStateException, SystemException {
+                throws RollbackException, IllegalStateException, SystemException {
             throw new SystemException();
         }
     }
@@ -215,10 +187,7 @@ public class RegistryManagedRuntime
      * </P>
      */
     @Override
-    public void doNonTransactionalWork(Runnable runnable)
-        throws NotSupportedException {
-        throw new NotSupportedException(_loc.get("tsr-cannot-suspend")
-            .getMessage());
+    public void doNonTransactionalWork(Runnable runnable) throws NotSupportedException {
+        throw new NotSupportedException(_loc.get("tsr-cannot-suspend").getMessage());
     }
 }
-

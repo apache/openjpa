@@ -30,13 +30,15 @@ import jakarta.persistence.TemporalType;
 
 @Entity
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="FieldSub.query",
-        query="SELECT fs FROM FieldSub fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.crtDate = :crtDate"),
-    @NamedQuery(name="FieldSub.badQuery",
-        query="SELECT fs FROM FieldSub fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.createDate = :crtDate") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "FieldSub.query",
+            query = "SELECT fs FROM FieldSub fs WHERE " + "fs.id = :id AND fs.name = :name AND fs.crtDate = :crtDate"),
+    @NamedQuery(
+            name = "FieldSub.badQuery",
+            query = "SELECT fs FROM FieldSub fs WHERE "
+                    + "fs.id = :id AND fs.name = :name AND fs.createDate = :crtDate")
+})
 public class FieldSub extends AbstractMappedSuperProperty {
 
     @Temporal(TemporalType.TIMESTAMP)
@@ -55,10 +57,12 @@ public class FieldSub extends AbstractMappedSuperProperty {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof FieldSub) {
-            FieldSub ps = (FieldSub)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            FieldSub ps = (FieldSub) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;

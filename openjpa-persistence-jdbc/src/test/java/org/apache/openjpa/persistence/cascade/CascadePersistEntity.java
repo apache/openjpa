@@ -36,9 +36,7 @@ public class CascadePersistEntity {
     @Basic
     String stringField;
 
-    public CascadePersistEntity() {
-
-    }
+    public CascadePersistEntity() {}
 
     public CascadePersistEntity(long i) {
         id = i;

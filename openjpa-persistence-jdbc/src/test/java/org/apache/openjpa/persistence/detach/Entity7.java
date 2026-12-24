@@ -28,8 +28,7 @@ public class Entity7 {
 
     private String name;
 
-    public Entity7() {
-    }
+    public Entity7() {}
 
     public Entity7(long id, String name) {
         this.id = id;
@@ -51,5 +50,4 @@ public class Entity7 {
     public void setName(String name) {
         this.name = name;
     }
-
 }

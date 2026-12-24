@@ -40,13 +40,13 @@ import org.apache.openjpa.util.Id;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestFakeRemoteEvents extends AbstractTestCase {
 
     /*
-      * The most recently set provider, and a lock to control access to it. This
-      * is rather hacky.
-      */
+     * The most recently set provider, and a lock to control access to it. This
+     * is rather hacky.
+     */
     private static Object currentProviderLock = new Object();
 
     private static RemoteCommitProviderTestImpl currentProvider;
@@ -68,14 +68,13 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         propsMap.put("openjpa.DataCache", "true");
         OpenJPAEntityManagerFactory factory = getEmf(propsMap);
 
-        RemoteCommitListenerTestImpl transactionListener =
-            new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()
-            .getRemoteCommitEventManager().addListener(
-            transactionListener);
+        RemoteCommitListenerTestImpl transactionListener = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) factory)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(transactionListener);
 
-        OpenJPAEntityManager pm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) factory.createEntityManager();
 
         // get an object id
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
@@ -87,10 +86,10 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         // simulate an add
         Set s = new HashSet();
         s.add(oid);
-        ((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()
-            .getRemoteCommitEventManager().fireEvent(
-            new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS,
-                s, null, null, null));
+        ((OpenJPAEntityManagerFactorySPI) factory)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .fireEvent(new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS, s, null, null, null));
 
         boolean pass = false;
         for (Object item : transactionListener.added) {
@@ -104,10 +103,10 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         assertEquals(0, transactionListener.deleted.size());
 
         // simulate modifications
-        ((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()
-            .getRemoteCommitEventManager().fireEvent(
-            new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS,
-                null, null, s, null));
+        ((OpenJPAEntityManagerFactorySPI) factory)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .fireEvent(new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS, null, null, s, null));
 
         pass = false;
         for (Object value : transactionListener.updated) {
@@ -121,10 +120,10 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         assertEquals(0, transactionListener.deleted.size());
 
         // simulate a delete
-        ((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()
-            .getRemoteCommitEventManager().fireEvent(
-            new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS,
-                null, null, null, s));
+        ((OpenJPAEntityManagerFactorySPI) factory)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .fireEvent(new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS_WITH_ADDS, null, null, null, s));
 
         pass = false;
         for (Object o : transactionListener.deleted) {
@@ -144,9 +143,9 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         OpenJPAEntityManager pm;
         synchronized (currentProviderLock) {
             Map propsMap = new HashMap();
-            propsMap.put("openjpa.RemoteCommitProvider",
-                RemoteCommitProviderTestImpl.class.getName()
-                    + "(TransmitPersistedObjectIds=true)");
+            propsMap.put(
+                    "openjpa.RemoteCommitProvider",
+                    RemoteCommitProviderTestImpl.class.getName() + "(TransmitPersistedObjectIds=true)");
             propsMap.put("openjpa.DataCache", "true");
             OpenJPAEntityManagerFactory factory = getEmf(propsMap);
 
@@ -174,15 +173,16 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
     }
 
     boolean equals(Object added, Object oid) {
-        if (added.equals(oid))
+        if (added.equals(oid)) {
             return true;
-        if (added instanceof Id)
+        }
+        if (added instanceof Id) {
             return ((Id) added).getIdObject().equals(oid);
+        }
         return false;
     }
 
-    private static class RemoteCommitListenerTestImpl implements
-        RemoteCommitListener {
+    private static class RemoteCommitListenerTestImpl implements RemoteCommitListener {
 
         transient Collection added;
 
@@ -198,12 +198,10 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 
-    public static class RemoteCommitProviderTestImpl extends
-        AbstractRemoteCommitProvider {
+    public static class RemoteCommitProviderTestImpl extends AbstractRemoteCommitProvider {
 
         Collection added;
 
@@ -227,7 +225,6 @@ public class TestFakeRemoteEvents extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 }

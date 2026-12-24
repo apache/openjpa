@@ -26,8 +26,7 @@ import jakarta.persistence.Converter;
  * to the database and removes it when loading from the database.
  */
 @Converter(autoApply = true)
-public class AutoApplyStringConverter
-        implements AttributeConverter<String, String> {
+public class AutoApplyStringConverter implements AttributeConverter<String, String> {
 
     @Override
     public String convertToDatabaseColumn(String attribute) {

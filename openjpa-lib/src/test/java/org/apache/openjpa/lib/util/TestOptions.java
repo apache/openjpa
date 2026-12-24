@@ -27,7 +27,6 @@ import java.util.Properties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Tests the {@link Options} type.
  *
@@ -37,10 +36,26 @@ class TestOptions {
 
     private Options _opts = null;
 
-    private String[] _args = new String[]{
-        "-int", "10", "-boolean", "-string", "STR,STR2", "-range1", "10,100",
-        "-range2", "10", "-fieldVal", "20", "-FieldVal2", "30",
-        "-inner.nullInner.range1", "10,100", "arg1", "arg2", "arg3" };
+    private String[] _args = new String[] {
+        "-int",
+        "10",
+        "-boolean",
+        "-string",
+        "STR,STR2",
+        "-range1",
+        "10,100",
+        "-range2",
+        "10",
+        "-fieldVal",
+        "20",
+        "-FieldVal2",
+        "30",
+        "-inner.nullInner.range1",
+        "10,100",
+        "arg1",
+        "arg2",
+        "arg3"
+    };
 
     @BeforeEach
     void setUp() {
@@ -70,7 +85,7 @@ class TestOptions {
         assertEquals("10,100", _opts.getProperty("inner.nullInner.range1"));
         assertEquals("value", _opts.getProperty("default"));
 
-        _args = _opts.setFromCmdLine(new String[]{ "-default", "newValue" });
+        _args = _opts.setFromCmdLine(new String[] {"-default", "newValue"});
         assertEquals(0, _args.length);
         assertEquals("newValue", _opts.getProperty("default"));
     }
@@ -131,8 +146,7 @@ class TestOptions {
         private int[] _range2 = new int[2];
         private Duration _maxWait = Duration.ofMillis(-1);
 
-        public Inner() {
-        }
+        public Inner() {}
 
         public int getInt() {
             return _int;
@@ -190,8 +204,9 @@ class TestOptions {
         }
 
         public Inner getInner() {
-            if (_inner == null)
+            if (_inner == null) {
                 _inner = new Inner();
+            }
             return _inner;
         }
 
@@ -219,7 +234,5 @@ class TestOptions {
     /**
      * Used internally for testing; must be public so Options can construct it.
      */
-    public static class Inner2 extends Inner {
-
-    }
+    public static class Inner2 extends Inner {}
 }

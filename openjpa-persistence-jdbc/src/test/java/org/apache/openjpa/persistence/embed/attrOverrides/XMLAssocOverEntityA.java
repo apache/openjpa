@@ -29,7 +29,6 @@ public class XMLAssocOverEntityA {
 
     private Map<XMLAssocOverEmbedB, XMLAssocOverEmbed> embaMap;
 
-
     public void setEmbA(List<XMLAssocOverEmbed> embA) {
         this.embaList = embA;
     }

@@ -31,6 +31,11 @@ public class EGTruck extends EGVehicle {
     @Basic(fetch = FetchType.LAZY)
     private String payload;
 
-    public String getPayload() { return payload; }
-    public void setPayload(String payload) { this.payload = payload; }
+    public String getPayload() {
+        return payload;
+    }
+
+    public void setPayload(String payload) {
+        this.payload = payload;
+    }
 }

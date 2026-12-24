@@ -51,7 +51,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestQueryProperties extends SingleEMFTestCase {
 
-    private Map<String,String> props = null;
+    private Map<String, String> props = null;
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -77,23 +77,19 @@ class TestQueryProperties extends SingleEMFTestCase {
             Integer qTime = 0;
 
             // create our PU without properties
-            emf1 = OpenJPAPersistence.createEntityManagerFactory(
-                "qtimeout-no-properties", "persistence3.xml");
+            emf1 = OpenJPAPersistence.createEntityManagerFactory("qtimeout-no-properties", "persistence3.xml");
             assertNotNull(emf1);
-            emf2 = OpenJPAPersistence.createEntityManagerFactory(
-                "qtimeout-no-properties", "persistence3.xml", props);
+            emf2 = OpenJPAPersistence.createEntityManagerFactory("qtimeout-no-properties", "persistence3.xml", props);
             assertNotNull(emf2);
 
-            //=============
+            // =============
             // Test for 1a)
-            //=============
+            // =============
             // verify no config properties from persistence.xml
             OpenJPAConfiguration conf1 = emf1.getConfiguration();
             assertNotNull(conf1);
-            assertEquals(lTime.intValue(), conf1.getLockTimeout(),
-                "Expected no default lock timeout");
-            assertEquals(qTime.intValue(), conf1.getQueryTimeout(),
-                "Expected no default query timeout");
+            assertEquals(lTime.intValue(), conf1.getLockTimeout(), "Expected no default lock timeout");
+            assertEquals(qTime.intValue(), conf1.getQueryTimeout(), "Expected no default query timeout");
             // verify Query receives no properties
             em1 = emf1.createEntityManager();
             assertNotNull(em1);
@@ -104,24 +100,20 @@ class TestQueryProperties extends SingleEMFTestCase {
             assertFalse(hints.containsKey("jakarta.persistence.query.timeout"));
             // verify default config values of no timeouts
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(), timeout.intValue(),
-                "Expected no default lock timeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected no default lock timeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(), timeout.intValue(),
-                "Expected no default query timeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected no default query timeout");
 
-            //=============
+            // =============
             // Test for 2a)
-            //=============
+            // =============
             // verify properties in Map override persistence.xml
             OpenJPAConfiguration conf2 = emf2.getConfiguration();
             assertNotNull(conf2);
             lTime = 12000;
             qTime = 7000;
-            assertEquals(lTime.intValue(), conf2.getLockTimeout(),
-                "Expected Map updated lock timeout");
-            assertEquals(qTime.intValue(), conf2.getQueryTimeout(),
-                "Expected Map updated query timeout");
+            assertEquals(lTime.intValue(), conf2.getLockTimeout(), "Expected Map updated lock timeout");
+            assertEquals(qTime.intValue(), conf2.getQueryTimeout(), "Expected Map updated query timeout");
             // Verify Query receives the properties
             em2 = emf2.createEntityManager();
             assertNotNull(em2);
@@ -150,15 +142,13 @@ class TestQueryProperties extends SingleEMFTestCase {
             */
             // verify internal config values were updated
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(), timeout.intValue(),
-                "Expected Map updated lock timeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected Map updated lock timeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(), timeout.intValue(),
-                "Expected Map updated query timeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected Map updated query timeout");
 
-            //=============
+            // =============
             // Test for 4a)
-            //=============
+            // =============
             // verify setHint overrides Map provided properties
             lTime = 15000;
             qTime = 10000;
@@ -168,19 +158,15 @@ class TestQueryProperties extends SingleEMFTestCase {
             // verify getHints values were updated
             timeout = (Integer) hints.get("jakarta.persistence.lock.timeout");
             assertEquals(
-                lTime.intValue(),
-                timeout.intValue(), "Expected setHint updated jakarta.persistence.lock.timeout");
+                    lTime.intValue(), timeout.intValue(), "Expected setHint updated jakarta.persistence.lock.timeout");
             timeout = (Integer) hints.get("jakarta.persistence.query.timeout");
             assertEquals(
-                qTime.intValue(),
-                timeout.intValue(), "Expected setHint updated jakarta.persistence.query.timeout");
+                    qTime.intValue(), timeout.intValue(), "Expected setHint updated jakarta.persistence.query.timeout");
             // verify internal config values were updated
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(),
-                timeout.intValue(), "Expected setHint updated lockTimeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected setHint updated lockTimeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(),
-                timeout.intValue(), "Expected setHint updated queryTimeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected setHint updated queryTimeout");
         } finally {
             // cleanup
             closeEMF(emf1);
@@ -202,23 +188,19 @@ class TestQueryProperties extends SingleEMFTestCase {
             Integer qTime = 5000;
 
             // create our PU with properties
-            emf1 = OpenJPAPersistence.createEntityManagerFactory(
-                "qtimeout-with-properties", "persistence3.xml");
+            emf1 = OpenJPAPersistence.createEntityManagerFactory("qtimeout-with-properties", "persistence3.xml");
             assertNotNull(emf1);
-            emf2 = OpenJPAPersistence.createEntityManagerFactory(
-                "qtimeout-with-properties", "persistence3.xml", props);
+            emf2 = OpenJPAPersistence.createEntityManagerFactory("qtimeout-with-properties", "persistence3.xml", props);
             assertNotNull(emf2);
 
-            //=============
+            // =============
             // Test for 1b)
-            //=============
+            // =============
             // verify properties in persistence.xml
             OpenJPAConfiguration conf1 = emf1.getConfiguration();
             assertNotNull(conf1);
-            assertEquals(lTime.intValue(), conf1.getLockTimeout(),
-                "Default PU lock timeout");
-            assertEquals(qTime.intValue(), conf1.getQueryTimeout(),
-                "Default PU query timeout.");
+            assertEquals(lTime.intValue(), conf1.getLockTimeout(), "Default PU lock timeout");
+            assertEquals(qTime.intValue(), conf1.getQueryTimeout(), "Default PU query timeout.");
             // verify Query receives the properties
             em1 = emf1.createEntityManager();
             assertNotNull(em1);
@@ -227,24 +209,20 @@ class TestQueryProperties extends SingleEMFTestCase {
             //     See explanation and commented out test in testNoProperties()
             // verify timeout properties supplied in persistence.xml
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(), timeout.intValue(),
-                "Expected default PU lock timeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected default PU lock timeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(), timeout.intValue(),
-                "Expected default PU query timeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected default PU query timeout");
 
-            //=============
+            // =============
             // Test for 2b)
-            //=============
+            // =============
             // verify properties in Map override persistence.xml
             OpenJPAConfiguration conf2 = emf2.getConfiguration();
             assertNotNull(conf2);
             lTime = 12000;
             qTime = 7000;
-            assertEquals(lTime.intValue(), conf2.getLockTimeout(),
-                "Expected Map updated lock timeout");
-            assertEquals(qTime.intValue(), conf2.getQueryTimeout(),
-                "Expected Map updated query timeout");
+            assertEquals(lTime.intValue(), conf2.getLockTimeout(), "Expected Map updated lock timeout");
+            assertEquals(qTime.intValue(), conf2.getQueryTimeout(), "Expected Map updated query timeout");
             // Verify Query receives the properties
             em2 = emf2.createEntityManager();
             assertNotNull(em2);
@@ -253,31 +231,27 @@ class TestQueryProperties extends SingleEMFTestCase {
             //     See explanation and commented out test in testNoProperties()
             // verify internal config values were updated
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(), timeout.intValue(),
-                "Expected Map updated lockTimeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected Map updated lockTimeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(), timeout.intValue(),
-                "Expected Map updated queryTimeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected Map updated queryTimeout");
 
-            //=============
+            // =============
             // Test for 3)
-            //=============
+            // =============
             // verify QueryHints override Map provided properties
             q = em2.createNamedQuery("Hint1000msec");
             qTime = 1000;
             // verify getHints values were updated
             hints = q.getHints();
             timeout = Integer.valueOf((String) hints.get("jakarta.persistence.query.timeout"));
-            assertEquals(qTime.intValue(),
-                timeout.intValue(), "Expected QueryHints updated query timeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected QueryHints updated query timeout");
             // verify internal config value was updated
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(),
-                timeout.intValue(), "Expected QueryHints updated queryTimeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected QueryHints updated queryTimeout");
 
-            //=============
+            // =============
             // Test for 4b)
-            //=============
+            // =============
             // verify setHint overrides QueryHint provided properties
             lTime = 15000;
             qTime = 10000;
@@ -286,23 +260,18 @@ class TestQueryProperties extends SingleEMFTestCase {
             // verify getHints values were updated
             hints = q.getHints();
             timeout = (Integer) hints.get("jakarta.persistence.lock.timeout");
-            assertEquals(lTime.intValue(),
-                timeout.intValue(), "Expected setHint updated lock timeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected setHint updated lock timeout");
             timeout = (Integer) hints.get("jakarta.persistence.query.timeout");
-            assertEquals(qTime.intValue(),
-                timeout.intValue(), "Expected setHint updated query timeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected setHint updated query timeout");
             // verify internal config values were updated
             timeout = q.getFetchPlan().getLockTimeout();
-            assertEquals(lTime.intValue(),
-                timeout.intValue(), "Expected setHint updated lockTimeout");
+            assertEquals(lTime.intValue(), timeout.intValue(), "Expected setHint updated lockTimeout");
             timeout = q.getFetchPlan().getQueryTimeout();
-            assertEquals(qTime.intValue(),
-                timeout.intValue(), "Expected setHint updated queryTimeout");
+            assertEquals(qTime.intValue(), timeout.intValue(), "Expected setHint updated queryTimeout");
         } finally {
             // cleanup
             closeEMF(emf1);
             closeEMF(emf2);
         }
     }
-
 }

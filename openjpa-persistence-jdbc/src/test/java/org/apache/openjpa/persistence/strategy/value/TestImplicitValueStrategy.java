@@ -29,14 +29,16 @@ import org.junit.jupiter.api.Test;
 
 class TestImplicitValueStrategy extends SQLListenerTestCase {
     @BeforeEach
-    public void setUp(){
-        setUp(ImplicitValueStrategyEntity.class, DROP_TABLES,
+    public void setUp() {
+        setUp(
+                ImplicitValueStrategyEntity.class,
+                DROP_TABLES,
                 "openjpa.jdbc.MappingDefaults",
-                "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict, " +
-                    "FieldStrategies='java.security.Principal=" +
-                    "org.apache.openjpa.persistence.strategy.value.PrincipalValueStrategyHandler'",
-                "openjpa.RuntimeUnenhancedClasses", "supported"
-                );
+                "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict, "
+                        + "FieldStrategies='java.security.Principal="
+                        + "org.apache.openjpa.persistence.strategy.value.PrincipalValueStrategyHandler'",
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
         assertNotNull(emf);
 
         create();

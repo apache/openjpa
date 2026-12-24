@@ -28,55 +28,56 @@ import jakarta.persistence.Version;
 
 @MappedSuperclass
 public class AnnuityPersistebleObject implements JPAPersisteble {
-	private static final long serialVersionUID = -1752164352355128830L;
-	private String id;
-	private Date lastUpdateDate;
-	private Parameterizable<String, String> config = new StringParameterizable();
-	private int version;
+    private static final long serialVersionUID = -1752164352355128830L;
+    private String id;
+    private Date lastUpdateDate;
+    private Parameterizable<String, String> config = new StringParameterizable();
+    private int version;
 
-	@Version
-	public int getVersion() {
-		return version;
-	}
+    @Version
+    public int getVersion() {
+        return version;
+    }
 
-	public void setVersion(int version) {
-		this.version = version;
-	}
+    public void setVersion(int version) {
+        this.version = version;
+    }
 
-	@Override
+    @Override
     @jakarta.persistence.Id
-	public String getId() {
-		return id;
-	}
+    public String getId() {
+        return id;
+    }
 
-	@Override
+    @Override
     public void setId(String id) {
-		this.id = id;
-	}
+        this.id = id;
+    }
 
-	public Date getLastUpdateDate() {
-		return lastUpdateDate;
-	}
+    public Date getLastUpdateDate() {
+        return lastUpdateDate;
+    }
 
-	public void setLastUpdateDate(Date lastUpdateDate) {
-		this.lastUpdateDate = lastUpdateDate;
-	}
+    public void setLastUpdateDate(Date lastUpdateDate) {
+        this.lastUpdateDate = lastUpdateDate;
+    }
 
-	@Override
+    @Override
     @Transient
-	public Parameterizable<String, String> getConfiguration() {
-		return this.config;
-	}
-	@Override
-    @Transient
-	public void setConfiguration(Parameterizable<String, String> config) {
-		this.config = config;
-	}
+    public Parameterizable<String, String> getConfiguration() {
+        return this.config;
+    }
 
-	@SuppressWarnings("unused")
-	@PrePersist
-	@PreUpdate
-	private void fixLastUpdateDate(){
-		setLastUpdateDate(new Date());
-	}
+    @Override
+    @Transient
+    public void setConfiguration(Parameterizable<String, String> config) {
+        this.config = config;
+    }
+
+    @SuppressWarnings("unused")
+    @PrePersist
+    @PreUpdate
+    private void fixLastUpdateDate() {
+        setLastUpdateDate(new Date());
+    }
 }

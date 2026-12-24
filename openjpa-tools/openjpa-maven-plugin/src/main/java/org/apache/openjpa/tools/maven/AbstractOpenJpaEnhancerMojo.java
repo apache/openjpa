@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.tools.maven;
 
-
 import java.io.File;
 import java.util.List;
 
@@ -41,7 +40,7 @@ public abstract class AbstractOpenJpaEnhancerMojo extends AbstractOpenJpaMojo {
      * This flag tells the enhancer whether to add a protected no-arg constructor
      * to any persistent classes that don't already have one.
      */
-    @Parameter(defaultValue="true")
+    @Parameter(defaultValue = "true")
     protected boolean addDefaultConstructor;
     /**
      * used for passing the addDefaultConstructor parameter to the enhnacer tool
@@ -52,7 +51,7 @@ public abstract class AbstractOpenJpaEnhancerMojo extends AbstractOpenJpaMojo {
      * Whether to throw an exception when it appears that a property access entity
      * is not obeying the restrictions placed on property access.
      */
-    @Parameter(defaultValue="false")
+    @Parameter(defaultValue = "false")
     protected boolean enforcePropertyRestrictions;
     /**
      * used for passing the enforcePropertyRestrictions parameter to the enhnacer tool
@@ -65,13 +64,12 @@ public abstract class AbstractOpenJpaEnhancerMojo extends AbstractOpenJpaMojo {
      * Please note that you have to disable the tmpClassLoader for some cases in OpenJPA-1.2.1
      * due to an extended parsing strategy.
      */
-    @Parameter(defaultValue="false")
+    @Parameter(defaultValue = "false")
     protected boolean tmpClassLoader;
     /**
      * used for passing the tmpClassLoader parameter to the enhnacer tool
      */
     private static final String OPTION_USE_TEMP_CLASSLOADER = "tcl";
-
 
     /**
      * {@inheritDoc}
@@ -135,5 +133,4 @@ public abstract class AbstractOpenJpaEnhancerMojo extends AbstractOpenJpaMojo {
             throw new MojoExecutionException("The OpenJPA Enhancer tool detected an error!");
         }
     }
-
 }

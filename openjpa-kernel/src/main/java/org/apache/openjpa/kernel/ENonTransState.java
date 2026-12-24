@@ -31,8 +31,9 @@ class ENonTransState extends PCState {
 
     @Override
     void initialize(StateManagerImpl context, PCState previous) {
-        if (previous == null)
+        if (previous == null) {
             return;
+        }
 
         // spec says all proxies to second class objects should be reset
         context.proxyFields(true, true);
@@ -50,8 +51,9 @@ class ENonTransState extends PCState {
     @Override
     PCState transactional(StateManagerImpl context) {
         // state is discarded when entering the transaction
-        if (!context.getBroker().getOptimistic())
+        if (!context.getBroker().getOptimistic()) {
             context.clearFields();
+        }
         return ECLEAN;
     }
 
@@ -76,8 +78,7 @@ class ENonTransState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return EDIRTY;
     }
 
@@ -91,4 +92,3 @@ class ENonTransState extends PCState {
         return "Embedded-Nontransactional";
     }
 }
-

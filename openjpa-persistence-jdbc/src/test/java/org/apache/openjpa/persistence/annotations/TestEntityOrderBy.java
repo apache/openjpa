@@ -33,23 +33,20 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-@AllowFailure(message="excluded")
-public class TestEntityOrderBy extends AnnotationTestCase
-{
+@AllowFailure(message = "excluded")
+public class TestEntityOrderBy extends AnnotationTestCase {
 
-	public TestEntityOrderBy()
-	{
-		super("annotationcactusapp");
-	}
+    public TestEntityOrderBy() {
+        super("annotationcactusapp");
+    }
 
-//    private ClassMetaData _meta;
+    //    private ClassMetaData _meta;
 
     @BeforeEach
-    void setUp()
-    {
-//        _meta = ((OpenJPAConfiguration) getConfiguration()).
-//            getMetaDataRepositoryInstance().getMetaData(OrderByEntity.class,
-//            null, true);
+    void setUp() {
+        //        _meta = ((OpenJPAConfiguration) getConfiguration()).
+        //            getMetaDataRepositoryInstance().getMetaData(OrderByEntity.class,
+        //            null, true);
     }
 
     /*

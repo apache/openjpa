@@ -50,10 +50,13 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedOrder.class, UnenhancedCoffee.class,
-            UnenhancedDoesNotExist.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            DROP_TABLES);
+        setUp(
+                UnenhancedOrder.class,
+                UnenhancedCoffee.class,
+                UnenhancedDoesNotExist.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                DROP_TABLES);
         // Drop the DOESNOTEXIST table so CriteriaDelete/Update tests
         // get the expected error when executing against it
         EntityManager em = emf.createEntityManager();
@@ -81,8 +84,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         try {
             em.getTransaction().begin();
             CriteriaBuilder cb = em.getCriteriaBuilder();
-            CriteriaDelete<UnenhancedDoesNotExist> cd =
-                cb.createCriteriaDelete(UnenhancedDoesNotExist.class);
+            CriteriaDelete<UnenhancedDoesNotExist> cd = cb.createCriteriaDelete(UnenhancedDoesNotExist.class);
             cd.from(UnenhancedDoesNotExist.class);
             try {
                 Query q = em.createQuery(cd);
@@ -90,8 +92,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
                 fail("RuntimeException not thrown for CriteriaDelete on non-existent table");
             } catch (RuntimeException e) {
                 // expected
-                assertTrue(em.getTransaction().getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
             }
         } finally {
             if (em.getTransaction().isActive()) {
@@ -112,8 +113,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         try {
             em.getTransaction().begin();
             CriteriaBuilder cb = em.getCriteriaBuilder();
-            CriteriaUpdate<UnenhancedDoesNotExist> cu =
-                cb.createCriteriaUpdate(UnenhancedDoesNotExist.class);
+            CriteriaUpdate<UnenhancedDoesNotExist> cu = cb.createCriteriaUpdate(UnenhancedDoesNotExist.class);
             Root<UnenhancedDoesNotExist> root = cu.from(UnenhancedDoesNotExist.class);
             cu.where(cb.equal(root.get("id"), 1));
             cu.set(root.get("firstName"), "foobar");
@@ -123,8 +123,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
                 fail("RuntimeException not thrown for CriteriaUpdate on non-existent table");
             } catch (RuntimeException e) {
                 // expected
-                assertTrue(em.getTransaction().getRollbackOnly(),
-                    "Transaction should be marked for rollback");
+                assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
             }
         } finally {
             if (em.getTransaction().isActive()) {
@@ -149,8 +148,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
             fail("RuntimeException not thrown for getReference with non-entity");
         } catch (RuntimeException e) {
             // expected
-            assertTrue(em.getTransaction().getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -199,7 +197,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 2: find(Class, Object) with wrong PK type
@@ -211,7 +211,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 3: find(Class, Object) with null PK
@@ -223,7 +225,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 4: find(Class, Object, Map) with non-entity class
@@ -235,7 +239,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 5: find(Class, Object, Map) with wrong PK type
@@ -247,7 +253,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 6: find(Class, Object, Map) with null PK
@@ -259,7 +267,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 7: find(Class, Object, LockModeType) with non-entity
@@ -271,7 +281,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 8: find(Class, Object, LockModeType) with wrong PK type
@@ -283,7 +295,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 9: find(Class, Object, LockModeType) with null PK
@@ -295,13 +309,19 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 10: find(Class, Object, LockModeType) without tx - TransactionRequiredException
         try {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
-        } catch (Exception e) { /* ignore */ }
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+        } catch (Exception e) {
+            /* ignore */
+        }
         try {
             em.find(UnenhancedOrder.class, 1, LockModeType.PESSIMISTIC_READ);
             fail("TransactionRequiredException not thrown");
@@ -318,7 +338,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 12: find(Class, Object, LockModeType, Map) with wrong PK type
@@ -330,7 +352,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 13: find(Class, Object, LockModeType, Map) with null PK
@@ -342,13 +366,19 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         } catch (IllegalArgumentException e) {
             pass++;
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
         }
 
         // Test 14: find(Class, Object, LockModeType, Map) without tx
         try {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
-        } catch (Exception e) { /* ignore */ }
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+        } catch (Exception e) {
+            /* ignore */
+        }
         try {
             em.find(UnenhancedOrder.class, 0, LockModeType.PESSIMISTIC_READ, myMap);
             fail("TransactionRequiredException not thrown");
@@ -370,8 +400,7 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             em.getTransaction().begin();
-            UnenhancedOrder o1 = em.merge(
-                new UnenhancedOrder(9, 999, "desc999"));
+            UnenhancedOrder o1 = em.merge(new UnenhancedOrder(9, 999, "desc999"));
             em.getTransaction().commit();
 
             emf.getCache().evictAll();
@@ -380,7 +409,9 @@ class TestEntityManagerSpecCompliance extends SingleEMFTestCase {
             assertNotNull(o2, "Merged entity should be findable");
             assertEquals(o1, o2);
         } finally {
-            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
             em.close();
         }
     }

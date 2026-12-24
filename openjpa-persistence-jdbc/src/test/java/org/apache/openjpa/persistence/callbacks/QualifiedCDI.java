@@ -31,7 +31,5 @@ import jakarta.inject.Qualifier;
 
 @Qualifier
 @Retention(RUNTIME)
-@Target({ TYPE, FIELD, METHOD, PARAMETER })
-public @interface QualifiedCDI {
-
-}
+@Target({TYPE, FIELD, METHOD, PARAMETER})
+public @interface QualifiedCDI {}

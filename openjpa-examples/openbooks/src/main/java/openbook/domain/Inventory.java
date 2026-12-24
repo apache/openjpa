@@ -18,7 +18,6 @@
  */
 package openbook.domain;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -38,16 +37,15 @@ public class Inventory implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @OneToOne(fetch=FetchType.EAGER, optional=false)
+    @OneToOne(fetch = FetchType.EAGER, optional = false)
     private Book book;
 
     private int supplied;
 
     private int sold;
 
-    protected Inventory() {
+    protected Inventory() {}
 
-    }
     /**
      * Construct with the given Book and initial inventory count.
      * Package protected because only a Book can create its own inventory.
@@ -56,11 +54,13 @@ public class Inventory implements Serializable {
      * @param initialSupply must be greater than zero.
      */
     Inventory(Book book, int initialSupply) {
-        if (book == null)
+        if (book == null) {
             throw new NullPointerException("Can not create inventory for null Book");
-        if (initialSupply < 1)
-            throw new IllegalArgumentException("Can not create inventory " + initialSupply + " for " + book +
-                    " Initial inventory must be greater than zero.");
+        }
+        if (initialSupply < 1) {
+            throw new IllegalArgumentException("Can not create inventory " + initialSupply + " for " + book
+                    + " Initial inventory must be greater than zero.");
+        }
         this.book = book;
         increment(initialSupply);
     }
@@ -107,9 +107,10 @@ public class Inventory implements Serializable {
      * @param supplied must be positive.
      */
     public void increment(int supplied) {
-        if (supplied < 1)
-            throw new IllegalArgumentException("Can not add " + supplied + " supplies to " + this +
-                    " Suuplied quanlity must be greater than zero.");
+        if (supplied < 1) {
+            throw new IllegalArgumentException("Can not add " + supplied + " supplies to " + this
+                    + " Suuplied quanlity must be greater than zero.");
+        }
         this.supplied += supplied;
     }
 
@@ -119,9 +120,10 @@ public class Inventory implements Serializable {
      * @param sold must be positive.
      */
     public void decrement(int sold) {
-        if (sold < 1)
-            throw new IllegalArgumentException("can not sell " + sold + "quantity to " + this
-                    + "Sold quantity Must be greater than zero.");
+        if (sold < 1) {
+            throw new IllegalArgumentException(
+                    "can not sell " + sold + "quantity to " + this + "Sold quantity Must be greater than zero.");
+        }
         this.sold += sold;
     }
 
@@ -131,5 +133,4 @@ public class Inventory implements Serializable {
     public int getVersion() {
         return version;
     }
-
 }

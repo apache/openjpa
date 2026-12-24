@@ -24,9 +24,6 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.util.function.Supplier;
 
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
@@ -38,6 +35,9 @@ import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.jmock.Expectations;
 import org.jmock.Mockery;
 import org.jmock.junit5.JUnit5Mockery;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 
 /**
  * Unit tests for TableJDBCSeq and subclasses.
@@ -84,8 +84,8 @@ public class TableJDBCSeqTest {
     /**
      * Testing that addPrimaryKeyColumn returns a column identifier respecting dist#delimitAll.
      */
-    private void testAddPrimaryKeyColumnWithDelimitAll(boolean delimitAll,
-                                                       Supplier<? extends TableJDBCSeq> builder) throws Exception {
+    private void testAddPrimaryKeyColumnWithDelimitAll(boolean delimitAll, Supplier<? extends TableJDBCSeq> builder)
+            throws Exception {
         JDBCConfiguration configurationImpl = new JDBCConfigurationImpl(false, false);
 
         context.checking(new Expectations() {
@@ -135,11 +135,11 @@ public class TableJDBCSeqTest {
 
                 allowing(mockMetaData).supportsGetGeneratedKeys();
                 will(returnValue(false));
-
             }
         });
 
-        Table table = new Table(DBIdentifier.newTable("mytable"), new Schema(DBIdentifier.newSchema("myschema"), new SchemaGroup()));
+        Table table = new Table(
+                DBIdentifier.newTable("mytable"), new Schema(DBIdentifier.newSchema("myschema"), new SchemaGroup()));
         TableJDBCSeq instance = new ClassTableJDBCSeq();
         DBDictionary dict = new DBDictionary();
         dict.setConfiguration(configurationImpl);
@@ -159,5 +159,4 @@ public class TableJDBCSeqTest {
         }
         assertEquals(dict.delimitAll(), result.getIdentifier().isDelimited());
     }
-
 }

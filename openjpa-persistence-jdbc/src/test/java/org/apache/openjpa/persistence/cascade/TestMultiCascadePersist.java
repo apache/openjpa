@@ -38,7 +38,7 @@ public class TestMultiCascadePersist extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-      setUp(DROP_TABLES, Vertex.class, VertexType.class, Edge.class);
+        setUp(DROP_TABLES, Vertex.class, VertexType.class, Edge.class);
     }
 
     @Test
@@ -48,76 +48,69 @@ public class TestMultiCascadePersist extends SingleEMFTestCase {
 
         tx.begin();
 
-        //The flush is important to the rest of the test.  If this
-        //is removed, the test works as expected.  While the flush
-        //at this point in the test may seem odd/unnecessary, it
-        //is more clear to perform a flush directly rather than
-        //something (e.g. query) which would cause a flush under
-        //the covers.  See OPENJPA-2051 for more details.
+        // The flush is important to the rest of the test.  If this
+        // is removed, the test works as expected.  While the flush
+        // at this point in the test may seem odd/unnecessary, it
+        // is more clear to perform a flush directly rather than
+        // something (e.g. query) which would cause a flush under
+        // the covers.  See OPENJPA-2051 for more details.
         em.flush();
 
-        VertexType defaultType = new VertexType( "default" );
-        VertexType specialType = new VertexType( "special" );
+        VertexType defaultType = new VertexType("default");
+        VertexType specialType = new VertexType("special");
 
         em.persist(defaultType);
         em.persist(specialType);
 
-        Vertex src = new Vertex( defaultType );
-        Vertex target = new Vertex( specialType );
+        Vertex src = new Vertex(defaultType);
+        Vertex target = new Vertex(specialType);
 
-        Edge t = src.newEdge( target );
-        assertNotNull( t );
+        Edge t = src.newEdge(target);
+        assertNotNull(t);
 
         em.persist(src);
 
         tx.commit();
 
-        TypedQuery<Edge> q = em.createQuery( "SELECT t FROM Edge t", Edge.class );
+        TypedQuery<Edge> q = em.createQuery("SELECT t FROM Edge t", Edge.class);
         List<Edge> resultList = q.getResultList();
 
-        assertEquals( 1, resultList.size() );
-        assertEquals( 2, findAllVertexType(em).size() );
-        if (emf.getConfiguration().getCompatibilityInstance().getResetFlushFlagForCascadePersist()){
-        	assertEquals( 2, findAllVertex(em).size() );
-        }
-        else{
-        	//There *should* be 2 Vertex....but by default we can not fix this without a
-        	//compatibility flag.
-       	    assertEquals( 1, findAllVertex(em).size() );
+        assertEquals(1, resultList.size());
+        assertEquals(2, findAllVertexType(em).size());
+        if (emf.getConfiguration().getCompatibilityInstance().getResetFlushFlagForCascadePersist()) {
+            assertEquals(2, findAllVertex(em).size());
+        } else {
+            // There *should* be 2 Vertex....but by default we can not fix this without a
+            // compatibility flag.
+            assertEquals(1, findAllVertex(em).size());
         }
     }
 
-    public VertexType findVertexTypeByName(EntityManager em, String name ) {
+    public VertexType findVertexTypeByName(EntityManager em, String name) {
         try {
-            TypedQuery<VertexType> query = em.createNamedQuery( "VertexType.findByName",
-                    VertexType.class );
-            query.setParameter( 1, name );
+            TypedQuery<VertexType> query = em.createNamedQuery("VertexType.findByName", VertexType.class);
+            query.setParameter(1, name);
             return query.getSingleResult();
-        } catch ( NoResultException nre ) {
+        } catch (NoResultException nre) {
             return null;
         }
     }
 
     public List<VertexType> findAllVertexType(EntityManager em) {
         try {
-            TypedQuery<VertexType> query = em.createNamedQuery( "VertexType.findAll",
-                    VertexType.class );
+            TypedQuery<VertexType> query = em.createNamedQuery("VertexType.findAll", VertexType.class);
             return query.getResultList();
-        } catch ( NoResultException nre ) {
+        } catch (NoResultException nre) {
             return Collections.emptyList();
         }
     }
 
     public List<Vertex> findAllVertex(EntityManager em) {
         try {
-            TypedQuery<Vertex> query = em.createNamedQuery( "Vertex.findAll",
-                    Vertex.class );
+            TypedQuery<Vertex> query = em.createNamedQuery("Vertex.findAll", Vertex.class);
             return query.getResultList();
-        } catch ( NoResultException nre ) {
+        } catch (NoResultException nre) {
             return Collections.emptyList();
         }
     }
 }
-
-
-

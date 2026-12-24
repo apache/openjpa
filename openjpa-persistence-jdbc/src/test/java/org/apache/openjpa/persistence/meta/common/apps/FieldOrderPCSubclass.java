@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.meta.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class FieldOrderPCSubclass
-    extends FieldOrderPC {
+public class FieldOrderPCSubclass extends FieldOrderPC {
 
     private transient String sub1;
     private int sub2;

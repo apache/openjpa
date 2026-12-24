@@ -28,12 +28,10 @@ import org.apache.openjpa.kernel.Filters;
 /**
  * Ceiling value.
  */
-public class Ceiling
-    extends UnaryOp {
+public class Ceiling extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
-    
+
     private String operator = "CEILING";
 
     /**
@@ -47,11 +45,11 @@ public class Ceiling
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
         if (wrap == Integer.class
-            || wrap == Float.class
-            || wrap == Double.class
-            || wrap == Long.class
-            || wrap == BigDecimal.class
-            || wrap == BigInteger.class) {
+                || wrap == Float.class
+                || wrap == Double.class
+                || wrap == Long.class
+                || wrap == BigDecimal.class
+                || wrap == BigInteger.class) {
             return Filters.unwrap(c);
         }
         return int.class;
@@ -61,11 +59,11 @@ public class Ceiling
     protected String getOperator() {
         return operator;
     }
-    
+
     @Override
     public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
-    	operator = ctx.store.getDBDictionary().ceilingFunction;
-    	super.appendTo(sel, ctx, state, sql, index);
+        operator = ctx.store.getDBDictionary().ceilingFunction;
+        super.appendTo(sel, ctx, state, sql, index);
     }
 
     @Override
@@ -73,4 +71,3 @@ public class Ceiling
         return Val.CEILING_VAL;
     }
 }
-

@@ -40,18 +40,19 @@ import jakarta.persistence.OneToMany;
  *
  */
 @Entity
-@Inheritance(strategy=InheritanceType.TABLE_PER_CLASS)
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public abstract class Translatable extends BaseEntity {
-	@OneToMany(mappedBy="translatable", cascade=CascadeType.PERSIST)
-	private Set<Translation> translations;
+    @OneToMany(mappedBy = "translatable", cascade = CascadeType.PERSIST)
+    private Set<Translation> translations;
 
-	public void addTranslation(Translation t) {
-		if (translations == null)
-			translations = new HashSet<>();
-		translations.add(t);
-	}
+    public void addTranslation(Translation t) {
+        if (translations == null) {
+            translations = new HashSet<>();
+        }
+        translations.add(t);
+    }
 
-	public Set<Translation> getTranslations() {
-		return Collections.unmodifiableSet(translations);
-	}
+    public Set<Translation> getTranslations() {
+        return Collections.unmodifiableSet(translations);
+    }
 }

@@ -37,8 +37,7 @@ public class MapsIdJoinColAide {
     @ManyToOne
     private MapsIdJoinColBoss boss;
 
-    public MapsIdJoinColAide() {
-    }
+    public MapsIdJoinColAide() {}
 
     public MapsIdJoinColAide(MapsIdJoinColBossDepId id, MapsIdJoinColBoss boss) {
         this.id = id;

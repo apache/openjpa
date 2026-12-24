@@ -27,60 +27,57 @@ import static org.apache.openjpa.persistence.query.PathOperator.NAVIGATION;
  *
  */
 public class JoinPath extends AbstractDomainObject implements DomainObject {
-    
+
     private static final long serialVersionUID = 1L;
 
-    public JoinPath(AbstractDomainObject parent, PathOperator join, String attr)
-    {
-		super(parent.getOwner(), parent, join, attr);
-	}
+    public JoinPath(AbstractDomainObject parent, PathOperator join, String attr) {
+        super(parent.getOwner(), parent, join, attr);
+    }
 
-	@Override
-	public String getAliasHint(AliasContext ctx) {
-		return getLastSegment();
-	}
+    @Override
+    public String getAliasHint(AliasContext ctx) {
+        return getLastSegment();
+    }
 
-	@Override
-	public String getLastSegment() {
-		return super.getLastSegment().toString();
-	}
+    @Override
+    public String getLastSegment() {
+        return super.getLastSegment().toString();
+    }
 
-	@Override
-	public AbstractDomainObject getParent() {
-		return (AbstractDomainObject)super.getParent();
-	}
+    @Override
+    public AbstractDomainObject getParent() {
+        return (AbstractDomainObject) super.getParent();
+    }
 
-	@Override
-	public String asJoinable(AliasContext ctx) {
-		return new StringBuilder(getOperator().toString())
-		   .append(getParent().asProjection(ctx))
-		   .append(NAVIGATION)
-		   .append(getLastSegment())
-		   .append(" ")
-		   .append(ctx.getAlias(this)).toString();
-	}
+    @Override
+    public String asJoinable(AliasContext ctx) {
+        return new StringBuilder(getOperator().toString())
+                .append(getParent().asProjection(ctx))
+                .append(NAVIGATION)
+                .append(getLastSegment())
+                .append(" ")
+                .append(ctx.getAlias(this))
+                .toString();
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		if (ctx.hasAlias(this))
-			return ctx.getAlias(this);
-		return getParent().asExpression(ctx)
-		       + NAVIGATION
-		       + getLastSegment();
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        if (ctx.hasAlias(this)) {
+            return ctx.getAlias(this);
+        }
+        return getParent().asExpression(ctx) + NAVIGATION + getLastSegment();
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		if (ctx.hasAlias(this))
-			return ctx.getAlias(this);
-		return getParent().asProjection(ctx)
-		       + NAVIGATION
-		       + getLastSegment();
-	}
+    @Override
+    public String asProjection(AliasContext ctx) {
+        if (ctx.hasAlias(this)) {
+            return ctx.getAlias(this);
+        }
+        return getParent().asProjection(ctx) + NAVIGATION + getLastSegment();
+    }
 
-	@Override
+    @Override
     public String toString() {
         return getOperator() + getParent().toString() + "*" + getLastSegment();
-	}
-
+    }
 }

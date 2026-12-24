@@ -55,10 +55,16 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Department.class, Employee.class,
-                FullTimeEmployee.class, PartTimeEmployee.class,
-                Invoice.class, LineItem.class,
-                "openjpa.jdbc.QuerySQLCache", "true");
+        super.setUp(
+                CLEAR_TABLES,
+                Department.class,
+                Employee.class,
+                FullTimeEmployee.class,
+                PartTimeEmployee.class,
+                Invoice.class,
+                LineItem.class,
+                "openjpa.jdbc.QuerySQLCache",
+                "true");
         createDepartment(DEPT_NAME);
         createInvoice();
         sql.clear();
@@ -73,20 +79,20 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
             query.setParameter(1, DEPT_NAME);
             Department dept = (Department) query.getSingleResult();
 
-            if (((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3)) ||
-                (OpenJPAVersion.MAJOR_RELEASE >= 2)) {
+            if (((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))
+                    || (OpenJPAVersion.MAJOR_RELEASE >= 2)) {
                 // should never get here, as parameter substitution should fail
                 fail("Test should have failed on OpenJPA 1.3 or above.");
             } else {
                 // OpenJPA 1.2.x and earlier ignored unused parameters
-                assertEquals(FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees().size());
-                assertEquals(PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees().size());
+                assertEquals(
+                        FULLTIME_EMPLOYEE_COUNT, dept.getFullTimeEmployees().size());
+                assertEquals(
+                        PARTTIME_EMPLOYEE_COUNT, dept.getPartTimeEmployees().size());
                 assertSQL(".* AND t0.TYPE = .*");
             }
         } catch (ArgumentException ae) {
-            if ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3)) {
+            if ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3)) {
                 // expected exception for new behavior
             } else {
                 // unexpected exception
@@ -105,8 +111,9 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
     }
 
     private void createDepartment(String deptName) {
-        if (count(Department.class) > 0)
+        if (count(Department.class) > 0) {
             return;
+        }
 
         Department dept = new Department();
         dept.setName(deptName);
@@ -129,7 +136,6 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
         em.persist(dept);
         em.getTransaction().commit();
         em.close();
-
     }
 
     private void createInvoice() {
@@ -137,7 +143,7 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
         EntityTransaction tran = em.getTransaction();
         tran.begin();
         Invoice invoice = new Invoice(1, "Red", 1.30);
-        for (int i = 1;  i <= LINEITEM_PER_INVOICE; i++) {
+        for (int i = 1; i <= LINEITEM_PER_INVOICE; i++) {
             LineItem item = new LineItem(String.valueOf(i), 10);
             item.setInvoice(invoice);
             invoice.getLineItems().add(item);
@@ -147,4 +153,3 @@ class TestNonPrimaryKeyQueryParameters extends SQLListenerTestCase {
         em.close();
     }
 }
-

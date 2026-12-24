@@ -100,6 +100,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
      * they are matched by identity rather than by their (locale sensitive, lower case) name.
      */
     private static final Map<TemporalField<?, ?>, DateTimeExtractField> EXTRACT_FIELDS;
+
     static {
         Map<TemporalField<?, ?>, DateTimeExtractField> fields = new IdentityHashMap<>();
         fields.put(LocalDateField.YEAR, DateTimeExtractField.YEAR);
@@ -125,6 +126,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
      * The temporal fields EXTRACT returns as a part of the datetime rather than as a number.
      */
     private static final Map<TemporalField<?, ?>, DateTimeExtractPart> EXTRACT_PARTS;
+
     static {
         Map<TemporalField<?, ?>, DateTimeExtractPart> parts = new IdentityHashMap<>();
         parts.put(LocalDateTimeField.DATE, DateTimeExtractPart.DATE);
@@ -167,8 +169,8 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     }
 
     @Override
-    public QueryExpressions eval(Object parsed, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate) {
+    public QueryExpressions eval(
+            Object parsed, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate) {
         // Translating a criteria tree to a kernel expression tree mutates the
         // tree itself: the alias, variable and value maps of the query are
         // (re-)populated and a subquery records the kernel subquery it was
@@ -199,8 +201,8 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         return Collections.singleton(((CriteriaQueryImpl<?>) parsed).getTranslationLock());
     }
 
-    private QueryExpressions evalLocked(Object parsed, ExpressionFactory factory,
-        List<TranslationLock> locks, int index) {
+    private QueryExpressions evalLocked(
+            Object parsed, ExpressionFactory factory, List<TranslationLock> locks, int index) {
         if (index == locks.size()) {
             return translate(parsed, factory);
         }
@@ -211,24 +213,20 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     private QueryExpressions translate(Object parsed, ExpressionFactory factory) {
         if (parsed instanceof CriteriaSelectImpl) {
-            return ((CriteriaSelectImpl<?>) parsed)
-                .getQueryExpressions(factory);
+            return ((CriteriaSelectImpl<?>) parsed).getQueryExpressions(factory);
         }
         if (parsed instanceof CriteriaDeleteImpl) {
-            return ((CriteriaDeleteImpl<?>) parsed)
-                .getQueryExpressions(factory);
+            return ((CriteriaDeleteImpl<?>) parsed).getQueryExpressions(factory);
         }
         if (parsed instanceof CriteriaUpdateImpl) {
-            return ((CriteriaUpdateImpl<?>) parsed)
-                .getQueryExpressions(factory);
+            return ((CriteriaUpdateImpl<?>) parsed).getQueryExpressions(factory);
         }
         CriteriaQueryImpl<?> c = (CriteriaQueryImpl<?>) parsed;
         return c.getQueryExpressions(factory);
     }
 
     @Override
-    public Value[] eval(String[] vals, ExpressionStoreQuery query,
-        ExpressionFactory factory, ClassMetaData candidate) {
+    public Value[] eval(String[] vals, ExpressionStoreQuery query, ExpressionFactory factory, ClassMetaData candidate) {
         return null;
     }
 
@@ -286,15 +284,13 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
             return;
         }
         CriteriaQueryImpl<?> leaf = getLeftmostQuery(parsed);
-        query.getContext().setCandidateType(
-            leaf.getRoot().getJavaType(), true);
+        query.getContext().setCandidateType(leaf.getRoot().getJavaType(), true);
         query.setQuery(parsed);
     }
 
     private CriteriaQueryImpl<?> getLeftmostQuery(Object parsed) {
         if (parsed instanceof CriteriaSelectImpl) {
-            return getLeftmostQuery(
-                ((CriteriaSelectImpl<?>) parsed).getLeft());
+            return getLeftmostQuery(((CriteriaSelectImpl<?>) parsed).getLeft());
         }
         return (CriteriaQueryImpl<?>) parsed;
     }
@@ -306,7 +302,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public <N extends Number> Expression<N> ceiling(Expression<N> x) {
-    	return new Expressions.Ceiling<>(x);
+        return new Expressions.Ceiling<>(x);
     }
 
     @Override
@@ -351,12 +347,12 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate and(Predicate... restrictions) {
-    	return new PredicateImpl.And(restrictions);
+        return new PredicateImpl.And(restrictions);
     }
 
     @Override
     public Predicate and(Expression<Boolean> x, Expression<Boolean> y) {
-    	return new PredicateImpl.And(x,y);
+        return new PredicateImpl.And(x, y);
     }
 
     @Override
@@ -375,14 +371,14 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     }
 
     @Override
-    public <Y extends Comparable<? super Y>> Predicate between(Expression<? extends Y> v, Expression<? extends Y> x,
-        Expression<? extends Y> y) {
-        return new Expressions.Between(v,x,y);
+    public <Y extends Comparable<? super Y>> Predicate between(
+            Expression<? extends Y> v, Expression<? extends Y> x, Expression<? extends Y> y) {
+        return new Expressions.Between(v, x, y);
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate between(Expression<? extends Y> v, Y x, Y y) {
-        return new Expressions.Between(v,x,y);
+        return new Expressions.Between(v, x, y);
     }
 
     @Override
@@ -392,27 +388,27 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public <Y> Expression<Y> coalesce(Expression<? extends Y> x, Expression<? extends Y> y) {
-    	return new Expressions.Coalesce(x.getJavaType()).value(x).value(y);
+        return new Expressions.Coalesce(x.getJavaType()).value(x).value(y);
     }
 
     @Override
     public <Y> Expression<Y> coalesce(Expression<? extends Y> x, Y y) {
-    	return new Expressions.Coalesce(x.getJavaType()).value(x).value(y);
-   }
+        return new Expressions.Coalesce(x.getJavaType()).value(x).value(y);
+    }
 
     @Override
     public Expression<String> concat(Expression<String> x, Expression<String> y) {
-    	return new Expressions.Concat(x, y);
+        return new Expressions.Concat(x, y);
     }
 
     @Override
     public Expression<String> concat(Expression<String> x, String y) {
-    	return new Expressions.Concat(x, y);
+        return new Expressions.Concat(x, y);
     }
 
     @Override
     public Expression<String> concat(String x, Expression<String> y) {
-    	return new Expressions.Concat(x, y);
+        return new Expressions.Concat(x, y);
     }
 
     @Override
@@ -437,39 +433,36 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Expression<Date> currentDate() {
-    	return new Expressions.CurrentDate();
+        return new Expressions.CurrentDate();
     }
 
     @Override
     public Expression<Time> currentTime() {
-    	return new Expressions.CurrentTime();
+        return new Expressions.CurrentTime();
     }
 
     @Override
     public Expression<Timestamp> currentTimestamp() {
-    	return new Expressions.CurrentTimestamp();
+        return new Expressions.CurrentTimestamp();
     }
 
     @Override
     public Order desc(Expression<?> x) {
-    	return new OrderImpl(x, false);
+        return new OrderImpl(x, false);
     }
 
     @Override
-    public <N extends Number> Expression<N> diff(Expression<? extends N> x,
-        Expression<? extends N> y) {
+    public <N extends Number> Expression<N> diff(Expression<? extends N> x, Expression<? extends N> y) {
         return new Expressions.Diff<>(replaceExpressionForBinaryOperator(x), replaceExpressionForBinaryOperator(y));
     }
 
     @Override
-    public <N extends Number> Expression<N> diff(
-        Expression<? extends N> x, N y) {
+    public <N extends Number> Expression<N> diff(Expression<? extends N> x, N y) {
         return new Expressions.Diff<>(replaceExpressionForBinaryOperator(x), y);
     }
 
     @Override
-    public <N extends Number> Expression<N> diff(N x,
-        Expression<? extends N> y) {
+    public <N extends Number> Expression<N> diff(N x, Expression<? extends N> y) {
         return new Expressions.Diff<>(x, replaceExpressionForBinaryOperator(y));
     }
 
@@ -480,8 +473,9 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate equal(Expression<?> x, Expression<?> y) {
-        if (y == null)
-            return new Expressions.IsNull((ExpressionImpl<?> )x);
+        if (y == null) {
+            return new Expressions.IsNull((ExpressionImpl<?>) x);
+        }
         return new Expressions.Equal(replaceExpressionForBinaryOperator(x), replaceExpressionForBinaryOperator(y));
     }
 
@@ -497,8 +491,9 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate equal(Expression<?> x, Object y) {
-        if (y == null)
-            return new Expressions.IsNull((ExpressionImpl<?> )x);
+        if (y == null) {
+            return new Expressions.IsNull((ExpressionImpl<?>) x);
+        }
         return new Expressions.Equal(x, y);
     }
 
@@ -508,8 +503,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     }
 
     @Override
-    public <T> Expression<T> function(String name, Class<T> type,
-        Expression<?>... args) {
+    public <T> Expression<T> function(String name, Class<T> type, Expression<?>... args) {
         return new Expressions.DatabaseFunction(name, type, args);
     }
 
@@ -550,20 +544,20 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
      *
      * @return the given join, narrowed to the given type
      */
-    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private <T> Join<?, ?> narrow(Join<?, ?> join, Class<T> type) {
         FromImpl<?, ?> from = (FromImpl<?, ?>) join;
         if (!from.getJavaType().isAssignableFrom(type)) {
             throw new IllegalArgumentException(type.getName() + " is not a subtype of "
-                + from.getJavaType().getName() + " and hence can not be a TREAT target of " + join);
+                    + from.getJavaType().getName() + " and hence can not be a TREAT target of " + join);
         }
         // A join that is correlated to an outer query, or that is reached from such a join, is not
         // bound to a kernel variable of its own, so there is no variable that could carry the
         // narrowed metadata. Fail loudly rather than narrowing such a join without any effect.
         if (from.getCorrelatedJoin(from) != null) {
             throw new UnsupportedOperationException("TREAT(" + join + " AS " + type.getName()
-                + ") is not supported for a join that is correlated to an outer query; "
-                + "use TREAT in a JPQL query to narrow such a join.");
+                    + ") is not supported for a join that is correlated to an outer query; "
+                    + "use TREAT in a JPQL query to narrow such a join.");
         }
         ((FromImpl) from).setTreatAs((Types.Entity<T>) _model.entity(type));
         return join;
@@ -580,7 +574,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         }
         if (!path.getJavaType().isAssignableFrom(type)) {
             throw new IllegalArgumentException(type.getName() + " is not a subtype of "
-                + path.getJavaType().getName() + " and hence can not be a TREAT target of " + path);
+                    + path.getJavaType().getName() + " and hence can not be a TREAT target of " + path);
         }
         // A path that does not navigate an attribute, such as the key of a map join, and a path
         // reached from a join correlated to an outer query are not converted through the treated
@@ -588,7 +582,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         PathImpl<?, X> impl = (PathImpl<?, X>) path;
         if (impl.getParentPath() == null || impl.getCorrelatedJoin(impl) != null) {
             throw new UnsupportedOperationException(
-                _loc.get("treat-path-unsupported", path, type.getName()).getMessage());
+                    _loc.get("treat-path-unsupported", path, type.getName()).getMessage());
         }
         return new PathImpl.TreatedPath<>(impl, (Types.Entity<T>) _model.entity(type));
     }
@@ -600,54 +594,50 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     }
 
     @Override
-    public Predicate ge(Expression<? extends Number> x,
-        Expression<? extends Number> y) {
-        return new Expressions.GreaterThanEqual(x,y);
+    public Predicate ge(Expression<? extends Number> x, Expression<? extends Number> y) {
+        return new Expressions.GreaterThanEqual(x, y);
     }
 
     @Override
     public Predicate ge(Expression<? extends Number> x, Number y) {
-        return new Expressions.GreaterThanEqual(x,y);
+        return new Expressions.GreaterThanEqual(x, y);
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate greaterThan(
-        Expression<? extends Y> x, Expression<? extends Y> y) {
-        return new Expressions.GreaterThan(x,y);
+            Expression<? extends Y> x, Expression<? extends Y> y) {
+        return new Expressions.GreaterThan(x, y);
     }
 
     @Override
-    public <Y extends Comparable<? super Y>> Predicate greaterThan(
-        Expression<? extends Y> x, Y y) {
+    public <Y extends Comparable<? super Y>> Predicate greaterThan(Expression<? extends Y> x, Y y) {
         return new Expressions.GreaterThan(x, y);
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate greaterThanOrEqualTo(
-        Expression<? extends Y> x, Expression<? extends Y> y) {
-        return new Expressions.GreaterThanEqual(x,y);
+            Expression<? extends Y> x, Expression<? extends Y> y) {
+        return new Expressions.GreaterThanEqual(x, y);
     }
 
     @Override
-    public <Y extends Comparable<? super Y>> Predicate greaterThanOrEqualTo(
-        Expression<? extends Y> x, Y y) {
-        return new Expressions.GreaterThanEqual(x,y);
+    public <Y extends Comparable<? super Y>> Predicate greaterThanOrEqualTo(Expression<? extends Y> x, Y y) {
+        return new Expressions.GreaterThanEqual(x, y);
     }
 
     @Override
     public <X extends Comparable<? super X>> Expression<X> greatest(Expression<X> x) {
-    	return new Expressions.Max<>(x);
+        return new Expressions.Max<>(x);
     }
 
     @Override
-    public Predicate gt(Expression<? extends Number> x,
-        Expression<? extends Number> y) {
-        return new Expressions.GreaterThan(x,y);
+    public Predicate gt(Expression<? extends Number> x, Expression<? extends Number> y) {
+        return new Expressions.GreaterThan(x, y);
     }
 
     @Override
     public Predicate gt(Expression<? extends Number> x, Number y) {
-        return new Expressions.GreaterThan(x,y);
+        return new Expressions.GreaterThan(x, y);
     }
 
     @Override
@@ -707,12 +697,12 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate le(Expression<? extends Number> x, Expression<? extends Number> y) {
-        return new Expressions.LessThanEqual(x,y);
+        return new Expressions.LessThanEqual(x, y);
     }
 
     @Override
     public Predicate le(Expression<? extends Number> x, Number y) {
-        return new Expressions.LessThanEqual(x,y);
+        return new Expressions.LessThanEqual(x, y);
     }
 
     @Override
@@ -723,69 +713,70 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     @Override
     public Expression<Integer> length(Expression<String> x) {
         return new Expressions.Length(x);
-
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate lessThan(Expression<? extends Y> x, Expression<? extends Y> y) {
-        return new Expressions.LessThan(x,y);
+        return new Expressions.LessThan(x, y);
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate lessThan(Expression<? extends Y> x, Y y) {
-        return new Expressions.LessThan(x,y);
-
+        return new Expressions.LessThan(x, y);
     }
 
     @Override
-    public <Y extends Comparable<? super Y>> Predicate lessThanOrEqualTo(Expression<? extends Y> x,
-        Expression<? extends Y> y) {
-        return new Expressions.LessThanEqual(x,y);
+    public <Y extends Comparable<? super Y>> Predicate lessThanOrEqualTo(
+            Expression<? extends Y> x, Expression<? extends Y> y) {
+        return new Expressions.LessThanEqual(x, y);
     }
 
     @Override
     public <Y extends Comparable<? super Y>> Predicate lessThanOrEqualTo(Expression<? extends Y> x, Y y) {
-        return new Expressions.LessThanEqual(x,y);
+        return new Expressions.LessThanEqual(x, y);
     }
 
     @Override
     public Predicate like(Expression<String> x, Expression<String> pattern) {
-        return new Expressions.Like(x,pattern);
+        return new Expressions.Like(x, pattern);
     }
 
     @Override
     public Predicate like(Expression<String> x, String pattern) {
-        return new Expressions.Like(x,pattern);
+        return new Expressions.Like(x, pattern);
     }
 
     @Override
     public Predicate like(Expression<String> x, Expression<String> pattern, Expression<Character> escapeChar) {
-        return new Expressions.Like(x,pattern,escapeChar);
+        return new Expressions.Like(x, pattern, escapeChar);
     }
 
     @Override
     public Predicate like(Expression<String> x, Expression<String> pattern, char escapeChar) {
-        return new Expressions.Like(x,pattern,escapeChar);
+        return new Expressions.Like(x, pattern, escapeChar);
     }
 
     @Override
     public Predicate like(Expression<String> x, String pattern, Expression<Character> escapeChar) {
-        return new Expressions.Like(x,pattern,escapeChar);
+        return new Expressions.Like(x, pattern, escapeChar);
     }
 
     @Override
     public Predicate like(Expression<String> x, String pattern, char escapeChar) {
-        return new Expressions.Like(x,pattern,escapeChar);
+        return new Expressions.Like(x, pattern, escapeChar);
     }
 
     @Override
     public <T> Expression<T> literal(T value) {
-        if (value == null)
+        if (value == null) {
             throw new IllegalArgumentException("CriteriaBuilder.literal() does not accept null");
-        if (Boolean.TRUE.equals(value))
-            return (Expression<T>)PredicateImpl.TRUE();
-        if (Boolean.FALSE.equals(value))
-            return (Expression<T>)PredicateImpl.FALSE();
+        }
+        if (Boolean.TRUE.equals(value)) {
+            return (Expression<T>) PredicateImpl.TRUE();
+        }
+        if (Boolean.FALSE.equals(value)) {
+            return (Expression<T>) PredicateImpl.FALSE();
+        }
         return new Expressions.Constant<>(value);
     }
 
@@ -797,35 +788,31 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     @Override
     public Expression<Integer> locate(Expression<String> x, String pattern) {
         return new Expressions.Locate(x, pattern);
-
     }
 
     @Override
     public Expression<Integer> locate(Expression<String> x, Expression<String> pattern, Expression<Integer> from) {
         return new Expressions.Locate(x, pattern, from);
-
     }
 
     @Override
     public Expression<Integer> locate(Expression<String> x, String pattern, int from) {
         return new Expressions.Locate(x, pattern, from);
-
     }
 
     @Override
     public Expression<String> lower(Expression<String> x) {
         return new Expressions.Lower(x);
-
     }
 
     @Override
     public Predicate lt(Expression<? extends Number> x, Expression<? extends Number> y) {
-        return new Expressions.LessThan(x,y);
+        return new Expressions.LessThan(x, y);
     }
 
     @Override
     public Predicate lt(Expression<? extends Number> x, Number y) {
-        return new Expressions.LessThan(x,y);
+        return new Expressions.LessThan(x, y);
     }
 
     @Override
@@ -840,17 +827,17 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Expression<Integer> mod(Expression<Integer> x, Expression<Integer> y) {
-        return new Expressions.Mod(x,y);
+        return new Expressions.Mod(x, y);
     }
 
     @Override
     public Expression<Integer> mod(Expression<Integer> x, Integer y) {
-        return new Expressions.Mod(x,y);
+        return new Expressions.Mod(x, y);
     }
 
     @Override
     public Expression<Integer> mod(Integer x, Expression<Integer> y) {
-        return new Expressions.Mod(x,y);
+        return new Expressions.Mod(x, y);
     }
 
     @Override
@@ -860,7 +847,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate not(Expression<Boolean> restriction) {
-        return ((Predicate)restriction).not();
+        return ((Predicate) restriction).not();
     }
 
     @Override
@@ -920,7 +907,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate or(Expression<Boolean> x, Expression<Boolean> y) {
-        return new PredicateImpl.Or(x,y);
+        return new PredicateImpl.Or(x, y);
     }
 
     /**
@@ -944,32 +931,32 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public <N extends Number> Expression<N> prod(Expression<? extends N> x, Expression<? extends N> y) {
-        return new Expressions.Product<>(x,y);
+        return new Expressions.Product<>(x, y);
     }
 
     @Override
     public <N extends Number> Expression<N> prod(Expression<? extends N> x, N y) {
-        return new Expressions.Product<>(x,y);
+        return new Expressions.Product<>(x, y);
     }
 
     @Override
     public <N extends Number> Expression<N> prod(N x, Expression<? extends N> y) {
-        return new Expressions.Product<>(x,y);
+        return new Expressions.Product<>(x, y);
     }
 
     @Override
     public Expression<Number> quot(Expression<? extends Number> x, Expression<? extends Number> y) {
-        return new Expressions.Quotient<>(x,y);
+        return new Expressions.Quotient<>(x, y);
     }
 
     @Override
     public Expression<Number> quot(Expression<? extends Number> x, Number y) {
-        return new Expressions.Quotient<>(x,y);
+        return new Expressions.Quotient<>(x, y);
     }
 
     @Override
     public Expression<Number> quot(Number x, Expression<? extends Number> y) {
-        return new Expressions.Quotient<>(x,y);
+        return new Expressions.Quotient<>(x, y);
     }
 
     /**
@@ -1005,7 +992,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public <Y> Expression<Y> some(Subquery<Y> subquery) {
-        //some and any are synonymous
+        // some and any are synonymous
         return new Expressions.Any<>(subquery);
     }
 
@@ -1016,7 +1003,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Expression<String> substring(Expression<String> x, Expression<Integer> from) {
-    	return new Expressions.Substring(x, from);
+        return new Expressions.Substring(x, from);
     }
 
     @Override
@@ -1041,17 +1028,17 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public <N extends Number> Expression<N> sum(Expression<? extends N> x, Expression<? extends N> y) {
-        return new Expressions.Sum<>(x,y);
+        return new Expressions.Sum<>(x, y);
     }
 
     @Override
     public <N extends Number> Expression<N> sum(Expression<? extends N> x, N y) {
-        return new Expressions.Sum<>(x,y);
+        return new Expressions.Sum<>(x, y);
     }
 
     @Override
     public <N extends Number> Expression<N> sum(N x, Expression<? extends N> y) {
-        return new Expressions.Sum<>(x,y);
+        return new Expressions.Sum<>(x, y);
     }
 
     @Override
@@ -1132,7 +1119,6 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     @Override
     public Expression<String> upper(Expression<String> x) {
         return new Expressions.Upper(x);
-
     }
 
     @Override
@@ -1148,19 +1134,18 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
 
     @Override
     public Predicate isNotNull(Expression<?> x) {
-        return new Expressions.IsNotNull((ExpressionImpl<?>)x);
+        return new Expressions.IsNotNull((ExpressionImpl<?>) x);
     }
 
     @Override
     public Predicate isNull(Expression<?> x) {
-        return new Expressions.IsNull((ExpressionImpl<?> )x);
+        return new Expressions.IsNull((ExpressionImpl<?>) x);
     }
 
     @Override
     public <T> Expression<T> nullLiteral(Class<T> t) {
         return new Expressions.Constant<>(t, null);
     }
-
 
     /**
      * Define a tuple-valued selection item
@@ -1198,15 +1183,15 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
      * @return a predicate
      */
     @Override
-    public <T> Predicate qbe(From<?, T> from, T example, ComparisonStyle style, Attribute<?,?>... excludes) {
-        if (from == null)
+    public <T> Predicate qbe(From<?, T> from, T example, ComparisonStyle style, Attribute<?, ?>... excludes) {
+        if (from == null) {
             throw new NullPointerException();
+        }
         if (example == null) {
             return from.isNull();
         }
-        ManagedType<T> type = (ManagedType<T>)_model.managedType(example.getClass());
-        return new CompareByExample<>(this, type, from, example,
-            style == null ? qbeStyle() : style, excludes);
+        ManagedType<T> type = (ManagedType<T>) _model.managedType(example.getClass());
+        return new CompareByExample<>(this, type, from, example, style == null ? qbeStyle() : style, excludes);
     }
 
     @Override
@@ -1215,7 +1200,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
     }
 
     @Override
-    public <T> Predicate qbe(From<?, T> from, T example, Attribute<?,?>... excludes) {
+    public <T> Predicate qbe(From<?, T> from, T example, Attribute<?, ?>... excludes) {
         return qbe(from, example, qbeStyle(), excludes);
     }
 
@@ -1247,156 +1232,152 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         return new Expressions.CurrentLocalTime();
     }
 
-	@Override
-	public CompoundSelection<Tuple> tuple(List<Selection<?>> selections) {
-		return tuple(selections.toArray(new Selection<?>[0]));
-	}
+    @Override
+    public CompoundSelection<Tuple> tuple(List<Selection<?>> selections) {
+        return tuple(selections.toArray(new Selection<?>[0]));
+    }
 
-	@Override
-	public CompoundSelection<Object[]> array(List<Selection<?>> selections) {
-		return array(selections.toArray(new Selection<?>[0]));
-	}
+    @Override
+    public CompoundSelection<Object[]> array(List<Selection<?>> selections) {
+        return array(selections.toArray(new Selection<?>[0]));
+    }
 
-	@Override
-	public Order asc(Expression<?> expression, Nulls nullPrecedence) {
-		return new OrderImpl(expression, true, nullPrecedence);
-	}
+    @Override
+    public Order asc(Expression<?> expression, Nulls nullPrecedence) {
+        return new OrderImpl(expression, true, nullPrecedence);
+    }
 
-	@Override
-	public Order desc(Expression<?> expression, Nulls nullPrecedence) {
-		return new OrderImpl(expression, false, nullPrecedence);
-	}
+    @Override
+    public Order desc(Expression<?> expression, Nulls nullPrecedence) {
+        return new OrderImpl(expression, false, nullPrecedence);
+    }
 
-	@Override
-	public Predicate and(List<Predicate> restrictions) {
-		return and(restrictions.toArray(new Predicate[0]));
-	}
+    @Override
+    public Predicate and(List<Predicate> restrictions) {
+        return and(restrictions.toArray(new Predicate[0]));
+    }
 
-	@Override
-	public Predicate or(List<Predicate> restrictions) {
-		return or(restrictions.toArray(new Predicate[0]));
-	}
+    @Override
+    public Predicate or(List<Predicate> restrictions) {
+        return or(restrictions.toArray(new Predicate[0]));
+    }
 
-	@Override
-	public Expression<String> concat(List<Expression<String>> expressions) {
-		if (expressions == null || expressions.isEmpty())
-			throw new IllegalArgumentException(
-				"concat requires at least one expression");
-		Expression<String> result = expressions.get(0);
-		for (int i = 1; i < expressions.size(); i++) {
-			result = new Expressions.Concat(result, expressions.get(i));
-		}
-		return result;
-	}
+    @Override
+    public Expression<String> concat(List<Expression<String>> expressions) {
+        if (expressions == null || expressions.isEmpty()) {
+            throw new IllegalArgumentException("concat requires at least one expression");
+        }
+        Expression<String> result = expressions.get(0);
+        for (int i = 1; i < expressions.size(); i++) {
+            result = new Expressions.Concat(result, expressions.get(i));
+        }
+        return result;
+    }
 
-	@Override
-	public Expression<String> left(Expression<String> x, int len) {
-		return new Expressions.Left(x, len);
-	}
+    @Override
+    public Expression<String> left(Expression<String> x, int len) {
+        return new Expressions.Left(x, len);
+    }
 
-	@Override
-	public Expression<String> left(Expression<String> x, Expression<Integer> len) {
-		return new Expressions.Left(x, len);
-	}
+    @Override
+    public Expression<String> left(Expression<String> x, Expression<Integer> len) {
+        return new Expressions.Left(x, len);
+    }
 
-	@Override
-	public Expression<String> right(Expression<String> x, int len) {
-		return new Expressions.Right(x, len);
-	}
+    @Override
+    public Expression<String> right(Expression<String> x, int len) {
+        return new Expressions.Right(x, len);
+    }
 
-	@Override
-	public Expression<String> right(Expression<String> x, Expression<Integer> len) {
-		return new Expressions.Right(x, len);
-	}
+    @Override
+    public Expression<String> right(Expression<String> x, Expression<Integer> len) {
+        return new Expressions.Right(x, len);
+    }
 
-	@Override
-	public Expression<String> replace(Expression<String> str, Expression<String> substring, Expression<String> replacement) {
-    	return new Expressions.Replace(str, substring, replacement);
-	}
+    @Override
+    public Expression<String> replace(
+            Expression<String> str, Expression<String> substring, Expression<String> replacement) {
+        return new Expressions.Replace(str, substring, replacement);
+    }
 
-	@Override
-	public Expression<String> replace(Expression<String> str, String substring, Expression<String> replacement) {
-		return new Expressions.Replace(str, new Expressions.Constant<String>(substring), replacement);
-	}
+    @Override
+    public Expression<String> replace(Expression<String> str, String substring, Expression<String> replacement) {
+        return new Expressions.Replace(str, new Expressions.Constant<String>(substring), replacement);
+    }
 
-	@Override
-	public Expression<String> replace(Expression<String> str, Expression<String> substring, String replacement) {
-		return new Expressions.Replace(str, substring, new Expressions.Constant<String>(replacement));
-	}
+    @Override
+    public Expression<String> replace(Expression<String> str, Expression<String> substring, String replacement) {
+        return new Expressions.Replace(str, substring, new Expressions.Constant<String>(replacement));
+    }
 
-	@Override
-	public Expression<String> replace(Expression<String> str, String substring, String replacement) {
-		return new Expressions.Replace(str, new Expressions.Constant<String>(substring), new Expressions.Constant<String>(replacement));
-	}
+    @Override
+    public Expression<String> replace(Expression<String> str, String substring, String replacement) {
+        return new Expressions.Replace(
+                str, new Expressions.Constant<String>(substring), new Expressions.Constant<String>(replacement));
+    }
 
-	@Override
-	public <N, T extends Temporal> Expression<N> extract(TemporalField<N, T> field, Expression<T> temporal) {
-		DateTimeExtractPart extractPart = EXTRACT_PARTS.get(field);
-		if (extractPart != null) {
-			@SuppressWarnings("unchecked")
-			Class<N> partType = (Class<N>) (extractPart == DateTimeExtractPart.DATE
-					? LocalDate.class : LocalTime.class);
-			return new Expressions.ExtractPart<>(partType, extractPart, temporal);
-		}
-		DateTimeExtractField extractField = EXTRACT_FIELDS.get(field);
-		if (extractField == null) {
-			throw new IllegalArgumentException("Unsupported temporal field for EXTRACT: " + field);
-		}
-		@SuppressWarnings("unchecked")
-		Class<N> resultType = (Class<N>) (extractField == DateTimeExtractField.SECOND
-				? Double.class : Integer.class);
-		return new Expressions.ExtractField<>(resultType, extractField, temporal);
-	}
-
+    @Override
+    public <N, T extends Temporal> Expression<N> extract(TemporalField<N, T> field, Expression<T> temporal) {
+        DateTimeExtractPart extractPart = EXTRACT_PARTS.get(field);
+        if (extractPart != null) {
+            @SuppressWarnings("unchecked")
+            Class<N> partType =
+                    (Class<N>) (extractPart == DateTimeExtractPart.DATE ? LocalDate.class : LocalTime.class);
+            return new Expressions.ExtractPart<>(partType, extractPart, temporal);
+        }
+        DateTimeExtractField extractField = EXTRACT_FIELDS.get(field);
+        if (extractField == null) {
+            throw new IllegalArgumentException("Unsupported temporal field for EXTRACT: " + field);
+        }
+        @SuppressWarnings("unchecked")
+        Class<N> resultType = (Class<N>) (extractField == DateTimeExtractField.SECOND ? Double.class : Integer.class);
+        return new Expressions.ExtractField<>(resultType, extractField, temporal);
+    }
 
     @Override
     public <T> CriteriaSelect<T> union(CriteriaSelect<? extends T> left, CriteriaSelect<? extends T> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_UNION,
-                left, right, getResultClass(left));
+        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_UNION, left, right, getResultClass(left));
     }
 
     @Override
     public <T> CriteriaSelect<T> unionAll(CriteriaSelect<? extends T> left, CriteriaSelect<? extends T> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_UNION_ALL,
-                left, right, getResultClass(left));
+        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_UNION_ALL, left, right, getResultClass(left));
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public <T> CriteriaSelect<T> intersect(CriteriaSelect<? super T> left, CriteriaSelect<? super T> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_INTERSECT,
-                left, right, (Class<T>) getResultClass(left));
+        return new CriteriaSelectImpl<>(
+                QueryExpressions.SET_OP_INTERSECT, left, right, (Class<T>) getResultClass(left));
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public <T> CriteriaSelect<T> intersectAll(CriteriaSelect<? super T> left, CriteriaSelect<? super T> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_INTERSECT_ALL,
-                left, right, (Class<T>) getResultClass(left));
+        return new CriteriaSelectImpl<>(
+                QueryExpressions.SET_OP_INTERSECT_ALL, left, right, (Class<T>) getResultClass(left));
     }
 
     @Override
     public <T> CriteriaSelect<T> except(CriteriaSelect<T> left, CriteriaSelect<?> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_EXCEPT,
-                left, right, getResultClass(left));
+        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_EXCEPT, left, right, getResultClass(left));
     }
 
     @Override
     public <T> CriteriaSelect<T> exceptAll(CriteriaSelect<T> left, CriteriaSelect<?> right) {
-        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_EXCEPT_ALL,
-                left, right, getResultClass(left));
+        return new CriteriaSelectImpl<>(QueryExpressions.SET_OP_EXCEPT_ALL, left, right, getResultClass(left));
     }
 
-	@SuppressWarnings("unchecked")
-	private <T> Class<T> getResultClass(CriteriaSelect<? extends T> select) {
-		if (select instanceof CriteriaQueryImpl) {
-			return ((CriteriaQueryImpl<T>) select).getResultType();
-		}
-		if (select instanceof CriteriaSelectImpl) {
-			return ((CriteriaSelectImpl<T>) select).getResultClass();
-		}
-		return (Class<T>) Object.class;
-	}
+    @SuppressWarnings("unchecked")
+    private <T> Class<T> getResultClass(CriteriaSelect<? extends T> select) {
+        if (select instanceof CriteriaQueryImpl) {
+            return ((CriteriaQueryImpl<T>) select).getResultType();
+        }
+        if (select instanceof CriteriaSelectImpl) {
+            return ((CriteriaSelectImpl<T>) select).getResultClass();
+        }
+        return (Class<T>) Object.class;
+    }
 
     /**
      * Validates that none of the given selections is a compound (tuple or array) selection.
@@ -1411,7 +1392,7 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
         for (Selection<?> s : selections) {
             if (s.isCompoundSelection()) {
                 throw new IllegalArgumentException(
-                    "A compound selection (tuple or array) must not contain another compound selection");
+                        "A compound selection (tuple or array) must not contain another compound selection");
             }
         }
     }
@@ -1421,8 +1402,8 @@ public class CriteriaBuilderImpl implements OpenJPACriteriaBuilder, ExpressionPa
             return false;
         }
         OpenJPAConfiguration conf = _model.getConfiguration();
-        return conf != null && conf.getCompatibilityInstance() != null
-            && conf.getCompatibilityInstance().getAllowNestedCompoundSelection();
+        return conf != null
+                && conf.getCompatibilityInstance() != null
+                && conf.getCompatibilityInstance().getAllowNestedCompoundSelection();
     }
-
 }

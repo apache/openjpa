@@ -28,24 +28,23 @@ import java.io.Serializable;
  *
  */
 public interface Visitable extends Serializable {
-	/**
-	 * Get a JPQL fragment as used in WHERE clause.
-	 */
-	String asExpression(AliasContext ctx);
+    /**
+     * Get a JPQL fragment as used in WHERE clause.
+     */
+    String asExpression(AliasContext ctx);
 
-	/**
-	 * Gets the string representation in SELECT projection.
-	 */
-	String asProjection(AliasContext ctx);
+    /**
+     * Gets the string representation in SELECT projection.
+     */
+    String asProjection(AliasContext ctx);
 
-	/**
-	 * Gets the string representation in FROM clause.
-	 */
-	String asJoinable(AliasContext ctx);
+    /**
+     * Gets the string representation in FROM clause.
+     */
+    String asJoinable(AliasContext ctx);
 
-	/**
-	 * Gets the hint to be used while creating alias.
-	 */
-	String getAliasHint(AliasContext ctx);
-
+    /**
+     * Gets the hint to be used while creating alias.
+     */
+    String getAliasHint(AliasContext ctx);
 }

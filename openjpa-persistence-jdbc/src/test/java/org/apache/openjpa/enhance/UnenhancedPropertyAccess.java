@@ -31,12 +31,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="UN_PROP")
+@Table(name = "UN_PROP")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-public class UnenhancedPropertyAccess
-    implements UnenhancedType, Serializable, Cloneable {
+public class UnenhancedPropertyAccess implements UnenhancedType, Serializable, Cloneable {
 
-    
     private static final long serialVersionUID = 1L;
     private int id;
     private int version;
@@ -44,7 +42,8 @@ public class UnenhancedPropertyAccess
     private String lazyField = "lazy";
 
     @Override
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     public int getId() {
         return id;
     }
@@ -85,12 +84,15 @@ public class UnenhancedPropertyAccess
 
     @Override
     public boolean equals(Object o) {
-        if (o == this)
+        if (o == this) {
             return true;
-        if (o == null)
+        }
+        if (o == null) {
             return false;
-        if (!getClass().isAssignableFrom(o.getClass()))
+        }
+        if (!getClass().isAssignableFrom(o.getClass())) {
             return false;
+        }
 
         return getId() == ((UnenhancedPropertyAccess) o).getId();
     }

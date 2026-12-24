@@ -44,7 +44,7 @@ import openbook.server.OpenBookService;
  * @author Pinaki Poddar
  *
  */
-public class SupplyPage extends JPanel  {
+public class SupplyPage extends JPanel {
     private static final long serialVersionUID = 1L;
 
     private final OpenBookService _service;
@@ -53,9 +53,9 @@ public class SupplyPage extends JPanel  {
 
     private final JButton _supply;
     private final JButton _view;
-    private final JLabel  _title;
+    private final JLabel _title;
 
-    private static int REORDER_LIMIT    = 10;
+    private static int REORDER_LIMIT = 10;
     private static int REORDER_QUANTITY = 40;
 
     public SupplyPage(final OpenBookService service) {
@@ -63,12 +63,13 @@ public class SupplyPage extends JPanel  {
 
         _service = service;
 
-        _title  = new JLabel(REORDER_LIMIT + " lowest inventory items");
-        _view   = new JButton("Show " + REORDER_LIMIT + " lowest inventory items");
+        _title = new JLabel(REORDER_LIMIT + " lowest inventory items");
+        _view = new JButton("Show " + REORDER_LIMIT + " lowest inventory items");
         _supply = new JButton("Supply " + REORDER_QUANTITY + " to each item");
 
         List<Inventory> orders = getInventory(REORDER_LIMIT);
-        _lowInventories = new EntityTableView<>(Inventory.class,
+        _lowInventories = new EntityTableView<>(
+                Inventory.class,
                 orders,
                 EntityDataModel.BASIC_ATTR | EntityDataModel.ASSOCIATION_ATTR,
                 service.getUnit());
@@ -79,7 +80,6 @@ public class SupplyPage extends JPanel  {
         buttons.add(_view);
         buttons.add(_supply);
         add(buttons, BorderLayout.SOUTH);
-
 
         _view.addActionListener(new ActionListener() {
             @Override
@@ -115,9 +115,7 @@ public class SupplyPage extends JPanel  {
                         }
                     }
                 }.execute();
-
             }
-
         });
     }
 

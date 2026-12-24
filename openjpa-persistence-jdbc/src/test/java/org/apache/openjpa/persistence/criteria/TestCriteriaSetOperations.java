@@ -61,14 +61,11 @@ class TestCriteriaSetOperations extends SingleEMFTestCase {
 
     @Test
     void scalarResults() {
-        assertEquals(List.of("Ana", "Cy", "Di"),
-            execute(cb.union(namesOlderThan(30), namesEqualTo("Ana"))));
-        assertEquals(List.of("Ben", "Cy", "Cy", "Di", "Di"),
-            execute(cb.unionAll(namesOlderThan(25), namesOlderThan(30))));
-        assertEquals(List.of("Cy", "Di"),
-            execute(cb.intersect(namesOlderThan(20), namesOlderThan(30))));
-        assertEquals(List.of("Ana", "Ben"),
-            execute(cb.except(namesOlderThan(20), namesOlderThan(30))));
+        assertEquals(List.of("Ana", "Cy", "Di"), execute(cb.union(namesOlderThan(30), namesEqualTo("Ana"))));
+        assertEquals(
+                List.of("Ben", "Cy", "Cy", "Di", "Di"), execute(cb.unionAll(namesOlderThan(25), namesOlderThan(30))));
+        assertEquals(List.of("Cy", "Di"), execute(cb.intersect(namesOlderThan(20), namesOlderThan(30))));
+        assertEquals(List.of("Ana", "Ben"), execute(cb.except(namesOlderThan(20), namesOlderThan(30))));
     }
 
     @Test
@@ -120,16 +117,19 @@ class TestCriteriaSetOperations extends SingleEMFTestCase {
     private CriteriaQuery<Object[]> constructedAndAge(int olderThan) {
         CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
         Root<CompUser> u = q.from(CompUser.class);
-        return q.multiselect(cb.construct(NameAndAge.class, u.get(CompUser_.name), u.get(CompUser_.age)),
-                u.get(CompUser_.age))
-            .where(cb.gt(u.get(CompUser_.age), olderThan));
+        return q.multiselect(
+                        cb.construct(NameAndAge.class, u.get(CompUser_.name), u.get(CompUser_.age)),
+                        u.get(CompUser_.age))
+                .where(cb.gt(u.get(CompUser_.age), olderThan));
     }
 
     private CriteriaQuery<Tuple> tuples(int olderThan) {
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<CompUser> u = q.from(CompUser.class);
-        return q.multiselect(u.get(CompUser_.name).alias("name"), u.get(CompUser_.age).alias("age"))
-            .where(cb.gt(u.get(CompUser_.age), olderThan));
+        return q.multiselect(
+                        u.get(CompUser_.name).alias("name"),
+                        u.get(CompUser_.age).alias("age"))
+                .where(cb.gt(u.get(CompUser_.age), olderThan));
     }
 
     private CriteriaQuery<String> namesOlderThan(int age) {
@@ -147,15 +147,14 @@ class TestCriteriaSetOperations extends SingleEMFTestCase {
     private CriteriaQuery<Object[]> namesAndAges(int olderThan) {
         CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
         Root<CompUser> u = q.from(CompUser.class);
-        return q.multiselect(u.get(CompUser_.name), u.get(CompUser_.age))
-            .where(cb.gt(u.get(CompUser_.age), olderThan));
+        return q.multiselect(u.get(CompUser_.name), u.get(CompUser_.age)).where(cb.gt(u.get(CompUser_.age), olderThan));
     }
 
     private CriteriaQuery<NameAndAge> constructed(int olderThan) {
         CriteriaQuery<NameAndAge> q = cb.createQuery(NameAndAge.class);
         Root<CompUser> u = q.from(CompUser.class);
         return q.select(cb.construct(NameAndAge.class, u.get(CompUser_.name), u.get(CompUser_.age)))
-            .where(cb.gt(u.get(CompUser_.age), olderThan));
+                .where(cb.gt(u.get(CompUser_.age), olderThan));
     }
 
     /**
@@ -168,8 +167,9 @@ class TestCriteriaSetOperations extends SingleEMFTestCase {
             List<T> second = em.createQuery(select).getResultList();
             assertEquals(first.size(), second.size(), "repeated execution");
             List<T> result = new ArrayList<>(second);
-            if (!result.isEmpty() && !(result.get(0) instanceof Object[]) && !(result.get(0) instanceof Tuple))
+            if (!result.isEmpty() && !(result.get(0) instanceof Object[]) && !(result.get(0) instanceof Tuple)) {
                 result.sort(Comparator.comparing(String::valueOf));
+            }
             return result;
         }
     }

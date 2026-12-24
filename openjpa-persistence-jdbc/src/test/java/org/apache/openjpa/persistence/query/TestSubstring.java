@@ -41,8 +41,7 @@ class TestSubstring extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(SimpleEntity.class, CLEAR_TABLES,
-            "openjpa.Compatibility", "JPQL=extended");
+        super.setUp(SimpleEntity.class, CLEAR_TABLES, "openjpa.Compatibility", "JPQL=extended");
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -53,54 +52,83 @@ class TestSubstring extends SingleEMTestCase {
 
     @Test
     void singleCharacterSubstringInWhere() {
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 1, 1) = 'b'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 2, 1) = 'a'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 3, 1) = 'r'").getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 1, 1) = 'b'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 2, 1) = 'a'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 3, 1) = 'r'")
+                        .getSingleResult());
     }
 
     @Test
     void multiCharacterSubstringInWhere() {
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 1, 2) = 'ba'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 2, 2) = 'ar'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 1) = 'bar'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 2) = 'ar'").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 3) = 'r'").getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 1, 2) = 'ba'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 2, 2) = 'ar'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 1) = 'bar'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 2) = 'ar'")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 3) = 'r'")
+                        .getSingleResult());
     }
 
     @Test
     void substringInSelect() {
-        assertEquals("b", em.createQuery("select substring(o.value, 1, 1) " +
-            "from simple o").getSingleResult());
-        assertEquals("a", em.createQuery("select substring(o.value, 2, 1) " +
-            "from simple o").getSingleResult());
-        assertEquals("r", em.createQuery("select substring(o.value, 3, 1) " +
-            "from simple o").getSingleResult());
-        assertEquals("ar", em.createQuery("select substring(o.value, 2) " +
-            "from simple o").getSingleResult());
+        assertEquals(
+                "b",
+                em.createQuery("select substring(o.value, 1, 1) " + "from simple o")
+                        .getSingleResult());
+        assertEquals(
+                "a",
+                em.createQuery("select substring(o.value, 2, 1) " + "from simple o")
+                        .getSingleResult());
+        assertEquals(
+                "r",
+                em.createQuery("select substring(o.value, 3, 1) " + "from simple o")
+                        .getSingleResult());
+        assertEquals(
+                "ar",
+                em.createQuery("select substring(o.value, 2) " + "from simple o")
+                        .getSingleResult());
     }
 
     @Test
     void substringInMemory() {
-        List<SimpleEntity> allEntities = em.createQuery("select o from simple o", SimpleEntity.class).getResultList();
+        List<SimpleEntity> allEntities =
+                em.createQuery("select o from simple o", SimpleEntity.class).getResultList();
         Object inMemoryResult = em.createQuery("select substring(o.value, 1, 1) from simple o")
-            .setCandidateCollection(allEntities).getSingleResult();
+                .setCandidateCollection(allEntities)
+                .getSingleResult();
         assertEquals("b", inMemoryResult);
         inMemoryResult = em.createQuery("select substring(o.value, 2) from simple o")
-            .setCandidateCollection(allEntities).getSingleResult();
+                .setCandidateCollection(allEntities)
+                .getSingleResult();
         assertEquals("ar", inMemoryResult);
     }
 
     @Test
     void substringWithExpressionsInWhere() {
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where substring(o.value, 1+1, 1+1) = 'ar'").getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where substring(o.value, 1+1, 1+1) = 'ar'")
+                        .getSingleResult());
     }
 }

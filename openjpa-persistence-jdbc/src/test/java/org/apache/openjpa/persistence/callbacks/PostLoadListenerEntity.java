@@ -23,12 +23,12 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
-
 @Entity
 @EntityListeners({PostLoadListenerImpl.class})
 public class PostLoadListenerEntity {
 
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private long id;
 
     private String value;
@@ -36,7 +36,6 @@ public class PostLoadListenerEntity {
     // those fields are important for the test since
     // OpenJPA will load the full Table at once if you remove them
     private String value2;
-
 
     public long getId() {
         return id;

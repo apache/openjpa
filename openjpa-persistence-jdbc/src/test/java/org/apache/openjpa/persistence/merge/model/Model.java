@@ -32,49 +32,49 @@ import jakarta.persistence.Version;
 import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
 @Entity
-@Table(name="MRG_MODEL")
+@Table(name = "MRG_MODEL")
 public class Model {
 
-	@Id
-	@GeneratedValue
-	@Column(name="MODEL_ID")
-	private long id;
+    @Id
+    @GeneratedValue
+    @Column(name = "MODEL_ID")
+    private long id;
 
-	@ManyToOne(cascade=CascadeType.ALL)
-	@ForeignKey
-	@JoinColumn(name="MAKE_ID")
-	private Make make;
+    @ManyToOne(cascade = CascadeType.ALL)
+    @ForeignKey
+    @JoinColumn(name = "MAKE_ID")
+    private Make make;
 
-	@OneToOne(cascade=CascadeType.ALL)
-	@ForeignKey
-	@JoinColumn(name="CAR_ID")
-	private Car car;
+    @OneToOne(cascade = CascadeType.ALL)
+    @ForeignKey
+    @JoinColumn(name = "CAR_ID")
+    private Car car;
 
     @SuppressWarnings("unused")
     @Version
     private int version;
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setMake(Make make) {
-		this.make = make;
-	}
+    public void setMake(Make make) {
+        this.make = make;
+    }
 
-	public Make getMake() {
-		return make;
-	}
+    public Make getMake() {
+        return make;
+    }
 
-	public void setCar(Car car) {
-		this.car = car;
-	}
+    public void setCar(Car car) {
+        this.car = car;
+    }
 
-	public Car getCar() {
-		return car;
-	}
+    public Car getCar() {
+        return car;
+    }
 }

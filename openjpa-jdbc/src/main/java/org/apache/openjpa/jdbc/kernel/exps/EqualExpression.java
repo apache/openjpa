@@ -29,10 +29,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-class EqualExpression
-    extends CompareEqualExpression {
+class EqualExpression extends CompareEqualExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,31 +41,36 @@ class EqualExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, BinaryOpExpState bstate,
-        SQLBuffer buf, boolean val1Null, boolean val2Null) {
-        if (val1Null && val2Null)
+    public void appendTo(
+            Select sel, ExpContext ctx, BinaryOpExpState bstate, SQLBuffer buf, boolean val1Null, boolean val2Null) {
+        if (val1Null && val2Null) {
             buf.append("1 = 1");
-        else if (val1Null || val2Null) {
+        } else if (val1Null || val2Null) {
             Val val = (val1Null) ? getValue2() : getValue1();
             ExpState state = (val1Null) ? bstate.state2 : bstate.state1;
             if (!isDirectComparison()) {
                 int len = val.length(sel, ctx, state);
                 for (int i = 0; i < len; i++) {
-                    if (i > 0)
+                    if (i > 0) {
                         buf.append(" AND ");
+                    }
                     val.appendTo(sel, ctx, state, buf, i);
                     buf.append(" IS ").appendValue(null);
                 }
-            } else
+            } else {
                 val.appendIsNull(sel, ctx, state, buf);
+            }
         } else {
             Val val1 = getValue1();
             Val val2 = getValue2();
-            if (val1.length(sel, ctx, bstate.state1) == 1
-                && val2.length(sel, ctx, bstate.state2) == 1) {
-                ctx.store.getDBDictionary().comparison(buf, "=",
-                    new FilterValueImpl(sel, ctx, bstate.state1, val1),
-                    new FilterValueImpl(sel, ctx, bstate.state2, val2));
+            if (val1.length(sel, ctx, bstate.state1) == 1 && val2.length(sel, ctx, bstate.state2) == 1) {
+                ctx.store
+                        .getDBDictionary()
+                        .comparison(
+                                buf,
+                                "=",
+                                new FilterValueImpl(sel, ctx, bstate.state1, val1),
+                                new FilterValueImpl(sel, ctx, bstate.state2, val2));
             } else {
                 int lenVal1 = val1.length(sel, ctx, bstate.state1);
                 int lenVal2 = val2.length(sel, ctx, bstate.state2);
@@ -89,8 +92,9 @@ class EqualExpression
                 }
 
                 for (int i = 0; i < len; i++) {
-                    if (i > 0)
+                    if (i > 0) {
                         buf.append(" AND ");
+                    }
 
                     val1.appendTo(sel, ctx, bstate.state1, buf, i);
                     buf.append(" = ");

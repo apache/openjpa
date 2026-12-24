@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
@@ -26,17 +25,15 @@ import jakarta.persistence.Id;
  * <p>Persistent type used in testing.</p>
  *
  */
-
 @Entity
 public class CircularFKPC2 {
 
-	@Id
+    @Id
     private String stringField;
+
     private CircularFKPC fkField;
 
-	public CircularFKPC2() {
-
-	}
+    public CircularFKPC2() {}
 
     public String getStringField() {
         return this.stringField;

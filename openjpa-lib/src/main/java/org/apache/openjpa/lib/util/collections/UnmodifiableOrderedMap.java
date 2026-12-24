@@ -37,8 +37,8 @@ import java.util.Set;
  * @param <V> the type of the values in this map
  * @since 3.0
  */
-public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecorator<K, V> implements
-        Unmodifiable, Serializable {
+public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecorator<K, V>
+        implements Unmodifiable, Serializable {
 
     /** Serialization version */
     private static final long serialVersionUID = 8136428161720526266L;
@@ -62,7 +62,7 @@ public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecora
         return new UnmodifiableOrderedMap<>(map);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that wraps (not copies).
      *
@@ -74,7 +74,7 @@ public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecora
         super((OrderedMap<K, V>) map);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Write the map out using a custom routine.
      *
@@ -101,7 +101,7 @@ public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecora
         map = (Map<K, V>) in.readObject(); // (1)
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public OrderedMapIterator<K, V> mapIterator() {
         final OrderedMapIterator<K, V> it = decorated().mapIterator();
@@ -145,5 +145,4 @@ public final class UnmodifiableOrderedMap<K, V> extends AbstractOrderedMapDecora
         final Collection<V> coll = super.values();
         return UnmodifiableCollection.unmodifiableCollection(coll);
     }
-
 }

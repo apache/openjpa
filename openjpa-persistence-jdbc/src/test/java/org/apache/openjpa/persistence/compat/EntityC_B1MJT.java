@@ -36,12 +36,9 @@ public class EntityC_B1MJT {
 
     @ManyToOne
     @JoinTable(
-            name="Bi1MJT_C",
-            joinColumns=
-              @JoinColumn(name="C_ID", referencedColumnName="CID"),
-              inverseJoinColumns=
-              @JoinColumn(name="Bi1MJT_ID", referencedColumnName="BID")
-    )
+            name = "Bi1MJT_C",
+            joinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "CID"),
+            inverseJoinColumns = @JoinColumn(name = "Bi1MJT_ID", referencedColumnName = "BID"))
     Bi_1ToM_JT bi1mjt;
 
     public long getId() {
@@ -63,5 +60,4 @@ public class EntityC_B1MJT {
     public Bi_1ToM_JT getBi1mjt() {
         return bi1mjt;
     }
-
 }

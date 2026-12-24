@@ -38,13 +38,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestXMLPersistenceMetaDataParser extends SQLListenerTestCase {
-	
-	private static final Logger logger = Logger.getLogger(TestXMLPersistenceMetaDataParser.class.getCanonicalName());
+
+    private static final Logger logger = Logger.getLogger(TestXMLPersistenceMetaDataParser.class.getCanonicalName());
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Security1.class, Country1.class,
-            Security.class, Country.class);
+        super.setUp(CLEAR_TABLES, Security1.class, Country1.class, Security.class, Country.class);
     }
 
     @Override
@@ -137,7 +136,6 @@ class TestXMLPersistenceMetaDataParser extends SQLListenerTestCase {
 
         // Close
         em.close();
-
     }
 
     @Test
@@ -176,12 +174,12 @@ class TestXMLPersistenceMetaDataParser extends SQLListenerTestCase {
 
         // Close
         em.close();
-
     }
 
     @Test
     void queryHintOrmXml() {
-        QueryMetaData[] meta = ((MetamodelImpl) emf.getMetamodel()).getRepository().getQueryMetaDatas();
+        QueryMetaData[] meta =
+                ((MetamodelImpl) emf.getMetamodel()).getRepository().getQueryMetaDatas();
         assertEquals(1, meta.length);
         assertEquals("Country1.literal", meta[0].getName());
         assertEquals(1, meta[0].getHintKeys().length);
@@ -205,18 +203,12 @@ class TestXMLPersistenceMetaDataParser extends SQLListenerTestCase {
             // assertEquals(a.get(i), b.get(i));
             String aStr = a.get(i);
             String bStr = b.get(i);
-            String[] aArr =
-                (aStr.substring(aStr.indexOf("SELECT ") + 7, aStr
-                    .indexOf(" FROM "))).split(",");
-            String[] bArr =
-                (bStr.substring(bStr.indexOf("SELECT ") + 7, bStr
-                    .indexOf(" FROM "))).split(",");
+            String[] aArr = (aStr.substring(aStr.indexOf("SELECT ") + 7, aStr.indexOf(" FROM "))).split(",");
+            String[] bArr = (bStr.substring(bStr.indexOf("SELECT ") + 7, bStr.indexOf(" FROM "))).split(",");
             Arrays.sort(aArr);
             Arrays.sort(bArr);
             assertTrue(Arrays.equals(aArr, bArr));
-            assertEquals(aStr.substring(aStr.indexOf("FROM ") + 5), bStr
-                .substring(aStr.indexOf("FROM ") + 5));
+            assertEquals(aStr.substring(aStr.indexOf("FROM ") + 5), bStr.substring(aStr.indexOf("FROM ") + 5));
         }
     }
-
 }

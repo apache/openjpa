@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.query;
 
 import static org.apache.openjpa.persistence.query.PathOperator.NAVIGATION;
+
 /**
  * Represents a path resulted by navigation.
  *
@@ -26,50 +27,49 @@ import static org.apache.openjpa.persistence.query.PathOperator.NAVIGATION;
  *
  */
 class NavigationPath extends AbstractDomainObject implements PathExpression {
-    
+
     private static final long serialVersionUID = 1L;
 
-    protected NavigationPath(QueryDefinitionImpl owner, AbstractPath parent,
-		String attr) {
-		super(owner, parent, NAVIGATION, attr);
-	}
+    protected NavigationPath(QueryDefinitionImpl owner, AbstractPath parent, String attr) {
+        super(owner, parent, NAVIGATION, attr);
+    }
 
-	@Override
-	public String getLastSegment() {
-		return (String)super.getLastSegment();
-	}
+    @Override
+    public String getLastSegment() {
+        return (String) super.getLastSegment();
+    }
 
-	@Override
-	public String getAliasHint(AliasContext ctx) {
-		return getLastSegment();
-	}
+    @Override
+    public String getAliasHint(AliasContext ctx) {
+        return getLastSegment();
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		AbstractPath parent = getParent();
-		if (ctx.hasAlias(parent))
+    @Override
+    public String asProjection(AliasContext ctx) {
+        AbstractPath parent = getParent();
+        if (ctx.hasAlias(parent)) {
             return ctx.getAlias(parent) + NAVIGATION + getLastSegment();
+        }
         return getParent().asProjection(ctx) + NAVIGATION + getLastSegment();
-	}
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
+    @Override
+    public String asExpression(AliasContext ctx) {
         return getParent().asExpression(ctx) + NAVIGATION + getLastSegment();
-	}
+    }
 
-	/**
-	 * A navigation path is joinable only when it represents domain of a
-	 * subquery.
-	 * @see QueryDefinitionImpl#addSubqueryRoot(PathExpression)
-	 */
-	@Override
-	public String asJoinable(AliasContext ctx) {
-		return asProjection(ctx) + SPACE + ctx.getAlias(this);
-	}
+    /**
+     * A navigation path is joinable only when it represents domain of a
+     * subquery.
+     * @see QueryDefinitionImpl#addSubqueryRoot(PathExpression)
+     */
+    @Override
+    public String asJoinable(AliasContext ctx) {
+        return asProjection(ctx) + SPACE + ctx.getAlias(this);
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return getParent().toString()+ NAVIGATION +getLastSegment();
-	}
-
+        return getParent().toString() + NAVIGATION + getLastSegment();
+    }
 }

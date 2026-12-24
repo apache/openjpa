@@ -37,9 +37,9 @@ import jakarta.persistence.Version;
  *
  */
 @Entity
-@Table(name="CEmployee")
-@Inheritance(strategy=InheritanceType.JOINED)
-@DiscriminatorColumn(name="EMP_TYPEL", discriminatorType=DiscriminatorType.INTEGER)
+@Table(name = "CEmployee")
+@Inheritance(strategy = InheritanceType.JOINED)
+@DiscriminatorColumn(name = "EMP_TYPEL", discriminatorType = DiscriminatorType.INTEGER)
 public class Employee {
 
     @Id
@@ -118,6 +118,4 @@ public class Employee {
     public long getVersion() {
         return version;
     }
-
-
 }

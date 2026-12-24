@@ -33,14 +33,17 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestBulkUpdatesAndVersionColumn
-    extends SingleEMFTestCase {
+class TestBulkUpdatesAndVersionColumn extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp("openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            OptimisticLockInstance.class, CLEAR_TABLES);
+        setUp(
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                OptimisticLockInstance.class,
+                CLEAR_TABLES);
 
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -53,15 +56,14 @@ class TestBulkUpdatesAndVersionColumn
     @Test
     void selectOnOplockField() {
         EntityManager em = emf.createEntityManager();
-        em.createQuery("select o from OptimisticLockInstance o "
-            + "where o.oplock = 0").getResultList();
+        em.createQuery("select o from OptimisticLockInstance o " + "where o.oplock = 0")
+                .getResultList();
         em.close();
     }
 
     @Test
     void oplockFieldMapping() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(
-            emf, OptimisticLockInstance.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, OptimisticLockInstance.class);
         FieldMapping fm = cm.getFieldMapping("oplock");
         assertEquals(1, fm.getColumns().length);
     }
@@ -80,19 +82,19 @@ class TestBulkUpdatesAndVersionColumn
         EntityManager em = emf.createEntityManager();
 
         em.getTransaction().begin();
-        OptimisticLockInstance oli = (OptimisticLockInstance) em.createQuery(
-            "SELECT o FROM OptimisticLockInstance o WHERE o.str = 'foo'")
-            .getSingleResult();
+        OptimisticLockInstance oli =
+                (OptimisticLockInstance) em.createQuery("SELECT o FROM OptimisticLockInstance o WHERE o.str = 'foo'")
+                        .getSingleResult();
         assertNotNull(oli);
         em.lock(oli, LockModeType.READ);
 
         EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
         em2.createQuery("UPDATE OptimisticLockInstance o SET o.str = 'foo', "
-            + "o.intField = o.intField + 1"
-            + (incrementVersionField ? ", o.oplock = o.oplock + 1 " : "")
-            + "WHERE o.str = 'foo'")
-            .executeUpdate();
+                        + "o.intField = o.intField + 1"
+                        + (incrementVersionField ? ", o.oplock = o.oplock + 1 " : "")
+                        + "WHERE o.str = 'foo'")
+                .executeUpdate();
         em2.getTransaction().commit();
         em2.close();
 
@@ -100,7 +102,8 @@ class TestBulkUpdatesAndVersionColumn
             em.getTransaction().commit();
             fail("transaction should have failed");
         } catch (RollbackException re) {
-            assertInstanceOf(OptimisticLockException.class, re.getCause(), "nested exception must be an oplock exception");
+            assertInstanceOf(
+                    OptimisticLockException.class, re.getCause(), "nested exception must be an oplock exception");
         } finally {
             em.close();
         }

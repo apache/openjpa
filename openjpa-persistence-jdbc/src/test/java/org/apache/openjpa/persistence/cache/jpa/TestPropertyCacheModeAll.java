@@ -46,7 +46,7 @@ public class TestPropertyCacheModeAll extends AbstractCacheModeTestCase {
         if (emf == null) {
             Map<String, Object> propertyMap = new HashMap<>();
             propertyMap.put("jakarta.persistence.sharedCache.mode", "ALL");
-            emf = createEntityManagerFactory("cache-mode-empty",propertyMap);
+            emf = createEntityManagerFactory("cache-mode-empty", propertyMap);
             assertNotNull(emf);
             cache = emf.getCache();
             assertNotNull(cache);

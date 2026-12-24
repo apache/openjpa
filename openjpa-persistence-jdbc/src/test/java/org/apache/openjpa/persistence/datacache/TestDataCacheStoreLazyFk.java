@@ -30,7 +30,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestDataCacheStoreLazyFk extends SQLListenerTestCase {
-    Object[] p = new Object[] { CLEAR_TABLES, CachedEntityStatistics.class, "openjpa.DataCache", "true" };
+    Object[] p = new Object[] {CLEAR_TABLES, CachedEntityStatistics.class, "openjpa.DataCache", "true"};
 
     @BeforeEach
     public void setUp() {
@@ -41,8 +41,9 @@ class TestDataCacheStoreLazyFk extends SQLListenerTestCase {
     void cacheHit() throws Exception {
         EntityManagerImpl em = (EntityManagerImpl) emf.createEntityManager();
         // Change the eager field to lazy to make testing easier.
-        ClassMetaData cmd =
-            em.getConfiguration().getMetaDataRepositoryInstance().getMetaData(CachedEntityStatistics.class, null, true);
+        ClassMetaData cmd = em.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(CachedEntityStatistics.class, null, true);
         cmd.getField("eagerList").setInDefaultFetchGroup(false);
         try {
             em.getTransaction().begin();
@@ -67,8 +68,9 @@ class TestDataCacheStoreLazyFk extends SQLListenerTestCase {
 
             em.getTransaction().commit();
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

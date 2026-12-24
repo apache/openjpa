@@ -35,8 +35,8 @@ class TestMetamodelEntityGraphField extends AbstractPersistenceTestCase {
 
     @Test
     void entityGraphFieldIsPopulatedWhenGraphsAreUsedFirst() {
-        try (EntityManagerFactory emf = createEMF(MetamodelBase.class, MetamodelItem.class,
-            MetamodelAddress.class, MetamodelDual.class)) {
+        try (EntityManagerFactory emf =
+                createEMF(MetamodelBase.class, MetamodelItem.class, MetamodelAddress.class, MetamodelDual.class)) {
             EntityGraph<?> graph = emf.getNamedEntityGraphs(MetamodelItem.class).get("MetamodelItem.withTags");
             assertNotNull(graph);
             assertSame(graph, MetamodelItem_._MetamodelItem_withTags);

@@ -61,7 +61,6 @@ class TestAbstractEventManager {
 
     private static class EventManager extends AbstractConcurrentEventManager {
 
-        
         private static final long serialVersionUID = 1L;
 
         @Override
@@ -85,11 +84,11 @@ class TestAbstractEventManager {
 
         public void fire() {
             fired = true;
-            if (_action == ADD)
+            if (_action == ADD) {
                 _em.addListener(new Listener(NONE));
-            else if (_action == REMOVE)
+            } else if (_action == REMOVE) {
                 assertTrue(_em.removeListener(this));
+            }
         }
     }
 }
-

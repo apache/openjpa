@@ -33,12 +33,10 @@ public class RelationToRelationMapInstance {
     @Id
     private int id;
 
-    @PersistentMap(keyCascade = CascadeType.PERSIST,
-        elementCascade = CascadeType.PERSIST)
-    private Map<AllFieldTypes,AllFieldTypes> map =
-        new HashMap<>();
+    @PersistentMap(keyCascade = CascadeType.PERSIST, elementCascade = CascadeType.PERSIST)
+    private Map<AllFieldTypes, AllFieldTypes> map = new HashMap<>();
 
-    public Map<AllFieldTypes,AllFieldTypes> getMap() {
+    public Map<AllFieldTypes, AllFieldTypes> getMap() {
         return map;
     }
 }

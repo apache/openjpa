@@ -35,10 +35,8 @@ import org.apache.openjpa.util.Id;
  *
  * @author Abe White
  */
-class IdentityJoinable
-    implements Joinable {
+class IdentityJoinable implements Joinable {
 
-    
     private static final long serialVersionUID = 1L;
     private final ClassMapping mapping;
 
@@ -55,15 +53,16 @@ class IdentityJoinable
     }
 
     @Override
-    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk,
-        JDBCStore store, Joins joins)
-        throws SQLException {
+    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk, JDBCStore store, Joins joins)
+            throws SQLException {
         Column col = cols[0];
-        if (fk != null)
+        if (fk != null) {
             col = fk.getColumn(col);
+        }
         long id = res.getLong(col);
-        if (id == 0 && res.wasNull())
+        if (id == 0 && res.wasNull()) {
             return null;
+        }
         return id;
     }
 
@@ -78,17 +77,14 @@ class IdentityJoinable
     }
 
     @Override
-    public Object getJoinValue(OpenJPAStateManager sm, Column col,
-        JDBCStore store) {
+    public Object getJoinValue(OpenJPAStateManager sm, Column col, JDBCStore store) {
         Id id = (Id) sm.getObjectId();
         return (id == null) ? null : id.getIdObject();
     }
 
     @Override
-    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store,
-        Column col, Object autogen) {
+    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store, Column col, Object autogen) {
         long id = ((Number) autogen).longValue();
-        sm.setObjectId(store.newDataStoreId(id, (ClassMapping)
-            sm.getMetaData(), true));
+        sm.setObjectId(store.newDataStoreId(id, (ClassMapping) sm.getMetaData(), true));
     }
 }

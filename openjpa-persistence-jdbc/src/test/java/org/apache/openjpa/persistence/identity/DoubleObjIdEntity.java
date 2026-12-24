@@ -26,6 +26,7 @@ public class DoubleObjIdEntity {
 
     @Id
     private Double id;
+
     private int data;
 
     public Double getId() {

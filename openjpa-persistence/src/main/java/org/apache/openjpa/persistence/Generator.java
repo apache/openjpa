@@ -58,5 +58,6 @@ public interface Generator {
      * @deprecated cast to {@link GeneratorImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated org.apache.openjpa.kernel.Seq getDelegate();
+    @Deprecated
+    org.apache.openjpa.kernel.Seq getDelegate();
 }

@@ -30,7 +30,6 @@ import java.util.ListIterator;
  */
 public class ListResultList extends AbstractResultList {
 
-    
     private static final long serialVersionUID = 1L;
     private final List _list;
     private boolean _closed = false;
@@ -139,7 +138,7 @@ public class ListResultList extends AbstractResultList {
 
     @Override
     public String toString() {
-    	return _list.toString();
+        return _list.toString();
     }
 
     @Override

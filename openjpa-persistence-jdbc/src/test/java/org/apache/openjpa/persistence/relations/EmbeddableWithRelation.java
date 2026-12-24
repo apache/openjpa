@@ -27,7 +27,7 @@ public class EmbeddableWithRelation {
 
     private String name;
 
-    @ManyToOne(cascade=CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
     private MultipleSameTypedEmbedded rel;
 
     public String getName() {

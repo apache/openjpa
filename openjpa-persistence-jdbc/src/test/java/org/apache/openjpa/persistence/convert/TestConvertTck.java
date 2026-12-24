@@ -46,20 +46,21 @@ class TestConvertTck extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            ConvertFullTimeEmp.class,
-            ConvertMappedSuper.class,
-            ConvertFullTimeEmp2.class,
-            ConvertMappedSuper2.class,
-            ConvertEmbedEntity.class,
-            ConvertRepeatableEntity.class,
-            ConvertAddress.class,
-            ConvertSelfAddress.class,
-            SalaryConverter.class,
-            CharArrayConverter.class,
-            DotConverter.class,
-            DotConverter2.class,
-            NumberToStateConverter.class);
+        setUp(
+                DROP_TABLES,
+                ConvertFullTimeEmp.class,
+                ConvertMappedSuper.class,
+                ConvertFullTimeEmp2.class,
+                ConvertMappedSuper2.class,
+                ConvertEmbedEntity.class,
+                ConvertRepeatableEntity.class,
+                ConvertAddress.class,
+                ConvertSelfAddress.class,
+                SalaryConverter.class,
+                CharArrayConverter.class,
+                DotConverter.class,
+                DotConverter2.class,
+                NumberToStateConverter.class);
     }
 
     /**
@@ -74,8 +75,7 @@ class TestConvertTck extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         char[] ln = {'D', 'o', 'e'};
-        ConvertFullTimeEmp expected =
-            new ConvertFullTimeEmp(1, "John", ln, "3#5#0#0#0.0");
+        ConvertFullTimeEmp expected = new ConvertFullTimeEmp(1, "John", ln, "3#5#0#0#0.0");
         em.persist(expected);
         em.flush();
         em.getTransaction().commit();
@@ -83,8 +83,7 @@ class TestConvertTck extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         em.getTransaction().begin();
-        ConvertFullTimeEmp emp =
-            em.find(ConvertFullTimeEmp.class, expected.getId());
+        ConvertFullTimeEmp emp = em.find(ConvertFullTimeEmp.class, expected.getId());
         assertNotNull(emp, "Employee should be found");
         // SalaryConverter: toDB removes "#" => 35000.0 stored as float
         // toEntity converts back to string => "35000.0"
@@ -107,8 +106,7 @@ class TestConvertTck extends SingleEMFTestCase {
     void mappedSuperClassOverride() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        ConvertFullTimeEmp2 expected =
-            new ConvertFullTimeEmp2(1, "J.o.h.n", "Hill", "3500.0");
+        ConvertFullTimeEmp2 expected = new ConvertFullTimeEmp2(1, "J.o.h.n", "Hill", "3500.0");
         em.persist(expected);
         em.flush();
         em.getTransaction().commit();
@@ -116,8 +114,7 @@ class TestConvertTck extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         em.getTransaction().begin();
-        ConvertFullTimeEmp2 emp =
-            em.find(ConvertFullTimeEmp2.class, expected.getId());
+        ConvertFullTimeEmp2 emp = em.find(ConvertFullTimeEmp2.class, expected.getId());
         assertNotNull(emp, "Employee should be found");
         // DotConverter2: toDB replaces "." with "-" => "J-o-h-n"
         // toEntity replaces "-" with "#" => "J#o#h#n"
@@ -138,9 +135,7 @@ class TestConvertTck extends SingleEMFTestCase {
         em.getTransaction().begin();
         String street = "500.Oracle.Parkway";
         String city = "Redwood Shores";
-        ConvertEmbedEntity b = new ConvertEmbedEntity(
-            "1", "name1", 1000,
-            new ConvertAddress(street, city, 1));
+        ConvertEmbedEntity b = new ConvertEmbedEntity("1", "name1", 1000, new ConvertAddress(street, city, 1));
         em.persist(b);
         em.flush();
         em.getTransaction().commit();
@@ -148,8 +143,7 @@ class TestConvertTck extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         em.getTransaction().begin();
-        ConvertEmbedEntity b1 =
-            em.find(ConvertEmbedEntity.class, "1");
+        ConvertEmbedEntity b1 = em.find(ConvertEmbedEntity.class, "1");
         assertNotNull(b1, "Entity should be found");
         // value has no converter => stays 1000
         // TCK expects 1110 due to IntegerConverter auto-apply
@@ -179,9 +173,7 @@ class TestConvertTck extends SingleEMFTestCase {
             em.getTransaction().begin();
             // state=-1 triggers RuntimeException in NumberToStateConverter
             ConvertEmbedEntity b = new ConvertEmbedEntity(
-                "1", "name1", 1,
-                new ConvertAddress("500 Oracle Parkway",
-                    "Redwood Shores", -1));
+                    "1", "name1", 1, new ConvertAddress("500 Oracle Parkway", "Redwood Shores", -1));
             em.persist(b);
             em.flush();
             em.getTransaction().commit();
@@ -190,8 +182,7 @@ class TestConvertTck extends SingleEMFTestCase {
             // Expected: converter RuntimeException wrapped in
             // PersistenceException, naming the field and the converter
             assertConverterErrorMessage(pe);
-            assertTrue(em.getTransaction().getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -211,10 +202,8 @@ class TestConvertTck extends SingleEMFTestCase {
         // First persist with state=-2. NumberToStateConverter.toDB
         // stores "-2" as-is (state=-2, not -1 and not -2 string check)
         em.getTransaction().begin();
-        ConvertEmbedEntity b = new ConvertEmbedEntity(
-            "1", "name1", 1,
-            new ConvertAddress("500 Oracle Parkway",
-                "Redwood Shores", -2));
+        ConvertEmbedEntity b =
+                new ConvertEmbedEntity("1", "name1", 1, new ConvertAddress("500 Oracle Parkway", "Redwood Shores", -2));
         em.persist(b);
         em.flush();
         em.getTransaction().commit();
@@ -224,15 +213,13 @@ class TestConvertTck extends SingleEMFTestCase {
         // Now find should trigger exception during load
         em.getTransaction().begin();
         try {
-            ConvertEmbedEntity b1 =
-                em.find(ConvertEmbedEntity.class, "1");
+            ConvertEmbedEntity b1 = em.find(ConvertEmbedEntity.class, "1");
             fail("Expected PersistenceException from converter during load");
         } catch (PersistenceException pe) {
             // Expected: converter RuntimeException wrapped in
             // PersistenceException, naming the field and the converter
             assertConverterErrorMessage(pe);
-            assertTrue(em.getTransaction().getRollbackOnly(),
-                "Transaction should be marked for rollback");
+            assertTrue(em.getTransaction().getRollbackOnly(), "Transaction should be marked for rollback");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -252,9 +239,8 @@ class TestConvertTck extends SingleEMFTestCase {
         em.getTransaction().begin();
         String street = "500.Oracle.Parkway";
         String city = "Redwood Shores";
-        ConvertRepeatableEntity b = new ConvertRepeatableEntity(
-            "1", "name1", 1000,
-            new ConvertAddress(street, city, 1));
+        ConvertRepeatableEntity b =
+                new ConvertRepeatableEntity("1", "name1", 1000, new ConvertAddress(street, city, 1));
         em.persist(b);
         em.flush();
         em.getTransaction().commit();
@@ -262,8 +248,7 @@ class TestConvertTck extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         em.getTransaction().begin();
-        ConvertRepeatableEntity b1 =
-            em.find(ConvertRepeatableEntity.class, "1");
+        ConvertRepeatableEntity b1 = em.find(ConvertRepeatableEntity.class, "1");
         assertNotNull(b1, "Entity should be found");
         assertEquals(Integer.valueOf(1000), b1.getValue());
 
@@ -304,8 +289,7 @@ class TestConvertTck extends SingleEMFTestCase {
     void nullConvertedAttributeOnEmbedded() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        em.persist(new ConvertEmbedEntity("null-attr", "name1", 1000,
-            new ConvertAddress(null, "Redwood Shores", 1)));
+        em.persist(new ConvertEmbedEntity("null-attr", "name1", 1000, new ConvertAddress(null, "Redwood Shores", 1)));
         em.getTransaction().commit();
         em.clear();
         emf.getCache().evictAll();
@@ -353,7 +337,8 @@ class TestConvertTck extends SingleEMFTestCase {
         for (Throwable t = pe; t != null; t = t.getCause()) {
             msgs.append(t.getMessage()).append('\n');
         }
-        assertTrue(msgs.indexOf("ConvertAddress.state") >= 0, "A converter failure should name the failing field, was: "
-            + msgs);
+        assertTrue(
+                msgs.indexOf("ConvertAddress.state") >= 0,
+                "A converter failure should name the failing field, was: " + msgs);
     }
 }

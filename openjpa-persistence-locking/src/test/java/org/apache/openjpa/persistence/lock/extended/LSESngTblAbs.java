@@ -33,23 +33,20 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.QueryHint;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSESngTblAbsNormal"
-            , query="SELECT c FROM LSESngTblAbs c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSESngTblAbsExtended"
-            , query="SELECT c FROM LSESngTblAbs c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSESngTblAbsNormal",
+                    query = "SELECT c FROM LSESngTblAbs c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSESngTblAbsExtended",
+                    query = "SELECT c FROM LSESngTblAbs c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public abstract class LSESngTblAbs implements Externalizable {
 
     @Id
@@ -59,6 +56,7 @@ public abstract class LSESngTblAbs implements Externalizable {
     private int version;
 
     private String firstName;
+
     public int getId() {
         return id;
     }
@@ -82,13 +80,12 @@ public abstract class LSESngTblAbs implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + "] first=" + getFirstName();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + "] first=" + getFirstName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = (String) in.readObject();

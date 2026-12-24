@@ -29,10 +29,11 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PSN")
+@Table(name = "PSN")
 public class Person {
     @Id
     protected String ssn;
+
     protected String name;
 
     @ElementCollection
@@ -40,7 +41,7 @@ public class Person {
     protected List<Address> residences = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name="PSN_nickNames")
+    @CollectionTable(name = "PSN_nickNames")
     @OrderBy("DESC")
     private List<String> nickNames = new ArrayList<>();
 
@@ -84,5 +85,3 @@ public class Person {
         residences.add(residence);
     }
 }
-
-

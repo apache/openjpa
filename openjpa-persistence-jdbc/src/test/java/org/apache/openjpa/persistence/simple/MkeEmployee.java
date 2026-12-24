@@ -37,8 +37,7 @@ public class MkeEmployee implements java.io.Serializable {
     private String lastName;
     private MkeDepartment department;
 
-    public MkeEmployee() {
-    }
+    public MkeEmployee() {}
 
     public MkeEmployee(int id, String lastName) {
         this.id = id;

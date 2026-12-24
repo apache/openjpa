@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.lib.graph;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
@@ -27,14 +28,12 @@ import org.apache.openjpa.lib.test.AbstractTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * <p>Tests the {@link DepthFirstAnalysis} type.</p>
  *
  * @author Abe White
  */
-public class TestDepthFirstAnalysis
-    extends AbstractTestCase {
+public class TestDepthFirstAnalysis extends AbstractTestCase {
 
     private DepthFirstAnalysis _dfa = null;
 
@@ -68,7 +67,7 @@ public class TestDepthFirstAnalysis
         Integer node3 = 3;
         Integer node4 = 4;
         Integer node5 = 5;
-        graph.addNode(node2);  // has to be first node for testcase
+        graph.addNode(node2); // has to be first node for testcase
         graph.addNode(node5);
         graph.addNode(node4);
         graph.addNode(node3);
@@ -104,8 +103,7 @@ public class TestDepthFirstAnalysis
         Iterator itr = edges.iterator();
         Edge edge0 = (Edge) itr.next();
         Edge edge1 = (Edge) itr.next();
-        assertTrue((edge0.getTo().equals(edge0.getFrom()))
-                || edge1.getTo().equals(edge1.getFrom()));
+        assertTrue((edge0.getTo().equals(edge0.getFrom())) || edge1.getTo().equals(edge1.getFrom()));
     }
 
     @Test
@@ -117,14 +115,12 @@ public class TestDepthFirstAnalysis
         Edge edge0 = (Edge) itr.next();
         Edge edge1 = (Edge) itr.next();
         if (edge0.getTo().equals(edge0.getFrom())) {
-            assertTrue(edge0.getCycle() != null &&
-                    edge0.getCycle().size() == 1);
+            assertTrue(edge0.getCycle() != null && edge0.getCycle().size() == 1);
             List cycle = edge1.getCycle();
             assertTrue(cycle != null && cycle.size() == 4);
             assertEquals(((Edge) cycle.get(0)).getFrom(), ((Edge) cycle.get(3)).getTo());
         } else if (edge1.getTo().equals(edge1.getFrom())) {
-            assertTrue(edge1.getCycle() != null &&
-                    edge1.getCycle().size() == 1);
+            assertTrue(edge1.getCycle() != null && edge1.getCycle().size() == 1);
             assertSame(edge1, edge1.getCycle());
             List cycle = edge0.getCycle();
             assertTrue(cycle != null && cycle.size() == 4);
@@ -156,5 +152,4 @@ public class TestDepthFirstAnalysis
             fail();
         }
     }
-
 }

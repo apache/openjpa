@@ -40,12 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 public class TestDelayedLinkedHashSetProxy extends DelayedProxyCollectionsTestCase {
 
-    public static Object[] _pcList = {
-        Employee.class,
-        Department.class,
-        UserIdentity.class,
-        Member.class,
-        Account.class
+    public static Object[] _pcList = {Employee.class, Department.class, UserIdentity.class, Member.class, Account.class
     };
 
     @BeforeEach
@@ -54,7 +49,7 @@ public class TestDelayedLinkedHashSetProxy extends DelayedProxyCollectionsTestCa
     }
 
     @Override
-    public void setUp(Object... props){
+    public void setUp(Object... props) {
         List<Object> parms = new ArrayList<>();
         // Add package-specific types
         parms.addAll(Arrays.asList(_pcList));

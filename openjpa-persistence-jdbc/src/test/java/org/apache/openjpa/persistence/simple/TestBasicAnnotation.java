@@ -65,8 +65,7 @@ class TestBasicAnnotation extends SingleEMFTestCase {
         aft.setDateField(new Date());
         aft.setEnumField(AllFieldTypes.EnumType.Value1);
         aft.setSerializableField(new Date());
-        aft.setSqlTimestampField(new java.sql.Timestamp(
-                System.currentTimeMillis()));
+        aft.setSqlTimestampField(new java.sql.Timestamp(System.currentTimeMillis()));
         aft.setStringField("aft");
         aft.setWByteLob(new Byte[1]);
         aft.setWDoubleField(1.0);
@@ -74,15 +73,14 @@ class TestBasicAnnotation extends SingleEMFTestCase {
         aft.setLocalDateField(LocalDate.parse(VAL_LOCAL_DATE));
         aft.setLocalTimeField(LocalTime.parse(VAL_LOCAL_TIME));
 
-
         em.persist(aft);
         em.getTransaction().commit();
         em.clear();
 
-        AllFieldTypes aftQuery = (AllFieldTypes)em.createQuery
-            ("select x from AllFieldTypes x where x.stringField = 'aft'").
-            getSingleResult();
-        em.clear();  // ensure detached
+        AllFieldTypes aftQuery =
+                (AllFieldTypes) em.createQuery("select x from AllFieldTypes x where x.stringField = 'aft'")
+                        .getSingleResult();
+        em.clear(); // ensure detached
         assertFalse(em.contains(aftQuery));
 
         // assert that the sampling of fields are not null
@@ -104,4 +102,3 @@ class TestBasicAnnotation extends SingleEMFTestCase {
         em.close();
     }
 }
-

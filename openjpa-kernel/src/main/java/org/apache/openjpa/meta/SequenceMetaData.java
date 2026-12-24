@@ -41,11 +41,8 @@ import org.apache.openjpa.util.OpenJPAException;
  * @author Abe White
  * @since 0.4.0
  */
-public class SequenceMetaData
-    implements SourceTracker, MetaDataContext, Closeable, Commentable,
-    Serializable {
+public class SequenceMetaData implements SourceTracker, MetaDataContext, Closeable, Commentable, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -72,8 +69,7 @@ public class SequenceMetaData
     private static final String PROP_SCHEMA = "Schema";
     private static final String PROP_CATALOG = "Catalog";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (SequenceMetaData.class);
+    private static final Localizer _loc = Localizer.forPackage(SequenceMetaData.class);
 
     private MetaDataRepository _repos;
     private SequenceFactory _factory = null;
@@ -294,8 +290,9 @@ public class SequenceMetaData
      * Return the initialized sequence instance.
      */
     public synchronized Seq getInstance(ClassLoader envLoader) {
-        if (_instance == null)
+        if (_instance == null) {
             _instance = instantiate(envLoader);
+        }
         return _instance;
     }
 
@@ -303,8 +300,9 @@ public class SequenceMetaData
      * Create a new uninitialized instance of this sequence.
      */
     protected Seq instantiate(ClassLoader envLoader) {
-        if (NAME_SYSTEM.equals(_name))
+        if (NAME_SYSTEM.equals(_name)) {
             return _repos.getConfiguration().getSequenceInstance();
+        }
 
         try {
             PluginValue plugin = newPluginValue("sequence-plugin");
@@ -323,8 +321,9 @@ public class SequenceMetaData
             }
 
             StringBuilder props = new StringBuilder();
-            if (plugin.getProperties() != null)
+            if (plugin.getProperties() != null) {
                 props.append(plugin.getProperties());
+            }
             addStandardProperties(props);
 
             // allow user-class specification of either our sequence
@@ -332,23 +331,23 @@ public class SequenceMetaData
             Seq seq;
             if (Seq.class.isAssignableFrom(cls)) {
                 seq = (Seq) J2DoPrivHelper.newInstance(cls);
-                Configurations.configureInstance(seq,
-                    _repos.getConfiguration(), props.toString());
-                if(_type != Seq.TYPE_DEFAULT)
+                Configurations.configureInstance(seq, _repos.getConfiguration(), props.toString());
+                if (_type != Seq.TYPE_DEFAULT) {
                     seq.setType(_type);
-            } else if (_factory != null)
+                }
+            } else if (_factory != null) {
                 seq = _factory.toSequence(cls, props.toString());
-            else
-                throw new MetaDataException(_loc.get("not-seq-cls", _name,
-                    cls));
+            } else {
+                throw new MetaDataException(_loc.get("not-seq-cls", _name, cls));
+            }
             return seq;
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
-            if (e instanceof PrivilegedActionException)
+            if (e instanceof PrivilegedActionException) {
                 e = ((PrivilegedActionException) e).getException();
-            throw new MetaDataException(_loc.get("cant-init-seq", _name)).
-                setCause(e);
+            }
+            throw new MetaDataException(_loc.get("cant-init-seq", _name)).setCause(e);
         }
     }
 
@@ -358,7 +357,7 @@ public class SequenceMetaData
     public void setSchema(String schema) {
         // If the schema name is empty, check to see if a system
         // level default exists and if so use it.
-        if (schema == null || "".equals(schema)){
+        if (schema == null || "".equals(schema)) {
             String tmp = getRepository().getMetaDataFactory().getDefaults().getDefaultSchema();
             schema = (tmp != null ? tmp : "");
         }
@@ -437,10 +436,12 @@ public class SequenceMetaData
      * is null or empty string.
      */
     protected void appendProperty(StringBuilder props, String name, String val) {
-        if (StringUtil.isEmpty(val))
+        if (StringUtil.isEmpty(val)) {
             return;
-        if (props.length() > 0)
+        }
+        if (props.length() > 0) {
             props.append(",");
+        }
         props.append(name).append("=").append(val);
     }
 
@@ -448,10 +449,12 @@ public class SequenceMetaData
      * Add an int property to the buffer. Nothing will be added if value is -1.
      */
     protected void appendProperty(StringBuilder props, String name, int val) {
-        if (val == -1)
+        if (val == -1) {
             return;
-        if (props.length() > 0)
+        }
+        if (props.length() > 0) {
             props.append(",");
+        }
         props.append(name).append("=").append(val);
     }
 
@@ -460,11 +463,12 @@ public class SequenceMetaData
      */
     @Override
     public void close() {
-        if (_instance != null && !NAME_SYSTEM.equals(_name))
+        if (_instance != null && !NAME_SYSTEM.equals(_name)) {
             try {
                 _instance.close();
             } catch (Exception e) {
             }
+        }
     }
 
     @Override
@@ -490,13 +494,11 @@ public class SequenceMetaData
      * Allow facades to supply adapters from a spec sequence type to the
      * OpenJPA sequence type.
      */
-    public interface SequenceFactory
-        extends Serializable {
+    public interface SequenceFactory extends Serializable {
 
         /**
          * Transform the given class named in metadata into a sequence.
          */
-		Seq toSequence (Class cls, String props)
-			throws Exception;
-	}
+        Seq toSequence(Class cls, String props) throws Exception;
+    }
 }

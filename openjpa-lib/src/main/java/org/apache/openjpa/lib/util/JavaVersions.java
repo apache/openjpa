@@ -41,26 +41,25 @@ public class JavaVersions {
 
     static {
         String specVersion = System.getProperty("java.specification.version");
-        if ("1.2".equals(specVersion))
+        if ("1.2".equals(specVersion)) {
             VERSION = 2;
-        else if ("1.3".equals(specVersion))
+        } else if ("1.3".equals(specVersion)) {
             VERSION = 3;
-        else if ("1.4".equals(specVersion))
+        } else if ("1.4".equals(specVersion)) {
             VERSION = 4;
-        else if ("1.5".equals(specVersion))
+        } else if ("1.5".equals(specVersion)) {
             VERSION = 5;
-        else if ("1.6".equals(specVersion))
+        } else if ("1.6".equals(specVersion)) {
             VERSION = 6;
-        else if ("1.7".equals(specVersion))
+        } else if ("1.7".equals(specVersion)) {
             VERSION = 7;
-        else if ("1.8".equals(specVersion))
+        } else if ("1.8".equals(specVersion)) {
             VERSION = 8;
-        else {
+        } else {
             int v;
             try {
                 v = Integer.parseInt(specVersion);
-            }
-            catch (NumberFormatException nfe) {
+            } catch (NumberFormatException nfe) {
                 // default to Java 8
                 v = 8;
             }
@@ -95,7 +94,7 @@ public class JavaVersions {
      */
     private static Class<?>[] collectParameterizedTypes(Type type, Class<?> cls) throws Exception {
         if (type instanceof ParameterizedType) {
-            Type[] args = ((ParameterizedType)type).getActualTypeArguments();
+            Type[] args = ((ParameterizedType) type).getActualTypeArguments();
             Class<?>[] clss = new Class[args.length];
             for (int i = 0; i < args.length; i++) {
                 Class<?> c = extractClass(args[i]);
@@ -117,9 +116,9 @@ public class JavaVersions {
      */
     static Class<?> extractClass(Type type) throws Exception {
         if (type instanceof Class) {
-            return (Class<?>)type;
+            return (Class<?>) type;
         } else if (type instanceof ParameterizedType) {
-            return extractClass(((ParameterizedType)type).getRawType());
+            return extractClass(((ParameterizedType) type).getRawType());
         }
         return null;
     }

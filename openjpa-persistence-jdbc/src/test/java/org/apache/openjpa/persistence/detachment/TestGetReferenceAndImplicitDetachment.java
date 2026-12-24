@@ -35,16 +35,14 @@ class TestGetReferenceAndImplicitDetachment extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.DetachState", "fetch-groups",
-            DetachmentOneManyParent.class, DetachmentOneManyChild.class);
+        setUp("openjpa.DetachState", "fetch-groups", DetachmentOneManyParent.class, DetachmentOneManyChild.class);
     }
 
     @Test
     void nonexistentGetReferenceDetachmentInTxWithCommit() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        DetachmentOneManyParent o =
-            em.getReference(DetachmentOneManyParent.class, 0);
+        DetachmentOneManyParent o = em.getReference(DetachmentOneManyParent.class, 0);
         em.getTransaction().commit();
         em.close();
 
@@ -59,8 +57,7 @@ class TestGetReferenceAndImplicitDetachment extends SingleEMFTestCase {
     @Test
     void nonexistentGetReferenceDetachmentOutsideTx() {
         EntityManager em = emf.createEntityManager();
-        DetachmentOneManyParent o =
-            em.getReference(DetachmentOneManyParent.class, 0);
+        DetachmentOneManyParent o = em.getReference(DetachmentOneManyParent.class, 0);
         em.close();
 
         // the close detachment should leave these invalid objects in a
@@ -75,8 +72,7 @@ class TestGetReferenceAndImplicitDetachment extends SingleEMFTestCase {
     void nonexistentGetReferenceDetachmentInTxWithRollback() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        DetachmentOneManyParent o =
-            em.getReference(DetachmentOneManyParent.class, 0);
+        DetachmentOneManyParent o = em.getReference(DetachmentOneManyParent.class, 0);
         em.getTransaction().rollback();
 
         // the rollback should cause a detachment
@@ -92,8 +88,7 @@ class TestGetReferenceAndImplicitDetachment extends SingleEMFTestCase {
     void nonexistentGetReferenceDetachmentInTxWithFailedCommit() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        DetachmentOneManyParent o =
-            em.getReference(DetachmentOneManyParent.class, 0);
+        DetachmentOneManyParent o = em.getReference(DetachmentOneManyParent.class, 0);
         em.getTransaction().setRollbackOnly();
         try {
             em.getTransaction().commit();

@@ -65,7 +65,7 @@ public final class MapBackedSet<E, V> implements Set<E>, Serializable {
         return new MapBackedSet<>(map, dummyValue);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that wraps (not copies).
      *
@@ -82,7 +82,7 @@ public final class MapBackedSet<E, V> implements Set<E>, Serializable {
         this.dummyValue = dummyValue;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public int size() {
         return map.size();
@@ -173,5 +173,4 @@ public final class MapBackedSet<E, V> implements Set<E>, Serializable {
     public int hashCode() {
         return map.keySet().hashCode();
     }
-
 }

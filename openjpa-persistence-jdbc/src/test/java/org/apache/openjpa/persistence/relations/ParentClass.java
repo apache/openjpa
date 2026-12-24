@@ -31,14 +31,13 @@ import jakarta.persistence.InheritanceType;
 import org.apache.openjpa.persistence.PersistentCollection;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class ParentClass {
 
-    @PersistentCollection(fetch=FetchType.EAGER)
+    @PersistentCollection(fetch = FetchType.EAGER)
     private Set<String> items = new HashSet<>();
 
-    protected ParentClass() {
-    }
+    protected ParentClass() {}
 
     public Set<String> getItems() {
         return items;
@@ -48,4 +47,3 @@ public abstract class ParentClass {
         this.items.addAll(items);
     }
 }
-

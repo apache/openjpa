@@ -28,35 +28,34 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="MRG_CAR")
+@Table(name = "MRG_CAR")
 public class Car {
 
-	@Id
-	@GeneratedValue
-	@Column(name="CAR_ID")
-	private long id;
+    @Id
+    @GeneratedValue
+    @Column(name = "CAR_ID")
+    private long id;
 
-	@OneToOne(cascade=CascadeType.ALL, mappedBy="car")
-	private Model model;
+    @OneToOne(cascade = CascadeType.ALL, mappedBy = "car")
+    private Model model;
 
     @SuppressWarnings("unused")
     @Version
     private int version;
 
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public void setModel(Model model) {
+        this.model = model;
+    }
 
-	public void setModel(Model model) {
-		this.model = model;
-	}
-
-	public Model getModel() {
-		return model;
-	}
+    public Model getModel() {
+        return model;
+    }
 }

@@ -34,41 +34,38 @@ import jakarta.persistence.Table;
  * @author Fay Wang
  *
  */
-
 @Entity
-@Table (name = "cc2SITUATION")
+@Table(name = "cc2SITUATION")
 @IdClass(SituationDA.SituationId.class)
 public class SituationDA extends CashBaseEntity {
 
     @Id
-    @Column(name="C2008SRL")
+    @Column(name = "C2008SRL")
     private String cashBoxPeriodSerial;
 
     @Id
-    @Column(name="C2012TYPE")
+    @Column(name = "C2012TYPE")
     private short type;
 
-    public static class SituationId implements java.io.Serializable{
+    public static class SituationId implements java.io.Serializable {
         private static final long serialVersionUID = 1L;
         private String cashBoxPeriodSerial;
         private short type;
 
-        public SituationId(){}
+        public SituationId() {}
 
-        public SituationId(String cashBoxPeriodSerial, short type){
+        public SituationId(String cashBoxPeriodSerial, short type) {
             this.cashBoxPeriodSerial = cashBoxPeriodSerial;
             this.type = type;
         }
 
-
         @Override
-        public boolean equals(Object other){
+        public boolean equals(Object other) {
             if (other instanceof SituationId) {
-                final SituationId otherId = (SituationId)other;
-                return ( otherId.cashBoxPeriodSerial.equals(
-                    this.cashBoxPeriodSerial) && otherId.type == this.type );
-                }
-                return false;
+                final SituationId otherId = (SituationId) other;
+                return (otherId.cashBoxPeriodSerial.equals(this.cashBoxPeriodSerial) && otherId.type == this.type);
+            }
+            return false;
         }
 
         @Override
@@ -92,7 +89,4 @@ public class SituationDA extends CashBaseEntity {
     public void setCashBoxPeriodSerial(String cashBoxPeriodSerial) {
         this.cashBoxPeriodSerial = cashBoxPeriodSerial;
     }
-
 }
-
-

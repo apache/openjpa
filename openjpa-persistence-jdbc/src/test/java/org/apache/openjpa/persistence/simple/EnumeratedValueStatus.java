@@ -24,7 +24,6 @@ import jakarta.persistence.EnumeratedValue;
  * Enum using JPA 3.2 @EnumeratedValue for custom DB mapping.
  */
 public enum EnumeratedValueStatus {
-
     ACTIVE("A"),
     INACTIVE("I"),
     PENDING("P");

@@ -28,8 +28,7 @@ import org.apache.openjpa.util.ReferentialIntegrityException;
 /**
  * Dictionary for Borland JDataStore
  */
-public class JDataStoreDictionary
-    extends DBDictionary {
+public class JDataStoreDictionary extends DBDictionary {
 
     public JDataStoreDictionary() {
         platform = "Borland JDataStore";
@@ -60,7 +59,7 @@ public class JDataStoreDictionary
         lastGeneratedKeyQuery = "SELECT MAX({0}) FROM {1}";
         autoAssignClause = "AUTOINCREMENT";
 
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {
             "SHORT", "INT", "LONG", "DOUBLE PRECISION", "BOOLEAN",
         }));
 
@@ -69,8 +68,7 @@ public class JDataStoreDictionary
     }
 
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         buf.append("SUBSTRING(");
         str.appendTo(buf);
         buf.append(" FROM (");
@@ -80,23 +78,24 @@ public class JDataStoreDictionary
             buf.append("CHAR_LENGTH(");
             str.appendTo(buf);
             buf.append(")");
-        } else
+        } else {
             length.appendTo(buf);
+        }
         buf.append(" - (");
         start.appendTo(buf);
         buf.append(" - 1)))");
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("(POSITION(");
         find.appendTo(buf);
         buf.append(" IN ");
-        if (start != null)
+        if (start != null) {
             substring(buf, str, start, null);
-        else
+        } else {
             str.appendTo(buf);
+        }
         buf.append(")");
         if (start != null) {
             buf.append(" - 1 + ");
@@ -106,13 +105,11 @@ public class JDataStoreDictionary
     }
 
     @Override
-    public OpenJPAException newStoreException(String msg, SQLException[] causes,
-        Object failed) {
+    public OpenJPAException newStoreException(String msg, SQLException[] causes, Object failed) {
         OpenJPAException ke = super.newStoreException(msg, causes, failed);
         if (ke instanceof ReferentialIntegrityException
-            && causes[0].getMessage().indexOf("Duplicate key value for") > -1) {
-            ((ReferentialIntegrityException) ke).setIntegrityViolation
-                (ReferentialIntegrityException.IV_UNIQUE);
+                && causes[0].getMessage().indexOf("Duplicate key value for") > -1) {
+            ((ReferentialIntegrityException) ke).setIntegrityViolation(ReferentialIntegrityException.IV_UNIQUE);
         }
         return ke;
     }

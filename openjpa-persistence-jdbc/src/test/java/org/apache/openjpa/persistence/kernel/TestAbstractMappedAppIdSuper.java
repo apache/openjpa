@@ -27,56 +27,51 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
-
-
 public class TestAbstractMappedAppIdSuper extends BaseKernelTest {
 
-
     /* Fix Me - aokeke - Takes so much time to run */
-//    @Test void querySubclassWithDifferentIdClass()
-//    throws Exception {
-//        ConcreteMappedAppIdSub pc = new ConcreteMappedAppIdSub();
-//        String pk = String.valueOf(System.currentTimeMillis());
-//        pc.setPk(pk);
-//        pc.setName("name");
-//
-//        OpenJPAEntityManager pm = getPM();
-//        pm.begin();
-//        pm.persist(pc);
-//        pm.commit();
-//        String pkd = pc.getPk();
-//        Object oid = pm.getObjectId(pc);
-//        endEm(pm,());
-//
-//        pm = getPM();
-//        String query = "SELECT DISTINCT o FROM ConcreteMappedAppIdSub o "
-//                + "WHERE o.pk = :p ";
-//        OpenJPAQuery q = pm.createQuery(query);
-//
-//        OpenJPAQuery q = pm.createNativeQuery(
-//                "pk == :p", ConcreteMappedAppIdSub.class);
-//        //FIXME jthomas
-//
-//        try
-//        {
-//            pc = (ConcreteMappedAppIdSub) q.setParameter("p", pkd)
-//                    .getSingleResult();
-//        }
-//        catch (RuntimeException re)
-//        {
-////            bug(1170, re, "Cannot query subclass of abstract mapped "
-////                    + "appid type.");
-////            return;
-//        }
-//
-//        assertNotNull(pc);
-//        assertEquals(pk, pc.getPk());
-//
-//        pm.begin();
-//        pm.remove(pc);
-//        pm.commit();
-//        endEm(pm,());
-//    }
+    //    @Test void querySubclassWithDifferentIdClass()
+    //    throws Exception {
+    //        ConcreteMappedAppIdSub pc = new ConcreteMappedAppIdSub();
+    //        String pk = String.valueOf(System.currentTimeMillis());
+    //        pc.setPk(pk);
+    //        pc.setName("name");
+    //
+    //        OpenJPAEntityManager pm = getPM();
+    //        pm.begin();
+    //        pm.persist(pc);
+    //        pm.commit();
+    //        String pkd = pc.getPk();
+    //        Object oid = pm.getObjectId(pc);
+    //        endEm(pm,());
+    //
+    //        pm = getPM();
+    //        String query = "SELECT DISTINCT o FROM ConcreteMappedAppIdSub o "
+    //                + "WHERE o.pk = :p ";
+    //        OpenJPAQuery q = pm.createQuery(query);
+    //
+    //        OpenJPAQuery q = pm.createNativeQuery(
+    //                "pk == :p", ConcreteMappedAppIdSub.class);
+    //        //FIXME jthomas
+    //
+    //        try
+    //        {
+    //            pc = (ConcreteMappedAppIdSub) q.setParameter("p", pkd)
+    //                    .getSingleResult();
+    //        }
+    //        catch (RuntimeException re)
+    //        {
+    ////            bug(1170, re, "Cannot query subclass of abstract mapped "
+    ////                    + "appid type.");
+    ////            return;
+    //        }
+    //
+    //        assertNotNull(pc);
+    //        assertEquals(pk, pc.getPk());
+    //
+    //        pm.begin();
+    //        pm.remove(pc);
+    //        pm.commit();
+    //        endEm(pm,());
+    //    }
 }

@@ -58,14 +58,12 @@ public class PNonTransDeletedState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return error("deleted", context);
     }
 
     @Override
-    PCState beforeNontransactionalWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeNontransactionalWrite(StateManagerImpl context, int field, boolean mutate) {
         return error("deleted", context);
     }
 

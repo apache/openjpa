@@ -62,9 +62,8 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInSelectClause() {
         try (EntityManager em = emf.createEntityManager()) {
             resetSQL();
-            List<?> result = em.createQuery(
-                "SELECT FUNCTION('UPPER', u.name) FROM CompUser u WHERE u.name = 'Bob'")
-                .getResultList();
+            List<?> result = em.createQuery("SELECT FUNCTION('UPPER', u.name) FROM CompUser u WHERE u.name = 'Bob'")
+                    .getResultList();
 
             assertEquals(List.of("BOB"), result);
             assertContainsSQL("UPPER(t0.name)");
@@ -75,8 +74,8 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInWhereClause() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> result = em.createQuery(
-                "SELECT u.name FROM CompUser u WHERE FUNCTION('UPPER', u.name) = 'ALICE'", String.class)
-                .getResultList();
+                            "SELECT u.name FROM CompUser u WHERE FUNCTION('UPPER', u.name) = 'ALICE'", String.class)
+                    .getResultList();
 
             assertEquals(List.of("Alice"), result);
         }
@@ -86,9 +85,9 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInArithmeticComparisonWithParameter() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> result = em.createQuery(
-                "SELECT u.name FROM CompUser u WHERE FUNCTION('ABS', u.age - 40) < :diff", String.class)
-                .setParameter("diff", 10)
-                .getResultList();
+                            "SELECT u.name FROM CompUser u WHERE FUNCTION('ABS', u.age - 40) < :diff", String.class)
+                    .setParameter("diff", 10)
+                    .getResultList();
 
             assertEquals(List.of("Alice"), result);
         }
@@ -98,10 +97,9 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionWithSeveralArguments() {
         try (EntityManager em = emf.createEntityManager()) {
             resetSQL();
-            List<?> result = em.createQuery(
-                "SELECT FUNCTION('COALESCE', u.computerName, u.name) FROM CompUser u "
-                    + "WHERE u.name = 'Bob'")
-                .getResultList();
+            List<?> result = em.createQuery("SELECT FUNCTION('COALESCE', u.computerName, u.name) FROM CompUser u "
+                            + "WHERE u.name = 'Bob'")
+                    .getResultList();
 
             assertEquals(List.of("pc1"), result);
             assertContainsSQL("COALESCE(t0.compName, t0.name)");
@@ -112,8 +110,8 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInOrderBy() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> result = em.createQuery(
-                "SELECT u.name FROM CompUser u ORDER BY FUNCTION('ABS', u.age - 30)", String.class)
-                .getResultList();
+                            "SELECT u.name FROM CompUser u ORDER BY FUNCTION('ABS', u.age - 30)", String.class)
+                    .getResultList();
 
             assertEquals(List.of("Alice", "Bob"), result);
         }
@@ -127,14 +125,14 @@ class TestFunctionInvocation extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             // the SQL of a function call depends on this setting: check the database's own variant and the one
             // without casts, with a different query text each time so that the cached SQL is not reused
-            boolean[] variants = requiresCast ? new boolean[] { true, false } : new boolean[] { false };
+            boolean[] variants = requiresCast ? new boolean[] {true, false} : new boolean[] {false};
             for (boolean cast : variants) {
                 dict.requiresCastForMathFunctions = cast;
                 resetSQL();
                 List<String> result = em.createQuery(
-                    "SELECT u.name FROM CompUser u WHERE u.age < FUNCTION('PI') * " + (cast ? 10 : 11),
-                    String.class)
-                    .getResultList();
+                                "SELECT u.name FROM CompUser u WHERE u.age < FUNCTION('PI') * " + (cast ? 10 : 11),
+                                String.class)
+                        .getResultList();
 
                 assertEquals(List.of("Bob"), result);
                 assertContainsSQL("PI()");
@@ -148,9 +146,9 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInInExpression() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> result = em.createQuery(
-                "SELECT u.name FROM CompUser u WHERE FUNCTION('UPPER', u.name) IN ('BOB', 'CAROL')",
-                String.class)
-                .getResultList();
+                            "SELECT u.name FROM CompUser u WHERE FUNCTION('UPPER', u.name) IN ('BOB', 'CAROL')",
+                            String.class)
+                    .getResultList();
 
             assertEquals(List.of("Bob"), result);
         }
@@ -160,9 +158,10 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     void functionInNullComparison() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> result = em.createQuery(
-                "SELECT u.name FROM CompUser u WHERE FUNCTION('COALESCE', u.computerName, u.name) IS NOT NULL "
-                    + "ORDER BY u.name", String.class)
-                .getResultList();
+                            "SELECT u.name FROM CompUser u WHERE FUNCTION('COALESCE', u.computerName, u.name) IS NOT NULL "
+                                    + "ORDER BY u.name",
+                            String.class)
+                    .getResultList();
 
             assertEquals(List.of("Alice", "Bob"), result);
         }
@@ -184,8 +183,10 @@ class TestFunctionInvocation extends SQLListenerTestCase {
     @Test
     void functionNameMustBeAnIdentifier() {
         try (EntityManager em = emf.createEntityManager()) {
-            ArgumentException e = assertThrows(ArgumentException.class, () -> em.createQuery(
-                "SELECT FUNCTION('UPPER(u.name) --', u.name) FROM CompUser u").getResultList());
+            ArgumentException e = assertThrows(
+                    ArgumentException.class,
+                    () -> em.createQuery("SELECT FUNCTION('UPPER(u.name) --', u.name) FROM CompUser u")
+                            .getResultList());
             assertTrue(e.getMessage().contains("is not a valid function name"), e.getMessage());
         }
     }

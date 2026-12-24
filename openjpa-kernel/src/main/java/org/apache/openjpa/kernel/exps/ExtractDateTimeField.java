@@ -34,10 +34,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * Extract the field value of a temporal type
  *
  */
-class ExtractDateTimeField
-    extends Val {
+class ExtractDateTimeField extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final DateTimeExtractField _field;
     private final Val _val;
@@ -60,12 +58,10 @@ class ExtractDateTimeField
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
 
         Object r = _val.eval(candidate, orig, ctx, params);
         if (r == null) {
@@ -97,11 +93,9 @@ class ExtractDateTimeField
         } else if (r instanceof Timestamp ts) {
             return ts.toLocalDateTime();
         } else if (r instanceof java.util.Date date) {
-            return LocalDateTime.ofInstant(date.toInstant(),
-                ZoneId.systemDefault());
+            return LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
         } else if (r instanceof Calendar cal) {
-            return LocalDateTime.ofInstant(cal.toInstant(),
-                cal.getTimeZone().toZoneId());
+            return LocalDateTime.ofInstant(cal.toInstant(), cal.getTimeZone().toZoneId());
         } else if (r instanceof Instant instant) {
             return LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
         } else if (r instanceof Temporal temporal) {
@@ -117,4 +111,3 @@ class ExtractDateTimeField
         visitor.exit(this);
     }
 }
-

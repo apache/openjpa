@@ -24,48 +24,47 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-class UnaryExpressionPredicate extends AbstractVisitable
-	implements Predicate, Visitable {
-	
+class UnaryExpressionPredicate extends AbstractVisitable implements Predicate, Visitable {
+
     private static final long serialVersionUID = 1L;
     protected final Expression _e;
-	protected final UnaryConditionalOperator _op;
-	private final UnaryConditionalOperator _nop;
+    protected final UnaryConditionalOperator _op;
+    private final UnaryConditionalOperator _nop;
 
-    public UnaryExpressionPredicate(Expression e, UnaryConditionalOperator op,
-		UnaryConditionalOperator nop) {
-		this._e   = e;
-		this._op  = op;
-		this._nop = nop;
-	}
+    public UnaryExpressionPredicate(Expression e, UnaryConditionalOperator op, UnaryConditionalOperator nop) {
+        this._e = e;
+        this._op = op;
+        this._nop = nop;
+    }
 
-	public Expression getOperand() {
-		return _e;
-	}
+    public Expression getOperand() {
+        return _e;
+    }
 
-	public UnaryConditionalOperator getOperator() {
-		return _op;
-	}
+    public UnaryConditionalOperator getOperator() {
+        return _op;
+    }
 
-	@Override
+    @Override
     public Predicate and(Predicate predicate) {
-		return new AndPredicate(this, predicate);
-	}
+        return new AndPredicate(this, predicate);
+    }
 
-	@Override
+    @Override
     public Predicate or(Predicate predicate) {
-		return new OrPredicate(this, predicate);
-	}
+        return new OrPredicate(this, predicate);
+    }
 
-	@Override
+    @Override
     public Predicate not() {
-		if (_nop == null)
+        if (_nop == null) {
             throw new UnsupportedOperationException(this.toString());
-		return new UnaryExpressionPredicate(_e, _nop, _op);
-	}
+        }
+        return new UnaryExpressionPredicate(_e, _nop, _op);
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		return _op + "(" + ((ExpressionImpl)_e).asExpression(ctx) + ")";
-	}
+        return _op + "(" + ((ExpressionImpl) _e).asExpression(ctx) + ")";
+    }
 }

@@ -24,13 +24,11 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.persistence.query.SimpleEntity;
 import org.junit.jupiter.api.BeforeEach;
 
-class TestEnhancedInstanceBrokerSerialization
-    extends AbstractBrokerSerializationTest<SimpleEntity> {
+class TestEnhancedInstanceBrokerSerialization extends AbstractBrokerSerializationTest<SimpleEntity> {
 
     @BeforeEach
     public void setUp() {
-        assertTrue(
-            PersistenceCapable.class.isAssignableFrom(SimpleEntity.class));
+        assertTrue(PersistenceCapable.class.isAssignableFrom(SimpleEntity.class));
         super.setUp();
     }
 

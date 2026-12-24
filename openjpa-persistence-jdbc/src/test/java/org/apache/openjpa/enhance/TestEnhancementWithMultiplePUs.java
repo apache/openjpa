@@ -29,21 +29,19 @@ import java.util.List;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
 import org.apache.openjpa.lib.conf.Configurations;
-import org.apache.openjpa.util.asm.AsmHelper;
-import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.lib.util.Options;
 import org.apache.openjpa.lib.util.TemporaryClassLoader;
 import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.persistence.test.AbstractCachedEMFTestCase;
+import org.apache.openjpa.util.asm.AsmHelper;
+import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.util.asm.ClassNodeTracker;
 import org.apache.openjpa.util.asm.EnhancementClassLoader;
 import org.apache.openjpa.util.asm.EnhancementProject;
 import org.apache.xbean.asm9.Type;
 import org.junit.jupiter.api.Test;
 
-
-class TestEnhancementWithMultiplePUs
-    extends AbstractCachedEMFTestCase {
+class TestEnhancementWithMultiplePUs extends AbstractCachedEMFTestCase {
 
     @Test
     void explicitEnhancementWithClassNotInFirstPU() throws Exception {
@@ -61,11 +59,15 @@ class TestEnhancementWithMultiplePUs
 
         assertEquals(PCEnhancer.ENHANCE_PC, enhancer.run());
 
-        assertTrue(enhancer.getPCBytecode().getClassNode().interfaces.contains(Type.getInternalName(PersistenceCapable.class)));
+        assertTrue(enhancer.getPCBytecode()
+                .getClassNode()
+                .interfaces
+                .contains(Type.getInternalName(PersistenceCapable.class)));
 
         // load the Class<?> for real.
         EnhancementProject finalProject = new EnhancementProject();
-        EnhancementClassLoader finalLoader = new EnhancementClassLoader(finalProject, this.getClass().getClassLoader());
+        EnhancementClassLoader finalLoader =
+                new EnhancementClassLoader(finalProject, this.getClass().getClassLoader());
         final byte[] classBytes2 = AsmHelper.toByteArray(enhancer.getPCBytecode());
 
         // this is just to make the ClassLoader aware of the bytecode for the enhanced class
@@ -78,18 +80,18 @@ class TestEnhancementWithMultiplePUs
 
     private ClassNodeTracker assertNotPC(ClassLoader loader, EnhancementProject project, String className) {
         ClassNodeTracker bc = project.loadClass(className, loader);
-        assertTrue(bc.getClassNode().interfaces == null || !bc.getClassNode().interfaces.contains(Type.getInternalName(PersistenceCapable.class)),
-            className + " must not be enhanced already; it was.");
+        assertTrue(
+                bc.getClassNode().interfaces == null
+                        || !bc.getClassNode().interfaces.contains(Type.getInternalName(PersistenceCapable.class)),
+                className + " must not be enhanced already; it was.");
         return bc;
     }
 
     @Test
-    void enhancementOfSecondPUWithClassNotInFirstPU()
-        throws Exception {
+    void enhancementOfSecondPUWithClassNotInFirstPU() throws Exception {
         OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
         Options opts = new Options();
-        opts.setProperty("p",
-            "META-INF/persistence.xml#second-persistence-unit");
+        opts.setProperty("p", "META-INF/persistence.xml#second-persistence-unit");
         Configurations.populateConfiguration(conf, opts);
         MetaDataRepository repos = conf.getMetaDataRepositoryInstance();
         ClassLoader loader = new TemporaryClassLoader(getClass().getClassLoader());
@@ -111,8 +113,7 @@ class TestEnhancementWithMultiplePUs
             }
         };
 
-        PCEnhancer.run(conf, null, new PCEnhancer.Flags(), repos, writer,
-            loader);
+        PCEnhancer.run(conf, null, new PCEnhancer.Flags(), repos, writer, loader);
 
         // ensure that we don't attempt to process classes listed in other PUs
         assertEquals(1, written.size());
@@ -122,8 +123,7 @@ class TestEnhancementWithMultiplePUs
     }
 
     @Test
-    void enhancementOfAllPUsWithinAResource()
-        throws Exception {
+    void enhancementOfAllPUsWithinAResource() throws Exception {
         OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
         Options opts = new Options();
         opts.setProperty("p", "META-INF/persistence.xml");
@@ -133,10 +133,8 @@ class TestEnhancementWithMultiplePUs
         EnhancementProject project = new EnhancementProject();
 
         // make sure that the classes is not already enhanced for some reason
-        assertNotPC(loader, project,
-            "org.apache.openjpa.enhance.UnenhancedBootstrapInstance");
-        assertNotPC(loader, project,
-            "org.apache.openjpa.enhance.UnenhancedBootstrapInstance2");
+        assertNotPC(loader, project, "org.apache.openjpa.enhance.UnenhancedBootstrapInstance");
+        assertNotPC(loader, project, "org.apache.openjpa.enhance.UnenhancedBootstrapInstance2");
 
         // build up a writer that just stores to a list so that we don't
         // mutate the disk.
@@ -156,20 +154,20 @@ class TestEnhancementWithMultiplePUs
         // This test tries to enhance all persistent types in the classpath and that
         // can be problematic for tests which include entities that this test should
         // not attempt to enhance.
-        opts.setProperty("MetaDataRepository",
-            "org.apache.openjpa.enhance.RestrictedMetaDataRepository(excludedTypes=" +
-            "\"org.apache.openjpa.persistence.jdbc.annotations.UnenhancedMixedAccess," +
-            "org.apache.openjpa.idtool.RecordsPerYear," +
-            // need their auto-apply converters, which are not listed in any PU
-            "org.apache.openjpa.persistence.conversion.autoapply.UnenhancedAutoApplyBasicEntity," +
-            "org.apache.openjpa.persistence.conversion.autoapply.UnenhancedAutoApplyInterfaceEntity\")");
+        opts.setProperty(
+                "MetaDataRepository",
+                "org.apache.openjpa.enhance.RestrictedMetaDataRepository(excludedTypes="
+                        + "\"org.apache.openjpa.persistence.jdbc.annotations.UnenhancedMixedAccess,"
+                        + "org.apache.openjpa.idtool.RecordsPerYear,"
+                        +
+                        // need their auto-apply converters, which are not listed in any PU
+                        "org.apache.openjpa.persistence.conversion.autoapply.UnenhancedAutoApplyBasicEntity,"
+                        + "org.apache.openjpa.persistence.conversion.autoapply.UnenhancedAutoApplyInterfaceEntity\")");
         opts.put(PCEnhancer.class.getName() + "#bytecodeWriter", writer);
         PCEnhancer.run(null, opts);
 
         // ensure that we do process the classes listed in the PUs
-        assertTrue(written.contains(
-            "org/apache/openjpa/enhance/UnenhancedBootstrapInstance"));
-        assertTrue(written.contains(
-            "org/apache/openjpa/enhance/UnenhancedBootstrapInstance2"));
+        assertTrue(written.contains("org/apache/openjpa/enhance/UnenhancedBootstrapInstance"));
+        assertTrue(written.contains("org/apache/openjpa/enhance/UnenhancedBootstrapInstance2"));
     }
 }

@@ -98,106 +98,106 @@ public interface PreparedQueryCache extends Configurable {
      */
     PreparedQuery initialize(String key, Object executionResult);
 
-	/**
-	 * Get a map view of the cached queries indexed by identifier.
-	 */
-	Map<String, String> getMapView();
+    /**
+     * Get a map view of the cached queries indexed by identifier.
+     */
+    Map<String, String> getMapView();
 
-	/**
-	 * Cache the given PreparedQuery.
-	 * The key is the identifier of the given PreparedQuery itself.
-	 * The query must not be cached if either the key matches any exclusion
-	 * pattern or the key has been marked non-cachable.
-	 *
+    /**
+     * Cache the given PreparedQuery.
+     * The key is the identifier of the given PreparedQuery itself.
+     * The query must not be cached if either the key matches any exclusion
+     * pattern or the key has been marked non-cachable.
+     *
      * @return true if the given query is cached. false if it can not be cached
-	 * due to exclusion.
-	 *
-	 * @see #markUncachable(String, Exclusion)
-	 * @see #setExcludes(String)
-	 * @see #addExclusionPattern(String)
-	 */
-	boolean cache(PreparedQuery q);
+     * due to exclusion.
+     *
+     * @see #markUncachable(String, Exclusion)
+     * @see #setExcludes(String)
+     * @see #addExclusionPattern(String)
+     */
+    boolean cache(PreparedQuery q);
 
-	/**
-	 * Remove the PreparedQuery with the given identifier from this cache.
-	 */
-	boolean invalidate(String id);
+    /**
+     * Remove the PreparedQuery with the given identifier from this cache.
+     */
+    boolean invalidate(String id);
 
-	/**
-	 * Get the PreparedQuery with the given identifier if it exists. null
-	 * otherwise.
-	 */
-	PreparedQuery get(String id);
+    /**
+     * Get the PreparedQuery with the given identifier if it exists. null
+     * otherwise.
+     */
+    PreparedQuery get(String id);
 
-	/**
-	 * Affirms if a PreparedQuery can be cached against the given key.
-	 *
+    /**
+     * Affirms if a PreparedQuery can be cached against the given key.
+     *
      * @return Boolean.FALSE if the given key is explicitly marked before as not
-	 * be cached or matches any of the exclusion patterns.
-	 * Boolean.TRUE if the given key currently exists in the cache.
+     * be cached or matches any of the exclusion patterns.
+     * Boolean.TRUE if the given key currently exists in the cache.
      * Otherwise, return null implying this receiver can not determine whether
-	 * this key can be cached on not.
-	 *
-	 */
-	Boolean isCachable(String id);
+     * this key can be cached on not.
+     *
+     */
+    Boolean isCachable(String id);
 
-	/**
-	 * Marks the given key as not amenable to caching.
+    /**
+     * Marks the given key as not amenable to caching.
      * Explicit marking helps to avoid repeated computational cost of
      * determining whether a query can be cached or not.
-	 *
-	 * @param id is the key to be excluded
-	 * @param exclusion directs whether exclusion is irreversible or not.
-	 *
+     *
+     * @param id is the key to be excluded
+     * @param exclusion directs whether exclusion is irreversible or not.
+     *
      * @return The value for the given key if it had been cached before. null
-	 * otherwise.
-	 */
-	PreparedQuery markUncachable(String id, Exclusion exclusion);
+     * otherwise.
+     */
+    PreparedQuery markUncachable(String id, Exclusion exclusion);
 
-	/**
-	 * Returns the exclusion status of if the given query key.
-	 *
-	 * @return null implies that the key is not excluded.
-	 */
-	Exclusion isExcluded(String id);
+    /**
+     * Returns the exclusion status of if the given query key.
+     *
+     * @return null implies that the key is not excluded.
+     */
+    Exclusion isExcluded(String id);
 
-	/**
-	 * Gets the exclusion patterns.
-	 */
-	List<Exclusion> getExcludes();
+    /**
+     * Gets the exclusion patterns.
+     */
+    List<Exclusion> getExcludes();
 
-	/**
-	 * Sets one or more exclusion regular expression patterns separated by
+    /**
+     * Sets one or more exclusion regular expression patterns separated by
      * semicolon. Any existing cache entry whose key matches any of the given
-	 * pattern will be marked non-cachable in a reversible manner.
-	 */
-	void setExcludes(String excludes);
+     * pattern will be marked non-cachable in a reversible manner.
+     */
+    void setExcludes(String excludes);
 
-	/**
+    /**
      * Adds the given pattern to the list of excluded patterns. Any existing
-	 * cache entry whose key matches the given pattern will be marked
-	 * non-cachable in a reversible manner.
-	 */
-	void addExclusionPattern(String pattern);
+     * cache entry whose key matches the given pattern will be marked
+     * non-cachable in a reversible manner.
+     */
+    void addExclusionPattern(String pattern);
 
-	/**
-	 * Removes the given pattern from the list of excluded patterns.
-	 * Any excluded key that matches the given pattern can now be cached
-	 * again, unless it has been marked non-cachable explicitly.
-	 *
-	 * @see #markUncachable(String, Exclusion)
-	 */
-	void removeExclusionPattern(String pattern);
+    /**
+     * Removes the given pattern from the list of excluded patterns.
+     * Any excluded key that matches the given pattern can now be cached
+     * again, unless it has been marked non-cachable explicitly.
+     *
+     * @see #markUncachable(String, Exclusion)
+     */
+    void removeExclusionPattern(String pattern);
 
-	/**
-	 * Clears all cached queries.
-	 */
-	void clear();
+    /**
+     * Clears all cached queries.
+     */
+    void clear();
 
-	/**
-	 * Enable/disable gathering of statistics.
-	 *
-	 */
+    /**
+     * Enable/disable gathering of statistics.
+     *
+     */
     void setEnableStatistics(boolean enable);
 
     /**
@@ -206,36 +206,36 @@ public interface PreparedQueryCache extends Configurable {
      */
     boolean getEnableStatistics();
 
-	/**
-	 * Gets the simple statistics for executed queries.
-	 * If the statistics gathering is disabled, an empty statistics is returned.
-	 */
-	QueryStatistics<String> getStatistics();
+    /**
+     * Gets the simple statistics for executed queries.
+     * If the statistics gathering is disabled, an empty statistics is returned.
+     */
+    QueryStatistics<String> getStatistics();
 
-	/**
-	 * A structure to describe the strength and reason for excluding a query from the cache.
-	 *
-	 */
-	public interface Exclusion {
-	    /**
-	     * Affirms if this exclusion is strong i.e. can never be reversed.
-	     */
-	    boolean isStrong();
+    /**
+     * A structure to describe the strength and reason for excluding a query from the cache.
+     *
+     */
+    interface Exclusion {
+        /**
+         * Affirms if this exclusion is strong i.e. can never be reversed.
+         */
+        boolean isStrong();
 
-	    /**
-	     * Gets the human-readable reason for excluding this query from being cached.
-	     */
-	    String getReason();
+        /**
+         * Gets the human-readable reason for excluding this query from being cached.
+         */
+        String getReason();
 
-	    /**
-	     * The pattern (either the exact query string or a regular expression) that
-	     * denotes this exclusion.
-	     */
-	    String getPattern();
+        /**
+         * The pattern (either the exact query string or a regular expression) that
+         * denotes this exclusion.
+         */
+        String getPattern();
 
-	    /**
-	     * Affirms if this exclusion matches the given identifier.
-	     */
-	    boolean matches(String id);
-	}
+        /**
+         * Affirms if this exclusion matches the given identifier.
+         */
+        boolean matches(String id);
+    }
 }

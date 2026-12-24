@@ -26,6 +26,4 @@ package org.apache.openjpa.lib.util.testlocalizer;
  *
  * @author Abe White
  */
-public class LocalizerTestHelper {
-
-}
+public class LocalizerTestHelper {}

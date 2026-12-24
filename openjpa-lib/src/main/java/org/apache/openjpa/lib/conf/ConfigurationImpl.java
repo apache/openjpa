@@ -100,8 +100,7 @@ import org.apache.openjpa.lib.util.StringUtil;
  *
  * @author Abe White
  */
-public class ConfigurationImpl
-    implements Configuration, Externalizable, ValueListener {
+public class ConfigurationImpl implements Configuration, Externalizable, ValueListener {
 
     private static final String SEP = J2DoPrivHelper.getLineSeparator();
 
@@ -128,10 +127,9 @@ public class ConfigurationImpl
     // An additional (and optional) classloader to load custom plugins.
     private ClassLoader _userCL;
 
-    //Ant task needs to defer the resource loading
-    //until the classpath setting is loaded properly
+    // Ant task needs to defer the resource loading
+    // until the classpath setting is loaded properly
     private boolean _deferResourceLoading = false;
-
 
     /**
      * Default constructor. Attempts to load default properties through
@@ -150,7 +148,7 @@ public class ConfigurationImpl
         setProductName("openjpa");
 
         logFactoryPlugin = addPlugin("Log", true);
-        String[] aliases = new String[]{
+        String[] aliases = new String[] {
             "true", LogFactoryImpl.class.getName(),
             "openjpa", LogFactoryImpl.class.getName(),
             "commons", "org.apache.openjpa.lib.log.CommonsLogFactory",
@@ -168,8 +166,9 @@ public class ConfigurationImpl
 
         id = addString("Id");
 
-        if (loadGlobals)
+        if (loadGlobals) {
             loadGlobals();
+        }
     }
 
     /**
@@ -181,14 +180,15 @@ public class ConfigurationImpl
         loader.addClassLoader(Thread.currentThread().getContextClassLoader());
         loader.addClassLoader(getClass().getClassLoader());
         ConfigurationProvider provider = ProductDerivations.loadGlobals(loader);
-        if (provider != null)
+        if (provider != null) {
             provider.setInto(this);
+        }
 
         // let system properties override other globals
         try {
             Properties systemProperties = System.getProperties();
             HashMap sysPropHM = null;
-            synchronized(systemProperties) {
+            synchronized (systemProperties) {
                 // Prevent concurrent modification of systemProperties until HashMap ctor is completed.
                 sysPropHM = new HashMap(systemProperties);
             }
@@ -200,8 +200,9 @@ public class ConfigurationImpl
         _globals = true;
         if (provider == null) {
             Log log = getConfigurationLog();
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("no-default-providers"));
+            }
             return false;
         }
         return true;
@@ -219,8 +220,9 @@ public class ConfigurationImpl
 
     @Override
     public LogFactory getLogFactory() {
-        if (logFactoryPlugin.get() == null)
+        if (logFactoryPlugin.get() == null) {
             logFactoryPlugin.instantiate(LogFactory.class, this);
+        }
         return (LogFactory) logFactoryPlugin.get();
     }
 
@@ -276,14 +278,16 @@ public class ConfigurationImpl
      */
     @Override
     public Value getValue(String property) {
-        if (property == null)
+        if (property == null) {
             return null;
+        }
 
         // search backwards so that custom values added after construction
         // are found quickly, since this will be the std way of accessing them
-        for (int i = _vals.size()-1; i >= 0; i--) {
-            if (_vals.get(i).matches(property))
+        for (int i = _vals.size() - 1; i >= 0; i--) {
+            if (_vals.get(i).matches(property)) {
                 return _vals.get(i);
+            }
         }
         return null;
     }
@@ -291,7 +295,7 @@ public class ConfigurationImpl
     @Override
     public void setReadOnly(int newState) {
         if (newState >= _readOnlyState) {
-        	_readOnlyState = newState;
+            _readOnlyState = newState;
         }
     }
 
@@ -310,10 +314,11 @@ public class ConfigurationImpl
         String getterName;
         Method getter;
         Object getterTarget;
-        for(Value val : _vals) {
+        for (Value val : _vals) {
             getterName = val.getInstantiatingGetter();
-            if (getterName == null)
+            if (getterName == null) {
                 continue;
+            }
 
             getterTarget = this;
             if (getterName.startsWith("this.")) {
@@ -322,61 +327,68 @@ public class ConfigurationImpl
             }
 
             try {
-                getter = getterTarget.getClass().getMethod(getterName,
-                    (Class[]) null);
+                getter = getterTarget.getClass().getMethod(getterName, (Class[]) null);
                 getter.invoke(getterTarget, (Object[]) null);
             } catch (Throwable t) {
-                if (t instanceof InvocationTargetException)
+                if (t instanceof InvocationTargetException) {
                     t = ((InvocationTargetException) t).getTargetException();
+                }
                 if (errs == null) {
                     errs = new StringWriter();
                     stack = new PrintWriter(errs);
-                } else
+                } else {
                     errs.write(SEP);
+                }
                 t.printStackTrace(stack);
                 stack.flush();
             }
         }
-        if (errs != null)
-            throw new RuntimeException(_loc.get("get-prop-errs",
-                errs.toString()).getMessage());
+        if (errs != null) {
+            throw new RuntimeException(
+                    _loc.get("get-prop-errs", errs.toString()).getMessage());
+        }
     }
 
     @Override
     public boolean isReadOnly() {
-        return _readOnlyState==INIT_STATE_FROZEN;
+        return _readOnlyState == INIT_STATE_FROZEN;
     }
 
     @Override
     public void addPropertyChangeListener(PropertyChangeListener listener) {
-        if (_changeSupport == null)
+        if (_changeSupport == null) {
             _changeSupport = new PropertyChangeSupport(this);
+        }
         _changeSupport.addPropertyChangeListener(listener);
     }
 
     @Override
     public void removePropertyChangeListener(PropertyChangeListener listener) {
-        if (_changeSupport != null)
+        if (_changeSupport != null) {
             _changeSupport.removePropertyChangeListener(listener);
+        }
     }
 
     @Override
     public void valueChanged(Value val) {
-        if (_changeSupport == null && _props == null)
+        if (_changeSupport == null && _props == null) {
             return;
+        }
 
         String newString = val.getString();
-        if (_changeSupport != null)
+        if (_changeSupport != null) {
             _changeSupport.firePropertyChange(val.getProperty(), null, newString);
+        }
 
         // keep cached props up to date
         if (_props != null) {
-            if (newString == null)
+            if (newString == null) {
                 Configurations.removeProperty(val.getProperty(), _props);
-            else if (Configurations.containsProperty(val, _props)
-                || val.getDefault() == null
-                || !val.getDefault().equals(newString))
+            } else if (Configurations.containsProperty(val, _props)
+                    || val.getDefault() == null
+                    || !val.getDefault().equals(newString)) {
                 setValue(_props, val);
+            }
         }
     }
 
@@ -390,19 +402,19 @@ public class ConfigurationImpl
         preClose();
 
         ObjectValue val;
-        for(Value v : _vals) {
+        for (Value v : _vals) {
             if (v instanceof Closeable) {
                 try {
-                    ((Closeable)v).close();
-                }
-                catch (Exception e) {
+                    ((Closeable) v).close();
+                } catch (Exception e) {
                     // noop
                 }
                 continue;
             }
 
-            if (!(v  instanceof ObjectValue))
+            if (!(v instanceof ObjectValue)) {
                 continue;
+            }
 
             val = (ObjectValue) v;
             if (val.get() instanceof Closeable) {
@@ -421,8 +433,7 @@ public class ConfigurationImpl
      *
      * @since 0.9.7
      */
-    protected void preClose() {
-    }
+    protected void preClose() {}
 
     ///////////////////////////
     // BeanInfo implementation
@@ -460,8 +471,9 @@ public class ConfigurationImpl
 
     @Override
     public synchronized MethodDescriptor[] getMethodDescriptors() {
-        if (_mds != null)
+        if (_mds != null) {
             return _mds;
+        }
 
         PropertyDescriptor[] pds = getPropertyDescriptors();
         List<MethodDescriptor> descs = new ArrayList<>();
@@ -473,15 +485,15 @@ public class ConfigurationImpl
                 descs.add(new MethodDescriptor(read));
             }
         }
-        _mds = (MethodDescriptor[]) descs.
-            toArray(new MethodDescriptor[descs.size()]);
+        _mds = (MethodDescriptor[]) descs.toArray(new MethodDescriptor[descs.size()]);
         return _mds;
     }
 
     @Override
     public synchronized PropertyDescriptor[] getPropertyDescriptors() {
-        if (_pds != null)
+        if (_pds != null) {
             return _pds;
+        }
 
         _pds = new PropertyDescriptor[_vals.size()];
 
@@ -492,14 +504,15 @@ public class ConfigurationImpl
             try {
                 _pds[i] = getPropertyDescriptor(val);
             } catch (MissingResourceException | IntrospectionException mre) {
-                if (failures == null)
+                if (failures == null) {
                     failures = new ArrayList<>();
+                }
                 failures.add(val.getProperty());
             }
         }
-        if (failures != null)
-            throw new ParseException(_loc.get("invalid-property-descriptors",
-                failures));
+        if (failures != null) {
+            throw new ParseException(_loc.get("invalid-property-descriptors", failures));
+        }
 
         return _pds;
     }
@@ -507,54 +520,50 @@ public class ConfigurationImpl
     /**
      * Create a property descriptor for the given value.
      */
-    private PropertyDescriptor getPropertyDescriptor(Value val)
-        throws IntrospectionException {
+    private PropertyDescriptor getPropertyDescriptor(Value val) throws IntrospectionException {
         String prop = val.getProperty();
         prop = prop.substring(prop.lastIndexOf('.') + 1);
 
         // set up property descriptor
         PropertyDescriptor pd;
         try {
-            pd = new PropertyDescriptor(Introspector.decapitalize(prop),
-                getClass());
+            pd = new PropertyDescriptor(Introspector.decapitalize(prop), getClass());
         } catch (IntrospectionException ie) {
             // if there aren't any methods for this value(i.e., if it's a
             // dynamically-added value), then an IntrospectionException will
             // be thrown. Try to create a PD with no read or write methods.
-            pd = new PropertyDescriptor(Introspector.decapitalize(prop),
-                (Method) null, (Method) null);
+            pd = new PropertyDescriptor(Introspector.decapitalize(prop), (Method) null, (Method) null);
         }
         pd.setDisplayName(findLocalized(prop + "-name", true, val.getScope()));
-        pd.setShortDescription(findLocalized(prop + "-desc", true,
-            val.getScope()));
-        pd.setExpert("true".equals(findLocalized(prop + "-expert", false,
-            val.getScope())));
+        pd.setShortDescription(findLocalized(prop + "-desc", true, val.getScope()));
+        pd.setExpert("true".equals(findLocalized(prop + "-expert", false, val.getScope())));
 
         try {
-            pd.setReadMethod(getClass().getMethod("get"
-                + StringUtil.capitalize(prop), (Class[]) null));
-            pd.setWriteMethod(getClass().getMethod("set"
-                + StringUtil.capitalize(prop), new Class[]
-                { pd.getReadMethod().getReturnType() }));
+            pd.setReadMethod(getClass().getMethod("get" + StringUtil.capitalize(prop), (Class[]) null));
+            pd.setWriteMethod(getClass().getMethod("set" + StringUtil.capitalize(prop), new Class[] {
+                pd.getReadMethod().getReturnType()
+            }));
         } catch (Throwable t) {
             // if an error occurs, it might be because the value is a
             // dynamic property.
         }
 
         String type = findLocalized(prop + "-type", true, val.getScope());
-        if (type != null)
+        if (type != null) {
             pd.setValue(ATTRIBUTE_TYPE, type);
+        }
 
         String cat = findLocalized(prop + "-cat", false, val.getScope());
-        if (cat != null)
+        if (cat != null) {
             pd.setValue(ATTRIBUTE_CATEGORY, cat);
+        }
 
         pd.setValue(ATTRIBUTE_XML, toXMLName(prop));
 
-        String order = findLocalized(prop + "-displayorder", false,
-            val.getScope());
-        if (order != null)
+        String order = findLocalized(prop + "-displayorder", false, val.getScope());
+        if (order != null) {
             pd.setValue(ATTRIBUTE_ORDER, order);
+        }
 
         // collect allowed values from alias keys, listed values, and
         // interface implementors
@@ -562,28 +571,33 @@ public class ConfigurationImpl
         List<String> aliases = Collections.emptyList();
         if (val.getAliases() != null) {
             aliases = Arrays.asList(val.getAliases());
-            for (int i = 0; i < aliases.size(); i += 2)
+            for (int i = 0; i < aliases.size(); i += 2) {
                 allowed.add(aliases.get(i));
+            }
         }
-        String[] vals = StringUtil.split(findLocalized(prop
-            + "-values", false, val.getScope()), ",", 0);
-        for (String s : vals)
-            if (!aliases.contains(s))
+        String[] vals = StringUtil.split(findLocalized(prop + "-values", false, val.getScope()), ",", 0);
+        for (String s : vals) {
+            if (!aliases.contains(s)) {
                 allowed.add(s);
+            }
+        }
         try {
-            Class<?> intf = Class.forName(findLocalized(prop
-                + "-interface", true, val.getScope()), false,
-                getClass().getClassLoader());
+            Class<?> intf = Class.forName(
+                    findLocalized(prop + "-interface", true, val.getScope()),
+                    false,
+                    getClass().getClassLoader());
             pd.setValue(ATTRIBUTE_INTERFACE, intf.getName());
             String[] impls = Services.getImplementors(intf);
-            for (String impl : impls)
-                if (!aliases.contains(impl))
+            for (String impl : impls) {
+                if (!aliases.contains(impl)) {
                     allowed.add(impl);
+                }
+            }
         } catch (Throwable t) {
         }
-        if (!allowed.isEmpty())
-            pd.setValue(ATTRIBUTE_ALLOWED_VALUES, (String[]) allowed.toArray
-                (new String[allowed.size()]));
+        if (!allowed.isEmpty()) {
+            pd.setValue(ATTRIBUTE_ALLOWED_VALUES, (String[]) allowed.toArray(new String[allowed.size()]));
+        }
 
         return pd;
     }
@@ -605,8 +619,7 @@ public class ConfigurationImpl
             }
         }
 
-        for (Class cls = getClass(); cls != Object.class;
-            cls = cls.getSuperclass()) {
+        for (Class cls = getClass(); cls != Object.class; cls = cls.getSuperclass()) {
             loc = Localizer.forPackage(cls);
             try {
                 return loc.getFatal(key).getMessage();
@@ -614,8 +627,9 @@ public class ConfigurationImpl
             }
         }
 
-        if (fatal)
+        if (fatal) {
             throw new MissingResourceException(key, getClass().getName(), key);
+        }
         return null;
     }
 
@@ -637,12 +651,13 @@ public class ConfigurationImpl
         // the internal properties instance consistent to maintain equals and
         // hashcode contracts
         Map<String, String> clone;
-        if (_props == null)
+        if (_props == null) {
             clone = new TreeMap<>();
-        else if (_props instanceof Properties)
+        } else if (_props instanceof Properties) {
             clone = (Map) ((Properties) _props).clone();
-        else
+        } else {
             clone = new TreeMap<String, String>(_props);
+        }
 
         // if no existing properties or the properties should contain entries
         // with default values, add values to properties
@@ -651,24 +666,28 @@ public class ConfigurationImpl
             for (Value val : _vals) {
                 // NOTE: Following was removed to hide Value.INVISIBLE properties, like connectionPassword
                 // if key in existing properties, we already know value is up to date
-                //if (_props != null && Configurations.containsProperty(val, _props) && val.isVisible())
+                // if (_props != null && Configurations.containsProperty(val, _props) && val.isVisible())
                 //    continue;
                 str = val.getString();
-                if ((str != null && (storeDefaults || !str.equals(val.getDefault()))))
+                if ((str != null && (storeDefaults || !str.equals(val.getDefault())))) {
                     setValue(clone, val);
+                }
             }
-            if (_props == null)
+            if (_props == null) {
                 _props = new TreeMap(clone);
+            }
         }
         return clone;
     }
 
     @Override
     public void fromProperties(Map map) {
-        if (map == null || map.isEmpty())
+        if (map == null || map.isEmpty()) {
             return;
-        if (isReadOnly())
+        }
+        if (isReadOnly()) {
             throw new IllegalStateException(_loc.get("read-only").getMessage());
+        }
 
         // if the only previous call was to load defaults, forget them.
         // this way we preserve the original formatting of the user's props
@@ -680,25 +699,27 @@ public class ConfigurationImpl
         }
 
         // copy the input to avoid mutation issues
-        if (map instanceof HashMap)
+        if (map instanceof HashMap) {
             map = (Map) ((HashMap) map).clone();
-        else if (map instanceof Properties)
+        } else if (map instanceof Properties) {
             map = (Map) ((Properties) map).clone();
-        else
+        } else {
             map = new LinkedHashMap(map);
+        }
 
         Map remaining = new HashMap(map);
         boolean ser = true;
         Object o;
         for (Value val : _vals) {
             o = findValue(map, val);
-            if (o == null)
+            if (o == null) {
                 continue;
+            }
             if (o instanceof String) {
                 // OPENJPA-1830 Do not overwrite existing string values with "******"
-                if ((!Objects.equals((String) o, val.getString())) &&
-                        (!Objects.equals((String) o, Value.INVISIBLE)))
+                if ((!Objects.equals((String) o, val.getString())) && (!Objects.equals((String) o, Value.INVISIBLE))) {
                     val.setString((String) o);
+                }
             } else {
                 ser &= o instanceof Serializable;
                 val.setObject(o);
@@ -725,8 +746,9 @@ public class ConfigurationImpl
         }
 
         // cache properties
-        if (_props == null && ser)
+        if (_props == null && ser) {
             _props = map;
+        }
     }
 
     @Override
@@ -746,10 +768,11 @@ public class ConfigurationImpl
     @Override
     public Set<String> getPropertyKeys() {
         synchronized (_supportedKeys) {
-            if (_supportedKeys.size() == 0) {
+            if (_supportedKeys.isEmpty()) {
                 for (Value val : _vals) {
-                    if (val.isPrivate())
+                    if (val.isPrivate()) {
                         continue;
+                    }
                     List<String> keys = val.getPropertyKeys();
                     for (String key : keys) {
                         _supportedKeys.add(fixPrefix(key));
@@ -757,8 +780,8 @@ public class ConfigurationImpl
                 }
             }
         }
-        //OJ2257: Return a copy of _supportedKeys as calls to this method (e.g.
-        //BrokerImpl.getSupportedProperties()) may add to this set.
+        // OJ2257: Return a copy of _supportedKeys as calls to this method (e.g.
+        // BrokerImpl.getSupportedProperties()) may add to this set.
         return new TreeSet<>(_supportedKeys);
     }
 
@@ -768,14 +791,15 @@ public class ConfigurationImpl
      * <code>"java."</code>, <code>"javax."</code> and {@code "jakarta."}.
      */
     String fixPrefix(String key) {
-        return (key == null || hasKnownPrefix(key)) ? key : "openjpa."+key;
+        return (key == null || hasKnownPrefix(key)) ? key : "openjpa." + key;
     }
 
     boolean hasKnownPrefix(String key) {
         String[] prefixes = ProductDerivations.getConfigurationPrefixes();
         for (String prefix : prefixes) {
-            if (key.startsWith(prefix))
+            if (key.startsWith(prefix)) {
                 return true;
+            }
         }
         return false;
     }
@@ -799,8 +823,7 @@ public class ConfigurationImpl
                 key = "openjpa." + val.getProperty();
             }
         }
-        Object external = val.isHidden() ? Value.INVISIBLE :
-            val instanceof ObjectValue ? val.getString() : val.get();
+        Object external = val.isHidden() ? Value.INVISIBLE : val instanceof ObjectValue ? val.getString() : val.get();
         if (external == null) {
             // an alias can map its string form to a null internal value, such as
             // "false" for jdbc.SynchronizeMappings: keep the string form so the
@@ -819,8 +842,7 @@ public class ConfigurationImpl
         Object result = null;
         List<String> partialKeys = val.getPropertyKeys();
         for (String partialKey : partialKeys) {
-            String key = ProductDerivations.getConfigurationKey(
-                partialKey, map);
+            String key = ProductDerivations.getConfigurationKey(partialKey, map);
             if (map.containsKey(key)) {
                 // do not return immediately. Looping through all equivalent
                 // property names will detect if the Map contains multiple keys
@@ -836,24 +858,29 @@ public class ConfigurationImpl
      * Issue a warning that the specified property is not valid.
      */
     private void warnInvalidProperty(String propName) {
-        if (propName != null &&
-           (propName.startsWith("java.") || propName.startsWith("jakarta.persistence")|| propName.startsWith("sun.")))
+        if (propName != null
+                && (propName.startsWith("java.")
+                        || propName.startsWith("jakarta.persistence")
+                        || propName.startsWith("sun."))) {
             return;
-        if (!isInvalidProperty(propName))
+        }
+        if (!isInvalidProperty(propName)) {
             return;
+        }
         Log log = getConfigurationLog();
-        if (log == null || !log.isWarnEnabled())
+        if (log == null || !log.isWarnEnabled()) {
             return;
+        }
 
         // try to find the closest string to the invalid property
         // so that we can provide a hint in case of a misspelling
-        String closest = StringDistance.getClosestLevenshteinDistance
-            (propName, newPropertyList(), 15);
+        String closest = StringDistance.getClosestLevenshteinDistance(propName, newPropertyList(), 15);
 
-        if (closest == null)
+        if (closest == null) {
             log.warn(_loc.get("invalid-property", propName));
-        else
+        } else {
             log.warn(_loc.get("invalid-property-hint", propName, closest));
+        }
     }
 
     /**
@@ -862,7 +889,7 @@ public class ConfigurationImpl
     private Collection<String> newPropertyList() {
         String[] prefixes = ProductDerivations.getConfigurationPrefixes();
         List<String> l = new ArrayList<>(_vals.size() * prefixes.length);
-        for(Value v : _vals) {
+        for (Value v : _vals) {
             for (String prefix : prefixes) {
                 l.add(prefix + "." + v.getProperty());
             }
@@ -881,11 +908,12 @@ public class ConfigurationImpl
         String[] prefixes = ProductDerivations.getConfigurationPrefixes();
         for (String prefix : prefixes) {
             if (propName.toLowerCase(Locale.ENGLISH).startsWith(prefix)
-                && propName.length() > prefix.length() + 1
-                && propName.indexOf('.', prefix.length()) == prefix.length()
-                && propName.indexOf('.', prefix.length() + 1) == -1
-                && "openjpa".equals(prefix))
+                    && propName.length() > prefix.length() + 1
+                    && propName.indexOf('.', prefix.length()) == prefix.length()
+                    && propName.indexOf('.', prefix.length() + 1) == -1
+                    && "openjpa".equals(prefix)) {
                 return true;
+            }
         }
         return false;
     }
@@ -903,12 +931,13 @@ public class ConfigurationImpl
 
         if (!_deferResourceLoading) {
             String anchor = null;
-            if (resourceName.indexOf("#") != -1) {
-                anchor = resourceName.substring(resourceName.lastIndexOf("#") + 1);
+            if (resourceName.indexOf('#') != -1) {
+                anchor = resourceName.substring(resourceName.lastIndexOf('#') + 1);
                 resourceName = resourceName.substring(0, resourceName.length() - anchor.length() - 1);
             }
 
-            ProductDerivations.load(resourceName, anchor, getClass().getClassLoader()).setInto(this);
+            ProductDerivations.load(resourceName, anchor, getClass().getClassLoader())
+                    .setInto(this);
         }
 
         _auto = resourceName;
@@ -920,8 +949,7 @@ public class ConfigurationImpl
      * <code>propertiesFile</code> value with the name of a file.
      */
     public void setPropertiesFile(File file) throws IOException {
-        ProductDerivations.load(file, null, getClass().getClassLoader()).
-            setInto(this);
+        ProductDerivations.load(file, null, getClass().getClassLoader()).setInto(this);
         setDeferResourceLoading(false);
         _auto = file.toString();
     }
@@ -945,24 +973,28 @@ public class ConfigurationImpl
      */
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other == null)
+        }
+        if (other == null) {
             return false;
-        if (!getClass().equals(other.getClass()))
+        }
+        if (!getClass().equals(other.getClass())) {
             return false;
+        }
 
         // compare properties
         ConfigurationImpl conf = (ConfigurationImpl) other;
-        if (_vals.size() != conf.getValues().length)
-        	return false;
-        for(Value v : _vals) {
+        if (_vals.size() != conf.getValues().length) {
+            return false;
+        }
+        for (Value v : _vals) {
             String propName = v.getProperty();
-        	Value thisV = this.getValue(propName);
+            Value thisV = this.getValue(propName);
             Value thatV = conf.getValue(propName);
-        	if (!thisV.equals(thatV)) {
-        		return false;
-        	}
+            if (!thisV.equals(thatV)) {
+                return false;
+            }
         }
         return true;
     }
@@ -975,8 +1007,8 @@ public class ConfigurationImpl
     @Override
     public int hashCode() {
         int hash = 0;
-        for(Value v : _vals) {
-        	hash += v.hashCode();
+        for (Value v : _vals) {
+            hash += v.hashCode();
         }
         return hash;
     }
@@ -988,8 +1020,9 @@ public class ConfigurationImpl
      * be handled by a proper parser generator or regular expressions.
      */
     public static String toXMLName(String propName) {
-        if (propName == null)
+        if (propName == null) {
             return null;
+        }
         StringBuilder buf = new StringBuilder();
         char c;
         for (int i = 0; i < propName.length(); i++) {
@@ -998,20 +1031,22 @@ public class ConfigurationImpl
             // convert sequences of all-caps to downcase with dashes around
             // them. put a trailing cap that is followed by downcase into the
             // downcase word.
-            if (i != 0 && Character.isUpperCase(c)
-                && (Character.isLowerCase(propName.charAt(i-1))
-                || (i > 1 && i < propName.length() - 1
-                && Character.isUpperCase(propName.charAt(i-1))
-                && Character.isLowerCase(propName.charAt(i+1)))))
+            if (i != 0
+                    && Character.isUpperCase(c)
+                    && (Character.isLowerCase(propName.charAt(i - 1))
+                            || (i > 1
+                                    && i < propName.length() - 1
+                                    && Character.isUpperCase(propName.charAt(i - 1))
+                                    && Character.isLowerCase(propName.charAt(i + 1))))) {
                 buf.append('-');
+            }
 
             // surround sequences of digits with dashes.
             if (i != 0
-                && ((!Character.isLetter(c) && Character.isLetter(propName
-                    .charAt(i - 1)))
-                || (Character.isLetter(c) && !Character.isLetter(propName
-                    .charAt(i - 1)))))
+                    && ((!Character.isLetter(c) && Character.isLetter(propName.charAt(i - 1)))
+                            || (Character.isLetter(c) && !Character.isLetter(propName.charAt(i - 1))))) {
                 buf.append('-');
+            }
 
             buf.append(Character.toLowerCase(c));
         }
@@ -1024,8 +1059,7 @@ public class ConfigurationImpl
      */
     @Override
     @SuppressWarnings("unchecked")
-    public void readExternal(ObjectInput in)
-        throws IOException, ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         fromProperties((Map) in.readObject());
         _props = (Map) in.readObject();
         _globals = in.readBoolean();
@@ -1049,10 +1083,8 @@ public class ConfigurationImpl
     @Override
     public Object clone() {
         try {
-            Constructor cons = getClass().getConstructor
-                (new Class[]{ boolean.class });
-            ConfigurationImpl clone = (ConfigurationImpl) cons.newInstance
-                (new Object[]{ Boolean.FALSE });
+            Constructor cons = getClass().getConstructor(new Class[] {boolean.class});
+            ConfigurationImpl clone = (ConfigurationImpl) cons.newInstance(new Object[] {Boolean.FALSE});
             clone.fromProperties(toProperties(true));
             clone._props = (_props == null) ? null : new HashMap(_props);
             clone._globals = _globals;
@@ -1066,8 +1098,9 @@ public class ConfigurationImpl
 
     @Override
     public boolean removeValue(Value val) {
-        if (!_vals.remove(val))
+        if (!_vals.remove(val)) {
             return false;
+        }
         val.removeListener(this);
         return true;
     }
@@ -1163,11 +1196,11 @@ public class ConfigurationImpl
 
     @Override
     public ClassLoader getUserClassLoader() {
-    	return _userCL;
+        return _userCL;
     }
 
     @Override
     public void setUserClassLoader(ClassLoader cl) {
-    	_userCL = cl;
+        _userCL = cl;
     }
 }

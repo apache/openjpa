@@ -43,9 +43,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "ATTR_OVR_ENT")
-@AttributeOverrides({
-    @AttributeOverride(name = "name", column = @Column(name = "ENAME"))
-})
+@AttributeOverrides({@AttributeOverride(name = "name", column = @Column(name = "ENAME"))})
 @Access(AccessType.FIELD)
 public class AttrOverrideEntity implements java.io.Serializable {
 
@@ -57,14 +55,11 @@ public class AttrOverrideEntity implements java.io.Serializable {
     protected String name;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "ATTR_OVR_ADDR",
-        joinColumns = @JoinColumn(name = "ENT_ID"))
+    @CollectionTable(name = "ATTR_OVR_ADDR", joinColumns = @JoinColumn(name = "ENT_ID"))
     @OrderBy("zipCode DESC")
-    protected List<AttrOverrideEmbed> addresses =
-        new ArrayList<>();
+    protected List<AttrOverrideEmbed> addresses = new ArrayList<>();
 
-    public AttrOverrideEntity() {
-    }
+    public AttrOverrideEntity() {}
 
     public AttrOverrideEntity(String id, String name) {
         this.id = id;

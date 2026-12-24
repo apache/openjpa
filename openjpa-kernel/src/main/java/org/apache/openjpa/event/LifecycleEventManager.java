@@ -45,15 +45,13 @@ import org.apache.openjpa.util.InvalidStateException;
  * @author Abe White
  * @since 0.3.3
  */
-public class LifecycleEventManager
-    implements CallbackModes, Serializable {
+public class LifecycleEventManager implements CallbackModes, Serializable {
 
     private static final long serialVersionUID = 1L;
 
     private static final Exception[] EMPTY_EXCEPTIONS = new Exception[0];
 
-    private static final Localizer _loc = Localizer.forPackage(
-        LifecycleEventManager.class);
+    private static final Localizer _loc = Localizer.forPackage(LifecycleEventManager.class);
 
     private Map<Class<?>, ListenerList> _classListeners = null;
     private ListenerList _listeners = null;
@@ -64,7 +62,7 @@ public class LifecycleEventManager
     private boolean _firing = false;
     private boolean _fail = false;
     private boolean _failFast = false;
-    private boolean _activated = false;  // set to true once modified
+    private boolean _activated = false; // set to true once modified
 
     /**
      * Whether this LifeCycleEventManager has had at least one listener or callback
@@ -72,9 +70,9 @@ public class LifecycleEventManager
      * @return boolean
      */
     public boolean isActive(ClassMetaData meta) {
-        return _activated ||
-            meta.getLifecycleMetaData().is_activated() ||
-            meta.getRepository().is_systemListenersActivated();
+        return _activated
+                || meta.getLifecycleMetaData().is_activated()
+                || meta.getRepository().is_systemListenersActivated();
     }
 
     /**
@@ -96,10 +94,12 @@ public class LifecycleEventManager
      * array is null, register for all classes.
      */
     public synchronized void addListener(Object listener, Class<?>[] classes) {
-        if (listener == null)
+        if (listener == null) {
             return;
-        if (classes != null && classes.length == 0)
+        }
+        if (classes != null && classes.length == 0) {
             return;
+        }
         _activated = true;
         if (_firing) {
             _addListeners.add(listener);
@@ -108,14 +108,16 @@ public class LifecycleEventManager
         }
 
         if (classes == null) {
-            if (_listeners == null)
+            if (_listeners == null) {
                 _listeners = new ListenerList(5);
+            }
             _listeners.add(listener);
             return;
         }
 
-        if (_classListeners == null)
+        if (_classListeners == null) {
             _classListeners = new HashMap<>();
+        }
         ListenerList listeners;
         for (Class<?> aClass : classes) {
             listeners = _classListeners.get(aClass);
@@ -136,8 +138,9 @@ public class LifecycleEventManager
             return;
         }
 
-        if (_listeners != null && _listeners.remove(listener))
+        if (_listeners != null && _listeners.remove(listener)) {
             return;
+        }
         if (_classListeners != null) {
             ListenerList listeners;
             for (ListenerList objects : _classListeners.values()) {
@@ -152,9 +155,8 @@ public class LifecycleEventManager
      */
     public boolean hasPersistListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_PERSIST)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_PERSIST)
-            || hasHandlers(source, meta,
-                LifecycleEvent.AFTER_PERSIST_PERFORMED);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_PERSIST)
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_PERSIST_PERFORMED);
     }
 
     /**
@@ -162,8 +164,8 @@ public class LifecycleEventManager
      */
     public boolean hasDeleteListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_DELETE)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_DELETE)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_DELETE_PERFORMED);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_DELETE)
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_DELETE_PERFORMED);
     }
 
     /**
@@ -171,7 +173,7 @@ public class LifecycleEventManager
      */
     public boolean hasClearListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_CLEAR)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_CLEAR);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_CLEAR);
     }
 
     /**
@@ -186,7 +188,7 @@ public class LifecycleEventManager
      */
     public boolean hasStoreListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_STORE)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_STORE);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_STORE);
     }
 
     /**
@@ -194,7 +196,7 @@ public class LifecycleEventManager
      */
     public boolean hasUpdateListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_UPDATE)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_UPDATE_PERFORMED);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_UPDATE_PERFORMED);
     }
 
     /**
@@ -202,7 +204,7 @@ public class LifecycleEventManager
      */
     public boolean hasDirtyListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_DIRTY)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_DIRTY);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_DIRTY);
     }
 
     /**
@@ -210,7 +212,7 @@ public class LifecycleEventManager
      */
     public boolean hasDetachListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_DETACH)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_DETACH);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_DETACH);
     }
 
     /**
@@ -218,12 +220,11 @@ public class LifecycleEventManager
      */
     public boolean hasAttachListeners(Object source, ClassMetaData meta) {
         return hasHandlers(source, meta, LifecycleEvent.BEFORE_ATTACH)
-            || hasHandlers(source, meta, LifecycleEvent.AFTER_ATTACH);
+                || hasHandlers(source, meta, LifecycleEvent.AFTER_ATTACH);
     }
 
     private boolean hasHandlers(Object source, ClassMetaData meta, int type) {
-        return hasCallbacks(source, meta, type)
-            || hasListeners(source, meta, type);
+        return hasCallbacks(source, meta, type) || hasListeners(source, meta, type);
     }
 
     /**
@@ -231,13 +232,15 @@ public class LifecycleEventManager
      * event type.
      */
     private boolean hasCallbacks(Object source, ClassMetaData meta, int type) {
-        LifecycleCallbacks[] callbacks = meta.getLifecycleMetaData().
-            getCallbacks(type);
-        if (callbacks.length == 0)
+        LifecycleCallbacks[] callbacks = meta.getLifecycleMetaData().getCallbacks(type);
+        if (callbacks.length == 0) {
             return false;
-        for (LifecycleCallbacks callback : callbacks)
-            if (callback.hasCallback(source, type))
+        }
+        for (LifecycleCallbacks callback : callbacks) {
+            if (callback.hasCallback(source, type)) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -245,21 +248,23 @@ public class LifecycleEventManager
      * Return true if any listeners are registered for the given source and
      * event type.
      */
-    private boolean hasListeners(Object source,
-        ClassMetaData meta, int type) {
-        if (meta.getLifecycleMetaData().getIgnoreSystemListeners())
+    private boolean hasListeners(Object source, ClassMetaData meta, int type) {
+        if (meta.getLifecycleMetaData().getIgnoreSystemListeners()) {
             return false;
-        if (fireEvent(null, source, null, type, _listeners, true, null) == Boolean.TRUE)
+        }
+        if (fireEvent(null, source, null, type, _listeners, true, null) == Boolean.TRUE) {
             return true;
+        }
         ListenerList system = meta.getRepository().getSystemListeners();
-        if (!system.isEmpty() && fireEvent(null, source, null, type, system,
-            true, null) == Boolean.TRUE)
+        if (!system.isEmpty() && fireEvent(null, source, null, type, system, true, null) == Boolean.TRUE) {
             return true;
+        }
         if (_classListeners != null) {
             Class<?> c = source == null ? meta.getDescribedType() : source.getClass();
             do {
-                if (fireEvent(null, source, null, type, _classListeners.get(c), true, null) == Boolean.TRUE)
+                if (fireEvent(null, source, null, type, _classListeners.get(c), true, null) == Boolean.TRUE) {
                     return true;
+                }
                 c = c.getSuperclass();
             } while (c != null && c != Object.class);
         }
@@ -269,34 +274,30 @@ public class LifecycleEventManager
     /**
      * Fire lifecycle event to all registered listeners without an argument.
      */
-    public Exception[] fireEvent(Object source,
-        ClassMetaData meta, int type) {
+    public Exception[] fireEvent(Object source, ClassMetaData meta, int type) {
         return fireEvent(source, null, meta, type);
     }
 
     /**
      * Fire lifecycle event to all registered listeners.
      */
-    public synchronized Exception[] fireEvent(Object source, Object related,
-        ClassMetaData meta, int type) {
+    public synchronized Exception[] fireEvent(Object source, Object related, ClassMetaData meta, int type) {
         boolean reentrant = _firing;
         _firing = true;
         List<Exception> exceptions = (reentrant) ? new LinkedList<>() : _exceps;
-        MetaDataDefaults def = meta.getRepository().getMetaDataFactory().
-            getDefaults();
+        MetaDataDefaults def = meta.getRepository().getMetaDataFactory().getDefaults();
 
         boolean callbacks = def.getCallbacksBeforeListeners(type);
-        if (callbacks)
+        if (callbacks) {
             makeCallbacks(source, related, meta, type, exceptions);
+        }
 
-        LifecycleEvent ev = (LifecycleEvent) fireEvent(null, source, related,
-            type, _listeners, false, exceptions);
+        LifecycleEvent ev = (LifecycleEvent) fireEvent(null, source, related, type, _listeners, false, exceptions);
 
         if (_classListeners != null) {
             Class<?> c = source == null ? meta.getDescribedType() : source.getClass();
             do {
-                ev = (LifecycleEvent) fireEvent(ev, source, related, type,
-                    _classListeners.get(c), false, exceptions);
+                ev = (LifecycleEvent) fireEvent(ev, source, related, type, _classListeners.get(c), false, exceptions);
                 c = c.getSuperclass();
             } while (c != null && c != Object.class);
         }
@@ -307,30 +308,33 @@ public class LifecycleEventManager
             fireEvent(ev, source, related, type, system, false, exceptions);
         }
 
-        if (!callbacks)
+        if (!callbacks) {
             makeCallbacks(source, related, meta, type, exceptions);
+        }
 
         // create return array before clearing exceptions
         Exception[] ret;
-        if (exceptions.isEmpty())
+        if (exceptions.isEmpty()) {
             ret = EMPTY_EXCEPTIONS;
-        else
-            ret = exceptions.toArray
-                (new Exception[exceptions.size()]);
+        } else {
+            ret = exceptions.toArray(new Exception[exceptions.size()]);
+        }
 
         // if this wasn't a reentrant call, catch up with calls to add
         // and remove listeners made while firing
         if (!reentrant) {
             _firing = false;
             _fail = false;
-            if (!_addListeners.isEmpty())
-                for (Iterator<Object> itr = _addListeners.iterator(); itr.hasNext();) {
+            if (!_addListeners.isEmpty()) {
+                for (Iterator<Object> itr = _addListeners.iterator(); itr.hasNext(); ) {
                     addListener(itr.next(), (Class[]) itr.next());
                 }
-            if (!_remListeners.isEmpty())
+            }
+            if (!_remListeners.isEmpty()) {
                 for (Object remListener : _remListeners) {
                     removeListener(remListener);
                 }
+            }
             _addListeners.clear();
             _remListeners.clear();
             _exceps.clear();
@@ -341,18 +345,18 @@ public class LifecycleEventManager
     /**
      * Make callbacks, recording any exceptions in the given collection.
      */
-    private void makeCallbacks(Object source, Object related,
-        ClassMetaData meta, int type, Collection<Exception> exceptions) {
+    private void makeCallbacks(
+            Object source, Object related, ClassMetaData meta, int type, Collection<Exception> exceptions) {
         // make lifecycle callbacks
-        LifecycleCallbacks[] callbacks = meta.getLifecycleMetaData().
-            getCallbacks(type);
+        LifecycleCallbacks[] callbacks = meta.getLifecycleMetaData().getCallbacks(type);
         for (int i = 0; !_fail && i < callbacks.length; i++) {
             try {
                 callbacks[i].makeCallback(source, related, type);
             } catch (Exception e) {
                 exceptions.add(e);
-                if (_failFast)
+                if (_failFast) {
                     _fail = true;
+                }
             }
         }
     }
@@ -361,21 +365,29 @@ public class LifecycleEventManager
      * Fire an event with the given source and type to the given list of
      * listeners. The event may have already been constructed.
      */
-    private Object fireEvent(LifecycleEvent ev, Object source, Object rel,
-        int type, ListenerList listeners, boolean mock, List<Exception> exceptions) {
-        if (listeners == null || !listeners.hasListeners(type))
+    private Object fireEvent(
+            LifecycleEvent ev,
+            Object source,
+            Object rel,
+            int type,
+            ListenerList listeners,
+            boolean mock,
+            List<Exception> exceptions) {
+        if (listeners == null || !listeners.hasListeners(type)) {
             return null;
+        }
 
         Object listener;
         boolean responds;
         for (int i = 0, size = listeners.size(); !_fail && i < size; i++) {
             listener = listeners.get(i);
-            if (size == 1)
+            if (size == 1) {
                 responds = true;
-            else if (listener instanceof ListenerAdapter) {
+            } else if (listener instanceof ListenerAdapter) {
                 responds = ((ListenerAdapter) listener).respondsTo(type);
-                if (!responds)
+                if (!responds) {
                     continue;
+                }
             } else {
                 responds = false;
             }
@@ -384,40 +396,49 @@ public class LifecycleEventManager
                     case LifecycleEvent.BEFORE_CLEAR:
                     case LifecycleEvent.AFTER_CLEAR:
                         if (responds || listener instanceof ClearListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
-                            if (type == LifecycleEvent.BEFORE_CLEAR)
+                            }
+                            if (type == LifecycleEvent.BEFORE_CLEAR) {
                                 ((ClearListener) listener).beforeClear(ev);
-                            else
+                            } else {
                                 ((ClearListener) listener).afterClear(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_PERSIST:
                     case LifecycleEvent.AFTER_PERSIST:
                         if (responds || listener instanceof PersistListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
-                            if (type == LifecycleEvent.BEFORE_PERSIST)
+                            }
+                            if (type == LifecycleEvent.BEFORE_PERSIST) {
                                 ((PersistListener) listener).beforePersist(ev);
-                            else
+                            } else {
                                 ((PersistListener) listener).afterPersist(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_DELETE:
                     case LifecycleEvent.AFTER_DELETE:
                         if (responds || listener instanceof DeleteListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
-                            if (type == LifecycleEvent.BEFORE_DELETE)
+                            }
+                            if (type == LifecycleEvent.BEFORE_DELETE) {
                                 ((DeleteListener) listener).beforeDelete(ev);
-                            else
+                            } else {
                                 ((DeleteListener) listener).afterDelete(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_DIRTY:
@@ -425,10 +446,12 @@ public class LifecycleEventManager
                     case LifecycleEvent.BEFORE_DIRTY_FLUSHED:
                     case LifecycleEvent.AFTER_DIRTY_FLUSHED:
                         if (responds || listener instanceof DirtyListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
+                            }
                             switch (type) {
                                 case LifecycleEvent.BEFORE_DIRTY:
                                     ((DirtyListener) listener).beforeDirty(ev);
@@ -437,12 +460,10 @@ public class LifecycleEventManager
                                     ((DirtyListener) listener).afterDirty(ev);
                                     break;
                                 case LifecycleEvent.BEFORE_DIRTY_FLUSHED:
-                                    ((DirtyListener) listener)
-                                        .beforeDirtyFlushed(ev);
+                                    ((DirtyListener) listener).beforeDirtyFlushed(ev);
                                     break;
                                 case LifecycleEvent.AFTER_DIRTY_FLUSHED:
-                                    ((DirtyListener) listener)
-                                        .afterDirtyFlushed(ev);
+                                    ((DirtyListener) listener).afterDirtyFlushed(ev);
                                     break;
                             }
                         }
@@ -450,95 +471,114 @@ public class LifecycleEventManager
                     case LifecycleEvent.AFTER_LOAD:
                     case LifecycleEvent.AFTER_REFRESH:
                         if (responds || listener instanceof LoadListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
-                            if (type == LifecycleEvent.AFTER_LOAD)
+                            }
+                            if (type == LifecycleEvent.AFTER_LOAD) {
                                 ((LoadListener) listener).afterLoad(ev);
-                            else
+                            } else {
                                 ((LoadListener) listener).afterRefresh(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_STORE:
                     case LifecycleEvent.AFTER_STORE:
                         if (responds || listener instanceof StoreListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, type);
-                            if (type == LifecycleEvent.BEFORE_STORE)
+                            }
+                            if (type == LifecycleEvent.BEFORE_STORE) {
                                 ((StoreListener) listener).beforeStore(ev);
-                            else
+                            } else {
                                 ((StoreListener) listener).afterStore(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_DETACH:
                     case LifecycleEvent.AFTER_DETACH:
                         if (responds || listener instanceof DetachListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, rel, type);
-                            if (type == LifecycleEvent.BEFORE_DETACH)
+                            }
+                            if (type == LifecycleEvent.BEFORE_DETACH) {
                                 ((DetachListener) listener).beforeDetach(ev);
-                            else
+                            } else {
                                 ((DetachListener) listener).afterDetach(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.BEFORE_ATTACH:
                     case LifecycleEvent.AFTER_ATTACH:
                         if (responds || listener instanceof AttachListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, rel, type);
-                            if (type == LifecycleEvent.BEFORE_ATTACH)
+                            }
+                            if (type == LifecycleEvent.BEFORE_ATTACH) {
                                 ((AttachListener) listener).beforeAttach(ev);
-                            else
+                            } else {
                                 ((AttachListener) listener).afterAttach(ev);
+                            }
                         }
                         break;
 
                     case LifecycleEvent.AFTER_PERSIST_PERFORMED:
                         if (responds || listener instanceof PostPersistListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, rel, type);
+                            }
                             ((PostPersistListener) listener).afterPersistPerformed(ev);
                         }
                         break;
                     case LifecycleEvent.BEFORE_UPDATE:
                     case LifecycleEvent.AFTER_UPDATE_PERFORMED:
                         if (responds || listener instanceof UpdateListener) {
-                            if (mock)
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, rel, type);
-                            if (type == LifecycleEvent.BEFORE_UPDATE)
+                            }
+                            if (type == LifecycleEvent.BEFORE_UPDATE) {
                                 ((UpdateListener) listener).beforeUpdate(ev);
-                            else
+                            } else {
                                 ((UpdateListener) listener).afterUpdatePerformed(ev);
+                            }
                         }
                         break;
                     case LifecycleEvent.AFTER_DELETE_PERFORMED:
-                        if (responds || listener instanceof PostDeleteListener){
-                            if (mock)
+                        if (responds || listener instanceof PostDeleteListener) {
+                            if (mock) {
                                 return Boolean.TRUE;
-                            if (ev == null)
+                            }
+                            if (ev == null) {
                                 ev = new LifecycleEvent(source, rel, type);
+                            }
                             ((PostDeleteListener) listener).afterDeletePerformed(ev);
                         }
                         break;
                     default:
                         throw new InvalidStateException(_loc.get("unknown-lifecycle-event", Integer.toString(type)));
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 exceptions.add(e);
-                if (_failFast)
+                if (_failFast) {
                     _fail = true;
+                }
             }
         }
         return ev;
@@ -565,7 +605,6 @@ public class LifecycleEventManager
      */
     public static class ListenerList extends ArrayList<Object> {
 
-        
         private static final long serialVersionUID = 1L;
         private int _types = 0;
 
@@ -584,8 +623,9 @@ public class LifecycleEventManager
 
         @Override
         public boolean add(Object listener) {
-            if (contains(listener))
+            if (contains(listener)) {
                 return false;
+            }
             super.add(listener);
             _types |= getEventTypes(listener);
             return true;
@@ -593,13 +633,15 @@ public class LifecycleEventManager
 
         @Override
         public boolean remove(Object listener) {
-            if (!super.remove(listener))
+            if (!super.remove(listener)) {
                 return false;
+            }
 
             // recompute types mask
             _types = 0;
-            for (int i = 0; i < size(); i++)
+            for (int i = 0; i < size(); i++) {
                 _types |= getEventTypes(get(i));
+            }
             return true;
         }
 
@@ -610,9 +652,11 @@ public class LifecycleEventManager
             int types = 0;
             if (listener instanceof ListenerAdapter) {
                 ListenerAdapter adapter = (ListenerAdapter) listener;
-                for (int i = 0; i < LifecycleEvent.ALL_EVENTS.length; i++)
-                    if (adapter.respondsTo(LifecycleEvent.ALL_EVENTS[i]))
+                for (int i = 0; i < LifecycleEvent.ALL_EVENTS.length; i++) {
+                    if (adapter.respondsTo(LifecycleEvent.ALL_EVENTS[i])) {
                         types |= 2 << LifecycleEvent.ALL_EVENTS[i];
+                    }
+                }
                 return types;
             }
 
@@ -649,9 +693,8 @@ public class LifecycleEventManager
             if (listener instanceof AttachListener) {
                 types |= 2 << LifecycleEvent.BEFORE_ATTACH;
                 types |= 2 << LifecycleEvent.AFTER_ATTACH;
-			}
-			return types;
-		}
-	}
-
+            }
+            return types;
+        }
+    }
 }

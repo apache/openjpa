@@ -40,10 +40,9 @@ public class EntityWithFailedExternalizer implements Serializable {
     @org.apache.openjpa.persistence.Externalizer("check")
     private TestExternal ext;
 
-    public static class TestExternal
-    {
+    public static class TestExternal {
         private static final long serialVersionUID = 1L;
-        public boolean throwEx=false;
+        public boolean throwEx = false;
 
         private String value = "test - TE";
 
@@ -56,7 +55,7 @@ public class EntityWithFailedExternalizer implements Serializable {
         }
 
         public String check() throws Exception {
-            if (throwEx){
+            if (throwEx) {
                 throw new PersistenceException("test exception externalizer");
             }
             return value;
@@ -107,13 +106,12 @@ public class EntityWithFailedExternalizer implements Serializable {
         this.data = data;
     }
 
-    public void setExt(TestExternal te){
+    public void setExt(TestExternal te) {
         this.ext = te;
         return;
     }
 
-    public TestExternal getExt(){
+    public TestExternal getExt() {
         return this.ext;
     }
 }
-

@@ -34,9 +34,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TBL2A")
+@Table(name = "TBL2A")
 public class EntityA_Coll_Embed_ToOne implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     // contains a collection of Embed1ToOne
@@ -44,23 +44,22 @@ public class EntityA_Coll_Embed_ToOne implements Serializable {
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
-    //@PersistentCollection(elementEmbedded=true)
-    //@ContainerTable
+    // @PersistentCollection(elementEmbedded=true)
+    // @ContainerTable
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="EMBED1ToOneS2") // use default join column name
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "EMBED1ToOneS2") // use default join column name
     @AttributeOverrides({
-        @AttributeOverride(name="name1", column=@Column(name="EMB_NAME1")),
-        @AttributeOverride(name="name2", column=@Column(name="EMB_NAME2")),
-        @AttributeOverride(name="name3", column=@Column(name="EMB_NAME3"))
+        @AttributeOverride(name = "name1", column = @Column(name = "EMB_NAME1")),
+        @AttributeOverride(name = "name2", column = @Column(name = "EMB_NAME2")),
+        @AttributeOverride(name = "name3", column = @Column(name = "EMB_NAME3"))
     })
-
     protected Set<Embed_ToOne> embed1s = new HashSet<>();
 
     public int getAge() {
@@ -95,4 +94,3 @@ public class EntityA_Coll_Embed_ToOne implements Serializable {
         embed1s.add(embed1);
     }
 }
-

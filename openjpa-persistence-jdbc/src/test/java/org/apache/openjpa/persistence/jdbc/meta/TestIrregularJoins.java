@@ -44,7 +44,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.PartialJoinPC3;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private Object _nonpk = null;
@@ -55,17 +54,16 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
     private Object _constant3 = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         // make sure these classes are registered since we're using metadata
         // values for the class indicator
         new ConstantJoinPC();
         new ConstantJoinPC2();
         new ConstantJoinPC3();
 
-       deleteAll(PartialJoinPC.class);
-       deleteAll(NonPKJoinPC.class);
-       deleteAll(ConstantJoinPC.class);
+        deleteAll(PartialJoinPC.class);
+        deleteAll(NonPKJoinPC.class);
+        deleteAll(ConstantJoinPC.class);
 
         PartialJoinPC partial = new PartialJoinPC();
         partial.setPk1(1);
@@ -117,7 +115,7 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
         constant3.setPk1(1);
         constant3.setPk2(3);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
 
         pm.persist(partial);
@@ -137,12 +135,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
     @Test
     void testNonPKOneOne() {
 
-        nonPKOneOne((OpenJPAEntityManager)currentEntityManager());
+        nonPKOneOne((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerNonPKOneOne() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPK");
         nonPKOneOne(pm);
     }
@@ -157,13 +155,13 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testPartialOneOne() {
-        partialOneOne((OpenJPAEntityManager)currentEntityManager());
+        partialOneOne((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerPartialOneOne() {
 
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("partial");
         partialOneOne(pm);
     }
@@ -178,12 +176,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testVerticalNonPKOneOne() {
-        verticalNonPKOneOne((OpenJPAEntityManager)currentEntityManager());
+        verticalNonPKOneOne((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerVerticalNonPKOneOne() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPK3");
         verticalNonPKOneOne(pm);
     }
@@ -201,12 +199,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testVerticalPartialOneOne() {
-        verticalPartialOneOne((OpenJPAEntityManager)currentEntityManager());
+        verticalPartialOneOne((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerVerticalPartialOneOne() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("partial3");
         verticalPartialOneOne(pm);
     }
@@ -224,12 +222,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testNonPKManyMany() {
-        nonPKManyMany((OpenJPAEntityManager)currentEntityManager());
+        nonPKManyMany((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerNonPKManyMany() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPKs");
         nonPKManyMany(pm);
     }
@@ -246,12 +244,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testPartialManyMany() {
-        partialManyMany((OpenJPAEntityManager)currentEntityManager());
+        partialManyMany((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerPartialManyMany() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("partials");
         partialManyMany(pm);
     }
@@ -268,12 +266,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testVerticalNonPKManyMany() {
-        verticalNonPKManyMany((OpenJPAEntityManager)currentEntityManager());
+        verticalNonPKManyMany((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerVerticalNonPKManyMany() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPK2s");
         verticalNonPKManyMany(pm);
     }
@@ -295,12 +293,12 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testVerticalPartialManyMany() {
-        verticalPartialManyMany((OpenJPAEntityManager)currentEntityManager());
+        verticalPartialManyMany((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerVerticalPartialManyMany() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("partial2s");
         verticalPartialManyMany(pm);
     }
@@ -323,32 +321,29 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
     @Test
     void verticalConstant() {
 
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
-        ConstantJoinPC2 constant2 =
-            (ConstantJoinPC2) pm.getObjectId(_constant2);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ConstantJoinPC2 constant2 = (ConstantJoinPC2) pm.getObjectId(_constant2);
         assertEquals(1, constant2.getPk1());
         assertEquals(2, constant2.getPk2());
-        ConstantJoinPC3 constant3 =
-            (ConstantJoinPC3) pm.getObjectId(_constant3);
+        ConstantJoinPC3 constant3 = (ConstantJoinPC3) pm.getObjectId(_constant3);
         assertEquals(1, constant3.getPk1());
         assertEquals(3, constant3.getPk2());
     }
 
     @Test
     void testConstantOneOne() {
-        constantOneOne((OpenJPAEntityManager)currentEntityManager());
+        constantOneOne((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerConstantOneOne() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPK");
         constantOneOne(pm);
     }
 
     private void constantOneOne(OpenJPAEntityManager pm) {
-        ConstantJoinPC2 constant2 =
-            (ConstantJoinPC2) pm.getObjectId(_constant2);
+        ConstantJoinPC2 constant2 = (ConstantJoinPC2) pm.getObjectId(_constant2);
 
         assertEquals(_nonpk3, pm.getObjectId(constant2.getNonPK()));
         assertEquals(_nonpk3, pm.getObjectId(constant2.getNonPK2()));
@@ -357,27 +352,22 @@ class TestIrregularJoins extends org.apache.openjpa.persistence.jdbc.kernel.Base
 
     @Test
     void testConstantOneMany() {
-        constantOneMany((OpenJPAEntityManager)currentEntityManager());
+        constantOneMany((OpenJPAEntityManager) currentEntityManager());
     }
 
     @Test
     void eagerConstantOneMany() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nonPKs");
         constantOneMany(pm);
     }
 
     private void constantOneMany(OpenJPAEntityManager pm) {
-        ConstantJoinPC2 constant2 =
-            (ConstantJoinPC2) pm.getObjectId(_constant2);
+        ConstantJoinPC2 constant2 = (ConstantJoinPC2) pm.getObjectId(_constant2);
 
         Collection nonpks = constant2.getNonPKs();
         assertEquals(1, nonpks.size());
-        assertEquals(_nonpk, pm.getObjectId
-            (nonpks.iterator().next()));
+        assertEquals(_nonpk, pm.getObjectId(nonpks.iterator().next()));
         pm.close();
     }
-
-
-
 }

@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
@@ -72,14 +71,14 @@ public class EmbeddedIdClass {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof EmbeddedIdClass))
+        }
+        if (!(other instanceof EmbeddedIdClass)) {
             return false;
+        }
 
         EmbeddedIdClass id = (EmbeddedIdClass) other;
-        return id.pk1 == pk1
-            && id.pk2 == pk2
-            && id.pk3 == pk3;
+        return id.pk1 == pk1 && id.pk2 == pk2 && id.pk3 == pk3;
     }
 }

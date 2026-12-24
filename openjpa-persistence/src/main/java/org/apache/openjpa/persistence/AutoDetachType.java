@@ -44,23 +44,29 @@ public enum AutoDetachType {
 
     public static EnumSet<AutoDetachType> toEnumSet(int autoDetach) {
         EnumSet<AutoDetachType> types = EnumSet.noneOf(AutoDetachType.class);
-        if ((autoDetach & AutoDetach.DETACH_NONE) != 0)
-        	types.add(NONE);
-        if ((autoDetach & AutoDetach.DETACH_CLOSE) != 0)
+        if ((autoDetach & AutoDetach.DETACH_NONE) != 0) {
+            types.add(NONE);
+        }
+        if ((autoDetach & AutoDetach.DETACH_CLOSE) != 0) {
             types.add(CLOSE);
-        if ((autoDetach & AutoDetach.DETACH_COMMIT) != 0)
+        }
+        if ((autoDetach & AutoDetach.DETACH_COMMIT) != 0) {
             types.add(COMMIT);
-        if ((autoDetach & AutoDetach.DETACH_NONTXREAD) != 0)
+        }
+        if ((autoDetach & AutoDetach.DETACH_NONTXREAD) != 0) {
             types.add(NON_TRANSACTIONAL_READ);
-        if ((autoDetach & AutoDetach.DETACH_ROLLBACK) != 0)
+        }
+        if ((autoDetach & AutoDetach.DETACH_ROLLBACK) != 0) {
             types.add(ROLLBACK);
+        }
         return types;
     }
 
     public static int fromEnumSet(EnumSet<AutoDetachType> types) {
         int autoDetach = 0;
-        for (AutoDetachType type : types)
+        for (AutoDetachType type : types) {
             autoDetach |= type.autoDetachConstant;
+        }
         return autoDetach;
     }
 }

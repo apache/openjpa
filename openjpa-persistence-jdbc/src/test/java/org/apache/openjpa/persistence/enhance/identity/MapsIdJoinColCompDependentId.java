@@ -32,8 +32,7 @@ public class MapsIdJoinColCompDependentId {
 
     private MapsIdJoinColCompEmployeeId empPK;
 
-    public MapsIdJoinColCompDependentId() {
-    }
+    public MapsIdJoinColCompDependentId() {}
 
     public MapsIdJoinColCompDependentId(String name, MapsIdJoinColCompEmployeeId empPK) {
         this.name = name;

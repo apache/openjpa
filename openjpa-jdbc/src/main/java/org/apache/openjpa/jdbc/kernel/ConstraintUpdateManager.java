@@ -50,11 +50,9 @@ import org.apache.openjpa.util.UserException;
  *
  * @since 1.0.0
  */
-public class ConstraintUpdateManager
-    extends AbstractUpdateManager {
+public class ConstraintUpdateManager extends AbstractUpdateManager {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ConstraintUpdateManager.class);
+    private static final Localizer _loc = Localizer.forPackage(ConstraintUpdateManager.class);
 
     @Override
     public boolean orderDirty() {
@@ -62,8 +60,7 @@ public class ConstraintUpdateManager
     }
 
     @Override
-    protected PreparedStatementManager newPreparedStatementManager
-        (JDBCStore store, Connection conn) {
+    protected PreparedStatementManager newPreparedStatementManager(JDBCStore store, Connection conn) {
         return new PreparedStatementManagerImpl(store, conn);
     }
 
@@ -73,8 +70,7 @@ public class ConstraintUpdateManager
     }
 
     @Override
-    protected Collection flush(RowManager rowMgr,
-        PreparedStatementManager psMgr, Collection exceps) {
+    protected Collection flush(RowManager rowMgr, PreparedStatementManager psMgr, Collection exceps) {
         RowManagerImpl rmimpl = (RowManagerImpl) rowMgr;
 
         // first take care of all secondary table deletes and 'all row' deletes
@@ -91,7 +87,7 @@ public class ConstraintUpdateManager
         Collection<PrimaryRow> updates = rmimpl.getUpdates();
         Collection<PrimaryRow> deletes = rmimpl.getDeletes();
 
-        Graph[] graphs = new Graph[2];    // insert graph, delete graph
+        Graph[] graphs = new Graph[2]; // insert graph, delete graph
         analyzeForeignKeys(inserts, updates, deletes, rmimpl, graphs);
 
         // flush insert graph, if any
@@ -138,8 +134,8 @@ public class ConstraintUpdateManager
      * graph will be flushed before all other rows, and the delete graph will
      * be flushed after them.
      */
-    private void analyzeForeignKeys(Collection inserts, Collection updates,
-        Collection deletes, RowManagerImpl rowMgr, Graph[] graphs) {
+    private void analyzeForeignKeys(
+            Collection inserts, Collection updates, Collection deletes, RowManagerImpl rowMgr, Graph[] graphs) {
         // if there are any deletes, we have to map the insert objects on their
         // oids so we'll be able to detect delete-then-insert-same-pk cases
         Map insertMap = null;
@@ -148,8 +144,9 @@ public class ConstraintUpdateManager
             insertMap = new HashMap((int) (inserts.size() * 1.33 + 1));
             for (Object insert : inserts) {
                 sm = ((Row) insert).getPrimaryKey();
-                if (sm != null && sm.getObjectId() != null)
+                if (sm != null && sm.getObjectId() != null) {
                     insertMap.put(sm.getObjectId(), sm);
+                }
             }
         }
 
@@ -163,8 +160,9 @@ public class ConstraintUpdateManager
         boolean ignoreUpdates = true;
         for (Object delete : deletes) {
             row = (PrimaryRow) delete;
-            if (!row.isValid())
+            if (!row.isValid()) {
                 continue;
+            }
 
             row2 = getInsertRow(insertMap, rowMgr, row);
             if (row2 != null) {
@@ -178,22 +176,23 @@ public class ConstraintUpdateManager
                 // when deleting ref fks they'll just set a where value, so
                 // check both for fk updates (relation fks) and wheres (ref fks)
                 fkVal = row.getForeignKeySet(fk);
-                if (fkVal == null)
+                if (fkVal == null) {
                     fkVal = row.getForeignKeyWhere(fk);
-                if (fkVal == null)
+                }
+                if (fkVal == null) {
                     continue;
+                }
 
-                row2 = rowMgr.getRow(fk.getPrimaryKeyTable(),
-                        Row.ACTION_DELETE, fkVal, false);
-                if (row2 != null && row2.isValid() && row2 != row)
-                    graphs[1] = addEdge(graphs[1], (PrimaryRow) row2, row,
-                            fk);
+                row2 = rowMgr.getRow(fk.getPrimaryKeyTable(), Row.ACTION_DELETE, fkVal, false);
+                if (row2 != null && row2.isValid() && row2 != row) {
+                    graphs[1] = addEdge(graphs[1], (PrimaryRow) row2, row, fk);
+                }
             }
         }
 
-        if (ignoreUpdates)
+        if (ignoreUpdates) {
             graphs[0] = analyzeAgainstInserts(inserts, rowMgr, graphs[0]);
-        else {
+        } else {
             // put inserts *and updates* in the delete graph; they all rely
             // on each other
             graphs[1] = analyzeAgainstInserts(updates, rowMgr, graphs[1]);
@@ -206,18 +205,21 @@ public class ConstraintUpdateManager
      * key values as the given delete row.
      */
     private Row getInsertRow(Map insertMap, RowManagerImpl rowMgr, Row row) {
-        if (insertMap == null)
+        if (insertMap == null) {
             return null;
+        }
 
         OpenJPAStateManager sm = row.getPrimaryKey();
-        if (sm == null)
+        if (sm == null) {
             return null;
+        }
 
         // look for a new object whose insert id is the same as this delete one
         Object oid = sm.getObjectId();
         OpenJPAStateManager nsm = (OpenJPAStateManager) insertMap.get(oid);
-        if (nsm == null)
+        if (nsm == null) {
             return null;
+        }
 
         // found new object; get its row
         row = rowMgr.getRow(row.getTable(), Row.ACTION_INSERT, nsm, false);
@@ -228,34 +230,34 @@ public class ConstraintUpdateManager
      * Analyze the given rows against the inserts, placing dependencies
      * in the given graph.
      */
-    private Graph analyzeAgainstInserts(Collection rows, RowManagerImpl rowMgr,
-        Graph graph) {
+    private Graph analyzeAgainstInserts(Collection rows, RowManagerImpl rowMgr, Graph graph) {
         PrimaryRow row;
         Row row2;
         ForeignKey[] fks;
         Column[] cols;
         for (Object o : rows) {
             row = (PrimaryRow) o;
-            if (!row.isValid())
+            if (!row.isValid()) {
                 continue;
+            }
 
             // check this row's fks against inserts; a logical fk to an auto-inc
             // column is treated just as actual database fk because the result
             // is the same: the pk row has to be inserted before the fk row
             fks = row.getTable().getForeignKeys();
             for (ForeignKey fk : fks) {
-                if (row.getForeignKeySet(fk) == null)
+                if (row.getForeignKeySet(fk) == null) {
                     continue;
+                }
 
                 // see if this row is dependent on another.  if it's only
                 // depenent on itself, see if the fk is logical or deferred, in
                 // which case it must be an auto-inc because otherwise we
                 // wouldn't have recorded it
-                row2 = rowMgr.getRow(fk.getPrimaryKeyTable(),
-                        Row.ACTION_INSERT, row.getForeignKeySet(fk), false);
-                if (row2 != null && row2.isValid() && (row2 != row
-                        || fk.isDeferred() || fk.isLogical()))
+                row2 = rowMgr.getRow(fk.getPrimaryKeyTable(), Row.ACTION_INSERT, row.getForeignKeySet(fk), false);
+                if (row2 != null && row2.isValid() && (row2 != row || fk.isDeferred() || fk.isLogical())) {
                     graph = addEdge(graph, row, (PrimaryRow) row2, fk);
+                }
             }
 
             // see if there are any relation id columns dependent on
@@ -263,13 +265,14 @@ public class ConstraintUpdateManager
             cols = row.getTable().getRelationIdColumns();
             for (Column col : cols) {
                 OpenJPAStateManager sm = row.getRelationIdSet(col);
-                if (sm == null)
+                if (sm == null) {
                     continue;
+                }
 
-                row2 = rowMgr.getRow(getBaseTable(sm), Row.ACTION_INSERT,
-                        sm, false);
-                if (row2 != null && row2.isValid())
+                row2 = rowMgr.getRow(getBaseTable(sm), Row.ACTION_INSERT, sm, false);
+                if (row2 != null && row2.isValid()) {
                     graph = addEdge(graph, row, (PrimaryRow) row2, col);
+                }
             }
         }
         return graph;
@@ -280,19 +283,20 @@ public class ConstraintUpdateManager
      */
     private static Table getBaseTable(OpenJPAStateManager sm) {
         ClassMapping cls = (ClassMapping) sm.getMetaData();
-        while (cls.getJoinablePCSuperclassMapping() != null)
+        while (cls.getJoinablePCSuperclassMapping() != null) {
             cls = cls.getJoinablePCSuperclassMapping();
+        }
         return cls.getTable();
     }
 
     /**
      * Add an edge between the given rows in the given foreign key graph.
      */
-    private Graph addEdge(Graph graph, PrimaryRow row1, PrimaryRow row2,
-        Object fk) {
+    private Graph addEdge(Graph graph, PrimaryRow row1, PrimaryRow row2, Object fk) {
         // delay creation of the graph
-        if (graph == null)
+        if (graph == null) {
             graph = new Graph();
+        }
 
         row1.setDependent(true);
         row2.setDependent(true);
@@ -317,11 +321,10 @@ public class ConstraintUpdateManager
      * @param autoAssign Whether any of the rows in the graph have any
      * auto-assign constraints
      */
-    protected void flushGraph(Graph graph, PreparedStatementManager psMgr,
-        boolean autoAssign)
-        throws SQLException {
-        if (graph == null)
+    protected void flushGraph(Graph graph, PreparedStatementManager psMgr, boolean autoAssign) throws SQLException {
+        if (graph == null) {
             return;
+        }
 
         DepthFirstAnalysis dfa = newDepthFirstAnalysis(graph, autoAssign);
         Collection insertUpdates = new LinkedList();
@@ -337,10 +340,8 @@ public class ConstraintUpdateManager
         //   and after flushing, use an update to set the fk back to A
         // Depending on where circular dependencies are broken, the
         // topological order of the graph nodes has to be re-calculated.
-        recalculate = resolveCycles(graph, dfa.getEdges(Edge.TYPE_BACK),
-                deleteUpdates, insertUpdates);
-        recalculate |= resolveCycles(graph, dfa.getEdges(Edge.TYPE_FORWARD),
-                deleteUpdates, insertUpdates);
+        recalculate = resolveCycles(graph, dfa.getEdges(Edge.TYPE_BACK), deleteUpdates, insertUpdates);
+        recalculate |= resolveCycles(graph, dfa.getEdges(Edge.TYPE_FORWARD), deleteUpdates, insertUpdates);
 
         if (recalculate) {
             dfa = recalculateDepthFirstAnalysis(graph, autoAssign);
@@ -369,8 +370,7 @@ public class ConstraintUpdateManager
      * @param deleteUpdates Collection of update statements that are executed
      * before the delete operations are flushed
      */
-    private void addDeleteUpdate(Edge edge, Collection deleteUpdates)
-        throws SQLException {
+    private void addDeleteUpdate(Edge edge, Collection deleteUpdates) throws SQLException {
         PrimaryRow row;
         RowImpl update;
         ForeignKey fk;
@@ -382,8 +382,9 @@ public class ConstraintUpdateManager
         if (edge.getUserObject() instanceof ForeignKey) {
             fk = (ForeignKey) edge.getUserObject();
             update.setForeignKey(fk, row.getForeignKeyIO(fk), null);
-        } else
+        } else {
             update.setNull((Column) edge.getUserObject());
+        }
 
         deleteUpdates.add(update);
     }
@@ -399,8 +400,7 @@ public class ConstraintUpdateManager
      * @param insertUpdates Collection of update statements that are executed
      * after the insert/update operations are flushed
      */
-    private void addInsertUpdate(PrimaryRow row, Edge edge,
-        Collection insertUpdates) throws SQLException {
+    private void addInsertUpdate(PrimaryRow row, Edge edge, Collection insertUpdates) throws SQLException {
         RowImpl update;
         ForeignKey fk;
         Column col;
@@ -408,8 +408,9 @@ public class ConstraintUpdateManager
         // copy where conditions into new update that sets the fk
         update = new PrimaryRow(row.getTable(), Row.ACTION_UPDATE, null);
         if (row.getAction() == Row.ACTION_INSERT) {
-            if (row.getPrimaryKey() == null)
+            if (row.getPrimaryKey() == null) {
                 throw new InternalException(_loc.get("ref-cycle"));
+            }
             update.wherePrimaryKey(row.getPrimaryKey());
         } else {
             // Row.ACTION_UPDATE
@@ -417,13 +418,11 @@ public class ConstraintUpdateManager
         }
         if (edge.getUserObject() instanceof ForeignKey) {
             fk = (ForeignKey) edge.getUserObject();
-            update.setForeignKey(fk, row.getForeignKeyIO(fk),
-                row.getForeignKeySet(fk));
+            update.setForeignKey(fk, row.getForeignKeyIO(fk), row.getForeignKeySet(fk));
             row.clearForeignKey(fk);
         } else {
             col = (Column) edge.getUserObject();
-            update.setRelationId(col, row.getRelationIdSet(col),
-                row.getRelationIdCallback(col));
+            update.setRelationId(col, row.getRelationIdSet(col), row.getRelationIdCallback(col));
             row.clearRelationId(col);
         }
 
@@ -446,8 +445,7 @@ public class ConstraintUpdateManager
                     breakableLink = edge;
                     break;
                 }
-            }
-            else if (userObject instanceof Column) {
+            } else if (userObject instanceof Column) {
                 if (!((Column) userObject).isNotNull()) {
                     breakableLink = edge;
                     break;
@@ -482,14 +480,13 @@ public class ConstraintUpdateManager
      * @param autoAssign Whether any of the rows in the graph have any
      * auto-assign constraints
      */
-    private DepthFirstAnalysis recalculateDepthFirstAnalysis(Graph graph,
-        boolean autoAssign) {
+    private DepthFirstAnalysis recalculateDepthFirstAnalysis(Graph graph, boolean autoAssign) {
         DepthFirstAnalysis dfa;
         // clear previous traversal data
         graph.clearTraversal();
         dfa = newDepthFirstAnalysis(graph, autoAssign);
         // make sure that the graph is non-cyclic now
-        assert (dfa.hasNoCycles()): _loc.get("graph-not-cycle-free");
+        assert (dfa.hasNoCycles()) : _loc.get("graph-not-cycle-free");
         return dfa;
     }
 
@@ -508,9 +505,8 @@ public class ConstraintUpdateManager
      * @return Depending on where circular dependencies are broken, the
      * topological order of the graph nodes has to be re-calculated.
      */
-    private boolean resolveCycles(Graph graph, Collection edges,
-        Collection deleteUpdates, Collection insertUpdates)
-        throws SQLException {
+    private boolean resolveCycles(Graph graph, Collection edges, Collection deleteUpdates, Collection insertUpdates)
+            throws SQLException {
         boolean recalculate = false;
         for (Object o : edges) {
             Edge edge = (Edge) o;
@@ -550,8 +546,7 @@ public class ConstraintUpdateManager
                     PrimaryRow row = (PrimaryRow) breakableLink.getFrom();
                     if (row.getAction() == Row.ACTION_DELETE) {
                         addDeleteUpdate(breakableLink, deleteUpdates);
-                    }
-                    else {
+                    } else {
                         addInsertUpdate(row, breakableLink, insertUpdates);
                     }
                     graph.removeEdge(breakableLink);
@@ -565,8 +560,7 @@ public class ConstraintUpdateManager
      * Create a new {@link DepthFirstAnalysis} suitable for the given graph
      * and auto-assign settings.
      */
-    protected DepthFirstAnalysis newDepthFirstAnalysis(Graph graph,
-        boolean autoAssign) {
+    protected DepthFirstAnalysis newDepthFirstAnalysis(Graph graph, boolean autoAssign) {
         return new DepthFirstAnalysis(graph);
     }
 
@@ -574,8 +568,9 @@ public class ConstraintUpdateManager
      * Flush the given collection of secondary rows.
      */
     protected void flush(Collection rows, PreparedStatementManager psMgr) {
-        if (rows.size() == 0)
+        if (rows.isEmpty()) {
             return;
+        }
 
         RowImpl row;
         for (Object o : rows) {

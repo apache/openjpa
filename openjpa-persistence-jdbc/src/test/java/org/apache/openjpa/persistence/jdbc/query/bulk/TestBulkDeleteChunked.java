@@ -19,6 +19,7 @@ package org.apache.openjpa.persistence.jdbc.query.bulk;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,9 +36,14 @@ class TestBulkDeleteChunked extends AbstractBulkDeleteTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteOwner.class, BulkDeleteDetails.class,
-            BulkDeleteAddress.class, BulkDeleteItem.class,
-            "openjpa.jdbc.DBDictionary", "inClauseLimit=" + CHUNK_SIZE);
+        super.setUp(
+                CLEAR_TABLES,
+                BulkDeleteOwner.class,
+                BulkDeleteDetails.class,
+                BulkDeleteAddress.class,
+                BulkDeleteItem.class,
+                "openjpa.jdbc.DBDictionary",
+                "inClauseLimit=" + CHUNK_SIZE);
     }
 
     /**
@@ -62,8 +68,7 @@ class TestBulkDeleteChunked extends AbstractBulkDeleteTestCase {
         createOwners(owners);
         sql.clear();
 
-        assertEquals(owners, delete(
-            "delete from BulkDeleteOwner o where o.name like :n", "n", "own%"));
+        assertEquals(owners, delete("delete from BulkDeleteOwner o where o.name like :n", "n", "own%"));
 
         assertEquals(0, count(BulkDeleteOwner.class));
         assertEquals(0, countRows("BULK_OWNER_NICKNAMES"));
@@ -73,17 +78,17 @@ class TestBulkDeleteChunked extends AbstractBulkDeleteTestCase {
         // one statement per chunk, and no trailing statement for an exact
         // multiple of the chunk size
         int chunks = (owners + CHUNK_SIZE - 1) / CHUNK_SIZE;
-        assertEquals(chunks,
-            countSQL("DELETE FROM .*BULK_OWNER WHERE .*IN \\(.*"));
-        assertEquals(chunks,
-            countSQL("DELETE FROM .*BULK_OWNER_NICKNAMES WHERE .*IN \\(.*"));
+        assertEquals(chunks, countSQL("DELETE FROM .*BULK_OWNER WHERE .*IN \\(.*"));
+        assertEquals(chunks, countSQL("DELETE FROM .*BULK_OWNER_NICKNAMES WHERE .*IN \\(.*"));
     }
 
     private int countSQL(String regex) {
         int hits = 0;
-        for (String statement : sql)
-            if (statement.matches(regex))
+        for (String statement : sql) {
+            if (statement.matches(regex)) {
                 hits++;
+            }
+        }
         return hits;
     }
 

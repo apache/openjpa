@@ -24,7 +24,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class AbstractBase {
 
     @Id
@@ -38,4 +38,3 @@ public abstract class AbstractBase {
         this.id = id;
     }
 }
-

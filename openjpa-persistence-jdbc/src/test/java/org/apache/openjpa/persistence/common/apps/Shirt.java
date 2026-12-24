@@ -35,12 +35,12 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="MPTZZV")
+@Table(name = "MPTZZV")
 public class Shirt extends Textile implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
-    @Column(name="ID_SZE", length=1)
+
+    @Column(name = "ID_SZE", length = 1)
     private String szeId;
 
     public String getSzeId() {
@@ -51,9 +51,8 @@ public class Shirt extends Textile implements Serializable {
         szeId = aSzeId;
     }
 
-    @OneToMany(cascade=CascadeType.ALL, mappedBy="shirt", fetch=FetchType.EAGER, orphanRemoval=true)
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "shirt", fetch = FetchType.EAGER, orphanRemoval = true)
     Collection<Part> parts = new ArrayList<>();
-
 
     public Collection<Part> getParts() {
         return parts;
@@ -62,5 +61,4 @@ public class Shirt extends Textile implements Serializable {
     public void setParts(Collection<Part> parts) {
         this.parts = parts;
     }
-
 }

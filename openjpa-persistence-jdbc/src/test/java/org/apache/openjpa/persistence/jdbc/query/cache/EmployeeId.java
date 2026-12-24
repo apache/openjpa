@@ -22,39 +22,38 @@ import java.io.Serializable;
 
 public class EmployeeId implements Serializable {
 
-	
     private static final long serialVersionUID = 1L;
     private String ssn;
 
-	public EmployeeId(){
-	}
-	public EmployeeId(String ssn){
-		this.ssn = ssn;
-	}
+    public EmployeeId() {}
+
+    public EmployeeId(String ssn) {
+        this.ssn = ssn;
+    }
+
     @Override
-    public boolean equals (Object other)
-    {
-        if (other == this)
+    public boolean equals(Object other) {
+        if (other == this) {
             return true;
-        if (!(other instanceof EmployeeId))
+        }
+        if (!(other instanceof EmployeeId)) {
             return false;
+        }
 
         EmployeeId obj = (EmployeeId) other;
-		if (ssn == null) {
-			if (obj.ssn != null) {
-				return false;
-			}
-		} else if (!ssn.equals(obj.ssn)) {
-			return false;
-		}
+        if (ssn == null) {
+            if (obj.ssn != null) {
+                return false;
+            }
+        } else if (!ssn.equals(obj.ssn)) {
+            return false;
+        }
 
         return (true);
     }
 
-
     @Override
-    public int hashCode ()
-    {
+    public int hashCode() {
         return (ssn.hashCode());
     }
 }

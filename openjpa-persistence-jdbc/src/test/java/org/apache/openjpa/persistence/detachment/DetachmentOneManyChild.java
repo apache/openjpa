@@ -36,8 +36,8 @@ public class DetachmentOneManyChild {
 
     private String name;
 
-    @ManyToOne(optional=false)
-    @JoinColumn(name="PARENT_ID", nullable=false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "PARENT_ID", nullable = false)
     @ForeignKey
     private DetachmentOneManyParent parent;
 

@@ -62,9 +62,8 @@ public class MappedSuperField {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MappedSuperField) {
-            MappedSuperField ps = (MappedSuperField)obj;
-            return id == ps.getId() &&
-                   name.equals(ps.getName());
+            MappedSuperField ps = (MappedSuperField) obj;
+            return id == ps.getId() && name.equals(ps.getName());
         }
         return false;
     }

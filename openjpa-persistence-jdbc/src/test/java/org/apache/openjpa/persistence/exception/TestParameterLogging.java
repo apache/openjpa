@@ -106,9 +106,8 @@ public class TestParameterLogging extends AbstractPersistenceTestCase implements
      */
     @Test
     void paramsEnabledByConfig() {
-        RollbackException e =
-            getRollbackException(PObject.class, CLEAR_TABLES, "openjpa.ConnectionFactoryProperties",
-                "PrintParameters=true");
+        RollbackException e = getRollbackException(
+                PObject.class, CLEAR_TABLES, "openjpa.ConnectionFactoryProperties", "PrintParameters=true");
         assertFalse(Pattern.matches(_regex, e.toString()));
         Throwable nested = e.getCause();
         assertNotNull(nested); // expecting at least one nested exception.
@@ -136,17 +135,28 @@ public class TestParameterLogging extends AbstractPersistenceTestCase implements
         queryCachePrintParametersLogic(false);
     }
 
-    private void queryCachePrintParametersLogic(Boolean printParameters){
+    private void queryCachePrintParametersLogic(Boolean printParameters) {
         Object[] props = null;
         if (printParameters == null) {
-            props =
-                new Object[] { PObject.class, CLEAR_TABLES, "openjpa.DataCache", "true",
-                    "openjpa.Log", "org.apache.openjpa.persistence.exception.TestParameterLogging" };
+            props = new Object[] {
+                PObject.class,
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.Log",
+                "org.apache.openjpa.persistence.exception.TestParameterLogging"
+            };
         } else {
-            props =
-                new Object[] { PObject.class, CLEAR_TABLES, "openjpa.DataCache", "true",
-                    "openjpa.Log", "org.apache.openjpa.persistence.exception.TestParameterLogging",
-                    "openjpa.ConnectionFactoryProperties", "PrintParameters=" + printParameters};
+            props = new Object[] {
+                PObject.class,
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.Log",
+                "org.apache.openjpa.persistence.exception.TestParameterLogging",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=" + printParameters
+            };
         }
         EntityManagerFactory emf = createEMF(props);
         EntityManager em = emf.createEntityManager();
@@ -167,6 +177,7 @@ public class TestParameterLogging extends AbstractPersistenceTestCase implements
     // Start LogFactory implementation
     // This is static so both the test and the logger share
     private static List<String> messages = new ArrayList<>();
+
     @Override
     public Log getLog(String channel) {
         return new AbstractLog() {
@@ -190,10 +201,12 @@ public class TestParameterLogging extends AbstractPersistenceTestCase implements
             public void error(Object message) {
                 messages.add(message.toString());
             }
+
             @Override
             public void warn(Object message) {
                 super.warn(message.toString());
             }
+
             @Override
             public void info(Object message) {
                 messages.add(message.toString());

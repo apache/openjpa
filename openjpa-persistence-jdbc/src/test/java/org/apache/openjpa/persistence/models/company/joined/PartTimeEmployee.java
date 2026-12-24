@@ -25,10 +25,9 @@ import jakarta.persistence.InheritanceType;
 
 import org.apache.openjpa.persistence.models.company.IPartTimeEmployee;
 
-@Entity(name="JI_PartTimeEmployee")
-@Inheritance(strategy=InheritanceType.JOINED)
-public class PartTimeEmployee extends Employee
-    implements IPartTimeEmployee {
+@Entity(name = "JI_PartTimeEmployee")
+@Inheritance(strategy = InheritanceType.JOINED)
+public class PartTimeEmployee extends Employee implements IPartTimeEmployee {
     @Basic
     private float wage;
 
@@ -44,7 +43,6 @@ public class PartTimeEmployee extends Employee
     public float getWage() {
         return this.wage;
     }
-
 
     @Override
     public void setWeeklyHours(int weeklyHours) {

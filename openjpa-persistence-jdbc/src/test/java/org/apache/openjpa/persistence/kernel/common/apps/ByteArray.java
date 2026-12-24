@@ -35,8 +35,7 @@ public class ByteArray {
 
     public byte[] bytes;
 
-    public ByteArray() {
-    }
+    public ByteArray() {}
 
     public ByteArray(String str, int id) {
         string = str;
@@ -67,4 +66,3 @@ public class ByteArray {
         this.ids = ids;
     }
 }
-

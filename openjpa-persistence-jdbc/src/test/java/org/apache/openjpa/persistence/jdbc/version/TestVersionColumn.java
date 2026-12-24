@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.jdbc.version;
+package org.apache.openjpa.persistence.jdbc.version;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,14 +32,14 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
- class TestVersionColumn extends SQLListenerTestCase {
-     @BeforeEach
-     public void setUp() {
+class TestVersionColumn extends SQLListenerTestCase {
+    @BeforeEach
+    public void setUp() {
         super.setUp(IntVersion.class, TimestampVersion.class, ShortVersion.class);
     }
 
-     @Test
-     void nullIntegerVersion() {
+    @Test
+    void nullIntegerVersion() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
@@ -54,7 +54,8 @@ import org.junit.jupiter.api.Test;
 
         resetSQL();
 
-        List<IntVersion> results = em.createQuery("SELECT i from IntVersion i", IntVersion.class).getResultList();
+        List<IntVersion> results =
+                em.createQuery("SELECT i from IntVersion i", IntVersion.class).getResultList();
         assertNotNull(results, "No results found");
         assertFalse(results.isEmpty(), "No results found");
         for (IntVersion iv : results) {
@@ -67,8 +68,8 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void nullTimestampVersion() {
+    @Test
+    void nullTimestampVersion() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
@@ -82,8 +83,8 @@ import org.junit.jupiter.api.Test;
         em.clear();
 
         resetSQL();
-        List<TimestampVersion> results =
-            em.createQuery("SELECT i from TimestampVersion i", TimestampVersion.class).getResultList();
+        List<TimestampVersion> results = em.createQuery("SELECT i from TimestampVersion i", TimestampVersion.class)
+                .getResultList();
         assertNotNull(results, "No results found");
         assertFalse(results.isEmpty(), "No results found");
         for (TimestampVersion iv : results) {
@@ -96,8 +97,8 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void nullShortVersion() {
+    @Test
+    void nullShortVersion() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
         tran.begin();
@@ -111,15 +112,14 @@ import org.junit.jupiter.api.Test;
         em.clear();
 
         resetSQL();
-        List<ShortVersion> results =
-            em.createQuery("SELECT i from ShortVersion i", ShortVersion.class).getResultList();
+        List<ShortVersion> results = em.createQuery("SELECT i from ShortVersion i", ShortVersion.class)
+                .getResultList();
         assertNotNull(results, "No results found");
         assertFalse(results.isEmpty(), "No results found");
         for (ShortVersion iv : results) {
             assertEquals(0, iv.getVersion(), "Version should be initialized to 0, was" + iv.getVersion());
             em.find(ShortVersion.class, iv.getId());
         }
-
 
         assertEquals(1, getSQLCount(), "Unexpected number of SQL statements: " + getSQLCount());
 

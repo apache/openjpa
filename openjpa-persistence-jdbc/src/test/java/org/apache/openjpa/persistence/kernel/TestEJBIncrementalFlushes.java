@@ -45,16 +45,16 @@ public class TestEJBIncrementalFlushes extends AbstractTestCase {
         endEm(em);
     }
 
-//	@Test void basicJdoPreStore ()
-//	{
-//		EntityManager em = getEm ();
-//		em.getTransaction ().begin ();
-//		InstanceCallbacksTest a = new InstanceCallbacksTest ("foo", 10);
-//		em.persist(a);
-//		em.flush ();
-//		assertTrue (a.preStoreCalled);
-//		em.getTransaction ().commit ();
-//	}
+    //	@Test void basicJdoPreStore ()
+    //	{
+    //		EntityManager em = getEm ();
+    //		em.getTransaction ().begin ();
+    //		InstanceCallbacksTest a = new InstanceCallbacksTest ("foo", 10);
+    //		em.persist(a);
+    //		em.flush ();
+    //		assertTrue (a.preStoreCalled);
+    //		em.getTransaction ().commit ();
+    //	}
 
     @Test
     void flushNoChange() {
@@ -64,7 +64,7 @@ public class TestEJBIncrementalFlushes extends AbstractTestCase {
         em.persist(a);
         em.flush();
         endTx(em);
-        //assertTrue (a.preStoreCalled);
+        // assertTrue (a.preStoreCalled);
         assertEquals(10, a.getIntField());
 
         endTx(em);
@@ -90,13 +90,12 @@ public class TestEJBIncrementalFlushes extends AbstractTestCase {
         a1.setStringField("foobarbaz");
         try {
             endTx(pm1);
-        }
-        catch (Exception ole) {
+        } catch (Exception ole) {
             // expected case
-        }
-        finally {
-            if (pm1.getTransaction().isActive())
+        } finally {
+            if (pm1.getTransaction().isActive()) {
                 pm1.getTransaction().rollback();
+            }
 
             endEm(pm1);
             endEm(pm2);

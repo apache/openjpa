@@ -30,8 +30,7 @@ public class AbstractJDBCListener implements JDBCListener {
      * Catch-all for unhandled events. This method is called by all other
      * event methods if you do not override them. Does nothing by default.
      */
-    protected void eventOccurred(JDBCEvent event) {
-    }
+    protected void eventOccurred(JDBCEvent event) {}
 
     @Override
     public void beforePrepareStatement(JDBCEvent event) {
@@ -101,4 +100,3 @@ public class AbstractJDBCListener implements JDBCListener {
         eventOccurred(event);
     }
 }
-

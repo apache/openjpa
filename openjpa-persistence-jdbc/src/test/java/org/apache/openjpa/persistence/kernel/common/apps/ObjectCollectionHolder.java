@@ -30,6 +30,7 @@ public class ObjectCollectionHolder {
 
     @Id
     private int id;
+
     private HashSet hashSet = new HashSet();
 
     public void setHashSet(HashSet hashSet) {

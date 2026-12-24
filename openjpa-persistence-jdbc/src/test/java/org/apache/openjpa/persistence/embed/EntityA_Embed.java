@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.embed;
+
 import java.io.Serializable;
 
 import jakarta.persistence.Basic;
@@ -28,18 +29,18 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TBL7B")
+@Table(name = "TBL7B")
 public class EntityA_Embed implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
     @Embedded
@@ -77,4 +78,3 @@ public class EntityA_Embed implements Serializable {
         this.embed = embed;
     }
 }
-

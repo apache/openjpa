@@ -24,10 +24,8 @@ import java.util.List;
 import jakarta.persistence.Entity;
 
 @Entity
-public class AttachC
-    extends AttachB {
+public class AttachC extends AttachB {
 
-    
     private static final long serialVersionUID = 1L;
     private String cstr;
     private int cint;

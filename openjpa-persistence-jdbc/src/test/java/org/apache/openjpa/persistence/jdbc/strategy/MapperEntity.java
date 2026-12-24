@@ -52,5 +52,4 @@ public class MapperEntity {
     public void remove(Key key) {
         values.remove(key);
     }
-
 }

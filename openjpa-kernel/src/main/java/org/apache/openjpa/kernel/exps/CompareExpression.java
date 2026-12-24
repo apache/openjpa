@@ -28,10 +28,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-abstract class CompareExpression
-    extends Exp {
+abstract class CompareExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -45,8 +43,7 @@ abstract class CompareExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object o1 = _val1.eval(candidate, orig, ctx, params);
         Object o2 = _val2.eval(candidate, orig, ctx, params);
         if (o1 != null && o2 != null) {
@@ -58,14 +55,11 @@ abstract class CompareExpression
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         Collection c1 = _val1.eval(candidates, null, ctx, params);
         Collection c2 = _val2.eval(candidates, null, ctx, params);
-        Object o1 = (c1 == null || c1.isEmpty()) ? null
-            : c1.iterator().next();
-        Object o2 = (c2 == null || c2.isEmpty()) ? null
-            : c2.iterator().next();
+        Object o1 = (c1 == null || c1.isEmpty()) ? null : c1.iterator().next();
+        Object o2 = (c2 == null || c2.isEmpty()) ? null : c2.iterator().next();
 
         if (o1 != null && o2 != null) {
             Class c = Filters.promoteForComparison(o1.getClass(), o2.getClass());

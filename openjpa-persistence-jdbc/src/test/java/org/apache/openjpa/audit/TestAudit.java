@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.audit;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -45,139 +44,140 @@ import org.junit.jupiter.api.Test;
  *
  */
 public class TestAudit {
-	private static final Logger logger = Logger.getLogger(TestAudit.class.getCanonicalName());
-	private static OpenJPAEntityManagerFactory emf;
-	private static Auditor auditor;
-	private static Object oid;
+    private static final Logger logger = Logger.getLogger(TestAudit.class.getCanonicalName());
+    private static OpenJPAEntityManagerFactory emf;
+    private static Auditor auditor;
+    private static Object oid;
 
-	EntityManager em;
+    EntityManager em;
 
     @BeforeEach
     void setUp() {
-    	if (emf == null) {
-    		emf = OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("audit"));
-    		assertNotNull(emf);
-    		auditor = emf.getConfiguration().getAuditorInstance();
+        if (emf == null) {
+            emf = OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("audit"));
+            assertNotNull(emf);
+            auditor = emf.getConfiguration().getAuditorInstance();
             em = emf.createEntityManager();
-    		clearAuditedEntries();
-    		oid = createManagedObject();
-    	} else {
-    		em = emf.createEntityManager();
-    	}
+            clearAuditedEntries();
+            oid = createManagedObject();
+        } else {
+            em = emf.createEntityManager();
+        }
     }
 
     private Object createManagedObject() {
-    	em.getTransaction().begin();
-    	X x = new X();
-    	x.setName("New Object");
-    	x.setPrice(100);
-    	em.persist(x);
-    	em.getTransaction().commit();
+        em.getTransaction().begin();
+        X x = new X();
+        x.setName("New Object");
+        x.setPrice(100);
+        em.persist(x);
+        em.getTransaction().commit();
 
-    	return emf.getPersistenceUnitUtil().getIdentifier(x);
+        return emf.getPersistenceUnitUtil().getIdentifier(x);
     }
 
     private void clearAuditedEntries() {
-    	em.getTransaction().begin();
-    	em.createQuery("delete from AuditedEntry a").executeUpdate();
-    	em.getTransaction().commit();
+        em.getTransaction().begin();
+        em.createQuery("delete from AuditedEntry a").executeUpdate();
+        em.getTransaction().commit();
     }
 
     @Test
     void auditorIsConfigured() {
-    	assertNotNull(auditor);
+        assertNotNull(auditor);
     }
 
     @Test
     void isEntityAuditable() {
-    	assertNotNull(X.class.getAnnotation(Auditable.class));
+        assertNotNull(X.class.getAnnotation(Auditable.class));
     }
 
     @Test
     void newInstancesAreAudited() {
-    	X x = em.find(X.class, oid);
-    	assertNotNull(x);
+        X x = em.find(X.class, oid);
+        assertNotNull(x);
 
-    	AuditedEntry entry = findLastAuditedEntry(AuditableOperation.CREATE);
+        AuditedEntry entry = findLastAuditedEntry(AuditableOperation.CREATE);
 
-    	assertNotNull(entry);
-    	assertEquals(x, entry.getAudited());
-    	assertEquals(AuditableOperation.CREATE, entry.getOperation());
-    	assertEquals(X.class, entry.getAudited().getClass());
-    	assertTrue(entry.getUpdatedFields().isEmpty());
+        assertNotNull(entry);
+        assertEquals(x, entry.getAudited());
+        assertEquals(AuditableOperation.CREATE, entry.getOperation());
+        assertEquals(X.class, entry.getAudited().getClass());
+        assertTrue(entry.getUpdatedFields().isEmpty());
     }
 
     @Test
     void updateOutsideTransactionAreAudited() {
-    	X x = em.find(X.class, oid);
-    	assertNotNull(x);
+        X x = em.find(X.class, oid);
+        assertNotNull(x);
 
-    	x.setName("Updated Object outside transaction");
+        x.setName("Updated Object outside transaction");
 
-    	em.getTransaction().begin();
-    	x = em.merge(x);
-    	em.getTransaction().commit();
+        em.getTransaction().begin();
+        x = em.merge(x);
+        em.getTransaction().commit();
 
-    	AuditedEntry entry = findLastAuditedEntry(AuditableOperation.UPDATE);
+        AuditedEntry entry = findLastAuditedEntry(AuditableOperation.UPDATE);
 
-    	assertNotNull(entry);
-    	assertEquals(x, entry.getAudited());
-    	assertEquals(AuditableOperation.UPDATE, entry.getOperation());
-    	assertTrue(entry.getUpdatedFields().contains("name"));
-    	assertFalse(entry.getUpdatedFields().contains("price"));
+        assertNotNull(entry);
+        assertEquals(x, entry.getAudited());
+        assertEquals(AuditableOperation.UPDATE, entry.getOperation());
+        assertTrue(entry.getUpdatedFields().contains("name"));
+        assertFalse(entry.getUpdatedFields().contains("price"));
     }
 
     @Test
     void updateInsideTransactionAreAudited() {
-    	X x = em.find(X.class, oid);
-    	assertNotNull(x);
+        X x = em.find(X.class, oid);
+        assertNotNull(x);
 
+        em.getTransaction().begin();
+        x.setPrice(x.getPrice() + 100);
+        x = em.merge(x);
+        em.getTransaction().commit();
 
-    	em.getTransaction().begin();
-    	x.setPrice(x.getPrice()+100);
-    	x = em.merge(x);
-    	em.getTransaction().commit();
+        AuditedEntry entry = findLastAuditedEntry(AuditableOperation.UPDATE);
 
-    	AuditedEntry entry = findLastAuditedEntry(AuditableOperation.UPDATE);
-
-
-    	assertNotNull(entry);
-    	assertEquals(x, entry.getAudited());
-    	assertEquals(AuditableOperation.UPDATE, entry.getOperation());
-    	assertFalse(entry.getUpdatedFields().contains("name"));
-    	assertTrue(entry.getUpdatedFields().contains("price"));
+        assertNotNull(entry);
+        assertEquals(x, entry.getAudited());
+        assertEquals(AuditableOperation.UPDATE, entry.getOperation());
+        assertFalse(entry.getUpdatedFields().contains("name"));
+        assertTrue(entry.getUpdatedFields().contains("price"));
     }
 
     @Test
     void auditDoesNotLeakMemory() {
-    	int N = 1000;
-    	EntityManager em = emf.createEntityManager();
-	   	long m2 = insert(N, em);
-    	em = Persistence.createEntityManagerFactory("no-audit").createEntityManager();
-    	assertNull(OpenJPAPersistence.cast(em).getEntityManagerFactory().getConfiguration().getAuditorInstance());
-		long m0 = insert(N, em);
-		logger.fine("Memory used with no auditor " + m0);
-		logger.fine("Memory used with auditor " + m2);
-		double pct = 100.0*(m2-m0)/m0;
-		logger.fine("Extra memory with auditor " + pct);
-    	assertTrue(pct < 10.0);
+        int N = 1000;
+        EntityManager em = emf.createEntityManager();
+        long m2 = insert(N, em);
+        em = Persistence.createEntityManagerFactory("no-audit").createEntityManager();
+        assertNull(OpenJPAPersistence.cast(em)
+                .getEntityManagerFactory()
+                .getConfiguration()
+                .getAuditorInstance());
+        long m0 = insert(N, em);
+        logger.fine("Memory used with no auditor " + m0);
+        logger.fine("Memory used with auditor " + m2);
+        double pct = 100.0 * (m2 - m0) / m0;
+        logger.fine("Extra memory with auditor " + pct);
+        assertTrue(pct < 10.0);
     }
 
     private long insert(int N, EntityManager em) {
-    	assertTrue(ensureGarbageCollection());
-    	long m1 = Runtime.getRuntime().freeMemory();
-    	em.getTransaction().begin();
-    	for (int i = 0; i < N; i++) {
-    		X x = new X();
-    		x.setName("X"+System.currentTimeMillis());
-    		em.persist(x);
-    	}
-    	em.getTransaction().commit();
-    	assertTrue(ensureGarbageCollection());
-    	long m2 = Runtime.getRuntime().freeMemory();
-    	long mused = m1-m2;
+        assertTrue(ensureGarbageCollection());
+        long m1 = Runtime.getRuntime().freeMemory();
+        em.getTransaction().begin();
+        for (int i = 0; i < N; i++) {
+            X x = new X();
+            x.setName("X" + System.currentTimeMillis());
+            em.persist(x);
+        }
+        em.getTransaction().commit();
+        assertTrue(ensureGarbageCollection());
+        long m2 = Runtime.getRuntime().freeMemory();
+        long mused = m1 - m2;
 
-    	return mused;
+        return mused;
     }
 
     /**
@@ -186,26 +186,25 @@ public class TestAudit {
      *
      */
     AuditedEntry findLastAuditedEntry(AuditableOperation op) {
-        List<AuditedEntry> entry =
-            em.createQuery("select a from AuditedEntry a where a.operation=:op order by a.id desc", AuditedEntry.class)
-                .setMaxResults(1).setParameter("op", op).getResultList();
+        List<AuditedEntry> entry = em.createQuery(
+                        "select a from AuditedEntry a where a.operation=:op order by a.id desc", AuditedEntry.class)
+                .setMaxResults(1)
+                .setParameter("op", op)
+                .getResultList();
         return entry.get(0);
     }
 
-	public boolean ensureGarbageCollection() {
-		ReferenceQueue<Object> detector = new ReferenceQueue<>();
-		Object marker = new Object();
-		WeakReference<Object> ref = new WeakReference<>(marker, detector);
-		marker = null;
-		System.gc();
-		try {
-			return detector.remove() == ref;
-		} catch (InterruptedException e) {
+    public boolean ensureGarbageCollection() {
+        ReferenceQueue<Object> detector = new ReferenceQueue<>();
+        Object marker = new Object();
+        WeakReference<Object> ref = new WeakReference<>(marker, detector);
+        marker = null;
+        System.gc();
+        try {
+            return detector.remove() == ref;
+        } catch (InterruptedException e) {
 
-		}
-		return false;
-	}
-
-
-
+        }
+        return false;
+    }
 }

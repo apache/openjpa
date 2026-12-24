@@ -21,11 +21,14 @@ package org.apache.openjpa.persistence.models.company;
 public interface IPerson {
 
     void setFirstName(String firstName);
+
     String getFirstName();
 
     void setLastName(String lastName);
+
     String getLastName();
 
     void setHomeAddress(IAddress homeAddress);
+
     IAddress getHomeAddress();
 }

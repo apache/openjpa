@@ -48,18 +48,16 @@ class TestSJVMRemoteCommitProvider extends AbstractCachedEMFTestCase {
         sjvm1.put("openjpa.RemoteCommitProvider", "sjvm");
         // set this to differentiate emf1 from the other emf below
         sjvm1.put("openjpa.DetachState", "true");
-        emf1 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(
-            Persistence.createEntityManagerFactory("test", sjvm1));
-        emf1.getConfiguration().getRemoteCommitEventManager().addListener(
-            listen1 = new ListenerImpl());
+        emf1 = (OpenJPAEntityManagerFactorySPI)
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", sjvm1));
+        emf1.getConfiguration().getRemoteCommitEventManager().addListener(listen1 = new ListenerImpl());
 
         Map sjvm2 = new HashMap();
         sjvm2.put("openjpa.RemoteCommitProvider", "sjvm");
         sjvm2.put("openjpa.DetachState", "false"); // differentiate from above
-        emf2 = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(
-            Persistence.createEntityManagerFactory("test", sjvm2));
-        emf2.getConfiguration().getRemoteCommitEventManager().addListener(
-            listen2 = new ListenerImpl());
+        emf2 = (OpenJPAEntityManagerFactorySPI)
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", sjvm2));
+        emf2.getConfiguration().getRemoteCommitEventManager().addListener(listen2 = new ListenerImpl());
     }
 
     @AfterEach
@@ -73,23 +71,23 @@ class TestSJVMRemoteCommitProvider extends AbstractCachedEMFTestCase {
 
     @Test
     void sjvmRemoteCommitProvider() {
-        assertNotSame(JPAFacadeHelper.toBrokerFactory(emf1),
-            JPAFacadeHelper.toBrokerFactory(emf2));
+        assertNotSame(JPAFacadeHelper.toBrokerFactory(emf1), JPAFacadeHelper.toBrokerFactory(emf2));
 
-        emf1.getConfiguration().getRemoteCommitEventManager()
-            .getRemoteCommitProvider().broadcast(
-                new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_OIDS,
-                    Collections.EMPTY_SET,
-                    Collections.EMPTY_SET,
-                    Collections.EMPTY_SET,
-                    Collections.EMPTY_SET));
+        emf1.getConfiguration()
+                .getRemoteCommitEventManager()
+                .getRemoteCommitProvider()
+                .broadcast(new RemoteCommitEvent(
+                        RemoteCommitEvent.PAYLOAD_OIDS,
+                        Collections.EMPTY_SET,
+                        Collections.EMPTY_SET,
+                        Collections.EMPTY_SET,
+                        Collections.EMPTY_SET));
 
         assertEquals(0, listen1.eventCount);
         assertEquals(1, listen2.eventCount);
     }
 
-    private class ListenerImpl
-        implements RemoteCommitListener {
+    private class ListenerImpl implements RemoteCommitListener {
 
         private int eventCount;
 
@@ -99,7 +97,6 @@ class TestSJVMRemoteCommitProvider extends AbstractCachedEMFTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 }

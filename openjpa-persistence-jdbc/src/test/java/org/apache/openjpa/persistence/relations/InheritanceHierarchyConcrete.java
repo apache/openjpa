@@ -29,25 +29,24 @@ import jakarta.persistence.InheritanceType;
 import org.apache.openjpa.persistence.FetchAttribute;
 import org.apache.openjpa.persistence.FetchGroup;
 
-
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorValue("concrete")
-@FetchGroup(name="value", attributes={@FetchAttribute(name="value")})
+@FetchGroup(
+        name = "value",
+        attributes = {@FetchAttribute(name = "value")})
 public class InheritanceHierarchyConcrete extends InheritanceHierarchyAbstract implements Serializable {
 
-	
     private static final long serialVersionUID = 1L;
+
     @Basic
-	private int value;
+    private int value;
 
-	public int getValue() {
-		return this.value;
-	}
+    public int getValue() {
+        return this.value;
+    }
 
-	public void setValue(int value) {
-		this.value = value;
-	}
-
+    public void setValue(int value) {
+        this.value = value;
+    }
 }
-

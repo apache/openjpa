@@ -25,16 +25,15 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class RangeExpression extends BinaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public RangeExpression(Expression e1, Expression e2) {
-		super(e1, BinaryFunctionalOperator.RANGE, e2);
-	}
+        super(e1, BinaryFunctionalOperator.RANGE, e2);
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return ((Visitable)_e1).asExpression(ctx)
-		     + " AND " + ((Visitable)_e2).asExpression(ctx);
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return ((Visitable) _e1).asExpression(ctx) + " AND " + ((Visitable) _e2).asExpression(ctx);
+    }
 }

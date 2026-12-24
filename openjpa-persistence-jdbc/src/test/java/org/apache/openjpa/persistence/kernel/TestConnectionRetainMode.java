@@ -39,31 +39,26 @@ import org.junit.jupiter.api.Test;
 public class TestConnectionRetainMode extends BaseKernelTest {
 
     @Test
-    void onDemand()
-        throws Exception {
+    void onDemand() throws Exception {
         doTest("on-demand");
     }
 
     @Test
-    void transaction()
-        throws Exception {
+    void transaction() throws Exception {
         doTest("transaction");
     }
 
     @Test
-    void persistenceManager()
-        throws Exception {
+    void persistenceManager() throws Exception {
         doTest("persistence-manager");
     }
 
-    public void doTest(String mode)
-        throws Exception {
+    public void doTest(String mode) throws Exception {
         Map props = new HashMap();
         props.put("openjpa.ConnectionRetainMode", mode);
 
         OpenJPAEntityManagerFactory factory = getEmf(props);
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) factory.createEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) factory.createEntityManager();
         Object initialConnection = pm.getConnection();
 
         try {
@@ -95,17 +90,15 @@ public class TestConnectionRetainMode extends BaseKernelTest {
         }
     }
 
-    private void checkPM(OpenJPAEntityManager pm, Object c, String mode)
-        throws Exception {
-        if ("persistence-manager".equals(mode))
+    private void checkPM(OpenJPAEntityManager pm, Object c, String mode) throws Exception {
+        if ("persistence-manager".equals(mode)) {
             assertEquals(c, pm.getConnection());
+        }
     }
 
-    private void checkTransaction(OpenJPAEntityManager pm, Object c,
-        String mode)
-        throws Exception {
-        if (!"on-demand".equals(mode)
-            || !pm.getOptimistic())
+    private void checkTransaction(OpenJPAEntityManager pm, Object c, String mode) throws Exception {
+        if (!"on-demand".equals(mode) || !pm.getOptimistic()) {
             assertEquals(c, pm.getConnection());
+        }
     }
 }

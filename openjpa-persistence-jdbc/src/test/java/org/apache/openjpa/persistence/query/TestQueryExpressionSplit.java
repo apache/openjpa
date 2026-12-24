@@ -36,35 +36,32 @@ import org.junit.jupiter.api.Test;
 class TestQueryExpressionSplit extends BaseQueryTest {
     @Test
     void simple() {
-        assertEquals(new String[]{ "foo() bar(boo)" },
-            Filters.splitExpressions("foo() bar(boo)", ',', 3));
-        assertEquals(new String[]{ "foo() bar(boo)", "biz()", "baz(boo)" },
-            Filters.splitExpressions("foo() bar(boo), biz(), baz(boo)",
-                ',', 3));
+        assertEquals(new String[] {"foo() bar(boo)"}, Filters.splitExpressions("foo() bar(boo)", ',', 3));
+        assertEquals(
+                new String[] {"foo() bar(boo)", "biz()", "baz(boo)"},
+                Filters.splitExpressions("foo() bar(boo), biz(), baz(boo)", ',', 3));
     }
 
     @Test
     void commaInString() {
-        assertEquals(new String[]{ "foo \"bar(),biz)\"" },
-            Filters.splitExpressions("foo \"bar(),biz)\"", ',', 3));
-        assertEquals(new String[]{ "foo 'bar(),\"biz)'", "boo" },
-            Filters.splitExpressions("foo 'bar(),\"biz)', boo", ',', 3));
+        assertEquals(new String[] {"foo \"bar(),biz)\""}, Filters.splitExpressions("foo \"bar(),biz)\"", ',', 3));
+        assertEquals(
+                new String[] {"foo 'bar(),\"biz)'", "boo"},
+                Filters.splitExpressions("foo 'bar(),\"biz)', boo", ',', 3));
     }
 
     @Test
     void commaInFunction() {
-        assertEquals(new String[]{ "(foo(bar, biz))",
-            "boo(biz, baz('xxx,yyy'))" },
-            Filters.splitExpressions("(foo(bar, biz)), "
-                + "boo(biz, baz('xxx,yyy'))", ',', 3));
+        assertEquals(
+                new String[] {"(foo(bar, biz))", "boo(biz, baz('xxx,yyy'))"},
+                Filters.splitExpressions("(foo(bar, biz)), " + "boo(biz, baz('xxx,yyy'))", ',', 3));
     }
 
     @Test
     void escapedString() {
-        assertEquals(new String[]{ "foo \"bar\\\", biz(\"",
-            "\"baz\\\", boo\"" },
-            Filters.splitExpressions("foo \"bar\\\", biz(\", "
-                + "\"baz\\\", boo\"", ',', 3));
+        assertEquals(
+                new String[] {"foo \"bar\\\", biz(\"", "\"baz\\\", boo\""},
+                Filters.splitExpressions("foo \"bar\\\", biz(\", " + "\"baz\\\", boo\"", ',', 3));
     }
 
     private void assertEquals(String[] ans, List test) {

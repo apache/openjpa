@@ -51,7 +51,6 @@ import org.apache.openjpa.jdbc.meta.JavaSQLTypes;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.meta.JavaTypes;
 
-
 /**
  * Base {@link Result} implementation wrapped around a result set.
  * Column objects, column names, or column indexes (as <code>Number</code>
@@ -59,8 +58,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class ResultSetResult
-    extends AbstractResult {
+public class ResultSetResult extends AbstractResult {
 
     private final Connection _conn;
     private final Statement _stmnt;
@@ -77,13 +75,13 @@ public class ResultSetResult
     /**
      * Constructor.
      */
-    public ResultSetResult(Connection conn, Statement stmnt,
-        ResultSet rs, DBDictionary dict) {
-        if (stmnt == null)
+    public ResultSetResult(Connection conn, Statement stmnt, ResultSet rs, DBDictionary dict) {
+        if (stmnt == null) {
             try {
                 stmnt = rs.getStatement();
             } catch (Throwable t) {
             }
+        }
 
         _conn = conn;
         _stmnt = stmnt;
@@ -94,8 +92,7 @@ public class ResultSetResult
     /**
      * Constructor.
      */
-    public ResultSetResult(Connection conn, Statement stmnt,
-        ResultSet rs, JDBCStore store) {
+    public ResultSetResult(Connection conn, Statement stmnt, ResultSet rs, JDBCStore store) {
         this(conn, stmnt, rs, store.getDBDictionary());
         setStore(store);
     }
@@ -103,8 +100,7 @@ public class ResultSetResult
     /**
      * Constructor.
      */
-    public ResultSetResult(Connection conn,
-        ResultSet rs, DBDictionary dict) {
+    public ResultSetResult(Connection conn, ResultSet rs, DBDictionary dict) {
         _conn = conn;
         _stmnt = null;
         _rs = rs;
@@ -115,8 +111,7 @@ public class ResultSetResult
      * JDBC 2 constructor. Relies on being able to retrieve the statement
      * from the result set, and the connection from the statement.
      */
-    public ResultSetResult(ResultSet rs, DBDictionary dict)
-        throws SQLException {
+    public ResultSetResult(ResultSet rs, DBDictionary dict) throws SQLException {
         _stmnt = rs.getStatement();
         _conn = _stmnt.getConnection();
         _rs = rs;
@@ -127,8 +122,7 @@ public class ResultSetResult
      * JDBC 2 constructor. Relies on being able to retrieve the statement
      * from the result set, and the connection from the statement.
      */
-    public ResultSetResult(ResultSet rs, JDBCStore store)
-        throws SQLException {
+    public ResultSetResult(ResultSet rs, JDBCStore store) throws SQLException {
         this(rs, store.getDBDictionary());
         setStore(store);
     }
@@ -197,29 +191,30 @@ public class ResultSetResult
             _rs.close();
         } catch (SQLException se) {
         }
-        if (_stmnt != null && _closeStatement)
+        if (_stmnt != null && _closeStatement) {
             try {
                 _stmnt.close();
             } catch (SQLException se) {
             }
-        if (_closeConn)
+        }
+        if (_closeConn) {
             try {
                 _conn.close();
             } catch (SQLException se) {
             }
+        }
     }
 
     @Override
-    public boolean supportsRandomAccess()
-        throws SQLException {
+    public boolean supportsRandomAccess() throws SQLException {
         return _rs.getType() != ResultSet.TYPE_FORWARD_ONLY;
     }
 
     @Override
-    protected boolean absoluteInternal(int row)
-        throws SQLException {
-        if (row == ++_row)
+    protected boolean absoluteInternal(int row) throws SQLException {
+        if (row == ++_row) {
             return _rs.next();
+        }
 
         // random access
         _rs.absolute(row + 1);
@@ -232,223 +227,191 @@ public class ResultSetResult
     }
 
     @Override
-    protected boolean nextInternal()
-        throws SQLException {
+    protected boolean nextInternal() throws SQLException {
         _row++;
         return _rs.next();
     }
 
     @Override
-    public int size()
-        throws SQLException {
+    public int size() throws SQLException {
         if (_size == -1) {
             _rs.last();
             _size = _rs.getRow();
-            if (_row == -1)
+            if (_row == -1) {
                 _rs.beforeFirst();
-            else
+            } else {
                 _rs.absolute(_row + 1);
+            }
         }
         return _size;
     }
 
     @Override
-    protected boolean containsInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected boolean containsInternal(Object obj, Joins joins) throws SQLException {
         return ((Number) translate(obj, joins)).intValue() > 0;
     }
 
     @Override
-    protected Array getArrayInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Array getArrayInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getArray(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected InputStream getAsciiStreamInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected InputStream getAsciiStreamInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getAsciiStream(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected BigDecimal getBigDecimalInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected BigDecimal getBigDecimalInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBigDecimal(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Number getNumberInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Number getNumberInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getNumber(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected BigInteger getBigIntegerInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected BigInteger getBigIntegerInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBigInteger(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected InputStream getBinaryStreamInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected InputStream getBinaryStreamInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBinaryStream(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Blob getBlobInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Blob getBlobInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBlob(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected boolean getBooleanInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected boolean getBooleanInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBoolean(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected byte getByteInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected byte getByteInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getByte(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected byte[] getBytesInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected byte[] getBytesInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getBytes(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Calendar getCalendarInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Calendar getCalendarInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getCalendar(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected LocalDate getLocalDateInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected LocalDate getLocalDateInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getLocalDate(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected LocalTime getLocalTimeInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected LocalTime getLocalTimeInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getLocalTime(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected LocalDateTime getLocalDateTimeInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected LocalDateTime getLocalDateTimeInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getLocalDateTime(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected OffsetTime getOffsetTimeInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected OffsetTime getOffsetTimeInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getOffsetTime(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected OffsetDateTime getOffsetDateTimeInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected OffsetDateTime getOffsetDateTimeInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getOffsetDateTime(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Instant getInstantInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected Instant getInstantInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getInstant(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Year getYearInternal(Object obj, Joins joins)
-            throws SQLException {
+    protected Year getYearInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getYear(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected char getCharInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected char getCharInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getChar(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Reader getCharacterStreamInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Reader getCharacterStreamInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getCharacterStream(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Clob getClobInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Clob getClobInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getClob(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Date getDateInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Date getDateInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getDate(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected java.sql.Date getDateInternal(Object obj, Calendar cal,
-        Joins joins)
-        throws SQLException {
+    protected java.sql.Date getDateInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
         return _dict.getDate(_rs, ((Number) obj).intValue(), cal);
     }
 
     @Override
-    protected double getDoubleInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected double getDoubleInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getDouble(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected float getFloatInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected float getFloatInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getFloat(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected int getIntInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected int getIntInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getInt(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Locale getLocaleInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected Locale getLocaleInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getLocale(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected long getLongInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected long getLongInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getLong(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected Object getStreamInternal(JDBCStore store, Object obj,
-        int metaTypeCode, Object arg, Joins joins) throws SQLException {
+    protected Object getStreamInternal(JDBCStore store, Object obj, int metaTypeCode, Object arg, Joins joins)
+            throws SQLException {
         return getLOBStreamInternal(store, obj, joins);
     }
 
     @Override
-    protected Object getObjectInternal(Object obj, int metaTypeCode, Object arg, Joins joins)
-        throws SQLException {
-        if (metaTypeCode == -1 && obj instanceof Column)
+    protected Object getObjectInternal(Object obj, int metaTypeCode, Object arg, Joins joins) throws SQLException {
+        if (metaTypeCode == -1 && obj instanceof Column) {
             metaTypeCode = ((Column) obj).getJavaType();
+        }
 
-        boolean isClob = (obj instanceof Column) ? ((Column) obj).getType() == Types.CLOB && !((Column) obj).isXML()
-                : false;
+        boolean isClob =
+                (obj instanceof Column) ? ((Column) obj).getType() == Types.CLOB && !((Column) obj).isXML() : false;
         obj = translate(obj, joins);
 
         Object val = null;
         switch (metaTypeCode) {
             case JavaTypes.BOOLEAN:
             case JavaTypes.BOOLEAN_OBJ:
-                val = (getBooleanInternal(obj, joins)) ? Boolean.TRUE
-                    : Boolean.FALSE;
+                val = (getBooleanInternal(obj, joins)) ? Boolean.TRUE : Boolean.FALSE;
                 break;
             case JavaTypes.BYTE:
             case JavaTypes.BYTE_OBJ:
@@ -481,8 +444,7 @@ public class ResultSetResult
             case JavaTypes.STRING:
                 return getStringInternal(obj, joins, isClob);
             case JavaTypes.OBJECT:
-                return _dict
-                    .getBlobObject(_rs, ((Number) obj).intValue(), _store);
+                return _dict.getBlobObject(_rs, ((Number) obj).intValue(), _store);
             case JavaTypes.DATE:
                 return getDateInternal(obj, joins);
             case JavaTypes.CALENDAR:
@@ -536,10 +498,8 @@ public class ResultSetResult
             default:
                 if (obj instanceof Column) {
                     Column col = (Column) obj;
-                    if (col.getType() == Types.BLOB
-                        || col.getType() == Types.VARBINARY) {
-                        return _dict
-                            .getBlobObject(_rs, col.getIndex(), _store);
+                    if (col.getType() == Types.BLOB || col.getType() == Types.VARBINARY) {
+                        return _dict.getBlobObject(_rs, col.getIndex(), _store);
                     }
                 }
                 return _dict.getObject(_rs, ((Number) obj).intValue(), null);
@@ -548,26 +508,22 @@ public class ResultSetResult
     }
 
     @Override
-    protected Object getSQLObjectInternal(Object obj, Map map, Joins joins)
-        throws SQLException {
+    protected Object getSQLObjectInternal(Object obj, Map map, Joins joins) throws SQLException {
         return _dict.getObject(_rs, ((Number) obj).intValue(), map);
     }
 
     @Override
-    protected Ref getRefInternal(Object obj, Map map, Joins joins)
-        throws SQLException {
+    protected Ref getRefInternal(Object obj, Map map, Joins joins) throws SQLException {
         return _dict.getRef(_rs, ((Number) obj).intValue(), map);
     }
 
     @Override
-    protected short getShortInternal(Object obj, Joins joins)
-        throws SQLException {
+    protected short getShortInternal(Object obj, Joins joins) throws SQLException {
         return _dict.getShort(_rs, ((Number) obj).intValue());
     }
 
     @Override
-    protected String getStringInternal(Object obj, Joins joins, boolean isClobString)
-        throws SQLException {
+    protected String getStringInternal(Object obj, Joins joins, boolean isClobString) throws SQLException {
         if (isClobString) {
             return _dict.getClobString(_rs, ((Number) obj).intValue());
         }
@@ -575,29 +531,25 @@ public class ResultSetResult
     }
 
     @Override
-    protected Time getTimeInternal(Object obj, Calendar cal, Joins joins)
-        throws SQLException {
+    protected Time getTimeInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
         return _dict.getTime(_rs, ((Number) obj).intValue(), cal);
     }
 
     @Override
-    protected Timestamp getTimestampInternal(Object obj, Calendar cal,
-        Joins joins)
-        throws SQLException {
+    protected Timestamp getTimestampInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
         return _dict.getTimestamp(_rs, ((Number) obj).intValue(), cal);
     }
 
     @Override
-    public boolean wasNull()
-        throws SQLException {
+    public boolean wasNull() throws SQLException {
         return _rs.wasNull();
     }
 
     @Override
-    protected Object translate(Object obj, Joins joins)
-        throws SQLException {
-        if (obj instanceof Number)
+    protected Object translate(Object obj, Joins joins) throws SQLException {
+        if (obj instanceof Number) {
             return obj;
+        }
         return findObject(obj, joins);
     }
 
@@ -605,12 +557,11 @@ public class ResultSetResult
      * Return the 1-based result set index for the given column or id, or a
      * non-positive number if the column is not contained in this result.
      */
-    protected int findObject(Object obj, Joins joins)
-        throws SQLException {
+    protected int findObject(Object obj, Joins joins) throws SQLException {
         try {
-          // convertSchemaCase names the column for the dictionary
-          DBIdentifier sName = DBIdentifier.newColumn(obj.toString());
-          return getResultSet().findColumn(_dict.convertSchemaCase(sName));
+            // convertSchemaCase names the column for the dictionary
+            DBIdentifier sName = DBIdentifier.newColumn(obj.toString());
+            return getResultSet().findColumn(_dict.convertSchemaCase(sName));
         } catch (SQLException se) {
             _dict.log.trace(se.getMessage());
             return 0;
@@ -618,8 +569,7 @@ public class ResultSetResult
     }
 
     @Override
-    protected InputStream getLOBStreamInternal(JDBCStore store, Object obj,
-        Joins joins) throws SQLException {
+    protected InputStream getLOBStreamInternal(JDBCStore store, Object obj, Joins joins) throws SQLException {
         return _dict.getLOBStream(store, _rs, ((Number) obj).intValue());
     }
 }

@@ -48,8 +48,7 @@ public class BulkRangeOrder {
     @Column(name = "STATUS", length = 16)
     private String status;
 
-    public BulkRangeOrder() {
-    }
+    public BulkRangeOrder() {}
 
     public BulkRangeOrder(long id, String status) {
         this.id = id;

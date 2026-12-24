@@ -61,13 +61,12 @@ public class LSE1xmRt implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + ", lastName=" + lastName + "]";
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + ", lastName=" + lastName + "]";
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         lastName = in.readUTF();

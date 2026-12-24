@@ -25,7 +25,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="IntVersion")
+@Table(name = "IntVersion")
 public class IntVersion {
     @Id
     @GeneratedValue
@@ -49,5 +49,4 @@ public class IntVersion {
     public void setVersion(int version) {
         this.version = version;
     }
-
 }

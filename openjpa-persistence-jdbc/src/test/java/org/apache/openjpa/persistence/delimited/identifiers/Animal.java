@@ -27,17 +27,19 @@ import jakarta.persistence.Table;
 
 @Entity
 @Inheritance
-@DiscriminatorColumn(name="\"discr col\"", columnDefinition="VARCHAR(10)")
-@Table(name="\"Animal\"")
+@DiscriminatorColumn(name = "\"discr col\"", columnDefinition = "VARCHAR(10)")
+@Table(name = "\"Animal\"")
 public class Animal {
     @Id
     private int id;
 
-    @Column(name="\"animal type\"")
+    @Column(name = "\"animal type\"")
     protected String type;
-    @Column(name="\"animal name\"")
+
+    @Column(name = "\"animal name\"")
     protected String name;
-    @Column(name="\"animal age\"")
+
+    @Column(name = "\"animal age\"")
     protected int age;
 
     public Animal() {}

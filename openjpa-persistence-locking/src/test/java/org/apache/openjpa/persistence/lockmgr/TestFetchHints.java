@@ -91,9 +91,7 @@ import org.junit.jupiter.api.Test;
 class TestFetchHints extends SequencedActionsTest {
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
     }
 
@@ -105,10 +103,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchBatchSize";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         fetchBatchSizeHintTest(fPlan, fConfig, hintName, "-1", -1);
         fetchBatchSizeHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -120,8 +118,7 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "xxxxx");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setFetchBatchSize(999);
@@ -141,10 +138,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.FetchBatchSize";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         fetchBatchSizeHintTest(fPlan, fConfig, hintName, "0", 0);
         fetchBatchSizeHintTest(fPlan, fConfig, hintName, 0, 0);
@@ -156,8 +153,7 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setFetchBatchSize(999);
@@ -169,9 +165,8 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void fetchBatchSizeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        int expected) {
+    private void fetchBatchSizeHintTest(
+            JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint, Object value, int expected) {
         fConfig.setFetchBatchSize(999);
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
@@ -192,52 +187,50 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, "none",
-            FetchMode.NONE, EagerFetchModes.EAGER_NONE);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE.name(),
-            FetchMode.NONE, EagerFetchModes.EAGER_NONE);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE,
-            FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        eagerFetchModeHintTest(fPlan, fConfig, hintName, "none", FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.NONE.name(), FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE, FetchMode.NONE, EagerFetchModes.EAGER_NONE);
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, "parallel",
-            FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.PARALLEL
-            .name(), FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.PARALLEL,
-            FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, "parallel", FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
+        eagerFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                FetchMode.PARALLEL.name(),
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.PARALLEL, FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, "join",
-            FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN.name(),
-            FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN,
-            FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        eagerFetchModeHintTest(fPlan, fConfig, hintName, "join", FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.JOIN.name(), FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        eagerFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN, FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }
@@ -253,66 +246,81 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_NONE), FetchMode.NONE,
-            EagerFetchModes.EAGER_NONE);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_NONE, FetchMode.NONE,
-            EagerFetchModes.EAGER_NONE);
+        eagerFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_NONE),
+                FetchMode.NONE,
+                EagerFetchModes.EAGER_NONE);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, EagerFetchModes.EAGER_NONE, FetchMode.NONE, EagerFetchModes.EAGER_NONE);
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_PARALLEL, FetchMode.PARALLEL,
-            EagerFetchModes.EAGER_PARALLEL);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_PARALLEL), FetchMode.PARALLEL,
-            EagerFetchModes.EAGER_PARALLEL);
+        eagerFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                EagerFetchModes.EAGER_PARALLEL,
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
+        eagerFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_PARALLEL),
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
 
-        eagerFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_JOIN), FetchMode.JOIN,
-            EagerFetchModes.EAGER_JOIN);
-        eagerFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_JOIN, FetchMode.JOIN,
-            EagerFetchModes.EAGER_JOIN);
+        eagerFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_JOIN),
+                FetchMode.JOIN,
+                EagerFetchModes.EAGER_JOIN);
+        eagerFetchModeHintTest(
+                fPlan, fConfig, hintName, EagerFetchModes.EAGER_JOIN, FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
             assertEquals(FetchMode.PARALLEL, fPlan.getEagerFetchMode());
         } catch (Exception e) {
-              fail("Unexpected " + e.getClass().getName());
+            fail("Unexpected " + e.getClass().getName());
         }
 
         em.close();
     }
 
-    private void eagerFetchModeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void eagerFetchModeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -329,56 +337,64 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.JoinSyntax";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, "sql92",
-            JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.SQL92.name(),
-            JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.SQL92,
-            JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
+        joinSyntaxHintTest(fPlan, fConfig, hintName, "sql92", JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
+        joinSyntaxHintTest(
+                fPlan, fConfig, hintName, JoinSyntax.SQL92.name(), JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
+        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.SQL92, JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, "traditional",
-            JoinSyntax.TRADITIONAL, JoinSyntaxes.SYNTAX_TRADITIONAL);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.TRADITIONAL
-            .name(), JoinSyntax.TRADITIONAL, JoinSyntaxes.SYNTAX_TRADITIONAL);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.TRADITIONAL,
-            JoinSyntax.TRADITIONAL, JoinSyntaxes.SYNTAX_TRADITIONAL);
+        joinSyntaxHintTest(
+                fPlan, fConfig, hintName, "traditional", JoinSyntax.TRADITIONAL, JoinSyntaxes.SYNTAX_TRADITIONAL);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                JoinSyntax.TRADITIONAL.name(),
+                JoinSyntax.TRADITIONAL,
+                JoinSyntaxes.SYNTAX_TRADITIONAL);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                JoinSyntax.TRADITIONAL,
+                JoinSyntax.TRADITIONAL,
+                JoinSyntaxes.SYNTAX_TRADITIONAL);
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, "database",
-            JoinSyntax.DATABASE, JoinSyntaxes.SYNTAX_DATABASE);
-        joinSyntaxHintTest(fPlan, fConfig, hintName,
-            JoinSyntax.DATABASE.name(), JoinSyntax.DATABASE,
-            JoinSyntaxes.SYNTAX_DATABASE);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntax.DATABASE,
-            JoinSyntax.DATABASE, JoinSyntaxes.SYNTAX_DATABASE);
+        joinSyntaxHintTest(fPlan, fConfig, hintName, "database", JoinSyntax.DATABASE, JoinSyntaxes.SYNTAX_DATABASE);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                JoinSyntax.DATABASE.name(),
+                JoinSyntax.DATABASE,
+                JoinSyntaxes.SYNTAX_DATABASE);
+        joinSyntaxHintTest(
+                fPlan, fConfig, hintName, JoinSyntax.DATABASE, JoinSyntax.DATABASE, JoinSyntaxes.SYNTAX_DATABASE);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }
@@ -394,66 +410,87 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, String
-            .valueOf(JoinSyntaxes.SYNTAX_SQL92), JoinSyntax.SQL92,
-            JoinSyntaxes.SYNTAX_SQL92);
-        joinSyntaxHintTest(fPlan, fConfig, hintName, JoinSyntaxes.SYNTAX_SQL92,
-            JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(JoinSyntaxes.SYNTAX_SQL92),
+                JoinSyntax.SQL92,
+                JoinSyntaxes.SYNTAX_SQL92);
+        joinSyntaxHintTest(
+                fPlan, fConfig, hintName, JoinSyntaxes.SYNTAX_SQL92, JoinSyntax.SQL92, JoinSyntaxes.SYNTAX_SQL92);
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, String
-            .valueOf(JoinSyntaxes.SYNTAX_TRADITIONAL), JoinSyntax.TRADITIONAL,
-            JoinSyntaxes.SYNTAX_TRADITIONAL);
-        joinSyntaxHintTest(fPlan, fConfig, hintName,
-            JoinSyntaxes.SYNTAX_TRADITIONAL, JoinSyntax.TRADITIONAL,
-            JoinSyntaxes.SYNTAX_TRADITIONAL);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(JoinSyntaxes.SYNTAX_TRADITIONAL),
+                JoinSyntax.TRADITIONAL,
+                JoinSyntaxes.SYNTAX_TRADITIONAL);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                JoinSyntaxes.SYNTAX_TRADITIONAL,
+                JoinSyntax.TRADITIONAL,
+                JoinSyntaxes.SYNTAX_TRADITIONAL);
 
-        joinSyntaxHintTest(fPlan, fConfig, hintName, String
-            .valueOf(JoinSyntaxes.SYNTAX_DATABASE), JoinSyntax.DATABASE,
-            JoinSyntaxes.SYNTAX_DATABASE);
-        joinSyntaxHintTest(fPlan, fConfig, hintName,
-            JoinSyntaxes.SYNTAX_DATABASE, JoinSyntax.DATABASE,
-            JoinSyntaxes.SYNTAX_DATABASE);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(JoinSyntaxes.SYNTAX_DATABASE),
+                JoinSyntax.DATABASE,
+                JoinSyntaxes.SYNTAX_DATABASE);
+        joinSyntaxHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                JoinSyntaxes.SYNTAX_DATABASE,
+                JoinSyntax.DATABASE,
+                JoinSyntaxes.SYNTAX_DATABASE);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            assertEquals(fConfig.getJoinSyntax(),
-                ((JDBCConfiguration) fConfig.getContext().getConfiguration())
-                    .getDBDictionaryInstance().joinSyntax);
+            assertEquals(
+                    fConfig.getJoinSyntax(),
+                    ((JDBCConfiguration) fConfig.getContext().getConfiguration()).getDBDictionaryInstance().joinSyntax);
         } catch (Exception e) {
             fail("Unexpected " + e.getClass().getName());
         }
         em.close();
     }
 
-    private void joinSyntaxHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void joinSyntaxHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -473,55 +510,61 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, "forward",
-            FetchDirection.FORWARD, ResultSet.FETCH_FORWARD);
-        fetchDirectionHintTest(fPlan, fConfig, hintName, FetchDirection.FORWARD
-            .name(), FetchDirection.FORWARD, ResultSet.FETCH_FORWARD);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            FetchDirection.FORWARD, FetchDirection.FORWARD,
-            ResultSet.FETCH_FORWARD);
+        fetchDirectionHintTest(fPlan, fConfig, hintName, "forward", FetchDirection.FORWARD, ResultSet.FETCH_FORWARD);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                FetchDirection.FORWARD.name(),
+                FetchDirection.FORWARD,
+                ResultSet.FETCH_FORWARD);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, FetchDirection.FORWARD, FetchDirection.FORWARD, ResultSet.FETCH_FORWARD);
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, "reverse",
-            FetchDirection.REVERSE, ResultSet.FETCH_REVERSE);
-        fetchDirectionHintTest(fPlan, fConfig, hintName, FetchDirection.REVERSE
-            .name(), FetchDirection.REVERSE, ResultSet.FETCH_REVERSE);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            FetchDirection.REVERSE, FetchDirection.REVERSE,
-            ResultSet.FETCH_REVERSE);
+        fetchDirectionHintTest(fPlan, fConfig, hintName, "reverse", FetchDirection.REVERSE, ResultSet.FETCH_REVERSE);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                FetchDirection.REVERSE.name(),
+                FetchDirection.REVERSE,
+                ResultSet.FETCH_REVERSE);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, FetchDirection.REVERSE, FetchDirection.REVERSE, ResultSet.FETCH_REVERSE);
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, "unknown",
-            FetchDirection.UNKNOWN, ResultSet.FETCH_UNKNOWN);
-        fetchDirectionHintTest(fPlan, fConfig, hintName, FetchDirection.UNKNOWN
-            .name(), FetchDirection.UNKNOWN, ResultSet.FETCH_UNKNOWN);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            FetchDirection.UNKNOWN, FetchDirection.UNKNOWN,
-            ResultSet.FETCH_UNKNOWN);
+        fetchDirectionHintTest(fPlan, fConfig, hintName, "unknown", FetchDirection.UNKNOWN, ResultSet.FETCH_UNKNOWN);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                FetchDirection.UNKNOWN.name(),
+                FetchDirection.UNKNOWN,
+                ResultSet.FETCH_UNKNOWN);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, FetchDirection.UNKNOWN, FetchDirection.UNKNOWN, ResultSet.FETCH_UNKNOWN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }
@@ -537,52 +580,58 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.FETCH_FORWARD), FetchDirection.FORWARD,
-            ResultSet.FETCH_FORWARD);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            ResultSet.FETCH_FORWARD, FetchDirection.FORWARD,
-            ResultSet.FETCH_FORWARD);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.FETCH_FORWARD),
+                FetchDirection.FORWARD,
+                ResultSet.FETCH_FORWARD);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, ResultSet.FETCH_FORWARD, FetchDirection.FORWARD, ResultSet.FETCH_FORWARD);
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.FETCH_REVERSE), FetchDirection.REVERSE,
-            ResultSet.FETCH_REVERSE);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            ResultSet.FETCH_REVERSE, FetchDirection.REVERSE,
-            ResultSet.FETCH_REVERSE);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.FETCH_REVERSE),
+                FetchDirection.REVERSE,
+                ResultSet.FETCH_REVERSE);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, ResultSet.FETCH_REVERSE, FetchDirection.REVERSE, ResultSet.FETCH_REVERSE);
 
-        fetchDirectionHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.FETCH_UNKNOWN), FetchDirection.UNKNOWN,
-            ResultSet.FETCH_UNKNOWN);
-        fetchDirectionHintTest(fPlan, fConfig, hintName,
-            ResultSet.FETCH_UNKNOWN, FetchDirection.UNKNOWN,
-            ResultSet.FETCH_UNKNOWN);
+        fetchDirectionHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.FETCH_UNKNOWN),
+                FetchDirection.UNKNOWN,
+                ResultSet.FETCH_UNKNOWN);
+        fetchDirectionHintTest(
+                fPlan, fConfig, hintName, ResultSet.FETCH_UNKNOWN, FetchDirection.UNKNOWN, ResultSet.FETCH_UNKNOWN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -593,9 +642,13 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void fetchDirectionHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void fetchDirectionHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -615,67 +668,127 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        isolationHintTest(oem, fPlan, fConfig, hintName, "default",
-            IsolationLevel.DEFAULT, -1);
-        isolationHintTest(oem, fPlan, fConfig, hintName, "DEFAULT",
-            IsolationLevel.DEFAULT, -1);
-        isolationHintTest(oem, fPlan, fConfig, hintName,
-            IsolationLevel.DEFAULT, IsolationLevel.DEFAULT, -1);
+        isolationHintTest(oem, fPlan, fConfig, hintName, "default", IsolationLevel.DEFAULT, -1);
+        isolationHintTest(oem, fPlan, fConfig, hintName, "DEFAULT", IsolationLevel.DEFAULT, -1);
+        isolationHintTest(oem, fPlan, fConfig, hintName, IsolationLevel.DEFAULT, IsolationLevel.DEFAULT, -1);
 
-        boolean supportIsolationForUpdate = ((JDBCConfiguration) fConfig
-            .getContext().getConfiguration()).getDBDictionaryInstance()
-            .supportsIsolationForUpdate();
+        boolean supportIsolationForUpdate = ((JDBCConfiguration)
+                        fConfig.getContext().getConfiguration())
+                .getDBDictionaryInstance()
+                .supportsIsolationForUpdate();
         if (supportIsolationForUpdate) {
-            isolationHintTest(oem, fPlan, fConfig, hintName, "none",
-                IsolationLevel.NONE, Connection.TRANSACTION_NONE);
-            isolationHintTest(oem, fPlan, fConfig, hintName, "NONE",
-                IsolationLevel.NONE, Connection.TRANSACTION_NONE);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                IsolationLevel.NONE, IsolationLevel.NONE,
-                Connection.TRANSACTION_NONE);
+            isolationHintTest(oem, fPlan, fConfig, hintName, "none", IsolationLevel.NONE, Connection.TRANSACTION_NONE);
+            isolationHintTest(oem, fPlan, fConfig, hintName, "NONE", IsolationLevel.NONE, Connection.TRANSACTION_NONE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    IsolationLevel.NONE,
+                    IsolationLevel.NONE,
+                    Connection.TRANSACTION_NONE);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                "read-uncommitted", IsolationLevel.READ_UNCOMMITTED,
-                Connection.TRANSACTION_READ_UNCOMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                "READ_UNCOMMITTED", IsolationLevel.READ_UNCOMMITTED,
-                Connection.TRANSACTION_READ_UNCOMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                IsolationLevel.READ_UNCOMMITTED,
-                IsolationLevel.READ_UNCOMMITTED,
-                Connection.TRANSACTION_READ_UNCOMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "read-uncommitted",
+                    IsolationLevel.READ_UNCOMMITTED,
+                    Connection.TRANSACTION_READ_UNCOMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "READ_UNCOMMITTED",
+                    IsolationLevel.READ_UNCOMMITTED,
+                    Connection.TRANSACTION_READ_UNCOMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    IsolationLevel.READ_UNCOMMITTED,
+                    IsolationLevel.READ_UNCOMMITTED,
+                    Connection.TRANSACTION_READ_UNCOMMITTED);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, "read-committed",
-                IsolationLevel.READ_COMMITTED,
-                Connection.TRANSACTION_READ_COMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName, "READ_COMMITTED",
-                IsolationLevel.READ_COMMITTED,
-                Connection.TRANSACTION_READ_COMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                IsolationLevel.READ_COMMITTED, IsolationLevel.READ_COMMITTED,
-                Connection.TRANSACTION_READ_COMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "read-committed",
+                    IsolationLevel.READ_COMMITTED,
+                    Connection.TRANSACTION_READ_COMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "READ_COMMITTED",
+                    IsolationLevel.READ_COMMITTED,
+                    Connection.TRANSACTION_READ_COMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    IsolationLevel.READ_COMMITTED,
+                    IsolationLevel.READ_COMMITTED,
+                    Connection.TRANSACTION_READ_COMMITTED);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, "repeatable-read",
-                IsolationLevel.REPEATABLE_READ,
-                Connection.TRANSACTION_REPEATABLE_READ);
-            isolationHintTest(oem, fPlan, fConfig, hintName, "REPEATABLE_READ",
-                IsolationLevel.REPEATABLE_READ,
-                Connection.TRANSACTION_REPEATABLE_READ);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                IsolationLevel.REPEATABLE_READ, IsolationLevel.REPEATABLE_READ,
-                Connection.TRANSACTION_REPEATABLE_READ);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "repeatable-read",
+                    IsolationLevel.REPEATABLE_READ,
+                    Connection.TRANSACTION_REPEATABLE_READ);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "REPEATABLE_READ",
+                    IsolationLevel.REPEATABLE_READ,
+                    Connection.TRANSACTION_REPEATABLE_READ);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    IsolationLevel.REPEATABLE_READ,
+                    IsolationLevel.REPEATABLE_READ,
+                    Connection.TRANSACTION_REPEATABLE_READ);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, "serializable",
-                IsolationLevel.SERIALIZABLE,
-                Connection.TRANSACTION_SERIALIZABLE);
-            isolationHintTest(oem, fPlan, fConfig, hintName, "SERIALIZABLE",
-                IsolationLevel.SERIALIZABLE,
-                Connection.TRANSACTION_SERIALIZABLE);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                IsolationLevel.SERIALIZABLE, IsolationLevel.SERIALIZABLE,
-                Connection.TRANSACTION_SERIALIZABLE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "serializable",
+                    IsolationLevel.SERIALIZABLE,
+                    Connection.TRANSACTION_SERIALIZABLE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    "SERIALIZABLE",
+                    IsolationLevel.SERIALIZABLE,
+                    Connection.TRANSACTION_SERIALIZABLE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    IsolationLevel.SERIALIZABLE,
+                    IsolationLevel.SERIALIZABLE,
+                    Connection.TRANSACTION_SERIALIZABLE);
         }
 
         try {
@@ -683,26 +796,24 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         // Is not -1 is valid value for transaction isolation level?
-//        try {
-//            fPlan.setHint(hintName, -1);
-//            fPlan.setHint(hintName, -1);
-//            fail("Expecting a a IllegalArgumentException.");
-//        } catch (Exception e) {
-//            assertTrue("Caught expected exception",
-//                IllegalArgumentException.class.isAssignableFrom(e.getClass()));
-//        }
+        //        try {
+        //            fPlan.setHint(hintName, -1);
+        //            fPlan.setHint(hintName, -1);
+        //            fail("Expecting a a IllegalArgumentException.");
+        //        } catch (Exception e) {
+        //            assertTrue("Caught expected exception",
+        //                IllegalArgumentException.class.isAssignableFrom(e.getClass()));
+        //        }
         em.close();
     }
 
@@ -717,83 +828,121 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        isolationHintTest(oem, fPlan, fConfig, hintName, "-1",
-            IsolationLevel.DEFAULT, -1);
-        isolationHintTest(oem, fPlan, fConfig, hintName, -1,
-            IsolationLevel.DEFAULT, -1);
+        isolationHintTest(oem, fPlan, fConfig, hintName, "-1", IsolationLevel.DEFAULT, -1);
+        isolationHintTest(oem, fPlan, fConfig, hintName, -1, IsolationLevel.DEFAULT, -1);
 
-        boolean supportIsolationForUpdate = ((JDBCConfiguration) fConfig
-            .getContext().getConfiguration()).getDBDictionaryInstance()
-            .supportsIsolationForUpdate();
+        boolean supportIsolationForUpdate = ((JDBCConfiguration)
+                        fConfig.getContext().getConfiguration())
+                .getDBDictionaryInstance()
+                .supportsIsolationForUpdate();
         if (supportIsolationForUpdate) {
-            isolationHintTest(oem, fPlan, fConfig, hintName, String
-                .valueOf(Connection.TRANSACTION_NONE), IsolationLevel.NONE,
-                Connection.TRANSACTION_NONE);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                Connection.TRANSACTION_NONE, IsolationLevel.NONE,
-                Connection.TRANSACTION_NONE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    String.valueOf(Connection.TRANSACTION_NONE),
+                    IsolationLevel.NONE,
+                    Connection.TRANSACTION_NONE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    Connection.TRANSACTION_NONE,
+                    IsolationLevel.NONE,
+                    Connection.TRANSACTION_NONE);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, String
-                .valueOf(Connection.TRANSACTION_READ_UNCOMMITTED),
-                IsolationLevel.READ_UNCOMMITTED,
-                Connection.TRANSACTION_READ_UNCOMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                Connection.TRANSACTION_READ_UNCOMMITTED,
-                IsolationLevel.READ_UNCOMMITTED,
-                Connection.TRANSACTION_READ_UNCOMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    String.valueOf(Connection.TRANSACTION_READ_UNCOMMITTED),
+                    IsolationLevel.READ_UNCOMMITTED,
+                    Connection.TRANSACTION_READ_UNCOMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    Connection.TRANSACTION_READ_UNCOMMITTED,
+                    IsolationLevel.READ_UNCOMMITTED,
+                    Connection.TRANSACTION_READ_UNCOMMITTED);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, String
-                .valueOf(Connection.TRANSACTION_READ_COMMITTED),
-                IsolationLevel.READ_COMMITTED,
-                Connection.TRANSACTION_READ_COMMITTED);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                Connection.TRANSACTION_READ_COMMITTED,
-                IsolationLevel.READ_COMMITTED,
-                Connection.TRANSACTION_READ_COMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    String.valueOf(Connection.TRANSACTION_READ_COMMITTED),
+                    IsolationLevel.READ_COMMITTED,
+                    Connection.TRANSACTION_READ_COMMITTED);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    Connection.TRANSACTION_READ_COMMITTED,
+                    IsolationLevel.READ_COMMITTED,
+                    Connection.TRANSACTION_READ_COMMITTED);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, String
-                .valueOf(Connection.TRANSACTION_REPEATABLE_READ),
-                IsolationLevel.REPEATABLE_READ,
-                Connection.TRANSACTION_REPEATABLE_READ);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                Connection.TRANSACTION_REPEATABLE_READ,
-                IsolationLevel.REPEATABLE_READ,
-                Connection.TRANSACTION_REPEATABLE_READ);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    String.valueOf(Connection.TRANSACTION_REPEATABLE_READ),
+                    IsolationLevel.REPEATABLE_READ,
+                    Connection.TRANSACTION_REPEATABLE_READ);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    Connection.TRANSACTION_REPEATABLE_READ,
+                    IsolationLevel.REPEATABLE_READ,
+                    Connection.TRANSACTION_REPEATABLE_READ);
 
-            isolationHintTest(oem, fPlan, fConfig, hintName, String
-                .valueOf(Connection.TRANSACTION_SERIALIZABLE),
-                IsolationLevel.SERIALIZABLE,
-                Connection.TRANSACTION_SERIALIZABLE);
-            isolationHintTest(oem, fPlan, fConfig, hintName,
-                Connection.TRANSACTION_SERIALIZABLE,
-                IsolationLevel.SERIALIZABLE,
-                Connection.TRANSACTION_SERIALIZABLE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    String.valueOf(Connection.TRANSACTION_SERIALIZABLE),
+                    IsolationLevel.SERIALIZABLE,
+                    Connection.TRANSACTION_SERIALIZABLE);
+            isolationHintTest(
+                    oem,
+                    fPlan,
+                    fConfig,
+                    hintName,
+                    Connection.TRANSACTION_SERIALIZABLE,
+                    IsolationLevel.SERIALIZABLE,
+                    Connection.TRANSACTION_SERIALIZABLE);
         }
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -806,9 +955,14 @@ class TestFetchHints extends SequencedActionsTest {
     }
 
     @SuppressWarnings("deprecation")
-    private void isolationHintTest(OpenJPAEntityManager oem,
-        JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint,
-        Object value, Object expectedValue, int expected) {
+    private void isolationHintTest(
+            OpenJPAEntityManager oem,
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -828,52 +982,50 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, "query",
-            LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.QUERY.name(),
-            LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.QUERY,
-            LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(fPlan, fConfig, hintName, "query", LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(
+                fPlan, fConfig, hintName, LRSSizeAlgorithm.QUERY.name(), LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.QUERY, LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, "last",
-            LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.LAST.name(),
-            LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.LAST,
-            LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(fPlan, fConfig, hintName, "last", LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(
+                fPlan, fConfig, hintName, LRSSizeAlgorithm.LAST.name(), LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.LAST, LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, "unknown",
-            LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.UNKNOWN
-            .name(), LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizeAlgorithm.UNKNOWN,
-            LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(fPlan, fConfig, hintName, "unknown", LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LRSSizeAlgorithm.UNKNOWN.name(),
+                LRSSizeAlgorithm.UNKNOWN,
+                LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan, fConfig, hintName, LRSSizeAlgorithm.UNKNOWN, LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught unexpected exception " + e);
+            assertTrue(
+                    IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught unexpected exception " + e);
         }
         em.close();
     }
@@ -890,49 +1042,56 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_QUERY), LRSSizeAlgorithm.QUERY,
-            LRSSizes.SIZE_QUERY);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_QUERY,
-            LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_QUERY),
+                LRSSizeAlgorithm.QUERY,
+                LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_QUERY, LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_LAST), LRSSizeAlgorithm.LAST,
-            LRSSizes.SIZE_LAST);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_LAST,
-            LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_LAST),
+                LRSSizeAlgorithm.LAST,
+                LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_LAST, LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_UNKNOWN), LRSSizeAlgorithm.UNKNOWN,
-            LRSSizes.SIZE_UNKNOWN);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_UNKNOWN,
-            LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_UNKNOWN),
+                LRSSizeAlgorithm.UNKNOWN,
+                LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan, fConfig, hintName, LRSSizes.SIZE_UNKNOWN, LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -958,49 +1117,56 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_QUERY), LRSSizeAlgorithm.QUERY,
-            LRSSizes.SIZE_QUERY);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_QUERY,
-            LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_QUERY),
+                LRSSizeAlgorithm.QUERY,
+                LRSSizes.SIZE_QUERY);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_QUERY, LRSSizeAlgorithm.QUERY, LRSSizes.SIZE_QUERY);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_LAST), LRSSizeAlgorithm.LAST,
-            LRSSizes.SIZE_LAST);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_LAST,
-            LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_LAST),
+                LRSSizeAlgorithm.LAST,
+                LRSSizes.SIZE_LAST);
+        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_LAST, LRSSizeAlgorithm.LAST, LRSSizes.SIZE_LAST);
 
-        lrsSizeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LRSSizes.SIZE_UNKNOWN), LRSSizeAlgorithm.UNKNOWN,
-            LRSSizes.SIZE_UNKNOWN);
-        lrsSizeHintTest(fPlan, fConfig, hintName, LRSSizes.SIZE_UNKNOWN,
-            LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LRSSizes.SIZE_UNKNOWN),
+                LRSSizeAlgorithm.UNKNOWN,
+                LRSSizes.SIZE_UNKNOWN);
+        lrsSizeHintTest(
+                fPlan, fConfig, hintName, LRSSizes.SIZE_UNKNOWN, LRSSizeAlgorithm.UNKNOWN, LRSSizes.SIZE_UNKNOWN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -1015,9 +1181,13 @@ class TestFetchHints extends SequencedActionsTest {
     }
 
     @SuppressWarnings("deprecation")
-    private void lrsSizeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void lrsSizeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1035,10 +1205,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.MaxFetchDepth";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         maxFetchDepthHintTest(fPlan, fConfig, hintName, "-1", -1);
         maxFetchDepthHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1050,14 +1220,15 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
-        Assertions.assertDoesNotThrow(() -> {
-            fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            assertEquals(-1, fPlan.getMaxFetchDepth());
-            assertEquals(-1, fConfig.getMaxFetchDepth());
-        }, "Unexpected IllegalArgumentException.");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
+                    assertEquals(-1, fPlan.getMaxFetchDepth());
+                    assertEquals(-1, fConfig.getMaxFetchDepth());
+                },
+                "Unexpected IllegalArgumentException.");
         em.close();
     }
 
@@ -1069,10 +1240,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.MaxFetchDepth";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         maxFetchDepthHintTest(fPlan, fConfig, hintName, "-1", -1);
         maxFetchDepthHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1084,8 +1255,7 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -1097,9 +1267,8 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void maxFetchDepthHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        int expected) {
+    private void maxFetchDepthHintTest(
+            JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint, Object value, int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1116,10 +1285,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.LockTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         lockTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         lockTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1133,21 +1302,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getLockTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getLockTimeout();
             assertEquals(defTimeout, fPlan.getLockTimeout());
             assertEquals(defTimeout, fConfig.getLockTimeout());
         } catch (Exception e) {
@@ -1164,10 +1330,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.LockTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         lockTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         lockTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1181,21 +1347,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getLockTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getLockTimeout();
             assertEquals(defTimeout, fPlan.getLockTimeout());
             assertEquals(defTimeout, fConfig.getLockTimeout());
         } catch (Exception e) {
@@ -1212,10 +1375,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "jakarta.persistence.lock.timeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         lockTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         lockTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1229,21 +1392,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getLockTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getLockTimeout();
             assertEquals(defTimeout, fPlan.getLockTimeout());
             assertEquals(defTimeout, fConfig.getLockTimeout());
         } catch (Exception e) {
@@ -1252,9 +1412,8 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void lockTimeoutHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        int expected) {
+    private void lockTimeoutHintTest(
+            JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint, Object value, int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1271,10 +1430,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.QueryTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         queryTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         queryTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1288,21 +1447,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getQueryTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getQueryTimeout();
             assertEquals(defTimeout, fPlan.getQueryTimeout());
             assertEquals(defTimeout, fConfig.getQueryTimeout());
         } catch (Exception e) {
@@ -1319,10 +1475,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.QueryTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         queryTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         queryTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1336,21 +1492,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getQueryTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getQueryTimeout();
             assertEquals(defTimeout, fPlan.getQueryTimeout());
             assertEquals(defTimeout, fConfig.getQueryTimeout());
         } catch (Exception e) {
@@ -1367,10 +1520,10 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "jakarta.persistence.query.timeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         queryTimeoutHintTest(fPlan, fConfig, hintName, "-1", -1);
         queryTimeoutHintTest(fPlan, fConfig, hintName, -1, -1);
@@ -1384,21 +1537,18 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -2);
             fPlan.setHint(hintName, -3);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            int defTimeout = fConfig.getContext().getConfiguration()
-                .getQueryTimeout();
+            int defTimeout = fConfig.getContext().getConfiguration().getQueryTimeout();
             assertEquals(defTimeout, fPlan.getQueryTimeout());
             assertEquals(defTimeout, fConfig.getQueryTimeout());
         } catch (Exception e) {
@@ -1407,9 +1557,8 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void queryTimeoutHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        int expected) {
+    private void queryTimeoutHintTest(
+            JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint, Object value, int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1426,56 +1575,77 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.ResultSetType";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.FORWARD_ONLY.name(), ResultSetType.FORWARD_ONLY,
-            ResultSet.TYPE_FORWARD_ONLY);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.FORWARD_ONLY, ResultSetType.FORWARD_ONLY,
-            ResultSet.TYPE_FORWARD_ONLY);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.FORWARD_ONLY.name(),
+                ResultSetType.FORWARD_ONLY,
+                ResultSet.TYPE_FORWARD_ONLY);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.FORWARD_ONLY,
+                ResultSetType.FORWARD_ONLY,
+                ResultSet.TYPE_FORWARD_ONLY);
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.SCROLL_SENSITIVE.name(),
-            ResultSetType.SCROLL_SENSITIVE, ResultSet.TYPE_SCROLL_SENSITIVE);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.SCROLL_SENSITIVE, ResultSetType.SCROLL_SENSITIVE,
-            ResultSet.TYPE_SCROLL_SENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.SCROLL_SENSITIVE.name(),
+                ResultSetType.SCROLL_SENSITIVE,
+                ResultSet.TYPE_SCROLL_SENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.SCROLL_SENSITIVE,
+                ResultSetType.SCROLL_SENSITIVE,
+                ResultSet.TYPE_SCROLL_SENSITIVE);
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.SCROLL_INSENSITIVE.name(),
-            ResultSetType.SCROLL_INSENSITIVE,
-            ResultSet.TYPE_SCROLL_INSENSITIVE);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSetType.SCROLL_INSENSITIVE, ResultSetType.SCROLL_INSENSITIVE,
-            ResultSet.TYPE_SCROLL_INSENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.SCROLL_INSENSITIVE.name(),
+                ResultSetType.SCROLL_INSENSITIVE,
+                ResultSet.TYPE_SCROLL_INSENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSetType.SCROLL_INSENSITIVE,
+                ResultSetType.SCROLL_INSENSITIVE,
+                ResultSet.TYPE_SCROLL_INSENSITIVE);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught unexpected exception " + e);
+            assertTrue(
+                    IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught unexpected exception " + e);
         }
         em.close();
     }
@@ -1491,67 +1661,90 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.TYPE_FORWARD_ONLY), ResultSetType.FORWARD_ONLY,
-            ResultSet.TYPE_FORWARD_ONLY);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSet.TYPE_FORWARD_ONLY, ResultSetType.FORWARD_ONLY,
-            ResultSet.TYPE_FORWARD_ONLY);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.TYPE_FORWARD_ONLY),
+                ResultSetType.FORWARD_ONLY,
+                ResultSet.TYPE_FORWARD_ONLY);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSet.TYPE_FORWARD_ONLY,
+                ResultSetType.FORWARD_ONLY,
+                ResultSet.TYPE_FORWARD_ONLY);
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.TYPE_SCROLL_SENSITIVE),
-            ResultSetType.SCROLL_SENSITIVE, ResultSet.TYPE_SCROLL_SENSITIVE);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSet.TYPE_SCROLL_SENSITIVE, ResultSetType.SCROLL_SENSITIVE,
-            ResultSet.TYPE_SCROLL_SENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.TYPE_SCROLL_SENSITIVE),
+                ResultSetType.SCROLL_SENSITIVE,
+                ResultSet.TYPE_SCROLL_SENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSet.TYPE_SCROLL_SENSITIVE,
+                ResultSetType.SCROLL_SENSITIVE,
+                ResultSet.TYPE_SCROLL_SENSITIVE);
 
-        resultSetTypeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(ResultSet.TYPE_SCROLL_INSENSITIVE),
-            ResultSetType.SCROLL_INSENSITIVE,
-            ResultSet.TYPE_SCROLL_INSENSITIVE);
-        resultSetTypeHintTest(fPlan, fConfig, hintName,
-            ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSetType.SCROLL_INSENSITIVE,
-            ResultSet.TYPE_SCROLL_INSENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(ResultSet.TYPE_SCROLL_INSENSITIVE),
+                ResultSetType.SCROLL_INSENSITIVE,
+                ResultSet.TYPE_SCROLL_INSENSITIVE);
+        resultSetTypeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                ResultSet.TYPE_SCROLL_INSENSITIVE,
+                ResultSetType.SCROLL_INSENSITIVE,
+                ResultSet.TYPE_SCROLL_INSENSITIVE);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            assertEquals(ResultSet.TYPE_FORWARD_ONLY, fConfig
-                .getResultSetType());
+            assertEquals(ResultSet.TYPE_FORWARD_ONLY, fConfig.getResultSetType());
         } catch (Exception e) {
             fail("Unexpected " + e.getClass().getName());
         }
         em.close();
     }
 
-    private void resultSetTypeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void resultSetTypeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1568,55 +1761,53 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.SubclassFetchMode";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, "none",
-            FetchMode.NONE, EagerFetchModes.EAGER_NONE);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE
-            .name(), FetchMode.NONE, EagerFetchModes.EAGER_NONE);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE,
-            FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        subclassFetchModeHintTest(fPlan, fConfig, hintName, "none", FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.NONE.name(), FetchMode.NONE, EagerFetchModes.EAGER_NONE);
+        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.NONE, FetchMode.NONE, EagerFetchModes.EAGER_NONE);
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, "parallel",
-            FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.PARALLEL
-            .name(), FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.PARALLEL,
-            FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, "parallel", FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
+        subclassFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                FetchMode.PARALLEL.name(),
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.PARALLEL, FetchMode.PARALLEL, EagerFetchModes.EAGER_PARALLEL);
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, "join",
-            FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN
-            .name(), FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN,
-            FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        subclassFetchModeHintTest(fPlan, fConfig, hintName, "join", FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, FetchMode.JOIN.name(), FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
+        subclassFetchModeHintTest(fPlan, fConfig, hintName, FetchMode.JOIN, FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }
@@ -1632,66 +1823,80 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_NONE), FetchMode.NONE,
-            EagerFetchModes.EAGER_NONE);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_NONE, FetchMode.NONE,
-            EagerFetchModes.EAGER_NONE);
+        subclassFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_NONE),
+                FetchMode.NONE,
+                EagerFetchModes.EAGER_NONE);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, EagerFetchModes.EAGER_NONE, FetchMode.NONE, EagerFetchModes.EAGER_NONE);
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_PARALLEL), FetchMode.PARALLEL,
-            EagerFetchModes.EAGER_PARALLEL);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_PARALLEL, FetchMode.PARALLEL,
-            EagerFetchModes.EAGER_PARALLEL);
+        subclassFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_PARALLEL),
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
+        subclassFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                EagerFetchModes.EAGER_PARALLEL,
+                FetchMode.PARALLEL,
+                EagerFetchModes.EAGER_PARALLEL);
 
-        subclassFetchModeHintTest(fPlan, fConfig, hintName, String
-            .valueOf(EagerFetchModes.EAGER_JOIN), FetchMode.JOIN,
-            EagerFetchModes.EAGER_JOIN);
-        subclassFetchModeHintTest(fPlan, fConfig, hintName,
-            EagerFetchModes.EAGER_JOIN, FetchMode.JOIN,
-            EagerFetchModes.EAGER_JOIN);
+        subclassFetchModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(EagerFetchModes.EAGER_JOIN),
+                FetchMode.JOIN,
+                EagerFetchModes.EAGER_JOIN);
+        subclassFetchModeHintTest(
+                fPlan, fConfig, hintName, EagerFetchModes.EAGER_JOIN, FetchMode.JOIN, EagerFetchModes.EAGER_JOIN);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            assertEquals(EagerFetchModes.EAGER_JOIN, fConfig
-                .getSubclassFetchMode());
+            assertEquals(EagerFetchModes.EAGER_JOIN, fConfig.getSubclassFetchMode());
         } catch (Exception e) {
             fail("Unexpected " + e.getClass().getName());
         }
         em.close();
     }
 
-    private void subclassFetchModeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedValue, int expected) {
+    private void subclassFetchModeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedValue,
+            int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1711,63 +1916,58 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName, String
-            .valueOf(QueryFlushModes.FLUSH_TRUE), QueryFlushModes.FLUSH_TRUE);
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName,
-            QueryFlushModes.FLUSH_TRUE, QueryFlushModes.FLUSH_TRUE);
+        flushBeforeQueriesHintTest(
+                fPlan, fConfig, hintName, String.valueOf(QueryFlushModes.FLUSH_TRUE), QueryFlushModes.FLUSH_TRUE);
+        flushBeforeQueriesHintTest(fPlan, fConfig, hintName, QueryFlushModes.FLUSH_TRUE, QueryFlushModes.FLUSH_TRUE);
 
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName, String
-            .valueOf(QueryFlushModes.FLUSH_FALSE), QueryFlushModes.FLUSH_FALSE);
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName,
-            QueryFlushModes.FLUSH_FALSE, QueryFlushModes.FLUSH_FALSE);
+        flushBeforeQueriesHintTest(
+                fPlan, fConfig, hintName, String.valueOf(QueryFlushModes.FLUSH_FALSE), QueryFlushModes.FLUSH_FALSE);
+        flushBeforeQueriesHintTest(fPlan, fConfig, hintName, QueryFlushModes.FLUSH_FALSE, QueryFlushModes.FLUSH_FALSE);
 
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName, String
-            .valueOf(QueryFlushModes.FLUSH_WITH_CONNECTION),
-            QueryFlushModes.FLUSH_WITH_CONNECTION);
-        flushBeforeQueriesHintTest(fPlan, fConfig, hintName,
-            QueryFlushModes.FLUSH_WITH_CONNECTION,
-            QueryFlushModes.FLUSH_WITH_CONNECTION);
+        flushBeforeQueriesHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(QueryFlushModes.FLUSH_WITH_CONNECTION),
+                QueryFlushModes.FLUSH_WITH_CONNECTION);
+        flushBeforeQueriesHintTest(
+                fPlan, fConfig, hintName, QueryFlushModes.FLUSH_WITH_CONNECTION, QueryFlushModes.FLUSH_WITH_CONNECTION);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
             fConfig.getFlushBeforeQueries();
-            assertEquals(QueryFlushModes.FLUSH_TRUE, fConfig
-                .getFlushBeforeQueries());
+            assertEquals(QueryFlushModes.FLUSH_TRUE, fConfig.getFlushBeforeQueries());
         } catch (Exception e) {
             fail("Unexpected " + e.getClass().getName());
         }
         em.close();
     }
 
-    private void flushBeforeQueriesHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        int expected) {
+    private void flushBeforeQueriesHintTest(
+            JDBCFetchPlan fPlan, JDBCFetchConfigurationImpl fConfig, String hint, Object value, int expected) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1783,99 +1983,135 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.ReadLockLevel";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
         em.getTransaction().begin();
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_NONE), LockModeType.NONE,
-            LockLevels.LOCK_NONE);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_NONE, LockModeType.NONE,
-            LockLevels.LOCK_NONE);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_NONE),
+                LockModeType.NONE,
+                LockLevels.LOCK_NONE);
+        readLockLevelHintTest(fPlan, fConfig, hintName, LockLevels.LOCK_NONE, LockModeType.NONE, LockLevels.LOCK_NONE);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_READ), LockModeType.READ,
-            LockLevels.LOCK_READ);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_READ, LockModeType.READ,
-            LockLevels.LOCK_READ);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_READ),
+                LockModeType.READ,
+                LockLevels.LOCK_READ);
+        readLockLevelHintTest(fPlan, fConfig, hintName, LockLevels.LOCK_READ, LockModeType.READ, LockLevels.LOCK_READ);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_WRITE), LockModeType.WRITE,
-            LockLevels.LOCK_WRITE);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_WRITE, LockModeType.WRITE,
-            LockLevels.LOCK_WRITE);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_WRITE),
+                LockModeType.WRITE,
+                LockLevels.LOCK_WRITE);
+        readLockLevelHintTest(
+                fPlan, fConfig, hintName, LockLevels.LOCK_WRITE, LockModeType.WRITE, LockLevels.LOCK_WRITE);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC), LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_OPTIMISTIC, LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC),
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_OPTIMISTIC,
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT),
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT),
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ),
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ,
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ),
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ,
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE),
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE,
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE),
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE,
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
 
-        readLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT),
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        readLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT),
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        readLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
@@ -1887,9 +2123,13 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void readLockLevelHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedMode, int expectedLevel) {
+    private void readLockLevelHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedMode,
+            int expectedLevel) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -1906,104 +2146,139 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.WriteLockLevel";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
         em.getTransaction().begin();
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_NONE), LockModeType.NONE,
-            LockLevels.LOCK_NONE);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_NONE, LockModeType.NONE,
-            LockLevels.LOCK_NONE);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_NONE),
+                LockModeType.NONE,
+                LockLevels.LOCK_NONE);
+        writeLockLevelHintTest(fPlan, fConfig, hintName, LockLevels.LOCK_NONE, LockModeType.NONE, LockLevels.LOCK_NONE);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_READ), LockModeType.READ,
-            LockLevels.LOCK_READ);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_READ, LockModeType.READ,
-            LockLevels.LOCK_READ);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_READ),
+                LockModeType.READ,
+                LockLevels.LOCK_READ);
+        writeLockLevelHintTest(fPlan, fConfig, hintName, LockLevels.LOCK_READ, LockModeType.READ, LockLevels.LOCK_READ);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(LockLevels.LOCK_WRITE), LockModeType.WRITE,
-            LockLevels.LOCK_WRITE);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            LockLevels.LOCK_WRITE, LockModeType.WRITE,
-            LockLevels.LOCK_WRITE);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(LockLevels.LOCK_WRITE),
+                LockModeType.WRITE,
+                LockLevels.LOCK_WRITE);
+        writeLockLevelHintTest(
+                fPlan, fConfig, hintName, LockLevels.LOCK_WRITE, LockModeType.WRITE, LockLevels.LOCK_WRITE);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC), LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_OPTIMISTIC, LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC),
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_OPTIMISTIC,
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT),
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT),
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ),
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ,
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_READ),
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ,
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE),
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE,
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_WRITE),
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE,
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
 
-        writeLockLevelHintTest(fPlan, fConfig, hintName, String
-            .valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT),
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        writeLockLevelHintTest(fPlan, fConfig, hintName,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                String.valueOf(MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT),
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        writeLockLevelHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, FetchConfiguration.DEFAULT);
-            assertEquals(LockLevels.LOCK_WRITE, fConfig
-                .getWriteLockLevel());
+            assertEquals(LockLevels.LOCK_WRITE, fConfig.getWriteLockLevel());
         } catch (Exception e) {
             fail("Unexpected " + e.getClass().getName());
         }
@@ -2011,9 +2286,13 @@ class TestFetchHints extends SequencedActionsTest {
         em.close();
     }
 
-    private void writeLockLevelHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedMode, int expectedLevel) {
+    private void writeLockLevelHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedMode,
+            int expectedLevel) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -2042,120 +2321,165 @@ class TestFetchHints extends SequencedActionsTest {
         OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
-        if(inTransaction)
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+        if (inTransaction) {
             em.getTransaction().begin();
+        }
 
-        readLockModeHintTest(fPlan, fConfig, hintName, "none",
-            LockModeType.NONE, LockLevels.LOCK_NONE);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.NONE,
-            LockModeType.NONE, LockLevels.LOCK_NONE);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.NONE.name(), LockModeType.NONE,
-            LockLevels.LOCK_NONE);
+        readLockModeHintTest(fPlan, fConfig, hintName, "none", LockModeType.NONE, LockLevels.LOCK_NONE);
+        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.NONE, LockModeType.NONE, LockLevels.LOCK_NONE);
+        readLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.NONE.name(), LockModeType.NONE, LockLevels.LOCK_NONE);
 
-        readLockModeHintTest(fPlan, fConfig, hintName, "read",
-            LockModeType.READ, LockLevels.LOCK_READ);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.READ,
-            LockModeType.READ, LockLevels.LOCK_READ);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.READ.name(), LockModeType.READ,
-            LockLevels.LOCK_READ);
+        readLockModeHintTest(fPlan, fConfig, hintName, "read", LockModeType.READ, LockLevels.LOCK_READ);
+        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.READ, LockModeType.READ, LockLevels.LOCK_READ);
+        readLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.READ.name(), LockModeType.READ, LockLevels.LOCK_READ);
 
-        readLockModeHintTest(fPlan, fConfig, hintName, "write",
-            LockModeType.WRITE, LockLevels.LOCK_WRITE);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE,
-            LockModeType.WRITE, LockLevels.LOCK_WRITE);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE
-            .name(), LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        readLockModeHintTest(fPlan, fConfig, hintName, "write", LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE, LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        readLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.WRITE.name(), LockModeType.WRITE, LockLevels.LOCK_WRITE);
 
-        readLockModeHintTest(fPlan, fConfig, hintName, "optimistic",
-            LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.OPTIMISTIC,
-            LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
-        readLockModeHintTest(fPlan, fConfig, hintName, LockModeType.OPTIMISTIC
-            .name(), LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
+        readLockModeHintTest(
+                fPlan, fConfig, hintName, "optimistic", LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC,
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC.name(),
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
 
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            "optimistic-force-increment",
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT.name(),
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "optimistic-force-increment",
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT.name(),
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
 
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-read", LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_READ, LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_READ.name(),
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-read",
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_READ,
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_READ.name(),
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
 
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-write", LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_WRITE, LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_WRITE.name(),
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-write",
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_WRITE,
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_WRITE.name(),
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
 
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-force-increment",
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        readLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT.name(),
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-force-increment",
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        readLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT.name(),
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
-        if(inTransaction)
+        if (inTransaction) {
             em.getTransaction().rollback();
+        }
         em.close();
     }
 
-    private void readLockModeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedMode, int expectedLevel) {
+    private void readLockModeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedMode,
+            int expectedLevel) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -2181,123 +2505,168 @@ class TestFetchHints extends SequencedActionsTest {
         String hintName = "openjpa.FetchPlan.WriteLockMode";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl)
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
-        if(inTransaction)
+                ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+        if (inTransaction) {
             em.getTransaction().begin();
+        }
 
-        writeLockModeHintTest(fPlan, fConfig, hintName, "none",
-            LockModeType.NONE, LockLevels.LOCK_NONE);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.NONE,
-            LockModeType.NONE, LockLevels.LOCK_NONE);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.NONE
-            .name(), LockModeType.NONE, LockLevels.LOCK_NONE);
+        writeLockModeHintTest(fPlan, fConfig, hintName, "none", LockModeType.NONE, LockLevels.LOCK_NONE);
+        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.NONE, LockModeType.NONE, LockLevels.LOCK_NONE);
+        writeLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.NONE.name(), LockModeType.NONE, LockLevels.LOCK_NONE);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName, "read",
-            LockModeType.READ, LockLevels.LOCK_READ);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.READ,
-            LockModeType.READ, LockLevels.LOCK_READ);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.READ
-            .name(), LockModeType.READ, LockLevels.LOCK_READ);
+        writeLockModeHintTest(fPlan, fConfig, hintName, "read", LockModeType.READ, LockLevels.LOCK_READ);
+        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.READ, LockModeType.READ, LockLevels.LOCK_READ);
+        writeLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.READ.name(), LockModeType.READ, LockLevels.LOCK_READ);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName, "write",
-            LockModeType.WRITE, LockLevels.LOCK_WRITE);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE,
-            LockModeType.WRITE, LockLevels.LOCK_WRITE);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE
-            .name(), LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        writeLockModeHintTest(fPlan, fConfig, hintName, "write", LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.WRITE, LockModeType.WRITE, LockLevels.LOCK_WRITE);
+        writeLockModeHintTest(
+                fPlan, fConfig, hintName, LockModeType.WRITE.name(), LockModeType.WRITE, LockLevels.LOCK_WRITE);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            "optimistic", LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.OPTIMISTIC, LockModeType.OPTIMISTIC,
-            MixedLockLevels.LOCK_OPTIMISTIC);
-        writeLockModeHintTest(fPlan, fConfig, hintName, LockModeType.OPTIMISTIC
-            .name(), LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
+        writeLockModeHintTest(
+                fPlan, fConfig, hintName, "optimistic", LockModeType.OPTIMISTIC, MixedLockLevels.LOCK_OPTIMISTIC);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC,
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC.name(),
+                LockModeType.OPTIMISTIC,
+                MixedLockLevels.LOCK_OPTIMISTIC);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            "optimistic-force-increment",
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT.name(),
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "optimistic-force-increment",
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT.name(),
+                LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-read", LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_READ, LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_READ.name(),
-            LockModeType.PESSIMISTIC_READ,
-            MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-read",
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_READ,
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_READ.name(),
+                LockModeType.PESSIMISTIC_READ,
+                MixedLockLevels.LOCK_PESSIMISTIC_READ);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-write", LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_WRITE, LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_WRITE.name(),
-            LockModeType.PESSIMISTIC_WRITE,
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-write",
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_WRITE,
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_WRITE.name(),
+                LockModeType.PESSIMISTIC_WRITE,
+                MixedLockLevels.LOCK_PESSIMISTIC_WRITE);
 
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            "pessimistic-force-increment",
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
-        writeLockModeHintTest(fPlan, fConfig, hintName,
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT.name(),
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT,
-            MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                "pessimistic-force-increment",
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
+        writeLockModeHintTest(
+                fPlan,
+                fConfig,
+                hintName,
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT.name(),
+                LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT);
 
         try {
             fPlan.setHint(hintName, "xxxxx");
             fPlan.setHint(hintName, "yyyyy");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, "12345");
             fPlan.setHint(hintName, "67890");
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         try {
             fPlan.setHint(hintName, -1);
             fPlan.setHint(hintName, -2);
             fail("Expecting a a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
-        if(inTransaction)
+        if (inTransaction) {
             em.getTransaction().rollback();
+        }
         em.close();
     }
 
-    private void writeLockModeHintTest(JDBCFetchPlan fPlan,
-        JDBCFetchConfigurationImpl fConfig, String hint, Object value,
-        Object expectedMode, Object expectedLevel) {
+    private void writeLockModeHintTest(
+            JDBCFetchPlan fPlan,
+            JDBCFetchConfigurationImpl fConfig,
+            String hint,
+            Object value,
+            Object expectedMode,
+            Object expectedLevel) {
         fPlan.setHint(hint, value);
         Object getValue = fPlan.getHint(hint);
         assertEquals(value.getClass(), getValue.getClass());
@@ -2316,49 +2685,35 @@ class TestFetchHints extends SequencedActionsTest {
         String FetchPlanLockTimeout = "openjpa.FetchPlan.LockTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
 
-        similarLockTimeoutHintsTest(oem, JavaxLockTimeout, 333,
-            JavaxLockTimeout, 333,
-            OpenJPALockTimeout, 111,
-            FetchPlanLockTimeout, 222);
-        similarLockTimeoutHintsTest(oem, JavaxLockTimeout, 333,
-            OpenJPALockTimeout, 111,
-            FetchPlanLockTimeout, 222,
-            JavaxLockTimeout, 333);
-        similarLockTimeoutHintsTest(oem, JavaxLockTimeout, 333,
-            JavaxLockTimeout, 333,
-            FetchPlanLockTimeout, 222,
-            OpenJPALockTimeout, 111);
-        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222,
-            OpenJPALockTimeout, 111,
-            FetchPlanLockTimeout, 222);
-        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222,
-            FetchPlanLockTimeout, 222,
-            OpenJPALockTimeout, 111);
-        similarLockTimeoutHintsTest(oem, OpenJPALockTimeout, 111,
-            OpenJPALockTimeout, 111);
-        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222,
-            FetchPlanLockTimeout, 222);
-        similarLockTimeoutHintsTest(oem, JavaxLockTimeout, 333,
-            JavaxLockTimeout, 333);
+        similarLockTimeoutHintsTest(
+                oem, JavaxLockTimeout, 333, JavaxLockTimeout, 333, OpenJPALockTimeout, 111, FetchPlanLockTimeout, 222);
+        similarLockTimeoutHintsTest(
+                oem, JavaxLockTimeout, 333, OpenJPALockTimeout, 111, FetchPlanLockTimeout, 222, JavaxLockTimeout, 333);
+        similarLockTimeoutHintsTest(
+                oem, JavaxLockTimeout, 333, JavaxLockTimeout, 333, FetchPlanLockTimeout, 222, OpenJPALockTimeout, 111);
+        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222, OpenJPALockTimeout, 111, FetchPlanLockTimeout, 222);
+        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222, FetchPlanLockTimeout, 222, OpenJPALockTimeout, 111);
+        similarLockTimeoutHintsTest(oem, OpenJPALockTimeout, 111, OpenJPALockTimeout, 111);
+        similarLockTimeoutHintsTest(oem, FetchPlanLockTimeout, 222, FetchPlanLockTimeout, 222);
+        similarLockTimeoutHintsTest(oem, JavaxLockTimeout, 333, JavaxLockTimeout, 333);
 
         em.close();
     }
 
     @SuppressWarnings("deprecation")
-    private void similarLockTimeoutHintsTest(OpenJPAEntityManager oem, String winner,
-        Object expected, Object... hintNvalues) {
+    private void similarLockTimeoutHintsTest(
+            OpenJPAEntityManager oem, String winner, Object expected, Object... hintNvalues) {
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.pushFetchPlan();
-        JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl) fPlan
-            .getDelegate();
+        JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl) fPlan.getDelegate();
 
-        for( int i = 0 ; i < hintNvalues.length ; i += 2) {
-            fPlan.setHint((String)hintNvalues[i], hintNvalues[i+1]);
+        for (int i = 0; i < hintNvalues.length; i += 2) {
+            fPlan.setHint((String) hintNvalues[i], hintNvalues[i + 1]);
         }
-        for( int i = 0 ; i < hintNvalues.length ; i += 2) {
-            String hintName = (String)hintNvalues[i];
-            Object expectedValue = hintNvalues[i+1];
+        for (int i = 0; i < hintNvalues.length; i += 2) {
+            String hintName = (String) hintNvalues[i];
+            Object expectedValue = hintNvalues[i + 1];
             Object getValue = fPlan.getHint(hintName);
             if (hintName.equals(winner)) {
                 assertEquals(expectedValue.getClass(), getValue.getClass());
@@ -2381,49 +2736,61 @@ class TestFetchHints extends SequencedActionsTest {
         String FetchPlanQueryTimeout = "openjpa.FetchPlan.QueryTimeout";
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
 
-        similarQueryTimeoutHintsTest(oem, JavaxQueryTimeout, 333,
-            JavaxQueryTimeout, 333,
-            OpenJPAQueryTimeout, 111,
-            FetchPlanQueryTimeout, 222);
-        similarQueryTimeoutHintsTest(oem, JavaxQueryTimeout, 333,
-            OpenJPAQueryTimeout, 111,
-            FetchPlanQueryTimeout, 222,
-            JavaxQueryTimeout, 333);
-        similarQueryTimeoutHintsTest(oem, JavaxQueryTimeout, 333,
-            JavaxQueryTimeout, 333,
-            FetchPlanQueryTimeout, 222,
-            OpenJPAQueryTimeout, 111);
-        similarQueryTimeoutHintsTest(oem, FetchPlanQueryTimeout, 222,
-            OpenJPAQueryTimeout, 111,
-            FetchPlanQueryTimeout, 222);
-        similarQueryTimeoutHintsTest(oem, FetchPlanQueryTimeout, 222,
-            FetchPlanQueryTimeout, 222,
-            OpenJPAQueryTimeout, 111);
-        similarQueryTimeoutHintsTest(oem, OpenJPAQueryTimeout, 111,
-            OpenJPAQueryTimeout, 111);
-        similarQueryTimeoutHintsTest(oem, FetchPlanQueryTimeout, 222,
-            FetchPlanQueryTimeout, 222);
-        similarQueryTimeoutHintsTest(oem, JavaxQueryTimeout, 333,
-            JavaxQueryTimeout, 333);
+        similarQueryTimeoutHintsTest(
+                oem,
+                JavaxQueryTimeout,
+                333,
+                JavaxQueryTimeout,
+                333,
+                OpenJPAQueryTimeout,
+                111,
+                FetchPlanQueryTimeout,
+                222);
+        similarQueryTimeoutHintsTest(
+                oem,
+                JavaxQueryTimeout,
+                333,
+                OpenJPAQueryTimeout,
+                111,
+                FetchPlanQueryTimeout,
+                222,
+                JavaxQueryTimeout,
+                333);
+        similarQueryTimeoutHintsTest(
+                oem,
+                JavaxQueryTimeout,
+                333,
+                JavaxQueryTimeout,
+                333,
+                FetchPlanQueryTimeout,
+                222,
+                OpenJPAQueryTimeout,
+                111);
+        similarQueryTimeoutHintsTest(
+                oem, FetchPlanQueryTimeout, 222, OpenJPAQueryTimeout, 111, FetchPlanQueryTimeout, 222);
+        similarQueryTimeoutHintsTest(
+                oem, FetchPlanQueryTimeout, 222, FetchPlanQueryTimeout, 222, OpenJPAQueryTimeout, 111);
+        similarQueryTimeoutHintsTest(oem, OpenJPAQueryTimeout, 111, OpenJPAQueryTimeout, 111);
+        similarQueryTimeoutHintsTest(oem, FetchPlanQueryTimeout, 222, FetchPlanQueryTimeout, 222);
+        similarQueryTimeoutHintsTest(oem, JavaxQueryTimeout, 333, JavaxQueryTimeout, 333);
 
         em.close();
     }
 
     @SuppressWarnings("deprecation")
-    private void similarQueryTimeoutHintsTest(OpenJPAEntityManager oem, String winner,
-        Object expected, Object... hintNvalues) {
+    private void similarQueryTimeoutHintsTest(
+            OpenJPAEntityManager oem, String winner, Object expected, Object... hintNvalues) {
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.pushFetchPlan();
-        JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl) fPlan
-            .getDelegate();
+        JDBCFetchConfigurationImpl fConfig = (JDBCFetchConfigurationImpl) fPlan.getDelegate();
 
-        for( int i = 0 ; i < hintNvalues.length ; i += 2) {
-            fPlan.setHint((String)hintNvalues[i], hintNvalues[i+1]);
+        for (int i = 0; i < hintNvalues.length; i += 2) {
+            fPlan.setHint((String) hintNvalues[i], hintNvalues[i + 1]);
         }
-        for( int i = 0 ; i < hintNvalues.length ; i += 2) {
-            String hintName = (String)hintNvalues[i];
-            Object expectedValue = hintNvalues[i+1];
+        for (int i = 0; i < hintNvalues.length; i += 2) {
+            String hintName = (String) hintNvalues[i];
+            Object expectedValue = hintNvalues[i + 1];
             Object getValue = fPlan.getHint(hintName);
             if (hintName.equals(winner)) {
                 assertEquals(expectedValue.getClass(), getValue.getClass());
@@ -2443,23 +2810,20 @@ class TestFetchHints extends SequencedActionsTest {
     @Test
     void setHintAddHintsArgument() {
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
 
         fPlan.setHint("unrecognized.prop.name", "unrecognized.prop.value");
         assertNull(fPlan.getHint("unrecognized.prop.name"));
 
-
         OpenJPAConfiguration conf = oem.getConfiguration();
         if (conf instanceof JDBCConfiguration
-            && ((JDBCConfiguration) conf).getDBDictionaryInstance()
-                .supportsIsolationForUpdate()) {
+                && ((JDBCConfiguration) conf).getDBDictionaryInstance().supportsIsolationForUpdate()) {
             try {
                 fPlan.setHint("openjpa.jdbc.TransactionIsolation", 9999);
                 fail("Expecting a a IllegalArgumentException.");
             } catch (Exception e) {
-                assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                    "Caught expected exception");
+                assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
             }
         }
 
@@ -2468,8 +2832,7 @@ class TestFetchHints extends SequencedActionsTest {
             fPlan.setHint("openjpa.FetchPlan.Isolation", 14);
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }
@@ -2480,16 +2843,15 @@ class TestFetchHints extends SequencedActionsTest {
     @Test
     void invalidQuerySetHint() {
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
-            ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
+        ((EntityManagerImpl) oem).getBroker().getFetchConfiguration();
 
         Query q = em.createQuery("select o from LockEmployee o");
         try {
             q.setHint("openjpa.FetchPlan.Isolation", "yyyyy");
             fail("Expecting a IllegalArgumentException.");
         } catch (Exception e) {
-            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()),
-                "Caught expected exception");
+            assertTrue(IllegalArgumentException.class.isAssignableFrom(e.getClass()), "Caught expected exception");
         }
         em.close();
     }

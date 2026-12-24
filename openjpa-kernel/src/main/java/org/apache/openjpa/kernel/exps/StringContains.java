@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * @deprecated Use <code>matches()</code> instead.
  */
 @Deprecated
-public class StringContains
-    implements FilterListener {
+public class StringContains implements FilterListener {
 
-    
     private static final long serialVersionUID = 1L;
     public static final String TAG = "stringContains";
 
@@ -53,12 +51,14 @@ public class StringContains
     }
 
     @Override
-    public Object evaluate(Object target, Class targetClass, Object[] args,
-        Class[] argClasses, Object candidate, StoreContext ctx) {
-        if (target == null || args[0] == null)
+    public Object evaluate(
+            Object target, Class targetClass, Object[] args, Class[] argClasses, Object candidate, StoreContext ctx) {
+        if (target == null || args[0] == null) {
             return Boolean.FALSE;
-        if (target.toString().indexOf(args[0].toString()) != -1)
+        }
+        if (target.toString().indexOf(args[0].toString()) != -1) {
             return Boolean.TRUE;
+        }
         return Boolean.FALSE;
     }
 

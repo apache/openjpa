@@ -187,45 +187,64 @@ public class PropertyAccessCapitalization {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         PropertyAccessCapitalization other = (PropertyAccessCapitalization) obj;
-        if (getAnother() != other.getAnother())
+        if (getAnother() != other.getAnother()) {
             return false;
-        if (getB() != other.getB())
+        }
+        if (getB() != other.getB()) {
             return false;
-        if (getB1() != other.getB1())
+        }
+        if (getB1() != other.getB1()) {
             return false;
-        if (isBBoolean() != other.isBBoolean())
+        }
+        if (isBBoolean() != other.isBBoolean()) {
             return false;
-        if (isBOOLEAN() != other.isBOOLEAN())
+        }
+        if (isBOOLEAN() != other.isBOOLEAN()) {
             return false;
-        if (isBool() != other.isBool())
+        }
+        if (isBool() != other.isBool()) {
             return false;
-        if (getCAPITAL() != other.getCAPITAL())
+        }
+        if (getCAPITAL() != other.getCAPITAL()) {
             return false;
-        if (getA() != other.getA())
+        }
+        if (getA() != other.getA()) {
             return false;
-        if (getA1() != other.getA1())
+        }
+        if (getA1() != other.getA1()) {
             return false;
-        if (isaBoolean() != other.isaBoolean())
+        }
+        if (isaBoolean() != other.isaBoolean()) {
             return false;
-        if (getaCAPITAL() != other.getaCAPITAL())
+        }
+        if (getaCAPITAL() != other.getaCAPITAL()) {
             return false;
-        if (getaWord() != other.getaWord())
+        }
+        if (getaWord() != other.getaWord()) {
             return false;
-        if (getAaWord() != other.getAaWord())
+        }
+        if (getAaWord() != other.getAaWord()) {
             return false;
-        if (getAaaWord() != other.getAaaWord())
+        }
+        if (getAaaWord() != other.getAaaWord()) {
             return false;
-        if (getId() != other.getId())
+        }
+        if (getId() != other.getId()) {
             return false;
-        if (getWord() != other.getWord())
+        }
+        if (getWord() != other.getWord()) {
             return false;
+        }
         return true;
     }
 }

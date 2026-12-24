@@ -37,12 +37,7 @@ class TestQuerySQLCache extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(
-            DROP_TABLES,
-            "openjpa.jdbc.QuerySQLCache", "true",
-            "openjpa.DataCache", "false",
-            QCEntity.class
-            );
+        super.setUp(DROP_TABLES, "openjpa.jdbc.QuerySQLCache", "true", "openjpa.DataCache", "false", QCEntity.class);
         em = emf.createEntityManager();
 
         em.getTransaction().begin();

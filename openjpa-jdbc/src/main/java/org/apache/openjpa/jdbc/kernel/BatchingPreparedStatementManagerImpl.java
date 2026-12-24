@@ -43,12 +43,9 @@ import org.apache.openjpa.util.OptimisticException;
  *
  * @author Teresa Kan
  */
+public class BatchingPreparedStatementManagerImpl extends PreparedStatementManagerImpl {
 
-public class BatchingPreparedStatementManagerImpl extends
-        PreparedStatementManagerImpl {
-
-    private final static Localizer _loc = Localizer
-            .forPackage(BatchingPreparedStatementManagerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(BatchingPreparedStatementManagerImpl.class);
 
     private String _batchedSql = null;
     private List<RowImpl> _batchedRows = new ArrayList<>();
@@ -58,12 +55,12 @@ public class BatchingPreparedStatementManagerImpl extends
     /**
      * Constructor. Supply connection.
      */
-    public BatchingPreparedStatementManagerImpl(JDBCStore store,
-        Connection conn, int batchLimit) {
+    public BatchingPreparedStatementManagerImpl(JDBCStore store, Connection conn, int batchLimit) {
         super(store, conn);
         _batchLimit = batchLimit;
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("batch_limit", String.valueOf(_batchLimit)));
+        }
     }
 
     /**
@@ -93,20 +90,20 @@ public class BatchingPreparedStatementManagerImpl extends
         } else if (!sql.equals(_batchedSql)) {
             // SQL statements changed.
             switch (_batchedRows.size()) {
-            case 0:
-                break;
-            case 1:
-                // single entry in cache, direct SQL execution.
-                try {
-                    super.flushAndUpdate((RowImpl) _batchedRows.get(0));
-                } finally {
-                    _batchedSql = null;
-                    _batchedRows.clear();
-                }
-                break;
-            default:
-                // flush all entries in cache in batch.
-                flushBatch();
+                case 0:
+                    break;
+                case 1:
+                    // single entry in cache, direct SQL execution.
+                    try {
+                        super.flushAndUpdate((RowImpl) _batchedRows.get(0));
+                    } finally {
+                        _batchedSql = null;
+                        _batchedRows.clear();
+                    }
+                    break;
+                default:
+                    // flush all entries in cache in batch.
+                    flushBatch();
             }
             _batchedSql = sql;
         }
@@ -123,14 +120,15 @@ public class BatchingPreparedStatementManagerImpl extends
         if ((limit < 0 || limit > 1) && !isBatchDisabled()) {
             OpenJPAStateManager sm = row.getPrimaryKey();
             ClassMapping cmd = null;
-            if (sm != null)
+            if (sm != null) {
                 cmd = (ClassMapping) sm.getMetaData();
+            }
             Column[] autoAssign = null;
-            if (row.getAction() == Row.ACTION_INSERT)
+            if (row.getAction() == Row.ACTION_INSERT) {
                 autoAssign = row.getTable().getAutoAssignedColumns();
+            }
             // validate batch capability
-            rtnVal = _dict
-                .validateBatchProcess(row, autoAssign, sm, cmd);
+            rtnVal = _dict.validateBatchProcess(row, autoAssign, sm, cmd);
             setBatchDisabled(rtnVal);
         }
         return rtnVal;
@@ -143,11 +141,12 @@ public class BatchingPreparedStatementManagerImpl extends
     protected void flushBatch() throws SQLException {
         List<RowImpl> batchedRows = getBatchedRows();
         String batchedSql = getBatchedSql();
-        if (batchedRows == null)
+        if (batchedRows == null) {
             return;
+        }
 
         int batchSize = batchedRows.size();
-        if (batchedSql != null &&  batchSize > 0) {
+        if (batchedSql != null && batchSize > 0) {
             PreparedStatement ps = null;
             try {
                 RowImpl onerow = null;
@@ -167,8 +166,9 @@ public class BatchingPreparedStatementManagerImpl extends
                             flushSingleRow(onerow, ps);
                         } else {
                             if (count < _batchLimit || _batchLimit == -1) {
-                                if (ps != null)
+                                if (ps != null) {
                                     onerow.flush(ps, _dict, _store);
+                                }
                                 addBatch(ps, onerow, count);
                                 count++;
                             } else {
@@ -178,8 +178,9 @@ public class BatchingPreparedStatementManagerImpl extends
 
                                 batchedRowsBaseIndex += _batchLimit;
 
-                                if (ps != null)
+                                if (ps != null) {
                                     onerow.flush(ps, _dict, _store);
+                                }
                                 addBatch(ps, onerow, count);
                                 // reset the count to 1 for new batch
                                 count = 1;
@@ -191,43 +192,41 @@ public class BatchingPreparedStatementManagerImpl extends
                     checkUpdateCount(rtn, batchedRowsBaseIndex, ps);
                 }
             } catch (SQLException se) {
-                //If we look at PreparedStatementManagerImpl.flushAndUpdate (which is the 'non-batch' code path
-                //similar to this path, or I should say, the path which is taken instead of this path when
-                //we aren't using batching), we see that the catch block doesn't do a 'se.getNextException'.
-                //When we do a 'getNextException', the 'next exception' doesn't contain the same message as se.
-                //That is, 'next exception' contains a subset msg which is contained in se.
+                // If we look at PreparedStatementManagerImpl.flushAndUpdate (which is the 'non-batch' code path
+                // similar to this path, or I should say, the path which is taken instead of this path when
+                // we aren't using batching), we see that the catch block doesn't do a 'se.getNextException'.
+                // When we do a 'getNextException', the 'next exception' doesn't contain the same message as se.
+                // That is, 'next exception' contains a subset msg which is contained in se.
                 SQLException sqex = se.getNextException();
-                if (sqex == null){
+                if (sqex == null) {
                     sqex = se;
                 }
 
-                if (se instanceof ReportingSQLException){
-                  int index = ((ReportingSQLException) se).getIndexOfFirstFailedObject();
+                if (se instanceof ReportingSQLException) {
+                    int index = ((ReportingSQLException) se).getIndexOfFirstFailedObject();
 
-                  //if we have only batched one statement, the index should be 0.  As can be seen above,
-                  //if 'batchSize == 1' a different path is taken (the 'single row' path), and if that row
-                  //fails, we know that the index is 0 since there is only one row.
-                  if (batchSize == 1){
-                      index = 0;
-                  }
+                    // if we have only batched one statement, the index should be 0.  As can be seen above,
+                    // if 'batchSize == 1' a different path is taken (the 'single row' path), and if that row
+                    // fails, we know that the index is 0 since there is only one row.
+                    if (batchSize == 1) {
+                        index = 0;
+                    }
 
-                  //index should not be less than 0 in this path, but if for some reason it is, lets
-                  //resort to the 'old way' and simply pass the 'ps' as the failed object.
-                  if (index < 0){
-                      throw SQLExceptions.getStore(se, ps, _dict);
-                  }
-                  else{
-                      if(_batchedRows.size() == 0) {
-                          if(_log.isTraceEnabled()) {
-                              _log.trace("No batched rows found. The failed object may not be reliable");
-                          }
-                          throw SQLExceptions.getStore(se, ps, _dict);
-                      }
-                      throw SQLExceptions.getStore(se, (_batchedRows.get(index)).getFailedObject(), _dict);
-                  }
-                }
-                else{
-                	//per comments above, use 'sqex' rather than 'se'.
+                    // index should not be less than 0 in this path, but if for some reason it is, lets
+                    // resort to the 'old way' and simply pass the 'ps' as the failed object.
+                    if (index < 0) {
+                        throw SQLExceptions.getStore(se, ps, _dict);
+                    } else {
+                        if (_batchedRows.size() == 0) {
+                            if (_log.isTraceEnabled()) {
+                                _log.trace("No batched rows found. The failed object may not be reliable");
+                            }
+                            throw SQLExceptions.getStore(se, ps, _dict);
+                        }
+                        throw SQLExceptions.getStore(se, (_batchedRows.get(index)).getFailedObject(), _dict);
+                    }
+                } else {
+                    // per comments above, use 'sqex' rather than 'se'.
                     throw SQLExceptions.getStore(sqex, ps, _dict);
                 }
             } finally {
@@ -248,10 +247,10 @@ public class BatchingPreparedStatementManagerImpl extends
     /*
      * Execute an update of a single row.
      */
-    private void flushSingleRow(RowImpl row, PreparedStatement ps)
-        throws SQLException {
-        if (ps != null)
+    private void flushSingleRow(RowImpl row, PreparedStatement ps) throws SQLException {
+        if (ps != null) {
             row.flush(ps, _dict, _store);
+        }
         int count = executeUpdate(ps, row.getSQL(_dict), row);
         if (count != 1) {
             // For DELETE actions on entities without a version, tolerate
@@ -260,19 +259,18 @@ public class BatchingPreparedStatementManagerImpl extends
             // row's deletion. With a version the DELETE carries an
             // optimistic condition in its WHERE clause, so count=0 must
             // still surface as an OptimisticException.
-            if (count == 0 && row.getAction() == Row.ACTION_DELETE
-                && !hasVersion(row)) {
+            if (count == 0 && row.getAction() == Row.ACTION_DELETE && !hasVersion(row)) {
                 // row already gone - not an error
             } else {
                 logSQLWarnings(ps);
                 Object failed = row.getFailedObject();
-                if (failed != null)
+                if (failed != null) {
                     _exceptions.add(new OptimisticException(failed));
-                else if (row.getAction() == Row.ACTION_INSERT)
-                    throw new SQLException(_loc.get(
-                        "update-failed-no-failed-obj",
-                        String.valueOf(count),
-                        row.getSQL(_dict)).getMessage());
+                } else if (row.getAction() == Row.ACTION_INSERT) {
+                    throw new SQLException(
+                            _loc.get("update-failed-no-failed-obj", String.valueOf(count), row.getSQL(_dict))
+                                    .getMessage());
+                }
             }
         }
     }
@@ -280,9 +278,7 @@ public class BatchingPreparedStatementManagerImpl extends
     /*
      * Process executeBatch function array of return counts.
      */
-    private void checkUpdateCount(int[] count, int batchedRowsBaseIndex,
-        PreparedStatement ps)
-        throws SQLException {
+    private void checkUpdateCount(int[] count, int batchedRowsBaseIndex, PreparedStatement ps) throws SQLException {
         // value in int[] count  returned from executeBatch:
         //               Update          Delete        Insert
         // ===============================================================
@@ -299,53 +295,52 @@ public class BatchingPreparedStatementManagerImpl extends
             RowImpl row = (RowImpl) batchedRows.get(batchedRowsBaseIndex + i);
             failed = row.getFailedObject();
             switch (cnt) {
-            case Statement.EXECUTE_FAILED: // -3
-                if (failed != null || row.getAction() == Row.ACTION_UPDATE)
-                    _exceptions.add(new OptimisticException(failed));
-                else if (row.getAction() == Row.ACTION_INSERT)
-                    throw new SQLException(_loc.get(
-                        "update-failed-no-failed-obj",
-                        String.valueOf(count[i]),
-                        row.getSQL(_dict)).getMessage());
-                break;
-            case Statement.SUCCESS_NO_INFO: // -2
-                if (_dict.reportsSuccessNoInfoOnBatchUpdates &&
-                    updateSuccessCnt != count.length) {
-                    // Oracle batching specifics:
-                    // treat update/delete of SUCCESS_NO_INFO as failed case
-                    // because:
-                    // 1. transaction should be rolled back.
-                    // 2. if DataCache is enabled, objects in
-                    //    cache should be removed.
-                    if (failed != null)
+                case Statement.EXECUTE_FAILED: // -3
+                    if (failed != null || row.getAction() == Row.ACTION_UPDATE) {
                         _exceptions.add(new OptimisticException(failed));
-                    else if (row.getAction() == Row.ACTION_INSERT)
-                        throw new SQLException(_loc.get(
-                            "update-failed-no-failed-obj",
-                            String.valueOf(count[i]),
-                            row.getSQL(_dict)).getMessage());
-                }
-                if (_log.isTraceEnabled())
-                    _log.trace(_loc.get("batch_update_info",
-                        String.valueOf(cnt),
-                        row.getSQL(_dict)).getMessage());
-                break;
-            case 0: // no row is affected, treats it as failed
-                // case unless it's a DELETE of an entity without a version
-                // (the row may have already been removed by a database-level
-                // ON DELETE CASCADE; with a version, count=0 signals an
-                // optimistic conflict that must still be reported)
-                if (row.getAction() == Row.ACTION_DELETE && !hasVersion(row)) {
+                    } else if (row.getAction() == Row.ACTION_INSERT) {
+                        throw new SQLException(
+                                _loc.get("update-failed-no-failed-obj", String.valueOf(count[i]), row.getSQL(_dict))
+                                        .getMessage());
+                    }
                     break;
-                }
-                logSQLWarnings(ps);
-                if (failed != null)
-                    _exceptions.add(new OptimisticException(failed));
-                else if (row.getAction() == Row.ACTION_INSERT)
-                    throw new SQLException(_loc.get(
-                        "update-failed-no-failed-obj",
-                        String.valueOf(count[i]),
-                        row.getSQL(_dict)).getMessage());
+                case Statement.SUCCESS_NO_INFO: // -2
+                    if (_dict.reportsSuccessNoInfoOnBatchUpdates && updateSuccessCnt != count.length) {
+                        // Oracle batching specifics:
+                        // treat update/delete of SUCCESS_NO_INFO as failed case
+                        // because:
+                        // 1. transaction should be rolled back.
+                        // 2. if DataCache is enabled, objects in
+                        //    cache should be removed.
+                        if (failed != null) {
+                            _exceptions.add(new OptimisticException(failed));
+                        } else if (row.getAction() == Row.ACTION_INSERT) {
+                            throw new SQLException(
+                                    _loc.get("update-failed-no-failed-obj", String.valueOf(count[i]), row.getSQL(_dict))
+                                            .getMessage());
+                        }
+                    }
+                    if (_log.isTraceEnabled()) {
+                        _log.trace(_loc.get("batch_update_info", String.valueOf(cnt), row.getSQL(_dict))
+                                .getMessage());
+                    }
+                    break;
+                case 0: // no row is affected, treats it as failed
+                    // case unless it's a DELETE of an entity without a version
+                    // (the row may have already been removed by a database-level
+                    // ON DELETE CASCADE; with a version, count=0 signals an
+                    // optimistic conflict that must still be reported)
+                    if (row.getAction() == Row.ACTION_DELETE && !hasVersion(row)) {
+                        break;
+                    }
+                    logSQLWarnings(ps);
+                    if (failed != null) {
+                        _exceptions.add(new OptimisticException(failed));
+                    } else if (row.getAction() == Row.ACTION_INSERT) {
+                        throw new SQLException(
+                                _loc.get("update-failed-no-failed-obj", String.valueOf(count[i]), row.getSQL(_dict))
+                                        .getMessage());
+                    }
             }
         }
     }
@@ -374,13 +369,11 @@ public class BatchingPreparedStatementManagerImpl extends
         return _batchedSql;
     }
 
-    protected void addBatch(PreparedStatement ps, RowImpl row,
-            int count) throws SQLException {
+    protected void addBatch(PreparedStatement ps, RowImpl row, int count) throws SQLException {
         ps.addBatch();
     }
 
-    protected int[] executeBatch(PreparedStatement ps)
-    throws SQLException {
+    protected int[] executeBatch(PreparedStatement ps) throws SQLException {
         return ps.executeBatch();
     }
 }

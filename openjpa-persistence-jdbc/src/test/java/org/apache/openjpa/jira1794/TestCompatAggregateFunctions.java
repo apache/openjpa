@@ -30,9 +30,7 @@ class TestCompatAggregateFunctions extends TestAggregateFunctions {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                    "openjpa.Compatibility", "ReturnNullOnAggregateResult=false",
-                    AggEntity.class);
+        super.setUp(CLEAR_TABLES, "openjpa.Compatibility", "ReturnNullOnAggregateResult=false", AggEntity.class);
     }
 
     @Override

@@ -30,8 +30,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Test that our parser handles newlines in queries
  */
-class TestNewlinesInQueries
-    extends SingleEMFTestCase {
+class TestNewlinesInQueries extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {

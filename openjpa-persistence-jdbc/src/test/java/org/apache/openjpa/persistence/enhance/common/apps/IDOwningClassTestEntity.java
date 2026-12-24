@@ -28,5 +28,4 @@ public class IDOwningClassTestEntity {
     EmbeddableEntityWithIDAnnotation pk = new EmbeddableEntityWithIDAnnotation(2012L, 2000L);
 
     String name;
-
 }

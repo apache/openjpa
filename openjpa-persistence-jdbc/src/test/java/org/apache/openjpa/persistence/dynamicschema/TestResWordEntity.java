@@ -37,15 +37,16 @@ import org.junit.jupiter.api.Test;
 class TestResWordEntity extends SingleEMFTestCase {
 
     @BeforeEach
-    public void setUp() {
-    }
+    public void setUp() {}
 
     @Test
     void multipleSchemafactories1() {
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(ResWordEntity.class,
-            "openjpa.jdbc.SynchronizeMappings","buildSchema(ForeignKeys=true)",
-            "openjpa.jdbc.SchemaFactory","native(ForeignKeys=true)");
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                ResWordEntity.class,
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true)",
+                "openjpa.jdbc.SchemaFactory",
+                "native(ForeignKeys=true)");
 
         EntityManager em = emf.createEntityManager();
         ResWordEntity pe = new ResWordEntity();
@@ -68,10 +69,12 @@ class TestResWordEntity extends SingleEMFTestCase {
 
     @Test
     void multipleSchemafactories2() {
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(ResWordEntity.class,
-            "openjpa.jdbc.SchemaFactory","native(ForeignKeys=true)",
-            "openjpa.jdbc.SynchronizeMappings","buildSchema(ForeignKeys=true)");
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                ResWordEntity.class,
+                "openjpa.jdbc.SchemaFactory",
+                "native(ForeignKeys=true)",
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true)");
 
         EntityManager em = emf.createEntityManager();
         ResWordEntity pe = new ResWordEntity();
@@ -95,8 +98,7 @@ class TestResWordEntity extends SingleEMFTestCase {
     @Test
     void multipleSchemafactories3() {
         OpenJPAEntityManagerFactorySPI emf =
-            createEMF(ResWordEntity.class,
-            "openjpa.jdbc.SynchronizeMappings","buildSchema(ForeignKeys=true)");
+                createEMF(ResWordEntity.class, "openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true)");
 
         EntityManager em = emf.createEntityManager();
         ResWordEntity pe = new ResWordEntity();
@@ -120,8 +122,7 @@ class TestResWordEntity extends SingleEMFTestCase {
     @Test
     void multipleSchemafactories4() {
         OpenJPAEntityManagerFactorySPI emf =
-            createEMF(ResWordEntity.class,
-            "openjpa.jdbc.SchemaFactory","native(ForeignKeys=true)");
+                createEMF(ResWordEntity.class, "openjpa.jdbc.SchemaFactory", "native(ForeignKeys=true)");
 
         EntityManager em = emf.createEntityManager();
         ResWordEntity pe = new ResWordEntity();

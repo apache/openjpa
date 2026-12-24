@@ -33,26 +33,22 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "NQ_REF_ENTITY")
 @NamedQueries({
-    @NamedQuery(name = "NQRef.all",
-        query = "select o from NamedQueryRefEntity o",
-        resultClass = NamedQueryRefEntity.class,
-        hints = @QueryHint(name = "openjpa.FetchPlan.MaxFetchDepth", value = "2")),
-    @NamedQuery(name = "NQRef.names",
-        query = "select o.name from NamedQueryRefEntity o",
-        resultClass = String.class),
-    @NamedQuery(name = "NQRef.untyped",
-        query = "select o from NamedQueryRefEntity o where o.name = 'x'"),
-    @NamedQuery(name = "NQRef.untypedPairs",
-        query = "select o.id, o.name from NamedQueryRefEntity o"),
-    @NamedQuery(name = "NQRef.rename",
-        query = "update NamedQueryRefEntity o set o.name = 'y'")
+    @NamedQuery(
+            name = "NQRef.all",
+            query = "select o from NamedQueryRefEntity o",
+            resultClass = NamedQueryRefEntity.class,
+            hints = @QueryHint(name = "openjpa.FetchPlan.MaxFetchDepth", value = "2")),
+    @NamedQuery(name = "NQRef.names", query = "select o.name from NamedQueryRefEntity o", resultClass = String.class),
+    @NamedQuery(name = "NQRef.untyped", query = "select o from NamedQueryRefEntity o where o.name = 'x'"),
+    @NamedQuery(name = "NQRef.untypedPairs", query = "select o.id, o.name from NamedQueryRefEntity o"),
+    @NamedQuery(name = "NQRef.rename", query = "update NamedQueryRefEntity o set o.name = 'y'")
 })
 @NamedNativeQueries({
-    @NamedNativeQuery(name = "NQRef.native",
-        query = "select id, name from NQ_REF_ENTITY",
-        resultClass = NamedQueryRefEntity.class),
-    @NamedNativeQuery(name = "NQRef.nativeUntyped",
-        query = "select id, name from NQ_REF_ENTITY")
+    @NamedNativeQuery(
+            name = "NQRef.native",
+            query = "select id, name from NQ_REF_ENTITY",
+            resultClass = NamedQueryRefEntity.class),
+    @NamedNativeQuery(name = "NQRef.nativeUntyped", query = "select id, name from NQ_REF_ENTITY")
 })
 public class NamedQueryRefEntity {
 

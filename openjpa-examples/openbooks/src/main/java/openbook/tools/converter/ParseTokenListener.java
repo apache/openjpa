@@ -38,7 +38,7 @@ import openbook.tools.parser.JavaParser;
  *
  */
 public class ParseTokenListener extends BlankDebugEventListener {
-    private int currentLine  = 0;
+    private int currentLine = 0;
     private int backtracking = 0;
     private int decision;
     private TokenRenderer _renderer;
@@ -57,7 +57,9 @@ public class ParseTokenListener extends BlankDebugEventListener {
      * @param renderer a renderer to render the tokens.
      */
     ParseTokenListener(TokenRenderer renderer) {
+        // spotless:off
         this(renderer, System.out);
+        // spotless:on
     }
 
     /**
@@ -79,7 +81,7 @@ public class ParseTokenListener extends BlankDebugEventListener {
 
     @Override
     public void exitDecision(int i) {
-         backtracking -= 1;
+        backtracking -= 1;
     }
 
     /**
@@ -88,7 +90,9 @@ public class ParseTokenListener extends BlankDebugEventListener {
      */
     @Override
     public void consumeToken(Token token) {
-        if (backtracking > 0) return;
+        if (backtracking > 0) {
+            return;
+        }
         changeLine(token.getLine());
         _stream.print(_renderer.render(decision, token));
     }
@@ -103,7 +107,9 @@ public class ParseTokenListener extends BlankDebugEventListener {
      */
     @Override
     public void consumeHiddenToken(Token token) {
-        if (this.backtracking > 0 && currentLine != 0) return;
+        if (this.backtracking > 0 && currentLine != 0) {
+            return;
+        }
         int type = token.getType();
         if (type == JavaParser.COMMENT || type == JavaParser.LINE_COMMENT) {
             StringTokenizer linebreaker = new StringTokenizer(token.getText(), "\r\n", false);
@@ -127,8 +133,9 @@ public class ParseTokenListener extends BlankDebugEventListener {
      * @param newline
      */
     void changeLine(int newline) {
-        if (newline == currentLine)
+        if (newline == currentLine) {
             return;
+        }
         _stream.print(_renderer.endLine(currentLine));
         _stream.print(_renderer.newLine(newline));
         currentLine = newline;

@@ -35,8 +35,7 @@ import org.apache.openjpa.util.Proxies;
  *
  * @author Abe White
  */
-public class ProxyMaps
-    extends Proxies {
+public class ProxyMaps extends Proxies {
 
     /**
      * Call before invoking {@link Map#clear} on super.
@@ -95,16 +94,14 @@ public class ProxyMaps
      * @param before the return value from {@link #beforeGet}
      * @return the value to return from {@link Map#get}
      */
-    public static Object afterGet(ProxyMap map, Object key,
-        Object ret, boolean before) {
+    public static Object afterGet(ProxyMap map, Object key, Object ret, boolean before) {
         if (before) {
-            if (map.getChangeTracker() != null)
-                ((MapChangeTracker) map.getChangeTracker()).changed(key, ret,
-                    ret);
+            if (map.getChangeTracker() != null) {
+                ((MapChangeTracker) map.getChangeTracker()).changed(key, ret, ret);
+            }
         }
         return ret;
     }
-
 
     /**
      * Call before invoking {@link Map#put} on super.
@@ -123,23 +120,22 @@ public class ProxyMaps
      * @param before the return value from {@link #beforePut}
      * @return the value to return from {@link Map#put}
      */
-    public static Object afterPut(ProxyMap map, Object key, Object value,
-        Object ret, boolean before) {
+    public static Object afterPut(ProxyMap map, Object key, Object value, Object ret, boolean before) {
         if (before) {
-            if (map.getChangeTracker() != null)
-                ((MapChangeTracker) map.getChangeTracker()).changed(key, ret,
-                    value);
+            if (map.getChangeTracker() != null) {
+                ((MapChangeTracker) map.getChangeTracker()).changed(key, ret, value);
+            }
             removed(map, ret, false);
-        } else if (map.getChangeTracker() != null)
+        } else if (map.getChangeTracker() != null) {
             ((MapChangeTracker) map.getChangeTracker()).added(key, value);
+        }
         return ret;
     }
 
     /**
      * Call before invoking {@link Properties#setProperty} on super.
      */
-    public static boolean beforeSetProperty(ProxyMap map, String key,
-        String value) {
+    public static boolean beforeSetProperty(ProxyMap map, String key, String value) {
         return beforePut(map, key, value);
     }
 
@@ -150,8 +146,7 @@ public class ProxyMaps
      * @param before the return value from {@link #beforeSetProperty}
      * @return the value to return from {@link Properties#setProperty}
      */
-    public static Object afterSetProperty(ProxyMap map, String key,
-        String value, Object ret, boolean before) {
+    public static Object afterSetProperty(ProxyMap map, String key, String value, Object ret, boolean before) {
         return afterPut(map, key, value, ret, before);
     }
 
@@ -195,11 +190,11 @@ public class ProxyMaps
      * @param before the return value from {@link #beforeRemove}
      * @return the value to return from {@link Map#remove}
      */
-    public static Object afterRemove(ProxyMap map, Object key, Object ret,
-        boolean before) {
+    public static Object afterRemove(ProxyMap map, Object key, Object ret, boolean before) {
         if (before) {
-            if (map.getChangeTracker() != null)
+            if (map.getChangeTracker() != null) {
                 ((MapChangeTracker) map.getChangeTracker()).removed(key, ret);
+            }
             removed(map, key, true);
             removed(map, ret, false);
         }
@@ -223,8 +218,7 @@ public class ProxyMaps
      * @param before the return value from {@link #beforeRemove}
      * @return the value to return from {@link Map#remove}
      */
-    public static boolean afterRemove(ProxyMap map, Object key, Object value, boolean ret,
-                                      boolean before) {
+    public static boolean afterRemove(ProxyMap map, Object key, Object value, boolean ret, boolean before) {
         if (before) {
             if (map.getChangeTracker() != null) {
                 ((MapChangeTracker) map.getChangeTracker()).removed(key, ret);
@@ -238,8 +232,7 @@ public class ProxyMaps
     /**
      * Marker interface for a proxy entry set.
      */
-    public interface ProxyEntrySet
-        extends Set {
+    public interface ProxyEntrySet extends Set {
 
         int VIEW_KEYS = 0;
         int VIEW_VALUES = 1;
@@ -254,9 +247,7 @@ public class ProxyMaps
     /**
      * Dirtying proxy for map entry set.
      */
-    private static class ProxyEntrySetImpl
-        extends AbstractSet
-        implements ProxyEntrySet {
+    private static class ProxyEntrySetImpl extends AbstractSet implements ProxyEntrySet {
 
         private final ProxyMap _map;
         private final Set _entries;
@@ -292,11 +283,13 @@ public class ProxyMaps
 
         @Override
         public boolean remove(Object o) {
-            if (_view != VIEW_KEYS)
+            if (_view != VIEW_KEYS) {
                 throw new UnsupportedOperationException();
+            }
 
-            if (!_map.containsKey(o))
+            if (!_map.containsKey(o)) {
                 return false;
+            }
             _map.remove(o);
             return true;
         }
@@ -329,17 +322,16 @@ public class ProxyMaps
                 public void remove() {
                     dirty(_map, false);
                     itr.remove();
-                    if (_map.getChangeTracker() != null)
-                        ((MapChangeTracker) _map.getChangeTracker()).
-                            removed(_last.getKey(), _last.getValue());
+                    if (_map.getChangeTracker() != null) {
+                        ((MapChangeTracker) _map.getChangeTracker()).removed(_last.getKey(), _last.getValue());
+                    }
                     Proxies.removed(_map, _last.getKey(), true);
                     Proxies.removed(_map, _last.getValue(), false);
                 }
             };
         }
 
-        protected Object writeReplace()
-            throws ObjectStreamException {
+        protected Object writeReplace() throws ObjectStreamException {
             switch (_view) {
                 case VIEW_KEYS:
                     return ((Map) _map).keySet();

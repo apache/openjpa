@@ -44,23 +44,29 @@ public enum CallbackMode {
 
     static EnumSet<CallbackMode> toEnumSet(int callback) {
         EnumSet<CallbackMode> modes = EnumSet.noneOf(CallbackMode.class);
-        if ((callback & CallbackModes.CALLBACK_FAIL_FAST) != 0)
+        if ((callback & CallbackModes.CALLBACK_FAIL_FAST) != 0) {
             modes.add(FAIL_FAST);
-        if ((callback & CallbackModes.CALLBACK_IGNORE) != 0)
+        }
+        if ((callback & CallbackModes.CALLBACK_IGNORE) != 0) {
             modes.add(IGNORE);
-        if ((callback & CallbackModes.CALLBACK_LOG) != 0)
+        }
+        if ((callback & CallbackModes.CALLBACK_LOG) != 0) {
             modes.add(LOG);
-        if ((callback & CallbackModes.CALLBACK_RETHROW) != 0)
+        }
+        if ((callback & CallbackModes.CALLBACK_RETHROW) != 0) {
             modes.add(RETHROW);
-        if ((callback & CallbackModes.CALLBACK_ROLLBACK) != 0)
+        }
+        if ((callback & CallbackModes.CALLBACK_ROLLBACK) != 0) {
             modes.add(ROLLBACK);
+        }
         return modes;
     }
 
     static int fromEnumSet(EnumSet<CallbackMode> modes) {
         int callback = 0;
-        for (CallbackMode mode : modes)
+        for (CallbackMode mode : modes) {
             callback |= mode.callbackMode;
+        }
         return callback;
     }
 }

@@ -38,14 +38,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.opentest4j.AssertionFailedError;
 
-@AllowFailure(message="surefire excluded")
-public class TestEvents
-    extends AbstractTestCase {
+@AllowFailure(message = "surefire excluded")
+public class TestEvents extends AbstractTestCase {
 
     private TransactionEventListenerTestImpl transactionListener;
 
     public TestEvents() {
-        super( "eventcactusapp");
+        super("eventcactusapp");
     }
 
     @BeforeEach
@@ -56,55 +55,48 @@ public class TestEvents
 
     @Test
     void commit() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
 
         assertEquals(0, transactionListener.status);
 
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
         startTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED,
-            transactionListener.status);
+        assertEquals(TransactionEventListenerTestImpl.STARTED, transactionListener.status);
 
         pm.persist(t1);
 
         endTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED |
-            TransactionEventListenerTestImpl.COMMIT_BEGUN |
-            TransactionEventListenerTestImpl.COMMITTED,
-            transactionListener.status);
+        assertEquals(
+                TransactionEventListenerTestImpl.STARTED
+                        | TransactionEventListenerTestImpl.COMMIT_BEGUN
+                        | TransactionEventListenerTestImpl.COMMITTED,
+                transactionListener.status);
     }
 
     @Test
     void rollback() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
 
         assertEquals(0, transactionListener.status);
 
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
         startTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED,
-            transactionListener.status);
+        assertEquals(TransactionEventListenerTestImpl.STARTED, transactionListener.status);
 
         pm.persist(t1);
 
         rollbackTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED |
-            TransactionEventListenerTestImpl.ROLLEDBACK,
-            transactionListener.status);
+        assertEquals(
+                TransactionEventListenerTestImpl.STARTED | TransactionEventListenerTestImpl.ROLLEDBACK,
+                transactionListener.status);
     }
 
     @Test
     void objectChanges() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
 
         // add a couple new object
         RuntimeTest1 t1 = new RuntimeTest1("t1", 0);
@@ -131,41 +123,35 @@ public class TestEvents
 
     @Test
     void ignoreCallbackModeExceptionConsumed() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
-        //FIXME need to find an alternative
-        ((OpenJPAEntityManagerSPI) pm)
-            .setTransactionListenerCallbackMode(CallbackMode.IGNORE);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
+        // FIXME need to find an alternative
+        ((OpenJPAEntityManagerSPI) pm).setTransactionListenerCallbackMode(CallbackMode.IGNORE);
         transactionListener.exception = TransactionEventListenerTestImpl.EXCEPTION;
 
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
         startTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED,
-            transactionListener.status);
+        assertEquals(TransactionEventListenerTestImpl.STARTED, transactionListener.status);
         pm.persist(t1);
         endTx(pm);
         endEm(pm);
 
-        assertEquals(TransactionEventListenerTestImpl.STARTED |
-            TransactionEventListenerTestImpl.COMMIT_BEGUN |
-            TransactionEventListenerTestImpl.COMMITTED,
-            transactionListener.status);
+        assertEquals(
+                TransactionEventListenerTestImpl.STARTED
+                        | TransactionEventListenerTestImpl.COMMIT_BEGUN
+                        | TransactionEventListenerTestImpl.COMMITTED,
+                transactionListener.status);
     }
 
     @Test
     void exceptionCausesRollback() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
         transactionListener.exception = TransactionEventListenerTestImpl.EXCEPTION;
 
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
         startTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED,
-            transactionListener.status);
+        assertEquals(TransactionEventListenerTestImpl.STARTED, transactionListener.status);
         pm.persist(t1);
 
         try {
@@ -180,24 +166,22 @@ public class TestEvents
         assertFalse((isActiveTx(pm)));
         endEm(pm);
 
-        assertEquals(TransactionEventListenerTestImpl.STARTED |
-            TransactionEventListenerTestImpl.COMMIT_BEGUN |
-            TransactionEventListenerTestImpl.ROLLEDBACK,
-            transactionListener.status);
+        assertEquals(
+                TransactionEventListenerTestImpl.STARTED
+                        | TransactionEventListenerTestImpl.COMMIT_BEGUN
+                        | TransactionEventListenerTestImpl.ROLLEDBACK,
+                transactionListener.status);
     }
 
     @Test
     void exceptionAfterCommitThrown() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
-        ((OpenJPAEntityManagerSPI) pm)
-            .addTransactionListener(transactionListener);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        ((OpenJPAEntityManagerSPI) pm).addTransactionListener(transactionListener);
         transactionListener.exception = TransactionEventListenerTestImpl.EXCEPTION_AFTER;
 
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
         startTx(pm);
-        assertEquals(TransactionEventListenerTestImpl.STARTED,
-            transactionListener.status);
+        assertEquals(TransactionEventListenerTestImpl.STARTED, transactionListener.status);
         pm.persist(t1);
 
         try {
@@ -211,14 +195,14 @@ public class TestEvents
         assertFalse(isActiveTx(pm));
         endEm(pm);
 
-        assertEquals(TransactionEventListenerTestImpl.STARTED |
-            TransactionEventListenerTestImpl.COMMIT_BEGUN |
-            TransactionEventListenerTestImpl.COMMITTED,
-            transactionListener.status);
+        assertEquals(
+                TransactionEventListenerTestImpl.STARTED
+                        | TransactionEventListenerTestImpl.COMMIT_BEGUN
+                        | TransactionEventListenerTestImpl.COMMITTED,
+                transactionListener.status);
     }
 
-    private static class TransactionEventListenerTestImpl
-        implements TransactionListener {
+    private static class TransactionEventListenerTestImpl implements TransactionListener {
 
         static int STARTED = 1;
         static int COMMITTED = 2;
@@ -237,26 +221,26 @@ public class TestEvents
         }
 
         @Override
-        public void beforeFlush(TransactionEvent event) {
-        }
+        public void beforeFlush(TransactionEvent event) {}
 
         @Override
-        public void afterFlush(TransactionEvent event) {
-        }
+        public void afterFlush(TransactionEvent event) {}
 
         @Override
         public void beforeCommit(TransactionEvent event) {
             status |= COMMIT_BEGUN;
             trans = event.getTransactionalObjects();
-            if (exception == EXCEPTION)
+            if (exception == EXCEPTION) {
                 throw new RuntimeException("xxx");
+            }
         }
 
         @Override
         public void afterCommit(TransactionEvent event) {
             status |= COMMITTED;
-            if (exception == EXCEPTION_AFTER)
+            if (exception == EXCEPTION_AFTER) {
                 throw new RuntimeException("xxx");
+            }
         }
 
         @Override
@@ -265,15 +249,12 @@ public class TestEvents
         }
 
         @Override
-        public void afterStateTransitions(TransactionEvent event) {
-        }
+        public void afterStateTransitions(TransactionEvent event) {}
 
         @Override
-        public void afterCommitComplete(TransactionEvent event) {
-        }
+        public void afterCommitComplete(TransactionEvent event) {}
 
         @Override
-        public void afterRollbackComplete(TransactionEvent event) {
-        }
+        public void afterRollbackComplete(TransactionEvent event) {}
     }
 }

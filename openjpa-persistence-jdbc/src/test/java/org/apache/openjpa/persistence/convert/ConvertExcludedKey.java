@@ -33,8 +33,7 @@ public class ConvertExcludedKey implements Serializable {
 
     private String code;
 
-    public ConvertExcludedKey() {
-    }
+    public ConvertExcludedKey() {}
 
     public ConvertExcludedKey(String code) {
         this.code = code;

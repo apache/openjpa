@@ -26,8 +26,7 @@ import jakarta.persistence.Entity;
 @Entity
 public class BulkRangeRushOrder extends BulkRangeOrder {
 
-    public BulkRangeRushOrder() {
-    }
+    public BulkRangeRushOrder() {}
 
     public BulkRangeRushOrder(long id, String status) {
         super(id, status);

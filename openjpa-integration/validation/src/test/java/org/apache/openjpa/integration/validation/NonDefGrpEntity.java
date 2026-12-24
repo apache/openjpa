@@ -35,7 +35,7 @@ public class NonDefGrpEntity {
     private String dgName;
 
     // NotNull constraint with specified validation group
-    @NotNull(groups=ValGroup1.class)
+    @NotNull(groups = ValGroup1.class)
     private String ndgName;
 
     public void setId(int id) {

@@ -44,8 +44,7 @@ import org.junit.jupiter.api.Test;
  * @author Pinaki Poddar
  *
  */
-public class TestMethodQLQuery
-    extends SingleEMTestCase {
+public class TestMethodQLQuery extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -53,7 +52,7 @@ public class TestMethodQLQuery
     }
 
     OpenJPAQuery createMethodQuery(String method) {
-        String methodName = getClass().getName()+ "." + method;
+        String methodName = getClass().getName() + "." + method;
         return em.createQuery(QueryLanguages.LANG_METHODQL, methodName);
     }
 
@@ -65,7 +64,7 @@ public class TestMethodQLQuery
         q.setParameter("firstName", "Fred").setParameter("lastName", "Lucas");
         Object result = q.getResultList().get(0);
         assertInstanceOf(Map.class, result);
-        Map params = (Map)result;
+        Map params = (Map) result;
         assertEquals("Fred", params.get("firstName"));
         assertEquals("Lucas", params.get("lastName"));
     }
@@ -75,7 +74,7 @@ public class TestMethodQLQuery
         OpenJPAQuery q = createMethodQuery("echo");
         Object result = q.getResultList().get(0);
         assertInstanceOf(Map.class, result);
-        assertTrue(((Map)result).isEmpty());
+        assertTrue(((Map) result).isEmpty());
     }
 
     @Test
@@ -103,17 +102,16 @@ public class TestMethodQLQuery
     /**
      * Returns the list whose element is the Map of input parameters.
      */
-    public static ResultObjectProvider echo(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
+    public static ResultObjectProvider echo(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
         return new ListResultObjectProvider(Collections.singletonList(params));
     }
 
-    public static void voidMeth(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
-    }
+    public static void voidMeth(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {}
 
-    public static Object invalidReturnMeth(StoreContext ctx,
-        ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
+    public static Object invalidReturnMeth(
+            StoreContext ctx, ClassMetaData meta, boolean subs, Map params, FetchConfiguration conf) {
         return null;
     }
 }

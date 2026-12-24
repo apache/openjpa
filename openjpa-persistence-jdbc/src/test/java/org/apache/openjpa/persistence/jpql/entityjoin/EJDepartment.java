@@ -34,8 +34,7 @@ public class EJDepartment {
     @ManyToOne
     private EJLocation location;
 
-    public EJDepartment() {
-    }
+    public EJDepartment() {}
 
     public EJDepartment(int id, int code, String name, EJLocation location) {
         this.id = id;
@@ -44,8 +43,19 @@ public class EJDepartment {
         this.location = location;
     }
 
-    public int getId() { return id; }
-    public int getCode() { return code; }
-    public String getName() { return name; }
-    public EJLocation getLocation() { return location; }
+    public int getId() {
+        return id;
+    }
+
+    public int getCode() {
+        return code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public EJLocation getLocation() {
+        return location;
+    }
 }

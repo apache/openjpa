@@ -29,26 +29,26 @@ public class PropertyInfo {
     protected BigDecimal tax;
 
     public Integer getParcelNumber() {
-    	return parcelNumber;
+        return parcelNumber;
     }
 
     public void setParcelNumber(Integer p) {
-    	parcelNumber = p;
+        parcelNumber = p;
     }
 
     public Integer getSize() {
-    	return size;
+        return size;
     }
 
     public void setSize(Integer size) {
-    	this.size = size;
+        this.size = size;
     }
 
     public BigDecimal getTax() {
-    	return tax;
+        return tax;
     }
 
     public void setTax(BigDecimal tax) {
-    	this.tax = tax;
+        this.tax = tax;
     }
 }

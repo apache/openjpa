@@ -42,17 +42,16 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestExtensionAnnotations
-    extends SingleEMFTestCase {
+class TestExtensionAnnotations extends SingleEMFTestCase {
 
     private ClassMapping _mapping;
 
     @BeforeEach
     public void setUp() {
         setUp(ExtensionsEntity.class);
-        _mapping = ((JDBCConfiguration) emf.getConfiguration()).
-            getMappingRepositoryInstance().getMapping(ExtensionsEntity.class,
-            null, true);
+        _mapping = ((JDBCConfiguration) emf.getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(ExtensionsEntity.class, null, true);
     }
 
     @Test
@@ -84,14 +83,14 @@ class TestExtensionAnnotations
 
     @Test
     void valueStrategy() {
-        assertEquals(ValueStrategies.UUID_HEX,
-            _mapping.getField("uuid").getValueStrategy());
-        assertEquals(ValueStrategies.UUID_STRING,
-            _mapping.getField("uuidString").getValueStrategy());
-        assertEquals(ValueStrategies.UUID_TYPE4_HEX,
-            _mapping.getField("uuidT4Hex").getValueStrategy());
-        assertEquals(ValueStrategies.UUID_TYPE4_STRING,
-            _mapping.getField("uuidT4String").getValueStrategy());
+        assertEquals(ValueStrategies.UUID_HEX, _mapping.getField("uuid").getValueStrategy());
+        assertEquals(
+                ValueStrategies.UUID_STRING, _mapping.getField("uuidString").getValueStrategy());
+        assertEquals(
+                ValueStrategies.UUID_TYPE4_HEX, _mapping.getField("uuidT4Hex").getValueStrategy());
+        assertEquals(
+                ValueStrategies.UUID_TYPE4_STRING,
+                _mapping.getField("uuidT4String").getValueStrategy());
         FieldMapping seq = _mapping.getFieldMapping("seq");
         assertEquals(ValueStrategies.SEQUENCE, seq.getValueStrategy());
         assertEquals("system", seq.getValueSequenceName());
@@ -99,8 +98,7 @@ class TestExtensionAnnotations
 
     @Test
     void readOnly() {
-        assertEquals(UpdateStrategies.RESTRICT,
-            _mapping.getField("seq").getUpdateStrategy());
+        assertEquals(UpdateStrategies.RESTRICT, _mapping.getField("seq").getUpdateStrategy());
     }
 
     @Test
@@ -111,12 +109,11 @@ class TestExtensionAnnotations
 
     @Test
     void dependent() {
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            _mapping.getField("rel").getCascadeDelete());
-        assertEquals(ValueMetaData.CASCADE_NONE,
-            _mapping.getField("eager").getCascadeDelete());
-        assertEquals(ValueMetaData.CASCADE_AUTO,
-            _mapping.getField("eager").getElement().getCascadeDelete());
+        assertEquals(ValueMetaData.CASCADE_AUTO, _mapping.getField("rel").getCascadeDelete());
+        assertEquals(ValueMetaData.CASCADE_NONE, _mapping.getField("eager").getCascadeDelete());
+        assertEquals(
+                ValueMetaData.CASCADE_AUTO,
+                _mapping.getField("eager").getElement().getCascadeDelete());
     }
 
     @Test
@@ -127,23 +124,18 @@ class TestExtensionAnnotations
 
     @Test
     void classCriteria() {
-        assertTrue(_mapping.getFieldMapping("eager").getElementMapping().
-            getUseClassCriteria());
+        assertTrue(_mapping.getFieldMapping("eager").getElementMapping().getUseClassCriteria());
         assertFalse(_mapping.getFieldMapping("eager").getUseClassCriteria());
-        assertFalse(_mapping.getFieldMapping("lrs").getElementMapping().
-            getUseClassCriteria());
+        assertFalse(_mapping.getFieldMapping("lrs").getElementMapping().getUseClassCriteria());
     }
 
     @Test
     void externalValues() {
-        FieldMapping externalValues = _mapping.getFieldMapping
-            ("externalValues");
+        FieldMapping externalValues = _mapping.getFieldMapping("externalValues");
         assertEquals(JavaTypes.CHAR, externalValues.getDeclaredTypeCode());
         assertEquals(JavaTypes.INT, externalValues.getTypeCode());
-        assertEquals(1, externalValues.getExternalValueMap().
-            get('M'));
-        assertEquals(2, externalValues.getExternalValueMap().
-            get('F'));
+        assertEquals(1, externalValues.getExternalValueMap().get('M'));
+        assertEquals(2, externalValues.getExternalValueMap().get('F'));
     }
 
     @Test
@@ -151,9 +143,7 @@ class TestExtensionAnnotations
         FieldMapping externalizer = _mapping.getFieldMapping("externalizer");
         assertEquals(JavaTypes.OBJECT, externalizer.getDeclaredTypeCode());
         assertEquals(JavaTypes.STRING, externalizer.getTypeCode());
-        assertEquals("java.lang.String", externalizer.getExternalValue
-            (String.class, null));
-        assertEquals(String.class, externalizer.getFieldValue
-            (String.class.getName(), null));
+        assertEquals("java.lang.String", externalizer.getExternalValue(String.class, null));
+        assertEquals(String.class, externalizer.getFieldValue(String.class.getName(), null));
     }
 }

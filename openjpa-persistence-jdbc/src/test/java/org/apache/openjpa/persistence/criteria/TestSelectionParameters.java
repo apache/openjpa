@@ -113,9 +113,9 @@ class TestSelectionParameters extends SingleEMFTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             List<Object[]> result = em.createQuery(cq)
-                .setParameter("minAge", 35)
-                .setParameter("add", 1)
-                .getResultList();
+                    .setParameter("minAge", 35)
+                    .setParameter("add", 1)
+                    .getResultList();
             assertEquals(1, result.size());
             assertEquals("Bob", result.get(0)[0]);
             assertEquals(41, ((Number) result.get(0)[1]).intValue());
@@ -127,8 +127,9 @@ class TestSelectionParameters extends SingleEMFTestCase {
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<CompUser> u = cq.from(CompUser.class);
         ParameterExpression<String> suffix = cb.parameter(String.class, "suffix");
-        cq.select(cb.tuple(u.get(CompUser_.name).alias("n"),
-            cb.concat(u.get(CompUser_.computerName), suffix).alias("c")));
+        cq.select(cb.tuple(
+                u.get(CompUser_.name).alias("n"),
+                cb.concat(u.get(CompUser_.computerName), suffix).alias("c")));
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
         try (EntityManager em = emf.createEntityManager()) {
@@ -161,8 +162,9 @@ class TestSelectionParameters extends SingleEMFTestCase {
         CriteriaQuery<Object[]> cq = cb.createQuery(Object[].class);
         Root<CompUser> u = cq.from(CompUser.class);
         ParameterExpression<Integer> add = cb.parameter(Integer.class, "add");
-        cq.multiselect(u.get(CompUser_.name),
-            cb.construct(NameAndAge.class, u.get(CompUser_.name), cb.sum(u.get(CompUser_.age), add)));
+        cq.multiselect(
+                u.get(CompUser_.name),
+                cb.construct(NameAndAge.class, u.get(CompUser_.name), cb.sum(u.get(CompUser_.age), add)));
         cq.where(cb.equal(u.get(CompUser_.name), "Bob"));
 
         try (EntityManager em = emf.createEntityManager()) {
@@ -180,9 +182,9 @@ class TestSelectionParameters extends SingleEMFTestCase {
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<CompUser> u = cq.from(CompUser.class);
         ParameterExpression<Integer> limit = cb.parameter(Integer.class, "limit");
-        Expression<String> group = cb.<String> selectCase()
-            .when(cb.gt(u.get(CompUser_.age), limit), "old")
-            .otherwise("young");
+        Expression<String> group = cb.<String>selectCase()
+                .when(cb.gt(u.get(CompUser_.age), limit), "old")
+                .otherwise("young");
         cq.select(group);
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
@@ -201,7 +203,8 @@ class TestSelectionParameters extends SingleEMFTestCase {
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> result = em.createQuery(cq).setParameter("fallback", "none").getResultList();
+            List<String> result =
+                    em.createQuery(cq).setParameter("fallback", "none").getResultList();
             assertEquals(List.of("c1", "c2"), result);
         }
     }
@@ -235,10 +238,12 @@ class TestSelectionParameters extends SingleEMFTestCase {
         cq.orderBy(cb.asc(cb.prod(u.get(CompUser_.age), factor)));
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of("Alice", "Bob"),
-                em.createQuery(cq).setParameter("factor", 1).getResultList());
-            assertEquals(List.of("Bob", "Alice"),
-                em.createQuery(cq).setParameter("factor", -1).getResultList());
+            assertEquals(
+                    List.of("Alice", "Bob"),
+                    em.createQuery(cq).setParameter("factor", 1).getResultList());
+            assertEquals(
+                    List.of("Bob", "Alice"),
+                    em.createQuery(cq).setParameter("factor", -1).getResultList());
         }
     }
 
@@ -251,8 +256,9 @@ class TestSelectionParameters extends SingleEMFTestCase {
         cq.orderBy(cb.asc(u.get(CompUser_.name)));
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of(60, 80),
-                em.createQuery(cq).setParameter("factor", 2).getResultList());
+            assertEquals(
+                    List.of(60, 80),
+                    em.createQuery(cq).setParameter("factor", 2).getResultList());
 
             cq.select(u.get(CompUser_.age));
             assertTrue(cq.getParameters().isEmpty());

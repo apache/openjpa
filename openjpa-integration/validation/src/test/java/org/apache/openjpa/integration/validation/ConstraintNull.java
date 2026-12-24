@@ -29,7 +29,6 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
 
-
 @Entity(name = "VNULL")
 @Table(name = "NULL_ENTITY")
 public class ConstraintNull implements Serializable {
@@ -46,8 +45,7 @@ public class ConstraintNull implements Serializable {
     private String nullRequired;
 
     @Basic
-    private String nullInvalid;     // @NotNull constraint is on the getter
-
+    private String nullInvalid; // @NotNull constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -71,12 +69,10 @@ public class ConstraintNull implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintNull() {
-    }
+    public ConstraintNull() {}
 
     public long getId() {
         return id;
@@ -98,5 +94,4 @@ public class ConstraintNull implements Serializable {
     public void setNullInvalid(String s) {
         nullInvalid = s;
     }
-
 }

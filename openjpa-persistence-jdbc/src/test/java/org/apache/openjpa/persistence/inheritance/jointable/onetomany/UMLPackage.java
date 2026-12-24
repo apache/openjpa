@@ -26,44 +26,44 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
 @Entity
-//@Inheritance(strategy = InheritanceType.JOINED)
+// @Inheritance(strategy = InheritanceType.JOINED)
 public class UMLPackage implements Serializable {
 
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	private String id;
+    @Id
+    private String id;
 
-	private String name;
+    private String name;
 
-	@OneToMany(mappedBy = "ownerPackage")
-	private List<UMLType> ownedType;
+    @OneToMany(mappedBy = "ownerPackage")
+    private List<UMLType> ownedType;
 
-	public UMLPackage() {
-		super();
-	}
+    public UMLPackage() {
+        super();
+    }
 
-	public String getId() {
-		return id;
-	}
+    public String getId() {
+        return id;
+    }
 
-	public void setId(String id) {
-		this.id = id;
-	}
+    public void setId(String id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public List<UMLType> getOwnedType() {
-		return ownedType;
-	}
+    public List<UMLType> getOwnedType() {
+        return ownedType;
+    }
 
-	public void setOwnedType(List<UMLType> ownedType) {
-		this.ownedType = ownedType;
-	}
+    public void setOwnedType(List<UMLType> ownedType) {
+        this.ownedType = ownedType;
+    }
 }

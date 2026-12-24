@@ -33,34 +33,37 @@ import org.apache.regexp.RE;
  */
 public class SQLSniffer {
 
-	private static Map<String, RE> cache = new HashMap<>();
-	/**
+    private static Map<String, RE> cache = new HashMap<>();
+    /**
      * Checks that the given set of regular expressions occur in at least one of
-	 * the given input SQL.
-	 */
-	public static boolean matches(List<String> SQLs, String...regexes) {
-		if (SQLs == null || regexes == null)
-			return false;
-		for (String sql : SQLs) {
-			boolean matched = true;
-			for (String key : regexes) {
-				RE regex = getRegularExpression(key);
-				if (!regex.match(sql)) {
-					matched = false;
-					break;
-				}
-			}
-			if (matched)
-				return true;
-		}
-		return false;
-	}
+     * the given input SQL.
+     */
+    public static boolean matches(List<String> SQLs, String... regexes) {
+        if (SQLs == null || regexes == null) {
+            return false;
+        }
+        for (String sql : SQLs) {
+            boolean matched = true;
+            for (String key : regexes) {
+                RE regex = getRegularExpression(key);
+                if (!regex.match(sql)) {
+                    matched = false;
+                    break;
+                }
+            }
+            if (matched) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-	private static RE getRegularExpression(String regex) {
-		if (cache.containsKey(regex))
-			return cache.get(regex);
-		RE re = new RE(regex);
-		cache.put(regex, re);
-		return re;
-	}
+    private static RE getRegularExpression(String regex) {
+        if (cache.containsKey(regex)) {
+            return cache.get(regex);
+        }
+        RE re = new RE(regex);
+        cache.put(regex, re);
+        return re;
+    }
 }

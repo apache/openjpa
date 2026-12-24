@@ -48,5 +48,4 @@ public interface OrderedBidiMap<K, V> extends BidiMap<K, V>, OrderedMap<K, V> {
      */
     @Override
     OrderedBidiMap<V, K> inverseBidiMap();
-
 }

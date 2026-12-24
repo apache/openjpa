@@ -45,10 +45,13 @@ class TestMappedSuperClass extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CashBaseEntity.class,
-              SituationDA.class, ValuableItemDA.class,
-              MappedSuperWithoutId.class, DerivedEntityFromMappedSuperWithoutId.class,
-              CLEAR_TABLES);
+        setUp(
+                CashBaseEntity.class,
+                SituationDA.class,
+                ValuableItemDA.class,
+                MappedSuperWithoutId.class,
+                DerivedEntityFromMappedSuperWithoutId.class,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -58,12 +61,12 @@ class TestMappedSuperClass extends SingleEMFTestCase {
         for (int i = 0; i < 3; i++) {
             SituationDA s = new SituationDA();
             s.setCashBoxPeriodSerial("test");
-            s.setType((short) (i+1));
+            s.setType((short) (i + 1));
             em.persist(s);
         }
         for (int i = 0; i < 3; i++) {
             ValuableItemDA v = new ValuableItemDA();
-            v.setCode((short)(10+i));
+            v.setCode((short) (10 + i));
             em.persist(v);
         }
         em.getTransaction().commit();
@@ -73,7 +76,9 @@ class TestMappedSuperClass extends SingleEMFTestCase {
         // test polymorphic queries
         String query = "select s from CashBaseEntity s where TYPE(s) = SituationDA";
         List rs = em.createQuery(query).getResultList();
-        for (Object r : rs) assertInstanceOf(SituationDA.class, r);
+        for (Object r : rs) {
+            assertInstanceOf(SituationDA.class, r);
+        }
 
         query = "select s from CashBaseEntity s where TYPE(s) <> ValuableItemDA";
         try {
@@ -94,26 +99,25 @@ class TestMappedSuperClass extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         final long id = System.currentTimeMillis();
-		DerivedEntityFromMappedSuperWithoutId pc = new DerivedEntityFromMappedSuperWithoutId();
-		pc.setId(id);
-		pc.setName("abc");
-		em.persist(pc);
-		em.getTransaction().commit();
-		em.close();
+        DerivedEntityFromMappedSuperWithoutId pc = new DerivedEntityFromMappedSuperWithoutId();
+        pc.setId(id);
+        pc.setName("abc");
+        em.persist(pc);
+        em.getTransaction().commit();
+        em.close();
 
-		DerivedEntityFromMappedSuperWithoutId newpc = new DerivedEntityFromMappedSuperWithoutId();
-		em = emf.createEntityManager();
+        DerivedEntityFromMappedSuperWithoutId newpc = new DerivedEntityFromMappedSuperWithoutId();
+        em = emf.createEntityManager();
         em.getTransaction().begin();
-		newpc.setId(id);
-		newpc.setName("xyz");
-		em.merge(newpc);
-		em.getTransaction().commit();
-		em.close();
+        newpc.setId(id);
+        newpc.setName("xyz");
+        em.merge(newpc);
+        em.getTransaction().commit();
+        em.close();
 
-		em = emf.createEntityManager();
-		DerivedEntityFromMappedSuperWithoutId found = em.find(DerivedEntityFromMappedSuperWithoutId.class, id);
-		assertNotNull(found);
-		assertEquals("xyz", found.getName());
-
+        em = emf.createEntityManager();
+        DerivedEntityFromMappedSuperWithoutId found = em.find(DerivedEntityFromMappedSuperWithoutId.class, id);
+        assertNotNull(found);
+        assertEquals("xyz", found.getName());
     }
 }

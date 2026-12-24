@@ -44,12 +44,10 @@ public class SequenceAssigned {
 
     public static class Id implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public long pk;
 
-        public Id() {
-        }
+        public Id() {}
 
         public Id(String str) {
             pk = Long.parseLong(str);
@@ -67,8 +65,9 @@ public class SequenceAssigned {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof Id))
+            if (o == null || !(o instanceof Id)) {
                 return false;
+            }
             return pk == ((Id) o).pk;
         }
     }

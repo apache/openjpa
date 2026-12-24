@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.dynamicschema.names;
 
-
 import java.util.Set;
 
 import jakarta.persistence.Entity;

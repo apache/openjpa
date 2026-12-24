@@ -18,11 +18,11 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-import jakarta.persistence.EntityManager;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.logging.Logger;
 
-import static org.junit.jupiter.api.Assertions.*;
+import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 
 public class TestEJBLobs extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestEJBLobs.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestEJBLobs.class.getCanonicalName());
 
     private EntityManager _pm = null;
     private EJBLobsInnerEntity _inner = null;
@@ -63,8 +63,7 @@ public class TestEJBLobs extends AbstractTestCase {
         _pm.persist(inner);
         try {
             endTx(_pm);
-        }
-        catch (Exception jdoe) {
+        } catch (Exception jdoe) {
             logger.warning("An exception was thrown while persisting the entity : \n" + getStackTrace(jdoe));
         }
         endEm(_pm);
@@ -117,5 +116,4 @@ public class TestEJBLobs extends AbstractTestCase {
         assertEquals("newvalue", _inner.getClob());
         assertEquals("newinner2", _inner.getBlob().string);
     }
-
 }

@@ -32,8 +32,7 @@ import jakarta.persistence.TableGenerator;
  */
 @Entity(name = ClassUnnamedTableGenEntity.ENTITY)
 @Table(name = "OJPA3149_CLS_TAB_ENT")
-@TableGenerator(table = "OJPA3149_CLS_GEN", initialValue = ClassUnnamedTableGenEntity.INITIAL,
-    allocationSize = 1)
+@TableGenerator(table = "OJPA3149_CLS_GEN", initialValue = ClassUnnamedTableGenEntity.INITIAL, allocationSize = 1)
 public class ClassUnnamedTableGenEntity {
 
     public static final String ENTITY = "OJPA3149ClsTabEnt";

@@ -31,13 +31,15 @@ import jakarta.persistence.NamedQuery;
 @Entity
 @Inheritance
 @Access(AccessType.PROPERTY)
-@NamedQueries( {
-    @NamedQuery(name="SuperPropertyEntity.query",
-        query="SELECT sfe FROM SuperPropertyEntity sfe WHERE " +
-        "sfe.id = :id AND sfe.name = :name"),
-    @NamedQuery(name="SuperPropertyEntity.badQuery",
-        query="SELECT sfe FROM SuperPropertyEntity sfe WHERE " +
-        "sfe.id = :id AND sfe.name = :name AND sfe.crtDate = :crtDate") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "SuperPropertyEntity.query",
+            query = "SELECT sfe FROM SuperPropertyEntity sfe WHERE " + "sfe.id = :id AND sfe.name = :name"),
+    @NamedQuery(
+            name = "SuperPropertyEntity.badQuery",
+            query = "SELECT sfe FROM SuperPropertyEntity sfe WHERE "
+                    + "sfe.id = :id AND sfe.name = :name AND sfe.crtDate = :crtDate")
+})
 public class SuperPropertyEntity {
 
     private int id;
@@ -67,9 +69,8 @@ public class SuperPropertyEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof SuperPropertyEntity) {
-            SuperPropertyEntity sfe = (SuperPropertyEntity)obj;
-            return getId() == sfe.getId() &&
-                   getName().equals(sfe.getName());
+            SuperPropertyEntity sfe = (SuperPropertyEntity) obj;
+            return getId() == sfe.getId() && getName().equals(sfe.getName());
         }
         return false;
     }

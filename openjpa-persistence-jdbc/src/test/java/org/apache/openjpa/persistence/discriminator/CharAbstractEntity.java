@@ -28,15 +28,15 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name="DISC_COL", discriminatorType=DiscriminatorType.CHAR)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "DISC_COL", discriminatorType = DiscriminatorType.CHAR)
 public abstract class CharAbstractEntity {
 
     @Id
     @GeneratedValue
     private long id;
 
-    @Column(length=16)
+    @Column(length = 16)
     private String name;
 
     public long getId() {

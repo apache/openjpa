@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import jakarta.persistence.EntityManager;
 
@@ -40,7 +41,6 @@ import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.kernel.Seq;
 import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,6 +50,7 @@ import org.junit.jupiter.api.Test;
  * than by a row of the OpenJPA sequence table (OPENJPA-3034).
  */
 class TestDerbyNativeSequence extends SQLListenerTestCase {
+    private static final Logger logger = Logger.getLogger(TestDerbyNativeSequence.class.getCanonicalName());
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -69,7 +70,7 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         if (dict() instanceof DerbyDictionary) {
             return true;
         }
-        System.out.println(getClass().getName() + "." + getTestName() + " skipped: not running on Apache Derby");
+        logger.warning(getClass().getName() + "." + getTestName() + " skipped: not running on Apache Derby");
         return false;
     }
 
@@ -86,8 +87,9 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         seq.setInitialValue(10);
         seq.setIncrement(1);
         seq.setAllocate(1);
-        assertEquals("CREATE SEQUENCE OJPA3034_SEQ START WITH 10 INCREMENT BY 1 AS BIGINT",
-            dict.getCreateSequenceSQL(seq)[0]);
+        assertEquals(
+                "CREATE SEQUENCE OJPA3034_SEQ START WITH 10 INCREMENT BY 1 AS BIGINT",
+                dict.getCreateSequenceSQL(seq)[0]);
         assertEquals("DROP SEQUENCE OJPA3034_SEQ RESTRICT", dict.getDropSequenceSQL(seq)[0]);
     }
 
@@ -102,7 +104,8 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         }
         MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         repos.getMetaData(NamedSeqGenEntity.class, null, true);
-        Seq seq = repos.getSequenceMetaData(NamedSeqGenEntity.GENERATOR, null, true).getInstance(null);
+        Seq seq = repos.getSequenceMetaData(NamedSeqGenEntity.GENERATOR, null, true)
+                .getInstance(null);
         assertInstanceOf(NativeJDBCSeq.class, seq, seq.getClass().getName());
 
         int count = 2 * NamedSeqGenEntity.ALLOCATE + 1;
@@ -159,12 +162,21 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         em.close();
 
         DBIdentifier name = DBIdentifier.newSequence(NamedSeqGenEntity.SEQUENCE);
-        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration()).getDataSource2(null).getConnection()) {
+        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration())
+                .getDataSource2(null)
+                .getConnection()) {
             Sequence[] seqs = dict.getSequences(conn.getMetaData(), DBIdentifier.NULL, DBIdentifier.NULL, name, conn);
             assertEquals(1, seqs.length);
             assertEquals(NamedSeqGenEntity.SEQUENCE, seqs[0].getIdentifier().getName());
-            assertEquals(0, dict.getSequences(conn.getMetaData(), DBIdentifier.NULL, DBIdentifier.NULL,
-                DBIdentifier.newSequence("OJPA3034_NO_SUCH_SEQ"), conn).length);
+            assertEquals(
+                    0,
+                    dict.getSequences(
+                                    conn.getMetaData(),
+                                    DBIdentifier.NULL,
+                                    DBIdentifier.NULL,
+                                    DBIdentifier.newSequence("OJPA3034_NO_SUCH_SEQ"),
+                                    conn)
+                            .length);
 
             try (Statement stmnt = conn.createStatement()) {
                 stmnt.execute(dict.getDropSequenceSQL(seqs[0])[0]);
@@ -172,8 +184,8 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
             if (!conn.getAutoCommit()) {
                 conn.commit();
             }
-            assertEquals(0, dict.getSequences(conn.getMetaData(), DBIdentifier.NULL, DBIdentifier.NULL,
-                name, conn).length);
+            assertEquals(
+                    0, dict.getSequences(conn.getMetaData(), DBIdentifier.NULL, DBIdentifier.NULL, name, conn).length);
         }
     }
 
@@ -199,13 +211,15 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
                 } catch (SQLException e) {
                     // did not exist
                 }
-                stmnt.execute("CREATE SEQUENCE " + NamedSeqGenEntity.SEQUENCE
-                    + " START WITH 1000 INCREMENT BY 1 AS BIGINT");
+                stmnt.execute(
+                        "CREATE SEQUENCE " + NamedSeqGenEntity.SEQUENCE + " START WITH 1000 INCREMENT BY 1 AS BIGINT");
             }
             Sequence seq = new Sequence(DBIdentifier.newSequence(NamedSeqGenEntity.SEQUENCE), null);
             assertEquals(Long.valueOf(1), dict.getSequenceIncrement(conn, seq));
-            assertEquals(Long.valueOf(0), dict.getSequenceIncrement(conn,
-                new Sequence(DBIdentifier.newSequence("OJPA3034_NO_SUCH_SEQ"), null)));
+            assertEquals(
+                    Long.valueOf(0),
+                    dict.getSequenceIncrement(
+                            conn, new Sequence(DBIdentifier.newSequence("OJPA3034_NO_SUCH_SEQ"), null)));
 
             int count = NamedSeqGenEntity.ALLOCATE + 3;
             Set<Long> ids = new HashSet<>();
@@ -221,8 +235,8 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
                     assertTrue(ids.add(e.getId()), "duplicate id " + e.getId());
                     // another client of the same sequence
                     try (Statement stmnt = conn.createStatement();
-                         ResultSet rs = stmnt.executeQuery("VALUES (NEXT VALUE FOR "
-                             + NamedSeqGenEntity.SEQUENCE + ")")) {
+                            ResultSet rs =
+                                    stmnt.executeQuery("VALUES (NEXT VALUE FOR " + NamedSeqGenEntity.SEQUENCE + ")")) {
                         assertTrue(rs.next());
                         drawnElsewhere.add(rs.getLong(1));
                     }
@@ -249,7 +263,7 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         } finally {
             // leave it to the next test to create the sequence OpenJPA's way
             try (Connection conn = conf.getDataSource2(null).getConnection();
-                 Statement stmnt = conn.createStatement()) {
+                    Statement stmnt = conn.createStatement()) {
                 conn.setAutoCommit(true);
                 stmnt.execute("DROP SEQUENCE " + NamedSeqGenEntity.SEQUENCE + " RESTRICT");
             }

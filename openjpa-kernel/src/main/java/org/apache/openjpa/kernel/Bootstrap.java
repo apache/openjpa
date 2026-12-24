@@ -37,11 +37,10 @@ import org.apache.openjpa.util.UserException;
  */
 public class Bootstrap {
 
-    private static final Class<?>[] CONFIGURATION_ARG =
-        new Class<?>[]{ ConfigurationProvider.class };
+    private static final Class<?>[] CONFIGURATION_ARG = new Class<?>[] {ConfigurationProvider.class};
 
     private static final Class<?>[] CONFIGURATION_CLASSLOADER_ARGS =
-        new Class<?>[] { ConfigurationProvider.class, ClassLoader.class };
+            new Class<?>[] {ConfigurationProvider.class, ClassLoader.class};
 
     private static Localizer s_loc = Localizer.forPackage(Bootstrap.class);
 
@@ -57,22 +56,20 @@ public class Bootstrap {
      * will be used to load the factory class. If no classloader is given,
      * the thread's context classloader is used.
      */
-    public static BrokerFactory newBrokerFactory(ConfigurationProvider conf,
-        ClassLoader loader) {
+    public static BrokerFactory newBrokerFactory(ConfigurationProvider conf, ClassLoader loader) {
         try {
-            BrokerFactory factory =
-                invokeFactory(conf, loader, "newInstance", CONFIGURATION_ARG, new Object[] { conf });
+            BrokerFactory factory = invokeFactory(conf, loader, "newInstance", CONFIGURATION_ARG, new Object[] {conf});
             factory.postCreationCallback();
             return factory;
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
-            if (cause instanceof OpenJPAException)
+            if (cause instanceof OpenJPAException) {
                 throw (OpenJPAException) cause;
-            throw new InternalException(s_loc.get("new-brokerfactory-excep",
-                getFactoryClassName(conf, loader)), cause);
+            }
+            throw new InternalException(s_loc.get("new-brokerfactory-excep", getFactoryClassName(conf, loader)), cause);
         } catch (Exception e) {
-            throw new UserException(s_loc.get("bad-new-brokerfactory",
-                getFactoryClassName(conf, loader)), e).setFatal(true);
+            throw new UserException(s_loc.get("bad-new-brokerfactory", getFactoryClassName(conf, loader)), e)
+                    .setFatal(true);
         }
     }
 
@@ -88,29 +85,28 @@ public class Bootstrap {
      * will be used to load the factory class. If no classloader is given,
      * the thread's context classloader is used.
      */
-    public static BrokerFactory getBrokerFactory(ConfigurationProvider conf,
-        ClassLoader loader) {
+    public static BrokerFactory getBrokerFactory(ConfigurationProvider conf, ClassLoader loader) {
         try {
-            return invokeFactory(conf, loader, "getInstance", CONFIGURATION_CLASSLOADER_ARGS, new Object[] { conf,
-                loader });
+            return invokeFactory(
+                    conf, loader, "getInstance", CONFIGURATION_CLASSLOADER_ARGS, new Object[] {conf, loader});
         } catch (InvocationTargetException ite) {
             Throwable cause = ite.getTargetException();
-            if (cause instanceof OpenJPAException)
+            if (cause instanceof OpenJPAException) {
                 throw (OpenJPAException) cause;
-            throw new InternalException(s_loc.get("brokerfactory-excep",
-                getFactoryClassName(conf, loader)), cause);
+            }
+            throw new InternalException(s_loc.get("brokerfactory-excep", getFactoryClassName(conf, loader)), cause);
         } catch (Exception e) {
-            throw new UserException(s_loc.get("bad-brokerfactory",
-                getFactoryClassName(conf, loader)), e).setFatal(true);
+            throw new UserException(s_loc.get("bad-brokerfactory", getFactoryClassName(conf, loader)), e)
+                    .setFatal(true);
         }
     }
 
-    private static BrokerFactory invokeFactory(ConfigurationProvider conf,
-        ClassLoader loader, String methodName, Class<?>[] argTypes, Object[] args)
-        throws InvocationTargetException, NoSuchMethodException,
-            IllegalAccessException {
-        if (conf == null)
+    private static BrokerFactory invokeFactory(
+            ConfigurationProvider conf, ClassLoader loader, String methodName, Class<?>[] argTypes, Object[] args)
+            throws InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+        if (conf == null) {
             conf = new MapConfigurationProvider();
+        }
         ProductDerivations.beforeConfigurationConstruct(conf);
 
         Class cls = getFactoryClass(conf, loader);
@@ -127,8 +123,7 @@ public class Bootstrap {
         return (BrokerFactory) meth.invoke(null, args);
     }
 
-    private static String getFactoryClassName(ConfigurationProvider conf,
-        ClassLoader loader) {
+    private static String getFactoryClassName(ConfigurationProvider conf, ClassLoader loader) {
         try {
             return getFactoryClass(conf, loader).getName();
         } catch (Exception e) {
@@ -139,27 +134,27 @@ public class Bootstrap {
     /**
      * Instantiate the factory class designated in properties.
      */
-    private static Class getFactoryClass(ConfigurationProvider conf,
-        ClassLoader loader) {
-        if (loader == null)
+    private static Class getFactoryClass(ConfigurationProvider conf, ClassLoader loader) {
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         Object cls = BrokerFactoryValue.get(conf);
-        if (cls instanceof Class)
+        if (cls instanceof Class) {
             return (Class) cls;
+        }
 
         BrokerFactoryValue value = new BrokerFactoryValue();
         value.setString((String) cls);
         String clsName = value.getClassName();
-        if (clsName == null)
-            throw new UserException(s_loc.get("no-brokerfactory",
-                conf.getProperties())).setFatal(true);
+        if (clsName == null) {
+            throw new UserException(s_loc.get("no-brokerfactory", conf.getProperties())).setFatal(true);
+        }
 
         try {
             return Class.forName(clsName, true, loader);
         } catch (Exception e) {
-            throw new UserException(s_loc.get("bad-brokerfactory-class",
-                clsName), e).setFatal(true);
-		}
-	}
+            throw new UserException(s_loc.get("bad-brokerfactory-class", clsName), e).setFatal(true);
+        }
+    }
 }

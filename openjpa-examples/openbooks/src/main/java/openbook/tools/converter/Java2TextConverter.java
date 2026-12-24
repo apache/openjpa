@@ -32,9 +32,9 @@ public class Java2TextConverter extends SourceRenderer {
 
     private final PlainTokenRenderer _renderer = new PlainTokenRenderer();
 
-      public static void main(String[] args) throws Exception {
-          new Java2TextConverter().run(args);
-      }
+    public static void main(String[] args) throws Exception {
+        new Java2TextConverter().run(args);
+    }
 
     @Override
     public void registerOptions(CommandProcessor options) {

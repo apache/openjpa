@@ -51,12 +51,12 @@ public class TestXmlDelimitedJoinAnnotation extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.xml.EntityH.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI3.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI4.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.xml.EntityH.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI3.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.EntityI4.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -133,44 +133,30 @@ public class TestXmlDelimitedJoinAnnotation extends SQLListenerTestCase {
     }
 
     private void queryJoinTable() {
-        String query =
-            "SELECT h " +
-            "FROM EntityH h JOIN h.eIs i " +
-            "WHERE i.name = 'ei'";
+        String query = "SELECT h " + "FROM EntityH h JOIN h.eIs i " + "WHERE i.name = 'ei'";
         Query q = em.createQuery(query);
-        List<EntityH> results = (List<EntityH>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityH> results = (List<EntityH>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryJoinColumn() {
-        String query =
-            "SELECT h " +
-            "FROM EntityH h JOIN h.eI2 i2 " +
-            "WHERE i2.name = 'ei2'";
+        String query = "SELECT h " + "FROM EntityH h JOIN h.eI2 i2 " + "WHERE i2.name = 'ei2'";
         Query q = em.createQuery(query);
-        List<EntityH> results = (List<EntityH>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityH> results = (List<EntityH>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void querySecondaryTableValue() {
-        String query =
-            "SELECT h " +
-            "FROM EntityH h " +
-            "WHERE h.secName = 'secName1'";
+        String query = "SELECT h " + "FROM EntityH h " + "WHERE h.secName = 'secName1'";
         Query q = em.createQuery(query);
-        List<EntityH> results = (List<EntityH>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityH> results = (List<EntityH>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryMapValue() {
-        String query =
-            "SELECT h " +
-            "FROM EntityH h, IN(h.map2) m " +
-            "WHERE m.name = 'ei3'";
+        String query = "SELECT h " + "FROM EntityH h, IN(h.map2) m " + "WHERE m.name = 'ei3'";
         Query q = em.createQuery(query);
-        List<EntityH> results = (List<EntityH>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityH> results = (List<EntityH>) q.getResultList();
+        assertEquals(1, results.size());
     }
-
-
 }

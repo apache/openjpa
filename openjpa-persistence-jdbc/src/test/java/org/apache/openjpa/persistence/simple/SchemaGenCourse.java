@@ -40,22 +40,35 @@ public class SchemaGenCourse {
     private String courseName;
 
     @JoinTable(
-        name = "SCHEMAGEN_COURSE_STUDENT",
-        joinColumns = @JoinColumn(name = "COURSE_ID"),
-        inverseJoinColumns = @JoinColumn(name = "STUDENT_ID"),
-        foreignKey = @ForeignKey(
-            name = "COURSEIDCONSTRAINT",
-            value = ConstraintMode.CONSTRAINT),
-        inverseForeignKey = @ForeignKey(
-            name = "STUDENTIDCONSTRAINT",
-            value = ConstraintMode.CONSTRAINT))
+            name = "SCHEMAGEN_COURSE_STUDENT",
+            joinColumns = @JoinColumn(name = "COURSE_ID"),
+            inverseJoinColumns = @JoinColumn(name = "STUDENT_ID"),
+            foreignKey = @ForeignKey(name = "COURSEIDCONSTRAINT", value = ConstraintMode.CONSTRAINT),
+            inverseForeignKey = @ForeignKey(name = "STUDENTIDCONSTRAINT", value = ConstraintMode.CONSTRAINT))
     @ManyToMany(cascade = CascadeType.ALL)
     private List<SchemaGenStudent> students;
 
-    public int getCourseId() { return courseId; }
-    public void setCourseId(int id) { this.courseId = id; }
-    public String getCourseName() { return courseName; }
-    public void setCourseName(String name) { this.courseName = name; }
-    public List<SchemaGenStudent> getStudents() { return students; }
-    public void setStudents(List<SchemaGenStudent> students) { this.students = students; }
+    public int getCourseId() {
+        return courseId;
+    }
+
+    public void setCourseId(int id) {
+        this.courseId = id;
+    }
+
+    public String getCourseName() {
+        return courseName;
+    }
+
+    public void setCourseName(String name) {
+        this.courseName = name;
+    }
+
+    public List<SchemaGenStudent> getStudents() {
+        return students;
+    }
+
+    public void setStudents(List<SchemaGenStudent> students) {
+        this.students = students;
+    }
 }

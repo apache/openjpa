@@ -28,9 +28,7 @@ public class FGDepartment {
 
     private String name;
 
-    public FGDepartment() {
-
-    }
+    public FGDepartment() {}
 
     public FGDepartment(int id, String name) {
         this.id = id;
@@ -57,5 +55,4 @@ public class FGDepartment {
     public String toString() {
         return new String("FGDepartment(id=" + this.id + ")");
     }
-
 }

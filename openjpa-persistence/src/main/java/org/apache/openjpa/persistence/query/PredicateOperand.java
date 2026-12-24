@@ -549,40 +549,40 @@ public interface PredicateOperand {
 
     /**
      * Create a predicate for testing whether the PredicateOperand satisfies the
-	 * given pattern.
-	 *
-	 * @param pattern
-	 * @param escapeChar
-	 * @return conditional predicate
-	 */
-	Predicate like(PredicateOperand pattern, char escapeChar);
+     * given pattern.
+     *
+     * @param pattern
+     * @param escapeChar
+     * @return conditional predicate
+     */
+    Predicate like(PredicateOperand pattern, char escapeChar);
 
-	/**
+    /**
      * Create a predicate for testing whether the PredicateOperand satisfies
      * the given pattern.
-	 *
-	 * @param pattern
-	 * @return conditional predicate
-	 */
-	Predicate like(String pattern);
+     *
+     * @param pattern
+     * @return conditional predicate
+     */
+    Predicate like(String pattern);
 
-	/**
+    /**
      * Create a predicate for testing whether the PredicateOperand satisfies
      * the given pattern.
-	 *
-	 * @param pattern
-	 * @param escapeChar
-	 * @return conditional predicate
-	 */
-	Predicate like(String pattern, PredicateOperand escapeChar);
+     *
+     * @param pattern
+     * @param escapeChar
+     * @return conditional predicate
+     */
+    Predicate like(String pattern, PredicateOperand escapeChar);
 
-	/**
+    /**
      * Create a predicate for testing whether the PredicateOperand satisfies
      * the given pattern.
-	 *
-	 * @param pattern
-	 * @param escapeChar
-	 * @return conditional predicate
-	 */
-	Predicate like(String pattern, char escapeChar);
+     *
+     * @param pattern
+     * @param escapeChar
+     * @return conditional predicate
+     */
+    Predicate like(String pattern, char escapeChar);
 }

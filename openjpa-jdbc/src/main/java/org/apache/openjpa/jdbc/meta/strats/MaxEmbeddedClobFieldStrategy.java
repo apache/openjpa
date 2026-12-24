@@ -37,14 +37,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class MaxEmbeddedClobFieldStrategy
-    extends MaxEmbeddedLobFieldStrategy {
+public class MaxEmbeddedClobFieldStrategy extends MaxEmbeddedLobFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MaxEmbeddedClobFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(MaxEmbeddedClobFieldStrategy.class);
 
     private int _maxSize = 0;
 
@@ -54,13 +51,13 @@ public class MaxEmbeddedClobFieldStrategy
     }
 
     @Override
-    protected void update(OpenJPAStateManager sm, Row row)
-        throws SQLException {
+    protected void update(OpenJPAStateManager sm, Row row) throws SQLException {
         String s = (String) getValue(sm);
-        if (s == null)
+        if (s == null) {
             row.setNull(field.getColumns()[0], true);
-        else
+        } else {
             row.setString(field.getColumns()[0], s);
+        }
     }
 
     @Override
@@ -70,17 +67,16 @@ public class MaxEmbeddedClobFieldStrategy
     }
 
     @Override
-    protected void putData(OpenJPAStateManager sm, ResultSet rs,
-        DBDictionary dict)
-        throws SQLException {
+    protected void putData(OpenJPAStateManager sm, ResultSet rs, DBDictionary dict) throws SQLException {
         Clob clob = rs.getClob(1);
         dict.putString(clob, sm.fetchString(field.getIndex()));
     }
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.STRING)
+        if (field.getTypeCode() != JavaTypes.STRING) {
             throw new MetaDataException(_loc.get("not-clobstring", field));
+        }
         super.map(adapt);
     }
 

@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class UnboundVariable
-    extends Val {
+class UnboundVariable extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private Class _type = null;
     private Object _val = null;
@@ -67,9 +65,7 @@ class UnboundVariable
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val;
     }
 }
-

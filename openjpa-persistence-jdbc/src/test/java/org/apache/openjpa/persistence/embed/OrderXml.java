@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.embed;
 
-
 public class OrderXml {
     protected int id;
 
@@ -53,10 +52,18 @@ public class OrderXml {
     @Override
     public boolean equals(Object obj) {
         OrderXml o0 = (OrderXml) obj;
-        if (o0 == null) return false;
-        if (o0.getId() != id) return false;
-        if (!o0.getDescription().equals(description)) return false;
-        if (!o0.getCust().equals(cust)) return false;
+        if (o0 == null) {
+            return false;
+        }
+        if (o0.getId() != id) {
+            return false;
+        }
+        if (!o0.getDescription().equals(description)) {
+            return false;
+        }
+        if (!o0.getCust().equals(cust)) {
+            return false;
+        }
         return true;
     }
 }

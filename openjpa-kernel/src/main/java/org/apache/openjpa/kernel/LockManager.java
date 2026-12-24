@@ -29,8 +29,7 @@ import org.apache.openjpa.lib.util.Closeable;
  *
  * @author Marc Prud'hommeaux
  */
-public interface LockManager
-    extends Closeable, LockLevels {
+public interface LockManager extends Closeable, LockLevels {
 
     /**
      * Set the context this lock manager is associated with.
@@ -67,23 +66,20 @@ public interface LockManager
      * obtained in the given number of milliseconds
      * @see OpenJPAStateManager#setLock
      */
-    void lock(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata);
+    void lock(OpenJPAStateManager sm, int level, int timeout, Object sdata);
 
     /**
      * Perform the same function as previous lock method and has the option
      * to perform a version check after the lock function has completed.
      */
-    void refreshLock(OpenJPAStateManager sm, int level, int timeout,
-        Object sdata);
+    void refreshLock(OpenJPAStateManager sm, int level, int timeout, Object sdata);
 
     /**
      * Obtain locks on the specified objects.
      *
      * @see #lock
      */
-    void lockAll(Collection sms, int level, int timeout,
-        Object sdata);
+    void lockAll(Collection sms, int level, int timeout, Object sdata);
 
     /**
      * Release the lock on the given object. This method will be called
@@ -114,5 +110,6 @@ public interface LockManager
     /**
      * Free any resources.
      */
-    @Override void close ();
+    @Override
+    void close();
 }

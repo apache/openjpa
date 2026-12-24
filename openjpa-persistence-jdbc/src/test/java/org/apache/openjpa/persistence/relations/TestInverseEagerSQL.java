@@ -51,19 +51,26 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Customer.class, Customer.CustomerKey.class, Order.class,
-            EntityAInverseEager.class, EntityA1InverseEager.class,
-            EntityA2InverseEager.class, EntityBInverseEager.class,
-            EntityCInverseEager.class, EntityDInverseEager.class,
-            Publisher.class, Magazine.class,
-            PPerson.class, PPhone.class,
-            DROP_TABLES);
+        setUp(
+                Customer.class,
+                Customer.CustomerKey.class,
+                Order.class,
+                EntityAInverseEager.class,
+                EntityA1InverseEager.class,
+                EntityA2InverseEager.class,
+                EntityBInverseEager.class,
+                EntityCInverseEager.class,
+                EntityDInverseEager.class,
+                Publisher.class,
+                Magazine.class,
+                PPerson.class,
+                PPhone.class,
+                DROP_TABLES);
 
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-        	return;
-      	}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
@@ -110,11 +117,10 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
         }
 
         for (int i = 0; i < 4; i++) {
-            EntityCInverseEager c1 = new EntityCInverseEager("c"+i, i, i);
+            EntityCInverseEager c1 = new EntityCInverseEager("c" + i, i, i);
             em.persist(c1);
 
-            EntityDInverseEager d1 = new EntityDInverseEager("d" + i, "d" + i,
-                    i, i);
+            EntityDInverseEager d1 = new EntityDInverseEager("d" + i, "d" + i, i, i);
             em.persist(d1);
 
             c1.setD(d1);
@@ -128,7 +134,7 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
         for (int i = 0; i < 4; i++) {
             Magazine magazine = new Magazine();
             magazine.setIdPublisher(p1);
-            magazine.setName("magagine"+i+"_"+p1.getName());
+            magazine.setName("magagine" + i + "_" + p1.getName());
             em.persist(magazine);
         }
 
@@ -139,17 +145,17 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
         for (int i = 0; i < 4; i++) {
             Magazine magazine = new Magazine();
             magazine.setIdPublisher(p2);
-            magazine.setName("magagine"+i+"_"+p2.getName());
+            magazine.setName("magagine" + i + "_" + p2.getName());
             em.persist(magazine);
         }
 
         PPerson person;
         PPhone phone;
-        for(int i =0; i < _nPeople; i++) {
+        for (int i = 0; i < _nPeople; i++) {
             person = new PPerson();
             person.setPhones(new ArrayList<>());
             em.persist(person);
-            for(int j = 0; j < _nPhones; j++) {
+            for (int j = 0; j < _nPhones; j++) {
                 phone = new PPhone();
                 phone.setPeople(new ArrayList<>());
                 phone.getPeople().add(person);
@@ -166,10 +172,9 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void oneToManyInverseEagerQuery() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-        	return;
-      	}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -193,10 +198,9 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void oneToOneInverseEagerQuery() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -218,10 +222,9 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void oneToManyInheritanceQuery() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         sql.clear();
 
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -280,8 +283,7 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void oneToManyEagerInverseLazyQuery() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         sql.clear();
@@ -312,8 +314,7 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void manyToManyEagerEagerInverseLazyQuery() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
             return;
         }
         sql.clear();
@@ -343,10 +344,9 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
     @Test
     void targetOrphanRemoval() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         OpenJPAEntityManager em = emf.createEntityManager();
         int count = count(Order.class);
         assertEquals(numOrdersPerCustomer * numCustomers, count);
@@ -387,18 +387,18 @@ public class TestInverseEagerSQL extends SQLListenerTestCase {
         assertEquals(numOrdersPerCustomer * (numCustomers - 1), count);
         c = em.find(Customer.class, ck);
         orders = c.getOrders();
-        if (orders != null)
+        if (orders != null) {
             assertEquals(0, orders.size());
+        }
         em.close();
     }
 
     @Test
     void sourceOrphanRemoval() {
         // Not all databases support GenerationType.IDENTITY column(s)
-        if (!((JDBCConfiguration) emf.getConfiguration()).
-            getDBDictionaryInstance().supportsAutoAssign) {
-			return;
-		}
+        if (!((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign) {
+            return;
+        }
         OpenJPAEntityManager em = emf.createEntityManager();
         // OrphanRemoval: remove source
         Customer.CustomerKey ck = new Customer.CustomerKey("USA", 1);

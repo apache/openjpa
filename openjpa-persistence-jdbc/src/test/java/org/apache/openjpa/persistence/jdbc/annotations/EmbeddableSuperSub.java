@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
@@ -32,8 +31,7 @@ import jakarta.persistence.ManyToOne;
     @AttributeOverride(name = "clob", column = @Column(name = "CC")),
     @AttributeOverride(name = "version", column = @Column(name = "VERSVAL"))
 })
-public class EmbeddableSuperSub
-    extends EmbeddableSuper {
+public class EmbeddableSuperSub extends EmbeddableSuper {
 
     @ManyToOne
     private EmbeddableSuperSub sub;
@@ -42,8 +40,7 @@ public class EmbeddableSuperSub
     // #####
     private EmbeddableSuper sup;
 
-    public EmbeddableSuperSub() {
-    }
+    public EmbeddableSuperSub() {}
 
     public EmbeddableSuperSub getSub() {
         return this.sub;

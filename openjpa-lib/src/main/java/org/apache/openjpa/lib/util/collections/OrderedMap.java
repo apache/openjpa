@@ -69,5 +69,4 @@ public interface OrderedMap<K, V> extends IterableMap<K, V> {
      * @return the previous key, null if no match or at start
      */
     K previousKey(K key);
-
 }

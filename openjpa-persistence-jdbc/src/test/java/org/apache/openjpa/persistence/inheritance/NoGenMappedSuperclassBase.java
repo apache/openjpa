@@ -35,4 +35,3 @@ public class NoGenMappedSuperclassBase {
         this.id = id;
     }
 }
-

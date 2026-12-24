@@ -29,12 +29,11 @@ import jakarta.persistence.InheritanceType;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public abstract class ComputerUser {
 
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	@Id
-	private Integer oid;
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    @Id
+    private Integer oid;
 
-	public Integer getOid() {
-		return oid;
-	}
-
+    public Integer getOid() {
+        return oid;
+    }
 }

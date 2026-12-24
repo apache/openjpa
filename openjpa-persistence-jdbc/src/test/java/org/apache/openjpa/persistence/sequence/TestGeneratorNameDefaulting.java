@@ -54,11 +54,18 @@ import org.junit.jupiter.api.Test;
 class TestGeneratorNameDefaulting extends SingleEMFTestCase {
 
     private static final Object[] TYPES = {
-        UnnamedSeqGenEntity.class, UnnamedTableGenEntity.class,
-        ClassUnnamedSeqGenEntity.class, ClassUnnamedTableGenEntity.class,
-        EntityNamedSeqGenEntity.class, GeneratedIdBase.class, InheritedIdSeqGenEntity.class,
-        CrossTargetEntity.class, CrossDeclarerEntity.class,
-        PkgSeqGenEntity.class, PkgTableGenEntity.class, PkgOwnGenEntity.class,
+        UnnamedSeqGenEntity.class,
+        UnnamedTableGenEntity.class,
+        ClassUnnamedSeqGenEntity.class,
+        ClassUnnamedTableGenEntity.class,
+        EntityNamedSeqGenEntity.class,
+        GeneratedIdBase.class,
+        InheritedIdSeqGenEntity.class,
+        CrossTargetEntity.class,
+        CrossDeclarerEntity.class,
+        PkgSeqGenEntity.class,
+        PkgTableGenEntity.class,
+        PkgOwnGenEntity.class,
     };
 
     @BeforeEach
@@ -68,53 +75,90 @@ class TestGeneratorNameDefaulting extends SingleEMFTestCase {
 
     @Test
     void unnamedSequenceGeneratorIsNamedAfterTheEntity() {
-        assertDefaultGenerator(emf, UnnamedSeqGenEntity.class, UnnamedSeqGenEntity.ENTITY,
-            UnnamedSeqGenEntity::new, UnnamedSeqGenEntity::getId, UnnamedSeqGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                UnnamedSeqGenEntity.class,
+                UnnamedSeqGenEntity.ENTITY,
+                UnnamedSeqGenEntity::new,
+                UnnamedSeqGenEntity::getId,
+                UnnamedSeqGenEntity.INITIAL);
     }
 
     @Test
     void unnamedTableGeneratorIsNamedAfterTheEntity() {
-        assertDefaultGenerator(emf, UnnamedTableGenEntity.class, UnnamedTableGenEntity.ENTITY,
-            UnnamedTableGenEntity::new, UnnamedTableGenEntity::getId, UnnamedTableGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                UnnamedTableGenEntity.class,
+                UnnamedTableGenEntity.ENTITY,
+                UnnamedTableGenEntity::new,
+                UnnamedTableGenEntity::getId,
+                UnnamedTableGenEntity.INITIAL);
     }
 
     @Test
     void unnamedClassSequenceGeneratorIsNamedAfterTheEntity() {
-        assertDefaultGenerator(emf, ClassUnnamedSeqGenEntity.class, ClassUnnamedSeqGenEntity.ENTITY,
-            ClassUnnamedSeqGenEntity::new, ClassUnnamedSeqGenEntity::getId,
-            ClassUnnamedSeqGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                ClassUnnamedSeqGenEntity.class,
+                ClassUnnamedSeqGenEntity.ENTITY,
+                ClassUnnamedSeqGenEntity::new,
+                ClassUnnamedSeqGenEntity::getId,
+                ClassUnnamedSeqGenEntity.INITIAL);
     }
 
     @Test
     void unnamedClassTableGeneratorIsNamedAfterTheEntity() {
-        assertDefaultGenerator(emf, ClassUnnamedTableGenEntity.class, ClassUnnamedTableGenEntity.ENTITY,
-            ClassUnnamedTableGenEntity::new, ClassUnnamedTableGenEntity::getId,
-            ClassUnnamedTableGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                ClassUnnamedTableGenEntity.class,
+                ClassUnnamedTableGenEntity.ENTITY,
+                ClassUnnamedTableGenEntity::new,
+                ClassUnnamedTableGenEntity::getId,
+                ClassUnnamedTableGenEntity.INITIAL);
     }
 
     @Test
     void inheritedIdUsesTheUnnamedGeneratorOfTheEntity() {
-        assertDefaultGenerator(emf, InheritedIdSeqGenEntity.class, InheritedIdSeqGenEntity.ENTITY,
-            InheritedIdSeqGenEntity::new, InheritedIdSeqGenEntity::getId,
-            InheritedIdSeqGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                InheritedIdSeqGenEntity.class,
+                InheritedIdSeqGenEntity.ENTITY,
+                InheritedIdSeqGenEntity::new,
+                InheritedIdSeqGenEntity::getId,
+                InheritedIdSeqGenEntity.INITIAL);
     }
 
     @Test
     void unnamedPackageSequenceGeneratorIsTheDefault() {
-        assertDefaultGenerator(emf, PkgSeqGenEntity.class, PkgSeqGenEntity.ENTITY,
-            PkgSeqGenEntity::new, PkgSeqGenEntity::getId, PkgSeqGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                PkgSeqGenEntity.class,
+                PkgSeqGenEntity.ENTITY,
+                PkgSeqGenEntity::new,
+                PkgSeqGenEntity::getId,
+                PkgSeqGenEntity.INITIAL);
     }
 
     @Test
     void unnamedPackageTableGeneratorIsTheDefault() {
-        assertDefaultGenerator(emf, PkgTableGenEntity.class, PkgTableGenEntity.ENTITY,
-            PkgTableGenEntity::new, PkgTableGenEntity::getId, PkgTableGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                PkgTableGenEntity.class,
+                PkgTableGenEntity.ENTITY,
+                PkgTableGenEntity::new,
+                PkgTableGenEntity::getId,
+                PkgTableGenEntity.INITIAL);
     }
 
     @Test
     void generatorOfTheEntityWinsOverThePackageGenerator() {
-        assertDefaultGenerator(emf, PkgOwnGenEntity.class, PkgOwnGenEntity.ENTITY,
-            PkgOwnGenEntity::new, PkgOwnGenEntity::getId, PkgOwnGenEntity.INITIAL);
+        assertDefaultGenerator(
+                emf,
+                PkgOwnGenEntity.class,
+                PkgOwnGenEntity.ENTITY,
+                PkgOwnGenEntity::new,
+                PkgOwnGenEntity::getId,
+                PkgOwnGenEntity.INITIAL);
     }
 
     @Test
@@ -125,17 +169,31 @@ class TestGeneratorNameDefaulting extends SingleEMFTestCase {
 
     @Test
     void generatorNamedAfterTheEntityIsUsedWithCompatibilityOption() {
-        try (OpenJPAEntityManagerFactorySPI other = createEMF(
-            withTypes("openjpa.Compatibility", "UseGeneratorNamedAfterEntity=true"))) {
-            assertDefaultGenerator(other, EntityNamedSeqGenEntity.class, EntityNamedSeqGenEntity.ENTITY,
-                EntityNamedSeqGenEntity::new, EntityNamedSeqGenEntity::getId,
-                EntityNamedSeqGenEntity.INITIAL);
+        try (OpenJPAEntityManagerFactorySPI other =
+                createEMF(withTypes("openjpa.Compatibility", "UseGeneratorNamedAfterEntity=true"))) {
+            assertDefaultGenerator(
+                    other,
+                    EntityNamedSeqGenEntity.class,
+                    EntityNamedSeqGenEntity.ENTITY,
+                    EntityNamedSeqGenEntity::new,
+                    EntityNamedSeqGenEntity::getId,
+                    EntityNamedSeqGenEntity.INITIAL);
             // declared on another entity
-            assertDefaultGenerator(other, CrossTargetEntity.class, CrossTargetEntity.ENTITY,
-                CrossTargetEntity::new, CrossTargetEntity::getId, CrossTargetEntity.INITIAL);
+            assertDefaultGenerator(
+                    other,
+                    CrossTargetEntity.class,
+                    CrossTargetEntity.ENTITY,
+                    CrossTargetEntity::new,
+                    CrossTargetEntity::getId,
+                    CrossTargetEntity.INITIAL);
             // unnamed generators are used as without the option
-            assertDefaultGenerator(other, UnnamedSeqGenEntity.class, UnnamedSeqGenEntity.ENTITY,
-                UnnamedSeqGenEntity::new, UnnamedSeqGenEntity::getId, UnnamedSeqGenEntity.INITIAL);
+            assertDefaultGenerator(
+                    other,
+                    UnnamedSeqGenEntity.class,
+                    UnnamedSeqGenEntity.ENTITY,
+                    UnnamedSeqGenEntity::new,
+                    UnnamedSeqGenEntity::getId,
+                    UnnamedSeqGenEntity.INITIAL);
         }
     }
 
@@ -152,12 +210,19 @@ class TestGeneratorNameDefaulting extends SingleEMFTestCase {
      * Assert that the id of the given type is generated by the generator
      * named after the entity, which starts at the given initial value.
      */
-    private static <T> void assertDefaultGenerator(OpenJPAEntityManagerFactorySPI factory,
-        Class<T> type, String entityName, Supplier<T> creator, ToLongFunction<T> id, int initial) {
+    private static <T> void assertDefaultGenerator(
+            OpenJPAEntityManagerFactorySPI factory,
+            Class<T> type,
+            String entityName,
+            Supplier<T> creator,
+            ToLongFunction<T> id,
+            int initial) {
         MetaDataRepository repos = factory.getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getMetaData(type, null, true);
         assertEquals(entityName, meta.getPrimaryKeyFields()[0].getValueSequenceName());
-        assertEquals(entityName, meta.getPrimaryKeyFields()[0].getValueSequenceMetaData().getName());
+        assertEquals(
+                entityName,
+                meta.getPrimaryKeyFields()[0].getValueSequenceMetaData().getName());
         assertNotNull(repos.getSequenceMetaData(entityName, null, false));
 
         T entity = creator.get();
@@ -166,9 +231,10 @@ class TestGeneratorNameDefaulting extends SingleEMFTestCase {
             em.persist(entity);
             em.getTransaction().commit();
         }
-        assertTrue(id.applyAsLong(entity) >= initial,
-            "id " + id.applyAsLong(entity) + " is below the initial value " + initial
-            + " of the generator " + entityName);
+        assertTrue(
+                id.applyAsLong(entity) >= initial,
+                "id " + id.applyAsLong(entity) + " is below the initial value " + initial + " of the generator "
+                        + entityName);
     }
 
     /**
@@ -178,7 +244,6 @@ class TestGeneratorNameDefaulting extends SingleEMFTestCase {
     private void assertSystemSequence(Class<?> type) {
         MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getMetaData(type, null, true);
-        assertEquals(SequenceMetaData.NAME_SYSTEM,
-            meta.getPrimaryKeyFields()[0].getValueSequenceName());
+        assertEquals(SequenceMetaData.NAME_SYSTEM, meta.getPrimaryKeyFields()[0].getValueSequenceName());
     }
 }

@@ -53,9 +53,8 @@ public class XMLFieldEmbedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLFieldEmbedEntity) {
-            XMLFieldEmbedEntity ps = (XMLFieldEmbedEntity)obj;
-            return epa.equals(ps.getEPA()) && getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            XMLFieldEmbedEntity ps = (XMLFieldEmbedEntity) obj;
+            return epa.equals(ps.getEPA()) && getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

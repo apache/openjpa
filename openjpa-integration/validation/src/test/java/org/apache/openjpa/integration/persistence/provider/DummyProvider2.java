@@ -29,8 +29,7 @@ import jakarta.persistence.spi.ProviderUtil;
 public class DummyProvider2 implements PersistenceProvider {
 
     @Override
-    public EntityManagerFactory createContainerEntityManagerFactory(
-        PersistenceUnitInfo persistenceunitinfo, Map map) {
+    public EntityManagerFactory createContainerEntityManagerFactory(PersistenceUnitInfo persistenceunitinfo, Map map) {
         return null;
     }
 
@@ -54,10 +53,9 @@ public class DummyProvider2 implements PersistenceProvider {
         return null;
     }
 
-	@Override
-	public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration configuration) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
+    @Override
+    public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration configuration) {
+        // TODO Auto-generated method stub
+        return null;
+    }
 }

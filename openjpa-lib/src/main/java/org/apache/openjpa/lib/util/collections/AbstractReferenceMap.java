@@ -91,7 +91,9 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
      * Reference type enum.
      */
     public enum ReferenceStrength {
-        HARD(0), SOFT(1), WEAK(2);
+        HARD(0),
+        SOFT(1),
+        WEAK(2);
 
         /** value */
         public final int value;
@@ -104,21 +106,20 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
          */
         public static ReferenceStrength resolve(final int value) {
             switch (value) {
-            case 0:
-                return HARD;
-            case 1:
-                return SOFT;
-            case 2:
-                return WEAK;
-            default:
-                throw new IllegalArgumentException();
+                case 0:
+                    return HARD;
+                case 1:
+                    return SOFT;
+                case 2:
+                    return WEAK;
+                default:
+                    throw new IllegalArgumentException();
             }
         }
 
         ReferenceStrength(final int value) {
             this.value = value;
         }
-
     }
 
     /**
@@ -142,7 +143,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
      */
     private transient ReferenceQueue<Object> queue;
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor used during deserialization.
      */
@@ -168,8 +169,11 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
      *   key is garbage collected
      */
     protected AbstractReferenceMap(
-            final ReferenceStrength keyType, final ReferenceStrength valueType, final int capacity,
-            final float loadFactor, final boolean purgeValues) {
+            final ReferenceStrength keyType,
+            final ReferenceStrength valueType,
+            final int capacity,
+            final float loadFactor,
+            final boolean purgeValues) {
         super(capacity, loadFactor);
         this.keyType = keyType;
         this.valueType = valueType;
@@ -184,7 +188,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         queue = new ReferenceQueue<>();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the size of the map.
      *
@@ -254,7 +258,6 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         return entry.getValue();
     }
 
-
     /**
      * Puts a key-value mapping into this map.
      * Neither the key nor the value may be null.
@@ -304,7 +307,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets a MapIterator over the reference map.
      * The iterator only returns valid key/value pairs.
@@ -357,7 +360,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         return values;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Purges stale mappings from this map before read operations.
      * <p>
@@ -420,10 +423,9 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
             previous = entry;
             entry = entry.next;
         }
-
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the entry mapped to the key specified.
      *
@@ -447,8 +449,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
      * @return the hash code, as per the MapEntry specification
      */
     protected int hashEntry(final Object key, final Object value) {
-        return (key == null ? 0 : key.hashCode()) ^
-               (value == null ? 0 : value.hashCode());
+        return (key == null ? 0 : key.hashCode()) ^ (value == null ? 0 : value.hashCode());
     }
 
     /**
@@ -478,8 +479,8 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
      * @return the newly created entry
      */
     @Override
-    protected ReferenceEntry<K, V> createEntry(final HashEntry<K, V> next, final int hashCode,
-                                               final K key, final V value) {
+    protected ReferenceEntry<K, V> createEntry(
+            final HashEntry<K, V> next, final int hashCode, final K key, final V value) {
         return new ReferenceEntry<>(this, next, hashCode, key, value);
     }
 
@@ -513,7 +514,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         return new ReferenceValuesIterator<>(this);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * EntrySet implementation.
      */
@@ -539,7 +540,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * KeySet implementation.
      */
@@ -565,7 +566,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Values implementation.
      */
@@ -591,7 +592,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * A MapEntry implementation for the map.
      * <p>
@@ -613,8 +614,12 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
          * @param key  the key
          * @param value  the value
          */
-        public ReferenceEntry(final AbstractReferenceMap<K, V> parent, final HashEntry<K, V> next,
-                              final int hashCode, final K key, final V value) {
+        public ReferenceEntry(
+                final AbstractReferenceMap<K, V> parent,
+                final HashEntry<K, V> next,
+                final int hashCode,
+                final K key,
+                final V value) {
             super(next, hashCode, null, null);
             this.parent = parent;
             this.key = toReference(parent.keyType, key, hashCode);
@@ -680,16 +685,15 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
                 return false;
             }
 
-            final Entry<?, ?> entry = (Entry<?, ?>)obj;
-            final Object entryKey = entry.getKey();  // convert to hard reference
-            final Object entryValue = entry.getValue();  // convert to hard reference
+            final Entry<?, ?> entry = (Entry<?, ?>) obj;
+            final Object entryKey = entry.getKey(); // convert to hard reference
+            final Object entryValue = entry.getValue(); // convert to hard reference
             if (entryKey == null || entryValue == null) {
                 return false;
             }
             // compare using map methods, aiding identity subclass
             // note that key is direct access and value is via method
-            return parent.isEqualKey(entryKey, key) &&
-                   parent.isEqualValue(entryValue, getValue());
+            return parent.isEqualKey(entryKey, key) && parent.isEqualValue(entryValue, getValue());
         }
 
         /**
@@ -774,7 +778,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Base iterator class.
      */
@@ -874,8 +878,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
     /**
      * The EntrySet iterator.
      */
-    static class ReferenceEntrySetIterator<K, V>
-            extends ReferenceBaseIterator<K, V> implements Iterator<Entry<K, V>> {
+    static class ReferenceEntrySetIterator<K, V> extends ReferenceBaseIterator<K, V> implements Iterator<Entry<K, V>> {
 
         public ReferenceEntrySetIterator(final AbstractReferenceMap<K, V> parent) {
             super(parent);
@@ -885,7 +888,6 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         public Entry<K, V> next() {
             return nextEntry();
         }
-
     }
 
     /**
@@ -962,7 +964,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     // These two classes store the hashCode of the key of
     // of the mapping, so that after they're dequeued a quick
     // lookup of the bucket in the table can occur.
@@ -1003,7 +1005,7 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Replaces the superclass method to store the state of this class.
      * <p>
@@ -1030,11 +1032,11 @@ public abstract class AbstractReferenceMap<K, V> extends AbstractHashedMap<K, V>
         out.writeBoolean(purgeValues);
         out.writeFloat(loadFactor);
         out.writeInt(data.length);
-        for (final MapIterator<K, V> it = mapIterator(); it.hasNext();) {
+        for (final MapIterator<K, V> it = mapIterator(); it.hasNext(); ) {
             out.writeObject(it.next());
             out.writeObject(it.getValue());
         }
-        out.writeObject(null);  // null terminate map
+        out.writeObject(null); // null terminate map
         // do not call super.doWriteObject() as code there doesn't work for reference map
     }
 

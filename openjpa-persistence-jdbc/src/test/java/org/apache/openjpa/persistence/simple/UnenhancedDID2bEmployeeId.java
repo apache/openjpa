@@ -29,8 +29,7 @@ public class UnenhancedDID2bEmployeeId implements Serializable {
     String firstName;
     String lastName;
 
-    public UnenhancedDID2bEmployeeId() {
-    }
+    public UnenhancedDID2bEmployeeId() {}
 
     public UnenhancedDID2bEmployeeId(String firstName, String lastName) {
         this.firstName = firstName;

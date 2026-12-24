@@ -30,12 +30,12 @@ import jakarta.persistence.Id;
 @Entity
 public class ByteArrayHolder implements Serializable {
     @Id
-    @Column(name="TASK_ID")
-    @GeneratedValue(strategy=IDENTITY)
+    @Column(name = "TASK_ID")
+    @GeneratedValue(strategy = IDENTITY)
     private int taskId;
 
-    @Column(columnDefinition="CHAR(16) FOR BIT DATA NOT NULL")  // type 1004 size -1 should be size 0
-    //@Lob //type 1004 size -1 should be 1003
+    @Column(columnDefinition = "CHAR(16) FOR BIT DATA NOT NULL") // type 1004 size -1 should be size 0
+    // @Lob //type 1004 size -1 should be 1003
     private byte[] tkiid;
 
     private static final long serialVersionUID = 1L;

@@ -40,58 +40,56 @@ import org.apache.openjpa.persistence.jdbc.VersionStrategy;
  *
  */
 @Entity
-@Table(name="MCSV")
+@Table(name = "MCSV")
 @SecondaryTables({
-    @SecondaryTable(name = "MCSV1",
-            pkJoinColumns=@PrimaryKeyJoinColumn(name="ID")),
-    @SecondaryTable(name = "MCSV2",
-            pkJoinColumns=@PrimaryKeyJoinColumn(name="ID"))
+    @SecondaryTable(name = "MCSV1", pkJoinColumns = @PrimaryKeyJoinColumn(name = "ID")),
+    @SecondaryTable(name = "MCSV2", pkJoinColumns = @PrimaryKeyJoinColumn(name = "ID"))
 })
 @VersionStrategy("version-numbers")
 @VersionColumns({
-	@VersionColumn(name = "v11", table="MCSV1"),
-	@VersionColumn(name = "v12", table="MCSV1"),
-	@VersionColumn(name = "v21", table="MCSV2"),
-	@VersionColumn(name = "v01") // default is the primary table
+    @VersionColumn(name = "v11", table = "MCSV1"),
+    @VersionColumn(name = "v12", table = "MCSV1"),
+    @VersionColumn(name = "v21", table = "MCSV2"),
+    @VersionColumn(name = "v01") // default is the primary table
 })
 public class MultiColumnSecondaryVersionPC {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@Column(table="MCSV1")
-	private String s1;
+    @Column(table = "MCSV1")
+    private String s1;
 
-	@Column(table="MCSV2")
-	private String s2;
+    @Column(table = "MCSV2")
+    private String s2;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getS1() {
-		return s1;
-	}
+    public String getS1() {
+        return s1;
+    }
 
-	public void setS1(String s1) {
-		this.s1 = s1;
-	}
+    public void setS1(String s1) {
+        this.s1 = s1;
+    }
 
-	public String getS2() {
-		return s2;
-	}
+    public String getS2() {
+        return s2;
+    }
 
-	public void setS2(String s2) {
-		this.s2 = s2;
-	}
+    public void setS2(String s2) {
+        this.s2 = s2;
+    }
 }

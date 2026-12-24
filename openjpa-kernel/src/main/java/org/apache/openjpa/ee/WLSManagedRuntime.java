@@ -29,22 +29,19 @@ import jakarta.transaction.TransactionManager;
  *
  * @author Arunabh Hazarika, Patrick Linskey
  */
-public class WLSManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime {
+public class WLSManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime {
 
     private final Method _txHelperMeth;
     private final Method _txManagerMeth;
 
-    public WLSManagedRuntime()
-        throws ClassNotFoundException, NoSuchMethodException {
+    public WLSManagedRuntime() throws ClassNotFoundException, NoSuchMethodException {
         Class<?> txHelper = Class.forName("weblogic.transaction.TransactionHelper");
         _txHelperMeth = txHelper.getMethod("getTransactionHelper");
         _txManagerMeth = txHelper.getMethod("getTransactionManager");
     }
 
     @Override
-    public TransactionManager getTransactionManager()
-        throws Exception {
+    public TransactionManager getTransactionManager() throws Exception {
         // return TransactionHelper.getTransactionHelper ().
         //	getTransactionManager ();
         Object o = _txHelperMeth.invoke(null);
@@ -52,15 +49,15 @@ public class WLSManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         Transaction transaction = getTransactionManager().getTransaction();
         try {
             // try to use reflection to call the setRollbackOnly(Throwable)
             // method in weblogic.transaction.Transaction
-            transaction.getClass().
-                getMethod("setRollbackOnly", new Class[] { Throwable.class }).
-                    invoke(transaction, new Object[] { cause });
+            transaction
+                    .getClass()
+                    .getMethod("setRollbackOnly", new Class[] {Throwable.class})
+                    .invoke(transaction, new Object[] {cause});
         } catch (Throwable e) {
             // some problem occurred: fall back to the traditional call
             transaction.setRollbackOnly();
@@ -68,15 +65,15 @@ public class WLSManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         Transaction transaction = getTransactionManager().getTransaction();
         try {
             // try to use reflection to call the getRollbackReason()
             // method in weblogic.transaction.Transaction
-            return (Throwable) transaction.getClass().
-                getMethod("getRollbackReason", new Class[0]).
-                    invoke(transaction, new Object[0]);
+            return (Throwable) transaction
+                    .getClass()
+                    .getMethod("getRollbackReason", new Class[0])
+                    .invoke(transaction, new Object[0]);
         } catch (Throwable e) {
             // some problem occurred: just return null
             return null;

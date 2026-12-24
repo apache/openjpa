@@ -25,7 +25,6 @@ import jakarta.persistence.EnumeratedValue;
  * be rejected when the mapping is built.
  */
 public enum EnumeratedValueDupStatus {
-
     FIRST("X"),
     SECOND("Y"),
     THIRD("X");

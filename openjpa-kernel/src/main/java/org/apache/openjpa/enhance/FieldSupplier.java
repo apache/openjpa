@@ -71,5 +71,5 @@ public interface FieldSupplier {
     /**
      * Return the value of the given field.
      */
-    Object fetchObjectField (int fieldIndex);
+    Object fetchObjectField(int fieldIndex);
 }

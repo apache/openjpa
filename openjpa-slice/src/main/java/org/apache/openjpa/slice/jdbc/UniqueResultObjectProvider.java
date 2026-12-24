@@ -42,15 +42,13 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
     private boolean _opened;
 
     private static final String COUNT = "Count";
-    private static final String MAX   = "Max";
-    private static final String MIN   = "Min";
-    private static final String SUM   = "Sum";
+    private static final String MAX = "Max";
+    private static final String MIN = "Min";
+    private static final String SUM = "Sum";
 
-    private static final Localizer _loc =
-        Localizer.forPackage(UniqueResultObjectProvider.class);
+    private static final Localizer _loc = Localizer.forPackage(UniqueResultObjectProvider.class);
 
-    public UniqueResultObjectProvider(ResultObjectProvider[] rops,
-            StoreQuery q, QueryExpressions[] exps) {
+    public UniqueResultObjectProvider(ResultObjectProvider[] rops, StoreQuery q, QueryExpressions[] exps) {
         _rops = rops;
         _query = q;
         _exps = exps;
@@ -64,14 +62,16 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
     @Override
     public void close() throws Exception {
         _opened = false;
-        for (ResultObjectProvider rop:_rops)
+        for (ResultObjectProvider rop : _rops) {
             rop.close();
+        }
     }
 
     @Override
     public Object getResultObject() throws Exception {
-        if (!_opened)
+        if (!_opened) {
             throw new InternalException(_loc.get("not-open"));
+        }
         return _single;
     }
 
@@ -86,19 +86,21 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
             open();
         }
 
-        if (_single != null)
+        if (_single != null) {
             return false;
+        }
 
         Value[] values = _exps[0].projections;
         Object[] single = new Object[values.length];
-        for (int i=0; i<values.length; i++) {
+        for (int i = 0; i < values.length; i++) {
             Value v = values[i];
             boolean isAggregate = v.isAggregate();
 
             String op = v.getClass().getSimpleName();
-            for (ResultObjectProvider rop:_rops) {
-                if (i == 0)
-                	rop.next();
+            for (ResultObjectProvider rop : _rops) {
+                if (i == 0) {
+                    rop.next();
+                }
                 Object[] row = (Object[]) rop.getResultObject();
                 if (isAggregate) {
                     if (COUNT.equals(op)) {
@@ -110,8 +112,8 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
                     } else if (SUM.equals(op)) {
                         single[i] = sum(single[i], row[i]);
                     } else {
-                        throw new UnsupportedOperationException
-                            (_loc.get("aggregate-unsupported", op).toString());
+                        throw new UnsupportedOperationException(
+                                _loc.get("aggregate-unsupported", op).toString());
                     }
                 } else {
                     single[i] = row[i];
@@ -124,74 +126,89 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
     }
 
     Object count(Object current, Object other) {
-        if (current == null)
+        if (current == null) {
             return other;
-        if (other == null)
-        	return current;
-        return ((Number)current).longValue() + ((Number)other).longValue();
+        }
+        if (other == null) {
+            return current;
+        }
+        return ((Number) current).longValue() + ((Number) other).longValue();
     }
 
     Object max(Object current, Object other) {
-        if (current == null)
+        if (current == null) {
             return other;
-        if (other == null)
-        	return current;
+        }
+        if (other == null) {
+            return current;
+        }
         if (current instanceof Number) {
-        	return Math.max(((Number)current).doubleValue(),
-                ((Number)other).doubleValue());
+            return Math.max(((Number) current).doubleValue(), ((Number) other).doubleValue());
         }
         if (current instanceof String) {
-        	return  ((String)current).compareTo((String)other) > 0 ? current : other;
+            return ((String) current).compareTo((String) other) > 0 ? current : other;
         }
         if (current instanceof Date) {
-        	return ((Date)current).compareTo((Date)other) > 0 ? current : other;
+            return ((Date) current).compareTo((Date) other) > 0 ? current : other;
         }
         if (current instanceof Character) {
-        	return ((Character)current).compareTo((Character)other) > 0 ? current : other;
+            return ((Character) current).compareTo((Character) other) > 0 ? current : other;
         }
-        throw new UnsupportedOperationException(_loc.get("aggregate-unsupported-on-type",
-        		"MAX()", (current == null ? other : current).getClass().getName()).toString());
+        throw new UnsupportedOperationException(_loc.get(
+                        "aggregate-unsupported-on-type",
+                        "MAX()",
+                        (current == null ? other : current).getClass().getName())
+                .toString());
     }
 
     Object min(Object current, Object other) {
-        if (current == null)
+        if (current == null) {
             return other;
-        if (other == null)
-        	return current;
+        }
+        if (other == null) {
+            return current;
+        }
         if (current instanceof Number) {
-	        return Math.min(((Number)current).doubleValue(),
-	                ((Number)other).doubleValue());
+            return Math.min(((Number) current).doubleValue(), ((Number) other).doubleValue());
         }
         if (current instanceof String) {
-        	return ((String)current).compareTo((String)other) < 0 ? current : other;
+            return ((String) current).compareTo((String) other) < 0 ? current : other;
         }
         if (current instanceof Date) {
-        	return ((Date)current).compareTo((Date)other) < 0 ? current : other;
+            return ((Date) current).compareTo((Date) other) < 0 ? current : other;
         }
         if (current instanceof Character) {
-        	return ((Character)current).compareTo((Character)other) < 0 ? current : other;
+            return ((Character) current).compareTo((Character) other) < 0 ? current : other;
         }
-        throw new UnsupportedOperationException(_loc.get("aggregate-unsupported-on-type",
-        		"MIN()", (current == null ? other : current).getClass().getName()).toString());
+        throw new UnsupportedOperationException(_loc.get(
+                        "aggregate-unsupported-on-type",
+                        "MIN()",
+                        (current == null ? other : current).getClass().getName())
+                .toString());
     }
 
     Object sum(Object current, Object other) {
-        if (current == null)
+        if (current == null) {
             return other;
-        if (other == null)
-        	return current;
-        if (current instanceof Number) {
-        	return (((Number)current).doubleValue() +
-                ((Number)other).doubleValue());
         }
-        throw new UnsupportedOperationException(_loc.get("aggregate-unsupported-on-type",
-        		"SUM()", (current == null ? other : current).getClass().getName()).toString());
+        if (other == null) {
+            return current;
+        }
+        if (current instanceof Number) {
+            return (((Number) current).doubleValue() + ((Number) other).doubleValue());
+        }
+        throw new UnsupportedOperationException(_loc.get(
+                        "aggregate-unsupported-on-type",
+                        "SUM()",
+                        (current == null ? other : current).getClass().getName())
+                .toString());
     }
 
     @Override
     public void open() throws Exception {
-        for (ResultObjectProvider rop:_rops)
+        for (ResultObjectProvider rop : _rops) {
             rop.open();
+        }
         _opened = true;
     }
 
@@ -210,6 +227,6 @@ public class UniqueResultObjectProvider implements ResultObjectProvider {
 
     @Override
     public boolean supportsRandomAccess() {
-         return false;
+        return false;
     }
 }

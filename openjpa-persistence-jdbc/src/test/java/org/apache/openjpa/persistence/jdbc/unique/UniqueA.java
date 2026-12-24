@@ -55,44 +55,44 @@ import jakarta.persistence.UniqueConstraint;
  *
  */
 @Entity
-@Table(name="UNIQUE_A",
-	   uniqueConstraints={@UniqueConstraint(columnNames={"f1","f2"}),
-		                  @UniqueConstraint(columnNames={"f3","f4"})})
-@SecondaryTable(name="UNIQUE_SECONDARY",
-		uniqueConstraints=@UniqueConstraint(columnNames={"sf1"}))
-
+@Table(
+        name = "UNIQUE_A",
+        uniqueConstraints = {
+            @UniqueConstraint(columnNames = {"f1", "f2"}),
+            @UniqueConstraint(columnNames = {"f3", "f4"})
+        })
+@SecondaryTable(name = "UNIQUE_SECONDARY", uniqueConstraints = @UniqueConstraint(columnNames = {"sf1"}))
 public class UniqueA {
-	@Id
-	private int aid;
+    @Id
+    private int aid;
 
-	// Same named field in UniqueB also is defined as unique
-	@Column(unique=true, nullable=false)
-	private int f1;
+    // Same named field in UniqueB also is defined as unique
+    @Column(unique = true, nullable = false)
+    private int f1;
 
-	@Column(nullable=false)
-	private int f2;
+    @Column(nullable = false)
+    private int f2;
 
-	@Column(nullable=false)
-	private int f3;
+    @Column(nullable = false)
+    private int f3;
 
-	@Column(nullable=false)
-	private int f4;
+    @Column(nullable = false)
+    private int f4;
 
-	private int f5;
-	private int f6;
+    private int f5;
+    private int f6;
 
-	@Column(table="UNIQUE_SECONDARY", nullable=false)
-	private short sf1;
+    @Column(table = "UNIQUE_SECONDARY", nullable = false)
+    private short sf1;
 
-	@Column(table="UNIQUE_SECONDARY")
-	private short sf2;
+    @Column(table = "UNIQUE_SECONDARY")
+    private short sf2;
 
-	@ManyToMany
-	@JoinTable(name="UNIQUE_JOINTABLE",
-			joinColumns={@JoinColumn(name="FK_A", nullable=false,
-					referencedColumnName="aid")},
-            inverseJoinColumns={@JoinColumn(name="FK_B", nullable=false,
-					referencedColumnName="bid")},
-            uniqueConstraints=@UniqueConstraint(columnNames={"FK_A","FK_B"}))
-	private Collection<UniqueB> bs;
+    @ManyToMany
+    @JoinTable(
+            name = "UNIQUE_JOINTABLE",
+            joinColumns = {@JoinColumn(name = "FK_A", nullable = false, referencedColumnName = "aid")},
+            inverseJoinColumns = {@JoinColumn(name = "FK_B", nullable = false, referencedColumnName = "bid")},
+            uniqueConstraints = @UniqueConstraint(columnNames = {"FK_A", "FK_B"}))
+    private Collection<UniqueB> bs;
 }

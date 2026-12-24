@@ -67,7 +67,6 @@ import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.util.RuntimeExceptionTranslator;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Implementation of {@link Query} interface.
  *
@@ -77,42 +76,43 @@ import org.apache.openjpa.util.UserException;
 public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(QueryImpl.class);
-	private transient FetchPlan _fetch;
+    private transient FetchPlan _fetch;
 
-	private String _id;
+    private String _id;
     private transient ReentrantLock _lock = null;
-	private HintHandler _hintHandler;
+    private HintHandler _hintHandler;
     private DelegatingQuery _query;
     // true once a lock mode is set on this query with setLockMode or a read lock hint, as opposed to the
     // read lock level a query takes on from a pessimistic transaction it was created in
     private boolean _lockModeSpecified;
-	/**
-	 * Constructor; supply factory exception translator and delegate.
-	 *
-	 * @param em  The EntityManager which created this query
-	 * @param ret Exception translator for this query
-	 * @param query The underlying "kernel" query.
-	 */
-    public QueryImpl(EntityManagerImpl em, RuntimeExceptionTranslator ret, org.apache.openjpa.kernel.Query query,
-        QueryMetaData qmd) {
+    /**
+     * Constructor; supply factory exception translator and delegate.
+     *
+     * @param em  The EntityManager which created this query
+     * @param ret Exception translator for this query
+     * @param query The underlying "kernel" query.
+     */
+    public QueryImpl(
+            EntityManagerImpl em,
+            RuntimeExceptionTranslator ret,
+            org.apache.openjpa.kernel.Query query,
+            QueryMetaData qmd) {
         super(qmd, em);
         _query = new DelegatingQuery(query, ret);
         _lock = new ReentrantLock();
-        if(query.getLanguage() == QueryLanguages.LANG_SQL) {
+        if (query.getLanguage() == QueryLanguages.LANG_SQL) {
             _convertPositionalParams = false;
-        }
-        else {
-            Compatibility compat  = query.getStoreContext().getConfiguration().getCompatibilityInstance();
+        } else {
+            Compatibility compat = query.getStoreContext().getConfiguration().getCompatibilityInstance();
             _convertPositionalParams = compat.getConvertPositionalParametersToNamed();
         }
-
     }
 
-	/**
-	 * Constructor; supply factory and delegate.
-	 *
-	 * @deprecated
-	 */
+    /**
+     * Constructor; supply factory and delegate.
+     *
+     * @deprecated
+     */
     @Deprecated
     public QueryImpl(EntityManagerImpl em, RuntimeExceptionTranslator ret, org.apache.openjpa.kernel.Query query) {
         this(em, ret, query, null);
@@ -128,187 +128,192 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         this(em, null, query, null);
     }
 
-	/**
-	 * Delegate.
-	 */
-	public org.apache.openjpa.kernel.Query getDelegate() {
-		return _query.getDelegate();
-	}
+    /**
+     * Delegate.
+     */
+    public org.apache.openjpa.kernel.Query getDelegate() {
+        return _query.getDelegate();
+    }
 
-	@Override
+    @Override
     public OpenJPAEntityManager getEntityManager() {
-		return _em;
-	}
+        return _em;
+    }
 
-	@Override
+    @Override
     public String getLanguage() {
-		return _query.getLanguage();
-	}
+        return _query.getLanguage();
+    }
 
-	@Override
+    @Override
     public QueryOperationType getOperation() {
         return QueryOperationType.fromKernelConstant(_query.getOperation());
-	}
+    }
 
-	@Override
+    @Override
     public FetchPlan getFetchPlan() {
-		_em.assertNotCloseInvoked();
-		_query.assertNotSerialized();
-		_query.lock();
-		try {
-			if (_fetch == null)
-                _fetch = ((EntityManagerFactoryImpl) _em
-                        .getEntityManagerFactory()).toFetchPlan(_query
-                        .getBroker(), _query.getFetchConfiguration());
-			return _fetch;
-		} finally {
-			_query.unlock();
-		}
-	}
+        _em.assertNotCloseInvoked();
+        _query.assertNotSerialized();
+        _query.lock();
+        try {
+            if (_fetch == null) {
+                _fetch = ((EntityManagerFactoryImpl) _em.getEntityManagerFactory())
+                        .toFetchPlan(_query.getBroker(), _query.getFetchConfiguration());
+            }
+            return _fetch;
+        } finally {
+            _query.unlock();
+        }
+    }
 
-	@Override
+    @Override
     public String getQueryString() {
-		String result = _query.getQueryString();
-		return result != null ? result : _id;
-	}
+        String result = _query.getQueryString();
+        return result != null ? result : _id;
+    }
 
-	@Override
+    @Override
     public boolean getIgnoreChanges() {
-		return _query.getIgnoreChanges();
-	}
+        return _query.getIgnoreChanges();
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> setIgnoreChanges(boolean ignore) {
-		_em.assertNotCloseInvoked();
-		_query.setIgnoreChanges(ignore);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.setIgnoreChanges(ignore);
+        return this;
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> addFilterListener(FilterListener listener) {
-		_em.assertNotCloseInvoked();
-		_query.addFilterListener(listener);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.addFilterListener(listener);
+        return this;
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> removeFilterListener(FilterListener listener) {
-		_em.assertNotCloseInvoked();
-		_query.removeFilterListener(listener);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.removeFilterListener(listener);
+        return this;
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> addAggregateListener(AggregateListener listener) {
-		_em.assertNotCloseInvoked();
-		_query.addAggregateListener(listener);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.addAggregateListener(listener);
+        return this;
+    }
 
     @Override
     public OpenJPAQuery<X> removeAggregateListener(AggregateListener listener) {
-		_em.assertNotCloseInvoked();
-		_query.removeAggregateListener(listener);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.removeAggregateListener(listener);
+        return this;
+    }
 
-	@Override
+    @Override
     public Collection<?> getCandidateCollection() {
-		return _query.getCandidateCollection();
-	}
+        return _query.getCandidateCollection();
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> setCandidateCollection(Collection coll) {
-		_em.assertNotCloseInvoked();
-		_query.setCandidateCollection(coll);
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.setCandidateCollection(coll);
+        return this;
+    }
 
-	@Override
+    @Override
     public Class getResultClass() {
-		Class res = _query.getResultType();
-		if (res != null)
-			return res;
-		return _query.getCandidateType();
-	}
-
-	@Override
-    public OpenJPAQuery<X> setResultClass(Class cls) {
-		_em.assertNotCloseInvoked();
-		if (ImplHelper.isManagedType(_em.getConfiguration(), cls))
-			_query.setCandidateType(cls, true);
-		else
-			_query.setResultType(cls);
-		return this;
-	}
-
-	@Override
-    public boolean hasSubclasses() {
-		return _query.hasSubclasses();
-	}
-
-	@Override
-    public OpenJPAQuery<X> setSubclasses(boolean subs) {
-		_em.assertNotCloseInvoked();
-		Class<?> cls = _query.getCandidateType();
-        _query.setCandidateExtent(_query.getBroker().newExtent(cls, subs));
-		return this;
-	}
-
-	@Override
-    public int getFirstResult() {
-		_em.assertNotCloseInvoked();
-		return asInt(_query.getStartRange());
-	}
-
-	@Override
-    public OpenJPAQuery<X> setFirstResult(int startPosition) {
-		_em.assertNotCloseInvoked();
-		long end;
-		if (_query.getEndRange() == Long.MAX_VALUE)
-			end = Long.MAX_VALUE;
-		else
-			end = startPosition
-                    + (_query.getEndRange() - _query.getStartRange());
-		_query.setRange(startPosition, end);
-		return this;
-	}
-
-	@Override
-    public int getMaxResults() {
-		_em.assertNotCloseInvoked();
-		return asInt(_query.getEndRange() - _query.getStartRange());
-	}
-
-	@Override
-    public OpenJPAQuery<X> setMaxResults(int max) {
-		_em.assertNotCloseInvoked();
-		long start = _query.getStartRange();
-		if (max == Integer.MAX_VALUE)
-			_query.setRange(start, Long.MAX_VALUE);
-		else
-			_query.setRange(start, start + max);
-		return this;
-	}
-
-	@Override
-    public OpenJPAQuery<X> compile() {
-		_em.assertNotCloseInvoked();
-		_query.compile();
-		return this;
-	}
-
-	private Object execute() {
-        if (!isNative() && _query.getOperation() != QueryOperations.OP_SELECT)
-            throw new InvalidStateException(_loc.get("not-select-query", getQueryString()), null, null, false);
-        // JPA 3.11.3: a query with a lock mode other than NONE must be executed in a transaction
-        if (_lockModeSpecified && getFetchPlan().getReadLockMode() != LockModeType.NONE
-            && !_query.getBroker().isActive()) {
-            throw new TransactionRequiredException(_loc.get("lock-query-no-transaction", getQueryString()),
-                null, null, false);
+        Class res = _query.getResultType();
+        if (res != null) {
+            return res;
         }
-		try {
-		    lock();
+        return _query.getCandidateType();
+    }
+
+    @Override
+    public OpenJPAQuery<X> setResultClass(Class cls) {
+        _em.assertNotCloseInvoked();
+        if (ImplHelper.isManagedType(_em.getConfiguration(), cls)) {
+            _query.setCandidateType(cls, true);
+        } else {
+            _query.setResultType(cls);
+        }
+        return this;
+    }
+
+    @Override
+    public boolean hasSubclasses() {
+        return _query.hasSubclasses();
+    }
+
+    @Override
+    public OpenJPAQuery<X> setSubclasses(boolean subs) {
+        _em.assertNotCloseInvoked();
+        Class<?> cls = _query.getCandidateType();
+        _query.setCandidateExtent(_query.getBroker().newExtent(cls, subs));
+        return this;
+    }
+
+    @Override
+    public int getFirstResult() {
+        _em.assertNotCloseInvoked();
+        return asInt(_query.getStartRange());
+    }
+
+    @Override
+    public OpenJPAQuery<X> setFirstResult(int startPosition) {
+        _em.assertNotCloseInvoked();
+        long end;
+        if (_query.getEndRange() == Long.MAX_VALUE) {
+            end = Long.MAX_VALUE;
+        } else {
+            end = startPosition + (_query.getEndRange() - _query.getStartRange());
+        }
+        _query.setRange(startPosition, end);
+        return this;
+    }
+
+    @Override
+    public int getMaxResults() {
+        _em.assertNotCloseInvoked();
+        return asInt(_query.getEndRange() - _query.getStartRange());
+    }
+
+    @Override
+    public OpenJPAQuery<X> setMaxResults(int max) {
+        _em.assertNotCloseInvoked();
+        long start = _query.getStartRange();
+        if (max == Integer.MAX_VALUE) {
+            _query.setRange(start, Long.MAX_VALUE);
+        } else {
+            _query.setRange(start, start + max);
+        }
+        return this;
+    }
+
+    @Override
+    public OpenJPAQuery<X> compile() {
+        _em.assertNotCloseInvoked();
+        _query.compile();
+        return this;
+    }
+
+    private Object execute() {
+        if (!isNative() && _query.getOperation() != QueryOperations.OP_SELECT) {
+            throw new InvalidStateException(_loc.get("not-select-query", getQueryString()), null, null, false);
+        }
+        // JPA 3.11.3: a query with a lock mode other than NONE must be executed in a transaction
+        if (_lockModeSpecified
+                && getFetchPlan().getReadLockMode() != LockModeType.NONE
+                && !_query.getBroker().isActive()) {
+            throw new TransactionRequiredException(
+                    _loc.get("lock-query-no-transaction", getQueryString()), null, null, false);
+        }
+        try {
+            lock();
             Map params = getParameterValues();
             boolean registered = preExecute(params);
             Object result = _query.execute(params);
@@ -316,191 +321,193 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
                 postExecute(result);
             }
             return result;
-		} catch (LockTimeoutException e) {
-		    throw new QueryTimeoutException(e.getMessage(), new Throwable[]{e}, this);
-		} finally {
-		    unlock();
-		}
-	}
+        } catch (LockTimeoutException e) {
+            throw new QueryTimeoutException(e.getMessage(), new Throwable[] {e}, this);
+        } finally {
+            unlock();
+        }
+    }
 
-	@Override
+    @Override
     public List getResultList() {
-		_em.assertNotCloseInvoked();
-		boolean queryFetchPlanUsed = pushQueryFetchPlan();
-		try {
-		    Object ob = execute();
-		    if (ob instanceof List ret) {
+        _em.assertNotCloseInvoked();
+        boolean queryFetchPlanUsed = pushQueryFetchPlan();
+        try {
+            Object ob = execute();
+            if (ob instanceof List ret) {
                 if (ret instanceof ResultList) {
-			        RuntimeExceptionTranslator trans = PersistenceExceptions.getRollbackTranslator(_em);
-			        List delegate;
-			        if (_query.isDistinct()) {
-			            delegate = new DistinctResultList((ResultList) ret, trans);
-			        } else {
-			            delegate = new DelegatingResultList((ResultList) ret, trans);
-			        }
-			        // Materializing the result keeps the returned List mutable and usable
-			        // after the query and the EntityManager have been closed (introduced for
-			        // TCK compliance in OPENJPA-2940). It is the default, but can be turned
-			        // off to restore the lazy, streaming result list.
-			        return isMaterializedResultList() ? new ArrayList<>(delegate) : delegate;
-			    } else {
-				    return ret;
-			    }
-		    }
-		    return Collections.singletonList(ob);
-		} finally {
-			popQueryFetchPlan(queryFetchPlanUsed);
-		}
-	}
+                    RuntimeExceptionTranslator trans = PersistenceExceptions.getRollbackTranslator(_em);
+                    List delegate;
+                    if (_query.isDistinct()) {
+                        delegate = new DistinctResultList((ResultList) ret, trans);
+                    } else {
+                        delegate = new DelegatingResultList((ResultList) ret, trans);
+                    }
+                    // Materializing the result keeps the returned List mutable and usable
+                    // after the query and the EntityManager have been closed (introduced for
+                    // TCK compliance in OPENJPA-2940). It is the default, but can be turned
+                    // off to restore the lazy, streaming result list.
+                    return isMaterializedResultList() ? new ArrayList<>(delegate) : delegate;
+                } else {
+                    return ret;
+                }
+            }
+            return Collections.singletonList(ob);
+        } finally {
+            popQueryFetchPlan(queryFetchPlanUsed);
+        }
+    }
 
-	/**
-	 * Whether the lazy result list is copied into an {@link ArrayList}.
-	 *
-	 * @see Compatibility#getMaterializeQueryResultList()
-	 */
-	private boolean isMaterializedResultList() {
-		OpenJPAConfiguration conf = _query.getStoreContext().getConfiguration();
-		return conf.getCompatibilityInstance().getMaterializeQueryResultList();
-	}
+    /**
+     * Whether the lazy result list is copied into an {@link ArrayList}.
+     *
+     * @see Compatibility#getMaterializeQueryResultList()
+     */
+    private boolean isMaterializedResultList() {
+        OpenJPAConfiguration conf = _query.getStoreContext().getConfiguration();
+        return conf.getCompatibilityInstance().getMaterializeQueryResultList();
+    }
 
-	/**
-	 * Execute a query that returns a single result.
-	 */
-	@Override
+    /**
+     * Execute a query that returns a single result.
+     */
+    @Override
     public X getSingleResult() {
-		_em.assertNotCloseInvoked();
+        _em.assertNotCloseInvoked();
         setHint(QueryHints.HINT_RESULT_COUNT, 1); // for DB2 optimization
-		boolean queryFetchPlanUsed = pushQueryFetchPlan();
-		try {
-		    List result = getResultList();
-		    if (result == null || result.isEmpty())
-                throw new NoResultException(_loc.get("no-result", getQueryString())
+        boolean queryFetchPlanUsed = pushQueryFetchPlan();
+        try {
+            List result = getResultList();
+            if (result == null || result.isEmpty()) {
+                throw new NoResultException(
+                        _loc.get("no-result", getQueryString()).getMessage());
+            }
+            if (result.size() > 1) {
+                throw new NonUniqueResultException(_loc.get("non-unique-result", getQueryString(), result.size())
                         .getMessage());
-		    if (result.size() > 1)
-                throw new NonUniqueResultException(_loc.get("non-unique-result",
-                        getQueryString(), result.size()).getMessage());
-		    try {
-		        return (X)result.get(0);
-		    } catch (Exception e) {
-                throw new NoResultException(_loc.get("no-result", getQueryString())
-                    .getMessage());
-		    }
-		} finally {
-			popQueryFetchPlan(queryFetchPlanUsed);
-		}
-	}
+            }
+            try {
+                return (X) result.get(0);
+            } catch (Exception e) {
+                throw new NoResultException(
+                        _loc.get("no-result", getQueryString()).getMessage());
+            }
+        } finally {
+            popQueryFetchPlan(queryFetchPlanUsed);
+        }
+    }
 
-	private boolean pushQueryFetchPlan() {
-		boolean fcPushed = false;
-		if (_hintHandler != null) {
-			FetchConfiguration fc = _fetch == null ? null : ((FetchPlanImpl)_fetch).getDelegate();
-			_em.pushFetchPlan(fc);
-			return true;
-		}
-		if (_fetch != null && _hintHandler != null) {
-			switch (_fetch.getReadLockMode()) {
-			case PESSIMISTIC_READ:
-			case PESSIMISTIC_WRITE:
-			case PESSIMISTIC_FORCE_INCREMENT:
-				// push query fetch plan to em if pessisimistic lock and any
-				// hints are set
-				_em.pushFetchPlan(((FetchPlanImpl)_fetch).getDelegate());
-				fcPushed = true;
-			}
-		}
-		return fcPushed;
-	}
+    private boolean pushQueryFetchPlan() {
+        boolean fcPushed = false;
+        if (_hintHandler != null) {
+            FetchConfiguration fc = _fetch == null ? null : ((FetchPlanImpl) _fetch).getDelegate();
+            _em.pushFetchPlan(fc);
+            return true;
+        }
+        if (_fetch != null && _hintHandler != null) {
+            switch (_fetch.getReadLockMode()) {
+                case PESSIMISTIC_READ:
+                case PESSIMISTIC_WRITE:
+                case PESSIMISTIC_FORCE_INCREMENT:
+                    // push query fetch plan to em if pessisimistic lock and any
+                    // hints are set
+                    _em.pushFetchPlan(((FetchPlanImpl) _fetch).getDelegate());
+                    fcPushed = true;
+            }
+        }
+        return fcPushed;
+    }
 
-	private void popQueryFetchPlan(boolean queryFetchPlanUsed) {
-		if (queryFetchPlanUsed) {
-			_em.popFetchPlan();
-		}
-	}
+    private void popQueryFetchPlan(boolean queryFetchPlanUsed) {
+        if (queryFetchPlanUsed) {
+            _em.popFetchPlan();
+        }
+    }
 
-	@Override
+    @Override
     public int executeUpdate() {
-		_em.assertNotCloseInvoked();
-        Map<?,?> paramValues = getParameterValues();
-		try {
-			if (_query.getOperation() == QueryOperations.OP_DELETE) {
-				return asInt(paramValues.isEmpty()
-					? _query.deleteAll() : _query.deleteAll(paramValues));
-			}
-			if (_query.getOperation() == QueryOperations.OP_UPDATE) {
-				return asInt(paramValues.isEmpty()
-					? _query.updateAll() : _query.updateAll(paramValues));
-			}
-		} catch (RuntimeException re) {
-			_em.markRollbackOnException(re);
-			throw re;
-		}
-        RuntimeException ex = new InvalidStateException(
-            _loc.get("not-update-delete-query", getQueryString()), null, null, false);
+        _em.assertNotCloseInvoked();
+        Map<?, ?> paramValues = getParameterValues();
+        try {
+            if (_query.getOperation() == QueryOperations.OP_DELETE) {
+                return asInt(paramValues.isEmpty() ? _query.deleteAll() : _query.deleteAll(paramValues));
+            }
+            if (_query.getOperation() == QueryOperations.OP_UPDATE) {
+                return asInt(paramValues.isEmpty() ? _query.updateAll() : _query.updateAll(paramValues));
+            }
+        } catch (RuntimeException re) {
+            _em.markRollbackOnException(re);
+            throw re;
+        }
+        RuntimeException ex =
+                new InvalidStateException(_loc.get("not-update-delete-query", getQueryString()), null, null, false);
         _em.markRollbackOnException(ex);
         throw ex;
-	}
+    }
 
-	/**
-	 * Cast the specified long down to an int, first checking for overflow.
-	 */
-	private static int asInt(long l) {
-		if (l > Integer.MAX_VALUE)
-			return Integer.MAX_VALUE;
-        if (l < Integer.MIN_VALUE) // unlikely, but we might as well check
-			return Integer.MIN_VALUE;
-		return (int) l;
-	}
+    /**
+     * Cast the specified long down to an int, first checking for overflow.
+     */
+    private static int asInt(long l) {
+        if (l > Integer.MAX_VALUE) {
+            return Integer.MAX_VALUE;
+        }
+        if (l < Integer.MIN_VALUE) { // unlikely, but we might as well check
+            return Integer.MIN_VALUE;
+        }
+        return (int) l;
+    }
 
-	@Override
+    @Override
     public FlushModeType getFlushMode() {
-		_em.assertNotCloseInvoked();
-		return EntityManagerImpl.fromFlushBeforeQueries(_query
-                .getFetchConfiguration().getFlushBeforeQueries());
-	}
+        _em.assertNotCloseInvoked();
+        return EntityManagerImpl.fromFlushBeforeQueries(
+                _query.getFetchConfiguration().getFlushBeforeQueries());
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> setFlushMode(FlushModeType flushMode) {
-		_em.assertNotCloseInvoked();
-		_query.getFetchConfiguration().setFlushBeforeQueries(
-                EntityManagerImpl.toFlushBeforeQueries(flushMode));
-		return this;
-	}
+        _em.assertNotCloseInvoked();
+        _query.getFetchConfiguration().setFlushBeforeQueries(EntityManagerImpl.toFlushBeforeQueries(flushMode));
+        return this;
+    }
 
-	/**
-	 * Asserts that this query is a JPQL or Criteria Query.
-	 */
-	void assertJPQLOrCriteriaQuery() {
+    /**
+     * Asserts that this query is a JPQL or Criteria Query.
+     */
+    void assertJPQLOrCriteriaQuery() {
         String language = getLanguage();
         if (JPQLParser.LANG_JPQL.equals(language)
-         || QueryLanguages.LANG_PREPARED_SQL.equals(language)
-         || OpenJPACriteriaBuilder.LANG_CRITERIA.equals(language)) {
+                || QueryLanguages.LANG_PREPARED_SQL.equals(language)
+                || OpenJPACriteriaBuilder.LANG_CRITERIA.equals(language)) {
         } else {
-            throw new IllegalStateException(_loc.get("not-jpql-or-criteria-query").getMessage());
+            throw new IllegalStateException(
+                    _loc.get("not-jpql-or-criteria-query").getMessage());
         }
-	}
+    }
 
-	/**
-	 * Asserts that this query is a SELECT query. Per JPA spec,
-	 * getLockMode() and setLockMode() must throw IllegalStateException
-	 * for UPDATE or DELETE queries.
-	 */
-	void assertSelectQuery() {
+    /**
+     * Asserts that this query is a SELECT query. Per JPA spec,
+     * getLockMode() and setLockMode() must throw IllegalStateException
+     * for UPDATE or DELETE queries.
+     */
+    void assertSelectQuery() {
         if (_query.getOperation() != QueryOperations.OP_SELECT) {
-            throw new IllegalStateException(_loc.get("not-select-query",
-                getQueryString()).getMessage());
+            throw new IllegalStateException(
+                    _loc.get("not-select-query", getQueryString()).getMessage());
         }
-	}
+    }
 
-	@Override
+    @Override
     public OpenJPAQuery<X> closeAll() {
-		_query.closeAll();
-		return this;
-	}
+        _query.closeAll();
+        return this;
+    }
 
-	@Override
+    @Override
     public String[] getDataStoreActions(Map params) {
-		return _query.getDataStoreActions(params);
-	}
+        return _query.getDataStoreActions(params);
+    }
 
     @Override
     public LockModeType getLockMode() {
@@ -532,32 +539,36 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         return this;
     }
 
-	@Override
+    @Override
     public int hashCode() {
         return (_query == null) ? 0 : _query.hashCode();
-	}
+    }
 
-	@Override
+    @Override
     public boolean equals(Object other) {
-		if (other == this)
-			return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        if (other == this) {
+            return true;
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_query == null)
+        }
+        if (_query == null) {
             return false;
-		return _query.equals(((QueryImpl) other)._query);
-	}
+        }
+        return _query.equals(((QueryImpl) other)._query);
+    }
 
-	/**
-	 * Get all the active hints and their values.
-	 *
-	 */
-    //TODO: JPA 2.0 Hints that are not set to FetchConfiguration
+    /**
+     * Get all the active hints and their values.
+     *
+     */
+    // TODO: JPA 2.0 Hints that are not set to FetchConfiguration
     @Override
     public Map<String, Object> getHints() {
         _em.assertNotCloseInvoked();
-        if (_hintHandler == null)
+        if (_hintHandler == null) {
             return Collections.emptyMap();
+        }
         return _hintHandler.getHints();
     }
 
@@ -578,8 +589,10 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
      * Affirms if the given hint key sets the read lock mode of this query.
      */
     private static boolean isReadLockHint(String key) {
-        return "openjpa.ReadLockMode".equals(key) || "openjpa.FetchPlan.ReadLockMode".equals(key)
-            || "openjpa.ReadLockLevel".equals(key) || "openjpa.FetchPlan.ReadLockLevel".equals(key);
+        return "openjpa.ReadLockMode".equals(key)
+                || "openjpa.FetchPlan.ReadLockMode".equals(key)
+                || "openjpa.ReadLockLevel".equals(key)
+                || "openjpa.FetchPlan.ReadLockLevel".equals(key);
     }
 
     /**
@@ -614,20 +627,21 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
      */
     @Override
     public <T> T unwrap(Class<T> cls) {
-        Object[] delegates = new Object[]{_query.getInnermostDelegate(), _query.getDelegate(), _query, this};
+        Object[] delegates = new Object[] {_query.getInnermostDelegate(), _query.getDelegate(), _query, this};
         for (Object o : delegates) {
-            if (cls != null && cls != Object.class && cls.isInstance(o))
-                return (T)o;
+            if (cls != null && cls != Object.class && cls.isInstance(o)) {
+                return (T) o;
+            }
         }
         // Set this transaction to rollback only (as per spec) here because the raised exception
         // does not go through normal exception translation pathways
-        RuntimeException ex = new PersistenceException(_loc.get("unwrap-query-invalid", cls).toString(), null,
-                this, false);
-        if (_em.isActive())
+        RuntimeException ex =
+                new PersistenceException(_loc.get("unwrap-query-invalid", cls).toString(), null, this, false);
+        if (_em.isActive()) {
             _em.setRollbackOnly(ex);
+        }
         throw ex;
     }
-
 
     // =======================================================================
     // Prepared Query Cache related methods
@@ -673,7 +687,7 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         String lang = _query.getLanguage();
         QueryStatistics<String> stats = cache.getStatistics();
         if (alreadyCached && LANG_PREPARED_SQL.equals(lang)) {
-            //This value is expected to be non-null as it was just registered
+            // This value is expected to be non-null as it was just registered
             PreparedQuery pq = _em.getPreparedQuery(_id);
             if (pq.isInitialized()) {
                 try {
@@ -683,8 +697,9 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
                 } catch (UserException ue) {
                     invalidatePreparedQuery();
                     Log log = _em.getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
-                    if (log.isWarnEnabled())
+                    if (log.isWarnEnabled()) {
                         log.warn(ue.getMessage());
+                    }
                     return false;
                 }
             }
@@ -715,8 +730,9 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
      */
     boolean invalidatePreparedQuery() {
         PreparedQueryCache cache = _em.getPreparedQueryCache();
-        if (cache == null)
+        if (cache == null) {
             return false;
+        }
         ignorePreparedQuery();
         return cache.invalidate(_id);
     }
@@ -734,11 +750,13 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         // be rebuilt by parsing its own identifier as JPQL, no matter what is
         // cached under it.
         String language = _query.getLanguage();
-        if (!JPQLParser.LANG_JPQL.equals(language) && !LANG_PREPARED_SQL.equals(language))
+        if (!JPQLParser.LANG_JPQL.equals(language) && !LANG_PREPARED_SQL.equals(language)) {
             return;
+        }
         PreparedQuery cached = _em.getPreparedQuery(_id);
-        if (cached == null)
+        if (cached == null) {
             return;
+        }
         Broker broker = _em.getBroker();
         String JPQL = JPQLParser.LANG_JPQL;
         String jpql = _id;
@@ -758,14 +776,16 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
 
     @Override
     protected void lock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.lock();
+        }
     }
 
     @Override
     protected void unlock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.unlock();
+        }
     }
 
     @Override
@@ -784,118 +804,119 @@ public class QueryImpl<X> extends AbstractQuery<X> implements Serializable {
         return result != null ? result : _id;
     }
 
-	@Override
-	public X getSingleResultOrNull() {
-		_em.assertNotCloseInvoked();
-		setHint(QueryHints.HINT_RESULT_COUNT, 1);
-		boolean queryFetchPlanUsed = pushQueryFetchPlan();
-		// Two rows is enough to distinguish none/one/more-than-one;
-		// don't override a tighter user-supplied limit.
-		int originalMax = getMaxResults();
-		if (originalMax > 2) {
-			setMaxResults(2);
-		}
-		try {
-			List result = getResultList();
-			if (result == null || result.isEmpty())
-				return null;
-			if (result.size() > 1)
-				throw new NonUniqueResultException(_loc.get("non-unique-result",
-						getQueryString(), result.size()).getMessage());
-			return (X) result.get(0);
-		} finally {
-			if (originalMax > 2) {
-				setMaxResults(originalMax);
-			}
-			popQueryFetchPlan(queryFetchPlanUsed);
-		}
-	}
+    @Override
+    public X getSingleResultOrNull() {
+        _em.assertNotCloseInvoked();
+        setHint(QueryHints.HINT_RESULT_COUNT, 1);
+        boolean queryFetchPlanUsed = pushQueryFetchPlan();
+        // Two rows is enough to distinguish none/one/more-than-one;
+        // don't override a tighter user-supplied limit.
+        int originalMax = getMaxResults();
+        if (originalMax > 2) {
+            setMaxResults(2);
+        }
+        try {
+            List result = getResultList();
+            if (result == null || result.isEmpty()) {
+                return null;
+            }
+            if (result.size() > 1) {
+                throw new NonUniqueResultException(_loc.get("non-unique-result", getQueryString(), result.size())
+                        .getMessage());
+            }
+            return (X) result.get(0);
+        } finally {
+            if (originalMax > 2) {
+                setMaxResults(originalMax);
+            }
+            popQueryFetchPlan(queryFetchPlanUsed);
+        }
+    }
 
-	@Override
-	public TypedQuery<X> setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
-		setHint(JPAProperties.CACHE_RETRIEVE_MODE, cacheRetrieveMode);
-		return this;
-	}
+    @Override
+    public TypedQuery<X> setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
+        setHint(JPAProperties.CACHE_RETRIEVE_MODE, cacheRetrieveMode);
+        return this;
+    }
 
-	/**
-	 * The cache retrieve mode this query executes with: the mode set on this
-	 * query, through this method or a hint, or else the mode of the entity
-	 * manager the query was created with.
-	 */
-	@Override
-	public CacheRetrieveMode getCacheRetrieveMode() {
-		_em.assertNotCloseInvoked();
-		DataCacheRetrieveMode mode = _query.getFetchConfiguration().getCacheRetrieveMode();
-		return mode == DataCacheRetrieveMode.BYPASS ? CacheRetrieveMode.BYPASS : CacheRetrieveMode.USE;
-	}
+    /**
+     * The cache retrieve mode this query executes with: the mode set on this
+     * query, through this method or a hint, or else the mode of the entity
+     * manager the query was created with.
+     */
+    @Override
+    public CacheRetrieveMode getCacheRetrieveMode() {
+        _em.assertNotCloseInvoked();
+        DataCacheRetrieveMode mode = _query.getFetchConfiguration().getCacheRetrieveMode();
+        return mode == DataCacheRetrieveMode.BYPASS ? CacheRetrieveMode.BYPASS : CacheRetrieveMode.USE;
+    }
 
-	/**
-	 * The cache store mode this query executes with: the mode set on this
-	 * query, through this method or a hint, or else the mode of the entity
-	 * manager the query was created with.
-	 */
-	@Override
-	public CacheStoreMode getCacheStoreMode() {
-		_em.assertNotCloseInvoked();
-		DataCacheStoreMode mode = _query.getFetchConfiguration().getCacheStoreMode();
-		if (mode == DataCacheStoreMode.BYPASS) {
-			return CacheStoreMode.BYPASS;
-		}
-		return mode == DataCacheStoreMode.REFRESH ? CacheStoreMode.REFRESH : CacheStoreMode.USE;
-	}
+    /**
+     * The cache store mode this query executes with: the mode set on this
+     * query, through this method or a hint, or else the mode of the entity
+     * manager the query was created with.
+     */
+    @Override
+    public CacheStoreMode getCacheStoreMode() {
+        _em.assertNotCloseInvoked();
+        DataCacheStoreMode mode = _query.getFetchConfiguration().getCacheStoreMode();
+        if (mode == DataCacheStoreMode.BYPASS) {
+            return CacheStoreMode.BYPASS;
+        }
+        return mode == DataCacheStoreMode.REFRESH ? CacheStoreMode.REFRESH : CacheStoreMode.USE;
+    }
 
-	@Override
-	public TypedQuery<X> setCacheStoreMode(CacheStoreMode cacheStoreMode) {
-		setHint(JPAProperties.CACHE_STORE_MODE, cacheStoreMode);
-		return this;
-	}
+    @Override
+    public TypedQuery<X> setCacheStoreMode(CacheStoreMode cacheStoreMode) {
+        setHint(JPAProperties.CACHE_STORE_MODE, cacheStoreMode);
+        return this;
+    }
 
-	/**
-	 * The timeout set on this query, or null if none was set on it. Reported
-	 * from the fetch configuration rather than from the recorded hint, so that
-	 * it cannot disagree with the timeout the query will actually use.
-	 */
-	@Override
-	public Integer getTimeout() {
-		FetchConfiguration fetch = _query.getFetchConfiguration();
-		if (!fetch.isHintSet(JPAProperties.QUERY_TIMEOUT)) {
-			return null;
-		}
-		return fetch.getQueryTimeout();
-	}
+    /**
+     * The timeout set on this query, or null if none was set on it. Reported
+     * from the fetch configuration rather than from the recorded hint, so that
+     * it cannot disagree with the timeout the query will actually use.
+     */
+    @Override
+    public Integer getTimeout() {
+        FetchConfiguration fetch = _query.getFetchConfiguration();
+        if (!fetch.isHintSet(JPAProperties.QUERY_TIMEOUT)) {
+            return null;
+        }
+        return fetch.getQueryTimeout();
+    }
 
-	/**
-	 * Sets the query timeout in milliseconds. A null timeout clears the
-	 * timeout of this query, whether it was set through this method, through
-	 * the <code>jakarta.persistence.query.timeout</code> hint or on the fetch
-	 * plan, and restores the timeout its entity manager carries at that point,
-	 * rather than leaving the previous value in place. It does not restore the
-	 * timeout configured for the persistence unit.
-	 */
-	@Override
-	public TypedQuery<X> setTimeout(Integer timeout) {
-		if (timeout != null) {
-			setHint(JPAProperties.QUERY_TIMEOUT, timeout);
-			return this;
-		}
-		FetchConfiguration fetch = _query.getFetchConfiguration();
-		if (fetch instanceof FetchConfigurationImpl) {
-			// drop the recorded hint, so that the timeout is no longer set on
-			// this query at all rather than being set to the inherited value
-			((FetchConfigurationImpl) fetch).removeHint(JPAProperties.QUERY_TIMEOUT);
-		}
-		fetch.setQueryTimeout(inheritedQueryTimeout());
-		return this;
-	}
+    /**
+     * Sets the query timeout in milliseconds. A null timeout clears the
+     * timeout of this query, whether it was set through this method, through
+     * the <code>jakarta.persistence.query.timeout</code> hint or on the fetch
+     * plan, and restores the timeout its entity manager carries at that point,
+     * rather than leaving the previous value in place. It does not restore the
+     * timeout configured for the persistence unit.
+     */
+    @Override
+    public TypedQuery<X> setTimeout(Integer timeout) {
+        if (timeout != null) {
+            setHint(JPAProperties.QUERY_TIMEOUT, timeout);
+            return this;
+        }
+        FetchConfiguration fetch = _query.getFetchConfiguration();
+        if (fetch instanceof FetchConfigurationImpl) {
+            // drop the recorded hint, so that the timeout is no longer set on
+            // this query at all rather than being set to the inherited value
+            ((FetchConfigurationImpl) fetch).removeHint(JPAProperties.QUERY_TIMEOUT);
+        }
+        fetch.setQueryTimeout(inheritedQueryTimeout());
+        return this;
+    }
 
-	/**
-	 * The timeout this query would use had none been set on it, i.e. the one
-	 * its entity manager carries now. The query's own fetch configuration was
-	 * cloned from the broker when the query was created, so this is the
-	 * entity manager's current value, not necessarily the cloned one.
-	 */
-	private int inheritedQueryTimeout() {
-		return _em.getFetchPlan().getQueryTimeout();
-	}
-	
+    /**
+     * The timeout this query would use had none been set on it, i.e. the one
+     * its entity manager carries now. The query's own fetch configuration was
+     * cloned from the broker when the query was created, so this is the
+     * entity manager's current value, not necessarily the cloned one.
+     */
+    private int inheritedQueryTimeout() {
+        return _em.getFetchPlan().getQueryTimeout();
+    }
 }

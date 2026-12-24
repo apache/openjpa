@@ -32,13 +32,11 @@ import org.junit.jupiter.api.Test;
  * @author Abe White
  */
 @DynamicEnhancementTest
-public class TestEmbeddableSuperclass extends AnnotationTestCase
-{
+public class TestEmbeddableSuperclass extends AnnotationTestCase {
 
-	public TestEmbeddableSuperclass()
-	{
-		super("annotationcactusapp");
-	}
+    public TestEmbeddableSuperclass() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {

@@ -35,9 +35,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestBulkUpdatesDataCacheEviction extends SingleEMFTestCase {
-    Object[] props = new Object[] { CLEAR_TABLES, CachedEntityStatistics.class, "openjpa.DataCache", "true" };
-    Object[] noEvictProps = new Object[] { CLEAR_TABLES, CachedEntityStatistics.class
-        , "openjpa.DataCache", "true(EvictOnBulkUpdate=false)" };
+    Object[] props = new Object[] {CLEAR_TABLES, CachedEntityStatistics.class, "openjpa.DataCache", "true"};
+    Object[] noEvictProps = new Object[] {
+        CLEAR_TABLES, CachedEntityStatistics.class, "openjpa.DataCache", "true(EvictOnBulkUpdate=false)"
+    };
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -61,8 +62,12 @@ class TestBulkUpdatesDataCacheEviction extends SingleEMFTestCase {
             String name = "name_" + System.currentTimeMillis();
             // execute update, this should result in a cache eviction
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery(update).setParameter("name", name).setParameter("id", e.getId())
-                .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery(update)
+                            .setParameter("name", name)
+                            .setParameter("id", e.getId())
+                            .executeUpdate());
             em.getTransaction().commit();
             assertFalse(cache.contains(CachedEntityStatistics.class, e.getId()));
 
@@ -103,7 +108,7 @@ class TestBulkUpdatesDataCacheEviction extends SingleEMFTestCase {
     }
 
     @Test
-    void updateNoEvict(){
+    void updateNoEvict() {
         OpenJPAEntityManagerFactorySPI emf = createNamedEMF(getPersistenceUnitName(), noEvictProps);
         Cache cache = emf.getCache();
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
@@ -116,14 +121,18 @@ class TestBulkUpdatesDataCacheEviction extends SingleEMFTestCase {
             String name = "name_" + System.currentTimeMillis();
             // execute update, this should result in a cache eviction
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery(update).setParameter("name", name).setParameter("id", e.getId())
-                .executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery(update)
+                            .setParameter("name", name)
+                            .setParameter("id", e.getId())
+                            .executeUpdate());
             em.getTransaction().commit();
             assertTrue(cache.contains(CachedEntityStatistics.class, e.getId()));
 
             CachedEntityStatistics postUpdate = em.find(CachedEntityStatistics.class, e.getId());
             assertNotEquals(name, postUpdate.getFirstName());
-        }finally{
+        } finally {
             emf.close();
         }
     }
@@ -163,5 +172,4 @@ class TestBulkUpdatesDataCacheEviction extends SingleEMFTestCase {
 
         return e;
     }
-
 }

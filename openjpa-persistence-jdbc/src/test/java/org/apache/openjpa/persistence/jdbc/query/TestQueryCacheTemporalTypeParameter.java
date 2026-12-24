@@ -44,8 +44,15 @@ class TestQueryCacheTemporalTypeParameter extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES, "openjpa.DataCache", "true", "openjpa.QueryCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm", TimeKeeper.class);
+        super.setUp(
+                CLEAR_TABLES,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                TimeKeeper.class);
     }
 
     @Test
@@ -64,7 +71,9 @@ class TestQueryCacheTemporalTypeParameter extends SingleEMFTestCase {
     }
 
     private int cacheSize() {
-        return ((ConcurrentQueryCache) OpenJPAPersistence.cast(emf).getQueryResultCache().getDelegate())
-            .getCacheMap().size();
+        return ((ConcurrentQueryCache)
+                        OpenJPAPersistence.cast(emf).getQueryResultCache().getDelegate())
+                .getCacheMap()
+                .size();
     }
 }

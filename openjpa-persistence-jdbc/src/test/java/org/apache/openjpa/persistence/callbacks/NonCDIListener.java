@@ -23,21 +23,20 @@ import java.util.random.RandomGenerator;
 import jakarta.persistence.PrePersist;
 
 public class NonCDIListener {
-	
-	private int createdOnce;
-	
-	public NonCDIListener() {
-		createdOnce = RandomGenerator.getDefault().nextInt(10000);
-	}
-	
-	@PrePersist
-	public void prePersist(CDIListenedEntity entity) {
-		entity.setNonCDIStaticLoadedValue(createdOnce);
-		entity.setNonCDIRandomLoadedValue(getRandomInt());
-	}
-	
-	private int getRandomInt() {
-		return RandomGenerator.getDefault().nextInt(10000);
-	}
 
+    private int createdOnce;
+
+    public NonCDIListener() {
+        createdOnce = RandomGenerator.getDefault().nextInt(10000);
+    }
+
+    @PrePersist
+    public void prePersist(CDIListenedEntity entity) {
+        entity.setNonCDIStaticLoadedValue(createdOnce);
+        entity.setNonCDIRandomLoadedValue(getRandomInt());
+    }
+
+    private int getRandomInt() {
+        return RandomGenerator.getDefault().nextInt(10000);
+    }
 }

@@ -23,6 +23,7 @@ import java.awt.GridLayout;
 import java.awt.image.BufferedImage;
 
 import jakarta.persistence.metamodel.Attribute;
+
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JComponent;
@@ -42,23 +43,24 @@ public class AttributeLegendView extends JPanel {
     public AttributeLegendView() {
         super(true);
         setBorder(BorderFactory.createTitledBorder("Attribute Legends"));
-        setLayout(new GridLayout(0,3));
+        setLayout(new GridLayout(0, 3));
         add(createColoredLabel("IDENTITY", Color.RED));
         add(createColoredLabel("VERSION", Color.DARK_GRAY));
         for (Attribute.PersistentAttributeType type : Attribute.PersistentAttributeType.values()) {
-          add(createColoredLabel(type.toString().replace('_', ' '), MetamodelHelper.getColor(type)));
-      }
+            add(createColoredLabel(type.toString().replace('_', ' '), MetamodelHelper.getColor(type)));
+        }
     }
 
     JComponent createColoredLabel(String text, Color c) {
-        int width  = 40;
+        int width = 40;
         int height = 20;
         BufferedImage bimage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        for (int i = 0; i < width; i++)
-            for (int j = 0; j < height; j++)
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
                 bimage.setRGB(i, j, c.getRGB());
+            }
+        }
         JLabel label = new JLabel(text, new ImageIcon(bimage), SwingConstants.LEADING);
         return label;
     }
-
 }

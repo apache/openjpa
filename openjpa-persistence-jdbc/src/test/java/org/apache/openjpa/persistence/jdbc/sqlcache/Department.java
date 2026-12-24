@@ -29,49 +29,46 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="DEPT_PQC")
-
+@Table(name = "DEPT_PQC")
 public class Department {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@ManyToOne
-	private Company company;
+    @ManyToOne
+    private Company company;
 
-	@OneToMany
-	private Collection<Employee> employees = new HashSet<>();
+    @OneToMany
+    private Collection<Employee> employees = new HashSet<>();
 
-	public Company getCompany() {
-		return company;
-	}
+    public Company getCompany() {
+        return company;
+    }
 
-	public void setCompany(Company company) {
-		this.company = company;
-	}
+    public void setCompany(Company company) {
+        this.company = company;
+    }
 
-	public Collection<Employee> getEmployees() {
-		return employees;
-	}
+    public Collection<Employee> getEmployees() {
+        return employees;
+    }
 
-	public void addEmployees(Employee emp) {
-		this.employees.add(emp);
-		emp.setDepartment(this);
-	}
+    public void addEmployees(Employee emp) {
+        this.employees.add(emp);
+        emp.setDepartment(this);
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
-
-
+    public void setName(String name) {
+        this.name = name;
+    }
 }

@@ -23,15 +23,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EntityB_detach")
+@Table(name = "EntityB_detach")
 public class EntityB {
     @Id
     private long id;
 
     private String name;
 
-    public EntityB() {
-    }
+    public EntityB() {}
 
     public EntityB(long id, String name) {
         this.id = id;
@@ -53,5 +52,4 @@ public class EntityB {
     public void setName(String name) {
         this.name = name;
     }
-
 }

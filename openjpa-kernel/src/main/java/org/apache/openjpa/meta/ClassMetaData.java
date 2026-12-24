@@ -72,7 +72,6 @@ import org.apache.openjpa.util.StringId;
 import org.apache.openjpa.util.UnsupportedException;
 import org.apache.openjpa.util.UuidId;
 
-
 /**
  * Contains metadata about a persistent type.
  * This metadata is available both at enhancement time and runtime.
@@ -83,10 +82,13 @@ import org.apache.openjpa.util.UuidId;
  *
  * @author Abe White
  */
-public class ClassMetaData
-    extends Extensions
-    implements Comparable<ClassMetaData>, SourceTracker, MetaDataContext,
-    MetaDataModes, Commentable, ValueListener {
+public class ClassMetaData extends Extensions
+        implements Comparable<ClassMetaData>,
+                SourceTracker,
+                MetaDataContext,
+                MetaDataModes,
+                Commentable,
+                ValueListener {
 
     private static final long serialVersionUID = 1L;
 
@@ -134,11 +136,9 @@ public class ClassMetaData
 
     protected static final String DEFAULT_STRING = "`";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassMetaData.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassMetaData.class);
 
-    private static final FetchGroup[] EMPTY_FETCH_GROUP_ARRAY
-        = new FetchGroup[0];
+    private static final FetchGroup[] EMPTY_FETCH_GROUP_ARRAY = new FetchGroup[0];
     private static final String[] EMPTY_STRING_ARRAY = new String[0];
 
     private final MetaDataRepository _repos;
@@ -159,15 +159,15 @@ public class ClassMetaData
     private Class<?> _type = Object.class;
     private int _hashCode = Object.class.getName().hashCode();
     private String _typeString = Object.class.getName();
-    private final Map<String,FieldMetaData> _fieldMap = new TreeMap<>();
-    private Map<String,FieldMetaData> _supFieldMap = null;
+    private final Map<String, FieldMetaData> _fieldMap = new TreeMap<>();
+    private Map<String, FieldMetaData> _supFieldMap = null;
     private boolean _defSupFields = false;
     private Collection<String> _staticFields = null;
     // Pending converter overrides from class-level @Convert/@Converts.
     // Applied when MappedSuperclass fields are inherited.
     private Map<String, Class> _converterOverrides = null;
     private int[] _fieldDataTable = null;
-    private Map<String,FetchGroup> _fgMap = null;
+    private Map<String, FetchGroup> _fgMap = null;
 
     ////////////////////////////////////////////////////////////////////
     // Note: if you add additional state, make sure to add it to copy()
@@ -183,8 +183,7 @@ public class ClassMetaData
     private Boolean _interface = null;
     private Class<?> _impl = null;
     private List<Class<?>> _interfaces = null;
-    private final Map<Class<?>,Map<String,String>> _ifaceMap =
-    	new HashMap<>();
+    private final Map<Class<?>, Map<String, String>> _ifaceMap = new HashMap<>();
     private Integer _identity = null;
     private int _idStrategy = ValueStrategies.NONE;
     private int _accessType = AccessCode.UNKNOWN;
@@ -192,10 +191,10 @@ public class ClassMetaData
     private String _seqName = DEFAULT_STRING;
     private SequenceMetaData _seqMeta = null;
     private String _cacheName = DEFAULT_STRING; // null implies @DataCache(enabled=false)
-    private boolean _dataCacheEnabled = false;     // true implies the class has been annotated by the user or name of
-                                                // the cache is explicitly set by the user to a null string
+    private boolean _dataCacheEnabled = false; // true implies the class has been annotated by the user or name of
+    // the cache is explicitly set by the user to a null string
 
-    private Boolean _cacheEnabled = null;       // denotes status of JPA 2 @Cacheable annotation
+    private Boolean _cacheEnabled = null; // denotes status of JPA 2 @Cacheable annotation
     private int _cacheTimeout = Integer.MIN_VALUE;
     private Boolean _detachable = null;
     private String _detachState = DEFAULT_STRING;
@@ -249,8 +248,7 @@ public class ClassMetaData
     protected ClassMetaData(ValueMetaData owner) {
         _owner = owner;
         _repos = owner.getRepository();
-        setEnvClassLoader(owner.getFieldMetaData().getDefiningMetaData().
-            getEnvClassLoader());
+        setEnvClassLoader(owner.getFieldMetaData().getDefiningMetaData().getEnvClassLoader());
         registerForValueUpdate("DataCacheTimeout");
     }
 
@@ -279,7 +277,7 @@ public class ClassMetaData
     /**
      * The persistence capable stringified class described by this metadata.
      */
-    public String getDescribedTypeString(){
+    public String getDescribedTypeString() {
         return _typeString;
     }
 
@@ -288,14 +286,16 @@ public class ClassMetaData
      * an embedded value changes its declared type.
      */
     protected void setDescribedType(Class<?> type) {
-        if (type.getSuperclass() != null && "java.lang.Enum".equals
-            (type.getSuperclass().getName()))
+        if (type.getSuperclass() != null
+                && "java.lang.Enum".equals(type.getSuperclass().getName())) {
             throw new MetaDataException(_loc.get("enum", type));
+        }
         _type = type;
         _typeString = _type.getName();
         _hashCode = _typeString.hashCode();
-        if (PersistenceCapable.class.isAssignableFrom(type))
+        if (PersistenceCapable.class.isAssignableFrom(type)) {
             setIntercepting(true);
+        }
     }
 
     /**
@@ -339,8 +339,9 @@ public class ClassMetaData
             if (_owner != null) {
                 _superMeta = _repos.newEmbeddedClassMetaData(_owner);
                 _superMeta.setDescribedType(_super);
-            } else
+            } else {
                 _superMeta = _repos.getMetaData(_super, _loader, true);
+            }
         }
         return _superMeta;
     }
@@ -351,8 +352,9 @@ public class ClassMetaData
     public void setPCSuperclassMetaData(ClassMetaData meta) {
         clearAllFieldCache();
         _superMeta = meta;
-        if (meta != null)
+        if (meta != null) {
             setPCSuperclass(meta.getDescribedType());
+        }
     }
 
     /**
@@ -369,8 +371,9 @@ public class ClassMetaData
      */
     public ClassMetaData getMappedPCSuperclassMetaData() {
         ClassMetaData sup = getPCSuperclassMetaData();
-        if (sup == null || sup.isMapped())
+        if (sup == null || sup.isMapped()) {
             return sup;
+        }
         return sup.getMappedPCSuperclassMetaData();
     }
 
@@ -379,8 +382,9 @@ public class ClassMetaData
      * or empty array if none or if this is embedded metadata.
      */
     public Class<?>[] getPCSubclasses() {
-        if (_owner != null)
+        if (_owner != null) {
             return MetaDataRepository.EMPTY_CLASSES;
+        }
 
         _repos.processRegisteredClasses(_loader);
         if (_subs == null) {
@@ -396,18 +400,19 @@ public class ClassMetaData
      * metadata.
      */
     public ClassMetaData[] getPCSubclassMetaDatas() {
-        if (_owner != null)
+        if (_owner != null) {
             return _repos.EMPTY_METAS;
+        }
 
         Class<?>[] subs = getPCSubclasses(); // checks for new
         if (_subMetas == null) {
-            if (subs.length == 0)
+            if (subs.length == 0) {
                 _subMetas = _repos.EMPTY_METAS;
-            else {
-                ClassMetaData[] metas = _repos.newClassMetaDataArray
-                    (subs.length);
-                for (int i = 0; i < subs.length; i++)
+            } else {
+                ClassMetaData[] metas = _repos.newClassMetaDataArray(subs.length);
+                for (int i = 0; i < subs.length; i++) {
                     metas[i] = _repos.getMetaData(subs[i], _loader, true);
+                }
                 _subMetas = metas;
             }
         }
@@ -418,21 +423,22 @@ public class ClassMetaData
      * Return all mapped subclasses.
      */
     public ClassMetaData[] getMappedPCSubclassMetaDatas() {
-        if (_owner != null)
+        if (_owner != null) {
             return _repos.EMPTY_METAS;
+        }
 
         ClassMetaData[] subs = getPCSubclassMetaDatas(); // checks for new
         if (_mapSubMetas == null) {
-            if (subs.length == 0)
+            if (subs.length == 0) {
                 _mapSubMetas = subs;
-            else {
-                List<ClassMetaData> mapped =
-                	new ArrayList<>(subs.length);
-                for (ClassMetaData sub : subs)
-                    if (sub.isMapped())
+            } else {
+                List<ClassMetaData> mapped = new ArrayList<>(subs.length);
+                for (ClassMetaData sub : subs) {
+                    if (sub.isMapped()) {
                         mapped.add(sub);
-                _mapSubMetas = mapped.toArray
-                    (_repos.newClassMetaDataArray(mapped.size()));
+                    }
+                }
+                _mapSubMetas = mapped.toArray(_repos.newClassMetaDataArray(mapped.size()));
             }
         }
         return _mapSubMetas;
@@ -450,22 +456,22 @@ public class ClassMetaData
      * primary key fields, and {@link #ID_APPLICATION} otherwise.
      */
     public int getIdentityType() {
-    	if (_identity != null) {
-    		return _identity;
-    	} else {
-    		ClassMetaData sup = getPCSuperclassMetaData();
-	        if (sup != null && sup.getIdentityType() != ID_UNKNOWN)
-	            _identity = sup.getIdentityType();
-	        else if (getPrimaryKeyFields().length > 0)
-	            _identity = ID_APPLICATION;
-	        else if (isMapped())
-	            _identity = ID_DATASTORE;
-	        else if (isAbstract())
-	        	_identity = ID_UNKNOWN;
-	        else
-	            _identity = _repos.getMetaDataFactory().getDefaults().
-	            	 getDefaultIdentityType();
-    	}
+        if (_identity != null) {
+            return _identity;
+        } else {
+            ClassMetaData sup = getPCSuperclassMetaData();
+            if (sup != null && sup.getIdentityType() != ID_UNKNOWN) {
+                _identity = sup.getIdentityType();
+            } else if (getPrimaryKeyFields().length > 0) {
+                _identity = ID_APPLICATION;
+            } else if (isMapped()) {
+                _identity = ID_DATASTORE;
+            } else if (isAbstract()) {
+                _identity = ID_UNKNOWN;
+            } else {
+                _identity = _repos.getMetaDataFactory().getDefaults().getDefaultIdentityType();
+            }
+        }
         return _identity;
     }
 
@@ -495,16 +501,18 @@ public class ClassMetaData
         // if this entity does not use IdClass from the parent entity,
         // just return the _objectId set during annotation parsing time.
         if (!useIdClassFromParent()) {
-            if (_objectId != null)
+            if (_objectId != null) {
                 return _objectId;
+            }
         }
 
         // if this entity uses IdClass from the parent entity,
         // the _objectId set during the parsing time should be
         // ignored, and let the system determine the objectId type
         // of this entity.
-        if (getIdentityType() != ID_APPLICATION)
+        if (getIdentityType() != ID_APPLICATION) {
             return null;
+        }
         ClassMetaData sup = getPCSuperclassMetaData();
         if (sup != null && sup.getIdentityType() != ID_UNKNOWN) {
             _objectId = sup.getObjectIdType();
@@ -513,8 +521,9 @@ public class ClassMetaData
 
         // figure out OpenJPA identity type based on primary key field
         FieldMetaData[] pks = getPrimaryKeyFields();
-        if (pks.length != 1)
+        if (pks.length != 1) {
             return null;
+        }
         switch (pks[0].getObjectIdFieldTypeCode()) {
             case JavaTypes.BYTE:
             case JavaTypes.BYTE_OBJ:
@@ -603,10 +612,12 @@ public class ClassMetaData
      * with other classes, and is therefore wrapped in an {@link ObjectId}.
      */
     public boolean isObjectIdTypeShared() {
-        if (_objectIdShared != null)
+        if (_objectIdShared != null) {
             return _objectIdShared;
-        if (_super != null)
+        }
+        if (_super != null) {
             return getPCSuperclassMetaData().isObjectIdTypeShared();
+        }
         return isOpenJPAIdentity();
     }
 
@@ -616,10 +627,10 @@ public class ClassMetaData
     public boolean isOpenJPAIdentity() {
         if (_openjpaId == null) {
             Class<?> cls = getObjectIdType();
-            if (cls == null)
+            if (cls == null) {
                 return false;
-            _openjpaId = (OpenJPAId.class.isAssignableFrom(cls)) ? Boolean.TRUE
-                : Boolean.FALSE;
+            }
+            _openjpaId = (OpenJPAId.class.isAssignableFrom(cls)) ? Boolean.TRUE : Boolean.FALSE;
         }
         return _openjpaId;
     }
@@ -629,13 +640,13 @@ public class ClassMetaData
      * One of the constants from {@link ValueStrategies}.
      */
     public int getIdentityStrategy() {
-        if (getIdentityType() == ID_DATASTORE
-            && _idStrategy == ValueStrategies.NONE) {
+        if (getIdentityType() == ID_DATASTORE && _idStrategy == ValueStrategies.NONE) {
             ClassMetaData sup = getPCSuperclassMetaData();
-            if (sup != null && sup.getIdentityType() != ID_UNKNOWN)
+            if (sup != null && sup.getIdentityType() != ID_UNKNOWN) {
                 _idStrategy = sup.getIdentityStrategy();
-            else
+            } else {
                 _idStrategy = ValueStrategies.NATIVE;
+            }
         }
         return _idStrategy;
     }
@@ -646,8 +657,9 @@ public class ClassMetaData
      */
     public void setIdentityStrategy(int strategy) {
         _idStrategy = strategy;
-        if (strategy != ValueStrategies.SEQUENCE)
+        if (strategy != ValueStrategies.SEQUENCE) {
             setIdentitySequenceName(null);
+        }
     }
 
     /**
@@ -655,10 +667,11 @@ public class ClassMetaData
      */
     public String getIdentitySequenceName() {
         if (DEFAULT_STRING.equals(_seqName)) {
-            if (_super != null)
+            if (_super != null) {
                 _seqName = getPCSuperclassMetaData().getIdentitySequenceName();
-            else
+            } else {
                 _seqName = null;
+            }
         }
         return _seqName;
     }
@@ -669,17 +682,18 @@ public class ClassMetaData
     public void setIdentitySequenceName(String seqName) {
         _seqName = seqName;
         _seqMeta = null;
-        if (seqName != null)
+        if (seqName != null) {
             setIdentityStrategy(ValueStrategies.SEQUENCE);
+        }
     }
 
     /**
      * Metadata for the datastore identity sequence.
      */
     public SequenceMetaData getIdentitySequenceMetaData() {
-        if (_seqMeta == null && getIdentitySequenceName() != null)
-            _seqMeta = _repos.getSequenceMetaData(this,
-                getIdentitySequenceName(), true);
+        if (_seqMeta == null && getIdentitySequenceName() != null) {
+            _seqMeta = _repos.getSequenceMetaData(this, getIdentitySequenceName(), true);
+        }
         return _seqMeta;
     }
 
@@ -697,8 +711,9 @@ public class ClassMetaData
      * @see #setTypeAlias
      */
     public String getTypeAlias() {
-        if (_alias == null)
+        if (_alias == null) {
             _alias = ClassUtil.getClassName(_type);
+        }
         return _alias;
     }
 
@@ -726,16 +741,21 @@ public class ClassMetaData
      * Sets the access type.
      */
     public void setAccessType(int type) {
-        if (type == _accessType || type == AccessCode.UNKNOWN)
+        if (type == _accessType || type == AccessCode.UNKNOWN) {
             return;
+        }
         if (!AccessCode.isValidClassCode(type)) {
-            throw new IllegalArgumentException(_loc.get("access-type-invalid",
-                                                        this, AccessCode.toClassString(type)).getMessage());
+            throw new IllegalArgumentException(_loc.get("access-type-invalid", this, AccessCode.toClassString(type))
+                    .getMessage());
         }
         if (_accessType != AccessCode.UNKNOWN) { // changing access type
-            _repos.getLog().trace(_loc.get("access-type-change",
-                                           this, AccessCode.toClassString(type),
-                                           AccessCode.toClassString(_accessType)).getMessage());
+            _repos.getLog()
+                    .trace(_loc.get(
+                                    "access-type-change",
+                                    this,
+                                    AccessCode.toClassString(type),
+                                    AccessCode.toClassString(_accessType))
+                            .getMessage());
         }
         _accessType = type;
     }
@@ -767,16 +787,17 @@ public class ClassMetaData
      * Whether the type requires extent management.
      */
     public boolean getRequiresExtent() {
-        if (_owner != null || isEmbeddedOnly())
+        if (_owner != null || isEmbeddedOnly()) {
             return false;
+        }
 
         if (_extent == null) {
             ClassMetaData sup = getPCSuperclassMetaData();
-            if (sup != null)
-                _extent = (sup.getRequiresExtent()) ? Boolean.TRUE
-                    : Boolean.FALSE;
-            else
+            if (sup != null) {
+                _extent = (sup.getRequiresExtent()) ? Boolean.TRUE : Boolean.FALSE;
+            } else {
                 _extent = Boolean.TRUE;
+            }
         }
         return _extent;
     }
@@ -794,11 +815,11 @@ public class ClassMetaData
     public boolean isEmbeddedOnly() {
         if (_embedded == null) {
             ClassMetaData sup = getPCSuperclassMetaData();
-            if (sup != null)
-                _embedded = (sup.isEmbeddedOnly()) ? Boolean.TRUE
-                    : Boolean.FALSE;
-            else
+            if (sup != null) {
+                _embedded = (sup.isEmbeddedOnly()) ? Boolean.TRUE : Boolean.FALSE;
+            } else {
                 _embedded = Boolean.FALSE;
+            }
         }
         return _embedded;
     }
@@ -846,8 +867,9 @@ public class ClassMetaData
      * Whether the type is a managed interface.
      */
     public boolean isManagedInterface() {
-        if (!_type.isInterface())
+        if (!_type.isInterface()) {
             return false;
+        }
         return _interface != null && _interface;
     }
 
@@ -855,14 +877,16 @@ public class ClassMetaData
      * Whether the type is a managed interface
      */
     public void setManagedInterface(boolean managedInterface) {
-        if (!_type.isInterface())
+        if (!_type.isInterface()) {
             throw new MetaDataException(_loc.get("not-interface", _type));
+        }
         _interface = managedInterface ? Boolean.TRUE : Boolean.FALSE;
 
         // managed interfaces always do proper interception; OpenJPA generates
         // the implementations.
-        if (isManagedInterface())
+        if (isManagedInterface()) {
             setIntercepting(true);
+        }
 
         // managed interfaces always use property access.
         setAccessType(AccessCode.PROPERTY);
@@ -886,8 +910,9 @@ public class ClassMetaData
      * Return all explicitly declared interfaces this class implements.
      */
     public Class<?>[] getDeclaredInterfaces() {
-        if (_interfaces == null)
+        if (_interfaces == null) {
             return MetaDataRepository.EMPTY_CLASSES;
+        }
         return _interfaces.toArray(new Class[_interfaces.size()]);
     }
 
@@ -896,11 +921,12 @@ public class ClassMetaData
      * class implements.
      */
     public void addDeclaredInterface(Class<?> iface) {
-        if (iface == null || !iface.isInterface())
-            throw new MetaDataException(_loc.get("declare-non-interface",
-                this, iface));
-        if (_interfaces == null)
+        if (iface == null || !iface.isInterface()) {
+            throw new MetaDataException(_loc.get("declare-non-interface", this, iface));
+        }
+        if (_interfaces == null) {
             _interfaces = new ArrayList<>();
+        }
         _interfaces.add(iface);
     }
 
@@ -908,8 +934,9 @@ public class ClassMetaData
      * Remove the given interface from the declared list.
      */
     public boolean removeDeclaredInterface(Class<?> iface) {
-        if (_interfaces == null)
+        if (_interfaces == null) {
             return false;
+        }
         return _interfaces.remove(iface);
     }
 
@@ -917,13 +944,12 @@ public class ClassMetaData
      * Alias properties from the given interface during  queries to
      * the local field.
      */
-    public void setInterfacePropertyAlias(Class<?> iface, String orig,
-        String local) {
+    public void setInterfacePropertyAlias(Class<?> iface, String orig, String local) {
         synchronized (_ifaceMap) {
             Map<String, String> fields = _ifaceMap.computeIfAbsent(iface, k -> new HashMap<>());
-            if (fields.containsKey(orig))
-                throw new MetaDataException(_loc.get("duplicate-iface-alias",
-                    this, orig, local));
+            if (fields.containsKey(orig)) {
+                throw new MetaDataException(_loc.get("duplicate-iface-alias", this, orig, local));
+            }
             fields.put(orig, local);
         }
     }
@@ -933,9 +959,10 @@ public class ClassMetaData
      */
     public String getInterfacePropertyAlias(Class<?> iface, String orig) {
         synchronized (_ifaceMap) {
-            Map<String,String> fields = _ifaceMap.get(iface);
-            if (fields == null)
+            Map<String, String> fields = _ifaceMap.get(iface);
+            if (fields == null) {
                 return null;
+            }
             return fields.get(orig);
         }
     }
@@ -945,9 +972,10 @@ public class ClassMetaData
      */
     public String[] getInterfaceAliasedProperties(Class<?> iface) {
         synchronized (_ifaceMap) {
-            Map<String,String> fields = _ifaceMap.get(iface);
-            if (fields == null)
+            Map<String, String> fields = _ifaceMap.get(iface);
+            if (fields == null) {
                 return EMPTY_STRING_ARRAY;
+            }
             return fields.keySet().toArray(new String[fields.size()]);
         }
     }
@@ -958,9 +986,11 @@ public class ClassMetaData
      */
     public int getExtraFieldDataLength() {
         int[] table = getExtraFieldDataTable();
-        for (int i = table.length - 1; i >= 0; i--)
-            if (table[i] != -1)
+        for (int i = table.length - 1; i >= 0; i--) {
+            if (table[i] != -1) {
                 return table[i] + 1;
+            }
+        }
         return 0;
     }
 
@@ -972,8 +1002,9 @@ public class ClassMetaData
      */
     public int getExtraFieldDataIndex(int field) {
         int[] array = getExtraFieldDataTable();
-        if (field < 0 || field >= array.length)
+        if (field < 0 || field >= array.length) {
             return -1;
+        }
         return array[field];
     }
 
@@ -986,11 +1017,11 @@ public class ClassMetaData
             int[] table = new int[fmds.length];
             int idx = 0;
             for (int i = 0; i < fmds.length; i++) {
-                if (fmds[i].usesIntermediate()
-                    || fmds[i].usesImplData() != Boolean.FALSE)
+                if (fmds[i].usesIntermediate() || fmds[i].usesImplData() != Boolean.FALSE) {
                     table[i] = idx++;
-                else
+                } else {
                     table[i] = -1;
+                }
             }
             _fieldDataTable = table;
         }
@@ -1002,20 +1033,25 @@ public class ClassMetaData
      * this class, including superclass fields.
      */
     public boolean isAccessibleField(String field) {
-        if (getDeclaredField(field) != null)
+        if (getDeclaredField(field) != null) {
             return true;
+        }
         if (_staticFields == null) {
             Field[] fields = _type.getDeclaredFields();
             Set<String> names = new HashSet<>();
-            for (Field value : fields)
-                if (Modifier.isStatic(value.getModifiers()))
+            for (Field value : fields) {
+                if (Modifier.isStatic(value.getModifiers())) {
                     names.add(value.getName());
+                }
+            }
             _staticFields = names;
         }
-        if (_staticFields.contains(field))
+        if (_staticFields.contains(field)) {
             return true;
-        if (_super != null)
+        }
+        if (_super != null) {
             return getPCSuperclassMetaData().isAccessibleField(field);
+        }
         return false;
     }
 
@@ -1101,7 +1137,7 @@ public class ClassMetaData
             }
             List<FieldMetaData> res = new ArrayList<>();
             for (FieldMetaData fmd : _allFields) {
-                if(fmd.isLRS()){
+                if (fmd.isLRS()) {
                     res.add(fmd);
                 }
             }
@@ -1115,15 +1151,13 @@ public class ClassMetaData
      */
     public FieldMetaData[] getFields() {
         if (_allFields == null) {
-            if (_super == null)
+            if (_super == null) {
                 _allFields = getDeclaredFields();
-            else {
+            } else {
                 FieldMetaData[] fields = getDeclaredFields();
-                FieldMetaData[] supFields = getPCSuperclassMetaData().
-                    getFields();
+                FieldMetaData[] supFields = getPCSuperclassMetaData().getFields();
 
-                FieldMetaData[] allFields = _repos.newFieldMetaDataArray
-                    (fields.length + supFields.length);
+                FieldMetaData[] allFields = _repos.newFieldMetaDataArray(fields.length + supFields.length);
                 System.arraycopy(supFields, 0, allFields, 0, supFields.length);
                 replaceDefinedSuperclassFields(allFields, supFields.length);
 
@@ -1140,10 +1174,10 @@ public class ClassMetaData
     /**
      * Replace superclass fields that we define with our version.
      */
-    private void replaceDefinedSuperclassFields(FieldMetaData[] fields,
-        int len) {
-        if (_supFieldMap == null || !_defSupFields)
+    private void replaceDefinedSuperclassFields(FieldMetaData[] fields, int len) {
+        if (_supFieldMap == null || !_defSupFields) {
             return;
+        }
 
         // don't assume fields are in order; this method is used for
         // listing order as well
@@ -1163,10 +1197,9 @@ public class ClassMetaData
     protected FieldMetaData getSuperclassField(FieldMetaData supField) {
         ClassMetaData sm = getPCSuperclassMetaData();
         FieldMetaData fmd = sm == null ? null : sm.getField(supField.getName());
-        if (fmd == null
-        || fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
-            throw new MetaDataException(_loc.get("unmanaged-sup-field",
-                supField, this));
+        if (fmd == null || fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
+            throw new MetaDataException(_loc.get("unmanaged-sup-field", supField, this));
+        }
         return fmd;
     }
 
@@ -1175,8 +1208,7 @@ public class ClassMetaData
      */
     public FieldMetaData[] getDeclaredFields() {
         if (_fields == null) {
-            List<FieldMetaData> fields =
-            	new ArrayList<>(_fieldMap.size());
+            List<FieldMetaData> fields = new ArrayList<>(_fieldMap.size());
             for (FieldMetaData fmd : _fieldMap.values()) {
                 if (fmd.getManagement() != FieldMetaData.MANAGE_NONE) {
                     fmd.setDeclaredIndex(fields.size());
@@ -1184,8 +1216,7 @@ public class ClassMetaData
                     fields.add(fmd);
                 }
             }
-            _fields = fields.toArray
-            	(_repos.newFieldMetaDataArray(fields.size()));
+            _fields = fields.toArray(_repos.newFieldMetaDataArray(fields.size()));
         }
         return _fields;
     }
@@ -1199,17 +1230,19 @@ public class ClassMetaData
     public FieldMetaData[] getPrimaryKeyFields() {
         // check for primary key fields even if not set to ID_APPLICATION so
         // that Application Id tool sees them even when user doesn't declare
-    	// Application identity
+        // Application identity
         if (_allPKFields == null) {
             FieldMetaData[] fields = getFields();
             int num = 0;
-            for (FieldMetaData fieldMetaData : fields)
-                if (fieldMetaData.isPrimaryKey())
+            for (FieldMetaData fieldMetaData : fields) {
+                if (fieldMetaData.isPrimaryKey()) {
                     num++;
+                }
+            }
 
-            if (num == 0)
+            if (num == 0) {
                 _allPKFields = _repos.EMPTY_FIELDS;
-            else {
+            } else {
                 FieldMetaData[] pks = _repos.newFieldMetaDataArray(num);
                 num = 0;
                 for (FieldMetaData field : fields) {
@@ -1233,15 +1266,19 @@ public class ClassMetaData
         if (_allDFGFields == null) {
             FieldMetaData[] fields = getFields();
             int num = 0;
-            for (FieldMetaData fieldMetaData : fields)
-                if (fieldMetaData.isInDefaultFetchGroup())
+            for (FieldMetaData fieldMetaData : fields) {
+                if (fieldMetaData.isInDefaultFetchGroup()) {
                     num++;
+                }
+            }
 
             FieldMetaData[] dfgs = _repos.newFieldMetaDataArray(num);
             num = 0;
-            for (FieldMetaData field : fields)
-                if (field.isInDefaultFetchGroup())
+            for (FieldMetaData field : fields) {
+                if (field.isInDefaultFetchGroup()) {
                     dfgs[num++] = field;
+                }
+            }
             _allDFGFields = dfgs;
         }
         return _allDFGFields;
@@ -1258,15 +1295,17 @@ public class ClassMetaData
             int idx = -1;
             for (int i = 0; i < _allFields.length; i++) {
                 if (_allFields[i].isVersion()) {
-                    if (idx != -1)
+                    if (idx != -1) {
                         throw new MetaDataException(_loc.get("mult-vers-fields", this, _allFields[idx], _allFields[i]));
+                    }
                     idx = i;
                 }
             }
             _versionIdx = idx;
         }
-        if (_versionIdx == -1)
+        if (_versionIdx == -1) {
             return null;
+        }
 
         return _allFields[_versionIdx];
     }
@@ -1278,11 +1317,12 @@ public class ClassMetaData
      * @return the field's metadata, or null if not found
      */
     public FieldMetaData getField(int index) {
-        if(_allFields == null){
+        if (_allFields == null) {
             getFields();
         }
-        if (index < 0 || index >= _allFields.length)
+        if (index < 0 || index >= _allFields.length) {
             return null;
+        }
         return _allFields[index];
     }
 
@@ -1294,8 +1334,9 @@ public class ClassMetaData
      */
     public FieldMetaData getDeclaredField(int index) {
         FieldMetaData[] fields = getDeclaredFields();
-        if (index < 0 || index >= fields.length)
+        if (index < 0 || index >= fields.length) {
             return null;
+        }
         return fields[index];
     }
 
@@ -1307,15 +1348,18 @@ public class ClassMetaData
      */
     public FieldMetaData getField(String name) {
         FieldMetaData fmd = getDeclaredField(name);
-        if (fmd != null)
+        if (fmd != null) {
             return fmd;
+        }
         if (_supFieldMap != null && _defSupFields) {
             fmd = _supFieldMap.get(name);
-            if (fmd != null)
+            if (fmd != null) {
                 return fmd;
+            }
         }
-        if (_super != null)
+        if (_super != null) {
             return getPCSuperclassMetaData().getField(name);
+        }
         return null;
     }
 
@@ -1327,8 +1371,9 @@ public class ClassMetaData
      */
     public FieldMetaData getDeclaredField(String name) {
         FieldMetaData field = _fieldMap.get(name);
-        if (field == null || field.getManagement() == FieldMetaData.MANAGE_NONE)
+        if (field == null || field.getManagement() == FieldMetaData.MANAGE_NONE) {
             return null;
+        }
         return field;
     }
 
@@ -1340,11 +1385,11 @@ public class ClassMetaData
         if (_unmgdFields == null) {
             List<FieldMetaData> unmanaged = new ArrayList<>(3);
             for (FieldMetaData field : _fieldMap.values()) {
-                if (field.getManagement() == FieldMetaData.MANAGE_NONE)
+                if (field.getManagement() == FieldMetaData.MANAGE_NONE) {
                     unmanaged.add(field);
+                }
             }
-            _unmgdFields = unmanaged.toArray
-                (_repos.newFieldMetaDataArray(unmanaged.size()));
+            _unmgdFields = unmanaged.toArray(_repos.newFieldMetaDataArray(unmanaged.size()));
         }
         return _unmgdFields;
     }
@@ -1377,22 +1422,23 @@ public class ClassMetaData
      * Return the defined superclass field with the given name, or null if none.
      */
     public FieldMetaData getDefinedSuperclassField(String name) {
-        if (_supFieldMap == null)
+        if (_supFieldMap == null) {
             return null;
+        }
         return _supFieldMap.get(name);
     }
 
     /**
      * Add a new defined superclass field metadata to this class.
      */
-    public FieldMetaData addDefinedSuperclassField(String name, Class<?> type,
-        Class<?> sup) {
+    public FieldMetaData addDefinedSuperclassField(String name, Class<?> type, Class<?> sup) {
         FieldMetaData fmd = _repos.newFieldMetaData(name, type, this);
         fmd.setDeclaringType(sup);
         clearAllFieldCache();
         _defSupFields = false;
-        if (_supFieldMap == null)
+        if (_supFieldMap == null) {
             _supFieldMap = new HashMap<>();
+        }
         _supFieldMap.put(name, fmd);
         return fmd;
     }
@@ -1403,8 +1449,7 @@ public class ClassMetaData
      * @return true if the field was removed, false otherwise
      */
     public boolean removeDefinedSuperclassField(FieldMetaData field) {
-        if (field != null && _supFieldMap != null
-            && _supFieldMap.remove(field.getName()) != null) {
+        if (field != null && _supFieldMap != null && _supFieldMap.remove(field.getName()) != null) {
             clearAllFieldCache();
             _defSupFields = false;
             return true;
@@ -1420,8 +1465,9 @@ public class ClassMetaData
      * @param force whether to force re-mapping of even mapped superclass fields
      */
     public void defineSuperclassFields(boolean force) {
-        if (_defSupFields)
+        if (_defSupFields) {
             return;
+        }
 
         ClassMetaData sup = getPCSuperclassMetaData();
         if (isMapped() && sup != null) {
@@ -1430,8 +1476,8 @@ public class ClassMetaData
             for (FieldMetaData fieldMetaData : sups) {
                 if ((force || !fieldMetaData.getDefiningMetaData().isMapped())
                         && getDefinedSuperclassField(fieldMetaData.getName()) == null) {
-                    addDefinedSuperclassField(fieldMetaData.getName(),
-                            fieldMetaData.getDeclaredType(), fieldMetaData.getDeclaringType());
+                    addDefinedSuperclassField(
+                            fieldMetaData.getName(), fieldMetaData.getDeclaredType(), fieldMetaData.getDeclaringType());
                 }
             }
         }
@@ -1457,8 +1503,9 @@ public class ClassMetaData
      */
     private void resolveDefinedSuperclassFields() {
         _defSupFields = true;
-        if (_supFieldMap == null)
+        if (_supFieldMap == null) {
             return;
+        }
 
         FieldMetaData sup;
         for (FieldMetaData fmd : _supFieldMap.values()) {
@@ -1468,8 +1515,8 @@ public class ClassMetaData
             // might not know the declaring type until now
             if (fmd.getDeclaringType() == Object.class) {
                 fmd.setDeclaringType(sup.getDeclaringType());
-                fmd.backingMember(getRepository().getMetaDataFactory().
-                    getDefaults().getBackingMember(fmd));
+                fmd.backingMember(
+                        getRepository().getMetaDataFactory().getDefaults().getBackingMember(fmd));
             }
             fmd.copy(sup);
             fmd.resolve(MODE_META);
@@ -1484,15 +1531,13 @@ public class ClassMetaData
     public FieldMetaData[] getDefinedFields() {
         if (_definedFields == null) {
             FieldMetaData[] fields = getFields();
-            List<FieldMetaData> defined =
-            	new ArrayList<>(fields.length);
+            List<FieldMetaData> defined = new ArrayList<>(fields.length);
             for (FieldMetaData fmd : fields) {
-                if (fmd.isMapped()
-                    && fmd.getDefiningMetaData() == this)
+                if (fmd.isMapped() && fmd.getDefiningMetaData() == this) {
                     defined.add(fmd);
+                }
             }
-            _definedFields = defined.toArray
-                (_repos.newFieldMetaDataArray(defined.size()));
+            _definedFields = defined.toArray(_repos.newFieldMetaDataArray(defined.size()));
         }
         return _definedFields;
     }
@@ -1506,25 +1551,21 @@ public class ClassMetaData
             // combine declared and unmanaged fields into listing order array
             FieldMetaData[] dec = getDeclaredFields();
             FieldMetaData[] unmgd = getDeclaredUnmanagedFields();
-            FieldMetaData[] decListing = _repos.newFieldMetaDataArray
-                (dec.length + unmgd.length);
+            FieldMetaData[] decListing = _repos.newFieldMetaDataArray(dec.length + unmgd.length);
             System.arraycopy(dec, 0, decListing, 0, dec.length);
             System.arraycopy(unmgd, 0, decListing, dec.length, unmgd.length);
             Arrays.sort(decListing, ListingOrderComparator.getInstance());
 
-            if (_super == null)
+            if (_super == null) {
                 _allListingFields = decListing;
-            else {
+            } else {
                 // place superclass fields in listing order before our
                 // listing-order declared fields
-                FieldMetaData[] sup = getPCSuperclassMetaData().
-                    getFieldsInListingOrder();
-                FieldMetaData[] listing = _repos.newFieldMetaDataArray
-                    (sup.length + decListing.length);
+                FieldMetaData[] sup = getPCSuperclassMetaData().getFieldsInListingOrder();
+                FieldMetaData[] listing = _repos.newFieldMetaDataArray(sup.length + decListing.length);
                 System.arraycopy(sup, 0, listing, 0, sup.length);
                 replaceDefinedSuperclassFields(listing, sup.length);
-                System.arraycopy(decListing, 0, listing, sup.length,
-                    decListing.length);
+                System.arraycopy(decListing, 0, listing, sup.length, decListing.length);
                 _allListingFields = listing;
             }
         }
@@ -1539,16 +1580,17 @@ public class ClassMetaData
     public FieldMetaData[] getDefinedFieldsInListingOrder() {
         if (_listingFields == null) {
             FieldMetaData[] fields = getFields();
-            List<FieldMetaData> defined =
-            	new ArrayList<>(fields.length);
-            for (FieldMetaData fmd : fields)
-                if (fmd.getDefiningMetaData() == this)
+            List<FieldMetaData> defined = new ArrayList<>(fields.length);
+            for (FieldMetaData fmd : fields) {
+                if (fmd.getDefiningMetaData() == this) {
                     defined.add(fmd);
+                }
+            }
             FieldMetaData[] unmgd = getDeclaredUnmanagedFields();
-            FieldMetaData[] listing = _repos.newFieldMetaDataArray
-                (defined.size() + unmgd.length);
-            for (int i = 0; i < defined.size(); i++)
+            FieldMetaData[] listing = _repos.newFieldMetaDataArray(defined.size() + unmgd.length);
+            for (int i = 0; i < defined.size(); i++) {
                 listing[i] = defined.get(i);
+            }
             System.arraycopy(unmgd, 0, listing, defined.size(), unmgd.length);
             Arrays.sort(listing, ListingOrderComparator.getInstance());
             _listingFields = listing;
@@ -1567,7 +1609,8 @@ public class ClassMetaData
      */
     public String getDataCacheName() {
         if (DEFAULT_STRING.equals(_cacheName)) {
-            if (_super != null && StringUtil.isNotEmpty(getPCSuperclassMetaData().getDataCacheName())) {
+            if (_super != null
+                    && StringUtil.isNotEmpty(getPCSuperclassMetaData().getDataCacheName())) {
                 _cacheName = getPCSuperclassMetaData().getDataCacheName();
             } else {
                 _cacheName = DataCache.NAME_DEFAULT;
@@ -1583,8 +1626,9 @@ public class ClassMetaData
      */
     public void setDataCacheName(String name) {
         _cacheName = name;
-        if (name != null)
+        if (name != null) {
             _dataCacheEnabled = true;
+        }
     }
 
     /**
@@ -1600,12 +1644,11 @@ public class ClassMetaData
      */
     public int getDataCacheTimeout() {
         if (_cacheTimeout == Integer.MIN_VALUE) {
-            if (_super != null)
-                _cacheTimeout = getPCSuperclassMetaData().
-                    getDataCacheTimeout();
-            else
-                _cacheTimeout = _repos.getConfiguration().
-                    getDataCacheTimeout();
+            if (_super != null) {
+                _cacheTimeout = getPCSuperclassMetaData().getDataCacheTimeout();
+            } else {
+                _cacheTimeout = _repos.getConfiguration().getDataCacheTimeout();
+            }
         }
         return _cacheTimeout;
     }
@@ -1633,11 +1676,11 @@ public class ClassMetaData
      */
     public boolean isDetachable() {
         if (_detachable == null) {
-            if (_super != null)
-                _detachable = (getPCSuperclassMetaData().isDetachable())
-                    ? Boolean.TRUE : Boolean.FALSE;
-            else
+            if (_super != null) {
+                _detachable = (getPCSuperclassMetaData().isDetachable()) ? Boolean.TRUE : Boolean.FALSE;
+            } else {
                 _detachable = Boolean.FALSE;
+            }
         }
         return _detachable;
     }
@@ -1655,9 +1698,9 @@ public class ClassMetaData
     public String getDetachedState() {
         if (DEFAULT_STRING.equals(_detachState)) {
             ClassMetaData sup = getPCSuperclassMetaData();
-            if (sup != null && sup.isDetachable() == isDetachable())
+            if (sup != null && sup.isDetachable() == isDetachable()) {
                 _detachState = sup.getDetachedState();
-            else {
+            } else {
                 Boolean use = usesDetachedState(SYNTHETIC, true);
                 _detachState = (Boolean.FALSE.equals(use)) ? null : SYNTHETIC;
             }
@@ -1678,15 +1721,16 @@ public class ClassMetaData
     public Field getDetachedStateField() {
         // no caching; only used at enhancement
         String fieldName = getDetachedState();
-        if (fieldName == null || SYNTHETIC.equals(fieldName))
+        if (fieldName == null || SYNTHETIC.equals(fieldName)) {
             return null;
+        }
 
         Field f = Reflection.findField(_type, fieldName, false);
-        if (f != null)
+        if (f != null) {
             return f;
-        else
-            throw new MetaDataException(
-                _loc.get("no-detach-state", fieldName, _type));
+        } else {
+            throw new MetaDataException(_loc.get("no-detach-state", fieldName, _type));
+        }
     }
 
     /**
@@ -1710,25 +1754,28 @@ public class ClassMetaData
      * if it does not, and null if it may use a
      * manually-constructed instance without detached state
      */
-    private Boolean usesDetachedState(String detachedField,
-        boolean confDisallows) {
-        if (!isDetachable())
+    private Boolean usesDetachedState(String detachedField, boolean confDisallows) {
+        if (!isDetachable()) {
             return Boolean.FALSE;
+        }
 
         // if we declare a detached state field, have to use it
-        if (detachedField == null)
+        if (detachedField == null) {
             return Boolean.FALSE;
-        if (!SYNTHETIC.equals(detachedField))
+        }
+        if (!SYNTHETIC.equals(detachedField)) {
             return Boolean.TRUE;
+        }
 
         // allow conf to disallow
-        if (confDisallows && !_repos.getConfiguration().
-            getDetachStateInstance().getDetachedStateField())
+        if (confDisallows && !_repos.getConfiguration().getDetachStateInstance().getDetachedStateField()) {
             return Boolean.FALSE;
+        }
 
         // have to use detached state to store datastore id
-        if (getIdentityType() == ID_DATASTORE)
+        if (getIdentityType() == ID_DATASTORE) {
             return Boolean.TRUE;
+        }
 
         // allow detached state use, but don't require
         return null;
@@ -1800,19 +1847,21 @@ public class ClassMetaData
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (!(other instanceof ClassMetaData))
+        }
+        if (!(other instanceof ClassMetaData)) {
             return false;
+        }
         return _type == ((ClassMetaData) other).getDescribedType();
     }
 
     @Override
     public int compareTo(ClassMetaData other) {
-        if (other == this)
+        if (other == this) {
             return 0;
-        return _type.getName().compareTo(other.
-            getDescribedType().getName());
+        }
+        return _type.getName().compareTo(other.getDescribedType().getName());
     }
 
     @Override
@@ -1842,42 +1891,46 @@ public class ClassMetaData
      * The resolve mode for this metadata.
      */
     public void setResolve(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _resMode = mode;
-        else if (on)
+        } else if (on) {
             _resMode |= mode;
-        else
+        } else {
             _resMode &= ~mode;
+        }
     }
 
     /**
      * Resolve and validate metadata. Return true if already resolved.
      */
     public boolean resolve(int mode) {
-        if ((_resMode & mode) == mode)
+        if ((_resMode & mode) == mode) {
             return true;
+        }
         int cur = _resMode;
         _resMode |= mode;
 
         int val = _repos.getValidate();
         boolean runtime = (val & MetaDataRepository.VALIDATE_RUNTIME) != 0;
-        boolean validate =
-            !ImplHelper.isManagedType(getRepository().getConfiguration(), _type)
-            || (val & MetaDataRepository.VALIDATE_UNENHANCED) == 0;
+        boolean validate = !ImplHelper.isManagedType(getRepository().getConfiguration(), _type)
+                || (val & MetaDataRepository.VALIDATE_UNENHANCED) == 0;
 
         // we only do any actions for metadata mode
         if ((mode & MODE_META) != 0 && (cur & MODE_META) == 0) {
             resolveMeta(runtime);
-            if (validate && (val & MetaDataRepository.VALIDATE_META) != 0)
+            if (validate && (val & MetaDataRepository.VALIDATE_META) != 0) {
                 validateMeta(runtime);
+            }
         }
         if ((mode & MODE_MAPPING) != 0 && (cur & MODE_MAPPING) == 0) {
             resolveMapping(runtime);
-            if (validate && (val & MetaDataRepository.VALIDATE_MAPPING) != 0)
+            if (validate && (val & MetaDataRepository.VALIDATE_MAPPING) != 0) {
                 validateMapping(runtime);
+            }
         }
-        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0)
+        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0) {
             initializeMapping();
+        }
         return false;
     }
 
@@ -1887,13 +1940,16 @@ public class ClassMetaData
     protected void resolveMeta(boolean runtime) {
         boolean embed = _owner != null && _owner.getDeclaredType() == _type;
         Log log = _repos.getLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get((embed) ? "resolve-embed-meta" : "resolve-meta",
-                this + "@" + System.identityHashCode(this)));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get(
+                    (embed) ? "resolve-embed-meta" : "resolve-meta", this + "@" + System.identityHashCode(this)));
+        }
 
-        if (runtime && !_type.isInterface() &&
-            !ImplHelper.isManagedType(getRepository().getConfiguration(),_type))
+        if (runtime
+                && !_type.isInterface()
+                && !ImplHelper.isManagedType(getRepository().getConfiguration(), _type)) {
             throw new MetaDataException(_loc.get("not-enhanced", _type));
+        }
 
         // are we the target of an embedded value?
         if (embed) {
@@ -1916,9 +1972,9 @@ public class ClassMetaData
                 // embedded instance always redefine all superclass fields
                 FieldMetaData[] sups = sup.getFields();
                 for (FieldMetaData fieldMetaData : sups) {
-                    if (_supFieldMap == null
-                            || !_supFieldMap.containsKey(fieldMetaData.getName())) {
-                        addDefinedSuperclassField(fieldMetaData.getName(),
+                    if (_supFieldMap == null || !_supFieldMap.containsKey(fieldMetaData.getName())) {
+                        addDefinedSuperclassField(
+                                fieldMetaData.getName(),
                                 fieldMetaData.getDeclaredType(),
                                 fieldMetaData.getDeclaringType());
                     }
@@ -1928,24 +1984,23 @@ public class ClassMetaData
 
         // resolve fields and remove invalids
         FieldMetaData fmd;
-        for (Iterator<FieldMetaData> itr = _fieldMap.values().iterator();
-        	itr.hasNext();) {
+        for (Iterator<FieldMetaData> itr = _fieldMap.values().iterator(); itr.hasNext(); ) {
             // only pass on metadata resolve mode so that metadata is always
             // resolved before any other resolve modes our subclasses pass along
             fmd = itr.next();
             fmd.resolve(MODE_META);
 
             if (!fmd.isExplicit()
-                && (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT
-                || fmd.getDeclaredTypeCode() == JavaTypes.PC_UNTYPED
-                || (fmd.getDeclaredTypeCode() == JavaTypes.ARRAY
-                && fmd.getElement().getDeclaredTypeCode()
-                == JavaTypes.OBJECT))) {
+                    && (fmd.getDeclaredTypeCode() == JavaTypes.OBJECT
+                            || fmd.getDeclaredTypeCode() == JavaTypes.PC_UNTYPED
+                            || (fmd.getDeclaredTypeCode() == JavaTypes.ARRAY
+                                    && fmd.getElement().getDeclaredTypeCode() == JavaTypes.OBJECT))) {
                 _repos.getLog().warn(_loc.get("rm-field", fmd));
-                if (fmd.getListingIndex() != -1)
+                if (fmd.getListingIndex() != -1) {
                     fmd.setManagement(FieldMetaData.MANAGE_NONE);
-                else
+                } else {
                     itr.remove();
+                }
                 clearFieldCache();
             }
         }
@@ -1976,18 +2031,22 @@ public class ClassMetaData
 
         // record implements in the repository
         if (_interfaces != null) {
-            for (Class<?> iface : _interfaces)
+            for (Class<?> iface : _interfaces) {
                 _repos.addDeclaredInterfaceImpl(this, iface);
+            }
         }
 
         // resolve fetch groups
-        if (_fgMap != null)
-            for (FetchGroup fg : _fgMap.values())
+        if (_fgMap != null) {
+            for (FetchGroup fg : _fgMap.values()) {
                 fg.resolve();
+            }
+        }
 
         if (!embed && _type.isInterface()) {
-            if (_interface != Boolean.TRUE)
+            if (_interface != Boolean.TRUE) {
                 throw new MetaDataException(_loc.get("interface", _type));
+            }
 
             if (runtime) {
                 _impl = _repos.getImplGenerator().createImpl(this);
@@ -1998,8 +2057,7 @@ public class ClassMetaData
         // if this is runtime, create a pc instance and scan it for comparators
         // JPA 3.2: records are immutable and don't need proxy setup;
         // they also need PCRegistry registration before newInstance can be called
-        if (runtime && !Modifier.isAbstract(_type.getModifiers())
-                && !_type.isRecord()) {
+        if (runtime && !Modifier.isAbstract(_type.getModifiers()) && !_type.isRecord()) {
             ProxySetupStateManager sm = new ProxySetupStateManager();
             sm.setProxyData(PCRegistry.newInstance(_type, sm, false), this);
         }
@@ -2007,13 +2065,15 @@ public class ClassMetaData
 
     private boolean recursiveEmbed(ValueMetaData owner) {
         ClassMetaData cm = owner.getFieldMetaData().getDefiningMetaData();
-        if (cm.getDescribedType().isAssignableFrom(_type))
+        if (cm.getDescribedType().isAssignableFrom(_type)) {
             return true;
+        }
         ValueMetaData owner1 = cm.getEmbeddingMetaData();
-        if (owner1 == null)
+        if (owner1 == null) {
             return false;
-        else
+        } else {
             return recursiveEmbed(owner1);
+        }
     }
 
     /**
@@ -2032,30 +2092,30 @@ public class ClassMetaData
      */
     protected void resolveMapping(boolean runtime) {
         Log log = _repos.getLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get("resolve-mapping", this + "@"
-                + System.identityHashCode(this)));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("resolve-mapping", this + "@" + System.identityHashCode(this)));
+        }
 
         // make sure superclass is resolved first
         ClassMetaData sup = getPCSuperclassMetaData();
-        if (sup != null)
+        if (sup != null) {
             sup.resolve(MODE_MAPPING);
+        }
     }
 
     /**
      * Validate mapping data.
      */
-    protected void validateMapping(boolean runtime) {
-    }
+    protected void validateMapping(boolean runtime) {}
 
     /**
      * Initialize mapping. Logs init message by default.
      */
     protected void initializeMapping() {
         Log log = _repos.getLog();
-        if (log.isTraceEnabled())
-            log.trace(_loc.get("init-mapping", this + "@"
-                + System.identityHashCode(this)));
+        if (log.isTraceEnabled()) {
+            log.trace(_loc.get("init-mapping", this + "@" + System.identityHashCode(this)));
+        }
     }
 
     /**
@@ -2063,9 +2123,9 @@ public class ClassMetaData
      */
     private void validateDataCache() {
         int timeout = getDataCacheTimeout();
-        if (timeout < -1 || timeout == 0)
-            throw new MetaDataException(_loc.get("cache-timeout-invalid",
-                _type, String.valueOf(timeout)));
+        if (timeout < -1 || timeout == 0) {
+            throw new MetaDataException(_loc.get("cache-timeout-invalid", _type, String.valueOf(timeout)));
+        }
 
         if (_super == null) {
             return;
@@ -2079,7 +2139,7 @@ public class ClassMetaData
 
         if (!StringUtil.isEmpty(superCache)) {
             if (!Objects.equals(cache, superCache)) {
-                throw new MetaDataException(_loc.get("cache-names", new Object[] { _type, cache, _super, superCache }));
+                throw new MetaDataException(_loc.get("cache-names", new Object[] {_type, cache, _super, superCache}));
             }
         }
     }
@@ -2091,37 +2151,34 @@ public class ClassMetaData
         // make sure identity types are consistent
         ClassMetaData sup = getPCSuperclassMetaData();
         int id = getIdentityType();
-        if (sup != null && sup.getIdentityType() != ID_UNKNOWN
-            && sup.getIdentityType() != id)
+        if (sup != null && sup.getIdentityType() != ID_UNKNOWN && sup.getIdentityType() != id) {
             throw new MetaDataException(_loc.get("id-types", _type));
+        }
 
         // check for things the data store doesn't support
         Collection<String> opts = _repos.getConfiguration().supportedOptions();
-        if (id == ID_APPLICATION
-            && !opts.contains(OpenJPAConfiguration.OPTION_ID_APPLICATION)) {
-            throw new UnsupportedException(_loc.get("appid-not-supported",
-                _type));
+        if (id == ID_APPLICATION && !opts.contains(OpenJPAConfiguration.OPTION_ID_APPLICATION)) {
+            throw new UnsupportedException(_loc.get("appid-not-supported", _type));
         }
-        if (id == ID_DATASTORE
-            && !opts.contains(OpenJPAConfiguration.OPTION_ID_DATASTORE)) {
-            throw new UnsupportedException(_loc.get
-                ("datastoreid-not-supported", _type));
+        if (id == ID_DATASTORE && !opts.contains(OpenJPAConfiguration.OPTION_ID_DATASTORE)) {
+            throw new UnsupportedException(_loc.get("datastoreid-not-supported", _type));
         }
 
         if (id == ID_APPLICATION) {
-            if (_idStrategy != ValueStrategies.NONE)
+            if (_idStrategy != ValueStrategies.NONE) {
                 throw new MetaDataException(_loc.get("appid-strategy", _type));
+            }
             validateAppIdClass();
-        } else if (id != ID_UNKNOWN)
+        } else if (id != ID_UNKNOWN) {
             validateNoPKFields();
+        }
 
         int strategy = getIdentityStrategy();
-        if (strategy == ValueStrategies.SEQUENCE
-            && getIdentitySequenceName() == null)
+        if (strategy == ValueStrategies.SEQUENCE && getIdentitySequenceName() == null) {
             throw new MetaDataException(_loc.get("no-seq-name", _type));
+        }
 
-        ValueStrategies.assertSupported(strategy, this,
-            "datastore identity strategy");
+        ValueStrategies.assertSupported(strategy, this, "datastore identity strategy");
     }
 
     /**
@@ -2131,22 +2188,24 @@ public class ClassMetaData
         // base types must declare an oid class if not single-field identity
         FieldMetaData[] pks = getPrimaryKeyFields();
         if (getObjectIdType() == null) {
-            if (pks.length == 1)
-                throw new MetaDataException(_loc.get("unsupported-id-type",
-                    _type, pks[0].getName(),
-                    pks[0].getDeclaredType().getName()));
-            throw new MetaDataException(_loc.get("no-id-class", _type,
-            		Arrays.asList(toNames(pks))));
+            if (pks.length == 1) {
+                throw new MetaDataException(_loc.get(
+                        "unsupported-id-type",
+                        _type,
+                        pks[0].getName(),
+                        pks[0].getDeclaredType().getName()));
+            }
+            throw new MetaDataException(_loc.get("no-id-class", _type, Arrays.asList(toNames(pks))));
         }
-        if (_objectId == null)
+        if (_objectId == null) {
             return;
+        }
 
         if (isOpenJPAIdentity()) {
             if (pks[0].getDeclaredTypeCode() == JavaTypes.OID) {
                 ClassMetaData embed = pks[0].getEmbeddedMetaData();
                 validateAppIdClassMethods(embed.getDescribedType());
-                validateAppIdClassPKs(embed, embed.getFields(),
-                    embed.getDescribedType());
+                validateAppIdClassPKs(embed, embed.getFields(), embed.getDescribedType());
             }
             return;
         }
@@ -2155,24 +2214,24 @@ public class ClassMetaData
             // concrete superclass oid must match or be parent of ours
             ClassMetaData sup = getPCSuperclassMetaData();
             Class<?> objectIdType = sup.getObjectIdType();
-            if (objectIdType != null &&
-                !objectIdType.isAssignableFrom(_objectId))
-                throw new MetaDataException(_loc.get("id-classes",
-                    new Object[]{ _type, _objectId, _super,
-                        sup.getObjectIdType() }));
+            if (objectIdType != null && !objectIdType.isAssignableFrom(_objectId)) {
+                throw new MetaDataException(
+                        _loc.get("id-classes", new Object[] {_type, _objectId, _super, sup.getObjectIdType()}));
+            }
 
             // validate that no other pks are declared if we have a
             // concrete PC superclass
-            if (hasConcretePCSuperclass())
+            if (hasConcretePCSuperclass()) {
                 validateNoPKFields();
+            }
         }
 
         // if this class has its own oid class, do some more validation
-        if (_super == null
-            || _objectId != getPCSuperclassMetaData().getObjectIdType()) {
+        if (_super == null || _objectId != getPCSuperclassMetaData().getObjectIdType()) {
             // make sure non-abstract oid classes override the proper methods
-            if (!Modifier.isAbstract(_objectId.getModifiers()))
+            if (!Modifier.isAbstract(_objectId.getModifiers())) {
                 validateAppIdClassMethods(_objectId);
+            }
 
             // make sure the application id class has all primary key fields
             validateAppIdClassPKs(this, pks, _objectId);
@@ -2186,30 +2245,30 @@ public class ClassMetaData
      */
     public boolean useIdClassFromParent() {
         if (_useIdClassFromParent == null) {
-            if (_objectId == null)
+            if (_objectId == null) {
                 _useIdClassFromParent = false;
-            else {
+            } else {
                 FieldMetaData[] pks = getPrimaryKeyFields();
-                if (pks.length != 1)
+                if (pks.length != 1) {
                     _useIdClassFromParent = false;
-                else {
+                } else {
                     ClassMetaData pkMeta = pks[0].getTypeMetaData();
-                    if (pkMeta == null)
+                    if (pkMeta == null) {
                         _useIdClassFromParent = false;
-                    else {
+                    } else {
                         Class<?> pkType = pkMeta.getObjectIdType();
-                        if (pkType == ObjectId.class) //parent id is EmbeddedId
+                        if (pkType == ObjectId.class) { // parent id is EmbeddedId
                             pkType = pkMeta.getPrimaryKeyFields()[0].getType();
-                        if (pkType == _objectId)
+                        }
+                        if (pkType == _objectId) {
                             _useIdClassFromParent = true;
-                        else {
-                            Field f = Reflection.findField(_objectId,
-                                pks[0].getName(), false);
-                            if (f != null)
+                        } else {
+                            Field f = Reflection.findField(_objectId, pks[0].getName(), false);
+                            if (f != null) {
                                 _useIdClassFromParent = false;
-                            else
-                                throw new MetaDataException(_loc.get(
-                                        "invalid-id", _type, pks[0].getName()));
+                            } else {
+                                throw new MetaDataException(_loc.get("invalid-id", _type, pks[0].getName()));
+                            }
                         }
                     }
                 }
@@ -2222,11 +2281,13 @@ public class ClassMetaData
      * Return true if this class has a concrete persistent superclass.
      */
     private boolean hasConcretePCSuperclass() {
-        if (_super == null)
+        if (_super == null) {
             return false;
-        if (!Modifier.isAbstract(_super.getModifiers()) &&
-        		(!getPCSuperclassMetaData().isAbstract()))
+        }
+        if (!Modifier.isAbstract(_super.getModifiers())
+                && (!getPCSuperclassMetaData().isAbstract())) {
             return true;
+        }
         return getPCSuperclassMetaData().hasConcretePCSuperclass();
     }
 
@@ -2238,8 +2299,7 @@ public class ClassMetaData
         try {
             oid.getDeclaredConstructor((Class[]) null);
         } catch (Exception e) {
-            throw new MetaDataException(_loc.get("null-cons", oid, _type)).
-                setCause(e);
+            throw new MetaDataException(_loc.get("null-cons", oid, _type)).setCause(e);
         }
 
         // check for equals and hashcode overrides; don't enforce it
@@ -2253,26 +2313,27 @@ public class ClassMetaData
         }
 
         boolean abs = Modifier.isAbstract(_type.getModifiers());
-        if (!abs && method.getDeclaringClass() == Object.class)
+        if (!abs && method.getDeclaringClass() == Object.class) {
             throw new MetaDataException(_loc.get("eq-method", _type));
+        }
 
         try {
             method = oid.getMethod("hashCode", (Class[]) null);
         } catch (Exception e) {
             throw new GeneralException(e).setFatal(true);
         }
-        if (!abs && method.getDeclaringClass() == Object.class)
+        if (!abs && method.getDeclaringClass() == Object.class) {
             throw new MetaDataException(_loc.get("hc-method", _type));
+        }
     }
 
     /**
      * Validate that the primary key class has all pk fields.
      */
-    private void validateAppIdClassPKs(ClassMetaData meta,
-        FieldMetaData[] fmds, Class<?> oid) {
-        if (fmds.length == 0 && !Modifier.isAbstract(meta.getDescribedType().
-            getModifiers()))
+    private void validateAppIdClassPKs(ClassMetaData meta, FieldMetaData[] fmds, Class<?> oid) {
+        if (fmds.length == 0 && !Modifier.isAbstract(meta.getDescribedType().getModifiers())) {
             throw new MetaDataException(_loc.get("no-pk", _type));
+        }
 
         // check that the oid type contains all pk fields
         Field f;
@@ -2282,38 +2343,34 @@ public class ClassMetaData
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.ARRAY:
                     c = fmd.getDeclaredType().getComponentType();
-                    if (c == byte.class || c == Byte.class
-                            || c == char.class || c == Character.class) {
+                    if (c == byte.class || c == Byte.class || c == char.class || c == Character.class) {
                         c = fmd.getDeclaredType();
                         break;
                     }
-                    // else no break
+                // else no break
                 case JavaTypes.PC_UNTYPED:
                 case JavaTypes.COLLECTION:
                 case JavaTypes.MAP:
                 case JavaTypes.OID: // we're validating embedded fields
-                    throw new MetaDataException(_loc.get("bad-pk-type",
-                            fmd));
+                    throw new MetaDataException(_loc.get("bad-pk-type", fmd));
                 default:
                     c = fmd.getObjectIdFieldType();
             }
 
             if (AccessCode.isField(fmd.getAccessType())) {
                 f = Reflection.findField(oid, fmd.getName(), false);
-                if (f == null || !f.getType().isAssignableFrom(c))
-                    throw new MetaDataException(_loc.get("invalid-id",
-                            _type, fmd.getName()));
-            }
-            else if (AccessCode.isProperty(fmd.getAccessType())) {
+                if (f == null || !f.getType().isAssignableFrom(c)) {
+                    throw new MetaDataException(_loc.get("invalid-id", _type, fmd.getName()));
+                }
+            } else if (AccessCode.isProperty(fmd.getAccessType())) {
                 m = Reflection.findGetter(oid, fmd.getName(), false);
-                if (m == null || !m.getReturnType().isAssignableFrom(c))
-                    throw new MetaDataException(_loc.get("invalid-id",
-                            _type, fmd.getName()));
-                m = Reflection.findSetter(oid, fmd.getName(),
-                        fmd.getObjectIdFieldType(), false);
-                if (m == null || m.getReturnType() != void.class)
-                    throw new MetaDataException(_loc.get("invalid-id",
-                            _type, fmd.getName()));
+                if (m == null || !m.getReturnType().isAssignableFrom(c)) {
+                    throw new MetaDataException(_loc.get("invalid-id", _type, fmd.getName()));
+                }
+                m = Reflection.findSetter(oid, fmd.getName(), fmd.getObjectIdFieldType(), false);
+                if (m == null || m.getReturnType() != void.class) {
+                    throw new MetaDataException(_loc.get("invalid-id", _type, fmd.getName()));
+                }
             }
         }
     }
@@ -2323,9 +2380,11 @@ public class ClassMetaData
      */
     private void validateNoPKFields() {
         FieldMetaData[] fields = getDeclaredFields();
-        for (FieldMetaData field : fields)
-            if (field.isPrimaryKey())
+        for (FieldMetaData field : fields) {
+            if (field.isPrimaryKey()) {
                 throw new MetaDataException(_loc.get("bad-pk", field));
+            }
+        }
     }
 
     /**
@@ -2336,18 +2395,21 @@ public class ClassMetaData
      * receiver.
      */
     private void validateAccessType() {
-        if (AccessCode.isEmpty(_accessType)
-           || AccessCode.isExplicit(_accessType))
+        if (AccessCode.isEmpty(_accessType) || AccessCode.isExplicit(_accessType)) {
             return;
+        }
         ClassMetaData sup = getPCSuperclassMetaData();
-        while (sup != null && sup.isExplicitAccess())
-        	sup = sup.getPCSuperclassMetaData();
+        while (sup != null && sup.isExplicitAccess()) {
+            sup = sup.getPCSuperclassMetaData();
+        }
         if (sup != null && sup.getDeclaredFields().length > 0) {
-        	int supCode = sup.getAccessType();
-        	if (!AccessCode.isCompatibleSuper(_accessType, supCode))
-             throw new MetaDataException(_loc.get("access-inconsistent-inherit",
-             new Object[]{this, AccessCode.toClassString(_accessType),
-                          sup, AccessCode.toClassString(supCode)}).toString());
+            int supCode = sup.getAccessType();
+            if (!AccessCode.isCompatibleSuper(_accessType, supCode)) {
+                throw new MetaDataException(_loc.get("access-inconsistent-inherit", new Object[] {
+                            this, AccessCode.toClassString(_accessType), sup, AccessCode.toClassString(supCode)
+                        })
+                        .toString());
+            }
         }
     }
 
@@ -2357,23 +2419,24 @@ public class ClassMetaData
     private void validateDetachable() {
         boolean first = true;
         for (ClassMetaData parent = getPCSuperclassMetaData();
-            first && parent != null; parent = parent.getPCSuperclassMetaData())
-        {
-            if (parent.isDetachable())
+                first && parent != null;
+                parent = parent.getPCSuperclassMetaData()) {
+            if (parent.isDetachable()) {
                 first = false;
+            }
         }
 
         Field field = getDetachedStateField();
         if (field != null) {
-            if (!first)
-                throw new MetaDataException(_loc.get("parent-detach-state",
-                    _type));
-            if (getField(field.getName()) != null)
-                throw new MetaDataException(_loc.get("managed-detach-state",
-                    field.getName(), _type));
-            if (field.getType() != Object.class)
-                throw new MetaDataException(_loc.get("bad-detach-state",
-                    field.getName(), _type));
+            if (!first) {
+                throw new MetaDataException(_loc.get("parent-detach-state", _type));
+            }
+            if (getField(field.getName()) != null) {
+                throw new MetaDataException(_loc.get("managed-detach-state", field.getName(), _type));
+            }
+            if (field.getType() != Object.class) {
+                throw new MetaDataException(_loc.get("bad-detach-state", field.getName(), _type));
+            }
         }
     }
 
@@ -2398,7 +2461,7 @@ public class ClassMetaData
     public FetchGroup[] getCustomFetchGroups() {
         if (_customFGs == null) {
             // map fetch groups to names, allowing our groups to override super
-            Map<String,FetchGroup> fgs = new HashMap<>();
+            Map<String, FetchGroup> fgs = new HashMap<>();
             ClassMetaData sup = getPCSuperclassMetaData();
             if (sup != null) {
                 FetchGroup[] supFGs = sup.getCustomFetchGroups();
@@ -2429,15 +2492,19 @@ public class ClassMetaData
      */
     public FetchGroup getFetchGroup(String name) {
         FetchGroup fg = (_fgMap == null) ? null : _fgMap.get(name);
-        if (fg != null)
+        if (fg != null) {
             return fg;
+        }
         ClassMetaData sup = getPCSuperclassMetaData();
-        if (sup != null)
+        if (sup != null) {
             return sup.getFetchGroup(name);
-        if (FetchGroup.NAME_DEFAULT.equals(name))
+        }
+        if (FetchGroup.NAME_DEFAULT.equals(name)) {
             return FetchGroup.DEFAULT;
-        if (FetchGroup.NAME_ALL.equals(name))
+        }
+        if (FetchGroup.NAME_ALL.equals(name)) {
             return FetchGroup.ALL;
+        }
         return null;
     }
 
@@ -2449,14 +2516,16 @@ public class ClassMetaData
      * the same name.
      */
     public FetchGroup addDeclaredFetchGroup(String name) {
-    	if (StringUtil.isEmpty(name))
-    		throw new MetaDataException(_loc.get("empty-fg-name", this));
-        if (_fgMap == null)
+        if (StringUtil.isEmpty(name)) {
+            throw new MetaDataException(_loc.get("empty-fg-name", this));
+        }
+        if (_fgMap == null) {
             _fgMap = new HashMap<>();
+        }
         FetchGroup fg = _fgMap.get(name);
         if (fg == null) {
-        	fg = new FetchGroup(this, name);
-        	_fgMap.put(name, fg);
+            fg = new FetchGroup(this, name);
+            _fgMap.put(name, fg);
             _fgs = null;
             _customFGs = null;
         }
@@ -2467,8 +2536,9 @@ public class ClassMetaData
      * Remove a declared fetch group.
      */
     public boolean removeDeclaredFetchGroup(FetchGroup fg) {
-        if (fg == null)
+        if (fg == null) {
             return false;
+        }
         if (_fgMap.remove(fg.getName()) != null) {
             _fgs = null;
             _customFGs = null;
@@ -2525,7 +2595,6 @@ public class ClassMetaData
         _colNum = colNum;
     }
 
-
     /**
      * The source mode this metadata has been loaded under.
      */
@@ -2544,12 +2613,13 @@ public class ClassMetaData
      * The source mode this metadata has been loaded under.
      */
     public void setSourceMode(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _srcMode = mode;
-        else if (on)
+        } else if (on) {
             _srcMode |= mode;
-        else
+        } else {
             _srcMode &= ~mode;
+        }
     }
 
     /**
@@ -2591,8 +2661,9 @@ public class ClassMetaData
      * copy mapping information.
      */
     public void copy(ClassMetaData meta) {
-        if (meta.getDescribedType() != _type)
+        if (meta.getDescribedType() != _type) {
             throw new InternalException();
+        }
         super.copy(meta);
 
         // copy class-level info; use get methods to force resolution of
@@ -2616,16 +2687,20 @@ public class ClassMetaData
 
         // only copy this information if it wasn't set explicitly for this
         // instance
-        if (DEFAULT_STRING.equals(_cacheName))
+        if (DEFAULT_STRING.equals(_cacheName)) {
             _cacheName = meta.getDataCacheName();
-        if (_cacheTimeout == Integer.MIN_VALUE)
+        }
+        if (_cacheTimeout == Integer.MIN_VALUE) {
             _cacheTimeout = meta.getDataCacheTimeout();
+        }
         _cacheEnabled = meta.getCacheEnabled();
         _dataCacheEnabled = meta.getDataCacheEnabled();
-        if (_detachable == null)
+        if (_detachable == null) {
             _detachable = meta._detachable;
-        if (DEFAULT_STRING.equals(_detachState))
+        }
+        if (DEFAULT_STRING.equals(_detachState)) {
             _detachState = meta.getDetachedState();
+        }
 
         // synch field information; first remove extra fields
         clearFieldCache();
@@ -2636,9 +2711,9 @@ public class ClassMetaData
         FieldMetaData field;
         for (FieldMetaData fieldMetaData : fields) {
             field = getDeclaredField(fieldMetaData.getName());
-            if (field == null)
-                field = addDeclaredField(fieldMetaData.getName(),
-                        fieldMetaData.getDeclaredType());
+            if (field == null) {
+                field = addDeclaredField(fieldMetaData.getName(), fieldMetaData.getDeclaredType());
+            }
             field.setDeclaredIndex(-1);
             field.setIndex(-1);
             field.copy(fieldMetaData);
@@ -2677,11 +2752,9 @@ public class ClassMetaData
     /**
      * Comparator used to put field metadata into listing order.
      */
-    private static class ListingOrderComparator
-        implements Comparator<FieldMetaData> {
+    private static class ListingOrderComparator implements Comparator<FieldMetaData> {
 
-        private static final ListingOrderComparator _instance
-            = new ListingOrderComparator();
+        private static final ListingOrderComparator _instance = new ListingOrderComparator();
 
         /**
          * Access singleton instance.
@@ -2692,47 +2765,55 @@ public class ClassMetaData
 
         @Override
         public int compare(FieldMetaData f1, FieldMetaData f2) {
-            if (f1 == f2)
+            if (f1 == f2) {
                 return 0;
-            if (f1 == null)
+            }
+            if (f1 == null) {
                 return 1;
-            if (f2 == null)
+            }
+            if (f2 == null) {
                 return -1;
+            }
 
             if (f1.getListingIndex() == f2.getListingIndex()) {
-                if (f1.getIndex() == f2.getIndex())
-                    return f1.getFullName(false).compareTo
-                        (f2.getFullName(false));
-				if (f1.getIndex () == -1)
-					return 1;
-				if (f2.getIndex () == -1)
-					return -1;
-				return f1.getIndex () - f2.getIndex ();
-			}
-			if (f1.getListingIndex () == -1)
-				return 1;
-			if (f2.getListingIndex () == -1)
-				return -1;
-			return f1.getListingIndex () - f2.getListingIndex ();
-		}
-	}
+                if (f1.getIndex() == f2.getIndex()) {
+                    return f1.getFullName(false).compareTo(f2.getFullName(false));
+                }
+                if (f1.getIndex() == -1) {
+                    return 1;
+                }
+                if (f2.getIndex() == -1) {
+                    return -1;
+                }
+                return f1.getIndex() - f2.getIndex();
+            }
+            if (f1.getListingIndex() == -1) {
+                return 1;
+            }
+            if (f2.getListingIndex() == -1) {
+                return -1;
+            }
+            return f1.getListingIndex() - f2.getListingIndex();
+        }
+    }
 
-    public void registerForValueUpdate(String...values) {
-    	if (values == null)
-    		return;
-    	for (String key : values) {
-    		Value value = getRepository().getConfiguration()
-    			.getValue(key);
-    		if (value != null)
-    			value.addListener(this);
-    	}
+    public void registerForValueUpdate(String... values) {
+        if (values == null) {
+            return;
+        }
+        for (String key : values) {
+            Value value = getRepository().getConfiguration().getValue(key);
+            if (value != null) {
+                value.addListener(this);
+            }
+        }
     }
 
     @Override
     public void valueChanged(Value val) {
-    	if (val != null && val.matches("DataCacheTimeout")) {
-    		_cacheTimeout = Integer.MIN_VALUE;
-    	}
+        if (val != null && val.matches("DataCacheTimeout")) {
+            _cacheTimeout = Integer.MIN_VALUE;
+        }
     }
 
     /**
@@ -2740,7 +2821,7 @@ public class ClassMetaData
      * sorted in lexical order.
      */
     public String[] getFieldNames() {
-    	return toNames(getFields());
+        return toNames(getFields());
     }
 
     /**
@@ -2748,18 +2829,17 @@ public class ClassMetaData
      * superclasses' sorted in lexical order.
      */
     public String[] getDeclaredFieldNames() {
-    	return toNames(getDeclaredFields());
+        return toNames(getDeclaredFields());
     }
 
     String[] toNames(FieldMetaData[] fields) {
-    	List<String> result = new ArrayList<>();
-    	for (FieldMetaData fmd : fields) {
-    		result.add(fmd.getName());
-    	}
-    	Collections.sort(result);
-    	return result.toArray(new String[result.size()]);
+        List<String> result = new ArrayList<>();
+        for (FieldMetaData fmd : fields) {
+            result.add(fmd.getName());
+        }
+        Collections.sort(result);
+        return result.toArray(new String[result.size()]);
     }
-
 
     public boolean isAbstract() {
         return _abstract;
@@ -2857,12 +2937,13 @@ public class ClassMetaData
      * If no status has been explicitly set, then the status of the persistent super class, if any, is returned.
      */
     public Boolean getCacheEnabled() {
-        if (_cacheEnabled != null)
+        if (_cacheEnabled != null) {
             return _cacheEnabled;
-        return getPCSuperclassMetaData() != null ?  getPCSuperclassMetaData().getCacheEnabled() : null;
+        }
+        return getPCSuperclassMetaData() != null ? getPCSuperclassMetaData().getCacheEnabled() : null;
     }
 
-    public String getSourceName(){
+    public String getSourceName() {
         return _srcName;
     }
 
@@ -2988,8 +3069,7 @@ public class ClassMetaData
         if (_converterOverrides == null || _converterOverrides.isEmpty()) {
             return;
         }
-        for (Map.Entry<String, Class> entry
-                : _converterOverrides.entrySet()) {
+        for (Map.Entry<String, Class> entry : _converterOverrides.entrySet()) {
             FieldMetaData fmd = getDeclaredField(entry.getKey());
             if (fmd == null) {
                 // The field is inherited. Its metadata is owned by the

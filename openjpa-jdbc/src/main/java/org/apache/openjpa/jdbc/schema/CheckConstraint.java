@@ -80,8 +80,8 @@ public class CheckConstraint implements Serializable {
             return false;
         }
         return Objects.equals(_name, check._name)
-            && Objects.equals(_constraint, check._constraint)
-            && Objects.equals(_options, check._options);
+                && Objects.equals(_constraint, check._constraint)
+                && Objects.equals(_options, check._options);
     }
 
     @Override

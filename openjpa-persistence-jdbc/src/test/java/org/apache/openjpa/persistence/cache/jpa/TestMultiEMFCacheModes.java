@@ -43,9 +43,13 @@ class TestMultiEMFCacheModes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp( CLEAR_TABLES, CacheableEntity.class,
-               "openjpa.ConnectionFactoryProperties", "PrintParameters=true",
-               "openjpa.DataCache", "true");
+        setUp(
+                CLEAR_TABLES,
+                CacheableEntity.class,
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true",
+                "openjpa.DataCache",
+                "true");
     }
 
     /**
@@ -83,9 +87,12 @@ class TestMultiEMFCacheModes extends SingleEMFTestCase {
         // Create a new EMF -WITHOUT- the L2 enabled.  If the L2 was enabled, the
         // sjvm remote commit provider would evict the entity upon update, throwing
         // off the intent of this variation.
-        EntityManagerFactory emf2 = this.createEMF(CacheableEntity.class,
-            "openjpa.LockManager", "mixed",
-            "openjpa.ConnectionFactoryProperties", "PrintParameters=true");
+        EntityManagerFactory emf2 = this.createEMF(
+                CacheableEntity.class,
+                "openjpa.LockManager",
+                "mixed",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true");
         EntityManager em2 = emf2.createEntityManager();
 
         // Find + lock, then update the entity and commit
@@ -158,9 +165,12 @@ class TestMultiEMFCacheModes extends SingleEMFTestCase {
         // Create a new EMF -WITHOUT- the L2 enabled.  If the L2 was enabled, the
         // sjvm remote commit provider would evict the entity upon delete, throwing
         // off the intent of this variation.
-        EntityManagerFactory emf2 = this.createEMF(CacheableEntity.class,
-            "openjpa.LockManager", "mixed",
-            "openjpa.ConnectionFactoryProperties", "PrintParameters=true");
+        EntityManagerFactory emf2 = this.createEMF(
+                CacheableEntity.class,
+                "openjpa.LockManager",
+                "mixed",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true");
         EntityManager em2 = emf2.createEntityManager();
 
         // Find and delete the entity in a separate context with no L2 configured
@@ -205,9 +215,9 @@ class TestMultiEMFCacheModes extends SingleEMFTestCase {
         assertNull(ce);
 
         em.close();
-	}
+    }
 
-	private CacheableEntity createEntity(EntityManager em) {
+    private CacheableEntity createEntity(EntityManager em) {
         CacheableEntity ce = new CacheableEntity();
         int ceid = new Random().nextInt();
         ce.setId(ceid);

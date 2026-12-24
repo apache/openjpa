@@ -33,16 +33,15 @@ class TestHandlerCollections extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(HandlerCollectionInstance.class,
-            CLEAR_TABLES);
+        setUp(HandlerCollectionInstance.class, CLEAR_TABLES);
     }
 
     @Test
     void handlerCollections() {
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em,
-            HandlerCollectionInstance.class);
-        assertEquals(HandlerCollectionTableFieldStrategy.class,
-            cm.getFieldMapping("collection").getStrategy().getClass());
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(em, HandlerCollectionInstance.class);
+        assertEquals(
+                HandlerCollectionTableFieldStrategy.class,
+                cm.getFieldMapping("collection").getStrategy().getClass());
 
         HandlerCollectionInstance o = new HandlerCollectionInstance();
         o.getCollection().add("foo");

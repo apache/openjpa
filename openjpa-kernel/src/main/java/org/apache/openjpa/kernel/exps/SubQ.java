@@ -28,11 +28,8 @@ import org.apache.openjpa.util.UnsupportedException;
  *
  * @author Abe White
  */
-class SubQ
-    extends Val
-    implements Subquery {
+class SubQ extends Val implements Subquery {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Localizer _loc = Localizer.forPackage(Subquery.class);
@@ -67,8 +64,7 @@ class SubQ
     }
 
     @Override
-    public void setQueryExpressions(QueryExpressions q) {
-    }
+    public void setQueryExpressions(QueryExpressions q) {}
 
     @Override
     public Class getType() {
@@ -81,8 +77,7 @@ class SubQ
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         throw new UnsupportedException(_loc.get("in-mem-subquery"));
     }
 }

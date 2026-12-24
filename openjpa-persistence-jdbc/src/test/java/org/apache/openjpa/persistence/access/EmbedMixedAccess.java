@@ -61,12 +61,11 @@ public class EmbedMixedAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedMixedAccess) {
-            EmbedMixedAccess ps = (EmbedMixedAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName()) &&
-                getMiddleName().equals(ps.getMiddleName());
+            EmbedMixedAccess ps = (EmbedMixedAccess) obj;
+            return getFirstName().equals(ps.getFirstName())
+                    && getLastName().equals(ps.getLastName())
+                    && getMiddleName().equals(ps.getMiddleName());
         }
         return false;
     }
-
 }

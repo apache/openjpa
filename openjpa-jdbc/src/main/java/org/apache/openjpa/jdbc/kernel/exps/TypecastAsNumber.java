@@ -79,12 +79,11 @@ public class TypecastAsNumber extends AbstractVal {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
-        ExpState valueState =  _val.initialize(sel, ctx, 0);
+        ExpState valueState = _val.initialize(sel, ctx, 0);
         return new ExtractTypecastToNumberExpState(valueState.joins, valueState);
     }
 
@@ -117,8 +116,7 @@ public class TypecastAsNumber extends AbstractVal {
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 

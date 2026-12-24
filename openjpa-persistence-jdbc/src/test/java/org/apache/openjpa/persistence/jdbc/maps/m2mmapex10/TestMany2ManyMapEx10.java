@@ -50,10 +50,8 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
     public List<EmployeePK> empPKs = new ArrayList<>();
     public List<PhonePK> phonePKs = new ArrayList<>();
 
-    public Map<String, Employee> empMap =
-        new HashMap<>();
-    public Map<PhonePK, PhoneNumber> phoneMap =
-        new HashMap<>();
+    public Map<String, Employee> empMap = new HashMap<>();
+    public Map<PhonePK, PhoneNumber> phoneMap = new HashMap<>();
 
     public int empId = 1;
     public int phoneId = 1;
@@ -63,10 +61,14 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
-                EmployeePK.class, PhonePK.class,
-                Employee.class, PhoneNumber.class);
+        super.setUp(
+                DROP_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
+                EmployeePK.class,
+                PhonePK.class,
+                Employee.class,
+                PhoneNumber.class);
         createObj();
         rsAllPhones = getAll(PhoneNumber.class);
         rsAllEmps = getAll(Employee.class);
@@ -83,32 +85,30 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == PhoneNumber.class)
+        if (clz == PhoneNumber.class) {
             qi.setCandidateCollection(rsAllPhones);
-        else if (clz == Employee.class)
+        } else if (clz == Employee.class) {
             qi.setCandidateCollection(rsAllEmps);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
         EmployeePK ekey = empPKs.get(0);
-        String query = "select KEY(e) from PhoneNumber p, " +
-            " in (p.emps) e where e.empPK.name = ?1 and e.empPK.bDay = ?2";
-        Query q = em.createQuery(query).setParameter(1, ekey.getName()).
-            setParameter(2, ekey.getBDay());
-        if (inMemory)
+        String query =
+                "select KEY(e) from PhoneNumber p, " + " in (p.emps) e where e.empPK.name = ?1 and e.empPK.bDay = ?2";
+        Query q = em.createQuery(query).setParameter(1, ekey.getName()).setParameter(2, ekey.getBDay());
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         List rs = q.getResultList();
         EmployeePK d = (EmployeePK) rs.get(0);
 
-        query = "select KEY(e) from PhoneNumber p, " +
-            " in (p.emps) e where e.empPK = ?1";
+        query = "select KEY(e) from PhoneNumber p, " + " in (p.emps) e where e.empPK = ?1";
         try {
             rs = em.createQuery(query).setParameter(1, ekey).getResultList();
         } catch (Exception e) {
@@ -116,21 +116,21 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
             assertException(e, ArgumentException.class);
         }
 
-        query = "select KEY(p) from Employee e, " +
-            " in (e.phones) p";
+        query = "select KEY(p) from Employee e, " + " in (e.phones) p";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
         PhonePK k = (PhonePK) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from PhoneNumber p, " +
-            " in (p.emps) e  where e.empPK.name = ?1 and e.empPK.bDay = ?2";
-        q = em.createQuery(query).setParameter(1, ekey.getName()).
-            setParameter(2, ekey.getBDay());
-        if (inMemory)
+        query = "select ENTRY(e) from PhoneNumber p, "
+                + " in (p.emps) e  where e.empPK.name = ?1 and e.empPK.bDay = ?2";
+        q = em.createQuery(query).setParameter(1, ekey.getName()).setParameter(2, ekey.getBDay());
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
@@ -138,51 +138,53 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
 
         // test navigation thru KEY
         em.clear();
-        query = "select KEY(e), KEY(e).name from PhoneNumber p, " +
-            " in (p.emps) e";
+        query = "select KEY(e), KEY(e).name from PhoneNumber p, " + " in (p.emps) e";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
         EmployeePK d0 = (EmployeePK) ((Object[]) rs.get(0))[0];
-        String name = (String)((Object[]) rs.get(0))[1];
+        String name = (String) ((Object[]) rs.get(0))[1];
         assertEquals(d0.getName(), name);
 
         em.clear();
-        query = "select KEY(p), KEY(p).phoneNum from Employee e, " +
-            " in (e.phones) p";
+        query = "select KEY(p), KEY(p).phoneNum from Employee e, " + " in (e.phones) p";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
         k = (PhonePK) ((Object[]) rs.get(0))[0];
         String phoneNum = (String) ((Object[]) rs.get(0))[1];
         assertEquals(k.getPhoneNum(), phoneNum);
 
         // test ORDER BY qualified path
-        query = "select KEY(p), KEY(p).phoneNum as pno from Employee e " +
-            " left join e.phones p ORDER BY pno ";
+        query = "select KEY(p), KEY(p).phoneNum as pno from Employee e " + " left join e.phones p ORDER BY pno ";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
 
         // test GROUP BY qualified path
         sql.clear();
-        query = "select COUNT(KEY(p).phoneNum) from Employee e " +
-            " left join e.phones p GROUP BY KEY(p).phoneNum";
+        query = "select COUNT(KEY(p).phoneNum) from Employee e " + " left join e.phones p GROUP BY KEY(p).phoneNum";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
-        assertTrue(sql.get(0).toUpperCase(Locale.ROOT).indexOf(" GROUP BY ") != -1);
+        if (!inMemory) {
+            assertTrue(sql.get(0).toUpperCase(Locale.ROOT).indexOf(" GROUP BY ") != -1);
+        }
 
-        query = "select LENGTH(KEY(e).name) from PhoneNumber p, " +
-            " in (p.emps) e where KEY(e).bDay = CURRENT_TIMESTAMP";
+        query = "select LENGTH(KEY(e).name) from PhoneNumber p, "
+                + " in (p.emps) e where KEY(e).bDay = CURRENT_TIMESTAMP";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
         assertEquals(0, rs.size());
 
@@ -217,8 +219,7 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
         e.setSalary(1000);
         for (int i = 0; i < numPhoneNumbersPerEmployee; i++) {
             PhoneNumber phoneNumber = new PhoneNumber();
-            PhonePK phonePK = new PhonePK("areaCode" + phoneId, "phoneNum" +
-                    phoneId);
+            PhonePK phonePK = new PhonePK("areaCode" + phoneId, "phoneNum" + phoneId);
             phoneNumber.setRoom(phoneId);
             phoneId++;
             phonePKs.add(phonePK);
@@ -292,29 +293,28 @@ public class TestMany2ManyMapEx10 extends SQLListenerTestCase {
         checkEmpMap(es0, es);
     }
 
-    public void checkPhoneMap(Map<PhonePK, PhoneNumber> es0,
-        Map<PhonePK, PhoneNumber> es) throws Exception {
+    public void checkPhoneMap(Map<PhonePK, PhoneNumber> es0, Map<PhonePK, PhoneNumber> es) throws Exception {
         Collection<Map.Entry<PhonePK, PhoneNumber>> entrySets0 = es0.entrySet();
         for (Map.Entry<PhonePK, PhoneNumber> entry0 : entrySets0) {
             PhonePK d0 = entry0.getKey();
             PhoneNumber p0 = entry0.getValue();
             PhoneNumber p = es.get(d0);
-            if (!p0.equals(p))
+            if (!p0.equals(p)) {
                 throw new Exception("Assertion failure");
+            }
         }
     }
 
-    public void checkEmpMap(Map<EmployeePK, Employee> es0,
-        Map<EmployeePK, Employee> es)
-        throws Exception {
+    public void checkEmpMap(Map<EmployeePK, Employee> es0, Map<EmployeePK, Employee> es) throws Exception {
         Collection<Map.Entry<EmployeePK, Employee>> entrySets0 = es0.entrySet();
         for (Map.Entry<EmployeePK, Employee> entry0 : entrySets0) {
             EmployeePK key0 = entry0.getKey();
             Employee e0 = entry0.getValue();
-            //Employee e = es.get(key0);
+            // Employee e = es.get(key0);
             Employee e = Employee.findEmpl(es, key0);
-            if (!e0.equals(e))
+            if (!e0.equals(e)) {
                 throw new Exception("Assertion failure");
+            }
         }
     }
 }

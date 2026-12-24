@@ -36,8 +36,7 @@ import org.apache.openjpa.lib.util.ClassUtil;
 public class AnnotationBuilder {
 
     private Class<? extends Annotation> type;
-    private List<AnnotationEntry> components =
-        new ArrayList<>();
+    private List<AnnotationEntry> components = new ArrayList<>();
 
     protected AnnotationBuilder(Class<? extends Annotation> type) {
         this.type = type;
@@ -73,8 +72,9 @@ public class AnnotationBuilder {
 
     @SuppressWarnings("unchecked")
     public AnnotationBuilder add(String key, AnnotationBuilder val) {
-        if (null == val)
+        if (null == val) {
             return this;
+        }
         AnnotationEntry ae = find(key);
         if (null == ae) {
             doAdd(key, val);
@@ -83,12 +83,11 @@ public class AnnotationBuilder {
             if (ae.value instanceof List) {
                 list = (List<AnnotationBuilder>) ae.value;
             } else if (ae.value instanceof AnnotationBuilder) {
-                list = new ArrayList<> ();
+                list = new ArrayList<>();
                 list.add((AnnotationBuilder) ae.value);
                 ae.value = list;
             } else {
-                throw new IllegalArgumentException(
-                    "Unexpected type: " + ae.value);
+                throw new IllegalArgumentException("Unexpected type: " + ae.value);
             }
             list.add(val);
         }
@@ -99,51 +98,53 @@ public class AnnotationBuilder {
         return components.size() > 0;
     }
 
-    private AnnotationBuilder doAdd (String key, Object val) {
-        if (null != val)
+    private AnnotationBuilder doAdd(String key, Object val) {
+        if (null != val) {
             components.add(new AnnotationEntry(key, val));
+        }
         return this;
     }
 
     private AnnotationEntry find(String key) {
-        for(AnnotationEntry ae: components) {
+        for (AnnotationEntry ae : components) {
             // null key references considered equal
-            if (Objects.equals(ae.key, key))
+            if (Objects.equals(ae.key, key)) {
                 return ae;
+            }
         }
         return null;
     }
 
     static String enumToString(Enum e) {
         StringBuilder sb = new StringBuilder();
-        sb.append(ClassUtil.getClassName(e.getClass())).
-            append(".").append(e);
+        sb.append(ClassUtil.getClassName(e.getClass())).append(".").append(e);
         return sb.toString();
     }
 
     static String enumSetToString(EnumSet set) {
         StringBuilder sb = new StringBuilder();
-        for (Iterator i = set.iterator(); i.hasNext();) {
-            Object e =  i.next();
-            sb.append(ClassUtil.getClassName(e.getClass())).
-                append(".").append(e);
-            if (i.hasNext())
+        for (Iterator i = set.iterator(); i.hasNext(); ) {
+            Object e = i.next();
+            sb.append(ClassUtil.getClassName(e.getClass())).append(".").append(e);
+            if (i.hasNext()) {
                 sb.append(", ");
+            }
         }
         return sb.toString();
     }
 
     protected void toString(StringBuilder sb) {
         sb.append("@").append(ClassUtil.getClassName(type));
-        if (components.size() == 0)
+        if (components.isEmpty()) {
             return;
+        }
         sb.append("(");
-        for (Iterator<AnnotationEntry> i = components.iterator(); i.hasNext();)
-        {
+        for (Iterator<AnnotationEntry> i = components.iterator(); i.hasNext(); ) {
             AnnotationEntry e = i.next();
             e.toString(sb);
-            if (i.hasNext())
+            if (i.hasNext()) {
                 sb.append(", ");
+            }
         }
         sb.append(")");
     }
@@ -167,19 +168,20 @@ public class AnnotationBuilder {
 
         @SuppressWarnings("unchecked")
         void toString(StringBuilder sb) {
-            if (null != key)
+            if (null != key) {
                 sb.append(key).append("=");
+            }
 
             List.class.getTypeParameters();
             if (value instanceof List) {
                 sb.append("{");
                 List<AnnotationBuilder> l = (List<AnnotationBuilder>) value;
-                for (Iterator<AnnotationBuilder> i = l.iterator(); i.hasNext();)
-                {
-                    AnnotationBuilder ab =  i.next();
+                for (Iterator<AnnotationBuilder> i = l.iterator(); i.hasNext(); ) {
+                    AnnotationBuilder ab = i.next();
                     sb.append(ab.toString());
-                    if (i.hasNext())
+                    if (i.hasNext()) {
                         sb.append(", ");
+                    }
                 }
                 sb.append("}");
             } else if (value instanceof Class) {
@@ -195,6 +197,5 @@ public class AnnotationBuilder {
                 sb.append(value);
             }
         }
-
     }
 }

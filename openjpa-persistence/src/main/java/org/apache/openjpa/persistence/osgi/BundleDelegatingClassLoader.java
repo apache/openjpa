@@ -32,26 +32,25 @@ import org.osgi.framework.Bundle;
  */
 public class BundleDelegatingClassLoader extends ClassLoader {
 
-  private final Bundle bundle;
+    private final Bundle bundle;
 
-  public BundleDelegatingClassLoader(Bundle b) {
-    bundle = b;
-  }
+    public BundleDelegatingClassLoader(Bundle b) {
+        bundle = b;
+    }
 
-  @Override
-  protected Class<?> findClass(String className) throws ClassNotFoundException {
-    return bundle.loadClass(className);
-  }
+    @Override
+    protected Class<?> findClass(String className) throws ClassNotFoundException {
+        return bundle.loadClass(className);
+    }
 
-  @Override
-  protected URL findResource(String resName) {
-    return bundle.getResource(resName);
-  }
+    @Override
+    protected URL findResource(String resName) {
+        return bundle.getResource(resName);
+    }
 
-  @SuppressWarnings("unchecked")
-  @Override
-  protected Enumeration<URL> findResources(String resName) throws IOException {
-    return bundle.getResources(resName);
-  }
-
+    @SuppressWarnings("unchecked")
+    @Override
+    protected Enumeration<URL> findResources(String resName) throws IOException {
+        return bundle.getResources(resName);
+    }
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.enhance;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,8 +49,7 @@ public class TestClone extends AbstractTestCase {
      */
     @Test
     void noClone() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         NoClone orig = new NoClone("test");
         pm.persist(orig);
@@ -69,8 +67,7 @@ public class TestClone extends AbstractTestCase {
      */
     @Test
     void subclassClone() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         SubclassClone orig = new SubclassClone("test");
         pm.persist(orig);
@@ -90,8 +87,7 @@ public class TestClone extends AbstractTestCase {
      */
     @Test
     void pCClone() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         PCClone orig = new PCClone("test");
         pm.persist(orig);
@@ -104,4 +100,3 @@ public class TestClone extends AbstractTestCase {
         endEm(pm);
     }
 }
-

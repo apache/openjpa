@@ -27,8 +27,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
-
-
 @Entity
 public class Bi_1ToM_Map_JT {
 
@@ -38,7 +36,7 @@ public class Bi_1ToM_Map_JT {
 
     private String name;
 
-    @OneToMany(mappedBy="bi1mjt", fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "bi1mjt", fetch = FetchType.EAGER)
     private Map<String, EntityC_B1M_Map_JT> entityCs = null;
 
     public long getId() {
@@ -68,14 +66,21 @@ public class Bi_1ToM_Map_JT {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Bi_1ToM_Map_JT)) return false;
-        Bi_1ToM_Map_JT b = (Bi_1ToM_Map_JT)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Bi_1ToM_Map_JT)) {
+            return false;
+        }
+        Bi_1ToM_Map_JT b = (Bi_1ToM_Map_JT) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         Collection<EntityC_B1M_Map_JT> coll = b.entityCs.values();
         for (EntityC_B1M_Map_JT c : coll) {
-            if (!b.entityCs.get(c.getName()).equals(entityCs.get(c.getName())))
+            if (!b.entityCs.get(c.getName()).equals(entityCs.get(c.getName()))) {
                 return false;
+            }
         }
         return true;
     }

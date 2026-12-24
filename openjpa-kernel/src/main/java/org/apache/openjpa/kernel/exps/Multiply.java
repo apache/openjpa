@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Multiply
-    extends MathVal {
+class Multiply extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,4 +41,3 @@ class Multiply
         return Filters.multiply(o1, c1, o2, c2);
     }
 }
-

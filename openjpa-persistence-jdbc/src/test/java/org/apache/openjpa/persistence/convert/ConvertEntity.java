@@ -46,8 +46,7 @@ public class ConvertEntity {
     @Column(name = "CONV_CODE")
     private String code;
 
-    public ConvertEntity() {
-    }
+    public ConvertEntity() {}
 
     public ConvertEntity(int id, String name, String code) {
         this.id = id;

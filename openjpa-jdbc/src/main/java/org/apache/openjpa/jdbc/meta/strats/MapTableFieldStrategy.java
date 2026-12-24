@@ -60,14 +60,10 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public abstract class MapTableFieldStrategy
-    extends ContainerFieldStrategy
-    implements LRSMapFieldStrategy {
+public abstract class MapTableFieldStrategy extends ContainerFieldStrategy implements LRSMapFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (MapTableFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(MapTableFieldStrategy.class);
 
     @Override
     public FieldMapping getFieldMapping() {
@@ -82,24 +78,27 @@ public abstract class MapTableFieldStrategy
      * dictionaries usually turn into "KEY0" as "KEY" is a reserved word.
      */
     protected DBIdentifier getDefaultKeyColumnName() {
-        if (field.getMappingRepository().getConfiguration().
-            getCompatibilityInstance().getUseSpecDefaultMapKeyColumnName())
-            return field.getMappingRepository().getDBDictionary().normalize(
-                DBIdentifier.newColumn(field.getName() + "_KEY"));
-        return field.getMappingRepository().getDBDictionary().
-            getValidColumnName(DBIdentifier.newColumn("key"), field.getTable());
+        if (field.getMappingRepository()
+                .getConfiguration()
+                .getCompatibilityInstance()
+                .getUseSpecDefaultMapKeyColumnName()) {
+            return field.getMappingRepository()
+                    .getDBDictionary()
+                    .normalize(DBIdentifier.newColumn(field.getName() + "_KEY"));
+        }
+        return field.getMappingRepository()
+                .getDBDictionary()
+                .getValidColumnName(DBIdentifier.newColumn("key"), field.getTable());
     }
 
     @Override
     public ClassMapping[] getIndependentKeyMappings(boolean traverse) {
-        return (traverse) ? field.getKeyMapping().getIndependentTypeMappings()
-            : ClassMapping.EMPTY_MAPPINGS;
+        return (traverse) ? field.getKeyMapping().getIndependentTypeMappings() : ClassMapping.EMPTY_MAPPINGS;
     }
 
     @Override
     public ClassMapping[] getIndependentValueMappings(boolean traverse) {
-        return (traverse) ? field.getElementMapping().
-            getIndependentTypeMappings() : ClassMapping.EMPTY_MAPPINGS;
+        return (traverse) ? field.getElementMapping().getIndependentTypeMappings() : ClassMapping.EMPTY_MAPPINGS;
     }
 
     @Override
@@ -135,37 +134,38 @@ public abstract class MapTableFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (field.getTypeCode() != JavaTypes.MAP)
+        if (field.getTypeCode() != JavaTypes.MAP) {
             throw new MetaDataException(_loc.get("not-map", field));
-        if (field.getKey().getValueMappedBy() != null)
+        }
+        if (field.getKey().getValueMappedBy() != null) {
             throw new MetaDataException(_loc.get("mapped-by-key", field));
+        }
 
         // Non-default mapping Uni-/OneToMany/ForeignKey allows schema components
-        if (field.isUni1ToMFK())
+        if (field.isUni1ToMFK()) {
             return;
-        if (field.isBiMTo1JT())
+        }
+        if (field.isBiMTo1JT()) {
             field.setBi1MJoinTableInfo();
+        }
         field.getValueInfo().assertNoSchemaComponents(field, !adapt);
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = rm.getAllRows(field.getTable(), Row.ACTION_DELETE);
         row.whereForeignKey(field.getJoinForeignKey(), sm);
         rm.flushAllRows(row);
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
         return 0;
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
         if (field.isLRS()) {
             sm.storeObjectField(field.getIndex(), new LRSProxyMap(this));
             return;
@@ -173,14 +173,14 @@ public abstract class MapTableFieldStrategy
 
         // select all and load into a normal proxy
         Joins[] joins = new Joins[2];
-        Result[] res = getResults(sm, store, fetch,
-            EagerFetchModes.EAGER_PARALLEL, joins, false);
+        Result[] res = getResults(sm, store, fetch, EagerFetchModes.EAGER_PARALLEL, joins, false);
         try {
             Map map = (Map) sm.newProxy(field.getIndex());
             Object key, val;
             while (res[0].next()) {
-                if (res[1] != res[0] && !res[1].next())
+                if (res[1] != res[0] && !res[1].next()) {
                     break;
+                }
 
                 key = loadKey(sm, store, fetch, res[0], joins[0]);
                 val = loadValue(sm, store, fetch, res[1], joins[1]);
@@ -189,22 +189,21 @@ public abstract class MapTableFieldStrategy
             sm.storeObject(field.getIndex(), map);
         } finally {
             res[0].close();
-            if (res[1] != res[0])
+            if (res[1] != res[0]) {
                 res[1].close();
+            }
         }
     }
 
     @Override
-    public Object loadKeyProjection(JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException {
+    public Object loadKeyProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return loadKey(null, store, fetch, res, joins);
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return loadValue(null, store, fetch, res, joins);
     }
 
@@ -228,7 +227,7 @@ public abstract class MapTableFieldStrategy
         return ClassMapping.EMPTY_MAPPINGS;
     }
 
-    protected void handleMappedByForeignKey(boolean adapt){
+    protected void handleMappedByForeignKey(boolean adapt) {
         boolean criteria = field.getValueInfo().getUseClassCriteria();
         // check for named inverse
         FieldMapping mapped = field.getMappedByMapping();
@@ -236,41 +235,39 @@ public abstract class MapTableFieldStrategy
             field.getValueInfo().assertNoSchemaComponents(field, !adapt);
             mapped.resolve(MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
 
-            if (!mapped.isMapped() || mapped.isSerialized())
-                throw new MetaDataException(_loc.get("mapped-by-unmapped",
-                    field, mapped));
+            if (!mapped.isMapped() || mapped.isSerialized()) {
+                throw new MetaDataException(_loc.get("mapped-by-unmapped", field, mapped));
+            }
 
             if (mapped.getTypeCode() == JavaTypes.PC) {
                 if (mapped.getJoinDirection() == ValueMapping.JOIN_FORWARD) {
                     field.setJoinDirection(ValueMapping.JOIN_INVERSE);
-                    field.setColumns(mapped.getDefiningMapping().
-                        getPrimaryKeyColumns());
-                } else if (isTypeUnjoinedSubclass(mapped))
-                    throw new MetaDataException(_loc.get
-                        ("mapped-inverse-unjoined", field.getName(),
-                            field.getDefiningMapping(), mapped));
-                ForeignKey fk = mapped.getForeignKey(
-                        field.getDefiningMapping());
+                    field.setColumns(mapped.getDefiningMapping().getPrimaryKeyColumns());
+                } else if (isTypeUnjoinedSubclass(mapped)) {
+                    throw new MetaDataException(
+                            _loc.get("mapped-inverse-unjoined", field.getName(), field.getDefiningMapping(), mapped));
+                }
+                ForeignKey fk = mapped.getForeignKey(field.getDefiningMapping());
                 field.setForeignKey(fk);
                 field.setJoinForeignKey(fk);
             } else if (mapped.getElement().getTypeCode() == JavaTypes.PC) {
-                if (isTypeUnjoinedSubclass(mapped.getElementMapping()))
-                    throw new MetaDataException(_loc.get
-                        ("mapped-inverse-unjoined", field.getName(),
-                            field.getDefiningMapping(), mapped));
+                if (isTypeUnjoinedSubclass(mapped.getElementMapping())) {
+                    throw new MetaDataException(
+                            _loc.get("mapped-inverse-unjoined", field.getName(), field.getDefiningMapping(), mapped));
+                }
 
                 // warn the user about making the collection side the owner
                 Log log = field.getRepository().getLog();
-                if (log.isInfoEnabled())
+                if (log.isInfoEnabled()) {
                     log.info(_loc.get("coll-owner", field, mapped));
+                }
                 ValueMapping elem = mapped.getElementMapping();
                 ForeignKey fk = elem.getForeignKey();
                 field.setJoinForeignKey(fk);
-                field.getElementMapping().setForeignKey(
-                        mapped.getJoinForeignKey());
-            } else
-                throw new MetaDataException(_loc.get("not-inv-relation",
-                    field, mapped));
+                field.getElementMapping().setForeignKey(mapped.getJoinForeignKey());
+            } else {
+                throw new MetaDataException(_loc.get("not-inv-relation", field, mapped));
+            }
 
             field.setUseClassCriteria(criteria);
             return;
@@ -283,8 +280,9 @@ public abstract class MapTableFieldStrategy
                 ForeignKey fk = vinfo.getTypeJoin(val, DBIdentifier.NULL, false, adapt);
                 val.setForeignKey(fk);
                 val.setColumnIO(vinfo.getColumnIO());
-            } else
+            } else {
                 RelationStrategies.mapRelationToUnmappedPC(val, "value", adapt);
+            }
 
             val.mapConstraints("value", adapt);
 
@@ -294,49 +292,53 @@ public abstract class MapTableFieldStrategy
 
     protected boolean isTypeUnjoinedSubclass(ValueMapping mapped) {
         ClassMapping def = field.getDefiningMapping();
-        for (; def != null; def = def.getJoinablePCSuperclassMapping())
-            if (def == mapped.getTypeMapping())
+        for (; def != null; def = def.getJoinablePCSuperclassMapping()) {
+            if (def == mapped.getTypeMapping()) {
                 return false;
+            }
+        }
         return true;
     }
 
-    protected boolean populateKey(Row row, OpenJPAStateManager valsm,
-            Object obj, StoreContext ctx, RowManager rm, JDBCStore store)
+    protected boolean populateKey(
+            Row row, OpenJPAStateManager valsm, Object obj, StoreContext ctx, RowManager rm, JDBCStore store)
             throws SQLException {
-        ClassMapping meta = (ClassMapping)valsm.getMetaData();
+        ClassMapping meta = (ClassMapping) valsm.getMetaData();
         FieldMapping fm = getFieldMapping(meta);
-        if (fm == null)
+        if (fm == null) {
             return false;
-        Map mapObj = (Map)valsm.fetchObject(fm.getIndex());
+        }
+        Map mapObj = (Map) valsm.fetchObject(fm.getIndex());
         Collection<Map.Entry> entrySets = mapObj.entrySet();
         boolean found = false;
         for (Map.Entry entry : entrySets) {
             Object value = entry.getValue();
-            if (obj instanceof ReflectingPersistenceCapable)
-               obj = ((ReflectingPersistenceCapable)obj).getManagedInstance();
+            if (obj instanceof ReflectingPersistenceCapable) {
+                obj = ((ReflectingPersistenceCapable) obj).getManagedInstance();
+            }
             if (value == obj) {
-                Row newRow = (Row) ((RowImpl)row).clone();
+                Row newRow = (Row) ((RowImpl) row).clone();
                 Object keyObj = entry.getKey();
                 Strategy strat = fm.getStrategy();
                 if (strat instanceof HandlerRelationMapTableFieldStrategy) {
-                    HandlerRelationMapTableFieldStrategy hrStrat =
-                        (HandlerRelationMapTableFieldStrategy) strat;
+                    HandlerRelationMapTableFieldStrategy hrStrat = (HandlerRelationMapTableFieldStrategy) strat;
                     hrStrat.setKey(keyObj, store, newRow);
                 } else if (keyObj instanceof PersistenceCapable) {
-                    OpenJPAStateManager keysm =
-                        RelationStrategies.getStateManager(entry.getKey(), ctx);
+                    OpenJPAStateManager keysm = RelationStrategies.getStateManager(entry.getKey(), ctx);
                     ValueMapping key = fm.getKeyMapping();
-                    if (keysm != null)
+                    if (keysm != null) {
                         key.setForeignKey(newRow, keysm);
-                    else
+                    } else {
                         key.setForeignKey(newRow, null);
+                    }
                 }
                 rm.flushSecondaryRow(newRow);
                 found = true;
             }
         }
-        if (found)
+        if (found) {
             return true;
+        }
         return false;
     }
 
@@ -344,9 +346,9 @@ public abstract class MapTableFieldStrategy
         FieldMapping[] fields = meta.getFieldMappings();
         for (FieldMapping fieldMapping : fields) {
             ValueMapping val = fieldMapping.getValueMapping();
-            if (fieldMapping.getMappedByMetaData() == field &&
-                    val.getDeclaredTypeCode() == JavaTypes.MAP)
+            if (fieldMapping.getMappedByMetaData() == field && val.getDeclaredTypeCode() == JavaTypes.MAP) {
                 return fieldMapping;
+            }
         }
         return null;
     }

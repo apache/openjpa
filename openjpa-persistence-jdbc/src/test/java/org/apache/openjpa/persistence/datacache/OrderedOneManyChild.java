@@ -55,5 +55,4 @@ public class OrderedOneManyChild {
     public void setParent(OrderedOneManyParent parent) {
         this.parent = parent;
     }
-
 }

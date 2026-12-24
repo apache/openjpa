@@ -62,8 +62,7 @@ class TestAutoApplyConvertedBasicAttribute extends AbstractAutoApplyTestCase {
     void roundTrip() {
         persist();
         try (EntityManager em = emf.createEntityManager()) {
-            UnenhancedAutoApplyBasicEntity found =
-                em.find(UnenhancedAutoApplyBasicEntity.class, 1L);
+            UnenhancedAutoApplyBasicEntity found = em.find(UnenhancedAutoApplyBasicEntity.class, 1L);
             assertEquals(new Sku("B-2"), found.getSku());
             assertEquals(new Weight(3L), found.getWeight());
         }

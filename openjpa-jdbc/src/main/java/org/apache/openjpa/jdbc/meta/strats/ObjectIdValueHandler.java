@@ -45,10 +45,8 @@ import org.apache.openjpa.util.InternalException;
  * @author Abe White
  * @since 0.4.0
  */
-public class ObjectIdValueHandler
-    extends EmbedValueHandler {
+public class ObjectIdValueHandler extends EmbedValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
     private Object[] _args = null;
 
@@ -57,15 +55,13 @@ public class ObjectIdValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         List cols = new ArrayList();
         List args = new ArrayList();
         setMapsIdCol(vm);
@@ -97,7 +93,7 @@ public class ObjectIdValueHandler
         FieldMapping[] fmds = embeddedMeta.getFieldMappings();
         for (FieldMapping fmd : fmds) {
             mapsIdColList = fmd.getValueInfo().getMapsIdColumns();
-            if (mapsIdColList.size() == 0) {
+            if (mapsIdColList.isEmpty()) {
                 continue;
             }
             ClassMapping embeddedMeta1 = (ClassMapping) fmd.getEmbeddedMetaData();
@@ -141,7 +137,7 @@ public class ObjectIdValueHandler
     private static boolean useJoinColumnNames(FieldMapping fm) {
         OpenJPAConfiguration conf = fm.getRepository().getConfiguration();
         return conf.isSpecCompliantSchemaGeneration()
-            || !conf.getCompatibilityInstance().getMapsIdColumnsNamedAfterIdAttribute();
+                || !conf.getCompatibilityInstance().getMapsIdColumnsNamedAfterIdAttribute();
     }
 
     /**
@@ -176,7 +172,7 @@ public class ObjectIdValueHandler
             }
             ClassMapping nested = fm.getEmbeddedMapping();
             if (nested != null
-                && differsFromDeclared(nested, declaredFm == null ? null : declaredFm.getEmbeddedMapping())) {
+                    && differsFromDeclared(nested, declaredFm == null ? null : declaredFm.getEmbeddedMapping())) {
                 return true;
             }
         }
@@ -189,7 +185,8 @@ public class ObjectIdValueHandler
      */
     private static boolean sameColumnNames(FieldMapping fm, FieldMapping declared) {
         List<Column> cols = fm.getValueInfo().getColumns();
-        List<Column> declaredCols = declared == null ? List.of() : declared.getValueInfo().getColumns();
+        List<Column> declaredCols =
+                declared == null ? List.of() : declared.getValueInfo().getColumns();
         if (cols.size() != declaredCols.size()) {
             return false;
         }
@@ -221,8 +218,8 @@ public class ObjectIdValueHandler
         List<Column> cols = new ArrayList<>(pks.length);
         for (int i = 0; i < pks.length; i++) {
             Column col = new Column();
-            repos.getMappingDefaults().populateForeignKeyColumn(rel, name, local, type.getTable(), col,
-                pks[i], false, i, pks.length);
+            repos.getMappingDefaults()
+                    .populateForeignKeyColumn(rel, name, local, type.getTable(), col, pks[i], false, i, pks.length);
             if (DBIdentifier.isNull(col.getIdentifier())) {
                 return Collections.emptyList();
             }
@@ -266,20 +263,23 @@ public class ObjectIdValueHandler
     private FieldMapping getReferenceField(ClassMapping cm, DBIdentifier refColName) {
         FieldMapping[] fmds = cm.getFieldMappings();
         for (FieldMapping fmd : fmds) {
-            if (isReferenceField(fmd, refColName))
+            if (isReferenceField(fmd, refColName)) {
                 return fmd;
+            }
         }
         return null;
     }
 
     private boolean isReferenceField(FieldMapping fm, DBIdentifier refColName) {
         List cols = fm.getValueInfo().getColumns();
-        if (cols.size() == 0) {
-            if (fm.getName().equals(refColName.getName()))
+        if (cols.isEmpty()) {
+            if (fm.getName().equals(refColName.getName())) {
                 return true;
+            }
         } else {
-            if (((Column)cols.get(0)).getIdentifier().equals(refColName))
+            if (((Column) cols.get(0)).getIdentifier().equals(refColName)) {
                 return true;
+            }
         }
         return false;
     }
@@ -290,21 +290,21 @@ public class ObjectIdValueHandler
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
-        OpenJPAStateManager sm = (val == null) ? null
-            : new ObjectIdStateManager(val, null, vm);
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
+        OpenJPAStateManager sm = (val == null) ? null : new ObjectIdStateManager(val, null, vm);
         Column[] cols = vm.getColumns();
         Object rval = null;
-        if (cols.length > 1)
+        if (cols.length > 1) {
             rval = new Object[cols.length];
+        }
         return super.toDataStoreValue(sm, vm, store, cols, rval, 0);
     }
 
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         OpenJPAStateManager sm = new ObjectIdStateManager(null, null, vm);
         try {

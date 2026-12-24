@@ -34,11 +34,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-abstract class Const
-    extends AbstractVal
-    implements Constant {
+abstract class Const extends AbstractVal implements Constant {
 
-    
     private static final long serialVersionUID = 1L;
     private ClassMetaData _meta = null;
 
@@ -64,16 +61,20 @@ abstract class Const
      */
     public boolean isSQLValueNull(Select sel, ExpContext ctx, ExpState state) {
         Object val = getSQLValue(sel, ctx, state);
-        if (val == null)
+        if (val == null) {
             return true;
-        if (!(val instanceof Object[]))
+        }
+        if (!(val instanceof Object[])) {
             return false;
+        }
 
         // all-null array is considered null
         Object[] arr = (Object[]) val;
-        for (Object o : arr)
-            if (o != null)
+        for (Object o : arr) {
+            if (o != null) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -93,8 +94,7 @@ abstract class Const
     /**
      * Constant expression state.
      */
-    protected static class ConstExpState
-        extends ExpState {
+    protected static class ConstExpState extends ExpState {
 
         public Column[] cols = null;
 
@@ -107,16 +107,14 @@ abstract class Const
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
-        if (other instanceof PCPath)
-            ((ConstExpState) state).cols = ((PCPath) other).
-                getColumns(otherState);
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
+        if (other instanceof PCPath) {
+            ((ConstExpState) state).cols = ((PCPath) other).getColumns(otherState);
+        }
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -128,9 +126,7 @@ abstract class Const
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    }
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {}
 
     @Override
     public void groupBy(Select sel, ExpContext ctx, ExpState state) {
@@ -138,14 +134,12 @@ abstract class Const
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return getValue(ctx, state);
     }
 
@@ -155,56 +149,56 @@ abstract class Const
     }
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         Object obj = getValue(ctx, state);
-        if (obj instanceof Collection && ((Collection) obj).isEmpty())
+        if (obj instanceof Collection && ((Collection) obj).isEmpty()) {
             sql.append(TRUE);
-        else if (obj instanceof Map && ((Map) obj).isEmpty())
+        } else if (obj instanceof Map && ((Map) obj).isEmpty()) {
             sql.append(TRUE);
-        else
+        } else {
             sql.append(FALSE);
+        }
     }
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql){
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         Object obj = getValue(ctx, state);
-        if (obj instanceof Collection && ((Collection) obj).isEmpty())
+        if (obj instanceof Collection && ((Collection) obj).isEmpty()) {
             sql.append(FALSE);
-        else if (obj instanceof Map && ((Map) obj).isEmpty())
+        } else if (obj instanceof Map && ((Map) obj).isEmpty()) {
             sql.append(FALSE);
-        else
+        } else {
             sql.append(TRUE);
+        }
     }
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         Object obj = getValue(ctx, state);
-        if (obj instanceof Collection)
+        if (obj instanceof Collection) {
             sql.appendValue(((Collection) obj).size());
-        else if (obj instanceof Map)
+        } else if (obj instanceof Map) {
             sql.appendValue(((Map) obj).size());
-        else
+        } else {
             sql.append("1");
+        }
     }
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-        if (isSQLValueNull(sel, ctx, state))
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
+        if (isSQLValueNull(sel, ctx, state)) {
             sql.append(TRUE);
-        else
+        } else {
             sql.append(FALSE);
+        }
     }
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-        if (!isSQLValueNull(sel, ctx, state))
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
+        if (!isSQLValueNull(sel, ctx, state)) {
             sql.append(TRUE);
-        else
+        } else {
             sql.append(FALSE);
+        }
     }
 }

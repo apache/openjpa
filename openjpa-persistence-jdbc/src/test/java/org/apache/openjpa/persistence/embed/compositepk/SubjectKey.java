@@ -25,38 +25,38 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class SubjectKey implements Serializable {
-	private static final long serialVersionUID = 3714506425307136262L;
+    private static final long serialVersionUID = 3714506425307136262L;
 
-	@Column(name = "SUBJECTNUMMER")
-	private Integer subjectNummer;
+    @Column(name = "SUBJECTNUMMER")
+    private Integer subjectNummer;
 
-	@Column(name = "CODE_SUBJECTTYPE")
-	private String subjectTypeCode;
+    @Column(name = "CODE_SUBJECTTYPE")
+    private String subjectTypeCode;
 
-	public SubjectKey() {
-		super();
-	}
+    public SubjectKey() {
+        super();
+    }
 
-	public SubjectKey(Integer subjectNummer, String subjectTypeCode) {
-		this.subjectNummer = subjectNummer;
-		this.subjectTypeCode = subjectTypeCode;
-	}
+    public SubjectKey(Integer subjectNummer, String subjectTypeCode) {
+        this.subjectNummer = subjectNummer;
+        this.subjectTypeCode = subjectTypeCode;
+    }
 
-	public Integer getSubjectNummer() {
-		return subjectNummer;
-	}
+    public Integer getSubjectNummer() {
+        return subjectNummer;
+    }
 
-	public void setSubjectNummer(Integer subjectNummer) {
-		this.subjectNummer = subjectNummer;
-	}
+    public void setSubjectNummer(Integer subjectNummer) {
+        this.subjectNummer = subjectNummer;
+    }
 
-	public String getSubjectTypeCode() {
-		return subjectTypeCode;
-	}
+    public String getSubjectTypeCode() {
+        return subjectTypeCode;
+    }
 
-	public void setSubjectType(String subjectType) {
-		this.subjectTypeCode = subjectType;
-	}
+    public void setSubjectType(String subjectType) {
+        this.subjectTypeCode = subjectType;
+    }
 
     @Override
     public int hashCode() {
@@ -69,23 +69,30 @@ public class SubjectKey implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         SubjectKey other = (SubjectKey) obj;
         if (subjectNummer == null) {
-            if (other.subjectNummer != null)
+            if (other.subjectNummer != null) {
                 return false;
-        } else if (!subjectNummer.equals(other.subjectNummer))
+            }
+        } else if (!subjectNummer.equals(other.subjectNummer)) {
             return false;
+        }
         if (subjectTypeCode == null) {
-            if (other.subjectTypeCode != null)
+            if (other.subjectTypeCode != null) {
                 return false;
-        } else if (!subjectTypeCode.equals(other.subjectTypeCode))
+            }
+        } else if (!subjectTypeCode.equals(other.subjectTypeCode)) {
             return false;
+        }
         return true;
     }
 }

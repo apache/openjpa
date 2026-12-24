@@ -42,7 +42,7 @@ import org.apache.openjpa.persistence.proxy.delayed.Location;
 import org.apache.openjpa.persistence.proxy.delayed.Product;
 
 @Entity
-@Table(name="DC_DEPARTMENT")
+@Table(name = "DC_DEPARTMENT")
 public class Department implements IDepartment, Serializable {
 
     private static final long serialVersionUID = -6923551949033215888L;
@@ -51,30 +51,37 @@ public class Department implements IDepartment, Serializable {
     @GeneratedValue
     private int id;
 
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.LAZY, targetEntity=Employee.class)
-    @JoinTable(name="DC_DEP_EMP")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY,
+            targetEntity = Employee.class)
+    @JoinTable(name = "DC_DEP_EMP")
     private PriorityQueue<IEmployee> employees;
 
     @OrderColumn
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.LAZY)
-    @JoinTable(name="DC_DEP_LOC")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY)
+    @JoinTable(name = "DC_DEP_LOC")
     private PriorityQueue<Location> locations;
 
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.EAGER)
-    @JoinTable(name="DC_DEP_PRD")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.EAGER)
+    @JoinTable(name = "DC_DEP_PRD")
     private PriorityQueue<Product> products;
 
-    @ElementCollection(fetch=FetchType.LAZY)
-    @CollectionTable(name="DC_DEP_CERT")
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "DC_DEP_CERT")
     private PriorityQueue<Certification> certifications;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="DC_DEP_AWD")
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "DC_DEP_AWD")
     private PriorityQueue<Award> awards;
 
     @Override
     public void setEmployees(Collection<IEmployee> employees) {
-        this.employees = (PriorityQueue<IEmployee>)employees;
+        this.employees = (PriorityQueue<IEmployee>) employees;
     }
 
     @Override
@@ -94,7 +101,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setLocations(Collection<Location> locations) {
-        this.locations =(PriorityQueue<Location>)locations;
+        this.locations = (PriorityQueue<Location>) locations;
     }
 
     @Override
@@ -104,7 +111,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setProducts(Collection<Product> products) {
-        this.products = (PriorityQueue<Product>)products;
+        this.products = (PriorityQueue<Product>) products;
     }
 
     @Override
@@ -114,7 +121,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setCertifications(Collection<Certification> certifications) {
-        this.certifications = (PriorityQueue<Certification>)certifications;
+        this.certifications = (PriorityQueue<Certification>) certifications;
     }
 
     @Override
@@ -124,7 +131,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setAwards(Collection<Award> awards) {
-        this.awards = (PriorityQueue<Award>)awards;
+        this.awards = (PriorityQueue<Award>) awards;
     }
 
     @Override

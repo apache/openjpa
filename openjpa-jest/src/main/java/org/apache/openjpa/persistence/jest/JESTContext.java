@@ -53,25 +53,24 @@ public class JESTContext implements JPAServletContext {
     private final String _unit;
     private final OpenJPAEntityManagerFactory _emf;
     private OpenJPAEntityManager _em;
-    private final HttpServletRequest   _request;
-    private final HttpServletResponse  _response;
-    protected MetaDataRepository       _repos;
+    private final HttpServletRequest _request;
+    private final HttpServletResponse _response;
+    protected MetaDataRepository _repos;
     private String _rootResource;
     protected Log _log;
-    protected static PrototypeFactory<String,JESTCommand> _cf = new PrototypeFactory<>();
+    protected static PrototypeFactory<String, JESTCommand> _cf = new PrototypeFactory<>();
     public static final Localizer _loc = Localizer.forPackage(JESTContext.class);
     private static final String ONE_YEAR_FROM_NOW;
     public static final char QUERY_SEPARATOR = '?';
-    public static final String CONTEXT_ROOT  = "/";
-    public static final String JEST_TEMPLATE  = "jest.html";
-
+    public static final String CONTEXT_ROOT = "/";
+    public static final String JEST_TEMPLATE = "jest.html";
 
     /**
      * Registers known commands in a {@link PrototypeFactory registry}.
      *
      */
     static {
-        _cf.register("find",  FindCommand.class);
+        _cf.register("find", FindCommand.class);
         _cf.register("query", QueryCommand.class);
         _cf.register("domain", DomainCommand.class);
         _cf.register("properties", PropertiesCommand.class);
@@ -81,8 +80,8 @@ public class JESTContext implements JPAServletContext {
         ONE_YEAR_FROM_NOW = new Date(now.getTimeInMillis()).toString();
     }
 
-    public JESTContext(String unit, OpenJPAEntityManagerFactory emf, HttpServletRequest request,
-        HttpServletResponse response) {
+    public JESTContext(
+            String unit, OpenJPAEntityManagerFactory emf, HttpServletRequest request, HttpServletResponse response) {
         _unit = unit;
         _emf = emf;
         _request = request;
@@ -120,7 +119,6 @@ public class JESTContext implements JPAServletContext {
         return _request;
     }
 
-
     @Override
     public String getRequestURI() {
         StringBuffer buf = _request.getRequestURL();
@@ -129,7 +127,6 @@ public class JESTContext implements JPAServletContext {
             buf.append(QUERY_SEPARATOR).append(query);
         }
         return buf.toString();
-
     }
 
     /**
@@ -187,7 +184,7 @@ public class JESTContext implements JPAServletContext {
             throw e1;
         } catch (Exception e2) {
             try {
-                findResource(path.substring(action.length()+1));
+                findResource(path.substring(action.length() + 1));
             } catch (ProcessingException e3) {
                 throw e2;
             }
@@ -205,14 +202,15 @@ public class JESTContext implements JPAServletContext {
      * the substring before the first <code>'/'</code> character or end of the string, whichever is earlier.
      */
     public static String getAction(String path) {
-        if (path == null)
+        if (path == null) {
             return CONTEXT_ROOT;
-        if (path.startsWith(CONTEXT_ROOT))
+        }
+        if (path.startsWith(CONTEXT_ROOT)) {
             path = path.substring(1);
+        }
         int idx = path.indexOf(CONTEXT_ROOT);
         return idx == -1 ? path : path.substring(0, idx);
     }
-
 
     @Override
     public ClassMetaData resolve(String alias) {
@@ -248,14 +246,14 @@ public class JESTContext implements JPAServletContext {
             if (mimeType.startsWith("image/")) {
                 byte[] b = new byte[1024];
                 int i = 0;
-                for (int l = 0; (l = in.read(b)) != -1;) {
+                for (int l = 0; (l = in.read(b)) != -1; ) {
                     out.write(b, 0, l);
                     i += l;
                 }
                 _response.setContentLength(i);
             } else {
-                for (int c = 0; (c = in.read()) != -1;) {
-                    out.write((char)c);
+                for (int c = 0; (c = in.read()) != -1; ) {
+                    out.write((char) c);
                 }
             }
         } catch (IOException e) {
@@ -266,14 +264,25 @@ public class JESTContext implements JPAServletContext {
     @Override
     public void log(short level, String message) {
         switch (level) {
-            case Log.INFO:  _log.info(message); break;
-            case Log.ERROR: _log.fatal(message); break;
-            case Log.FATAL: _log.fatal(message); break;
-            case Log.TRACE: _log.trace(message); break;
-            case Log.WARN:  _log.warn(message); break;
-            default: _request.getSession().getServletContext().log(message);
+            case Log.INFO:
+                _log.info(message);
+                break;
+            case Log.ERROR:
+                _log.fatal(message);
+                break;
+            case Log.FATAL:
+                _log.fatal(message);
+                break;
+            case Log.TRACE:
+                _log.trace(message);
+                break;
+            case Log.WARN:
+                _log.warn(message);
+                break;
+            default:
+                _request.getSession().getServletContext().log(message);
 
-            break;
+                break;
         }
     }
 
@@ -286,7 +295,7 @@ public class JESTContext implements JPAServletContext {
     }
 
     boolean isEmpty(String s) {
-        return s == null || s.trim().length() == 0;
+        return s == null || s.trim().isEmpty();
     }
 
     /**
@@ -303,20 +312,26 @@ public class JESTContext implements JPAServletContext {
         _response.setHeader("Expires", ONE_YEAR_FROM_NOW);
         if (_rootResource == null) {
             String[] tokens = {
-                "${persistence.unit}", getPersistenceUnitName(),
-                "${jest.uri}",         _request.getRequestURL().toString(),
-                "${webapp.name}",     _request.getContextPath().startsWith(CONTEXT_ROOT)
-                                    ? _request.getContextPath().substring(1)
-                                    : _request.getContextPath(),
-                "${servlet.name}",     _request.getServletPath().startsWith(CONTEXT_ROOT)
-                                    ? _request.getServletPath().substring(1)
-                                    : _request.getServletPath(),
-                "${server.name}",     _request.getServerName(),
-                "${server.port}",     ""+_request.getServerPort(),
-
-                "${dojo.base}",     Constants.DOJO_BASE_URL,
-                "${dojo.theme}",    Constants.DOJO_THEME,
-
+                "${persistence.unit}",
+                getPersistenceUnitName(),
+                "${jest.uri}",
+                _request.getRequestURL().toString(),
+                "${webapp.name}",
+                _request.getContextPath().startsWith(CONTEXT_ROOT)
+                        ? _request.getContextPath().substring(1)
+                        : _request.getContextPath(),
+                "${servlet.name}",
+                _request.getServletPath().startsWith(CONTEXT_ROOT)
+                        ? _request.getServletPath().substring(1)
+                        : _request.getServletPath(),
+                "${server.name}",
+                _request.getServerName(),
+                "${server.port}",
+                "" + _request.getServerPort(),
+                "${dojo.base}",
+                Constants.DOJO_BASE_URL,
+                "${dojo.theme}",
+                Constants.DOJO_THEME,
             };
             InputStream in = getClass().getResourceAsStream(JEST_TEMPLATE);
             CharArrayWriter out = new CharArrayWriter();

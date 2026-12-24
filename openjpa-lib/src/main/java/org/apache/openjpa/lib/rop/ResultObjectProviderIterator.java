@@ -62,8 +62,9 @@ public class ResultObjectProviderIterator implements Iterator, Closeable {
 
     @Override
     public boolean hasNext() {
-        if (Boolean.FALSE.equals(_open))
+        if (Boolean.FALSE.equals(_open)) {
             return false;
+        }
 
         if (_hasNext == null) {
             try {
@@ -92,8 +93,9 @@ public class ResultObjectProviderIterator implements Iterator, Closeable {
 
     @Override
     public Object next() {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         try {
             Object ret = _rop.getResultObject();
             _hasNext = null;

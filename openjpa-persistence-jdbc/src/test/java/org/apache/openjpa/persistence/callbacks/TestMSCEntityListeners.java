@@ -62,10 +62,9 @@ public class TestMSCEntityListeners extends SingleEMFTestCase {
             em.getTransaction().begin();
             ListenerTestEntity o = null;
             switch (entityListeners) {
-            case MSC_LISTENER_ENTITY:
-                o = new MSCListenerEntity();
-                break;
-
+                case MSC_LISTENER_ENTITY:
+                    o = new MSCListenerEntity();
+                    break;
             }
             em.persist(o);
 
@@ -80,10 +79,9 @@ public class TestMSCEntityListeners extends SingleEMFTestCase {
             em = emf.createEntityManager();
             em.getTransaction().begin();
             switch (entityListeners) {
-            case MSC_LISTENER_ENTITY:
-                o = em.find(MSCListenerEntity.class, id);
-                break;
-
+                case MSC_LISTENER_ENTITY:
+                    o = em.find(MSCListenerEntity.class, id);
+                    break;
             }
             assertNotNull(o);
             assertStatus(1, 1, 0, 0, 0, 0, 1);
@@ -102,18 +100,23 @@ public class TestMSCEntityListeners extends SingleEMFTestCase {
 
             em.close();
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
     private void assertStatus(
-        int prePersist, int postPersist,
-        int preUpdate, int postUpdate,
-        int preRemove, int postRemove,
-        int postLoad) {
+            int prePersist,
+            int postPersist,
+            int preUpdate,
+            int postUpdate,
+            int preRemove,
+            int postRemove,
+            int postLoad) {
         assertEquals(prePersist, ListenerImpl.prePersistCount);
         assertEquals(postPersist, ListenerImpl.postPersistCount);
         assertEquals(preUpdate, ListenerImpl.preUpdateCount);
@@ -122,5 +125,4 @@ public class TestMSCEntityListeners extends SingleEMFTestCase {
         assertEquals(postRemove, ListenerImpl.postRemoveCount);
         assertEquals(postLoad, ListenerImpl.postLoadCount);
     }
-
 }

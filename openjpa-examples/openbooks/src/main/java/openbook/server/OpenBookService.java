@@ -61,10 +61,7 @@ public interface OpenBookService {
      * @param author name of author
      * @param decorators to modify the executable query such as its range.
      */
-    List<Book> select(String title,
-            Double min, Double max,
-            String author,
-            QueryDecorator...decorators);
+    List<Book> select(String title, Double min, Double max, String author, QueryDecorator... decorators);
     /**
      * Gets the query String for the given parameters.
      * Each of the conditional parameter can be null.
@@ -76,9 +73,7 @@ public interface OpenBookService {
      * @param author name of author
      * @param decorators to modify the executable query such as its range.
      */
-    String getQuery(String title,
-            Double min, Double max,
-            String author);
+    String getQuery(String title, Double min, Double max, String author);
 
     /**
      * Runs an arbitrary JPQL query to return a list of result.
@@ -88,7 +83,8 @@ public interface OpenBookService {
      * @param decorators zero or more QueryDecorators to be applied before Query is executed.
      * @return the selected instances.
      */
-    <T> List<T> query(String jpql, Class<T> resultClass, QueryDecorator...decorators);
+    <T> List<T> query(String jpql, Class<T> resultClass, QueryDecorator... decorators);
+
     <T> List<T> getExtent(Class<T> entity);
 
     /**
@@ -128,7 +124,6 @@ public interface OpenBookService {
      */
     List<PurchaseOrder> getOrders(PurchaseOrder.Status status, Customer customer);
 
-
     /**
      * Gets the list of Books whose inventory is lower than the given limit.
      *
@@ -155,13 +150,12 @@ public interface OpenBookService {
      *
      * @return true if the repository is initialized by this invocation.
      */
-    boolean initialize(Map<String,Object> loadParameters);
+    boolean initialize(Map<String, Object> loadParameters);
 
     /**
      * Cleans everything. Be careful.
      */
     void clean();
-
 
     /**
      * Gets the underlying persistence unit.
@@ -180,6 +174,4 @@ public interface OpenBookService {
      *
      */
     boolean isManaged();
-
-
 }

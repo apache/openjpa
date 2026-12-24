@@ -46,32 +46,48 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TestForeignKeyAnnotations extends AbstractPersistenceTestCase {
 
-    private static final Object[] TYPES = { FkAnnoTarget.class, FkAnnoBase.class, FkAnnoEmbed.class,
-        FkAnnoOwner.class, FkAnnoHolder.class, FkAnnoParent.class, FkAnnoChild.class, FkAnnoLeaf.class,
-        FkAnnoLooseChild.class };
+    private static final Object[] TYPES = {
+        FkAnnoTarget.class,
+        FkAnnoBase.class,
+        FkAnnoEmbed.class,
+        FkAnnoOwner.class,
+        FkAnnoHolder.class,
+        FkAnnoParent.class,
+        FkAnnoChild.class,
+        FkAnnoLeaf.class,
+        FkAnnoLooseChild.class
+    };
 
     private static final String RESTRICT_DEFAULTS =
-        "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict";
+            "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict";
 
     private boolean consNameAfter;
 
     @Test
     void namedForeignKeys(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir);
-        assertForeignKeys(script,
-            "FKA_ASSOC_FK", "FKA_REF_ID",
-            "FKA_COLL_FK", "FKA_TAGS_OWNER",
-            "FKA_MAPKEY_FK", "FKA_RANK_KEY",
-            "FKA_MAPKEYS_FK", "FKA_LEVEL_KEY",
-            "FKA_JOINCOLS_FK", "FKA_OTHER_ID",
-            "FKA_EMB_FK", "FKA_EMB_ID",
-            "FKA_PKJOIN_FK", "FKA_CHILD_ID",
-            "FKA_PKJOINS_FK", "FKA_LEAF_ID");
+        assertForeignKeys(
+                script,
+                "FKA_ASSOC_FK",
+                "FKA_REF_ID",
+                "FKA_COLL_FK",
+                "FKA_TAGS_OWNER",
+                "FKA_MAPKEY_FK",
+                "FKA_RANK_KEY",
+                "FKA_MAPKEYS_FK",
+                "FKA_LEVEL_KEY",
+                "FKA_JOINCOLS_FK",
+                "FKA_OTHER_ID",
+                "FKA_EMB_FK",
+                "FKA_EMB_ID",
+                "FKA_PKJOIN_FK",
+                "FKA_CHILD_ID",
+                "FKA_PKJOINS_FK",
+                "FKA_LEAF_ID");
     }
 
     @Test
-    void groupingForeignKeyOverridesJoinColumn(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir)
-        throws Exception {
+    void groupingForeignKeyOverridesJoinColumn(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir);
         assertForeignKeys(script, "FKA_PAIR_FK", "FKA_PAIR_ID");
         for (String name : List.of("FKA_PAIR_INNER_FK", "FKA_LEAF_INNER_FK", "FKA_HREF_INNER_FK")) {
@@ -82,30 +98,31 @@ class TestForeignKeyAnnotations extends AbstractPersistenceTestCase {
     @Test
     void foreignKeyDefinition(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir);
-        assertDefinition(script, "FKA_DEF_FK",
-            "FOREIGN KEY (FKA_DEF_ID) REFERENCES FKA_TARGET (ID) ON DELETE CASCADE");
-        assertDefinition(script, "FKA_LEVELS_FK",
-            "FOREIGN KEY (FKA_LEVELS_HOLDER) REFERENCES FKA_HOLDER (ID) ON DELETE CASCADE");
+        assertDefinition(script, "FKA_DEF_FK", "FOREIGN KEY (FKA_DEF_ID) REFERENCES FKA_TARGET (ID) ON DELETE CASCADE");
+        assertDefinition(
+                script,
+                "FKA_LEVELS_FK",
+                "FOREIGN KEY (FKA_LEVELS_HOLDER) REFERENCES FKA_HOLDER (ID) ON DELETE CASCADE");
     }
 
     @Test
     void noConstraint(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir, "openjpa.jdbc.MappingDefaults", RESTRICT_DEFAULTS);
         // the mapping defaults generate the foreign keys that are not turned off
-        assertForeignKeys(script,
-            "FKA_COLL_FK", "FKA_TAGS_OWNER",
-            "FKA_MAPKEY_FK", "FKA_RANK_KEY");
-        assertTrue(script.contains("FOREIGN KEY (FKA_MARKS_HOLDER)"),
-            "foreign key on FKA_MARKS_HOLDER is missing in the create script:\n" + script);
+        assertForeignKeys(script, "FKA_COLL_FK", "FKA_TAGS_OWNER", "FKA_MAPKEY_FK", "FKA_RANK_KEY");
+        assertTrue(
+                script.contains("FOREIGN KEY (FKA_MARKS_HOLDER)"),
+                "foreign key on FKA_MARKS_HOLDER is missing in the create script:\n" + script);
         List<String> unexpected = new ArrayList<>();
-        for (String column : List.of("FKA_RANKS_OWNER", "FKA_HREF_ID", "FKA_LOOSE_ID", "FKA_MARK_KEY",
-            "FKA_LOOSE_CHILD_ID")) {
+        for (String column :
+                List.of("FKA_RANKS_OWNER", "FKA_HREF_ID", "FKA_LOOSE_ID", "FKA_MARK_KEY", "FKA_LOOSE_CHILD_ID")) {
             if (script.contains("FOREIGN KEY (" + column + ")")) {
                 unexpected.add(column);
             }
         }
-        assertTrue(unexpected.isEmpty(),
-            "NO_CONSTRAINT foreign keys on " + unexpected + " are in the create script:\n" + script);
+        assertTrue(
+                unexpected.isEmpty(),
+                "NO_CONSTRAINT foreign keys on " + unexpected + " are in the create script:\n" + script);
     }
 
     @Test
@@ -180,16 +197,16 @@ class TestForeignKeyAnnotations extends AbstractPersistenceTestCase {
         List<Object> all = new ArrayList<>(Arrays.asList(TYPES));
         all.addAll(Arrays.asList(props));
         all.addAll(Arrays.asList(
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "create",
-            "jakarta.persistence.schema-generation.scripts.create-target", target.toURI().toString()));
+                "jakarta.persistence.schema-generation.database.action", "none",
+                "jakarta.persistence.schema-generation.scripts.action", "create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
+                        target.toURI().toString()));
         try (OpenJPAEntityManagerFactorySPI emf = createEMF(all.toArray());
-             EntityManager em = emf.createEntityManager()) {
+                EntityManager em = emf.createEntityManager()) {
             assertTrue(em.isOpen());
             consNameAfter = DBDictionary.CONS_NAME_AFTER.equals(getDbDictionary(emf).constraintNameMode);
         }
-        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8)
-            .toUpperCase(Locale.ROOT);
+        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -201,8 +218,9 @@ class TestForeignKeyAnnotations extends AbstractPersistenceTestCase {
     private void assertForeignKeys(String script, String... namesAndColumns) {
         List<String> missing = new ArrayList<>();
         for (int i = 0; i < namesAndColumns.length; i += 2) {
-            String expected = consNameAfter ? "CONSTRAINT " + namesAndColumns[i]
-                : "CONSTRAINT " + namesAndColumns[i] + " FOREIGN KEY (" + namesAndColumns[i + 1] + ")";
+            String expected = consNameAfter
+                    ? "CONSTRAINT " + namesAndColumns[i]
+                    : "CONSTRAINT " + namesAndColumns[i] + " FOREIGN KEY (" + namesAndColumns[i + 1] + ")";
             if (!script.contains(expected)) {
                 missing.add(expected);
             }
@@ -215,8 +233,7 @@ class TestForeignKeyAnnotations extends AbstractPersistenceTestCase {
      * definition.
      */
     private void assertDefinition(String script, String name, String definition) {
-        String expected = consNameAfter ? definition + " CONSTRAINT " + name
-            : "CONSTRAINT " + name + " " + definition;
+        String expected = consNameAfter ? definition + " CONSTRAINT " + name : "CONSTRAINT " + name + " " + definition;
         assertTrue(script.contains(expected), expected + " is missing in the create script:\n" + script);
     }
 }

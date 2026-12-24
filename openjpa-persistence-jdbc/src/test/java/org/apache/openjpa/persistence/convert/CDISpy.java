@@ -22,19 +22,18 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class CDISpy {
-	
-	private int counter;
-	
-	public void count() {
-		counter++;
-	}
-	
-	public int getCount() {
-		return counter;
-	}
-	
-	public void reset() {
-		counter = 0;
-	}
 
+    private int counter;
+
+    public void count() {
+        counter++;
+    }
+
+    public int getCount() {
+        return counter;
+    }
+
+    public void reset() {
+        counter = 0;
+    }
 }

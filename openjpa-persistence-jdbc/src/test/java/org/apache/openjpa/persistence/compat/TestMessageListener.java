@@ -50,9 +50,7 @@ class TestMessageListener extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Message.class,
-              "openjpa.Compatibility", "default",
-              DROP_TABLES);
+        setUp(Message.class, "openjpa.Compatibility", "default", DROP_TABLES);
     }
 
     @Test
@@ -83,7 +81,7 @@ class TestMessageListener extends SingleEMFTestCase {
             // Perform a simple query to get the Message
             Query q = em.createQuery("select m from Message m where m.id=" + message.getId());
             Message m = (Message) q.getSingleResult();
-            assertEquals("Hello Persistence!", m.getMessage(),"Test first expected message.");
+            assertEquals("Hello Persistence!", m.getMessage(), "Test first expected message.");
             assertNotNull(m.getCreated(), "Test message's created field being set.");
             assertNotNull(m.getUpdated(), "Test message's updated field being set.");
 
@@ -107,9 +105,8 @@ class TestMessageListener extends SingleEMFTestCase {
             // Complete the 2nd @postPersist
             // preUpdate and postUpdate are called in 1.2.x but not in 1.3 or later
             // See JPA2 Spec 3.5.2 Note about this being implementation dependent
-            if ((OpenJPAVersion.MAJOR_RELEASE >= 2) ||
-                ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3))) {
+            if ((OpenJPAVersion.MAJOR_RELEASE >= 2)
+                    || ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))) {
                 assertStatus(2, 2, 0, 0, 0, 0, 0);
             } else {
                 // prior to 2.0, pre/postUpdate was called
@@ -118,24 +115,24 @@ class TestMessageListener extends SingleEMFTestCase {
 
             // Make an update to trigger the pre/postUpdater callbacks
             em.getTransaction().begin();
-            message = em.find(Message.class,message.getId());
+            message = em.find(Message.class, message.getId());
             message.setMessage("Update field and trigger pre/postUpdate");
             em.getTransaction().commit();
 
             // Complete the 2nd @postPersist
-            if ((OpenJPAVersion.MAJOR_RELEASE >= 2) ||
-                ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                    (OpenJPAVersion.MINOR_RELEASE >= 3))) {
+            if ((OpenJPAVersion.MAJOR_RELEASE >= 2)
+                    || ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))) {
                 assertStatus(2, 2, 1, 1, 0, 0, 0);
             } else {
                 assertStatus(2, 2, 2, 2, 0, 0, 0);
             }
-        }
-        finally {
-            if (em != null && em.getTransaction().isActive())
+        } finally {
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
@@ -167,7 +164,7 @@ class TestMessageListener extends SingleEMFTestCase {
             // Perform a simple query to get the Message
             Query q = em.createQuery("select m from Message m where m.id=" + message.getId());
             Message m = (Message) q.getSingleResult();
-            assertEquals("Hello Persistence!", m.getMessage(),"Test first expected message.");
+            assertEquals("Hello Persistence!", m.getMessage(), "Test first expected message.");
             assertNotNull(m.getCreated(), "Test message's created field being set.");
             assertNotNull(m.getUpdated(), "Test message's updated field being set.");
 
@@ -190,9 +187,8 @@ class TestMessageListener extends SingleEMFTestCase {
             message.setMessage("Combined Create and Update triggers");
             // preUpdate and postUpdate are called in 1.2.x but not in 1.3 or later
             // See JPA2 Spec 3.5.2 Note about this being implementation dependent
-            if ((OpenJPAVersion.MAJOR_RELEASE >= 2) ||
-                ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3))) {
+            if ((OpenJPAVersion.MAJOR_RELEASE >= 2)
+                    || ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))) {
                 assertStatus(2, 1, 0, 0, 0, 0, 0);
             } else {
                 // prior to 2.0, pre/postUpdate was called
@@ -203,9 +199,8 @@ class TestMessageListener extends SingleEMFTestCase {
 
             // Complete the 2nd @postPersist
             // preUpdate and postUpdate are called in 1.2.x but not in 1.3 or later
-            if ((OpenJPAVersion.MAJOR_RELEASE >= 2) ||
-                ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3))) {
+            if ((OpenJPAVersion.MAJOR_RELEASE >= 2)
+                    || ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))) {
                 assertStatus(2, 2, 0, 0, 0, 0, 0);
             } else {
                 assertStatus(2, 2, 1, 1, 0, 0, 0);
@@ -213,29 +208,35 @@ class TestMessageListener extends SingleEMFTestCase {
 
             // Make an update to trigger the pre/postUpdater callbacks
             em.getTransaction().begin();
-            message = em.find(Message.class,message.getId());
+            message = em.find(Message.class, message.getId());
             message.setMessage("Update field and trigger pre/postUpdate");
             em.getTransaction().commit();
 
             // Complete the 2nd @postPersist
-            if ((OpenJPAVersion.MAJOR_RELEASE >= 2) ||
-                ((OpenJPAVersion.MAJOR_RELEASE == 1) &&
-                 (OpenJPAVersion.MINOR_RELEASE >= 3))) {
+            if ((OpenJPAVersion.MAJOR_RELEASE >= 2)
+                    || ((OpenJPAVersion.MAJOR_RELEASE == 1) && (OpenJPAVersion.MINOR_RELEASE >= 3))) {
                 assertStatus(2, 2, 1, 1, 0, 0, 0);
             } else {
                 assertStatus(2, 2, 2, 2, 0, 0, 0);
             }
-        }
-        finally {
-            if (em != null && em.getTransaction().isActive())
+        } finally {
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
-    private void assertStatus(int prePersist, int postPersist, int preUpdate,
-                              int postUpdate, int preRemove, int postRemove, int postLoad) {
+    private void assertStatus(
+            int prePersist,
+            int postPersist,
+            int preUpdate,
+            int postUpdate,
+            int preRemove,
+            int postRemove,
+            int postLoad) {
         assertEquals(prePersist, MessageListenerImpl.prePersistCount, "prePersist");
         assertEquals(postPersist, MessageListenerImpl.postPersistCount, "postPersist");
         assertEquals(preUpdate, MessageListenerImpl.preUpdateCount, "preUpdate");
@@ -245,4 +246,3 @@ class TestMessageListener extends SingleEMFTestCase {
         assertEquals(postLoad, MessageListenerImpl.postLoadCount, "postLoad");
     }
 }
-

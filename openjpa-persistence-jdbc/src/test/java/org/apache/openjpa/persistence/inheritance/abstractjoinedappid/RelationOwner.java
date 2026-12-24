@@ -32,20 +32,28 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.jdbc.ElementJoinColumn;
 
 @Entity
-@Table(name="TEST")
+@Table(name = "TEST")
 public class RelationOwner {
 
-	private Integer id;
-	private Collection<Superclass> supers = new ArrayList<>();
+    private Integer id;
+    private Collection<Superclass> supers = new ArrayList<>();
 
-	@Id
-	@Column(name="ID")
-	public Integer getId() { return id;	}
-	public void setId(Integer id) { this.id = id; }
+    @Id
+    @Column(name = "ID")
+    public Integer getId() {
+        return id;
+    }
 
-	@OneToMany(cascade=CascadeType.ALL, fetch=FetchType.EAGER)
-	@ElementJoinColumn(name="TEST", referencedColumnName="ID")
-	public Collection<Superclass> getSupers() {	return supers; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @ElementJoinColumn(name = "TEST", referencedColumnName = "ID")
+    public Collection<Superclass> getSupers() {
+        return supers;
+    }
+
     public void setSupers(Collection<Superclass> supers) {
         this.supers = supers;
     }

@@ -37,22 +37,21 @@ public class MultiLogFactory implements LogFactory {
      * Create an instance with the given delegates.
      */
     public MultiLogFactory(LogFactory d1, LogFactory d2) {
-        this(new LogFactory[]{ d1, d2 });
+        this(new LogFactory[] {d1, d2});
     }
 
     /**
      * Create an instance with the given delegates.
      */
     public MultiLogFactory(LogFactory d1, LogFactory d2, LogFactory d3) {
-        this(new LogFactory[]{ d1, d2, d3 });
+        this(new LogFactory[] {d1, d2, d3});
     }
 
     /**
      * Create an instance with the given delegates.
      */
     public MultiLogFactory(LogFactory[] delegates) {
-        _delegates =
-            new CopyOnWriteArrayList<>(Arrays.asList(delegates));
+        _delegates = new CopyOnWriteArrayList<>(Arrays.asList(delegates));
     }
 
     public void addLogFactory(LogFactory factory) {
@@ -76,11 +75,12 @@ public class MultiLogFactory implements LogFactory {
     @Override
     public synchronized Log getLog(String channel) {
         List<Log> logs = new ArrayList<>(_delegates.size());
-        for(LogFactory f : _delegates) {
+        for (LogFactory f : _delegates) {
             if (f != null) {
                 Log l = f.getLog(channel);
-                if (l != null)
+                if (l != null) {
                     logs.add(l);
+                }
             }
         }
         return new MultiLog(logs.toArray(new Log[logs.size()]));
@@ -176,41 +176,51 @@ public class MultiLogFactory implements LogFactory {
 
         @Override
         public boolean isTraceEnabled() {
-            for (Log log : _logs)
-                if (log.isTraceEnabled())
+            for (Log log : _logs) {
+                if (log.isTraceEnabled()) {
                     return true;
+                }
+            }
             return false;
         }
 
         @Override
         public boolean isInfoEnabled() {
-            for (Log log : _logs)
-                if (log.isInfoEnabled())
+            for (Log log : _logs) {
+                if (log.isInfoEnabled()) {
                     return true;
+                }
+            }
             return false;
         }
 
         @Override
         public boolean isWarnEnabled() {
-            for (Log log : _logs)
-                if (log.isWarnEnabled())
+            for (Log log : _logs) {
+                if (log.isWarnEnabled()) {
                     return true;
+                }
+            }
             return false;
         }
 
         @Override
         public boolean isErrorEnabled() {
-            for (Log log : _logs)
-                if (log.isErrorEnabled())
+            for (Log log : _logs) {
+                if (log.isErrorEnabled()) {
                     return true;
+                }
+            }
             return false;
         }
 
         @Override
         public boolean isFatalEnabled() {
-            for (Log log : _logs)
-                if (log.isFatalEnabled())
+            for (Log log : _logs) {
+                if (log.isFatalEnabled()) {
                     return true;
+                }
+            }
             return false;
         }
     }

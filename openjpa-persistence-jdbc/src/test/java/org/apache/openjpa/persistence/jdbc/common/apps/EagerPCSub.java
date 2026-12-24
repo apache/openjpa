@@ -33,41 +33,34 @@ import jakarta.persistence.Transient;
  *	@author		Abe White
  */
 @Entity
-@Table(name="EAGERPCSUB")
-public class EagerPCSub	extends EagerPC
-{
-	private int 	intField;
+@Table(name = "EAGERPCSUB")
+public class EagerPCSub extends EagerPC {
+    private int intField;
 
-	@Column(name="eagercoll2")
-	@OneToMany
-	@Transient private List eagerCollection2 = new LinkedList ();
+    @Column(name = "eagercoll2")
+    @OneToMany
+    @Transient
+    private List eagerCollection2 = new LinkedList();
 
-	public EagerPCSub()
-	{
-	}
+    public EagerPCSub() {}
 
-	public EagerPCSub(int id)
-	{
-		super(id);
-	}
+    public EagerPCSub(int id) {
+        super(id);
+    }
 
-	public int getIntField ()
-	{
-		return this.intField;
-	}
+    public int getIntField() {
+        return this.intField;
+    }
 
-	public void setIntField (int intField)
-	{
-		this.intField = intField;
-	}
+    public void setIntField(int intField) {
+        this.intField = intField;
+    }
 
-	public List getEagerCollection2 ()
-	{
-		return this.eagerCollection2;
-	}
+    public List getEagerCollection2() {
+        return this.eagerCollection2;
+    }
 
-	public void setEagerCollection2 (List eagerCollection2)
-	{
-		this.eagerCollection2 = eagerCollection2;
-	}
+    public void setEagerCollection2(List eagerCollection2) {
+        this.eagerCollection2 = eagerCollection2;
+    }
 }

@@ -28,7 +28,7 @@ import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IEmployee;
 import org.apache.openjpa.persistence.models.company.IFullTimeEmployee;
 
-@Entity(name="BAS_Employee")
+@Entity(name = "BAS_Employee")
 public abstract class Employee extends Person implements IEmployee {
     @OneToOne
     private FullTimeEmployee manager;
@@ -52,7 +52,6 @@ public abstract class Employee extends Person implements IEmployee {
         return this.manager;
     }
 
-
     @Override
     public void setCompany(ICompany company) {
         this.company = (Company) company;
@@ -63,7 +62,6 @@ public abstract class Employee extends Person implements IEmployee {
         return this.company;
     }
 
-
     @Override
     public void setTitle(String title) {
         this.title = title;
@@ -73,7 +71,6 @@ public abstract class Employee extends Person implements IEmployee {
     public String getTitle() {
         return this.title;
     }
-
 
     @Override
     public void setHireDate(Date hireDate) {

@@ -27,12 +27,14 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="entity i", schema="delim id2")
+@Table(name = "entity i", schema = "delim id2")
 public class EntityI {
     @Id
     private int id;
+
     private String name;
-    @ManyToMany(mappedBy="entityIs")
+
+    @ManyToMany(mappedBy = "entityIs")
     private Collection<EntityH> entityHs = new HashSet<>();
 
     public EntityI() {}

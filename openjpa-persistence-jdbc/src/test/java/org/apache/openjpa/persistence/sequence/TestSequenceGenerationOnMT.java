@@ -35,12 +35,10 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestSequenceGenerationOnMT extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, GeneratedIdObject.class,
-          "openjpa.Multithreaded", "true");
+        super.setUp(CLEAR_TABLES, GeneratedIdObject.class, "openjpa.Multithreaded", "true");
     }
 
     @Test
@@ -65,15 +63,15 @@ class TestSequenceGenerationOnMT extends SingleEMFTestCase {
             e.printStackTrace();
             fail("Failed " + e);
         }
-
     }
-
 
     public static class Loader implements Callable<Boolean> {
         EntityManager em;
+
         Loader(EntityManager em) {
             this.em = em;
         }
+
         @Override
         public Boolean call() throws Exception {
             GeneratedIdObject pc = new GeneratedIdObject();

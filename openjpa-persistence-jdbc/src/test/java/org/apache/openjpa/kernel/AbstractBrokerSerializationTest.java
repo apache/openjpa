@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
@@ -67,7 +67,6 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
     private static TxListener deserializedTxListener;
     private static int testGlobalBeginCount = 0;
 
-
     private Object id;
 
     @BeforeEach
@@ -77,8 +76,7 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
         testGlobalBeginCount = 0;
         deserializedTxListener = null;
 
-        setUp(getManagedType(), getSecondaryType(), CLEAR_TABLES,
-            "openjpa.EntityManagerFactoryPool", "true");
+        setUp(getManagedType(), getSecondaryType(), CLEAR_TABLES, "openjpa.EntityManagerFactoryPool", "true");
 
         T e = newManagedInstance();
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -107,8 +105,7 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
         assertNotSame(JPAFacadeHelper.toBroker(em), JPAFacadeHelper.toBroker(em2));
         assertSame(em.getEntityManagerFactory(), em2.getEntityManagerFactory());
 
-        assertSame(em2, JPAFacadeHelper.toBroker(em2)
-            .getUserObject(JPAFacadeHelper.EM_KEY));
+        assertSame(em2, JPAFacadeHelper.toBroker(em2).getUserObject(JPAFacadeHelper.EM_KEY));
 
         em.close();
         assertTrue(em2.isOpen());
@@ -124,7 +121,7 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
         assertFalse(em2.getTransaction().isActive());
 
         assertFalse(em2.contains(e));
-        assertEquals(1*graphSize(), em2.getManagedObjects().size());
+        assertEquals(1 * graphSize(), em2.getManagedObjects().size());
         T e2 = em2.find(getManagedType(), id);
         assertEquals(em.getObjectId(e), em2.getObjectId(e2));
 
@@ -160,9 +157,11 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
             em3 = emf.createEntityManager();
             T e3 = em3.find(getManagedType(), id);
             assertEquals(getModifiedValue(e2), getModifiedValue(e3));
-            assertTrue(1 < ((Number) em3.createQuery("select count(o) from "
-                + getManagedType().getName() + " o").getSingleResult())
-                .intValue());
+            assertTrue(1
+                    < ((Number) em3.createQuery("select count(o) from "
+                                            + getManagedType().getName() + " o")
+                                    .getSingleResult())
+                            .intValue());
         } finally {
             close(em);
             close(em2);
@@ -260,10 +259,13 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
     @Test
     void inMemorySavepointsWithNewInstances() {
         OpenJPAEntityManagerFactory emf1 = createEMF(
-            FRESH_EMF,
-            getManagedType(), getSecondaryType(),
-            "openjpa.EntityManagerFactoryPool", "true",
-            "openjpa.SavepointManager", "in-mem");
+                FRESH_EMF,
+                getManagedType(),
+                getSecondaryType(),
+                "openjpa.EntityManagerFactoryPool",
+                "true",
+                "openjpa.SavepointManager",
+                "in-mem");
         OpenJPAEntityManager em = emf1.createEntityManager();
         OpenJPAEntityManager em2 = null;
         try {
@@ -296,10 +298,13 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
     @Test
     void inMemorySavepointsWithModifiedInstances() {
         OpenJPAEntityManagerFactory emf1 = createEMF(
-            FRESH_EMF,
-            getManagedType(), getSecondaryType(),
-            "openjpa.EntityManagerFactoryPool", "true",
-            "openjpa.SavepointManager", "in-mem");
+                FRESH_EMF,
+                getManagedType(),
+                getSecondaryType(),
+                "openjpa.EntityManagerFactoryPool",
+                "true",
+                "openjpa.SavepointManager",
+                "in-mem");
         OpenJPAEntityManager em = emf1.createEntityManager();
         OpenJPAEntityManager em2 = null;
         try {
@@ -338,7 +343,7 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
         T t = em.find(getManagedType(), id);
         assertEquals(0, lifeListener.refreshCount);
         em.refresh(t);
-        assertEquals(1*graphSize(), lifeListener.refreshCount);
+        assertEquals(1 * graphSize(), lifeListener.refreshCount);
         em.getTransaction().begin();
         em.getTransaction().commit();
         em.getTransaction().begin();
@@ -347,18 +352,15 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
 
         OpenJPAEntityManager em2 = deserializeEM(serialize(em));
         assertNotNull(deserializedLifeListener);
-        assertEquals(1* graphSize(),
-            deserializedLifeListener.refreshCount);
+        assertEquals(1 * graphSize(), deserializedLifeListener.refreshCount);
         assertNotSame(lifeListener, deserializedLifeListener);
         T t2 = em2.find(getManagedType(), id);
         em2.refresh(t2);
-        assertEquals(2* graphSize(),
-            deserializedLifeListener.refreshCount);
+        assertEquals(2 * graphSize(), deserializedLifeListener.refreshCount);
 
         // if this is 3*refreshMultiplier(), that means that there are
         // extra registered listeners
-        assertEquals(2* graphSize(), testGlobalRefreshCount);
-
+        assertEquals(2 * graphSize(), testGlobalRefreshCount);
 
         assertNotNull(deserializedTxListener);
         assertEquals(2, deserializedTxListener.beginCount);
@@ -398,10 +400,12 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
     }
 
     void close(EntityManager em) {
-        if (em != null && em.isOpen() && em.getTransaction().isActive())
+        if (em != null && em.isOpen() && em.getTransaction().isActive()) {
             em.getTransaction().rollback();
-        if (em != null && em.isOpen())
+        }
+        if (em != null && em.isOpen()) {
             em.close();
+        }
     }
 
     protected abstract Class<T> getManagedType();
@@ -427,17 +431,12 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
         return null;
     }
 
-    private static class TxListener
-        extends AbstractTransactionListener
-        implements Serializable {
-
+    private static class TxListener extends AbstractTransactionListener implements Serializable {
 
         private static final long serialVersionUID = 1L;
         private int beginCount = 0;
 
-        public TxListener() {
-
-        }
+        public TxListener() {}
 
         @Override
         public void afterBegin(TransactionEvent event) {
@@ -445,17 +444,13 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
             testGlobalBeginCount++;
         }
 
-        private void readObject(ObjectInputStream in)
-            throws ClassNotFoundException, IOException {
+        private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
             in.defaultReadObject();
             deserializedTxListener = this;
         }
     }
 
-    private static class LifeListener
-        extends AbstractLifecycleListener
-        implements Serializable {
-
+    private static class LifeListener extends AbstractLifecycleListener implements Serializable {
 
         private static final long serialVersionUID = 1L;
         private int refreshCount = 0;
@@ -466,8 +461,7 @@ public abstract class AbstractBrokerSerializationTest<T> extends SingleEMFTestCa
             testGlobalRefreshCount++;
         }
 
-        private void readObject(ObjectInputStream in)
-            throws ClassNotFoundException, IOException {
+        private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
             in.defaultReadObject();
             deserializedLifeListener = this;
         }

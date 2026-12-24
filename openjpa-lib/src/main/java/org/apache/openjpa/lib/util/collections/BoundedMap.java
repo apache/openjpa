@@ -43,5 +43,4 @@ public interface BoundedMap<K, V> extends IterableMap<K, V> {
      * @return the maximum number of elements the map can hold
      */
     int maxSize();
-
 }

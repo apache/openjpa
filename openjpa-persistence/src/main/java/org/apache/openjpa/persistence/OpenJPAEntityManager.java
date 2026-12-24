@@ -46,13 +46,13 @@ import org.apache.openjpa.persistence.query.QueryDefinition;
  * @author Abe White
  * @published
  */
-public interface OpenJPAEntityManager
-    extends EntityManager, EntityTransaction /* deprecated */ {
+public interface OpenJPAEntityManager extends EntityManager, EntityTransaction /* deprecated */ {
 
     /**
      * Return the factory that produced this entity manager.
      */
-    @Override OpenJPAEntityManagerFactory getEntityManagerFactory();
+    @Override
+    OpenJPAEntityManagerFactory getEntityManagerFactory();
 
     /**
      * Return the (mutable) fetch plan for loading objects from this
@@ -95,7 +95,8 @@ public interface OpenJPAEntityManager
      * whether or not this EntityManager's transaction is managed. To determine
      * if a given entity instance is managed, use {@link #contains}.
      */
-    @Deprecated boolean isManaged();
+    @Deprecated
+    boolean isManaged();
 
     /**
      * Whether to check for a global transaction upon every managed,
@@ -351,7 +352,8 @@ public interface OpenJPAEntityManager
     // Transactions
     ////////////////
 
-    @Override OpenJPAEntityTransaction getTransaction();
+    @Override
+    OpenJPAEntityTransaction getTransaction();
 
     /**
      * Set a transactional savepoint where operations after this savepoint
@@ -684,15 +686,20 @@ public interface OpenJPAEntityManager
      */
     <T> Extent<T> createExtent(Class<T> cls, boolean subs);
 
-    @Override OpenJPAQuery createQuery(String query);
+    @Override
+    OpenJPAQuery createQuery(String query);
 
-    @Override OpenJPAQuery createNamedQuery(String name);
+    @Override
+    OpenJPAQuery createNamedQuery(String name);
 
-    @Override OpenJPAQuery createNativeQuery(String sql);
+    @Override
+    OpenJPAQuery createNativeQuery(String sql);
 
-    @Override OpenJPAQuery createNativeQuery(String sql, Class resultClass);
+    @Override
+    OpenJPAQuery createNativeQuery(String sql, Class resultClass);
 
-    @Override OpenJPAQuery createNativeQuery(String sql, String resultMapping);
+    @Override
+    OpenJPAQuery createNativeQuery(String sql, String resultMapping);
 
     /**
      * Create a new query from the given one.
@@ -718,7 +725,8 @@ public interface OpenJPAEntityManager
     /**
      * Return the lock mode of the given instance, or null if not locked.
      */
-    @Override LockModeType getLockMode(Object pc);
+    @Override
+    LockModeType getLockMode(Object pc);
 
     /**
      * Ensure that the given instance is locked at the given lock level.
@@ -903,296 +911,337 @@ public interface OpenJPAEntityManager
 
     /**
      * Returns <code>true</code> if <code>pc</code> is a detached object
-	 * (one that can be reattached to a {@link EntityManager} via a call
-	 * to {@link EntityManager#merge}); otherwise returns
-	 * <code>false</code>.
-	 */
-	boolean isDetached (Object o);
+     * (one that can be reattached to a {@link EntityManager} via a call
+     * to {@link EntityManager#merge}); otherwise returns
+     * <code>false</code>.
+     */
+    boolean isDetached(Object o);
 
-	/**
-	 * Returns the current version indicator for <code>o</code>.
-	 */
-	Object getVersion (Object o);
+    /**
+     * Returns the current version indicator for <code>o</code>.
+     */
+    Object getVersion(Object o);
 
     /**
      * @deprecated use the {@link ConnectionRetainMode} enum instead.
      */
-    @Deprecated int CONN_RETAIN_DEMAND =
-        ConnectionRetainModes.CONN_RETAIN_DEMAND;
+    @Deprecated
+    int CONN_RETAIN_DEMAND = ConnectionRetainModes.CONN_RETAIN_DEMAND;
 
     /**
      * @deprecated use the {@link ConnectionRetainMode} enum instead.
      */
-    @Deprecated int CONN_RETAIN_TRANS =
-        ConnectionRetainModes.CONN_RETAIN_TRANS;
+    @Deprecated
+    int CONN_RETAIN_TRANS = ConnectionRetainModes.CONN_RETAIN_TRANS;
 
     /**
      * @deprecated use the {@link ConnectionRetainMode} enum instead.
      */
-    @Deprecated int CONN_RETAIN_ALWAYS =
-        ConnectionRetainModes.CONN_RETAIN_ALWAYS;
+    @Deprecated
+    int CONN_RETAIN_ALWAYS = ConnectionRetainModes.CONN_RETAIN_ALWAYS;
 
     /**
      * @deprecated use the {@link DetachStateType} enum instead.
      */
-    @Deprecated int DETACH_FETCH_GROUPS =
-        DetachState.DETACH_FETCH_GROUPS;
+    @Deprecated
+    int DETACH_FETCH_GROUPS = DetachState.DETACH_FETCH_GROUPS;
 
     /**
      * @deprecated use the {@link DetachStateType} enum instead.
      */
-    @Deprecated int DETACH_FGS = DetachState.DETACH_FGS;
+    @Deprecated
+    int DETACH_FGS = DetachState.DETACH_FGS;
 
     /**
      * @deprecated use the {@link DetachStateType} enum instead.
      */
-    @Deprecated int DETACH_LOADED = DetachState.DETACH_LOADED;
+    @Deprecated
+    int DETACH_LOADED = DetachState.DETACH_LOADED;
 
     /**
      * @deprecated use the {@link DetachStateType} enum instead.
      */
-    @Deprecated int DETACH_ALL = DetachState.DETACH_ALL;
+    @Deprecated
+    int DETACH_ALL = DetachState.DETACH_ALL;
 
     /**
      * @deprecated use the {@link RestoreStateType} enum instead.
      */
-    @Deprecated int RESTORE_NONE = RestoreState.RESTORE_NONE;
+    @Deprecated
+    int RESTORE_NONE = RestoreState.RESTORE_NONE;
 
     /**
      * @deprecated use the {@link RestoreStateType} enum instead.
      */
-    @Deprecated int RESTORE_IMMUTABLE = RestoreState.RESTORE_IMMUTABLE;
+    @Deprecated
+    int RESTORE_IMMUTABLE = RestoreState.RESTORE_IMMUTABLE;
 
     /**
      * @deprecated use the {@link RestoreStateType} enum instead.
      */
-    @Deprecated int RESTORE_ALL = RestoreState.RESTORE_ALL;
+    @Deprecated
+    int RESTORE_ALL = RestoreState.RESTORE_ALL;
 
     /**
      * @deprecated use the {@link AutoDetachType} enum instead.
      */
-    @Deprecated int DETACH_CLOSE = AutoDetach.DETACH_CLOSE;
+    @Deprecated
+    int DETACH_CLOSE = AutoDetach.DETACH_CLOSE;
 
     /**
      * @deprecated use the {@link AutoDetachType} enum instead.
      */
-    @Deprecated int DETACH_COMMIT = AutoDetach.DETACH_COMMIT;
+    @Deprecated
+    int DETACH_COMMIT = AutoDetach.DETACH_COMMIT;
 
     /**
      * @deprecated use the {@link AutoDetachType} enum instead.
      */
-    @Deprecated int DETACH_NONTXREAD = AutoDetach.DETACH_NONTXREAD;
+    @Deprecated
+    int DETACH_NONTXREAD = AutoDetach.DETACH_NONTXREAD;
 
     /**
      * @deprecated use the {@link AutoDetachType} enum instead.
      */
-    @Deprecated int DETACH_ROLLBACK = AutoDetach.DETACH_ROLLBACK;
+    @Deprecated
+    int DETACH_ROLLBACK = AutoDetach.DETACH_ROLLBACK;
 
     /**
      * @deprecated use the {@link AutoClearType} enum instead.
      */
-    @Deprecated int CLEAR_DATASTORE = AutoClear.CLEAR_DATASTORE;
+    @Deprecated
+    int CLEAR_DATASTORE = AutoClear.CLEAR_DATASTORE;
 
     /**
      * @deprecated use the {@link AutoClearType} enum instead.
      */
-    @Deprecated int CLEAR_ALL = AutoClear.CLEAR_ALL;
+    @Deprecated
+    int CLEAR_ALL = AutoClear.CLEAR_ALL;
 
     /**
      * @deprecated use the {@link CallbackMode} enum instead.
      */
-    @Deprecated int CALLBACK_FAIL_FAST =
-        CallbackModes.CALLBACK_FAIL_FAST;
+    @Deprecated
+    int CALLBACK_FAIL_FAST = CallbackModes.CALLBACK_FAIL_FAST;
 
     /**
      * @deprecated use the {@link CallbackMode} enum instead.
      */
-    @Deprecated int CALLBACK_IGNORE = CallbackModes.CALLBACK_IGNORE;
+    @Deprecated
+    int CALLBACK_IGNORE = CallbackModes.CALLBACK_IGNORE;
 
     /**
      * @deprecated use the {@link CallbackMode} enum instead.
      */
-    @Deprecated int CALLBACK_LOG = CallbackModes.CALLBACK_LOG;
+    @Deprecated
+    int CALLBACK_LOG = CallbackModes.CALLBACK_LOG;
 
     /**
      * @deprecated use the {@link CallbackMode} enum instead.
      */
-    @Deprecated int CALLBACK_RETHROW = CallbackModes.CALLBACK_RETHROW;
+    @Deprecated
+    int CALLBACK_RETHROW = CallbackModes.CALLBACK_RETHROW;
 
     /**
      * @deprecated use the {@link CallbackMode} enum instead.
      */
-    @Deprecated int CALLBACK_ROLLBACK = CallbackModes.CALLBACK_ROLLBACK;
+    @Deprecated
+    int CALLBACK_ROLLBACK = CallbackModes.CALLBACK_ROLLBACK;
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated org.apache.openjpa.conf.OpenJPAConfiguration getConfiguration();
+    @Deprecated
+    org.apache.openjpa.conf.OpenJPAConfiguration getConfiguration();
 
     /**
      * @deprecated use {@link #setRestoreState(RestoreStateType)} instead.
      */
-    @Deprecated void setRestoreState(int restore);
+    @Deprecated
+    void setRestoreState(int restore);
 
     /**
      * @deprecated use {@link #setDetachState(DetachStateType)} instead.
      */
-    @Deprecated void setDetachState(int detach);
+    @Deprecated
+    void setDetachState(int detach);
 
     /**
      * @deprecated use {@link #setAutoClear(AutoClearType)} instead.
      */
-    @Deprecated void setAutoClear(int autoClear);
+    @Deprecated
+    void setAutoClear(int autoClear);
 
     /**
      * @deprecated use {@link #setAutoDetach(AutoDetachType)} or
      * {@link #setAutoDetach(java.util.EnumSet)} instead.
      */
-    @Deprecated void setAutoDetach(int autoDetachFlags);
+    @Deprecated
+    void setAutoDetach(int autoDetachFlags);
 
     /**
      * @deprecated use {@link #setAutoDetach(AutoDetachType, boolean)} instead.
      */
-    @Deprecated void setAutoDetach(int flag, boolean on);
+    @Deprecated
+    void setAutoDetach(int flag, boolean on);
 
     /**
      * @deprecated use {@link #isTrackChangesByType()} instead.
      */
-    @Deprecated boolean isLargeTransaction();
+    @Deprecated
+    boolean isLargeTransaction();
 
     /**
      * @deprecated use {@link #setTrackChangesByType(boolean)} instead.
      */
-    @Deprecated void setLargeTransaction(boolean value);
+    @Deprecated
+    void setLargeTransaction(boolean value);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void addTransactionListener(Object listener);
+    @Deprecated
+    void addTransactionListener(Object listener);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void removeTransactionListener(Object listener);
+    @Deprecated
+    void removeTransactionListener(Object listener);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated int getTransactionListenerCallbackMode();
+    @Deprecated
+    int getTransactionListenerCallbackMode();
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void setTransactionListenerCallbackMode(int callbackMode);
+    @Deprecated
+    void setTransactionListenerCallbackMode(int callbackMode);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void addLifecycleListener(Object listener, Class... classes);
+    @Deprecated
+    void addLifecycleListener(Object listener, Class... classes);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void removeLifecycleListener(Object listener);
+    @Deprecated
+    void removeLifecycleListener(Object listener);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated int getLifecycleListenerCallbackMode();
+    @Deprecated
+    int getLifecycleListenerCallbackMode();
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerSPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void setLifecycleListenerCallbackMode(int callbackMode);
+    @Deprecated
+    void setLifecycleListenerCallbackMode(int callbackMode);
 
     /**
      * @deprecated use {@link EntityTransaction#begin}
      * instead: <code>em.getTransaction().begin()</code>
      */
     @Deprecated
-    @Override void begin();
+    @Override
+    void begin();
 
     /**
      * @deprecated use {@link EntityTransaction#commit}
      * instead: <code>em.getTransaction().commit()</code>
      */
     @Deprecated
-    @Override void commit();
+    @Override
+    void commit();
 
     /**
      * @deprecated use {@link EntityTransaction#rollback}
      * instead: <code>em.getTransaction().rollback()</code>
      */
     @Deprecated
-    @Override void rollback();
+    @Override
+    void rollback();
 
     /**
      * @deprecated use {@link EntityTransaction#isActive}
      * instead: <code>em.getTransaction().isActive()</code>
      */
     @Deprecated
-    @Override boolean isActive();
+    @Override
+    boolean isActive();
 
     /**
      * @deprecated use {@link OpenJPAEntityTransaction#commitAndResume} instead:
      * <code>em.getTransaction().commitAndResume()</code>
      */
-    @Deprecated void commitAndResume();
+    @Deprecated
+    void commitAndResume();
 
     /**
      * @deprecated use {@link OpenJPAEntityTransaction#rollbackAndResume}
      * instead: <code>em.getTransaction().rollbackAndResume()</code>
      */
-    @Deprecated void rollbackAndResume();
+    @Deprecated
+    void rollbackAndResume();
 
     /**
      * @deprecated use {@link EntityTransaction#setRollbackOnly}
      * instead: <code>em.getTransaction().setRollbackOnly()</code>
      */
     @Deprecated
-    @Override void setRollbackOnly();
+    @Override
+    void setRollbackOnly();
 
     /**
      * @deprecated use {@link OpenJPAEntityTransaction#setRollbackOnly}
      * instead: <code>em.getTransaction().setRollbackOnly()</code>
      */
-    @Deprecated void setRollbackOnly(Throwable cause);
+    @Deprecated
+    void setRollbackOnly(Throwable cause);
 
     /**
      * @deprecated use {@link OpenJPAEntityTransaction#getRollbackCause}
      * instead: <code>em.getTransaction().getRollbackCause()</code>
      */
-    @Deprecated Throwable getRollbackCause();
+    @Deprecated
+    Throwable getRollbackCause();
 
     /**
      * @deprecated use {@link EntityTransaction#getRollbackOnly}
      * instead: <code>em.getTransaction().getRollbackOnly()</code>
      */
     @Deprecated
-    @Override boolean getRollbackOnly();
+    @Override
+    boolean getRollbackOnly();
 
     /**
      * Gets the QueryBuilder with OpenJPA-extended capabilities.
      *
      * @since 2.0.0
      */
-    @Override OpenJPACriteriaBuilder getCriteriaBuilder();
+    @Override
+    OpenJPACriteriaBuilder getCriteriaBuilder();
 
     /**
      * Get the properties supported by this runtime.
      *
      * @since 2.0.0
-    */
+     */
     Set<String> getSupportedProperties();
-
-
 }

@@ -25,12 +25,12 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MPTZZU")
+@Table(name = "MPTZZU")
 public class Trousers extends Textile implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
-    @Column(name="NU_LNH", length=4)
+
+    @Column(name = "NU_LNH", length = 4)
     private Integer lnhNumber;
 
     public Integer getLnhNumber() {
@@ -40,5 +40,4 @@ public class Trousers extends Textile implements Serializable {
     public void setLnhNumber(Integer aLnhNumber) {
         lnhNumber = aLnhNumber;
     }
-
 }

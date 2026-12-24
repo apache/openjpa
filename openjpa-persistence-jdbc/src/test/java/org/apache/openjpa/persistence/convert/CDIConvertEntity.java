@@ -39,8 +39,7 @@ public class CDIConvertEntity {
     @Column(name = "CONV_CODE")
     private String code;
 
-    public CDIConvertEntity() {
-    }
+    public CDIConvertEntity() {}
 
     public CDIConvertEntity(int id, String name, String code) {
         this.id = id;

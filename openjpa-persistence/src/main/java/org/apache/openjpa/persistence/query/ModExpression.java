@@ -25,16 +25,15 @@ package org.apache.openjpa.persistence.query;
  *
  */
 class ModExpression extends BinaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public ModExpression(ExpressionImpl op, ExpressionImpl op2) {
-		super(op, BinaryFunctionalOperator.MOD, op2);
-	}
+        super(op, BinaryFunctionalOperator.MOD, op2);
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return _op + "(" + ((Visitable)_e1).asExpression(ctx)
-		     + "," + ((Visitable)_e2).asExpression(ctx);
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return _op + "(" + ((Visitable) _e1).asExpression(ctx) + "," + ((Visitable) _e2).asExpression(ctx);
+    }
 }

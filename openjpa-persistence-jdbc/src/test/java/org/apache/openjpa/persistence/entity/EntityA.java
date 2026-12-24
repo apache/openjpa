@@ -31,10 +31,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 
-@Entity(name="oaopeEntityA")
+@Entity(name = "oaopeEntityA")
 public class EntityA implements Serializable {
 
     private static final long serialVersionUID = 0L;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
@@ -45,8 +46,7 @@ public class EntityA implements Serializable {
     @OrderColumn
     private Set<EntityB> services = new LinkedHashSet<>();
 
-    public EntityA() {
-    }
+    public EntityA() {}
 
     public EntityA(String name) {
         this.name = name;

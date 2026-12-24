@@ -35,7 +35,6 @@ import org.jmock.junit5.JUnit5Mockery;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-
 public class TestDB2Dictionary {
     @RegisterExtension
     public Mockery context = new JUnit5Mockery();
@@ -58,8 +57,7 @@ public class TestDB2Dictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 // Wiring, make sure the appropriate mocks are created.
                 oneOf(mockConfiguration).getDataSource(with(equal(sc)));
@@ -105,8 +103,7 @@ public class TestDB2Dictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 // Wiring, make sure the appropriate mocks are created.
                 oneOf(mockConfiguration).getDataSource(with(equal(sc)));
@@ -155,8 +152,7 @@ public class TestDB2Dictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 // both datasources are null for this test.
                 oneOf(mockConfiguration).getDataSource(with(equal(sc)));
@@ -184,8 +180,7 @@ public class TestDB2Dictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 // Wiring, make sure the appropriate mocks are created.
                 oneOf(mockConfiguration).getDataSource(with(equal(sc)));
@@ -228,8 +223,7 @@ public class TestDB2Dictionary {
      */
     @Test
     void connectedConfigurationOnlyUsesMetaData() throws Exception {
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
                 // No activity on the connection other than getting the metadata.
                 allowing(mockConnection).getMetaData();

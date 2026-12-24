@@ -16,27 +16,24 @@
  */
 package org.apache.openjpa.lib.util;
 
-
 /**
  * Various helper methods to deal with Classes
  */
 public final class ClassUtil {
 
-
-    private static final Object[][] _codes = new Object[][]{
-            {byte.class, "byte", "B"},
-            {char.class, "char", "C"},
-            {double.class, "double", "D"},
-            {float.class, "float", "F"},
-            {int.class, "int", "I"},
-            {long.class, "long", "J"},
-            {short.class, "short", "S"},
-            {boolean.class, "boolean", "Z"},
-            {void.class, "void", "V"}
+    private static final Object[][] _codes = new Object[][] {
+        {byte.class, "byte", "B"},
+        {char.class, "char", "C"},
+        {double.class, "double", "D"},
+        {float.class, "float", "F"},
+        {int.class, "int", "I"},
+        {long.class, "long", "J"},
+        {short.class, "short", "S"},
+        {boolean.class, "boolean", "Z"},
+        {void.class, "void", "V"}
     };
 
-    private ClassUtil() {
-    }
+    private ClassUtil() {}
 
     /**
      * Return the class for the given string, correctly handling
@@ -56,8 +53,7 @@ public final class ClassUtil {
      *
      * @throws RuntimeException on load error
      */
-    public static Class toClass(String str, boolean resolve,
-                                ClassLoader loader) {
+    public static Class toClass(String str, boolean resolve, ClassLoader loader) {
         if (str == null) {
             throw new NullPointerException("str == null");
         }
@@ -104,8 +100,7 @@ public final class ClassUtil {
 
         try {
             return Class.forName(str, resolve, loader);
-        }
-        catch (ClassNotFoundException | NoClassDefFoundError e) {
+        } catch (ClassNotFoundException | NoClassDefFoundError e) {
             throw new IllegalArgumentException(e.getMessage());
         }
     }
@@ -141,12 +136,10 @@ public final class ClassUtil {
                         break;
                     }
                 }
-            }
-            else {
-                if (fullName.charAt(fullName.length()-1) == ';') {
+            } else {
+                if (fullName.charAt(fullName.length() - 1) == ';') {
                     fullName = fullName.substring(dims + 1, fullName.length() - 1);
-                }
-                else {
+                } else {
                     fullName = fullName.substring(dims + 1);
                 }
             }
@@ -198,8 +191,7 @@ public final class ClassUtil {
             if (fullName.length() == dims + 1) {
                 // don't care, it's a primitive
                 return "";
-            }
-            else {
+            } else {
                 fullName = fullName.substring(dims + 1);
             }
         }

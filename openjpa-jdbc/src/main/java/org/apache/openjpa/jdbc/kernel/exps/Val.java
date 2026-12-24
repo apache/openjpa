@@ -31,8 +31,7 @@ import org.apache.openjpa.kernel.exps.Value;
  *
  * @author Abe White
  */
-public interface Val
-    extends Value {
+public interface Val extends Value {
 
     /**
      * Initialization flag indicating that this value will be compared to null.
@@ -96,8 +95,7 @@ public interface Val
      * Return the datastore value of the given object in the context of this
      * value.
      */
-    Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val);
+    Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val);
 
     /**
      * Select the data for this value.
@@ -107,8 +105,7 @@ public interface Val
     /**
      * Select just the columns for this value.
      */
-    void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks);
+    void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks);
 
     /**
      * Group by this value.
@@ -118,14 +115,12 @@ public interface Val
     /**
      * Order by this value.
      */
-    void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc);
+    void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc);
 
     /**
      * Load the data for this value.
      */
-    Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException;
+    Object load(ExpContext ctx, ExpState state, Result res) throws SQLException;
 
     /**
      * Calculate and cache the SQL for this value. This method is called
@@ -133,8 +128,7 @@ public interface Val
      *
      * @param other the value being compared to, or null if not a comparison
      */
-    void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState);
+    void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState);
 
     /**
      * Return the number of SQL elements in this value.
@@ -144,55 +138,47 @@ public interface Val
     /**
      * Append the <code>index</code>th SQL element to the given buffer.
      */
-    void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql,
-        int index);
+    void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index);
 
     /**
      * Append the SQL testing whether this value is empty to the given buffer.
      */
-    void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL testing whether this value is not empty to
      * the given buffer.
      */
-    void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL checking the index of this value.
      */
-    void appendIndex(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendIndex(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL checking the type of this value.
      */
-    void appendType(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendType(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL checking the size of this value.
      */
-    void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL testing whether this value is null to the given buffer.
      */
-    void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     /**
      * Append the SQL testing whether this value is not null to the given
      * buffer.
      */
-    void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql);
+    void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql);
 
     int getId();
 
-    @Override Value getSelectAs();
+    @Override
+    Value getSelectAs();
 }

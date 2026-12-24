@@ -35,111 +35,103 @@ import jakarta.persistence.Table;
 import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
 @Entity
-@Table(name="VCS4_REL")
+@Table(name = "VCS4_REL")
 @IdClass(VCS.VCSId.class)
 public class VCS {
 
-	@Id
-	@Column(length = 64)
-	private String vcsId;
+    @Id
+    @Column(length = 64)
+    private String vcsId;
 
-	@ManyToOne
-	@ForeignKey
-	@Id
-	private E e;
+    @ManyToOne
+    @ForeignKey
+    @Id
+    private E e;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.LAZY, mappedBy = "vcs")
-	private Set<VC> vcs = new HashSet<>();
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "vcs")
+    private Set<VC> vcs = new HashSet<>();
 
-	public VCS() {
-	}
+    public VCS() {}
 
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public String getVcsId() {
+        return vcsId;
+    }
 
+    public void setVcsId(String vcsId) {
+        this.vcsId = vcsId;
+    }
 
-	public String getVcsId() {
-		return vcsId;
-	}
+    public E getE() {
+        return e;
+    }
 
+    public void setE(E e) {
+        this.e = e;
+    }
 
-	public void setVcsId(String vcsId) {
-		this.vcsId = vcsId;
-	}
+    public Set<VC> getVcs() {
+        return vcs;
+    }
 
+    public void setVcs(Set<VC> vcs) {
+        this.vcs = vcs;
+    }
 
-	public E getE() {
-		return e;
-	}
+    public void addVC(VC vc) {
+        vcs.add(vc);
+        vc.setVcs(this);
+    }
 
+    public static class VCSId {
+        private String vcsId;
+        private String e;
 
-	public void setE(E e) {
-		this.e = e;
-	}
+        public String getE() {
+            return e;
+        }
 
+        public void setE(String e) {
+            this.e = e;
+        }
 
-	public Set<VC> getVcs() {
-		return vcs;
-	}
+        public String getVcsId() {
+            return vcsId;
+        }
 
+        public void setVcsId(String vcsId) {
+            this.vcsId = vcsId;
+        }
 
-	public void setVcs(Set<VC> vcs) {
-		this.vcs = vcs;
-	}
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || !(obj instanceof VCSId)) {
+                return false;
+            }
+            VCSId id = (VCSId) obj;
+            return (this.getVcsId() == id.getVcsId()
+                            || (this.getVcsId() != null && this.getVcsId().equals(id.getVcsId())))
+                    && (this.getE() == id.getE()
+                            || (this.getE() != null && this.getE().equals(id.getE())));
+        }
 
-	public void addVC(VC vc){
-		vcs.add(vc);
-		vc.setVcs(this);
-	}
-	public static class VCSId{
-		private String vcsId;
-		private String e;
-
-
-		public String getE() {
-			return e;
-		}
-
-		public void setE(String e) {
-			this.e = e;
-		}
-
-		public String getVcsId() {
-			return vcsId;
-		}
-
-		public void setVcsId(String vcsId) {
-			this.vcsId = vcsId;
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null ||  ! (obj instanceof VCSId))
-				return false;
-			VCSId id = (VCSId) obj;
-			return (this.getVcsId() == id.getVcsId() ||
-                (this.getVcsId() != null &&
-                this.getVcsId().equals(id.getVcsId())))
-                && (this.getE() == id.getE() || (this.getE() != null
-                && this.getE().equals(id.getE())));
-		}
-
-		@Override
-		public int hashCode() {
-            return (this.getVcsId() != null ?this.getVcsId().hashCode():0)
-                    ^ (this.getE() != null ? this.getE().hashCode():0);
-		}
-	}
-
+        @Override
+        public int hashCode() {
+            return (this.getVcsId() != null ? this.getVcsId().hashCode() : 0)
+                    ^ (this.getE() != null ? this.getE().hashCode() : 0);
+        }
+    }
 }

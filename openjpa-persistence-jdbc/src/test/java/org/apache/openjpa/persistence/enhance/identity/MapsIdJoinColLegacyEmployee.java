@@ -33,8 +33,7 @@ public class MapsIdJoinColLegacyEmployee {
 
     private String empName;
 
-    public MapsIdJoinColLegacyEmployee() {
-    }
+    public MapsIdJoinColLegacyEmployee() {}
 
     public MapsIdJoinColLegacyEmployee(long id, String empName) {
         this.id = id;

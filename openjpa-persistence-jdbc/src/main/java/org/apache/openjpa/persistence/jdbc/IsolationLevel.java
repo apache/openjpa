@@ -29,7 +29,7 @@ import org.apache.openjpa.persistence.OpenJPAEnum;
  * @since 0.9.7
  * @published
  */
-public enum IsolationLevel implements OpenJPAEnum<IsolationLevel>{
+public enum IsolationLevel implements OpenJPAEnum<IsolationLevel> {
     DEFAULT(-1, "default"),
     NONE(Connection.TRANSACTION_NONE, "none"),
     READ_UNCOMMITTED(Connection.TRANSACTION_READ_UNCOMMITTED, "read-uncommitted", "READ_UNCOMMITTED"),
@@ -50,7 +50,7 @@ public enum IsolationLevel implements OpenJPAEnum<IsolationLevel>{
     }
 
     public static IsolationLevel fromConnectionConstant(int constant) {
-        switch(constant) {
+        switch (constant) {
             case -1:
             case FetchConfiguration.DEFAULT:
                 return DEFAULT;
@@ -71,8 +71,7 @@ public enum IsolationLevel implements OpenJPAEnum<IsolationLevel>{
                 return SERIALIZABLE;
 
             default:
-                throw new IllegalArgumentException(
-                    Integer.valueOf(constant).toString());
+                throw new IllegalArgumentException(Integer.toString(constant));
         }
     }
 
@@ -88,8 +87,10 @@ public enum IsolationLevel implements OpenJPAEnum<IsolationLevel>{
     public static int toKernelConstantFromString(String s) {
         for (IsolationLevel level : IsolationLevel.values()) {
             for (String name : level._names) {
-                if (name.equalsIgnoreCase(s) || String.valueOf(level.toKernelConstant()).equals(s))
+                if (name.equalsIgnoreCase(s)
+                        || String.valueOf(level.toKernelConstant()).equals(s)) {
                     return level.toKernelConstant();
+                }
             }
         }
         throw new IllegalArgumentException(s + " is not a valid name for " + IsolationLevel.class.getName());
@@ -104,5 +105,4 @@ public enum IsolationLevel implements OpenJPAEnum<IsolationLevel>{
     public int convertToKernelConstant(int i) {
         return IsolationLevel.fromConnectionConstant(i).toKernelConstant();
     }
-
 }

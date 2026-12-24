@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.datacache.common.apps;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,42 +27,43 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.MapKey;
 
 @Entity
-public class M2MEntityE  {
-	@Id private int id;
-	private String name;
+public class M2MEntityE {
+    @Id
+    private int id;
 
-	@ManyToMany
-	@MapKey(name="id")
-	private Map<Integer,M2MEntityF> entityf;
+    private String name;
 
-	public M2MEntityE() {
-		entityf = new HashMap<>();
-		name="entitye";
-	}
+    @ManyToMany
+    @MapKey(name = "id")
+    private Map<Integer, M2MEntityF> entityf;
 
-	public Map<Integer,M2MEntityF> getEntityF() {
-		return entityf;
-	}
-	
-	public int getId() {
-		return id;
-	}
-	
-	public void setId(int id) {
-		this.id = id;
-	}
+    public M2MEntityE() {
+        entityf = new HashMap<>();
+        name = "entitye";
+    }
 
-	@Override
-    public String toString(){
-		return "EntityE:"+id;
-	}
+    public Map<Integer, M2MEntityF> getEntityF() {
+        return entityf;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
+    @Override
+    public String toString() {
+        return "EntityE:" + id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

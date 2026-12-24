@@ -69,5 +69,4 @@ public final class UnmodifiableMapEntry<K, V> extends AbstractMapEntry<K, V> imp
     public V setValue(final V value) {
         throw new UnsupportedOperationException("setValue() is not supported");
     }
-
 }

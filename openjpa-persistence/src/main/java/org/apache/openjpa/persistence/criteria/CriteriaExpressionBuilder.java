@@ -72,7 +72,7 @@ class CriteriaExpressionBuilder {
         exps.setContexts(q.getContexts());
 
         evalAccessPaths(exps, factory, q);
-        exps.alias = null;      // String
+        exps.alias = null; // String
         evalDistinct(exps, factory, q);
         evalFetchJoin(exps, factory, q);
         evalCrossJoinRoots(exps, factory, q);
@@ -93,7 +93,7 @@ class CriteriaExpressionBuilder {
     protected void evalAccessPaths(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         Set<ClassMetaData> metas = new HashSet<>();
         for (Root<?> root : q.getRoots()) {
-            metas.add(((AbstractManagedType<?>)root.getModel()).meta);
+            metas.add(((AbstractManagedType<?>) root.getModel()).meta);
             registerJoinedTypes(q, root);
         }
         // A subquery's correlated joins are not reachable from its roots: correlate(Join)
@@ -101,7 +101,7 @@ class CriteriaExpressionBuilder {
         // the subquery then makes are made on that clone. Walk them from the delegator.
         SubqueryImpl<?> delegator = q.getDelegator();
         if (delegator != null) {
-            for (Join<?,?> corr : delegator.getCorrelatedJoins()) {
+            for (Join<?, ?> corr : delegator.getCorrelatedJoins()) {
                 q.addAccessPathMetaData(getFieldMetaData(corr.getAttribute()));
                 registerJoinedTypes(q, corr);
             }
@@ -117,21 +117,21 @@ class CriteriaExpressionBuilder {
      * own joins. A join of a join reads its type just as a join of the root does, so the
      * recursion has to follow the whole join tree.
      */
-    private void registerJoinedTypes(CriteriaQueryImpl<?> q, From<?,?> from) {
-        for (Join<?,?> join : from.getJoins()) {
+    private void registerJoinedTypes(CriteriaQueryImpl<?> q, From<?, ?> from) {
+        for (Join<?, ?> join : from.getJoins()) {
             q.addAccessPathMetaData(getFieldMetaData(join.getAttribute()));
             registerJoinedTypes(q, join);
         }
-        for (Fetch<?,?> fetch : from.getFetches()) {
+        for (Fetch<?, ?> fetch : from.getFetches()) {
             q.addAccessPathMetaData(getFieldMetaData(fetch.getAttribute()));
             if (fetch instanceof From) {
-                registerJoinedTypes(q, (From<?,?>) fetch);
+                registerJoinedTypes(q, (From<?, ?>) fetch);
             }
         }
     }
 
-    private FieldMetaData getFieldMetaData(Attribute<?,?> attr) {
-        return attr instanceof Members.Member ? ((Members.Member<?,?>) attr).fmd : null;
+    private FieldMetaData getFieldMetaData(Attribute<?, ?> attr) {
+        return attr instanceof Members.Member ? ((Members.Member<?, ?>) attr).fmd : null;
     }
 
     /**
@@ -142,8 +142,9 @@ class CriteriaExpressionBuilder {
      */
     protected void evalNavigatedAccessPaths(QueryExpressions exps, CriteriaQueryImpl<?> q) {
         Set<ClassMetaData> navigated = q.getNavigatedAccessPathMetaDatas();
-        if (navigated == null || navigated.isEmpty())
+        if (navigated == null || navigated.isEmpty()) {
             return;
+        }
         Set<ClassMetaData> metas = new HashSet<>(navigated);
         if (exps.accessPath != null) {
             metas.addAll(Arrays.asList(exps.accessPath));
@@ -168,16 +169,16 @@ class CriteriaExpressionBuilder {
         if (treatedRoots != null) {
             for (RootImpl.TreatedRoot<?> treated : treatedRoots) {
                 Value originalPath = treated.getOriginal().toValue(factory, q);
-                exps.filter = Expressions.and(factory,
-                    factory.isInstance(originalPath, treated.getTreatedType()), exps.filter);
+                exps.filter = Expressions.and(
+                        factory, factory.isInstance(originalPath, treated.getTreatedType()), exps.filter);
             }
         }
-        Set<PathImpl.TreatedPath<?,?>> treatedPaths = q.getTreatedPaths();
+        Set<PathImpl.TreatedPath<?, ?>> treatedPaths = q.getTreatedPaths();
         if (treatedPaths != null) {
-            for (PathImpl.TreatedPath<?,?> treated : treatedPaths) {
+            for (PathImpl.TreatedPath<?, ?> treated : treatedPaths) {
                 Value originalPath = q.toOriginalValue(factory, treated);
-                exps.filter = Expressions.and(factory,
-                    factory.isInstance(originalPath, treated.getJavaType()), exps.filter);
+                exps.filter =
+                        Expressions.and(factory, factory.isInstance(originalPath, treated.getJavaType()), exps.filter);
             }
         }
         if (exps.filter == null) {
@@ -204,8 +205,8 @@ class CriteriaExpressionBuilder {
      * term.
      *
      */
-    protected Map<ExpressionImpl<?>, Value> evalOrdering(QueryExpressions exps, ExpressionFactory factory,
-        CriteriaQueryImpl<?> q) {
+    protected Map<ExpressionImpl<?>, Value> evalOrdering(
+            QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         List<Order> orders = q.getOrderList();
         MetamodelImpl model = q.getMetamodel();
         int ordercount = (orders == null) ? 0 : orders.size();
@@ -216,7 +217,7 @@ class CriteriaExpressionBuilder {
         exps.ascending = new boolean[ordercount];
         exps.nullPrecedence = new int[ordercount];
         for (int i = 0; i < ordercount; i++) {
-            OrderImpl order = (OrderImpl)orders.get(i);
+            OrderImpl order = (OrderImpl) orders.get(i);
             ExpressionImpl<?> expr = order.getExpression();
             Value val = Expressions.toValue(expr, factory, q);
             exps.ordering[i] = val;
@@ -226,12 +227,13 @@ class CriteriaExpressionBuilder {
             val.setAlias(alias);
             exps.ascending[i] = order.isAscending();
             Nulls nulls = order.getNullPrecedence();
-            if (nulls == Nulls.FIRST)
+            if (nulls == Nulls.FIRST) {
                 exps.nullPrecedence[i] = QueryExpressions.NULLS_FIRST;
-            else if (nulls == Nulls.LAST)
+            } else if (nulls == Nulls.LAST) {
                 exps.nullPrecedence[i] = QueryExpressions.NULLS_LAST;
-            else
+            } else {
                 exps.nullPrecedence[i] = QueryExpressions.NULLS_DEFAULT;
+            }
             exp2Vals.put(expr, val);
         }
         return exp2Vals;
@@ -243,22 +245,24 @@ class CriteriaExpressionBuilder {
         List<Expression<?>> groups = q.getGroupList();
         MetamodelImpl model = q.getMetamodel();
         PredicateImpl having = q.getGroupRestriction();
-        if (groups == null)
+        if (groups == null) {
             return;
+        }
         int groupByCount = groups.size();
         exps.grouping = new Value[groupByCount];
         for (int i = 0; i < groupByCount; i++) {
             Expression<?> groupBy = groups.get(i);
-            exps.grouping[i] = Expressions.toValue((ExpressionImpl<?>)groupBy, factory, q);
+            exps.grouping[i] = Expressions.toValue((ExpressionImpl<?>) groupBy, factory, q);
         }
 
         exps.having = having == null ? null : q.toRestrictedExpression(factory, having);
     }
 
     protected void evalDistinct(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-        exps.distinct = q.isDistinct() ? QueryExpressions.DISTINCT_TRUE | QueryExpressions.DISTINCT_AUTO
-            : QueryExpressions.DISTINCT_FALSE;
-     }
+        exps.distinct = q.isDistinct()
+                ? QueryExpressions.DISTINCT_TRUE | QueryExpressions.DISTINCT_AUTO
+                : QueryExpressions.DISTINCT_FALSE;
+    }
 
     protected void evalCrossJoinRoots(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         Set<Root<?>> roots = q.getRoots();
@@ -269,7 +273,7 @@ class CriteriaExpressionBuilder {
                 for (Root<?> root : roots) {
                     String alias = q.getAlias(root);
                     Value var = factory.newBoundVariable(alias, AbstractExpressionBuilder.TYPE_OBJECT);
-                    var.setMetaData(((AbstractManagedType<?>)root.getModel()).meta);
+                    var.setMetaData(((AbstractManagedType<?>) root.getModel()).meta);
                     q.registerRoot(root, var);
                 }
             }
@@ -282,21 +286,21 @@ class CriteriaExpressionBuilder {
         PredicateImpl where = q.getRestriction();
         SubqueryImpl<?> subQuery = q.getDelegator();
         org.apache.openjpa.kernel.exps.Expression filter = null;
-        if (subQuery == null || subQuery.getCorrelatedJoins().isEmpty())
+        if (subQuery == null || subQuery.getCorrelatedJoins().isEmpty()) {
             q.assertRoot();
+        }
 
         for (Root<?> root : roots) {
             for (Join<?, ?> join : root.getJoins()) {
-                filter = Expressions.and(factory,
-                    ((ExpressionImpl<?>)join).toKernelExpression(factory, q), filter);
+                filter = Expressions.and(factory, ((ExpressionImpl<?>) join).toKernelExpression(factory, q), filter);
             }
-            ((RootImpl<?>)root).addToContext(factory, model, q);
+            ((RootImpl<?>) root).addToContext(factory, model, q);
         }
         if (subQuery != null) {
-            Set<Join<?,?>> corrJoins = subQuery.getCorrelatedJoins();
-            for (Join<?,?> corrJoin : corrJoins) {
-                filter = Expressions.and(factory, ((ExpressionImpl<?>)corrJoin)
-                    .toKernelExpression(factory, q), filter);
+            Set<Join<?, ?>> corrJoins = subQuery.getCorrelatedJoins();
+            for (Join<?, ?> corrJoin : corrJoins) {
+                filter =
+                        Expressions.and(factory, ((ExpressionImpl<?>) corrJoin).toKernelExpression(factory, q), filter);
             }
         }
 
@@ -309,13 +313,16 @@ class CriteriaExpressionBuilder {
         exps.filter = filter;
     }
 
-    protected void evalProjections(QueryExpressions exps, ExpressionFactory factory, CriteriaQueryImpl<?> q,
-        Map<ExpressionImpl<?>, Value> exp2Vals) {
+    protected void evalProjections(
+            QueryExpressions exps,
+            ExpressionFactory factory,
+            CriteriaQueryImpl<?> q,
+            Map<ExpressionImpl<?>, Value> exp2Vals) {
         List<Selection<?>> selections = q.getSelectionList();
         MetamodelImpl model = q.getMetamodel();
         if (q.isDefaultProjection()) {
             exps.projections = new Value[0];
-            return ;
+            return;
         }
         exps.projections = new Value[selections.size()];
         List<Value> projections = new ArrayList<>();
@@ -341,10 +348,16 @@ class CriteriaExpressionBuilder {
      * @param model of domain entities
      * @param exp2Vals the evaluated kernel values indexed by the Criteria Expressions
      */
-    private void getProjections(QueryExpressions exps, List<Selection<?>> selections,
-        List<Value> projections, List<String> aliases, List<String> clauses,
-        ExpressionFactory factory, CriteriaQueryImpl<?> q, MetamodelImpl model,
-        Map<ExpressionImpl<?>, Value> exp2Vals) {
+    private void getProjections(
+            QueryExpressions exps,
+            List<Selection<?>> selections,
+            List<Value> projections,
+            List<String> aliases,
+            List<String> clauses,
+            ExpressionFactory factory,
+            CriteriaQueryImpl<?> q,
+            MetamodelImpl model,
+            Map<ExpressionImpl<?>, Value> exp2Vals) {
 
         if (selections.size() == 0 && q.getDelegator() != null) { // this is subquery
             Root<?> r = q.getRoot();
@@ -353,11 +366,20 @@ class CriteriaExpressionBuilder {
         }
         for (Selection<?> s : selections) {
             if (s.isCompoundSelection()) {
-                getProjections(exps, s.getCompoundSelectionItems(), projections, aliases,
-                    clauses, factory, q, model, exp2Vals);
+                getProjections(
+                        exps,
+                        s.getCompoundSelectionItems(),
+                        projections,
+                        aliases,
+                        clauses,
+                        factory,
+                        q,
+                        model,
+                        exp2Vals);
             } else {
                 Value val = (exp2Vals != null && exp2Vals.containsKey(s)
-                        ? exp2Vals.get(s) : ((ExpressionImpl<?>)s).toValue(factory, q));
+                        ? exp2Vals.get(s)
+                        : ((ExpressionImpl<?>) s).toValue(factory, q));
                 String alias = s.getAlias();
                 val.setAlias(alias);
                 projections.add(val);
@@ -373,13 +395,14 @@ class CriteriaExpressionBuilder {
         Set<Root<?>> roots = q.getRoots();
         for (Root root : roots) {
             Set<Fetch> fetches = root.getFetches();
-            if (fetches == null)
+            if (fetches == null) {
                 continue;
-            for (Fetch<?,?> fetch : fetches) {
-                String fPath = ((Members.Member<?, ?>)fetch.getAttribute()).fmd.getFullName(false);
+            }
+            for (Fetch<?, ?> fetch : fetches) {
+                String fPath = ((Members.Member<?, ?>) fetch.getAttribute()).fmd.getFullName(false);
                 oPaths.add(fPath);
                 if (fetch.getJoinType() == JoinType.INNER) {
-                   iPaths.add(fPath);
+                    iPaths.add(fPath);
                 }
             }
         }
@@ -405,10 +428,11 @@ class CriteriaExpressionBuilder {
     ResultShape<?> getShape(CriteriaQueryImpl<?> q, ResultShape<?> parent, Selection<?> s) {
         ResultShape<?> result = null;
         Class<?> type = s.getJavaType();
-        if (type == null)
+        if (type == null) {
             type = Object.class;
+        }
         if (s.isCompoundSelection()) {
-            CompoundSelection<?> cs = (CompoundSelection<?>)s;
+            CompoundSelection<?> cs = (CompoundSelection<?>) s;
             result = new ResultShape(s.getJavaType(), CompoundSelections.getFillStrategy(cs));
             List<Selection<?>> terms = cs.getCompoundSelectionItems();
             for (Selection<?> term : terms) {
@@ -418,8 +442,8 @@ class CriteriaExpressionBuilder {
             if (parent.getType().isArray() && q.isMultiselect()) {
                 Class<?> componentType = parent.getType().getComponentType();
                 if (componentType == Tuple.class) {
-                    result = new ResultShape(componentType,
-                         new FillStrategy.Factory(new TupleFactory(s), TupleImpl.PUT), false);
+                    result = new ResultShape(
+                            componentType, new FillStrategy.Factory(new TupleFactory(s), TupleImpl.PUT), false);
                 } else {
                     result = new ResultShape(componentType, new FillStrategy.Assign(), true);
                 }
@@ -439,15 +463,15 @@ class CriteriaExpressionBuilder {
         Class<?> resultClass = q.getResultType();
         ResultShape<?> result = null;
         if (q.isMultiselect()) {
-           result = new ResultShape(resultClass, CompoundSelections.getFillStrategy(q.getSelection()));
-           for (Selection<?> term : selections) {
-               result.nest(getShape(q, result, term));
-           }
+            result = new ResultShape(resultClass, CompoundSelections.getFillStrategy(q.getSelection()));
+            for (Selection<?> term : selections) {
+                result.nest(getShape(q, result, term));
+            }
         } else { // not multiselect
             FillStrategy<?> strategy = new FillStrategy.Assign();
             if (Tuple.class.isAssignableFrom(resultClass)) {
                 TupleFactory factory = new TupleFactory(selections.toArray(new TupleElement[selections.size()]));
-                strategy = new FillStrategy.Factory<>(factory,  TupleImpl.PUT);
+                strategy = new FillStrategy.Factory<>(factory, TupleImpl.PUT);
             }
             result = new ResultShape(resultClass, strategy);
             if (q.getSelectionList() == null) {
@@ -463,5 +487,5 @@ class CriteriaExpressionBuilder {
         }
 
         return result;
-   }
+    }
 }

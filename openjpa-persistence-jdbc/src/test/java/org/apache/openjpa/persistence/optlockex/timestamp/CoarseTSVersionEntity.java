@@ -37,8 +37,7 @@ public class CoarseTSVersionEntity {
 
     private String name;
 
-    public CoarseTSVersionEntity() {
-    }
+    public CoarseTSVersionEntity() {}
 
     public CoarseTSVersionEntity(String id) {
         this.id = id;

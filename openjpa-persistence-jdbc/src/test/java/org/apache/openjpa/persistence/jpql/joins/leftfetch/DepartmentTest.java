@@ -27,38 +27,38 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 
 @Entity
-public class DepartmentTest{
+public class DepartmentTest {
 
     @Id
     private String primaryKey;
 
     @OrderBy("name")
     @OneToMany(mappedBy = "departmentTest")
-	private Set<PersonTest> persons = new HashSet<>();
+    private Set<PersonTest> persons = new HashSet<>();
 
-	private String name;
+    private String name;
 
-	public Set<PersonTest> getPersons() {
-		return persons;
-	}
+    public Set<PersonTest> getPersons() {
+        return persons;
+    }
 
-	public void setPersons(Set<PersonTest> persons) {
-		this.persons = persons;
-	}
+    public void setPersons(Set<PersonTest> persons) {
+        this.persons = persons;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getPrimaryKey() {
-		return this.primaryKey;
-	}
+    public String getPrimaryKey() {
+        return this.primaryKey;
+    }
 
-	public void setPrimaryKey(String primaryKey) {
-		this.primaryKey = primaryKey;
-	}
+    public void setPrimaryKey(String primaryKey) {
+        this.primaryKey = primaryKey;
+    }
 }

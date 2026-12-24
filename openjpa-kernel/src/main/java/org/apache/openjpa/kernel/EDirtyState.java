@@ -34,8 +34,7 @@ class EDirtyState extends PCState {
     }
 
     @Override
-    void beforeFlush(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
+    void beforeFlush(StateManagerImpl context, boolean logical, OpCallbacks call) {
         context.preFlush(logical, call);
     }
 
@@ -106,4 +105,3 @@ class EDirtyState extends PCState {
         return "Embedded-Dirty";
     }
 }
-

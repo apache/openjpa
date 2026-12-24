@@ -18,10 +18,10 @@
  */
 package org.apache.openjpa.junit.jupiter;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @OpenJPASupport
 class OpenJPASupportTest {

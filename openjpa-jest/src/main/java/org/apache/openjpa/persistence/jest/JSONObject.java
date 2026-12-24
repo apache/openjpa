@@ -45,8 +45,8 @@ public class JSONObject implements JSON {
 
     public JSONObject(String type, Object id, boolean ref) {
         _type = type;
-        _id   = id.toString();
-        _ref  = ref;
+        _id = id.toString();
+        _ref = ref;
         _values = new LinkedHashMap<>();
     }
 
@@ -57,6 +57,7 @@ public class JSONObject implements JSON {
     public void write(PrintWriter writer) {
         writer.println(toString());
     }
+
     @Override
     public String toString() {
         return asString(0).toString();
@@ -69,14 +70,12 @@ public class JSONObject implements JSON {
         if (_ref) {
             return buf.append(OBJECT_END);
         }
-        StringBuilder tab = newIndent(indent+1);
+        StringBuilder tab = newIndent(indent + 1);
         for (Map.Entry<String, Object> e : _values.entrySet()) {
             buf.append(FIELD_SEPARATOR).append(NEWLINE);
-            buf.append(tab).append(encodeField(e.getKey(), e.getValue(), indent+1));
+            buf.append(tab).append(encodeField(e.getKey(), e.getValue(), indent + 1));
         }
-        buf.append(NEWLINE)
-           .append(newIndent(indent))
-           .append(OBJECT_END);
+        buf.append(NEWLINE).append(newIndent(indent)).append(OBJECT_END);
         return buf;
     }
 
@@ -88,17 +87,16 @@ public class JSONObject implements JSON {
      */
     private static StringBuilder encodeField(String field, Object value, int indent) {
         return new StringBuilder()
-              .append(quoteFieldName(field))
-              .append(VALUE_SEPARATOR)
-              .append(quoteFieldValue(value, indent));
+                .append(quoteFieldName(field))
+                .append(VALUE_SEPARATOR)
+                .append(quoteFieldValue(value, indent));
     }
 
     private static StringBuilder newIndent(int indent) {
-        char[] tabs = new char[indent*4];
+        char[] tabs = new char[indent * 4];
         Arrays.fill(tabs, SPACE);
         return new StringBuilder().append(tabs);
     }
-
 
     StringBuilder ior() {
         return new StringBuilder(_type).append('-').append(_id);
@@ -117,14 +115,22 @@ public class JSONObject implements JSON {
      * @param o
      */
     private static StringBuilder quoteFieldValue(Object o, int indent) {
-        if (o == null) return new StringBuilder(NULL_LITERAL);
-        if (o instanceof Number) return new StringBuilder(o.toString());
-        if (o instanceof JSON) return ((JSON)o).asString(indent);
+        if (o == null) {
+            return new StringBuilder(NULL_LITERAL);
+        }
+        if (o instanceof Number) {
+            return new StringBuilder(o.toString());
+        }
+        if (o instanceof JSON) {
+            return ((JSON) o).asString(indent);
+        }
         return quoted(o.toString());
     }
 
     private static StringBuilder quoted(Object o) {
-        if (o == null) return new StringBuilder(NULL_LITERAL);
+        if (o == null) {
+            return new StringBuilder(NULL_LITERAL);
+        }
         return new StringBuilder().append(QUOTE).append(o.toString()).append(QUOTE);
     }
 
@@ -149,18 +155,19 @@ public class JSONObject implements JSON {
         @Override
         public StringBuilder asString(int indent) {
             StringBuilder buf = new StringBuilder().append(ARRAY_START);
-            StringBuilder tab = JSONObject.newIndent(indent+1);
+            StringBuilder tab = JSONObject.newIndent(indent + 1);
             for (Object o : _members) {
-                if (buf.length() > 1) buf.append(MEMBER_SEPARATOR);
+                if (buf.length() > 1) {
+                    buf.append(MEMBER_SEPARATOR);
+                }
                 buf.append(NEWLINE).append(tab);
-                if (o instanceof JSON)
-                    buf.append(((JSON)o).asString(indent+1));
-                else
+                if (o instanceof JSON) {
+                    buf.append(((JSON) o).asString(indent + 1));
+                } else {
                     buf.append(o);
+                }
             }
-            buf.append(NEWLINE)
-               .append(JSONObject.newIndent(indent))
-               .append(ARRAY_END);
+            buf.append(NEWLINE).append(JSONObject.newIndent(indent)).append(ARRAY_END);
 
             return buf;
         }
@@ -174,10 +181,10 @@ public class JSONObject implements JSON {
      *
      */
     public static class KVMap implements JSON {
-        private Map<Object,Object> _entries = new LinkedHashMap<>();
+        private Map<Object, Object> _entries = new LinkedHashMap<>();
 
         public void put(Object k, Object v) {
-            _entries.put(k,v);
+            _entries.put(k, v);
         }
 
         @Override
@@ -188,28 +195,27 @@ public class JSONObject implements JSON {
         @Override
         public StringBuilder asString(int indent) {
             StringBuilder buf = new StringBuilder().append(ARRAY_START);
-            StringBuilder tab = JSONObject.newIndent(indent+1);
+            StringBuilder tab = JSONObject.newIndent(indent + 1);
             for (Map.Entry<Object, Object> e : _entries.entrySet()) {
-                if (buf.length() > 1) buf.append(MEMBER_SEPARATOR);
+                if (buf.length() > 1) {
+                    buf.append(MEMBER_SEPARATOR);
+                }
                 buf.append(NEWLINE).append(tab);
                 Object key = e.getKey();
                 if (key instanceof JSON) {
-                    buf.append(((JSON)key).asString(indent+1));
+                    buf.append(((JSON) key).asString(indent + 1));
                 } else {
                     buf.append(key);
                 }
                 buf.append(VALUE_SEPARATOR);
                 Object value = e.getValue();
                 if (value instanceof JSON) {
-                    buf.append(((JSON)value).asString(indent+2));
+                    buf.append(((JSON) value).asString(indent + 2));
                 } else {
                     buf.append(value);
                 }
-
             }
-            buf.append(NEWLINE)
-               .append(JSONObject.newIndent(indent))
-               .append(ARRAY_END);
+            buf.append(NEWLINE).append(JSONObject.newIndent(indent)).append(ARRAY_END);
             return buf;
         }
     }
@@ -218,7 +224,7 @@ public class JSONObject implements JSON {
         JSONObject o = new JSONObject("Person", 1234, false);
         JSONObject r = new JSONObject("Person", 1234, true);
         JSONObject f = new JSONObject("Person", 2345, false);
-        Array  a = new Array();
+        Array a = new Array();
         a.add(f);
         a.add(3456);
         a.add(null);
@@ -239,8 +245,8 @@ public class JSONObject implements JSON {
         o.set("friend", f);
         o.set("friends", a);
         o.set("map", map);
-        // START - ALLOW PRINT STATEMENTS
+        // spotless:off
         System.err.println(o);
-        // STOP - ALLOW PRINT STATEMENTS
+        // spotless:on
     }
 }

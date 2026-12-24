@@ -38,43 +38,42 @@ import org.junit.jupiter.api.Test;
 public class TestMultiColumnVersion extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(MultiColumnVersionPC.class, MultiColumnSecondaryVersionPC.class,
-        		CLEAR_TABLES);
+        setUp(MultiColumnVersionPC.class, MultiColumnSecondaryVersionPC.class, CLEAR_TABLES);
     }
 
     @Test
     void versionStrategyIsSet() {
-    	assertStrategy(MultiColumnVersionPC.class);
-    	assertStrategy(MultiColumnSecondaryVersionPC.class);
+        assertStrategy(MultiColumnVersionPC.class);
+        assertStrategy(MultiColumnSecondaryVersionPC.class);
     }
 
     public void assertStrategy(Class cls) {
-    	ClassMapping mapping = getMapping(cls);
-    	assertNotNull(mapping.getVersion());
+        ClassMapping mapping = getMapping(cls);
+        assertNotNull(mapping.getVersion());
         assertInstanceOf(MultiColumnVersionStrategy.class, mapping.getVersion().getStrategy());
     }
 
     @Test
     void versionOnPersistAndUpdateForSingleTable() {
-    	OpenJPAEntityManager em = emf.createEntityManager();
-    	em.getTransaction().begin();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
         MultiColumnVersionPC pc = new MultiColumnVersionPC();
         assertNull(em.getVersion(pc));
         em.persist(pc);
         em.getTransaction().commit();
-        assertVersionEquals(new Number[]{1,1, 1.0f}, em.getVersion(pc));
+        assertVersionEquals(new Number[] {1, 1, 1.0f}, em.getVersion(pc));
 
-    	em.getTransaction().begin();
-    	pc.setName("updated");
-    	em.merge(pc);
+        em.getTransaction().begin();
+        pc.setName("updated");
+        em.merge(pc);
         em.getTransaction().commit();
-        assertVersionEquals(new Number[]{2,2, 2.0f}, em.getVersion(pc));
+        assertVersionEquals(new Number[] {2, 2, 2.0f}, em.getVersion(pc));
         em.close();
     }
 
     @Test
     void concurrentOptimisticUpdateFailsForSingleTable() {
-    	OpenJPAEntityManager em1 = emf.createEntityManager();
+        OpenJPAEntityManager em1 = emf.createEntityManager();
         em1.getTransaction().begin();
         OpenJPAEntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
@@ -84,7 +83,6 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
         em1.getTransaction().commit();
         em1.getTransaction().begin();
         Object oid = em1.getObjectId(pc1);
-
 
         MultiColumnVersionPC pc2 = em2.find(MultiColumnVersionPC.class, oid);
         assertVersionEquals(em1.getVersion(pc1), em2.getVersion(pc2));
@@ -105,7 +103,7 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
 
     @Test
     void concurrentOptimisticReadSucceedsForSingleTable() {
-    	OpenJPAEntityManager em1 = emf.createEntityManager();
+        OpenJPAEntityManager em1 = emf.createEntityManager();
         em1.getTransaction().begin();
         OpenJPAEntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
@@ -115,7 +113,6 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
         em1.getTransaction().commit();
         em1.getTransaction().begin();
         Object oid = em1.getObjectId(pc1);
-
 
         MultiColumnVersionPC pc2 = em2.find(MultiColumnVersionPC.class, oid);
         assertVersionEquals(em1.getVersion(pc1), em2.getVersion(pc2));
@@ -128,38 +125,36 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
 
     @Test
     void versionOnPersistAndUpdateForMultiTable() {
-    	OpenJPAEntityManager em = emf.createEntityManager();
-    	em.getTransaction().begin();
-    	MultiColumnSecondaryVersionPC pc = new MultiColumnSecondaryVersionPC();
+        OpenJPAEntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        MultiColumnSecondaryVersionPC pc = new MultiColumnSecondaryVersionPC();
         assertNull(em.getVersion(pc));
         em.persist(pc);
         em.getTransaction().commit();
-        assertVersionEquals(new Number[]{1,1,1,1}, em.getVersion(pc));
+        assertVersionEquals(new Number[] {1, 1, 1, 1}, em.getVersion(pc));
 
-    	em.getTransaction().begin();
-    	pc.setName("updated");
-    	em.merge(pc);
+        em.getTransaction().begin();
+        pc.setName("updated");
+        em.merge(pc);
         em.getTransaction().commit();
-        assertVersionEquals(new Number[]{2,2,2,2}, em.getVersion(pc));
+        assertVersionEquals(new Number[] {2, 2, 2, 2}, em.getVersion(pc));
         em.close();
     }
 
     @Test
     void concurrentOptimisticUpdateFailsForMultiTable() {
-    	OpenJPAEntityManager em1 = emf.createEntityManager();
+        OpenJPAEntityManager em1 = emf.createEntityManager();
         em1.getTransaction().begin();
         OpenJPAEntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
 
-    	MultiColumnSecondaryVersionPC pc1 = new MultiColumnSecondaryVersionPC();
+        MultiColumnSecondaryVersionPC pc1 = new MultiColumnSecondaryVersionPC();
         em1.persist(pc1);
         em1.getTransaction().commit();
         em1.getTransaction().begin();
         Object oid = em1.getObjectId(pc1);
 
-
-        MultiColumnSecondaryVersionPC pc2 =
-            em2.find(MultiColumnSecondaryVersionPC.class, oid);
+        MultiColumnSecondaryVersionPC pc2 = em2.find(MultiColumnSecondaryVersionPC.class, oid);
         assertVersionEquals(em1.getVersion(pc1), em2.getVersion(pc2));
 
         pc1.setName("Updated in em1");
@@ -178,20 +173,18 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
 
     @Test
     void concurrentOptimisticReadSucceedsForMultiTable() {
-    	OpenJPAEntityManager em1 = emf.createEntityManager();
+        OpenJPAEntityManager em1 = emf.createEntityManager();
         em1.getTransaction().begin();
         OpenJPAEntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
 
-    	MultiColumnSecondaryVersionPC pc1 = new MultiColumnSecondaryVersionPC();
+        MultiColumnSecondaryVersionPC pc1 = new MultiColumnSecondaryVersionPC();
         em1.persist(pc1);
         em1.getTransaction().commit();
         em1.getTransaction().begin();
         Object oid = em1.getObjectId(pc1);
 
-
-    	MultiColumnSecondaryVersionPC pc2 =
-    	    em2.find(MultiColumnSecondaryVersionPC.class, oid);
+        MultiColumnSecondaryVersionPC pc2 = em2.find(MultiColumnSecondaryVersionPC.class, oid);
         assertVersionEquals(em1.getVersion(pc1), em2.getVersion(pc2));
 
         em1.getTransaction().commit();
@@ -201,19 +194,17 @@ public class TestMultiColumnVersion extends SingleEMFTestCase {
     }
 
     static void assertVersionEquals(Object expected, Object actual) {
-    	assertTrue(expected.getClass().isArray());
-    	assertTrue(actual.getClass().isArray());
-    	assertEquals(Array.getLength(expected), Array.getLength(actual));
-    	int n = Array.getLength(expected);
-    	for (int i = 0; i < n; i++) {
-    		Object v1 = Array.get(expected, i);
-    		Object v2 = Array.get(actual, i);
-    		// exact equality may fail on non-integral values
-    		assertTrue(Math.abs(((Number)v1).doubleValue()
-       		            - ((Number)v2).doubleValue())
-       		    < 0.01,
-       		    "element " + i + " mismatch. Expeceted: " +
-       		    v1 + " actual: " + v2);
-    	}
+        assertTrue(expected.getClass().isArray());
+        assertTrue(actual.getClass().isArray());
+        assertEquals(Array.getLength(expected), Array.getLength(actual));
+        int n = Array.getLength(expected);
+        for (int i = 0; i < n; i++) {
+            Object v1 = Array.get(expected, i);
+            Object v2 = Array.get(actual, i);
+            // exact equality may fail on non-integral values
+            assertTrue(
+                    Math.abs(((Number) v1).doubleValue() - ((Number) v2).doubleValue()) < 0.01,
+                    "element " + i + " mismatch. Expeceted: " + v1 + " actual: " + v2);
+        }
     }
 }

@@ -36,91 +36,106 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="TCUS")
+@Table(name = "TCUS")
 public class Customer {
 
     @Embeddable
-	public static class CustomerKey implements Serializable {
-		
+    public static class CustomerKey implements Serializable {
+
         private static final long serialVersionUID = 1L;
         public String cyCode;
-		public int id;
+        public int id;
 
-		public CustomerKey(){}
+        public CustomerKey() {}
 
-		public  CustomerKey(String cc, int id){
-			cyCode=cc;
-			this.id=id;
-		}
+        public CustomerKey(String cc, int id) {
+            cyCode = cc;
+            this.id = id;
+        }
 
-		@Override
+        @Override
         public String toString() {
-			return cyCode+"/"+id;
-		}
-		@Override
-		public boolean equals(Object obj){
-			if (obj==this) return true;
-			if ( ! (obj instanceof CustomerKey) ) return false;
-			CustomerKey key = (CustomerKey)obj;
-			if (key.cyCode.equals(this.cyCode) &&
-					key.id==this.id) return true;
-			return false;
-		}
+            return cyCode + "/" + id;
+        }
 
-		@Override
-		public int hashCode() {
-			return this.cyCode.hashCode()
-				^ this.id;
-		}
-	}
+        @Override
+        public boolean equals(Object obj) {
+            if (obj == this) {
+                return true;
+            }
+            if (!(obj instanceof CustomerKey)) {
+                return false;
+            }
+            CustomerKey key = (CustomerKey) obj;
+            if (key.cyCode.equals(this.cyCode) && key.id == this.id) {
+                return true;
+            }
+            return false;
+        }
 
-	public enum CreditRating { POOR, GOOD, EXCELLENT }
+        @Override
+        public int hashCode() {
+            return this.cyCode.hashCode() ^ this.id;
+        }
+    }
+
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 
     @EmbeddedId
-	 CustomerKey cid;
-	@Column(length=30)
-    @Basic
-	 String name;
-	@Enumerated(EnumType.STRING)
-    @Basic
-	 CreditRating creditRating;
-	@Version
-	 long version;
+    CustomerKey cid;
 
-    @OneToMany(fetch=FetchType.EAGER, mappedBy="customer")
+    @Column(length = 30)
+    @Basic
+    String name;
+
+    @Enumerated(EnumType.STRING)
+    @Basic
+    CreditRating creditRating;
+
+    @Version
+    long version;
+
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "customer")
     private Collection<Order> orders = new ArrayList<>();
 
-    @OneToMany(mappedBy="cust")
+    @OneToMany(mappedBy = "cust")
     private List<Account> accounts = new ArrayList<>();
 
-	public Customer() {}
+    public Customer() {}
 
-	public Customer(CustomerKey cid, String name, CreditRating rating){
-		this.cid=cid;
-		this.name=name;
-		this.creditRating=rating;
-	}
+    public Customer(CustomerKey cid, String name, CreditRating rating) {
+        this.cid = cid;
+        this.name = name;
+        this.creditRating = rating;
+    }
 
+    public String getName() {
+        return name;
+    }
 
-	public String getName() {
-		return name;
-	}
-	public void setName(String name) {
-		this.name = name;
-	}
-	public CreditRating getRating() {
-		return creditRating;
-	}
-	public void setRating(CreditRating rating) {
-		this.creditRating = rating;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Collection<Order> getOrders() {
-		return orders;
-	}
-	public void setOrders(Collection<Order> orders) {
-		this.orders = orders;
-	}
+    public CreditRating getRating() {
+        return creditRating;
+    }
+
+    public void setRating(CreditRating rating) {
+        this.creditRating = rating;
+    }
+
+    public Collection<Order> getOrders() {
+        return orders;
+    }
+
+    public void setOrders(Collection<Order> orders) {
+        this.orders = orders;
+    }
 
     public List<Account> getAccounts() {
         return accounts;
@@ -130,17 +145,16 @@ public class Customer {
         this.accounts = accounts;
     }
 
-	@Override
+    @Override
     public String toString() {
-		return "Customer:"+cid+" name:"+name;
-	}
+        return "Customer:" + cid + " name:" + name;
+    }
 
-	public CustomerKey getCid() {
-		return cid;
-	}
+    public CustomerKey getCid() {
+        return cid;
+    }
 
-	public void setCid(CustomerKey cid) {
-		this.cid = cid;
-	}
+    public void setCid(CustomerKey cid) {
+        this.cid = cid;
+    }
 }
-

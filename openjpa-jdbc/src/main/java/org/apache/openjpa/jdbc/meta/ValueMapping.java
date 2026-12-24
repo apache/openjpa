@@ -38,8 +38,7 @@ import org.apache.openjpa.meta.ValueMetaData;
  * @author Abe White
  * @since 0.4.0
  */
-public interface ValueMapping
-    extends ValueMetaData, MetaDataContext, Serializable {
+public interface ValueMapping extends ValueMetaData, MetaDataContext, Serializable {
 
     /**
      * Standard forward join.
@@ -176,23 +175,20 @@ public interface ValueMapping
      * Sets this value's foreign key to the given related object. The object
      * may be null.
      */
-    void setForeignKey(Row row, OpenJPAStateManager rel)
-        throws SQLException;
+    void setForeignKey(Row row, OpenJPAStateManager rel) throws SQLException;
 
     /**
      * Sets this value's foreign key to the given related object. The object
      * may be null. If the object is one of2or more foreign keys with the
      * same target, the targetNumber specifies the one to set.
      */
-    void setForeignKey(Row row, OpenJPAStateManager rel, int targetNumber)
-        throws SQLException;
+    void setForeignKey(Row row, OpenJPAStateManager rel, int targetNumber) throws SQLException;
 
     /**
      * Sets this value's foreign key to the given related object. The object
      * may be null.
      */
-    void whereForeignKey(Row row, OpenJPAStateManager rel)
-        throws SQLException;
+    void whereForeignKey(Row row, OpenJPAStateManager rel) throws SQLException;
 
     /**
      * Return all independently-mapped joinable types for this value, depending
@@ -260,7 +256,8 @@ public interface ValueMapping
      * must be set before calling this method.
      * @deprecated
      */
-    @Deprecated void mapConstraints(String name, boolean adapt);
+    @Deprecated
+    void mapConstraints(String name, boolean adapt);
 
     /**
      * Map indexes and constraints for this value, using the current

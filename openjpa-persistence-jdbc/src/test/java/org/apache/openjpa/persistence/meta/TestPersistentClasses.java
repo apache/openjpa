@@ -39,23 +39,19 @@ public class TestPersistentClasses extends AbstractTestCase {
         super("metacactusapp");
     }
 
-    private void assertClass(Class cls, OpenJPAConfiguration conf,
-        boolean shouldExist) {
+    private void assertClass(Class cls, OpenJPAConfiguration conf, boolean shouldExist) {
         assertClass(cls.getName(), conf, shouldExist);
     }
 
-    private void assertClass(String clsName, OpenJPAConfiguration conf,
-        boolean shouldExist) {
+    private void assertClass(String clsName, OpenJPAConfiguration conf, boolean shouldExist) {
 
-        Collection names = conf.getMetaDataRepositoryInstance().
-            getPersistentTypeNames(false, null);
+        Collection names = conf.getMetaDataRepositoryInstance().getPersistentTypeNames(false, null);
 
-        if (shouldExist)
-            assertTrue(names.contains(clsName), "expected element " + clsName + " was not found in "
-                + names);
-        else
-            assertFalse(names.contains(clsName), "unexpected element " + clsName + " was found in "
-                + names);
+        if (shouldExist) {
+            assertTrue(names.contains(clsName), "expected element " + clsName + " was not found in " + names);
+        } else {
+            assertFalse(names.contains(clsName), "unexpected element " + clsName + " was found in " + names);
+        }
     }
 
     @Test
@@ -65,10 +61,10 @@ public class TestPersistentClasses extends AbstractTestCase {
         map.put("openjpa.MetaDataFactory", "jpa");
         OpenJPAEntityManagerFactory pmf = getEmf(map);
 
-        assertNull(((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration()
-            .getMetaDataRepositoryInstance().
-
-            getPersistentTypeNames(false, null));
+        assertNull(((OpenJPAEntityManagerFactorySPI) pmf)
+                .getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getPersistentTypeNames(false, null));
 
         pmf.close();
     }
@@ -76,18 +72,14 @@ public class TestPersistentClasses extends AbstractTestCase {
     @Test
     void jpaClasspathScanner() {
         Map map = new HashMap();
-        map.put("openjpa.MetaDataFactory",
-                "jpa(ClasspathScan=src;jdk1.5-test)");
+        map.put("openjpa.MetaDataFactory", "jpa(ClasspathScan=src;jdk1.5-test)");
         OpenJPAEntityManagerFactory pmf = getEmf(map);
 
-        assertClass(RuntimeTest1.class,
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
+        assertClass(RuntimeTest1.class, ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
 
-        assertClass(RuntimeTest2.class,
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
+        assertClass(RuntimeTest2.class, ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
 
-        assertClass("openjpa.meta.GenericFields",
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
+        assertClass("openjpa.meta.GenericFields", ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
 
         pmf.close();
     }
@@ -97,21 +89,18 @@ public class TestPersistentClasses extends AbstractTestCase {
 
         Map map = new HashMap();
 
-        map.put("openjpa.MetaDataFactory",
-            "jpa(Types=org.apache.openjpa.persistence.kernel.RuntimeTest1;" +
-                "org.apache.openjpa.persistence.kernel.RuntimeTest2)");
+        map.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types=org.apache.openjpa.persistence.kernel.RuntimeTest1;"
+                        + "org.apache.openjpa.persistence.kernel.RuntimeTest2)");
 
         OpenJPAEntityManagerFactory pmf = getEmf(map);
-        assertClass(RuntimeTest1.class,
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
+        assertClass(RuntimeTest1.class, ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
 
-        assertClass(RuntimeTest2.class,
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
+        assertClass(RuntimeTest2.class, ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), true);
 
-        assertClass(RuntimeTest3.class,
-            ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
+        assertClass(RuntimeTest3.class, ((OpenJPAEntityManagerFactorySPI) pmf).getConfiguration(), false);
 
         pmf.close();
     }
 }
-

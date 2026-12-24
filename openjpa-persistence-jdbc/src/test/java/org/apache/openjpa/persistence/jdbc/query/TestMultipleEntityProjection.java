@@ -49,31 +49,30 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestMultipleEntityProjection extends SingleEMFTestCase {
-	private static boolean INNER_JOIN = true;
-	private static String[][] MAGAZINE_PUBLISHER_NAME_PAIRS = {
-		new String[] {"Times",      "Publisher-0"},
-		new String[] {"Times Life", "Publisher-1"},
-		new String[] {"Times Kid",  null},
-		new String[] {"Newsweek",   "Publisher-3"},
-		new String[] {"People",     null},
-		new String[] {"Nature",     "Publisher-5"},
-		new String[] {"MIT Review", "Publisher-6"},
-		new String[] {"Wired",      "Publisher-7"},
-
-	};
+    private static boolean INNER_JOIN = true;
+    private static String[][] MAGAZINE_PUBLISHER_NAME_PAIRS = {
+        new String[] {"Times", "Publisher-0"},
+        new String[] {"Times Life", "Publisher-1"},
+        new String[] {"Times Kid", null},
+        new String[] {"Newsweek", "Publisher-3"},
+        new String[] {"People", null},
+        new String[] {"Nature", "Publisher-5"},
+        new String[] {"MIT Review", "Publisher-6"},
+        new String[] {"Wired", "Publisher-7"},
+    };
 
     @BeforeEach
     public void setUp() {
-		super.setUp(CLEAR_TABLES, Magazine.class, Publisher.class);
-		createData();
-	}
+        super.setUp(CLEAR_TABLES, Magazine.class, Publisher.class);
+        createData();
+    }
 
-	/**
-	 * Create Magazine and associate Publisher unless its name is null.
-	 */
-	void createData() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
+    /**
+     * Create Magazine and associate Publisher unless its name is null.
+     */
+    void createData() {
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
         for (String[] magazinePublisherNamePair : MAGAZINE_PUBLISHER_NAME_PAIRS) {
             String magName = magazinePublisherNamePair[0];
             String pubName = magazinePublisherNamePair[1];
@@ -87,8 +86,7 @@ class TestMultipleEntityProjection extends SingleEMFTestCase {
                     DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
                     Date date = df.parse("2001-01-01");
                     mag.setDatePublished(date);
-                }
-                catch (ParseException e) {
+                } catch (ParseException e) {
                     mag.setDatePublished(null);
                 }
                 mag.setTsPublished(new Timestamp(System.currentTimeMillis() - 100000));
@@ -97,118 +95,115 @@ class TestMultipleEntityProjection extends SingleEMFTestCase {
             }
             em.persist(mag);
         }
-		em.getTransaction().commit();
-	}
+        em.getTransaction().commit();
+    }
 
     @Test
     void multipleEntitiesInProjectionUsingOuterJoin() {
-		String jpql = "select m, p " +
-		              "from Magazine m left outer join m.publisher p " +
-                      "where ((:useName = false) or (m.name like :name))";
-		EntityManager em = emf.createEntityManager();
-		Query query = em.createQuery(jpql);
+        String jpql = "select m, p " + "from Magazine m left outer join m.publisher p "
+                + "where ((:useName = false) or (m.name like :name))";
+        EntityManager em = emf.createEntityManager();
+        Query query = em.createQuery(jpql);
 
-		String magKey = "Times";
-		query.setParameter("useName", true);
-		query.setParameter("name", '%'+magKey+'%');
+        String magKey = "Times";
+        query.setParameter("useName", true);
+        query.setParameter("name", '%' + magKey + '%');
 
-		List result = query.getResultList();
+        List result = query.getResultList();
 
         int expecetedCount = getExpecetedResultCount(magKey, !INNER_JOIN);
-		assertFalse(result.isEmpty());
-		assertEquals(expecetedCount, result.size());
-		for (Object o : result) {
+        assertFalse(result.isEmpty());
+        assertEquals(expecetedCount, result.size());
+        for (Object o : result) {
             assertInstanceOf(Object[].class, o);
-			Object[] row = (Object[])o;
-			assertEquals(2, row.length);
+            Object[] row = (Object[]) o;
+            assertEquals(2, row.length);
             assertInstanceOf(Magazine.class, row[0]);
             assertTrue(row[1] == null || row[1] instanceof Publisher);
-			assertNotNull(row[0]);
-			assertEquals(((Magazine)row[0]).getPublisher(), row[1]);
-		}
-	}
+            assertNotNull(row[0]);
+            assertEquals(((Magazine) row[0]).getPublisher(), row[1]);
+        }
+    }
 
     @Test
     void multipleEntitiesInProjectionUsingInnerJoin() {
-		String jpql = "select m, p " +
-		              "from Magazine m inner join m.publisher p " +
-                      "where ((:useName = false) or (m.name like :name))";
-		EntityManager em = emf.createEntityManager();
-		Query query = em.createQuery(jpql);
+        String jpql = "select m, p " + "from Magazine m inner join m.publisher p "
+                + "where ((:useName = false) or (m.name like :name))";
+        EntityManager em = emf.createEntityManager();
+        Query query = em.createQuery(jpql);
 
-		String magKey = "Times";
-		query.setParameter("useName", true);
-		query.setParameter("name", '%'+magKey+'%');
+        String magKey = "Times";
+        query.setParameter("useName", true);
+        query.setParameter("name", '%' + magKey + '%');
 
-		List result = query.getResultList();
+        List result = query.getResultList();
 
         int expecetedCount = getExpecetedResultCount(magKey, INNER_JOIN);
-		assertFalse(result.isEmpty());
-		assertEquals(expecetedCount, result.size());
-		for (Object o : result) {
+        assertFalse(result.isEmpty());
+        assertEquals(expecetedCount, result.size());
+        for (Object o : result) {
             assertInstanceOf(Object[].class, o);
-			Object[] row = (Object[])o;
-			assertEquals(2, row.length);
+            Object[] row = (Object[]) o;
+            assertEquals(2, row.length);
             assertInstanceOf(Magazine.class, row[0]);
             assertInstanceOf(Publisher.class, row[1]);
-			assertNotNull(row[0]);
-			assertNotNull(row[1]);
-			assertEquals(((Magazine)row[0]).getPublisher(), row[1]);
-		}
-	}
+            assertNotNull(row[0]);
+            assertNotNull(row[1]);
+            assertEquals(((Magazine) row[0]).getPublisher(), row[1]);
+        }
+    }
 
     @Test
     void aggregateExpressionInHavingExpression() {
-        String jpql = "select m.publisher, max(m.datePublished) " +
-                      "from Magazine m group by m.publisher " +
-					  "having max(m.datePublished) is null";
+        String jpql = "select m.publisher, max(m.datePublished) " + "from Magazine m group by m.publisher "
+                + "having max(m.datePublished) is null";
 
-		EntityManager em = emf.createEntityManager();
-		Query query = em.createQuery(jpql);
-		List result = query.getResultList();
-		assertTrue(result.isEmpty());
+        EntityManager em = emf.createEntityManager();
+        Query query = em.createQuery(jpql);
+        List result = query.getResultList();
+        assertTrue(result.isEmpty());
 
-        jpql = "select m.publisher, max(m.datePublished) " +
-		       "from Magazine m group by m.publisher " +
-		       "having max(m.tsPublished) = CURRENT_TIMESTAMP";
-		query = em.createQuery(jpql);
-		result = query.getResultList();
-		assertTrue(result.isEmpty());
+        jpql = "select m.publisher, max(m.datePublished) " + "from Magazine m group by m.publisher "
+                + "having max(m.tsPublished) = CURRENT_TIMESTAMP";
+        query = em.createQuery(jpql);
+        result = query.getResultList();
+        assertTrue(result.isEmpty());
 
-//      The following JPQL results in syntax error,
-//      see comments in OPENJPA-1814
-//		jpql = "select m.publisher, max(m.datePublished) " +
-//		    "from Magazine m group by m.publisher " +
-//		    "having max(m.tsPublished) IN " +
-//		    "(select max(m.tsPublished) from Magazine m " +
-//		    "where m.datePublished = CURRENT_TIMESTAMP)";
-//		query = em.createQuery(jpql);
-//		result = query.getResultList();
-//		assertTrue(result.isEmpty());
+        //      The following JPQL results in syntax error,
+        //      see comments in OPENJPA-1814
+        //		jpql = "select m.publisher, max(m.datePublished) " +
+        //		    "from Magazine m group by m.publisher " +
+        //		    "having max(m.tsPublished) IN " +
+        //		    "(select max(m.tsPublished) from Magazine m " +
+        //		    "where m.datePublished = CURRENT_TIMESTAMP)";
+        //		query = em.createQuery(jpql);
+        //		result = query.getResultList();
+        //		assertTrue(result.isEmpty());
 
-		jpql = "select m.publisher, max(m.datePublished) " +
-		    "from Magazine m group by m.publisher " +
-		    "having max(m.tsPublished) = " +
-		    "(select max(m.tsPublished) from Magazine m " +
-		    "where m.datePublished = CURRENT_TIMESTAMP)";
-		query = em.createQuery(jpql);
-		result = query.getResultList();
-		assertTrue(result.isEmpty());
-	}
+        jpql = "select m.publisher, max(m.datePublished) " + "from Magazine m group by m.publisher "
+                + "having max(m.tsPublished) = "
+                + "(select max(m.tsPublished) from Magazine m "
+                + "where m.datePublished = CURRENT_TIMESTAMP)";
+        query = em.createQuery(jpql);
+        result = query.getResultList();
+        assertTrue(result.isEmpty());
+    }
 
-	/**
+    /**
      * Count number of expected result based on inner/outer join condition and
-	 * the name of the Magazine.
-	 */
-	private int getExpecetedResultCount(String key, boolean innerJoin) {
-		int count = 0;
+     * the name of the Magazine.
+     */
+    private int getExpecetedResultCount(String key, boolean innerJoin) {
+        int count = 0;
         for (String[] magazinePublisherNamePair : MAGAZINE_PUBLISHER_NAME_PAIRS) {
             String magName = magazinePublisherNamePair[0];
             String pubName = magazinePublisherNamePair[1];
-            if (magName.indexOf(key) != -1)
-                if (!innerJoin || (innerJoin && pubName != null))
+            if (magName.indexOf(key) != -1) {
+                if (!innerJoin || (innerJoin && pubName != null)) {
                     count++;
+                }
+            }
         }
-		return count;
-	}
+        return count;
+    }
 }

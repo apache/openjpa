@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -27,18 +28,18 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="SECURITY1")
+@Table(name = "SECURITY1")
 public class Security {
     @Id
-    @Column(name="SECURITY_ID")
+    @Column(name = "SECURITY_ID")
     private long id;
 
     @Embedded
-    @Column(name="SYMBOL")
+    @Column(name = "SYMBOL")
     private Embed symbol;
 
-    @ManyToOne(optional=false,fetch=FetchType.LAZY)
-    @JoinColumn(name="COUNTRY_ID")
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "COUNTRY_ID")
     private Country country;
 
     @ManyToOne
@@ -82,4 +83,3 @@ public class Security {
         this.symbol = symbol;
     }
 }
-

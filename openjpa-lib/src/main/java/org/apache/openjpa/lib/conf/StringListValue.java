@@ -34,8 +34,7 @@ import org.apache.openjpa.lib.util.StringUtil;
 public class StringListValue extends Value {
 
     public static final String[] EMPTY = new String[0];
-    private static final Localizer s_loc = Localizer.forPackage
-        (StringListValue.class);
+    private static final Localizer s_loc = Localizer.forPackage(StringListValue.class);
 
     private String[] _values = EMPTY;
 
@@ -61,7 +60,7 @@ public class StringListValue extends Value {
     }
 
     @Override
-    public Class<String []> getValueType() {
+    public Class<String[]> getValueType() {
         return String[].class;
     }
 
@@ -75,16 +74,18 @@ public class StringListValue extends Value {
 
         // defer to super.unalias
         String[] aliases = getAliases();
-        if (aliases.length <= 0 || str == null)
+        if (aliases.length <= 0 || str == null) {
             return super.unalias(str);
+        }
         str = str.trim();
-        if (str.length() <= 0)
+        if (str.length() <= 0) {
             return super.unalias(str);
+        }
 
         // snag this case early as it only causes problems
-        if (str.equals(","))
-            throw new ParseException(s_loc.get("invalid-list-config",
-                getProperty(), str, getAliasList()));
+        if (str.equals(",")) {
+            throw new ParseException(s_loc.get("invalid-list-config", getProperty(), str, getAliasList()));
+        }
 
         // unalias the list and concatenate the list of
         // canonical values.  Also, catch any bad aliases.
@@ -97,25 +98,26 @@ public class StringListValue extends Value {
             iString = vals[i] = vals[i].trim();
 
             found = false;
-            if (i > 0)
+            if (i > 0) {
                 retv.append(',');
+            }
 
-            for (int x = 0; x < aliases.length; x += 2)
-                if (Objects.equals(iString, aliases[x])
-                    || Objects.equals(iString, aliases[x + 1])) {
+            for (int x = 0; x < aliases.length; x += 2) {
+                if (Objects.equals(iString, aliases[x]) || Objects.equals(iString, aliases[x + 1])) {
                     retv.append(aliases[x + 1]);
                     found = true;
                     break;
                 }
+            }
 
             // If the alias list is not comprehensive, add any unknown
             // values back onto the list
             if (!found) {
-                if (isAliasListComprehensive())
-                    throw new ParseException(s_loc.get("invalid-list-config",
-                        getProperty(), str, getAliasList()));
-                else
+                if (isAliasListComprehensive()) {
+                    throw new ParseException(s_loc.get("invalid-list-config", getProperty(), str, getAliasList()));
+                } else {
                     retv.append(iString);
+                }
             }
         }
         return retv.toString();
@@ -130,8 +132,9 @@ public class StringListValue extends Value {
     protected void setInternalString(String val) {
         String[] vals = StringUtil.split(val, ",", 0);
         if (vals != null) {
-            for (int i = 0; i < vals.length; i++)
+            for (int i = 0; i < vals.length; i++) {
                 vals[i] = vals[i].trim();
+            }
         }
 
         set(vals);
@@ -145,6 +148,4 @@ public class StringListValue extends Value {
     protected List<String> getAliasList() {
         return Arrays.asList(getAliases());
     }
-
 }
-

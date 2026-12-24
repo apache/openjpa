@@ -47,9 +47,8 @@ public class XMLMixedMappedSuper {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLMixedMappedSuper) {
-            XMLMixedMappedSuper ps = (XMLMixedMappedSuper)obj;
-            return getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            XMLMixedMappedSuper ps = (XMLMixedMappedSuper) obj;
+            return getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

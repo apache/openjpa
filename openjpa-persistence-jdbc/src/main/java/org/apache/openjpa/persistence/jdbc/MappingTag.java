@@ -29,7 +29,6 @@ package org.apache.openjpa.persistence.jdbc;
  * @author Abe White
  */
 enum MappingTag {
-
     ASSOC_OVERRIDE,
     ASSOC_OVERRIDES,
     ATTR_OVERRIDE,

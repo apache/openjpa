@@ -26,9 +26,7 @@ import java.util.Collection;
  *
  * @author Abe White
  */
-public class CollectionChangeTrackerImpl
-    extends AbstractChangeTracker
-    implements CollectionChangeTracker {
+public class CollectionChangeTrackerImpl extends AbstractChangeTracker implements CollectionChangeTracker {
 
     protected final Collection _coll;
     protected final boolean _dups;
@@ -41,8 +39,7 @@ public class CollectionChangeTrackerImpl
      * @param dups true if the collection allows duplicates, false otherwise
      * @param order true if the collection is ordered, false otherwise
      */
-    public CollectionChangeTrackerImpl(Collection coll, boolean dups,
-        boolean order,boolean autoOff) {
+    public CollectionChangeTrackerImpl(Collection coll, boolean dups, boolean order, boolean autoOff) {
         _coll = coll;
         _dups = dups;
         _order = order;
@@ -75,8 +72,9 @@ public class CollectionChangeTrackerImpl
 
     @Override
     protected int initialSequence() {
-        if (_order)
+        if (_order) {
             return _coll.size();
+        }
         return super.initialSequence();
     }
 
@@ -84,23 +82,24 @@ public class CollectionChangeTrackerImpl
     protected void add(Object elem) {
         if (rem == null || !rem.remove(elem)) {
             // after a point it's inefficient to keep tracking
-            if (getAutoOff()
-                && getAdded().size() + getRemoved().size() >= _coll.size())
+            if (getAutoOff() && getAdded().size() + getRemoved().size() >= _coll.size()) {
                 stopTracking();
-            else {
+            } else {
                 if (add == null) {
-                    if (_dups || _order)
+                    if (_dups || _order) {
                         add = new ArrayList();
-                    else
+                    } else {
                         add = newSet();
+                    }
                 }
                 add.add(elem);
             }
-        } else if (_order)
+        } else if (_order) {
             stopTracking();
-        else {
-            if (change == null)
+        } else {
+            if (change == null) {
                 change = newSet();
+            }
             change.add(elem);
         }
     }
@@ -110,16 +109,16 @@ public class CollectionChangeTrackerImpl
         // if the collection contains multiple copies of the elem, we can't
         // use change tracking because some back-ends can't just delete a
         // single copy of a elem
-        if (_dups && getAutoOff() && _coll.contains(elem))
+        if (_dups && getAutoOff() && _coll.contains(elem)) {
             stopTracking();
-        else if (add == null || !add.remove(elem)) {
+        } else if (add == null || !add.remove(elem)) {
             // after a point it's inefficient to keep tracking
-            if (getAutoOff()
-                && getRemoved().size() + getAdded().size() >= _coll.size())
+            if (getAutoOff() && getRemoved().size() + getAdded().size() >= _coll.size()) {
                 stopTracking();
-            else {
-                if (rem == null)
+            } else {
+                if (rem == null) {
                     rem = newSet();
+                }
                 rem.add(elem);
             }
         }

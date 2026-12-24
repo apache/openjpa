@@ -47,5 +47,4 @@ public class EmptyOrderedIterator<E> extends AbstractEmptyIterator<E>
     protected EmptyOrderedIterator() {
         super();
     }
-
 }

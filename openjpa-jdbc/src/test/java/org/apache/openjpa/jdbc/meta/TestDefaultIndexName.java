@@ -61,34 +61,43 @@ class TestDefaultIndexName {
     @Test
     void derby() {
         DBDictionary dict = configure(new DerbyDictionary());
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "\"rank\"", "POINTS");
-        assertIndex(dict, "I_SCORES_RANK_WINDOW", "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
-            "\"rank\"", "\"window\"");
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "RANK", "POINTS");
+        assertIndex(
+                dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "\"rank\"", "POINTS");
+        assertIndex(
+                dict,
+                "I_SCORES_RANK_WINDOW",
+                "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
+                "\"rank\"",
+                "\"window\"");
+        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "RANK", "POINTS");
     }
 
     @Test
     void mySQL() {
         DBDictionary dict = configure(new MySQLDictionary());
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "\"rank\"", "POINTS");
-        assertIndex(dict, "I_SCORES_RANK_WINDOW", "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
-            "\"rank\"", "\"window\"");
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "RANK", "POINTS");
+        assertIndex(
+                dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "\"rank\"", "POINTS");
+        assertIndex(
+                dict,
+                "I_SCORES_RANK_WINDOW",
+                "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
+                "\"rank\"",
+                "\"window\"");
+        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "RANK", "POINTS");
     }
 
     @Test
     void postgres() {
         DBDictionary dict = configure(new PostgresDictionary());
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "\"rank\"", "POINTS");
-        assertIndex(dict, "I_SCORES_RANK_WINDOW", "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
-            "\"rank\"", "\"window\"");
-        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (",
-            "RANK", "POINTS");
+        assertIndex(
+                dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "\"rank\"", "POINTS");
+        assertIndex(
+                dict,
+                "I_SCORES_RANK_WINDOW",
+                "CREATE INDEX I_SCORES_RANK_WINDOW ON SCORES (",
+                "\"rank\"",
+                "\"window\"");
+        assertIndex(dict, "I_SCORES_RANK_POINTS", "CREATE INDEX I_SCORES_RANK_POINTS ON SCORES (", "RANK", "POINTS");
     }
 
     /**
@@ -97,8 +106,12 @@ class TestDefaultIndexName {
     @Test
     void nameDelimitedAsWhole() {
         DBDictionary dict = configure(new DerbyDictionary());
-        assertIndex(dict, "\"I_SCORES_my rank_POINTS\"",
-            "CREATE INDEX \"I_SCORES_my rank_POINTS\" ON SCORES (", "\"my rank\"", "POINTS");
+        assertIndex(
+                dict,
+                "\"I_SCORES_my rank_POINTS\"",
+                "CREATE INDEX \"I_SCORES_my rank_POINTS\" ON SCORES (",
+                "\"my rank\"",
+                "POINTS");
     }
 
     private static DBDictionary configure(DBDictionary dict) {

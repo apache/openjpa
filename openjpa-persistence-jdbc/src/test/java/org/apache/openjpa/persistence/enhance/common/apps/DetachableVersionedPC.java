@@ -23,10 +23,8 @@ import java.io.Serializable;
 import jakarta.persistence.Entity;
 
 @Entity
-public class DetachableVersionedPC
-    implements Serializable {
+public class DetachableVersionedPC implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private long id;
     private String val;

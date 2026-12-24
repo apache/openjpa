@@ -44,8 +44,7 @@ import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashMap;
  * @author Patrick Linskey
  * @author Abe White
  */
-public class CacheMap
-    implements Map {
+public class CacheMap implements Map {
 
     /**
      * The map for non-expired and non-pinned references.
@@ -107,28 +106,32 @@ public class CacheMap
      *
      * @since 1.1.0
      */
-    public CacheMap(boolean lru, int max, int size, float load,
-        int concurrencyLevel) {
-        if (size < 0)
+    public CacheMap(boolean lru, int max, int size, float load, int concurrencyLevel) {
+        if (size < 0) {
             size = 500;
+        }
 
-        softMap = new ConcurrentReferenceHashMap(AbstractReferenceMap.ReferenceStrength.HARD,
-            AbstractReferenceMap.ReferenceStrength.SOFT, size, load) {
-            @Override
-            public void overflowRemoved(Object key, Object value) {
-                softMapOverflowRemoved(key, value);
-            }
+        softMap =
+                new ConcurrentReferenceHashMap(
+                        AbstractReferenceMap.ReferenceStrength.HARD,
+                        AbstractReferenceMap.ReferenceStrength.SOFT,
+                        size,
+                        load) {
+                    @Override
+                    public void overflowRemoved(Object key, Object value) {
+                        softMapOverflowRemoved(key, value);
+                    }
 
-            @Override
-            public void valueExpired(Object key) {
-                softMapValueExpired(key);
-            }
-        };
+                    @Override
+                    public void valueExpired(Object key) {
+                        softMapValueExpired(key);
+                    }
+                };
         pinnedMap = new ConcurrentHashMap();
 
         if (!lru) {
             cacheMap = new ConcurrentHashMap(size, load) {
-                
+
                 private static final long serialVersionUID = 1L;
 
                 @Override
@@ -138,7 +141,7 @@ public class CacheMap
             };
         } else {
             cacheMap = new LRUMap(size, load) {
-                
+
                 private static final long serialVersionUID = 1L;
 
                 @Override
@@ -147,8 +150,9 @@ public class CacheMap
                 }
             };
         }
-        if (max < 0)
+        if (max < 0) {
             max = Integer.MAX_VALUE;
+        }
         cacheMap.setMaxSize(max);
     }
 
@@ -156,10 +160,11 @@ public class CacheMap
      * Called from {@link SizedMap#overflowRemoved} in the cache map.
      */
     protected void cacheMapOverflowRemoved(Object key, Object value) {
-        if (softMap.size() < softMap.getMaxSize())
+        if (softMap.size() < softMap.getMaxSize()) {
             put(softMap, key, value);
-        else
+        } else {
             entryRemoved(key, value, true);
+        }
     }
 
     /**
@@ -292,13 +297,15 @@ public class CacheMap
         try {
             // if we don't have a pinned map we need to create one; else if the
             // pinned map already contains the key, nothing to do
-            if (pinnedMap.containsKey(key))
+            if (pinnedMap.containsKey(key)) {
                 return pinnedMap.get(key) != null;
+            }
 
             // check other maps for key
             Object val = remove(cacheMap, key);
-            if (val == null)
+            if (val == null) {
                 val = remove(softMap, key);
+            }
 
             // pin key
             put(pinnedMap, key, val);
@@ -345,15 +352,13 @@ public class CacheMap
      * been GCd
      * @since 0.2.5.0
      */
-    protected void entryRemoved(Object key, Object value, boolean expired) {
-    }
+    protected void entryRemoved(Object key, Object value, boolean expired) {}
 
     /**
      * Invoked when an entry is added to the cache. This may be invoked
      * more than once for an entry.
      */
-    protected void entryAdded(Object key, Object value) {
-    }
+    protected void entryAdded(Object key, Object value) {}
 
     @Override
     public Object get(Object key) {
@@ -373,10 +378,11 @@ public class CacheMap
             return val;
         } finally {
             readUnlock();
-            //cannot obtain a write lock while holding a read lock
-            //doing it this way prevents a deadlock
-            if (putcache)
+            // cannot obtain a write lock while holding a read lock
+            // doing it this way prevents a deadlock
+            if (putcache) {
                 put(key, val);
+            }
         }
     }
 
@@ -399,17 +405,18 @@ public class CacheMap
             }
 
             // if no hard refs, don't put anything
-            if (cacheMap.getMaxSize() == 0)
+            if (cacheMap.getMaxSize() == 0) {
                 return null;
+            }
 
             // otherwise, put the value into the map and clear it from the
             // soft map
             val = put(cacheMap, key, value);
             if (val == null) {
                 val = remove(softMap, key);
-                if (val == null)
+                if (val == null) {
                     entryAdded(key, value);
-                else {
+                } else {
                     entryRemoved(key, val, false);
                     entryAdded(key, value);
                 }
@@ -460,10 +467,12 @@ public class CacheMap
             }
 
             val = remove(cacheMap, key);
-            if (val == null)
+            if (val == null) {
                 val = softMap.remove(key);
-            if (val != null)
+            }
+            if (val != null) {
                 entryRemoved(key, val, false);
+            }
 
             return val;
         } finally {
@@ -496,8 +505,9 @@ public class CacheMap
         Map.Entry entry;
         for (Object o : set) {
             entry = (Entry) o;
-            if (entry.getValue() != null)
+            if (entry.getValue() != null) {
                 entryRemoved(entry.getKey(), entry.getValue(), false);
+            }
         }
     }
 
@@ -564,8 +574,7 @@ public class CacheMap
     /**
      * View of the entry set.
      */
-    private class EntrySet
-        extends AbstractSet {
+    private class EntrySet extends AbstractSet {
 
         @Override
         public int size() {
@@ -588,8 +597,7 @@ public class CacheMap
     /**
      * View of the key set.
      */
-    private class KeySet
-        extends AbstractSet {
+    private class KeySet extends AbstractSet {
 
         @Override
         public int size() {
@@ -605,8 +613,7 @@ public class CacheMap
     /**
      * View of the value collection.
      */
-    private class ValueCollection
-        extends AbstractCollection {
+    private class ValueCollection extends AbstractCollection {
 
         @Override
         public int size() {
@@ -622,8 +629,7 @@ public class CacheMap
     /**
      * Iterator over all entries.
      */
-    private class EntryIterator
-        implements Iterator, Predicate {
+    private class EntryIterator implements Iterator, Predicate {
 
         public static final int ENTRY = 0;
         public static final int KEY = 1;
@@ -643,8 +649,9 @@ public class CacheMap
          * Return an iterator over the appropriate view of the given map.
          */
         private Iterator getView(Map m) {
-            if (m == null)
+            if (m == null) {
                 return null;
+            }
 
             switch (_type) {
                 case KEY:
@@ -676,12 +683,11 @@ public class CacheMap
             switch (_type) {
                 case ENTRY:
                     return ((Map.Entry) obj).getValue() != null;
-			case VALUE:
-				return obj != null;
-			default:
-				return true;
-			}
-		}
-	}
+                case VALUE:
+                    return obj != null;
+                default:
+                    return true;
+            }
+        }
+    }
 }
-

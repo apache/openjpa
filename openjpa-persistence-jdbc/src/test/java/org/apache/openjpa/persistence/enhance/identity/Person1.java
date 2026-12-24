@@ -24,12 +24,12 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PER1_MBI")
+@Table(name = "PER1_MBI")
 public class Person1 {
     @EmbeddedId
     PersonId1 id;
 
-    @OneToOne(mappedBy="patient")
+    @OneToOne(mappedBy = "patient")
     MedicalHistory1 medical;
 
     public PersonId1 getId() {
@@ -50,16 +50,27 @@ public class Person1 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Person1)) return false;
-        Person1 p0 = (Person1)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Person1)) {
+            return false;
+        }
+        Person1 p0 = (Person1) o;
         PersonId1 id0 = p0.getId();
         MedicalHistory1 medical0 = p0.getMedical();
-        if (id != null && !id.equals(id0)) return false;
-        if (medical != null && medical0 != null &&
-            !medical.getId().equals(medical0.getId())) return false;
-        if (medical == null && medical0 != null) return false;
-        if (medical != null && medical0 == null) return false;
+        if (id != null && !id.equals(id0)) {
+            return false;
+        }
+        if (medical != null && medical0 != null && !medical.getId().equals(medical0.getId())) {
+            return false;
+        }
+        if (medical == null && medical0 != null) {
+            return false;
+        }
+        if (medical != null && medical0 == null) {
+            return false;
+        }
         return true;
     }
 
@@ -67,8 +78,9 @@ public class Person1 {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + id.hashCode();
-        if (medical != null)
+        if (medical != null) {
             ret = ret * 31 + medical.hashCode();
+        }
         return ret;
     }
 }

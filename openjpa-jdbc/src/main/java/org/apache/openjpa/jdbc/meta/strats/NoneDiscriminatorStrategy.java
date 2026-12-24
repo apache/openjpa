@@ -25,16 +25,13 @@ import org.apache.openjpa.jdbc.meta.Discriminator;
  *
  * @author Abe White
  */
-public class NoneDiscriminatorStrategy
-    extends AbstractDiscriminatorStrategy {
+public class NoneDiscriminatorStrategy extends AbstractDiscriminatorStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "none";
 
-    private static final NoneDiscriminatorStrategy _instance =
-        new NoneDiscriminatorStrategy();
+    private static final NoneDiscriminatorStrategy _instance = new NoneDiscriminatorStrategy();
 
     /**
      * Return singleton instance.
@@ -46,8 +43,7 @@ public class NoneDiscriminatorStrategy
     /**
      * Hide constructor.
      */
-    private NoneDiscriminatorStrategy() {
-    }
+    private NoneDiscriminatorStrategy() {}
 
     @Override
     public String getAlias() {

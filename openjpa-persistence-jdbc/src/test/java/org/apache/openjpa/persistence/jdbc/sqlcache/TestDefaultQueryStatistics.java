@@ -48,7 +48,7 @@ class TestDefaultQueryStatistics extends SingleEMFTestCase {
     }
 
     @Test
-    void threadSafety() throws Exception{
+    void threadSafety() throws Exception {
         final QueryStatistics<String> finalStats = statistics;
 
         Runnable runner = new Runnable() {
@@ -61,20 +61,20 @@ class TestDefaultQueryStatistics extends SingleEMFTestCase {
         };
 
         List<Thread> threads = new ArrayList<>();
-        for(int i = 0;i<10;i++){
+        for (int i = 0; i < 10; i++) {
             threads.add(new Thread(runner));
         }
-        for(Thread t : threads){
+        for (Thread t : threads) {
             t.start();
         }
-        for(Thread t : threads){
+        for (Thread t : threads) {
             t.join();
         }
         assertEquals(1000, finalStats.keys().size());
     }
 
     @Test
-    void statsSize() throws Exception{
+    void statsSize() throws Exception {
         for (int i = 0; i < 10000; i++) {
             statistics.recordExecution("query " + Thread.currentThread().getId() + " " + i);
         }

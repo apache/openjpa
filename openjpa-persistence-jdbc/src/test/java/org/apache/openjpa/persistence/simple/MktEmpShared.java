@@ -36,8 +36,7 @@ public class MktEmpShared implements java.io.Serializable {
     private String lastName;
     private MktDeptShared department;
 
-    public MktEmpShared() {
-    }
+    public MktEmpShared() {}
 
     public MktEmpShared(int id, String lastName) {
         this.id = id;

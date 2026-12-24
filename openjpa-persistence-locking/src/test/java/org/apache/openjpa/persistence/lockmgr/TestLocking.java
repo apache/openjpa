@@ -44,9 +44,10 @@ class TestLocking extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Person.class, PhoneNumber.class
-        // ,"openjpa.Log", "SQL=trace"
-            );
+        super.setUp(
+                CLEAR_TABLES, Person.class, PhoneNumber.class
+                // ,"openjpa.Log", "SQL=trace"
+                );
         populate();
     }
 
@@ -119,7 +120,7 @@ class TestLocking extends SQLListenerTestCase {
         em.getTransaction().begin();
 
         PhoneNumber p = new PhoneNumber(_phone);
-        List<PhoneNumber> numbers = Arrays.asList(new PhoneNumber[] { p });
+        List<PhoneNumber> numbers = Arrays.asList(new PhoneNumber[] {p});
 
         Person e1 = new Person();
         e1.setId(1);
@@ -128,7 +129,7 @@ class TestLocking extends SQLListenerTestCase {
         e2.setId(2);
         e2.setPhoneNumbers(numbers);
 
-        p.setOwners(Arrays.asList(new Person[] { e1, e2 }));
+        p.setOwners(Arrays.asList(new Person[] {e1, e2}));
         em.persist(e1);
         em.persist(e2);
         em.persist(p);

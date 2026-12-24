@@ -37,9 +37,13 @@ class TestJPQLPathForms extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, PathFormEmployee.class, PathFormDept.class,
-            PathFormSpecialDept.class, PathFormProject.class,
-            PathFormLargeProject.class);
+        setUp(
+                CLEAR_TABLES,
+                PathFormEmployee.class,
+                PathFormDept.class,
+                PathFormSpecialDept.class,
+                PathFormProject.class,
+                PathFormLargeProject.class);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             PathFormDept plain = new PathFormDept(1, "plain");
@@ -128,15 +132,13 @@ class TestJPQLPathForms extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> r = em.createQuery("""
                 SELECT name FROM PathFormEmployee
-                WHERE TREAT(dept AS PathFormSpecialDept).special = 'x'""",
-                String.class).getResultList();
+                WHERE TREAT(dept AS PathFormSpecialDept).special = 'x'""", String.class).getResultList();
             assertEquals(List.of("xyz"), r);
         }
         try (EntityManager em = emf.createEntityManager()) {
             List<String> r = em.createQuery("""
                 SELECT TREAT(e.dept AS PathFormSpecialDept).special
-                FROM PathFormEmployee e WHERE e.id = 2""", String.class)
-                .getResultList();
+                FROM PathFormEmployee e WHERE e.id = 2""", String.class).getResultList();
             assertEquals(List.of("x"), r);
         }
     }
@@ -146,10 +148,10 @@ class TestJPQLPathForms extends SingleEMFTestCase {
         // the inner fetch join keeps only the employees with a large
         // project and fetches all of their projects
         try (EntityManager em = emf.createEntityManager()) {
-            List<PathFormEmployee> r = em.createQuery("""
+            List<PathFormEmployee> r =
+                    em.createQuery("""
                 SELECT e FROM PathFormEmployee e
-                JOIN FETCH TREAT(e.projects AS PathFormLargeProject)""",
-                PathFormEmployee.class).getResultList();
+                JOIN FETCH TREAT(e.projects AS PathFormLargeProject)""", PathFormEmployee.class).getResultList();
             assertEquals(1, r.size());
             assertEquals(1, r.get(0).getId());
             em.clear();
@@ -209,17 +211,17 @@ class TestJPQLPathForms extends SingleEMFTestCase {
             assertEquals(List.of(1), r);
             r = em.createQuery("""
                 SELECT e.id FROM PathFormEmployee e GROUP BY e.id
-                HAVING MIN(e.name) > 'abc' ORDER BY e.id""", Integer.class)
-                .getResultList();
+                HAVING MIN(e.name) > 'abc' ORDER BY e.id""", Integer.class).getResultList();
             assertEquals(List.of(2, 3), r);
         }
     }
 
     private List<Integer> employeeIds(String jpql) {
         try (EntityManager em = emf.createEntityManager()) {
-            return em.createQuery(jpql, PathFormEmployee.class)
-                .getResultList().stream().map(PathFormEmployee::getId)
-                .sorted().toList();
+            return em.createQuery(jpql, PathFormEmployee.class).getResultList().stream()
+                    .map(PathFormEmployee::getId)
+                    .sorted()
+                    .toList();
         }
     }
 }

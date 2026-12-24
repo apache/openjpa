@@ -38,26 +38,30 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestStatistics extends SingleEMFTestCase {
-	private CacheStatistics stats;
+    private CacheStatistics stats;
 
     @BeforeEach
     public void setUp() {
-		super.setUp(CLEAR_TABLES, Customer.class, Order.class,
-                "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider",
-				"sjvm");
-		startCaching(Customer.class);
-		startCaching(Order.class);
-        assertTrue(((EntityManagerImpl) emf.createEntityManager()).getBroker()
-				.getPopulateDataCache());
-		stats = emf.getStoreCache().getStatistics();
-		assertNotNull(stats);
-	}
+        super.setUp(
+                CLEAR_TABLES,
+                Customer.class,
+                Order.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
+        startCaching(Customer.class);
+        startCaching(Order.class);
+        assertTrue(((EntityManagerImpl) emf.createEntityManager()).getBroker().getPopulateDataCache());
+        stats = emf.getStoreCache().getStatistics();
+        assertNotNull(stats);
+    }
 
-	void startCaching(Class<?> cls) {
-		ClassMetaData meta = emf.getConfiguration()
-                .getMetaDataRepositoryInstance().getMetaData(cls, null, true);
-		meta.setDataCacheName(DataCache.NAME_DEFAULT);
-	}
+    void startCaching(Class<?> cls) {
+        ClassMetaData meta =
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(cls, null, true);
+        meta.setDataCacheName(DataCache.NAME_DEFAULT);
+    }
 
     /**
      * Tests that statistics captures correct data under perfect caching
@@ -66,52 +70,51 @@ class TestStatistics extends SingleEMFTestCase {
     @SuppressWarnings("unchecked")
     @Test
     void perfectCache() {
-		// populate a bunch of customer and order
-		int nCustomer = 20;
-		int nOrder    = 10;
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		for (int j = 0; j < nCustomer; j++) {
-			Customer customer = new Customer();
-			customer.setName("Customer-" + j);
-			for (int k = 0; k < nOrder; k++) {
-				Order order = new Order();
-				order.setAmount(100);
-				customer.addOrder(order);
-				em.persist(order);
-			}
-			em.persist(customer);
-		}
-		em.getTransaction().commit();
-		em.clear();
+        // populate a bunch of customer and order
+        int nCustomer = 20;
+        int nOrder = 10;
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        for (int j = 0; j < nCustomer; j++) {
+            Customer customer = new Customer();
+            customer.setName("Customer-" + j);
+            for (int k = 0; k < nOrder; k++) {
+                Order order = new Order();
+                order.setAmount(100);
+                customer.addOrder(order);
+                em.persist(order);
+            }
+            em.persist(customer);
+        }
+        em.getTransaction().commit();
+        em.clear();
 
-//		print(stats);
+        //		print(stats);
 
-		em.getTransaction().begin();
-		Query query = em.createQuery("select c from Customer c");
-		for (int i = 0; i < 10; i++) {
-			em.clear();
-			stats.reset();
-			List<Customer> result = query.getResultList();
-			for (Customer c : result) {
-				c.getOrders();
-			}
-//			print(stats);
-			assertEquals(stats.getReadCount(), stats.getHitCount());
-			assertEquals(0, stats.getWriteCount());
-		}
+        em.getTransaction().begin();
+        Query query = em.createQuery("select c from Customer c");
+        for (int i = 0; i < 10; i++) {
+            em.clear();
+            stats.reset();
+            List<Customer> result = query.getResultList();
+            for (Customer c : result) {
+                c.getOrders();
+            }
+            //			print(stats);
+            assertEquals(stats.getReadCount(), stats.getHitCount());
+            assertEquals(0, stats.getWriteCount());
+        }
         em.getTransaction().commit();
         em.close();
-	}
+    }
 
-	void assertStatistics(CacheStatistics stats, long[] expected) {
-		assertEquals(expected[0], stats.getReadCount());
-		assertEquals(expected[1], stats.getHitCount());
-		assertEquals(expected[2], stats.getWriteCount());
-	}
+    void assertStatistics(CacheStatistics stats, long[] expected) {
+        assertEquals(expected[0], stats.getReadCount());
+        assertEquals(expected[1], stats.getHitCount());
+        assertEquals(expected[2], stats.getWriteCount());
+    }
 
-	void print(CacheStatistics stats) {
-		// TODO log instead of printing to stderr.
-	}
-
+    void print(CacheStatistics stats) {
+        // TODO log instead of printing to stderr.
+    }
 }

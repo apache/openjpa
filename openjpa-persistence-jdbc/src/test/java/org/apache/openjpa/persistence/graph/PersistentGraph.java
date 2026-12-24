@@ -42,6 +42,7 @@ import jakarta.persistence.MappedSuperclass;
 @MappedSuperclass
 public abstract class PersistentGraph<E> extends AbstractGraph<E> implements Serializable {
     private static final long serialVersionUID = 1L;
+
     @Id
     @GeneratedValue
     private long id;

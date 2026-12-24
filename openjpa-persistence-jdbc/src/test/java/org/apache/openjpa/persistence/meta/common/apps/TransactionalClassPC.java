@@ -25,7 +25,6 @@ import jakarta.persistence.Entity;
  *
  * @author Abe White
  */
-
 @Entity
 public class TransactionalClassPC {
 

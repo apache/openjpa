@@ -7,7 +7,6 @@
  * and open the template in the editor.
  */
 
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
@@ -46,7 +45,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.HelperPC;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     public boolean skipTest() {
         DBDictionary dict = ((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance();
@@ -56,11 +54,10 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     @BeforeEach
     void setUp() {
 
-       deleteAll(HelperPC.class);
-       deleteAll(EagerOuterJoinPC2.class);
-       deleteAll(EagerOuterJoinPC.class);
+        deleteAll(HelperPC.class);
+        deleteAll(EagerOuterJoinPC2.class);
+        deleteAll(EagerOuterJoinPC.class);
     }
-
 
     @Test
     void stringCollectionById() {
@@ -75,17 +72,17 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void stringCollectionByIdTest(boolean empty) {
         Object oid = insertStringCollection((empty) ? 1 : 0);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringCollection");
         EagerOuterJoinPC pc = (EagerOuterJoinPC) pm.getObjectId(oid);
         assertEquals("1", pc.getName());
-        if (empty)
-            assertEquals(0,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
-        else {
-            assertEquals(2,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
+        if (empty) {
+            assertEquals(
+                    0, pc.getStringCollection().size(), pc.getStringCollection().toString());
+        } else {
+            assertEquals(
+                    2, pc.getStringCollection().size(), pc.getStringCollection().toString());
             assertTrue(pc.getStringCollection().contains("1.1"));
             assertTrue(pc.getStringCollection().contains("1.2"));
         }
@@ -115,38 +112,38 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void stringCollectionByQueryTest(int empty) {
         insertStringCollection(empty);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringCollection");
         fetch.setFetchBatchSize(-1);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
 
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
         Iterator itr = results.iterator();
         EagerOuterJoinPC pc = (EagerOuterJoinPC) itr.next();
         assertEquals("1", pc.getName());
-        if ((empty & 1) > 0)
-            assertEquals(0,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
-        else {
-            assertEquals(2,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
+        if ((empty & 1) > 0) {
+            assertEquals(
+                    0, pc.getStringCollection().size(), pc.getStringCollection().toString());
+        } else {
+            assertEquals(
+                    2, pc.getStringCollection().size(), pc.getStringCollection().toString());
             assertTrue(pc.getStringCollection().contains("1.1"));
             assertTrue(pc.getStringCollection().contains("1.2"));
         }
 
         pc = (EagerOuterJoinPC) itr.next();
         assertEquals("2", pc.getName());
-        if ((empty & 2) > 0)
-            assertEquals(0,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
-        else {
-            assertEquals(2,
-                    pc.getStringCollection().size(), pc.getStringCollection().toString());
+        if ((empty & 2) > 0) {
+            assertEquals(
+                    0, pc.getStringCollection().size(), pc.getStringCollection().toString());
+        } else {
+            assertEquals(
+                    2, pc.getStringCollection().size(), pc.getStringCollection().toString());
             assertTrue(pc.getStringCollection().contains("2.1"));
             assertTrue(pc.getStringCollection().contains("2.2"));
         }
@@ -168,7 +165,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
             pc2.getStringCollection().add("2.1");
             pc2.getStringCollection().add("2.2");
         }
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         startTx(pm);
         pm.persist(pc1);
@@ -182,8 +179,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     @Test
     void stringListById() {
         Object oid = insertStringList();
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringList");
@@ -199,13 +195,13 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void stringListByQuery() {
         insertStringList();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringList");
         fetch.setFetchBatchSize(-1);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
@@ -235,7 +231,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         pc2.getStringList().add("2.1");
         pc2.getStringList().add("2.2");
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -258,15 +254,16 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void oneManyCollectionByIdTest(boolean empty) {
         Object oid = insertOneManyCollection((empty) ? 1 : 0);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "oneManyCollection");
         EagerOuterJoinPC pc = (EagerOuterJoinPC) pm.getObjectId(oid);
         assertEquals("1", pc.getName());
-        if (empty)
+        if (empty) {
             assertEquals(0, pc.getOneManyCollection().size());
-        else
+        } else {
             assertEquals(2, pc.getOneManyCollection().size());
+        }
         pm.close();
     }
 
@@ -293,30 +290,32 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void oneManyCollectionByQueryTest(int empty) {
         insertOneManyCollection(empty);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "oneManyCollection");
         fetch.setFetchBatchSize(-1);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
         Iterator itr = results.iterator();
         EagerOuterJoinPC pc = (EagerOuterJoinPC) itr.next();
         assertEquals("1", pc.getName());
-        if ((empty & 1) > 0)
+        if ((empty & 1) > 0) {
             assertEquals(0, pc.getOneManyCollection().size());
-        else
+        } else {
             assertEquals(2, pc.getOneManyCollection().size());
+        }
 
         pc = (EagerOuterJoinPC) itr.next();
         assertEquals("2", pc.getName());
-        if ((empty & 2) > 0)
+        if ((empty & 2) > 0) {
             assertEquals(0, pc.getOneManyCollection().size());
-        else
+        } else {
             assertEquals(2, pc.getOneManyCollection().size());
+        }
 
         assertFalse(itr.hasNext());
         pm.close();
@@ -350,7 +349,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
             pc2.getOneManyCollection().add(hpc);
         }
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -364,7 +363,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void manyManyCollectionById() {
         Object oid = insertManyManyCollection();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyCollection");
         EagerOuterJoinPC pc = (EagerOuterJoinPC) pm.getObjectId(oid);
@@ -377,13 +376,13 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void manyManyCollectionByQuery() {
         insertManyManyCollection();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyCollection");
         fetch.setFetchBatchSize(-1);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
@@ -417,7 +416,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         hpc.setName("2.2");
         pc2.getManyManyCollection().add(hpc);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -440,17 +439,16 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void manyManyListByIdTest(boolean empty) {
         Object oid = insertManyManyList((empty) ? 1 : 0);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
         EagerOuterJoinPC pc = (EagerOuterJoinPC) pm.getObjectId(oid);
         assertEquals("1", pc.getName());
-        if (empty)
+        if (empty) {
             assertEquals(0, pc.getManyManyList().size());
-        else {
+        } else {
             assertEquals(2, pc.getManyManyList().size());
-            EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2)
-            pc.getManyManyList().get(0);
+            EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
             assertEquals("1.1", hpc.getName());
             hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(1);
             assertEquals("1.2", hpc.getName());
@@ -481,13 +479,13 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     private void manyManyListByQueryTest(int empty) {
         insertManyManyList(empty);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
         fetch.setFetchBatchSize(-1);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
@@ -495,9 +493,9 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         EagerOuterJoinPC pc = (EagerOuterJoinPC) itr.next();
         assertEquals("1", pc.getName());
         EagerOuterJoinPC2 hpc;
-        if ((empty & 1) > 0)
+        if ((empty & 1) > 0) {
             assertEquals(0, pc.getManyManyList().size());
-        else {
+        } else {
             assertEquals(2, pc.getManyManyList().size());
             hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
             assertEquals("1.1", hpc.getName());
@@ -507,9 +505,9 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
 
         pc = (EagerOuterJoinPC) itr.next();
         assertEquals("2", pc.getName());
-        if ((empty & 2) > 0)
+        if ((empty & 2) > 0) {
             assertEquals(0, pc.getManyManyList().size());
-        else {
+        } else {
             assertEquals(2, pc.getManyManyList().size());
             hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
             assertEquals("2.1", hpc.getName());
@@ -545,7 +543,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
             pc2.getManyManyList().add(hpc);
         }
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -559,7 +557,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void twoCollectionsInFetchGroupsById() {
         Object oid = insertTwoCollections();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringCollection");
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
@@ -569,8 +567,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         assertTrue(pc.getStringCollection().contains("1.1"));
         assertTrue(pc.getStringCollection().contains("1.2"));
         assertEquals(2, pc.getManyManyList().size());
-        EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2)
-        pc.getManyManyList().get(0);
+        EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
         assertEquals("1.1", hpc.getName());
         hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(1);
         assertEquals("1.2", hpc.getName());
@@ -581,15 +578,15 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void twoCollectionsInFetchGroupsByQuery() {
         insertTwoCollections();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringCollection");
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
         fetch.setFetchBatchSize(-1);
 
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
 
         assertEquals(2, results.size());
@@ -600,8 +597,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         assertTrue(pc.getStringCollection().contains("1.1"));
         assertTrue(pc.getStringCollection().contains("1.2"));
         assertEquals(2, pc.getManyManyList().size());
-        EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2)
-        pc.getManyManyList().get(0);
+        EagerOuterJoinPC2 hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
         assertEquals("1.1", hpc.getName());
         hpc = (EagerOuterJoinPC2) pc.getManyManyList().get(1);
         assertEquals("1.2", hpc.getName());
@@ -644,7 +640,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         hpc.setName("2.2");
         pc2.getManyManyList().add(hpc);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -658,13 +654,13 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void queryRandomAccess() {
         insertManyStringList();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringList");
         fetch.setFetchBatchSize(3);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         List results = (List) q.getResultList();
         assertEquals(10, results.size());
 
@@ -683,14 +679,14 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void queryRange() {
         insertManyStringList();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "stringList");
         fetch.setFetchBatchSize(3);
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
-        //q.setRange(5, 20);
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
+        // q.setRange(5, 20);
 
         List results = (List) q.getResultList();
         assertEquals(5, results.size());
@@ -707,7 +703,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     }
 
     private void insertManyStringList() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         for (int i = 0; i < 10; i++) {
             EagerOuterJoinPC pc = new EagerOuterJoinPC();
@@ -724,13 +720,13 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void eagerToOneThenEagerToMany() {
         insertEagers();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC2.class, "ref");
         fetch.addField(EagerOuterJoinPC.class, "stringCollection");
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC2.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC2.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
         assertEquals(2, results.size(), new ArrayList(results).toString());
 
@@ -755,21 +751,20 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void eagerToManyThenEagerToOne() {
         insertEagers();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
         fetch.addField(EagerOuterJoinPC2.class, "helper");
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
         assertEquals(1, results.size());
 
         EagerOuterJoinPC pc = (EagerOuterJoinPC) results.iterator().next();
         assertEquals("1", pc.getName());
         assertEquals(2, pc.getManyManyList().size());
-        EagerOuterJoinPC2 ref = (EagerOuterJoinPC2)
-        pc.getManyManyList().get(0);
+        EagerOuterJoinPC2 ref = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
         assertEquals("r1", ref.getName());
         assertEquals("h1", ref.getHelper().getStringField());
         ref = (EagerOuterJoinPC2) pc.getManyManyList().get(1);
@@ -783,21 +778,20 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void eagerToManyThenEagerToMany() {
         insertEagers();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "manyManyList");
         fetch.addField(EagerOuterJoinPC2.class, "stringCollection");
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
         assertEquals(1, results.size());
 
         EagerOuterJoinPC pc = (EagerOuterJoinPC) results.iterator().next();
         assertEquals("1", pc.getName());
         assertEquals(2, pc.getManyManyList().size());
-        EagerOuterJoinPC2 ref = (EagerOuterJoinPC2)
-        pc.getManyManyList().get(0);
+        EagerOuterJoinPC2 ref = (EagerOuterJoinPC2) pc.getManyManyList().get(0);
         assertEquals("r1", ref.getName());
         assertEquals(2, ref.getStringCollection().size());
         assertTrue(ref.getStringCollection().contains("r1.1"));
@@ -816,14 +810,14 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
     void eagerToOneAndToManyThenEagerToOne() {
         Object oid = insertEagers();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         FetchPlan fetch = (FetchPlan) pm.getFetchPlan();
         fetch.addField(EagerOuterJoinPC.class, "oneManyCollection");
         fetch.addField(EagerOuterJoinPC.class, "helper");
         fetch.addField(EagerOuterJoinPC2.class, "helper");
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",EagerOuterJoinPC.class);
-        //FIXME jthomas
-        //q.setOrdering("name ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", EagerOuterJoinPC.class);
+        // FIXME jthomas
+        // q.setOrdering("name ascending");
         Collection results = (Collection) q.getResultList();
         assertEquals(1, results.size());
 
@@ -885,7 +879,7 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         ref2.setHelper(hpc2);
         pc1.setHelper(hpc3);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         endTx(pm);
@@ -893,6 +887,4 @@ public class TestEagerOuterToManyJoins extends org.apache.openjpa.persistence.jd
         pm.close();
         return oid;
     }
-
-
 }

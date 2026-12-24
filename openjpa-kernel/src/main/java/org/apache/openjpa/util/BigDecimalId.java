@@ -24,10 +24,8 @@ import java.math.BigDecimal;
  * @author <a href="mailto:mnachev@gmail.com">Miroslav Nachev</a>
  * @since 1.1.0
  */
-public class BigDecimalId
-    extends OpenJPAId {
+public class BigDecimalId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final BigDecimal key;
 
@@ -72,11 +70,9 @@ public class BigDecimalId
 
     @Override
     protected boolean idEquals(OpenJPAId other) {
-        if ((key == null) ||
-            (!BigDecimalId.class.isAssignableFrom(other.getClass()))) {
+        if ((key == null) || (!BigDecimalId.class.isAssignableFrom(other.getClass()))) {
             return false;
         }
-        return key.equals(((BigDecimalId)other).key);
+        return key.equals(((BigDecimalId) other).key);
     }
 }
-

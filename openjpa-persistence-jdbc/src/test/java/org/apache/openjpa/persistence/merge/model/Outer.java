@@ -65,5 +65,4 @@ public class Outer {
     public void setInners(List<Inner> inners) {
         this.inners = inners;
     }
-
 }

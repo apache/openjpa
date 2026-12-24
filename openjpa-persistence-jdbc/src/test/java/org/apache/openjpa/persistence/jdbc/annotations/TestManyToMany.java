@@ -35,8 +35,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Steve Kim
  */
-class TestManyToMany
-    extends SingleEMFTestCase {
+class TestManyToMany extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {

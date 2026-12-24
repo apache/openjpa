@@ -53,11 +53,19 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
         assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedBulkDeleteStamped.class));
         assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedBulkDeleteDocument.class));
         assertTrue(PersistenceCapable.class.isAssignableFrom(BulkDeletePerson.class));
-        setUp(CLEAR_TABLES, UnenhancedBulkDeleteFieldPerson.class, UnenhancedBulkDeletePropertyPerson.class,
-            UnenhancedBulkDeleteStamped.class, BulkDeletePerson.class, BulkDeleteCallbackItem.class,
-            UnenhancedBulkDeleteDocument.class, UnenhancedBulkDeleteAddress.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false");
+        setUp(
+                CLEAR_TABLES,
+                UnenhancedBulkDeleteFieldPerson.class,
+                UnenhancedBulkDeletePropertyPerson.class,
+                UnenhancedBulkDeleteStamped.class,
+                BulkDeletePerson.class,
+                BulkDeleteCallbackItem.class,
+                UnenhancedBulkDeleteDocument.class,
+                UnenhancedBulkDeleteAddress.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false");
     }
 
     @AfterEach
@@ -165,8 +173,13 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
         persistFieldPerson();
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery("SELECT p FROM UnenhancedBulkDeleteFieldPerson p",
-                UnenhancedBulkDeleteFieldPerson.class).getSingleResult().getAge());
+            assertEquals(
+                    1,
+                    em.createQuery(
+                                    "SELECT p FROM UnenhancedBulkDeleteFieldPerson p",
+                                    UnenhancedBulkDeleteFieldPerson.class)
+                            .getSingleResult()
+                            .getAge());
             bulkDeleteThenFlush(em, "UnenhancedBulkDeleteFieldPerson");
             em.getTransaction().commit();
         }
@@ -182,7 +195,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
         }
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
+            assertEquals(
+                    1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
             bulkDeleteThenFlush(em, "UnenhancedBulkDeletePropertyPerson");
             em.getTransaction().commit();
         }
@@ -243,7 +257,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(2, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
+            assertEquals(
+                    2, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
         }
     }
 
@@ -297,7 +312,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
+            assertEquals(
+                    1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
         }
     }
 
@@ -354,7 +370,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
+            assertEquals(
+                    1, em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getAge());
         }
     }
 
@@ -526,7 +543,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("a", em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getName());
+            assertEquals(
+                    "a", em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getName());
         }
     }
 
@@ -566,7 +584,8 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("a", em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getName());
+            assertEquals(
+                    "a", em.find(UnenhancedBulkDeletePropertyPerson.class, 1L).getName());
         }
     }
 
@@ -763,7 +782,7 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
             try (EntityManager other = emf.createEntityManager()) {
                 other.getTransaction().begin();
                 other.createQuery("UPDATE UnenhancedBulkDeleteFieldPerson p SET p.name = 'z', p.age = 5")
-                    .executeUpdate();
+                        .executeUpdate();
                 other.getTransaction().commit();
             }
             em.refresh(p);
@@ -790,7 +809,7 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
 
     private static UnenhancedBulkDeleteDocument newDocument() {
         UnenhancedBulkDeleteDocument d = new UnenhancedBulkDeleteDocument(1, "a");
-        d.setData(new byte[] { 1, 2 });
+        d.setData(new byte[] {1, 2});
         d.setAddress(new UnenhancedBulkDeleteAddress("a", 1));
         return d;
     }
@@ -820,8 +839,11 @@ class TestBulkDeleteOfUnenhancedType extends SQLListenerTestCase {
     }
 
     private void bulkDeleteThenFlush(EntityManager em, String entity) {
-        assertEquals(1, em.createQuery("DELETE FROM " + entity + " p WHERE p.name = :n")
-            .setParameter("n", "a").executeUpdate());
+        assertEquals(
+                1,
+                em.createQuery("DELETE FROM " + entity + " p WHERE p.name = :n")
+                        .setParameter("n", "a")
+                        .executeUpdate());
         resetSQL();
         em.flush();
         assertNoUpdate();

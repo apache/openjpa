@@ -57,65 +57,64 @@ import org.apache.openjpa.persistence.Type;
  */
 @Entity
 public class AuditedEntry {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	@ManyToOne(cascade=CascadeType.MERGE)
-	@Type(PersistenceCapable.class)
-	private Object audited;
+    @ManyToOne(cascade = CascadeType.MERGE)
+    @Type(PersistenceCapable.class)
+    private Object audited;
 
-	@Enumerated(EnumType.STRING)
-	private AuditableOperation operation;
+    @Enumerated(EnumType.STRING)
+    private AuditableOperation operation;
 
-	@Temporal(TemporalType.TIMESTAMP)
-	private Timestamp ts;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Timestamp ts;
 
-	@ElementCollection
-	private List<String> updatedFields;
+    @ElementCollection
+    private List<String> updatedFields;
 
-	/**
-	 * Constructs using an {@link Audited audited} instance.
-	 * <br>
-	 * An audited instances are supplied to the {@link Auditor#audit(Broker, Collection, Collection, Collection)
-	 * auditor} by OpenJPA runtime within the transaction just before it is going to commit.
-	 * <br>
-	 * An audited instance carries the managed instance being audited in two <em>separate</em> references.
-	 * The {link {@link Audited#getManagedObject()} first reference} is to the actual persistence instance
-	 * being audited. The {link {@link Audited#getOriginalObject() second reference} is a <em>transient</em>
-	 * copy of the actual persistence instance but in a state as it were when it entered the managed context
-	 * i.e. when it was persisted or loaded from the database.
-	 * <br>
-	 * The {@link Audited} instance also knows the fields that were updated.
-	 * @param a an audited instance.
-	 */
-	public AuditedEntry(Audited a) {
-		audited = a.getManagedObject();
-		ts = new Timestamp(new Date().getTime());
-		operation = a.getType();
-		if (operation == AuditableOperation.UPDATE) {
-			updatedFields = Arrays.asList(a.getUpdatedFields());
-		}
+    /**
+     * Constructs using an {@link Audited audited} instance.
+     * <br>
+     * An audited instances are supplied to the {@link Auditor#audit(Broker, Collection, Collection, Collection)
+     * auditor} by OpenJPA runtime within the transaction just before it is going to commit.
+     * <br>
+     * An audited instance carries the managed instance being audited in two <em>separate</em> references.
+     * The {link {@link Audited#getManagedObject()} first reference} is to the actual persistence instance
+     * being audited. The {link {@link Audited#getOriginalObject() second reference} is a <em>transient</em>
+     * copy of the actual persistence instance but in a state as it were when it entered the managed context
+     * i.e. when it was persisted or loaded from the database.
+     * <br>
+     * The {@link Audited} instance also knows the fields that were updated.
+     * @param a an audited instance.
+     */
+    public AuditedEntry(Audited a) {
+        audited = a.getManagedObject();
+        ts = new Timestamp(new Date().getTime());
+        operation = a.getType();
+        if (operation == AuditableOperation.UPDATE) {
+            updatedFields = Arrays.asList(a.getUpdatedFields());
+        }
+    }
 
-	}
+    public Object getAudited() {
+        return audited;
+    }
 
-	public Object getAudited() {
-		return audited;
-	}
+    public AuditableOperation getOperation() {
+        return operation;
+    }
 
-	public AuditableOperation getOperation() {
-		return operation;
-	}
+    public Timestamp getTimestamp() {
+        return ts;
+    }
 
-	public Timestamp getTimestamp() {
-		return ts;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
-
-	public List<String> getUpdatedFields() {
-		return updatedFields;
-	}
+    public List<String> getUpdatedFields() {
+        return updatedFields;
+    }
 }

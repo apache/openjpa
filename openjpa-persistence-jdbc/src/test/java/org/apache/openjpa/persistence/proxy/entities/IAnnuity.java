@@ -23,36 +23,43 @@ import java.util.List;
 
 public interface IAnnuity extends IAnnuityObject {
 
-	Double getLastPaidAmt();
+    Double getLastPaidAmt();
 
-	void setLastPaidAmt(Double lastPaidAmt);
+    void setLastPaidAmt(Double lastPaidAmt);
 
-	String getAccountNumber();
+    String getAccountNumber();
 
-	void setAccountNumber(String accountNumber);
+    void setAccountNumber(String accountNumber);
 
-	Double getAmount();
+    Double getAmount();
 
-	void setAmount(Double amount);
+    void setAmount(Double amount);
 
-	List<IPayout> getPayouts();
-	void setPayouts(List<IPayout> payout);
+    List<IPayout> getPayouts();
 
-	List<IRider> getRiders();
-	void setRiders(List<IRider> riders);
+    void setPayouts(List<IPayout> payout);
 
-	String getAnnuityHolderId();
-	void setAnnuityHolderId(String annuityHolderId);
+    List<IRider> getRiders();
 
-	List<IPayor> getPayors();
-	void setPayors(List<IPayor> payors);
+    void setRiders(List<IRider> riders);
+
+    String getAnnuityHolderId();
+
+    void setAnnuityHolderId(String annuityHolderId);
+
+    List<IPayor> getPayors();
+
+    void setPayors(List<IPayor> payors);
 
     List<String> getComments();
+
     void setComments(List<String> comments);
 
     Date getApprovedAt();
+
     void setApprovedAt(Date approvedAt);
 
     Annuity getPreviousAnnuity();
+
     void setPreviousAnnuity(Annuity previousAnnuity);
 }

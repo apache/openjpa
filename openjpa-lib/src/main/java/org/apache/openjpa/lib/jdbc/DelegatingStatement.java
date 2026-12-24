@@ -41,21 +41,23 @@ public class DelegatingStatement implements Statement, Closeable {
     private Connection _conn;
 
     public DelegatingStatement(Statement stmnt, Connection conn) {
-    	initialize(stmnt, conn);
+        initialize(stmnt, conn);
     }
 
     public void initialize(Statement stmnt, Connection conn) {
         _conn = conn;
         _stmnt = stmnt;
-        if (stmnt instanceof DelegatingStatement)
+        if (stmnt instanceof DelegatingStatement) {
             _del = (DelegatingStatement) stmnt;
-        else
+        } else {
             _del = null;
+        }
     }
 
     protected ResultSet wrapResult(ResultSet rs, boolean wrap) {
-        if (!wrap || rs == null)
+        if (!wrap || rs == null) {
             return rs;
+        }
         return new DelegatingResultSet(rs, this);
     }
 
@@ -80,10 +82,12 @@ public class DelegatingStatement implements Statement, Closeable {
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingStatement)
+        }
+        if (other instanceof DelegatingStatement) {
             other = ((DelegatingStatement) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -95,8 +99,9 @@ public class DelegatingStatement implements Statement, Closeable {
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -108,13 +113,13 @@ public class DelegatingStatement implements Statement, Closeable {
      * Execute the query, with the option of not wrapping it in a
      * {@link DelegatingResultSet}, which is the default.
      */
-    protected ResultSet executeQuery(String sql, boolean wrap)
-        throws SQLException {
+    protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.executeQuery(sql, false);
-        else
+        } else {
             rs = _stmnt.executeQuery(sql);
+        }
         return wrapResult(rs, wrap);
     }
 
@@ -199,10 +204,11 @@ public class DelegatingStatement implements Statement, Closeable {
      */
     protected ResultSet getResultSet(boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.getResultSet(false);
-        else
+        } else {
             rs = _stmnt.getResultSet();
+        }
         return wrapResult(rs, wrap);
     }
 
@@ -322,10 +328,11 @@ public class DelegatingStatement implements Statement, Closeable {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return (T) getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -346,12 +353,12 @@ public class DelegatingStatement implements Statement, Closeable {
     // Java 7 methods follow
 
     @Override
-    public boolean isCloseOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public boolean isCloseOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void closeOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public void closeOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }

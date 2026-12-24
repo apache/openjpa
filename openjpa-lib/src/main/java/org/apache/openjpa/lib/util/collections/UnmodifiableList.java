@@ -33,9 +33,7 @@ import java.util.function.Predicate;
  *
  * @since 3.0
  */
-public final class UnmodifiableList<E>
-        extends AbstractSerializableListDecorator<E>
-        implements Unmodifiable {
+public final class UnmodifiableList<E> extends AbstractSerializableListDecorator<E> implements Unmodifiable {
 
     /** Serialization version */
     private static final long serialVersionUID = 6595182819922443652L;
@@ -58,7 +56,7 @@ public final class UnmodifiableList<E>
         return new UnmodifiableList<>(list);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that wraps (not copies).
      *
@@ -70,7 +68,7 @@ public final class UnmodifiableList<E>
         super((List<E>) list);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public Iterator<E> iterator() {
         return UnmodifiableIterator.unmodifiableIterator(decorated().iterator());
@@ -114,7 +112,7 @@ public final class UnmodifiableList<E>
         throw new UnsupportedOperationException();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public ListIterator<E> listIterator() {
         return UnmodifiableListIterator.umodifiableListIterator(decorated().listIterator());
@@ -150,5 +148,4 @@ public final class UnmodifiableList<E>
         final List<E> sub = decorated().subList(fromIndex, toIndex);
         return new UnmodifiableList<>(sub);
     }
-
 }

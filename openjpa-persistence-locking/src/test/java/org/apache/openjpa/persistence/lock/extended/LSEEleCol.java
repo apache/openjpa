@@ -34,21 +34,18 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.QueryHint;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSEEleColNormal"
-            , query="SELECT c FROM LSEEleCol c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSEEleColExtended"
-            , query="SELECT c FROM LSEEleCol c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSEEleColNormal",
+                    query = "SELECT c FROM LSEEleCol c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSEEleColExtended",
+                    query = "SELECT c FROM LSEEleCol c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
 public class LSEEleCol implements Externalizable {
 
@@ -98,13 +95,12 @@ public class LSEEleCol implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + ", firstName=" + getFirstName() + "] one=" + getCollection();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + ", firstName=" + getFirstName() + "] one=" + getCollection();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = in.readUTF();

@@ -34,10 +34,10 @@ public class OneToEntity {
     @GeneratedValue
     private int id;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.LAZY)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Collection<ToManyLazy> toManyLazy;
 
-    @OneToMany(cascade=CascadeType.ALL, fetch=FetchType.EAGER)
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private Collection<ToManyEager> toManyEager;
 
     public void setId(int id) {
@@ -63,5 +63,4 @@ public class OneToEntity {
     public Collection<ToManyEager> getToManyEager() {
         return toManyEager;
     }
-
 }

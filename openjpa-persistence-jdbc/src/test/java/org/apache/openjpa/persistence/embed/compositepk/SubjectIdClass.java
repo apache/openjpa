@@ -22,7 +22,6 @@ import java.io.Serializable;
 
 public class SubjectIdClass implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private Integer subjectNummer;
@@ -40,23 +39,30 @@ public class SubjectIdClass implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         SubjectIdClass other = (SubjectIdClass) obj;
         if (subjectNummer == null) {
-            if (other.subjectNummer != null)
+            if (other.subjectNummer != null) {
                 return false;
-        } else if (!subjectNummer.equals(other.subjectNummer))
+            }
+        } else if (!subjectNummer.equals(other.subjectNummer)) {
             return false;
+        }
         if (subjectTypeCode == null) {
-            if (other.subjectTypeCode != null)
+            if (other.subjectTypeCode != null) {
                 return false;
-        } else if (!subjectTypeCode.equals(other.subjectTypeCode))
+            }
+        } else if (!subjectTypeCode.equals(other.subjectTypeCode)) {
             return false;
+        }
         return true;
     }
 }

@@ -38,20 +38,19 @@ import org.junit.jupiter.api.Test;
 class TestIncompleteRelationship extends SingleEMFTestCase {
     private static final String CLIENT_ID = "00000-00000-00000-00000-00000-00000";
 
-    private static final String DISCOUNTS[] = {
-        "Five-Finger Discount",
-        "Staff Discount"
-    };
+    private static final String DISCOUNTS[] = {"Five-Finger Discount", "Staff Discount"};
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                    IncompleteRelationshipParentEntity.class,
-                    IncompleteRelationshipParentEntity.IncompleteRelationshipParentEntityPk.class,
-                    IncompleteRelationshipChildEntity.class,
-                    IncompleteRelationshipChildEntity.IncompleteRelationshipChildEntityPk.class,
-                    IncompleteRelationshipSubclass.class,
-                    "openjpa.jdbc.QuerySQLCache", "true");
+        super.setUp(
+                CLEAR_TABLES,
+                IncompleteRelationshipParentEntity.class,
+                IncompleteRelationshipParentEntity.IncompleteRelationshipParentEntityPk.class,
+                IncompleteRelationshipChildEntity.class,
+                IncompleteRelationshipChildEntity.IncompleteRelationshipChildEntityPk.class,
+                IncompleteRelationshipSubclass.class,
+                "openjpa.jdbc.QuerySQLCache",
+                "true");
     }
 
     @Test
@@ -71,19 +70,18 @@ class TestIncompleteRelationship extends SingleEMFTestCase {
             em.getTransaction().begin();
 
             parent = new IncompleteRelationshipSubclass(i, CLIENT_ID);
-//            parent.setChild(child);
+            //            parent.setChild(child);
 
             em.persist(parent);
             em.getTransaction().commit();
 
             parent = (IncompleteRelationshipSubclass)
-                    em.createQuery("SELECT i "+
-                                   "FROM IncompleteRelationshipSubclass i "+
-                                   "WHERE   i.pk.id = :id "+
-                                   "AND     i.pk.clientId = :clientId ")
-              .setParameter("id", i)
-              .setParameter("clientId", CLIENT_ID)
-              .getSingleResult();
+                    em.createQuery("SELECT i " + "FROM IncompleteRelationshipSubclass i "
+                                    + "WHERE   i.pk.id = :id "
+                                    + "AND     i.pk.clientId = :clientId ")
+                            .setParameter("id", i)
+                            .setParameter("clientId", CLIENT_ID)
+                            .getSingleResult();
 
             assertEquals(parent.getPk().getId(), i);
             assertNull(parent.getChild());

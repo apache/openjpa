@@ -25,8 +25,7 @@ import jakarta.persistence.Entity;
  * This class simply extends IncompleteRelationshipParentEntity.
  */
 @Entity
-public class IncompleteRelationshipSubclass
-        extends IncompleteRelationshipParentEntity {
+public class IncompleteRelationshipSubclass extends IncompleteRelationshipParentEntity {
     private static final long serialVersionUID = 1L;
 
     public IncompleteRelationshipSubclass(int id, String clientId) {
@@ -37,6 +36,5 @@ public class IncompleteRelationshipSubclass
         super(pk);
     }
 
-    public IncompleteRelationshipSubclass() {
-    }
+    public IncompleteRelationshipSubclass() {}
 }

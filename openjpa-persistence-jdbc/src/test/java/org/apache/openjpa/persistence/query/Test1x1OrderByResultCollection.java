@@ -33,79 +33,81 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class Test1x1OrderByResultCollection extends SingleEMTestCase {
-	
-	private static final Logger logger = Logger.getLogger(Test1x1OrderByResultCollection.class.getCanonicalName());
+
+    private static final Logger logger = Logger.getLogger(Test1x1OrderByResultCollection.class.getCanonicalName());
 
     @BeforeEach
     public void setUp() {
-        super.setUp(Hardware.class, Person.class, CLEAR_TABLES
-            , "openjpa.jdbc.DBDictionary", "fullResultCollectionInOrderByRelation=true"
-            );
+        super.setUp(
+                Hardware.class,
+                Person.class,
+                CLEAR_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "fullResultCollectionInOrderByRelation=true");
 
         populateData();
     }
 
     @Test
     void collectionSizeNoOrderBy() {
-       Query query = em.createQuery("select h from Hardware h where h.empNo = :empNo");
-       query.setParameter("empNo", "Emp1");
-       List<Hardware> results = (List<Hardware>) query.getResultList();
+        Query query = em.createQuery("select h from Hardware h where h.empNo = :empNo");
+        query.setParameter("empNo", "Emp1");
+        List<Hardware> results = (List<Hardware>) query.getResultList();
 
-       printResults("UnSorted", results);
+        printResults("UnSorted", results);
 
-       assertEquals(4, results.size());
-   }
+        assertEquals(4, results.size());
+    }
 
     @Test
     void collectionSizeOrderBy() {
         Query query = em.createQuery("select h from Hardware h where h.empNo = :empNo order by h.techOwner.name");
-       query.setParameter("empNo", "Emp1");
-       List<Hardware> results = (List<Hardware>) query.getResultList();
+        query.setParameter("empNo", "Emp1");
+        List<Hardware> results = (List<Hardware>) query.getResultList();
 
-       printResults("Sorted asc", results);
+        printResults("Sorted asc", results);
 
-       assertOrderBy(results, true);
-   }
+        assertOrderBy(results, true);
+    }
 
     @Test
     void collectionSizeOrderByDesc() {
         Query query = em.createQuery("select h from Hardware h where h.empNo = :empNo order by h.techOwner.name desc");
-       query.setParameter("empNo", "Emp1");
-       List<Hardware> results = (List<Hardware>) query.getResultList();
+        query.setParameter("empNo", "Emp1");
+        List<Hardware> results = (List<Hardware>) query.getResultList();
 
-       printResults("Sorted desc", results);
+        printResults("Sorted desc", results);
 
-       assertOrderBy(results, false);
-   }
+        assertOrderBy(results, false);
+    }
 
-   private void assertOrderBy(List<Hardware> results, boolean asc) {
-       assertEquals(4, results.size());
+    private void assertOrderBy(List<Hardware> results, boolean asc) {
+        assertEquals(4, results.size());
 
-       // remove null techOwner or techOwner.name entries in collection first
-       List<Hardware> nonNullResults = new ArrayList<>(results.size());
-       for (Hardware hw : results) {
-           if (hw.getTechOwner() != null
-                   && hw.getTechOwner().getName() != null) {
-               nonNullResults.add(hw);
-           }
-       }
-       // Asert the remain entries in the collection are sort accordingly.
-       String curTechOwner = null;
-       String lastTechOwner = null;
-       for (Hardware hw : nonNullResults) {
-           if (lastTechOwner == null) {
-               lastTechOwner = hw.getTechOwner().getName();
-           } else {
-               curTechOwner = hw.getTechOwner().getName();
-               if (asc) {
-                   assertTrue(lastTechOwner.compareTo(curTechOwner) <= 0);
-               } else {
-                   assertTrue(lastTechOwner.compareTo(curTechOwner) >= 0);
-               }
-               lastTechOwner = curTechOwner;
-           }
-       }
-   }
+        // remove null techOwner or techOwner.name entries in collection first
+        List<Hardware> nonNullResults = new ArrayList<>(results.size());
+        for (Hardware hw : results) {
+            if (hw.getTechOwner() != null && hw.getTechOwner().getName() != null) {
+                nonNullResults.add(hw);
+            }
+        }
+        // Asert the remain entries in the collection are sort accordingly.
+        String curTechOwner = null;
+        String lastTechOwner = null;
+        for (Hardware hw : nonNullResults) {
+            if (lastTechOwner == null) {
+                lastTechOwner = hw.getTechOwner().getName();
+            } else {
+                curTechOwner = hw.getTechOwner().getName();
+                if (asc) {
+                    assertTrue(lastTechOwner.compareTo(curTechOwner) <= 0);
+                } else {
+                    assertTrue(lastTechOwner.compareTo(curTechOwner) >= 0);
+                }
+                lastTechOwner = curTechOwner;
+            }
+        }
+    }
 
     private void populateData() {
         EntityManager em = emf.createEntityManager();
@@ -127,13 +129,13 @@ public class Test1x1OrderByResultCollection extends SingleEMTestCase {
         Hardware hwe1p1 = new Hardware(2, "Emp1");
         hwe1p1.setTechOwner(p1);
         persist(hwe1p1);
-        Hardware hwen   = new Hardware(3, null);
+        Hardware hwen = new Hardware(3, null);
         hwen.setTechOwner(p4);
         persist(hwen);
         Hardware hwe1pn = new Hardware(4, "Emp1");
         hwe1pn.setTechOwner(pn);
         persist(hwe1pn);
-        Hardware hwe2p3   = new Hardware(5, "Emp2");
+        Hardware hwe2p3 = new Hardware(5, "Emp2");
         hwe2p3.setTechOwner(p3);
         persist(hwe2p3);
         Hardware hwe1np = new Hardware(6, "Emp1");
@@ -143,14 +145,14 @@ public class Test1x1OrderByResultCollection extends SingleEMTestCase {
         em.close();
     }
 
-   public void printResults(String heading, List<Hardware> results) {
+    public void printResults(String heading, List<Hardware> results) {
         logger.fine(heading + ": collection size= " + ((results == null) ? "0" : results.size()));
         if (results != null) {
-           for (Hardware hw : results) {
-               Person to = hw.getTechOwner();
-                   String n = (to == null) ? "technical-owner-is-null" : to.getName();
-               logger.fine("    id=" + hw.getId() + " TechnicalOwner=" + n);
-           }
+            for (Hardware hw : results) {
+                Person to = hw.getTechOwner();
+                String n = (to == null) ? "technical-owner-is-null" : to.getName();
+                logger.fine("    id=" + hw.getId() + " TechnicalOwner=" + n);
+            }
         }
-   }
+    }
 }

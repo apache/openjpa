@@ -25,42 +25,42 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum UnaryOperator {
-	ABS("ABS"),
-	ALL("ALL"),
-	ANY("ANY"),
-	AVG("AVG"),
-	COUNT("COUNT"),
-	DISTINCT("DISTINCT"),
-	EXISTS("EXISTS"),
-	INDEX("INDEX"),
-	ISEMPTY("IS EMPTY"),
-	ISEMPTY_NOT("IS NOT EMPTY"),
-	ISNULL("IS NULL"),
-	ISNULL_NOT("IS NOT NULL"),
-	LENGTH("LENGTH"),
-	LOCATE("LOCATE"),
-	LOWER("TOLOWER"),
-	MAX("MAX"),
-	MIN("MIN"),
-	MINUS("-"),
-	SIZE("SIZE"),
-	SOME("SOME"),
-	SQRT("SQRT"),
-	SUBSTRING("SUBSTR"),
-	SUM("SUM"),
-	TIMES("*"),
-	TRIM("TRIM"),
-	TYPE("TYPE"),
-	UPPER("TOUPPER");
+    ABS("ABS"),
+    ALL("ALL"),
+    ANY("ANY"),
+    AVG("AVG"),
+    COUNT("COUNT"),
+    DISTINCT("DISTINCT"),
+    EXISTS("EXISTS"),
+    INDEX("INDEX"),
+    ISEMPTY("IS EMPTY"),
+    ISEMPTY_NOT("IS NOT EMPTY"),
+    ISNULL("IS NULL"),
+    ISNULL_NOT("IS NOT NULL"),
+    LENGTH("LENGTH"),
+    LOCATE("LOCATE"),
+    LOWER("TOLOWER"),
+    MAX("MAX"),
+    MIN("MIN"),
+    MINUS("-"),
+    SIZE("SIZE"),
+    SOME("SOME"),
+    SQRT("SQRT"),
+    SUBSTRING("SUBSTR"),
+    SUM("SUM"),
+    TIMES("*"),
+    TRIM("TRIM"),
+    TYPE("TYPE"),
+    UPPER("TOUPPER");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	UnaryOperator(String symbol) {
-		_symbol = symbol;
-	}
+    UnaryOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

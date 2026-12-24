@@ -42,8 +42,7 @@ class PNewProvisionalState extends PCState {
     }
 
     @Override
-    PCState nonprovisional(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
+    PCState nonprovisional(StateManagerImpl context, boolean logical, OpCallbacks call) {
         context.preFlush(logical, call);
         return PNEW;
     }

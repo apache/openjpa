@@ -24,13 +24,14 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ParkingEmbedTest")
-
+@Table(name = "ParkingEmbedTest")
 public class ParkingSpot {
-    @Id int id;
+    @Id
+    int id;
+
     String garage;
 
-    @OneToOne(mappedBy="location.parkingSpot")
+    @OneToOne(mappedBy = "location.parkingSpot")
     Employee assignedTo;
 
     public int getId() {
@@ -56,5 +57,4 @@ public class ParkingSpot {
     public void setAssignedTo(Employee assignedTo) {
         this.assignedTo = assignedTo;
     }
-
 }

@@ -46,15 +46,30 @@ public class TckMktEmp2 implements java.io.Serializable {
 
     @Id
     @Column(name = "ID")
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     @Column(name = "LASTNAME")
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
     @ManyToOne
     @JoinColumn(name = "FK_DEPT5")
-    public TckMktDept2 getDepartment() { return department; }
-    public void setDepartment(TckMktDept2 department) { this.department = department; }
+    public TckMktDept2 getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(TckMktDept2 department) {
+        this.department = department;
+    }
 }

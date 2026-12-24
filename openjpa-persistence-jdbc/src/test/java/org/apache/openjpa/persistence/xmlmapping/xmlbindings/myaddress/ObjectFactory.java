@@ -25,14 +25,13 @@
 // Generated on: 2006.10.04 at 03:08:16 PM PDT
 //
 
-
 package org.apache.openjpa.persistence.xmlmapping.xmlbindings.myaddress;
 
 import jakarta.xml.bind.JAXBElement;
 import jakarta.xml.bind.annotation.XmlElementDecl;
 import jakarta.xml.bind.annotation.XmlRegistry;
-import javax.xml.namespace.QName;
 
+import javax.xml.namespace.QName;
 
 /**
  * This object contains factory methods for each
@@ -51,18 +50,16 @@ import javax.xml.namespace.QName;
 @XmlRegistry
 public class ObjectFactory {
 
-    private final static QName _AddrUSA_QNAME = new QName("", "AddrUSA");
-    private final static QName _AddrCAN_QNAME = new QName("", "AddrCAN");
-    private final static QName _MailAddress_QNAME =
-        new QName("", "MailAddress");
-    private final static QName _AddrGBR_QNAME = new QName("", "AddrGBR");
+    private static final QName _AddrUSA_QNAME = new QName("", "AddrUSA");
+    private static final QName _AddrCAN_QNAME = new QName("", "AddrCAN");
+    private static final QName _MailAddress_QNAME = new QName("", "MailAddress");
+    private static final QName _AddrGBR_QNAME = new QName("", "AddrGBR");
 
     /**
      * Create a new ObjectFactory that can be used to create new instances of
      * schema derived classes for package: myaddress
      */
-    public ObjectFactory() {
-    }
+    public ObjectFactory() {}
 
     /**
      * Create an instance of {@link Address }
@@ -108,12 +105,13 @@ public class ObjectFactory {
      * Create an instance of
      * {@link JAXBElement }{@code <}{@link USAAddress }{@code >}}
      */
-    @XmlElementDecl(namespace = "", name = "AddrUSA",
+    @XmlElementDecl(
+            namespace = "",
+            name = "AddrUSA",
             substitutionHeadNamespace = "",
             substitutionHeadName = "MailAddress")
     public JAXBElement<USAAddress> createAddrUSA(USAAddress value) {
-        return new JAXBElement<>(_AddrUSA_QNAME, USAAddress.class,
-                null, value);
+        return new JAXBElement<>(_AddrUSA_QNAME, USAAddress.class, null, value);
     }
 
     /**
@@ -121,12 +119,13 @@ public class ObjectFactory {
      * {@link JAXBElement }{@code <}{@link CANAddress }{@code >}}
      *
      */
-    @XmlElementDecl(namespace = "", name = "AddrCAN",
+    @XmlElementDecl(
+            namespace = "",
+            name = "AddrCAN",
             substitutionHeadNamespace = "",
             substitutionHeadName = "MailAddress")
     public JAXBElement<CANAddress> createAddrCAN(CANAddress value) {
-        return new JAXBElement<>(_AddrCAN_QNAME, CANAddress.class,
-                null, value);
+        return new JAXBElement<>(_AddrCAN_QNAME, CANAddress.class, null, value);
     }
 
     /**
@@ -135,20 +134,19 @@ public class ObjectFactory {
      */
     @XmlElementDecl(namespace = "", name = "MailAddress")
     public JAXBElement<Address> createMailAddress(Address value) {
-        return new JAXBElement<>(_MailAddress_QNAME, Address.class, null,
-                value);
+        return new JAXBElement<>(_MailAddress_QNAME, Address.class, null, value);
     }
 
     /**
      * Create an instance of
      * {@link JAXBElement }{@code <}{@link GBRAddress }{@code >}}
      */
-    @XmlElementDecl(namespace = "", name = "AddrGBR",
+    @XmlElementDecl(
+            namespace = "",
+            name = "AddrGBR",
             substitutionHeadNamespace = "",
             substitutionHeadName = "MailAddress")
     public JAXBElement<GBRAddress> createAddrGBR(GBRAddress value) {
-        return new JAXBElement<>(_AddrGBR_QNAME, GBRAddress.class,
-                null, value);
+        return new JAXBElement<>(_AddrGBR_QNAME, GBRAddress.class, null, value);
     }
-
 }

@@ -18,9 +18,9 @@
  */
 package org.apache.openjpa.persistence.relations;
 
-import jakarta.persistence.EntityManager;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,9 +36,16 @@ class TestCompoundRefColumn extends SingleEMFTestCase {
     @BeforeEach
     @Override
     public void setUp() {
-        setUp(CLEAR_TABLES, CompoundRefTarget.class, CompoundRefOwner.class, CompoundRefSwappedOwner.class,
-              CompoundRefEmbeddedTargetKey.class, CompoundRefEmbeddedTarget.class, CompoundRefEmbeddedOwner.class,
-              CompoundRefRenamedTarget.class, CompoundRefRenamedOwner.class);
+        setUp(
+                CLEAR_TABLES,
+                CompoundRefTarget.class,
+                CompoundRefOwner.class,
+                CompoundRefSwappedOwner.class,
+                CompoundRefEmbeddedTargetKey.class,
+                CompoundRefEmbeddedTarget.class,
+                CompoundRefEmbeddedOwner.class,
+                CompoundRefRenamedTarget.class,
+                CompoundRefRenamedOwner.class);
     }
 
     @Test

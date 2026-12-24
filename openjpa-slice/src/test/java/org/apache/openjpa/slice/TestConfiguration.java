@@ -46,8 +46,7 @@ class TestConfiguration extends SliceTestCase {
     @Test
     void config() {
         assertInstanceOf(DistributedConfiguration.class, emf.getConfiguration());
-        DistributedJDBCConfiguration conf =
-                (DistributedJDBCConfiguration) emf.getConfiguration();
+        DistributedJDBCConfiguration conf = (DistributedJDBCConfiguration) emf.getConfiguration();
         List<String> slices = conf.getAvailableSliceNames();
         assertTrue(slices.size() > 1);
         assertTrue(slices.contains("One"));
@@ -75,16 +74,12 @@ class TestConfiguration extends SliceTestCase {
         assertTrue(slices.contains("One"));
         assertTrue(slices.contains("Two"));
         assertTrue(slices.contains("Three"));
-        DistributedBrokerFactory bf = (DistributedBrokerFactory)((EntityManagerFactoryImpl) emf).getBrokerFactory();
+        DistributedBrokerFactory bf = (DistributedBrokerFactory) ((EntityManagerFactoryImpl) emf).getBrokerFactory();
         Map newProps = new HashMap();
-        newProps.put("openjpa.slice.newslice.ConnectionURL",
-                "jdbc:derby:target/database/newslice;create=true");
-        newProps.put("openjpa.slice.newslice.ConnectionDriverName",
-                "org.apache.derby.jdbc.EmbeddedDriver");
+        newProps.put("openjpa.slice.newslice.ConnectionURL", "jdbc:derby:target/database/newslice;create=true");
+        newProps.put("openjpa.slice.newslice.ConnectionDriverName", "org.apache.derby.jdbc.EmbeddedDriver");
         bf.addSlice("newslice", newProps);
 
         assertTrue(conf.getActiveSliceNames().contains("newslice"));
-
-
     }
 }

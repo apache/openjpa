@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -57,9 +56,11 @@ import org.apache.openjpa.persistence.jdbc.ElementJoinColumn;
 @Inheritance(strategy = InheritanceType.JOINED)
 @DiscriminatorColumn(name = "ANNOCLS")
 @DiscriminatorValue("ANNO1")
-@SecondaryTables({ @SecondaryTable(name = "OTHER_ANNOTEST1",
-    pkJoinColumns = @PrimaryKeyJoinColumn(name = "OTHER_PK",
-        referencedColumnName = "PK")) })
+@SecondaryTables({
+    @SecondaryTable(
+            name = "OTHER_ANNOTEST1",
+            pkJoinColumns = @PrimaryKeyJoinColumn(name = "OTHER_PK", referencedColumnName = "PK"))
+})
 public class AnnoTest1 {
 
     @Id
@@ -90,16 +91,16 @@ public class AnnoTest1 {
 
     @OneToOne
     @JoinColumns({
-    @JoinColumn(name = "ONEONE_PK1", referencedColumnName = "PK1"),
-    @JoinColumn(name = "ONEONE_PK2", referencedColumnName = "PK2") })
+        @JoinColumn(name = "ONEONE_PK1", referencedColumnName = "PK1"),
+        @JoinColumn(name = "ONEONE_PK2", referencedColumnName = "PK2")
+    })
     protected AnnoTest2 oneOne;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumns({
-    @JoinColumn(name = "OTHERONE_PK1", referencedColumnName = "PK1",
-        table = "OTHER_ANNOTEST1"),
-    @JoinColumn(name = "OTHERONE_PK2", referencedColumnName = "PK2",
-        table = "OTHER_ANNOTEST1") })
+        @JoinColumn(name = "OTHERONE_PK1", referencedColumnName = "PK1", table = "OTHER_ANNOTEST1"),
+        @JoinColumn(name = "OTHERONE_PK2", referencedColumnName = "PK2", table = "OTHER_ANNOTEST1")
+    })
     protected AnnoTest2 otherTableOneOne;
 
     @OneToOne(mappedBy = "inverseOneOne", fetch = FetchType.LAZY)
@@ -138,11 +139,13 @@ public class AnnoTest1 {
     protected Set<AnnoTest2> inverseOwnerOneMany = new HashSet();
 
     @ManyToMany
-    @JoinTable(name = "ANNOTEST1_MANYMANY",
-        joinColumns = @JoinColumn(name = "MANY_PK"),
-        inverseJoinColumns = {
-        @JoinColumn(name = "MANY_PK1", referencedColumnName = "PK1"),
-        @JoinColumn(name = "MANY_PK2", referencedColumnName = "PK2") })
+    @JoinTable(
+            name = "ANNOTEST1_MANYMANY",
+            joinColumns = @JoinColumn(name = "MANY_PK"),
+            inverseJoinColumns = {
+                @JoinColumn(name = "MANY_PK1", referencedColumnName = "PK1"),
+                @JoinColumn(name = "MANY_PK2", referencedColumnName = "PK2")
+            })
     protected Set<AnnoTest2> manyMany = new HashSet();
 
     @ManyToMany(mappedBy = "manyMany")
@@ -160,8 +163,7 @@ public class AnnoTest1 {
     @OneToMany(mappedBy = "oneManyOwner")
     protected Map<String, AnnoTest2> inverseOwnerMapKey = new HashMap();
 
-    public AnnoTest1() {
-    }
+    public AnnoTest1() {}
 
     public AnnoTest1(long pk) {
         this(Long.valueOf(pk));
@@ -331,9 +333,7 @@ public class AnnoTest1 {
         return this.inverseOwnerMapKey;
     }
 
-    public void setInverseOwnerMapKey(
-        Map<String, AnnoTest2> inverseOwnerMapKey) {
+    public void setInverseOwnerMapKey(Map<String, AnnoTest2> inverseOwnerMapKey) {
         this.inverseOwnerMapKey = inverseOwnerMapKey;
     }
 }
-

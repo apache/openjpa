@@ -128,7 +128,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         header.before = header.after = header;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Checks whether the map contains the specified value.
      *
@@ -165,7 +165,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         header.before = header.after = header;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the first key in the map, which is the first inserted.
      *
@@ -221,7 +221,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         return entry == null || entry.before == header ? null : entry.before.getKey();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the key at the specified index.
      *
@@ -265,7 +265,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     @Override
     protected void addEntry(final HashEntry<K, V> entry, final int hashIndex) {
         final LinkEntry<K, V> link = (LinkEntry<K, V>) entry;
-        link.after  = header;
+        link.after = header;
         link.before = header.before;
         header.before.after = link;
         header.before = link;
@@ -308,7 +308,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         super.removeEntry(entry, hashIndex, previous);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the <code>before</code> field from a <code>LinkEntry</code>.
      * Used in subclasses that have no visibility of the field.
@@ -335,7 +335,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         return entry.after;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * {@inheritDoc}
      */
@@ -350,8 +350,8 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     /**
      * MapIterator implementation.
      */
-    protected static class LinkMapIterator<K, V> extends LinkIterator<K, V> implements
-            OrderedMapIterator<K, V>, ResettableIterator<K> {
+    protected static class LinkMapIterator<K, V> extends LinkIterator<K, V>
+            implements OrderedMapIterator<K, V>, ResettableIterator<K> {
 
         protected LinkMapIterator(final AbstractLinkedMap<K, V> parent) {
             super(parent);
@@ -395,7 +395,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Creates an entry set iterator.
      * Subclasses can override this to return iterators with different properties.
@@ -413,8 +413,8 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     /**
      * EntrySet iterator.
      */
-    protected static class EntrySetIterator<K, V> extends LinkIterator<K, V> implements
-            OrderedIterator<Entry<K, V>>, ResettableIterator<Entry<K, V>> {
+    protected static class EntrySetIterator<K, V> extends LinkIterator<K, V>
+            implements OrderedIterator<Entry<K, V>>, ResettableIterator<Entry<K, V>> {
 
         protected EntrySetIterator(final AbstractLinkedMap<K, V> parent) {
             super(parent);
@@ -431,7 +431,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Creates a key set iterator.
      * Subclasses can override this to return iterators with different properties.
@@ -449,8 +449,8 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     /**
      * KeySet iterator.
      */
-    protected static class KeySetIterator<K> extends LinkIterator<K, Object> implements
-            OrderedIterator<K>, ResettableIterator<K> {
+    protected static class KeySetIterator<K> extends LinkIterator<K, Object>
+            implements OrderedIterator<K>, ResettableIterator<K> {
 
         @SuppressWarnings("unchecked")
         protected KeySetIterator(final AbstractLinkedMap<K, ?> parent) {
@@ -468,7 +468,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Creates a values iterator.
      * Subclasses can override this to return iterators with different properties.
@@ -486,8 +486,8 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     /**
      * Values iterator.
      */
-    protected static class ValuesIterator<V> extends LinkIterator<Object, V> implements
-            OrderedIterator<V>, ResettableIterator<V> {
+    protected static class ValuesIterator<V> extends LinkIterator<Object, V>
+            implements OrderedIterator<V>, ResettableIterator<V> {
 
         @SuppressWarnings("unchecked")
         protected ValuesIterator(final AbstractLinkedMap<?, V> parent) {
@@ -505,7 +505,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * LinkEntry that stores the data.
      * <p>
@@ -536,7 +536,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
     /**
      * Base Iterator that iterates in link order.
      */
-    protected static abstract class LinkIterator<K, V> {
+    protected abstract static class LinkIterator<K, V> {
 
         /** The parent map */
         protected final AbstractLinkedMap<K, V> parent;
@@ -566,7 +566,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
             if (parent.modCount != expectedModCount) {
                 throw new ConcurrentModificationException();
             }
-            if (next == parent.header)  {
+            if (next == parent.header) {
                 throw new NoSuchElementException(NO_NEXT_ENTRY);
             }
             last = next;
@@ -579,7 +579,7 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
                 throw new ConcurrentModificationException();
             }
             final LinkEntry<K, V> previous = next.before;
-            if (previous == parent.header)  {
+            if (previous == parent.header) {
                 throw new NoSuchElementException(AbstractHashedMap.NO_PREVIOUS_ENTRY);
             }
             next = previous;
@@ -616,5 +616,4 @@ public abstract class AbstractLinkedMap<K, V> extends AbstractHashedMap<K, V> im
             return "Iterator[]";
         }
     }
-
 }

@@ -25,8 +25,7 @@ public class AppIdCacheObject {
 
     private int id;
 
-    protected AppIdCacheObject() {
-    }
+    protected AppIdCacheObject() {}
 
     public AppIdCacheObject(int id) {
         this.id = id;

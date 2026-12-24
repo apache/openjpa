@@ -80,7 +80,6 @@ import org.apache.openjpa.persistence.models.library.Borrower;
  *
  * @author David Ezzio
  */
-
 public interface LibService {
     Borrower findBorrowerByName(String name);
 
@@ -90,6 +89,5 @@ public interface LibService {
 
     void returnBook(Book book);
 
-    void setTransactionalEntityManagerFactory(
-            TransactionalEntityManagerFactory txEMF);
+    void setTransactionalEntityManagerFactory(TransactionalEntityManagerFactory txEMF);
 }

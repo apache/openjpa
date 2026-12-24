@@ -35,8 +35,7 @@ class TestStaticInnerClasses extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, StaticInnerEntity.InnerEntity.class,
-                StaticInnerEntity.InnerEmbeddable.class);
+        setUp(CLEAR_TABLES, StaticInnerEntity.InnerEntity.class, StaticInnerEntity.InnerEmbeddable.class);
     }
 
     @Test
@@ -52,8 +51,7 @@ class TestStaticInnerClasses extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        StaticInnerEntity.InnerEntity loaded = em.find(
-                StaticInnerEntity.InnerEntity.class, 1L);
+        StaticInnerEntity.InnerEntity loaded = em.find(StaticInnerEntity.InnerEntity.class, 1L);
         assertNotNull(loaded);
         assertEquals("test", loaded.getName());
         assertNotNull(loaded.getAddress());
@@ -75,8 +73,8 @@ class TestStaticInnerClasses extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         StaticInnerEntity.InnerEntity result = em.createQuery(
-                "SELECT e FROM StaticInnerEntity$InnerEntity e WHERE e.name = :name",
-                StaticInnerEntity.InnerEntity.class)
+                        "SELECT e FROM StaticInnerEntity$InnerEntity e WHERE e.name = :name",
+                        StaticInnerEntity.InnerEntity.class)
                 .setParameter("name", "querytest")
                 .getSingleResult();
         assertNotNull(result);

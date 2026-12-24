@@ -38,8 +38,7 @@ public class SurrogateVersionEntity {
 
     private String name;
 
-    public SurrogateVersionEntity() {
-    }
+    public SurrogateVersionEntity() {}
 
     public SurrogateVersionEntity(int id, String name) {
         this.id = id;

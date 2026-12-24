@@ -31,7 +31,7 @@ import org.apache.openjpa.persistence.proxy.delayed.IDepartment;
 import org.apache.openjpa.persistence.proxy.delayed.IEmployee;
 
 @Entity
-@Table(name="DC_EMPLOYEE")
+@Table(name = "DC_EMPLOYEE")
 public class Employee implements IEmployee, Serializable, Comparable<Employee> {
 
     private static final long serialVersionUID = 1878272252981151246L;
@@ -42,8 +42,8 @@ public class Employee implements IEmployee, Serializable, Comparable<Employee> {
 
     private String empName;
 
-    @ManyToOne(targetEntity=Department.class)
-    @JoinColumn(name="DEPT_ID")
+    @ManyToOne(targetEntity = Department.class)
+    @JoinColumn(name = "DEPT_ID")
     private IDepartment dept;
 
     @Override
@@ -56,24 +56,20 @@ public class Employee implements IEmployee, Serializable, Comparable<Employee> {
         return empName;
     }
 
-
     @Override
     public void setId(int id) {
         this.id = id;
     }
-
 
     @Override
     public int getId() {
         return id;
     }
 
-
     @Override
     public void setDept(IDepartment dept) {
         this.dept = dept;
     }
-
 
     @Override
     public IDepartment getDept() {
@@ -88,7 +84,7 @@ public class Employee implements IEmployee, Serializable, Comparable<Employee> {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Employee) {
-            Employee e = (Employee)obj;
+            Employee e = (Employee) obj;
             return e.getId() == getId() && e.getEmpName().equals(getEmpName());
         }
         return false;

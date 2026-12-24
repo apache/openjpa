@@ -34,8 +34,7 @@ public class UnenhancedOrder implements java.io.Serializable {
     private int total;
     private String description;
 
-    public UnenhancedOrder() {
-    }
+    public UnenhancedOrder() {}
 
     public UnenhancedOrder(int id, int total, String description) {
         this.id = id;
@@ -70,20 +69,23 @@ public class UnenhancedOrder implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "UnenhancedOrder id=" + getId() + ", total=" + getTotal()
-            + ", desc=" + getDescription();
+        return "UnenhancedOrder id=" + getId() + ", total=" + getTotal() + ", desc=" + getDescription();
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof UnenhancedOrder)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof UnenhancedOrder)) {
+            return false;
+        }
         UnenhancedOrder other = (UnenhancedOrder) o;
         return this.getId() == other.getId()
-            && this.getTotal() == other.getTotal()
-            && ((this.getDescription() == null && other.getDescription() == null)
-                || (this.getDescription() != null
-                    && this.getDescription().equals(other.getDescription())));
+                && this.getTotal() == other.getTotal()
+                && ((this.getDescription() == null && other.getDescription() == null)
+                        || (this.getDescription() != null
+                                && this.getDescription().equals(other.getDescription())));
     }
 
     @Override

@@ -24,7 +24,7 @@ import java.util.ArrayList;
  * Entity of questionable real-world value. Intended to test the ability to persist an array of serializable types (in
  * this case exceptions) as a Lob.
  */
-public class XMLExceptionEntity  {
+public class XMLExceptionEntity {
     private int id;
 
     private ArrayList<Exception> exceptions;

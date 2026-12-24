@@ -34,26 +34,23 @@ import org.apache.openjpa.slice.Person;
  */
 public class SampleFinderPolicy implements FinderTargetPolicy {
 
-	@Override
-	public String[] getTargets(Class<?> cls, Object oid, List<String> slices, Object context) {
+    @Override
+    public String[] getTargets(Class<?> cls, Object oid, List<String> slices, Object context) {
 
         if (cls == PObject.class || cls == Person.class) {
-            int id = ((Long)oid).intValue();
-            return new String[]{slices.get(id%2)};
+            int id = ((Long) oid).intValue();
+            return new String[] {slices.get(id % 2)};
         }
 
         if (cls == Car.class) {
-        	String vin = (String)oid;
-        	char firstChar = Character.toLowerCase(vin.charAt(0));
-        	return new String[]{slices.get((firstChar >= 'a' && firstChar <='m') ? 0 : 1)};
+            String vin = (String) oid;
+            char firstChar = Character.toLowerCase(vin.charAt(0));
+            return new String[] {slices.get((firstChar >= 'a' && firstChar <= 'm') ? 0 : 1)};
         }
         if (cls == Manufacturer.class) {
-        	String name = (String)oid;
-            return new String[] {
-                    slices.get("BMW".equalsIgnoreCase(name) ? 0 : "HONDA".equalsIgnoreCase(name) ? 1 : 2)
-                };
+            String name = (String) oid;
+            return new String[] {slices.get("BMW".equalsIgnoreCase(name) ? 0 : "HONDA".equalsIgnoreCase(name) ? 1 : 2)};
         }
-		return null; // look in all slices
-	}
-
+        return null; // look in all slices
+    }
 }

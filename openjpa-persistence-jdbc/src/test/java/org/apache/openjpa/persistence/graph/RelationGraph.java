@@ -33,12 +33,12 @@ import jakarta.persistence.OneToMany;
  * @author Pinaki Poddar
  *
  */
-
 @Entity
-public class RelationGraph<E> extends PersistentGraph<E>  {
+public class RelationGraph<E> extends PersistentGraph<E> {
     private static final long serialVersionUID = 1L;
-    @OneToMany(cascade={CascadeType.PERSIST,CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
-    private Set<PersistentRelation<E,E>> relations = new HashSet<>();
+
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
+    private Set<PersistentRelation<E, E>> relations = new HashSet<>();
 
     /*
      * Links the given vertices, unless they are already connected.
@@ -49,19 +49,20 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
      * @see org.apache.openjpa.persistence.graph.Graph#link(V1, V2)
      */
     @Override
-    public <V1 extends E,V2 extends E> Relation<V1,V2> link(V1 source, V2 target) {
-        if (source == null)
+    public <V1 extends E, V2 extends E> Relation<V1, V2> link(V1 source, V2 target) {
+        if (source == null) {
             throw new NullPointerException("Can not link from a null source vertex");
-        if (target == null)
+        }
+        if (target == null) {
             throw new NullPointerException("Can not link to a null target vertex");
+        }
 
-        Relation<V1,V2> r = getRelation(source, target);
+        Relation<V1, V2> r = getRelation(source, target);
         if (r == null) {
             r = new PersistentRelation<>(source, target);
             relations.add((PersistentRelation<E, E>) r);
         }
         return r;
-
     }
 
     /*
@@ -71,13 +72,12 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
      * @see org.apache.openjpa.persistence.graph.Graph#delink(V1, V2)
      */
     @Override
-    public <V1 extends E,V2 extends E> Relation<V1,V2> delink(V1 source, V2 target) {
-        Relation<V1,V2> r = getRelation(source, target);
+    public <V1 extends E, V2 extends E> Relation<V1, V2> delink(V1 source, V2 target) {
+        Relation<V1, V2> r = getRelation(source, target);
         if (r != null) {
             relations.remove(r);
         }
         return r;
-
     }
 
     /*
@@ -86,10 +86,12 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
      * @see org.apache.openjpa.persistence.graph2.Graph#getRelation(V1, V2)
      */
     @Override
-    public <V1 extends E,V2 extends E> Relation<V1,V2> getRelation(V1 source, V2 target) {
-        for (Relation<?,?> r : relations) {
-            if (r.getSource().equals(source) && r.getTarget() != null && r.getTarget().equals(target)) {
-                return (Relation<V1,V2>)r;
+    public <V1 extends E, V2 extends E> Relation<V1, V2> getRelation(V1 source, V2 target) {
+        for (Relation<?, ?> r : relations) {
+            if (r.getSource().equals(source)
+                    && r.getTarget() != null
+                    && r.getTarget().equals(target)) {
+                return (Relation<V1, V2>) r;
             }
         }
         return null;
@@ -110,10 +112,11 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
 
     @Override
     public <V extends E> Set<Relation<V, E>> getRelationsFrom(V source) {
-        Set<Relation<V,E>> rs = new HashSet<>();
-        for (Relation<E,E> r : relations) {
-            if (r.getSource().equals(source) && r.getTarget() != null)
-                rs.add((Relation<V,E>)r);
+        Set<Relation<V, E>> rs = new HashSet<>();
+        for (Relation<E, E> r : relations) {
+            if (r.getSource().equals(source) && r.getTarget() != null) {
+                rs.add((Relation<V, E>) r);
+            }
         }
         return rs;
     }
@@ -121,9 +124,10 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
     @Override
     public <V extends E> Set<Relation<E, V>> getRelationsTo(V target) {
         Set<Relation<E, V>> rs = new HashSet<>();
-        for (Relation<?,?> r : relations) {
-            if (r.getTarget() != null && r.getTarget().equals(target))
-                rs.add((Relation<E, V>)r);
+        for (Relation<?, ?> r : relations) {
+            if (r.getTarget() != null && r.getTarget().equals(target)) {
+                rs.add((Relation<E, V>) r);
+            }
         }
         return rs;
     }
@@ -131,9 +135,10 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
     @Override
     public Set<E> getSources(Object target) {
         Set<E> sources = new HashSet<>();
-        for (Relation<E,E> r : relations) {
-            if (r.getTarget() != null && r.getTarget().equals(target))
+        for (Relation<E, E> r : relations) {
+            if (r.getTarget() != null && r.getTarget().equals(target)) {
                 sources.add(r.getSource());
+            }
         }
         return sources;
     }
@@ -141,27 +146,30 @@ public class RelationGraph<E> extends PersistentGraph<E>  {
     @Override
     public Set<E> getTargets(Object source) {
         Set<E> targets = new HashSet<>();
-        for (Relation<E,E> r : relations) {
-            if (r.getSource().equals(source) && r.getTarget() != null)
+        for (Relation<E, E> r : relations) {
+            if (r.getSource().equals(source) && r.getTarget() != null) {
                 targets.add(r.getTarget());
+            }
         }
         return targets;
     }
 
     public Set<E> getNodes() {
         Set all = new HashSet();
-        for (Relation<?,?> r : relations) {
+        for (Relation<?, ?> r : relations) {
             all.add(r.getSource());
-            if (r.getTarget() != null)
+            if (r.getTarget() != null) {
                 all.add(r.getTarget());
+            }
         }
         return all;
     }
 
     @Override
     public boolean add(E e) {
-        if (contains(e))
+        if (contains(e)) {
             return false;
+        }
         relations.add(new PersistentRelation<>(e, null));
         return true;
     }

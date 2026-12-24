@@ -28,7 +28,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEx7Emp")
+@Table(name = "MEx7Emp")
 public class Employee {
     @Id
     int empId;
@@ -60,16 +60,18 @@ public class Employee {
     public boolean equals(Object o) {
         Employee e = (Employee) o;
         Map<FullName, PhoneNumber> map = e.getPhoneNumbers();
-        if (map.size() != phones.size())
+        if (map.size() != phones.size()) {
             return false;
+        }
         Collection<Map.Entry<FullName, PhoneNumber>> entries =
-            (Collection<Map.Entry<FullName, PhoneNumber>>) phones.entrySet();
+                (Collection<Map.Entry<FullName, PhoneNumber>>) phones.entrySet();
         for (Map.Entry<FullName, PhoneNumber> entry : entries) {
             FullName key = entry.getKey();
             PhoneNumber p = entry.getValue();
             PhoneNumber p0 = map.get(key);
-            if (p.getNumber() != p0.getNumber())
+            if (p.getNumber() != p0.getNumber()) {
                 return false;
+            }
         }
         return true;
     }

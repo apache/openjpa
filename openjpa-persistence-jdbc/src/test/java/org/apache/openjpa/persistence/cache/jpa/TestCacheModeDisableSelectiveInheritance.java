@@ -38,9 +38,15 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestCacheModeDisableSelectiveInheritance extends SingleEMFTestCase {
-    Object[] params =
-        new Object[] { ChildUncacheable.class, ParentUnspecifiedEntity.class, CLEAR_TABLES,
-            "jakarta.persistence.sharedCache.mode", "DISABLE_SELECTIVE", "openjpa.DataCache", "true" };
+    Object[] params = new Object[] {
+        ChildUncacheable.class,
+        ParentUnspecifiedEntity.class,
+        CLEAR_TABLES,
+        "jakarta.persistence.sharedCache.mode",
+        "DISABLE_SELECTIVE",
+        "openjpa.DataCache",
+        "true"
+    };
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -48,9 +54,7 @@ class TestCacheModeDisableSelectiveInheritance extends SingleEMFTestCase {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
-
-    }
+    public void tearDown() throws Exception {}
 
     @Test
     void simpleFind() throws Exception {

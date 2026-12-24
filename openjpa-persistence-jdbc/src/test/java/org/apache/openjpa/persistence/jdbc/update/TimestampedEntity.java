@@ -29,8 +29,5 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="TSENTITY1")
-public class TimestampedEntity extends BaseTimestampedEntity{
-
-
-}
+@Table(name = "TSENTITY1")
+public class TimestampedEntity extends BaseTimestampedEntity {}

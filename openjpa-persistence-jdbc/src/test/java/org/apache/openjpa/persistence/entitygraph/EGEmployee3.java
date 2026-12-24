@@ -29,35 +29,25 @@ import jakarta.persistence.Table;
 
 @NamedEntityGraphs({
     @NamedEntityGraph(
-        name = "first_last_graph",
-        attributeNodes = {
-            @NamedAttributeNode("firstName"),
-            @NamedAttributeNode(value = "lastName")
-        }
-    ),
+            name = "first_last_graph",
+            attributeNodes = {@NamedAttributeNode("firstName"), @NamedAttributeNode(value = "lastName")}),
     @NamedEntityGraph(
-        name = "last_salary_graph",
-        includeAllAttributes = false,
-        attributeNodes = {
-            @NamedAttributeNode(value = "lastName"),
-            @NamedAttributeNode(value = "salary")
-        }
-    ),
+            name = "last_salary_graph",
+            includeAllAttributes = false,
+            attributeNodes = {@NamedAttributeNode(value = "lastName"), @NamedAttributeNode(value = "salary")}),
     @NamedEntityGraph(
-        name = "lastname_department_subgraphs",
-        includeAllAttributes = true,
-        attributeNodes = {
-            @NamedAttributeNode(value = "lastName"),
-            @NamedAttributeNode(value = "department", subgraph = "department_sub_graph")
-        },
-        subgraphs = {
-            @NamedSubgraph(
-                name = "department_sub_graph",
-                type = EGDepartment.class,
-                attributeNodes = { @NamedAttributeNode("name") }
-            )
-        }
-    )
+            name = "lastname_department_subgraphs",
+            includeAllAttributes = true,
+            attributeNodes = {
+                @NamedAttributeNode(value = "lastName"),
+                @NamedAttributeNode(value = "department", subgraph = "department_sub_graph")
+            },
+            subgraphs = {
+                @NamedSubgraph(
+                        name = "department_sub_graph",
+                        type = EGDepartment.class,
+                        attributeNodes = {@NamedAttributeNode("name")})
+            })
 })
 @Entity
 @Table(name = "EG_EMPLOYEE3")
@@ -75,14 +65,43 @@ public class EGEmployee3 {
     @ManyToOne
     private EGDepartment department;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
-    public float getSalary() { return salary; }
-    public void setSalary(float salary) { this.salary = salary; }
-    public EGDepartment getDepartment() { return department; }
-    public void setDepartment(EGDepartment department) { this.department = department; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public float getSalary() {
+        return salary;
+    }
+
+    public void setSalary(float salary) {
+        this.salary = salary;
+    }
+
+    public EGDepartment getDepartment() {
+        return department;
+    }
+
+    public void setDepartment(EGDepartment department) {
+        this.department = department;
+    }
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.datacache;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.kernel.Broker;
@@ -35,7 +34,7 @@ import org.junit.jupiter.api.Test;
  * Test some assumptions about query result metadata that the query
  * cache relies on.
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestQueryResultTypes extends AbstractTestCase {
 
     public TestQueryResultTypes() {
@@ -45,9 +44,8 @@ public class TestQueryResultTypes extends AbstractTestCase {
     @Test
     void queryResultTypesWithThis() {
         Broker broker = getBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.name,a FROM " +
-                CacheObjectA.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.name,a FROM " + CacheObjectA.class.getSimpleName() + " a");
 
         Class[] types = q.getProjectionTypes();
         assertEquals(2, types.length);
@@ -58,11 +56,10 @@ public class TestQueryResultTypes extends AbstractTestCase {
     @Test
     void queryResultTypesWithRelated() {
         Broker broker = getBroker();
-        Query q = broker
-            .newQuery(JPQLParser.LANG_JPQL, "select a.name,a.relatedB FROM " +
-                CacheObjectA.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.name,a.relatedB FROM " + CacheObjectA.class.getSimpleName() + " a");
 
-        //CacheObjectA.class,           "select name, relatedB");
+        // CacheObjectA.class,           "select name, relatedB");
         Class[] types = q.getProjectionTypes();
         assertEquals(2, types.length);
         assertEquals(String.class, types[0]);
@@ -72,9 +69,8 @@ public class TestQueryResultTypes extends AbstractTestCase {
     @Test
     void singleProjectionOfNonThisRelation() {
         Broker broker = getBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a.relatedB FROM " +
-                CacheObjectA.class.getSimpleName() + " a");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL, "select a.relatedB FROM " + CacheObjectA.class.getSimpleName() + " a");
 
         Class[] types = q.getProjectionTypes();
         assertEquals(1, types.length);
@@ -84,8 +80,7 @@ public class TestQueryResultTypes extends AbstractTestCase {
     @Test
     void singleProjectionOfThisRelation() {
         Broker broker = getBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " +
-            CacheObjectA.class.getSimpleName() + " a");
+        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " + CacheObjectA.class.getSimpleName() + " a");
         Class[] types = q.getProjectionTypes();
         assertEquals(0, types.length);
     }
@@ -93,15 +88,12 @@ public class TestQueryResultTypes extends AbstractTestCase {
     @Test
     void noResultClause() {
         Broker broker = getBroker();
-        Query q =
-            broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " +
-                CacheObjectA.class.getSimpleName() + " a");
+        Query q = broker.newQuery(JPQLParser.LANG_JPQL, "select a FROM " + CacheObjectA.class.getSimpleName() + " a");
         Class[] types = q.getProjectionTypes();
         assertEquals(0, types.length);
     }
 
     private Broker getBroker() {
-        return JPAFacadeHelper
-            .toBroker(currentEntityManager());
+        return JPAFacadeHelper.toBroker(currentEntityManager());
     }
 }

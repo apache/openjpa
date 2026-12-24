@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -30,7 +29,6 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  *	<p>Persistent type used in testing.</p>
  *
@@ -38,74 +36,54 @@ import jakarta.persistence.Table;
  */
 @IdClass(AutoIncrementPC3Id.class)
 @Entity
-@Table(name="AUTOINCPC3")
-public class AutoIncrementPC3
-{
+@Table(name = "AUTOINCPC3")
+public class AutoIncrementPC3 {
     @Id
-    private long				id			= 0;
+    private long id = 0;
 
-    private Set                 setField    = new HashSet ();
+    private Set setField = new HashSet();
 
-    @Column(name="strngfld", length=50)
-    private String				stringField	= null;
+    @Column(name = "strngfld", length = 50)
+    private String stringField = null;
 
-    @OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-    private AutoIncrementPC3	oneOne		= null;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private AutoIncrementPC3 oneOne = null;
 
-    public AutoIncrementPC3()
-    {
-    }
+    public AutoIncrementPC3() {}
 
-    public AutoIncrementPC3(int id)
-    {
+    public AutoIncrementPC3(int id) {
         this.id = id;
     }
 
-
-    public long getId ()
-    {
+    public long getId() {
         return this.id;
     }
 
-
-    public void setId (long id)
-    {
+    public void setId(long id) {
         this.id = id;
     }
 
-
-    public Set getSetField ()
-    {
+    public Set getSetField() {
         return this.setField;
     }
 
-
-    public void setSetField (Set setField)
-    {
+    public void setSetField(Set setField) {
         this.setField = setField;
     }
 
-
-    public String getStringField ()
-    {
+    public String getStringField() {
         return this.stringField;
     }
 
-
-    public void setStringField (String stringField)
-    {
+    public void setStringField(String stringField) {
         this.stringField = stringField;
     }
 
-
-    public AutoIncrementPC3 getOneOne ()
-    {
+    public AutoIncrementPC3 getOneOne() {
         return this.oneOne;
     }
 
-
-    public void setOneOne (AutoIncrementPC3 oneOne)
-    {
+    public void setOneOne(AutoIncrementPC3 oneOne) {
         this.oneOne = oneOne;
     }
 }

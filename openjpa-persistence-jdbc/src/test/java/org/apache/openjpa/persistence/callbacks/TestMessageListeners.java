@@ -56,19 +56,15 @@ class TestMessageListeners extends SingleEMFTestCase {
 
             // Create and persist a new Message entity
             Message message = new Message("Hello Persistence!");
-            assertNull(message
-                .getCreated(), "Test message's created field to be null.");
-            assertNull(message
-                .getUpdated(), "Test message's updated field to be null.");
+            assertNull(message.getCreated(), "Test message's created field to be null.");
+            assertNull(message.getUpdated(), "Test message's updated field to be null.");
 
             em.persist(message);
 
             // Pre-persist invoked, created and updated fields set
             assertStatus(1, 0, 0, 0, 0, 0, 0);
-            assertNotNull(message
-                .getCreated(), "Test message's created field being set.");
-            assertNotNull(message
-                .getUpdated(), "Test message's updated field being set.");
+            assertNotNull(message.getCreated(), "Test message's created field being set.");
+            assertNotNull(message.getUpdated(), "Test message's updated field being set.");
 
             em.flush();
             // Post-persist invoked
@@ -77,16 +73,12 @@ class TestMessageListeners extends SingleEMFTestCase {
             em.clear();
 
             // Perform a simple query to get the Message
-            Query q = em.createQuery("select m from Message m where m.id="
-                + message.getId());
+            Query q = em.createQuery("select m from Message m where m.id=" + message.getId());
             Message m = (Message) q.getSingleResult();
 
-            assertEquals("Hello Persistence!", m.getMessage(),
-                "Test first expected message.");
-            assertNotNull(m
-                .getCreated(), "Test message's created field being set.");
-            assertNotNull(m
-                .getUpdated(), "Test message's updated field being set.");
+            assertEquals("Hello Persistence!", m.getMessage(), "Test first expected message.");
+            assertNotNull(m.getCreated(), "Test message's created field being set.");
+            assertNotNull(m.getUpdated(), "Test message's updated field being set.");
 
             // query trigger a load because em is cleared.
             assertStatus(1, 1, 0, 0, 0, 0, 1);
@@ -96,10 +88,12 @@ class TestMessageListeners extends SingleEMFTestCase {
             // since data is flushed, commit data with no event fired.
             assertStatus(1, 1, 0, 0, 0, 0, 1);
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
@@ -118,49 +112,37 @@ class TestMessageListeners extends SingleEMFTestCase {
 
             // Create and persist a new Message entity
             Message message = new Message("Hello Persistence!");
-            assertNull(message
-                .getCreated(), "Test message's created field to be null.");
-            assertNull(message
-                .getUpdated(), "Test message's updated field to be null.");
+            assertNull(message.getCreated(), "Test message's created field to be null.");
+            assertNull(message.getUpdated(), "Test message's updated field to be null.");
 
             em.persist(message);
 
             // Pre-persist invoked, created and updated fields set
             assertStatus(1, 0, 0, 0, 0, 0, 0);
-            assertNotNull(message
-                .getCreated(), "Test message's created field being set.");
-            assertNotNull(message
-                .getUpdated(), "Test message's updated field being set.");
+            assertNotNull(message.getCreated(), "Test message's created field being set.");
+            assertNotNull(message.getUpdated(), "Test message's updated field being set.");
 
             // Perform a simple query to get the Message
-            Query q = em.createQuery("select m from Message m where m.id="
-                + message.getId());
+            Query q = em.createQuery("select m from Message m where m.id=" + message.getId());
             Message m = (Message) q.getSingleResult();
-            assertEquals("Hello Persistence!", m.getMessage(),
-                "Test first expected message.");
-            assertNotNull(m
-                .getCreated(), "Test message's created field being set.");
-            assertNotNull(m
-                .getUpdated(), "Test message's updated field being set.");
+            assertEquals("Hello Persistence!", m.getMessage(), "Test first expected message.");
+            assertNotNull(m.getCreated(), "Test message's created field being set.");
+            assertNotNull(m.getUpdated(), "Test message's updated field being set.");
 
             // Query cause flush to occur, hence fire the postPersist event
             assertStatus(1, 1, 0, 0, 0, 0, 0);
 
             // Create and persist another new Message entity
             message = new Message("Hello Persistence 2!");
-            assertNull(message
-                .getCreated(), "Test message's created field to be null.");
-            assertNull(message
-                .getUpdated(), "Test message's updated field to be null.");
+            assertNull(message.getCreated(), "Test message's created field to be null.");
+            assertNull(message.getUpdated(), "Test message's updated field to be null.");
 
             em.persist(message);
 
             // Pre-persist invoked, created and updated fields set
             assertStatus(2, 1, 0, 0, 0, 0, 0);
-            assertNotNull(message
-                .getCreated(), "Test message's created field being set.");
-            assertNotNull(message
-                .getUpdated(), "Test message's updated field being set.");
+            assertNotNull(message.getCreated(), "Test message's created field being set.");
+            assertNotNull(message.getUpdated(), "Test message's updated field being set.");
 
             em.getTransaction().commit();
 
@@ -169,7 +151,7 @@ class TestMessageListeners extends SingleEMFTestCase {
 
             // Make an update to trigger the pre/postUpdater callbacks
             em.getTransaction().begin();
-            message = em.find(Message.class,message.getId());
+            message = em.find(Message.class, message.getId());
             message.setMessage("Update field and trigger pre/postUpdate");
             em.getTransaction().commit();
 
@@ -177,15 +159,23 @@ class TestMessageListeners extends SingleEMFTestCase {
             assertStatus(2, 2, 1, 1, 0, 0, 0);
 
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
-    private void assertStatus(int prePersist, int postPersist, int preUpdate,
-        int postUpdate, int preRemove, int postRemove, int postLoad) {
+    private void assertStatus(
+            int prePersist,
+            int postPersist,
+            int preUpdate,
+            int postUpdate,
+            int preRemove,
+            int postRemove,
+            int postLoad) {
         assertEquals(prePersist, MessageListenerImpl.prePersistCount);
         assertEquals(postPersist, MessageListenerImpl.postPersistCount);
         assertEquals(preUpdate, MessageListenerImpl.preUpdateCount);

@@ -31,8 +31,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEscapedSingleQuotesInJPQL
-    extends SingleEMFTestCase {
+class TestEscapedSingleQuotesInJPQL extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -50,12 +49,10 @@ class TestEscapedSingleQuotesInJPQL
     @Test
     void escapedSingleQuotesInJPQL() {
         OpenJPAEntityManager em = emf.createEntityManager();
-        OpenJPAQuery q = em.createQuery("select count(o) " +
-            "from AllFieldTypes o where o.stringField = 'foo''bar'");
+        OpenJPAQuery q = em.createQuery("select count(o) " + "from AllFieldTypes o where o.stringField = 'foo''bar'");
         assertEquals(1, ((Number) q.getSingleResult()).longValue());
 
-        Collection all = em.createQuery("select o from AllFieldTypes o")
-            .getResultList();
+        Collection all = em.createQuery("select o from AllFieldTypes o").getResultList();
         q.setCandidateCollection(all);
         assertEquals(1, ((Number) q.getSingleResult()).longValue());
     }

@@ -33,11 +33,14 @@ import org.apache.openjpa.persistence.FetchGroups;
 
 @Entity
 @DiscriminatorValue("1")
-@FetchGroups( {
-        @FetchGroup(name = "MDataFetchGroup",
-                attributes = { @FetchAttribute(name = "mData") }),
-        @FetchGroup(name = "EmployeesFetchGroup",
-                attributes = { @FetchAttribute(name = "employees") }) })
+@FetchGroups({
+    @FetchGroup(
+            name = "MDataFetchGroup",
+            attributes = {@FetchAttribute(name = "mData")}),
+    @FetchGroup(
+            name = "EmployeesFetchGroup",
+            attributes = {@FetchAttribute(name = "employees")})
+})
 public class FGManager extends FGEmployee {
     @OneToMany(mappedBy = "manager", fetch = FetchType.LAZY)
     Collection<FGEmployee> employees;
@@ -50,9 +53,17 @@ public class FGManager extends FGEmployee {
         employees = new ArrayList<>();
     }
 
-    public FGManager(int id, String firstName, String lastName, String desc,
-            FGDepartment dept, FGAddress address, FGManager manager,
-            String rating, Collection<FGEmployee> employees, String mData) {
+    public FGManager(
+            int id,
+            String firstName,
+            String lastName,
+            String desc,
+            FGDepartment dept,
+            FGAddress address,
+            FGManager manager,
+            String rating,
+            Collection<FGEmployee> employees,
+            String mData) {
         super(id, firstName, lastName, desc, dept, address, manager, rating);
         this.employees = new ArrayList<>();
         this.employees.addAll(employees);
@@ -70,5 +81,4 @@ public class FGManager extends FGEmployee {
     public Collection<FGEmployee> getEmployees() {
         return employees;
     }
-
 }

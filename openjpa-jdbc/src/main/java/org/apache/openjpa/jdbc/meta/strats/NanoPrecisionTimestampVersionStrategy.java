@@ -28,10 +28,8 @@ import org.apache.openjpa.lib.util.TimestampHelper;
  *
  * @author Albert Lee
  */
-public class NanoPrecisionTimestampVersionStrategy
-    extends TimestampVersionStrategy {
+public class NanoPrecisionTimestampVersionStrategy extends TimestampVersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
     public static final String ALIAS = "nano-timestamp";
 

@@ -89,8 +89,7 @@ public class ReferenceMap<K, V> extends AbstractReferenceMap<K, V> implements Se
      * use hard references to keys and soft references to values.
      */
     public ReferenceMap() {
-        super(ReferenceStrength.HARD, ReferenceStrength.SOFT, DEFAULT_CAPACITY,
-                DEFAULT_LOAD_FACTOR, false);
+        super(ReferenceStrength.HARD, ReferenceStrength.SOFT, DEFAULT_CAPACITY, DEFAULT_LOAD_FACTOR, false);
     }
 
     /**
@@ -145,8 +144,11 @@ public class ReferenceMap<K, V> extends AbstractReferenceMap<K, V> implements Se
      * @param capacity  the initial capacity for the map
      * @param loadFactor  the load factor for the map
      */
-    public ReferenceMap(final ReferenceStrength keyType, final ReferenceStrength valueType, final int capacity,
-                        final float loadFactor) {
+    public ReferenceMap(
+            final ReferenceStrength keyType,
+            final ReferenceStrength valueType,
+            final int capacity,
+            final float loadFactor) {
         super(keyType, valueType, capacity, loadFactor, false);
     }
 
@@ -168,12 +170,16 @@ public class ReferenceMap<K, V> extends AbstractReferenceMap<K, V> implements Se
      * @param purgeValues  should the value be automatically purged when the
      *   key is garbage collected
      */
-    public ReferenceMap(final ReferenceStrength keyType, final ReferenceStrength valueType, final int capacity,
-                        final float loadFactor, final boolean purgeValues) {
+    public ReferenceMap(
+            final ReferenceStrength keyType,
+            final ReferenceStrength valueType,
+            final int capacity,
+            final float loadFactor,
+            final boolean purgeValues) {
         super(keyType, valueType, capacity, loadFactor, purgeValues);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Write the map out using a custom routine.
      *
@@ -196,5 +202,4 @@ public class ReferenceMap<K, V> extends AbstractReferenceMap<K, V> implements Se
         in.defaultReadObject();
         doReadObject(in);
     }
-
 }

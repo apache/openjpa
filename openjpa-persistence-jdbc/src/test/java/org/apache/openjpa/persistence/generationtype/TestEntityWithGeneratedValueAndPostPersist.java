@@ -32,8 +32,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author David Ezzio
  */
-public class TestEntityWithGeneratedValueAndPostPersist
-        extends SingleEMFTestCase implements ValueCache {
+public class TestEntityWithGeneratedValueAndPostPersist extends SingleEMFTestCase implements ValueCache {
 
     private int cache;
 
@@ -57,8 +56,7 @@ public class TestEntityWithGeneratedValueAndPostPersist
         em.getTransaction().begin();
 
         // create a new entity
-        EntityWithGeneratedValueAndPostPersist pc =
-                new EntityWithGeneratedValueAndPostPersist(1);
+        EntityWithGeneratedValueAndPostPersist pc = new EntityWithGeneratedValueAndPostPersist(1);
         pc.setName("TestEntityWithGeneratedValueAndPostPersist-commit");
         pc.setCache(this);
 
@@ -67,8 +65,7 @@ public class TestEntityWithGeneratedValueAndPostPersist
         em.getTransaction().commit();
 
         // check the value captured by the PostPersist callback
-        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " +
-        		"in postPersist");
+        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " + "in postPersist");
         closeEM(em);
     }
 
@@ -80,8 +77,7 @@ public class TestEntityWithGeneratedValueAndPostPersist
         em.getTransaction().begin();
 
         // create a new Thingamabob
-        EntityWithGeneratedValueAndPostPersist pc =
-                new EntityWithGeneratedValueAndPostPersist(1);
+        EntityWithGeneratedValueAndPostPersist pc = new EntityWithGeneratedValueAndPostPersist(1);
         pc.setName("TestEntityWithGeneratedValueAndPostPersist-flush");
         pc.setCache(this);
 
@@ -90,15 +86,13 @@ public class TestEntityWithGeneratedValueAndPostPersist
         em.flush();
 
         // check the value captured by the PostPersist callback
-        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " +
-        		"in postPersist");
+        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " + "in postPersist");
 
         // commit
         em.getTransaction().commit();
 
         // check the value captured by the PostPersist callback
-        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " +
-        		"in postPersist");
+        assertEquals(pc.getBingo(), cache, "Entity's current value does not match value captured " + "in postPersist");
         closeEM(em);
     }
 

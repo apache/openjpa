@@ -55,7 +55,6 @@ public class SliceThread extends Thread {
      * The thread factory creates specialized threads for preferential locking treatment.
      *
      */
-
     public static ExecutorService getPool() {
         if (_pool == null) {
             _pool = Executors.newCachedThreadPool(new SliceThreadFactory());
@@ -65,10 +64,11 @@ public class SliceThread extends Thread {
 
     private static class SliceThreadFactory implements ThreadFactory {
         int n = 0;
+
         @Override
         public Thread newThread(Runnable r) {
             Thread parent = Thread.currentThread();
-            return new SliceThread(parent.getName()+"-slice-"+n++, parent, r);
+            return new SliceThread(parent.getName() + "-slice-" + n++, parent, r);
         }
     }
 }

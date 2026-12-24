@@ -32,39 +32,32 @@ import org.apache.openjpa.lib.meta.ClassArgParser;
  *
  * @author Abe White
  */
-public class NoneMetaDataFactory
-    implements MetaDataFactory, MetaDataDefaults {
+public class NoneMetaDataFactory implements MetaDataFactory, MetaDataDefaults {
 
-    private static final NoneMetaDataFactory _instance =
-        new NoneMetaDataFactory();
+    private static final NoneMetaDataFactory _instance = new NoneMetaDataFactory();
 
     public static NoneMetaDataFactory getInstance() {
         return _instance;
     }
 
     @Override
-    public void setRepository(MetaDataRepository repos) {
-    }
+    public void setRepository(MetaDataRepository repos) {}
 
     @Override
-    public void setStoreDirectory(File dir) {
-    }
+    public void setStoreDirectory(File dir) {}
 
     @Override
-    public void setStoreMode(int store) {
-    }
+    public void setStoreMode(int store) {}
 
     @Override
-    public void setStrict(boolean strict) {
-    }
+    public void setStrict(boolean strict) {}
 
     @Override
-    public void load(Class cls, int mode, ClassLoader envLoader) {
-    }
+    public void load(Class cls, int mode, ClassLoader envLoader) {}
 
     @Override
-    public boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map output) {
+    public boolean store(
+            ClassMetaData[] metas, QueryMetaData[] queries, SequenceMetaData[] seqs, int mode, Map output) {
         return false;
     }
 
@@ -79,8 +72,7 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public Set getPersistentTypeNames(boolean classpath,
-        ClassLoader envLoader) {
+    public Set getPersistentTypeNames(boolean classpath, ClassLoader envLoader) {
         return null;
     }
 
@@ -90,8 +82,7 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public Class getResultSetMappingScope(String resultSetMappingName,
-        ClassLoader loader) {
+    public Class getResultSetMappingScope(String resultSetMappingName, ClassLoader loader) {
         return null;
     }
 
@@ -101,16 +92,13 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public void clear() {
-    }
+    public void clear() {}
 
     @Override
-    public void addClassExtensionKeys(Collection exts) {
-    }
+    public void addClassExtensionKeys(Collection exts) {}
 
     @Override
-    public void addFieldExtensionKeys(Collection exts) {
-    }
+    public void addFieldExtensionKeys(Collection exts) {}
 
     @Override
     public int getDefaultAccessType() {
@@ -133,8 +121,7 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public void setIgnoreNonPersistent(boolean ignore) {
-    }
+    public void setIgnoreNonPersistent(boolean ignore) {}
 
     @Override
     public boolean isDeclaredInterfacePersistent() {
@@ -147,12 +134,10 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public void populate(ClassMetaData meta, int access) {
-    }
+    public void populate(ClassMetaData meta, int access) {}
 
     @Override
-    public void populate(ClassMetaData meta, int access, boolean ignoreTransient) {
-    }
+    public void populate(ClassMetaData meta, int access, boolean ignoreTransient) {}
 
     @Override
     public Member getBackingMember(FieldMetaData fmd) {
@@ -160,9 +145,8 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public Member getMemberByProperty(ClassMetaData meta, String property,
-    		int access, boolean scan) {
-    	return null;
+    public Member getMemberByProperty(ClassMetaData meta, String property, int access, boolean scan) {
+        return null;
     }
 
     @Override
@@ -171,13 +155,13 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public void loadXMLMetaData(Class<?> cls) {
-    }
+    public void loadXMLMetaData(Class<?> cls) {}
 
     @Override
     public String getMetaModelClassName(String managedClassName) {
         return null;
     }
+
     @Override
     public String getManagedClassName(String metamodelClassName) {
         return null;
@@ -209,13 +193,13 @@ public class NoneMetaDataFactory
     }
 
     @Override
-    public void setDefaultCascadePersistEnabled(Boolean bool) {
+    public void setDefaultCascadePersistEnabled(Boolean bool) {}
 
+    @Override
+    public String getDefaultSchema() {
+        return null;
     }
 
     @Override
-    public String getDefaultSchema(){return null;}
-
-    @Override
-    public void setDefaultSchema(String schema){}
+    public void setDefaultSchema(String schema) {}
 }

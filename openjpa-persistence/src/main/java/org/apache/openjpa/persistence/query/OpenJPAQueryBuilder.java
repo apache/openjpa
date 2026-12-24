@@ -28,18 +28,18 @@ import org.apache.openjpa.kernel.Query;
  */
 public interface OpenJPAQueryBuilder extends QueryBuilder {
 
-	/**
-	 * Create a QueryDefinition from the given JPQL String.
-	 */
-	QueryDefinition createQueryDefinition(String jpql);
+    /**
+     * Create a QueryDefinition from the given JPQL String.
+     */
+    QueryDefinition createQueryDefinition(String jpql);
 
-	/**
-	 * Create a QueryDefinition from the given OpenJPA Query instance.
-	 */
-	QueryDefinition createQueryDefinition(Query jpql);
+    /**
+     * Create a QueryDefinition from the given OpenJPA Query instance.
+     */
+    QueryDefinition createQueryDefinition(Query jpql);
 
-	/**
-	 * Gets equivalent JPQL String for the given QueryDefinition.
-	 */
-	String toJPQL(QueryDefinition qdef);
+    /**
+     * Gets equivalent JPQL String for the given QueryDefinition.
+     */
+    String toJPQL(QueryDefinition qdef);
 }

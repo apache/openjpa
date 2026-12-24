@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.dynamicschema.names;
 
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -47,8 +46,9 @@ import jakarta.persistence.Version;
  * default names are built from such names.
  */
 @Entity
-@Table(indexes = {@Index(columnList = "rank, window"), @Index(name = "Order_Level", columnList = "level")},
-    uniqueConstraints = @UniqueConstraint(columnNames = {"key", "value"}))
+@Table(
+        indexes = {@Index(columnList = "rank, window"), @Index(name = "Order_Level", columnList = "level")},
+        uniqueConstraints = @UniqueConstraint(columnNames = {"key", "value"}))
 public class Order {
 
     @Id

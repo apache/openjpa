@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.conf;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -65,7 +64,6 @@ class TestSpecification {
         assertTrue(spec1.isSame(spec2));
         assertTrue(spec1.isSame("jpa"));
         assertTrue(spec1.isSame("JPA"));
-
 
         assertFalse(spec1.isSame(spec3));
     }

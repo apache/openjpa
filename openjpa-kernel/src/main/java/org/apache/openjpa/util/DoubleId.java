@@ -23,10 +23,8 @@ package org.apache.openjpa.util;
  *
  * @author Abe White
  */
-public final class DoubleId
-    extends OpenJPAId {
+public final class DoubleId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final double key;
 
@@ -64,8 +62,7 @@ public final class DoubleId
 
     @Override
     protected int idHash() {
-        return (int) (Double.doubleToLongBits(key)
-            ^ (Double.doubleToLongBits(key) >>> 32));
+        return (int) (Double.doubleToLongBits(key) ^ (Double.doubleToLongBits(key) >>> 32));
     }
 
     @Override

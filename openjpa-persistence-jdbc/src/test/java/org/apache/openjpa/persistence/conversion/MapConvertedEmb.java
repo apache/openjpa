@@ -27,8 +27,7 @@ public class MapConvertedEmb {
     @Column(name = "EKEY")
     private String key;
 
-    public MapConvertedEmb() {
-    }
+    public MapConvertedEmb() {}
 
     public MapConvertedEmb(String key) {
         this.key = key;

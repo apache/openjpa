@@ -32,16 +32,17 @@ import jakarta.persistence.Version;
 @Entity
 @Table(name = "UN_FIELD_WRAP")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-public class UnenhancedFieldAccessPrimitiveWrapper
-    implements UnenhancedType, Serializable, Cloneable {
+public class UnenhancedFieldAccessPrimitiveWrapper implements UnenhancedType, Serializable, Cloneable {
 
-    
     private static final long serialVersionUID = 1L;
+
     @Id
     @GeneratedValue
     private Integer id;
+
     @Version
     public int version;
+
     protected String stringField = "foo";
 
     @Basic(fetch = FetchType.LAZY)
@@ -69,12 +70,15 @@ public class UnenhancedFieldAccessPrimitiveWrapper
 
     @Override
     public boolean equals(Object o) {
-        if (o == this)
+        if (o == this) {
             return true;
-        if (o == null)
+        }
+        if (o == null) {
             return false;
-        if (!getClass().isAssignableFrom(o.getClass()))
+        }
+        if (!getClass().isAssignableFrom(o.getClass())) {
             return false;
+        }
 
         return id == ((UnenhancedFieldAccessPrimitiveWrapper) o).id;
     }

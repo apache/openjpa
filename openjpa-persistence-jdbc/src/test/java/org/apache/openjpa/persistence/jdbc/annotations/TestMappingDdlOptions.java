@@ -45,8 +45,13 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class TestMappingDdlOptions extends AbstractPersistenceTestCase {
 
-    private static final Object[] TYPES = { DdlOptionsTarget.class, DdlOptionsOwner.class,
-        DdlOptionsSeqItem.class, DdlOptionsParent.class, DdlOptionsChild.class };
+    private static final Object[] TYPES = {
+        DdlOptionsTarget.class,
+        DdlOptionsOwner.class,
+        DdlOptionsSeqItem.class,
+        DdlOptionsParent.class,
+        DdlOptionsChild.class
+    };
 
     private boolean nativeSequences;
 
@@ -83,8 +88,7 @@ class TestMappingDdlOptions extends AbstractPersistenceTestCase {
         if (nativeSequences) {
             expect(missing, statements, "SEQUENCE DOPT_SEQ ", "DOPT_SEQGEN_OPT");
         }
-        assertTrue(missing.isEmpty(), missing + " missing in the create script:\n"
-            + String.join(";\n", statements));
+        assertTrue(missing.isEmpty(), missing + " missing in the create script:\n" + String.join(";\n", statements));
     }
 
     @Test
@@ -106,9 +110,8 @@ class TestMappingDdlOptions extends AbstractPersistenceTestCase {
 
     @Test
     void secondaryTableGetsTableOptionsInCompatibilityMode(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir)
-        throws Exception {
-        List<String> statements = writeScript(tempDir,
-            "openjpa.Compatibility", "SecondaryTablesUseTableOptions=true");
+            throws Exception {
+        List<String> statements = writeScript(tempDir, "openjpa.Compatibility", "SecondaryTablesUseTableOptions=true");
         String secondary = statement(statements, "CREATE TABLE DOPT_OWNER_SEC ");
         assertTrue(secondary.contains("DOPT_SECTABLE_OPT"), secondary);
         assertFalse(secondary.contains("DOPT_TABLE_OPT"), secondary);
@@ -180,20 +183,19 @@ class TestMappingDdlOptions extends AbstractPersistenceTestCase {
         File target = new File(dir, "create.sql");
         List<Object> all = new ArrayList<>(Arrays.asList(TYPES));
         all.addAll(Arrays.asList(
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "create",
-            "jakarta.persistence.schema-generation.scripts.create-target", target.toURI().toString()));
+                "jakarta.persistence.schema-generation.database.action", "none",
+                "jakarta.persistence.schema-generation.scripts.action", "create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
+                        target.toURI().toString()));
         all.addAll(Arrays.asList(props));
         try (OpenJPAEntityManagerFactorySPI emf = createEMF(all.toArray());
-             EntityManager em = emf.createEntityManager()) {
+                EntityManager em = emf.createEntityManager()) {
             assertTrue(em.isOpen());
             nativeSequences = getDbDictionary(emf).nextSequenceQuery != null;
         }
-        String script = new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8)
-            .toUpperCase(Locale.ROOT);
-        return Arrays.stream(script.split(";"))
-            .map(String::trim)
-            .toList();
+        String script =
+                new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT);
+        return Arrays.stream(script.split(";")).map(String::trim).toList();
     }
 
     /**
@@ -201,9 +203,9 @@ class TestMappingDdlOptions extends AbstractPersistenceTestCase {
      */
     private static String statement(List<String> statements, String text) {
         String found = statements.stream()
-            .filter(statement -> statement.contains(text))
-            .findFirst()
-            .orElse(null);
+                .filter(statement -> statement.contains(text))
+                .findFirst()
+                .orElse(null);
         assertNotNull(found, text + " not in the create script:\n" + String.join(";\n", statements));
         return found;
     }
@@ -213,8 +215,8 @@ class TestMappingDdlOptions extends AbstractPersistenceTestCase {
      * also contains the marker.
      */
     private static void expect(List<String> missing, List<String> statements, String anchor, String marker) {
-        boolean found = statements.stream()
-            .anyMatch(statement -> statement.contains(anchor) && statement.contains(marker));
+        boolean found =
+                statements.stream().anyMatch(statement -> statement.contains(anchor) && statement.contains(marker));
         if (!found) {
             missing.add(marker + " (" + anchor + ")");
         }

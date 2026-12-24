@@ -24,6 +24,7 @@ import jakarta.transaction.Synchronization;
 import jakarta.transaction.SystemException;
 import jakarta.transaction.Transaction;
 import jakarta.transaction.TransactionManager;
+
 import javax.transaction.xa.XAResource;
 
 import org.apache.openjpa.ee.AbstractManagedRuntime;
@@ -41,11 +42,9 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-class LocalManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime, TransactionManager, Transaction {
+class LocalManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime, TransactionManager, Transaction {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (LocalManagedRuntime.class);
+    private static final Localizer _loc = Localizer.forPackage(LocalManagedRuntime.class);
 
     private Synchronization _broker = null;
     private Synchronization _factorySync = null;
@@ -67,38 +66,44 @@ class LocalManagedRuntime extends AbstractManagedRuntime
 
     @Override
     public synchronized void begin() {
-        if (_active)
+        if (_active) {
             throw new InvalidStateException(_loc.get("active"));
+        }
         _active = true;
     }
 
     @Override
     public synchronized void commit() {
-        if (!_active)
+        if (!_active) {
             throw new InvalidStateException(_loc.get("not-active"));
+        }
 
         // try to invoke before completion in preparation for commit
         RuntimeException err = null;
         if (_rollbackOnly == null) {
             try {
                 _broker.beforeCompletion();
-                if (_factorySync != null)
+                if (_factorySync != null) {
                     _factorySync.beforeCompletion();
+                }
             } catch (RuntimeException re) {
                 _rollbackOnly = re;
                 err = re;
             }
-        } else // previously marked rollback only
-            err = new StoreException(_loc.get("marked-rollback")).
-                setCause(_rollbackOnly).setFatal(true);
+        } else { // previously marked rollback only
+            err = new StoreException(_loc.get("marked-rollback"))
+                    .setCause(_rollbackOnly)
+                    .setFatal(true);
+        }
 
         if (_rollbackOnly == null) {
             try {
                 _broker.afterCompletion(Status.STATUS_COMMITTED);
                 notifyAfterCompletion(Status.STATUS_COMMITTED);
             } catch (RuntimeException re) {
-                if (err == null)
+                if (err == null) {
                     err = re;
+                }
             }
         }
 
@@ -107,20 +112,23 @@ class LocalManagedRuntime extends AbstractManagedRuntime
             try {
                 rollback();
             } catch (RuntimeException re) {
-                if (err == null)
+                if (err == null) {
                     err = re;
+                }
             }
         }
 
         // throw the first exception we encountered, if any
-        if (err != null)
+        if (err != null) {
             throw err;
+        }
     }
 
     @Override
     public synchronized void rollback() {
-        if (!_active)
+        if (!_active) {
             throw new InvalidStateException(_loc.get("not-active"));
+        }
 
         // rollback broker
         RuntimeException err = null;
@@ -134,12 +142,14 @@ class LocalManagedRuntime extends AbstractManagedRuntime
         try {
             notifyAfterCompletion(Status.STATUS_ROLLEDBACK);
         } catch (RuntimeException re) {
-            if (err == null)
+            if (err == null) {
                 err = re;
+            }
         }
 
-        if (err != null)
+        if (err != null) {
             throw err;
+        }
     }
 
     /**
@@ -151,8 +161,9 @@ class LocalManagedRuntime extends AbstractManagedRuntime
         _active = false;
 
         try {
-            if (_factorySync != null)
+            if (_factorySync != null) {
                 _factorySync.afterCompletion(status);
+            }
         } finally {
             _rollbackOnly = null;
             _factorySync = null;
@@ -176,10 +187,12 @@ class LocalManagedRuntime extends AbstractManagedRuntime
 
     @Override
     public synchronized int getStatus() {
-        if (_rollbackOnly != null)
+        if (_rollbackOnly != null) {
             return Status.STATUS_MARKED_ROLLBACK;
-        if (_active)
+        }
+        if (_active) {
             return Status.STATUS_ACTIVE;
+        }
         return Status.STATUS_NO_TRANSACTION;
     }
 
@@ -189,42 +202,38 @@ class LocalManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public void resume(Transaction tobj)
-        throws SystemException {
+    public void resume(Transaction tobj) throws SystemException {
         throw new SystemException(NotSupportedException.class.getName());
     }
 
     @Override
-    public void setTransactionTimeout(int sec)
-        throws SystemException {
+    public void setTransactionTimeout(int sec) throws SystemException {
         throw new SystemException(NotSupportedException.class.getName());
     }
 
     @Override
-    public Transaction suspend()
-        throws SystemException {
+    public Transaction suspend() throws SystemException {
         throw new SystemException(NotSupportedException.class.getName());
     }
 
     @Override
-    public boolean delistResource(XAResource xaRes, int flag)
-        throws SystemException {
+    public boolean delistResource(XAResource xaRes, int flag) throws SystemException {
         throw new SystemException(NotSupportedException.class.getName());
     }
 
     @Override
-    public boolean enlistResource(XAResource xaRes)
-        throws SystemException {
+    public boolean enlistResource(XAResource xaRes) throws SystemException {
         throw new SystemException(NotSupportedException.class.getName());
     }
 
     @Override
     public synchronized void registerSynchronization(Synchronization sync) {
-        if (sync == _broker)
+        if (sync == _broker) {
             return;
-        if (_factorySync != null)
+        }
+        if (_factorySync != null) {
             throw new InternalException();
+        }
         _factorySync = sync;
     }
 }
-

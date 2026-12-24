@@ -44,7 +44,7 @@ import org.antlr.runtime.debug.DebugEventListener;
  *    }
  *    getEpilogue();
  * </pre>
-
+ *
  * @author Pinaki Poddar
  *
  */
@@ -88,7 +88,6 @@ public interface TokenRenderer {
      * @return a String can be a blank
      */
     String newLine(int line);
-
 
     /**
      * Produce a string to signal end of a line.

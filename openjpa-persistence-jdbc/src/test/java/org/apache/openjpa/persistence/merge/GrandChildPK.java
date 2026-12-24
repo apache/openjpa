@@ -48,31 +48,36 @@ public class GrandChildPK implements Serializable {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((child == null) ? 0 : child.hashCode());
-        result =
-            prime * result
-                + ((grandChildKey == null) ? 0 : grandChildKey.hashCode());
+        result = prime * result + ((grandChildKey == null) ? 0 : grandChildKey.hashCode());
         return result;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         GrandChildPK other = (GrandChildPK) obj;
         if (child == null) {
-            if (other.child != null)
+            if (other.child != null) {
                 return false;
-        } else if (!child.equals(other.child))
+            }
+        } else if (!child.equals(other.child)) {
             return false;
+        }
         if (grandChildKey == null) {
-            if (other.grandChildKey != null)
+            if (other.grandChildKey != null) {
                 return false;
-        } else if (!grandChildKey.equals(other.grandChildKey))
+            }
+        } else if (!grandChildKey.equals(other.grandChildKey)) {
             return false;
+        }
         return true;
     }
 }

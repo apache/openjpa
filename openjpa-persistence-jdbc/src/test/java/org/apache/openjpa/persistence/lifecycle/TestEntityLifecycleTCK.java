@@ -54,15 +54,16 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-              CascadeOneToOneA.class,
-              CascadeOneToOneB.class,
-              CascadeManyToOneA.class,
-              CascadeManyToOneB.class,
-              PersistOneToOneA.class,
-              PersistOneToOneB.class,
-              PersistManyToOneA.class,
-              PersistManyToOneB.class);
+        setUp(
+                CLEAR_TABLES,
+                CascadeOneToOneA.class,
+                CascadeOneToOneB.class,
+                CascadeManyToOneA.class,
+                CascadeManyToOneB.class,
+                PersistOneToOneA.class,
+                PersistOneToOneB.class,
+                PersistManyToOneA.class,
+                PersistManyToOneB.class);
     }
 
     // ====================================================================
@@ -92,18 +93,14 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             em.remove(foundB);
 
             // After cascade remove, A should no longer be contained
-            assertFalse(em.contains(a2),
-                        "After cascade remove of B, A should not be contained");
-            assertFalse(em.contains(bRef),
-                        "After remove, B should not be contained");
+            assertFalse(em.contains(a2), "After cascade remove of B, A should not be contained");
+            assertFalse(em.contains(bRef), "After remove, B should not be contained");
 
             em.flush();
 
             // After flush, find should return null
-            CascadeOneToOneA stillExists =
-                em.find(CascadeOneToOneA.class, "8");
-            assertNull(stillExists,
-                       "A should be removed from DB after cascade");
+            CascadeOneToOneA stillExists = em.find(CascadeOneToOneA.class, "8");
+            assertNull(stillExists, "A should be removed from DB after cascade");
 
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -137,9 +134,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             CascadeOneToOneB newB = em.find(CascadeOneToOneB.class, "9");
             em.remove(newB);
 
-            assertFalse(
-                em.contains(a2),
-                "After cascade remove of B, contains(A) should be false");
+            assertFalse(em.contains(a2), "After cascade remove of B, contains(A) should be false");
 
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -166,21 +161,17 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             CascadeOneToOneA a1 = new CascadeOneToOneA("10", "a10", 10);
             em.persist(a1);
 
-            CascadeOneToOneB bRef =
-                new CascadeOneToOneB("10", "b10", 10, a1);
+            CascadeOneToOneB bRef = new CascadeOneToOneB("10", "b10", 10, a1);
             // bRef is new (not persisted)
             assertTrue(em.contains(a1), "a1 should be managed");
             em.remove(bRef);
 
             boolean status = em.contains(a1);
-            assertFalse(
-                status, "After cascade remove through new B, a1 should not be "
-                + "contained");
+            assertFalse(status, "After cascade remove through new B, a1 should not be " + "contained");
 
             em.flush();
 
-            CascadeOneToOneA stillExists =
-                em.find(CascadeOneToOneA.class, "10");
+            CascadeOneToOneA stillExists = em.find(CascadeOneToOneA.class, "10");
             assertNull(stillExists, "A should be removed after cascade");
 
             em.getTransaction().commit();
@@ -210,8 +201,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
         try {
             em.getTransaction().begin();
             CascadeManyToOneA aRef = new CascadeManyToOneA("2", "bean2", 2);
-            CascadeManyToOneB b1 =
-                new CascadeManyToOneB("2", "b2", 2, aRef);
+            CascadeManyToOneB b1 = new CascadeManyToOneB("2", "b2", 2, aRef);
             em.persist(b1);
             em.flush();
 
@@ -230,10 +220,8 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             // Re-persist b1 - should cascade to A
             em.persist(b1);
             em.flush();
-            assertTrue(em.contains(b1),
-                       "After re-persist, B should be managed");
-            assertNotNull(b1.getA1(),
-                          "After re-persist, B.a1 should not be null");
+            assertTrue(em.contains(b1), "After re-persist, B should be managed");
+            assertNotNull(b1.getA1(), "After re-persist, B.a1 should not be null");
 
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -273,22 +261,19 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
 
             // Now aRef is detached
             em.getTransaction().begin();
-            assertFalse(em.contains(aRef),
-                        "After clear, entity should be detached");
+            assertFalse(em.contains(aRef), "After clear, entity should be detached");
 
             try {
                 em.remove(aRef);
                 // If no exception, commit should fail
                 em.getTransaction().commit();
-                fail("Expected IllegalArgumentException or commit failure "
-                     + "for remove of detached entity");
+                fail("Expected IllegalArgumentException or commit failure " + "for remove of detached entity");
             } catch (IllegalArgumentException iae) {
                 // Expected per JPA spec
             } catch (Exception e) {
                 // PersistenceException on commit is also acceptable
                 if (!(e instanceof jakarta.persistence.PersistenceException)) {
-                    fail("Expected IllegalArgumentException or "
-                         + "PersistenceException, got: " + e.getClass());
+                    fail("Expected IllegalArgumentException or " + "PersistenceException, got: " + e.getClass());
                 }
             }
         } finally {
@@ -310,8 +295,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             // Create and persist B with its related A
             em.getTransaction().begin();
             CascadeOneToOneA aRef = new CascadeOneToOneA("d1", "ad1", 1);
-            CascadeOneToOneB bRef =
-                new CascadeOneToOneB("d1", "bd1", 1, aRef);
+            CascadeOneToOneB bRef = new CascadeOneToOneB("d1", "bd1", 1, aRef);
             em.persist(bRef);
             em.getTransaction().commit();
 
@@ -322,8 +306,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             }
 
             em.getTransaction().begin();
-            assertFalse(em.contains(bRef),
-                        "After clear, B should be detached");
+            assertFalse(em.contains(bRef), "After clear, B should be detached");
 
             try {
                 em.remove(bRef);
@@ -333,8 +316,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
                 // Expected
             } catch (Exception e) {
                 if (!(e instanceof jakarta.persistence.PersistenceException)) {
-                    fail("Expected IllegalArgumentException or "
-                         + "PersistenceException, got: " + e.getClass());
+                    fail("Expected IllegalArgumentException or " + "PersistenceException, got: " + e.getClass());
                 }
             }
         } finally {
@@ -362,8 +344,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             PersistOneToOneB bRef = new PersistOneToOneB("2", "b2", 2, a1);
             em.persist(bRef);
 
-            PersistOneToOneB foundB =
-                em.find(PersistOneToOneB.class, "2");
+            PersistOneToOneB foundB = em.find(PersistOneToOneB.class, "2");
             assertTrue(em.contains(foundB), "B should be managed");
 
             // Remove B and flush
@@ -372,8 +353,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
 
             // Re-persist the removed entity
             em.persist(bRef);
-            assertTrue(em.contains(bRef),
-                       "After re-persist, B should be managed");
+            assertTrue(em.contains(bRef), "After re-persist, B should be managed");
 
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -398,8 +378,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
         try {
             em.getTransaction().begin();
             PersistManyToOneA aRef = new PersistManyToOneA("2", "bean2", 2);
-            PersistManyToOneB b1 =
-                new PersistManyToOneB("2", "b2", 2, aRef);
+            PersistManyToOneB b1 = new PersistManyToOneB("2", "b2", 2, aRef);
             em.persist(b1);
             em.flush();
 
@@ -418,10 +397,8 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             // Re-persist b1 (cascade=PERSIST cascades to A)
             em.persist(b1);
             em.flush();
-            assertTrue(em.contains(b1),
-                       "After re-persist, B should be managed");
-            assertNotNull(b1.getA1(),
-                          "After re-persist, B.a1 should not be null");
+            assertTrue(em.contains(b1), "After re-persist, B should be managed");
+            assertNotNull(b1.getA1(), "After re-persist, B.a1 should not be null");
 
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -448,8 +425,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
             CascadeOneToOneB bRef = new CascadeOneToOneB("2", "b2", 2, a1);
             em.persist(bRef);
 
-            CascadeOneToOneB foundB =
-                em.find(CascadeOneToOneB.class, "2");
+            CascadeOneToOneB foundB = em.find(CascadeOneToOneB.class, "2");
             assertTrue(em.contains(foundB), "B should be managed");
 
             // Remove B and flush (cascade=ALL cascades remove to A)
@@ -458,8 +434,7 @@ class TestEntityLifecycleTCK extends SingleEMFTestCase {
 
             // Re-persist the removed entity
             em.persist(bRef);
-            assertTrue(em.contains(bRef),
-                       "After re-persist, B should be managed");
+            assertTrue(em.contains(bRef), "After re-persist, B should be managed");
 
             em.getTransaction().commit();
         } catch (Exception e) {

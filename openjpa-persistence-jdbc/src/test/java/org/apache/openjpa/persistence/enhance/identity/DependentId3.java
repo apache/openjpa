@@ -28,8 +28,7 @@ public class DependentId3 {
 
     public DependentId3() {}
 
-    public DependentId3(String name, long empPK,
-    	long parentPK) {
+    public DependentId3(String name, long empPK, long parentPK) {
         this.name = name;
         this.empPK = empPK;
         this.parentPK = parentPK;
@@ -61,13 +60,25 @@ public class DependentId3 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof DependentId3)) return false;
-        DependentId3 d = (DependentId3)o;
-        if (empPK != d.getEmpPK()) return false;
-        if (parentPK != d.getParentPK()) return false;
-        if (name != null && !name.equals(d.getName())) return false;
-        if (name == null && d.getName() != null) return false;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof DependentId3)) {
+            return false;
+        }
+        DependentId3 d = (DependentId3) o;
+        if (empPK != d.getEmpPK()) {
+            return false;
+        }
+        if (parentPK != d.getParentPK()) {
+            return false;
+        }
+        if (name != null && !name.equals(d.getName())) {
+            return false;
+        }
+        if (name == null && d.getName() != null) {
+            return false;
+        }
         return true;
     }
 
@@ -79,5 +90,4 @@ public class DependentId3 {
         ret = ret * 31 + name.hashCode();
         return ret;
     }
-
 }

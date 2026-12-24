@@ -37,11 +37,8 @@ import org.apache.openjpa.kernel.StoreManager;
  *
  * @author Abe White
  */
-public abstract class AbstractVersionStrategy
-    extends AbstractStrategy
-    implements VersionStrategy {
+public abstract class AbstractVersionStrategy extends AbstractStrategy implements VersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
     /**
      * The owning version.
@@ -59,25 +56,20 @@ public abstract class AbstractVersionStrategy
     }
 
     @Override
-    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res)
-        throws SQLException {
-    	return null;
-    }
-
-    @Override
-    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins)
-        throws SQLException {
+    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res) throws SQLException {
         return null;
     }
 
     @Override
-    public void afterLoad(OpenJPAStateManager sm, JDBCStore store) {
+    public Object load(OpenJPAStateManager sm, JDBCStore store, Result res, Joins joins) throws SQLException {
+        return null;
     }
 
     @Override
-    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store,
-        boolean updateVersion)
-        throws SQLException {
+    public void afterLoad(OpenJPAStateManager sm, JDBCStore store) {}
+
+    @Override
+    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store, boolean updateVersion) throws SQLException {
         return !updateVersion;
     }
 

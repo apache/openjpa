@@ -58,19 +58,36 @@ public class Employee1Xml {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Employee1Xml)) return false;
-        Employee1Xml e = (Employee1Xml)o;
-        if (empId != e.getEmpId()) return false;
-        if (name != null && !name.equals(e.getName())) return false;
-        if (name == null && e.getName() != null) return false;
-        List<Dependent1Xml> ds0 = e.getDependents();
-        if (ds0 != null && ds0.size() != 0 && dependents == null) return false;
-        if (ds0 == null && dependents != null && dependents.size() != 0)
+        if (o == null) {
             return false;
-        if (ds0 == null && dependents == null) return true;
+        }
+        if (!(o instanceof Employee1Xml)) {
+            return false;
+        }
+        Employee1Xml e = (Employee1Xml) o;
+        if (empId != e.getEmpId()) {
+            return false;
+        }
+        if (name != null && !name.equals(e.getName())) {
+            return false;
+        }
+        if (name == null && e.getName() != null) {
+            return false;
+        }
+        List<Dependent1Xml> ds0 = e.getDependents();
+        if (ds0 != null && ds0.size() != 0 && dependents == null) {
+            return false;
+        }
+        if (ds0 == null && dependents != null && dependents.size() != 0) {
+            return false;
+        }
+        if (ds0 == null && dependents == null) {
+            return true;
+        }
         if (ds0 != null && dependents != null) {
-            if (ds0.size() != dependents.size()) return false;
+            if (ds0.size() != dependents.size()) {
+                return false;
+            }
         }
         return true;
     }
@@ -80,9 +97,11 @@ public class Employee1Xml {
         int ret = 0;
         ret = ret * 31 + empId;
         ret = ret * 31 + name.hashCode();
-        if (dependents != null)
-            for (Dependent1Xml d : dependents)
+        if (dependents != null) {
+            for (Dependent1Xml d : dependents) {
                 ret = ret * 31 + d.id.hashCode();
+            }
+        }
         return ret;
     }
 }

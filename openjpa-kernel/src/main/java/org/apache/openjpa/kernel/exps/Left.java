@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * @author Abe White
  * @author Paulo Cristovão Filho
  */
-class Left
-    extends Val {
+class Left extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Val _len;
@@ -48,17 +46,16 @@ class Left
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object str = _val.eval(candidate, orig, ctx, params);
         Object arg = _len.eval(candidate, orig, ctx, params);
         if (str == null) {
-        	return null;
+            return null;
         } else if (arg == null) {
-        	return str;
+            return str;
         }
         String s = str.toString();
         int slen = s.length();
@@ -66,9 +63,9 @@ class Left
         boolean inv = len < 0;
         len = inv ? -len : len;
         if (len > slen) {
-        	return s;
+            return s;
         } else {
-        	return inv ? s.substring(0, slen - len) : s.substring(0, len);
+            return inv ? s.substring(0, slen - len) : s.substring(0, len);
         }
     }
 
@@ -79,5 +76,4 @@ class Left
         _len.acceptVisit(visitor);
         visitor.exit(this);
     }
-    
 }

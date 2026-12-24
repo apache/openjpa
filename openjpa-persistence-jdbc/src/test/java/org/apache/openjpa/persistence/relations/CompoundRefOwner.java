@@ -37,8 +37,8 @@ public class CompoundRefOwner {
 
     @ManyToOne
     @JoinColumns({
-            @JoinColumn(name = "b_id1", referencedColumnName = "id1"),
-            @JoinColumn(name = "b_id2", referencedColumnName = "id2")
+        @JoinColumn(name = "b_id1", referencedColumnName = "id1"),
+        @JoinColumn(name = "b_id2", referencedColumnName = "id2")
     })
     private CompoundRefTarget b;
 
@@ -48,8 +48,7 @@ public class CompoundRefOwner {
     @Column(name = "b_id2", insertable = false, updatable = false)
     private String bId2;
 
-    public CompoundRefOwner() {
-    }
+    public CompoundRefOwner() {}
 
     public CompoundRefOwner(long id) {
         this.id = id;

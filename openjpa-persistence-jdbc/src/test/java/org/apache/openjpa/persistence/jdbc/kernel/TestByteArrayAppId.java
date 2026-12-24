@@ -17,27 +17,8 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
-/*
- * TestByteArrayAppId.java
- *
- * Created on October 2, 2006, 10:56 AM
- *
- * To change this template, choose Tools | Template Manager
- * and open the template in the editor.
- */
-
 
 import static org.junit.jupiter.api.Assertions.*;
-
-/*
- * TestByteArrayAppId.java
- *
- * Created on October 2, 2006, 10:56 AM
- *
- * To change this template, choose Tools | Template Manager
- * and open the template in the editor.
- */
-
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -63,7 +44,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestByteArrayAppId extends BaseJDBCTest {
 
     private static boolean _init = false;
@@ -78,23 +58,22 @@ public class TestByteArrayAppId extends BaseJDBCTest {
     void setUp() throws Exception {
         // we have to use getbytes/setbytes for byte arrays to work properly
         if (!_init) {
-            _pmf =(OpenJPAEntityManagerFactory) getEmf(getProps());
-            initialize((JDBCConfiguration) ((OpenJPAEntityManagerFactorySPI)
-                    OpenJPAPersistence.cast(_pmf)).getConfiguration());
+            _pmf = (OpenJPAEntityManagerFactory) getEmf(getProps());
+            initialize((JDBCConfiguration)
+                    ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(_pmf)).getConfiguration());
             _init = true;
         }
         EntityManager pm = _pmf.createEntityManager();
         startTx(pm);
 
-        deleteAll(ByteArrayPKPC.class,pm);
+        deleteAll(ByteArrayPKPC.class, pm);
         endTx(pm);
         pm.close();
         pm = currentEntityManager();
         startTx(pm);
-        ByteArrayPKPC2 testBytes = new ByteArrayPKPC2(new byte[]{ 1, 2 },
-                "child");
+        ByteArrayPKPC2 testBytes = new ByteArrayPKPC2(new byte[] {1, 2}, "child");
         testBytes.setSubfield("sub");
-        testBytes.setParent(new ByteArrayPKPC(new byte[]{ 3, 4 }, "parent"));
+        testBytes.setParent(new ByteArrayPKPC(new byte[] {3, 4}, "parent"));
         pm.persist(testBytes);
         endTx(pm);
         pm.close();
@@ -102,8 +81,7 @@ public class TestByteArrayAppId extends BaseJDBCTest {
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         // closing the pmf every time slows things down too much b/c
         // schema reflection is so slow on DB2
         if (TEST_COUNT >= 9) {
@@ -114,15 +92,15 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         }
     }
 
-    private void initialize(JDBCConfiguration conf)
-    throws Exception {
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
-        //JDBCConfiguration conf = (JDBCConfiguration) kem.getConfiguration();
+    private void initialize(JDBCConfiguration conf) throws Exception {
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
+        // JDBCConfiguration conf = (JDBCConfiguration) kem.getConfiguration();
 
-        MappingTool tool = new MappingTool((JDBCConfiguration)
-                ((OpenJPAEntityManagerSPI) kem).getConfiguration(),
-                MappingTool.ACTION_REFRESH, false);
+        MappingTool tool = new MappingTool(
+                (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem).getConfiguration(),
+                MappingTool.ACTION_REFRESH,
+                false);
         tool.run(ByteArrayPKPC.class);
         tool.run(ByteArrayPKPC2.class);
         tool.record();
@@ -133,14 +111,11 @@ public class TestByteArrayAppId extends BaseJDBCTest {
      */
     @Test
     void getObjectIdClass() {
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager pm = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager pm = OpenJPAPersistence.cast(em);
 
-
-        assertEquals(ByteArrayPKPCId.class,
-                pm.getObjectIdClass(ByteArrayPKPC.class));
-        assertEquals(ByteArrayPKPCId.class,
-                pm.getObjectIdClass(ByteArrayPKPC2.class));
+        assertEquals(ByteArrayPKPCId.class, pm.getObjectIdClass(ByteArrayPKPC.class));
+        assertEquals(ByteArrayPKPCId.class, pm.getObjectIdClass(ByteArrayPKPC2.class));
         pm.close();
         em.close();
     }
@@ -161,8 +136,8 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         assertEquals(4, bytes2.getParent().getPK()[1]);
         assertEquals("parent", bytes2.getParent().getStringField());
         assertNull(bytes2.getParent().getParent());
-        //FIXME next line commented
-        //JDOHelper.getPersistenceManager(bytes2).close();
+        // FIXME next line commented
+        // JDOHelper.getPersistenceManager(bytes2).close();
     }
 
     /**
@@ -176,8 +151,8 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         assertEquals(4, bytes.getPK()[1]);
         assertEquals("parent", bytes.getStringField());
         assertNull(bytes.getParent());
-        //FIXME next line commented
-        //JDOHelper.getPersistenceManager(bytes).close();
+        // FIXME next line commented
+        // JDOHelper.getPersistenceManager(bytes).close();
     }
 
     /**
@@ -187,14 +162,17 @@ public class TestByteArrayAppId extends BaseJDBCTest {
     @Test
     void getObjectId() {
 
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
-        if (! ((OpenJPAEntityManagerSPI) kem).getConfiguration()
-                .getCompatibilityInstance().getCopyObjectIds())
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
+        if (!((OpenJPAEntityManagerSPI) kem)
+                .getConfiguration()
+                .getCompatibilityInstance()
+                .getCopyObjectIds()) {
             return;
+        }
 
         ByteArrayPKPCId oid = new ByteArrayPKPCId();
-        oid.pk = new byte[]{ 1, 2 };
+        oid.pk = new byte[] {1, 2};
         ByteArrayPKPC bytes = (ByteArrayPKPC) kem.getObjectId(oid);
         ByteArrayPKPCId oidCopy = (ByteArrayPKPCId) kem.getObjectId(bytes);
         assertNotSame(oid, oidCopy, "Oid not copied.");
@@ -217,7 +195,7 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         // make sure setting to same value is OK
         bytes.setPK(bytes.getPK());
         try {
-            bytes.setPK(new byte[]{ 5, 6 });
+            bytes.setPK(new byte[] {5, 6});
             fail("Allowed changing of pk.");
         } catch (Exception je) {
         }
@@ -233,8 +211,8 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         ByteArrayPKPC2 bytes = getChild();
         OpenJPAEntityManager pm = OpenJPAPersistence.getEntityManager(bytes);
 
-        //FIXME next line commented .... need substitute API
-        //pm.currentTransaction().setNontransactionalRead(false);
+        // FIXME next line commented .... need substitute API
+        // pm.currentTransaction().setNontransactionalRead(false);
 
         startTx(pm);
         bytes.setParent(null);
@@ -249,7 +227,7 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         } catch (Exception je) {
         }
         try {
-            bytes.setPK(new byte[]{ 5, 6 });
+            bytes.setPK(new byte[] {5, 6});
             fail("Allowed setting of pk value outside of transaction.");
         } catch (Exception je) {
         }
@@ -258,14 +236,13 @@ public class TestByteArrayAppId extends BaseJDBCTest {
 
     @Test
     void deleteAndInsert() {
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
         startTx(kem);
 
         for (int i = 0; i < 20; i++) {
-            ByteArrayPKPC bytes = new ByteArrayPKPC(new byte[]
-            { (byte) (i + 5), (byte) (i + 6) }, String.valueOf(i));
+            ByteArrayPKPC bytes = new ByteArrayPKPC(new byte[] {(byte) (i + 5), (byte) (i + 6)}, String.valueOf(i));
             kem.persist(bytes);
         }
         endTx(kem);
@@ -274,22 +251,20 @@ public class TestByteArrayAppId extends BaseJDBCTest {
 
         kem = _pmf.createEntityManager();
         startTx(kem);
-        Extent extent = (Extent) kem.createExtent(ByteArrayPKPC.class,false);
+        Extent extent = (Extent) kem.createExtent(ByteArrayPKPC.class, false);
         kem.detachAll(extent.list());
         extent.closeAll();
 
         ByteArrayPKPC owner = new ByteArrayPKPC();
         kem.persist(owner);
-        owner.setPK(new byte[]{ 100, 101 });
+        owner.setPK(new byte[] {100, 101});
         owner.setStringField("owner");
 
         // make new instances with same oids persistent
         for (int i = 0; i < 20; i++) {
-            ByteArrayPKPC bytes = new ByteArrayPKPC(new byte[]
-            { (byte) (i + 5), (byte) (i + 6) }, String.valueOf(i));
+            ByteArrayPKPC bytes = new ByteArrayPKPC(new byte[] {(byte) (i + 5), (byte) (i + 6)}, String.valueOf(i));
             kem.persist(bytes);
-            assertEquals(bytes,
-                    getStateManager(bytes, kem).getManagedInstance());
+            assertEquals(bytes, getStateManager(bytes, kem).getManagedInstance());
             owner.getRels().add(bytes);
         }
 
@@ -308,13 +283,13 @@ public class TestByteArrayAppId extends BaseJDBCTest {
     @Test
     void query() {
         EntityManager pm = _pmf.createEntityManager();
-        //FIXME jthomas - partly commented
-        //Query q = pm.newQuery(ByteArrayPKPC.class, "pk == bytes");
-        Query q =null;//= pm.newQuery(ByteArrayPKPC.class, "pk == bytes");
+        // FIXME jthomas - partly commented
+        // Query q = pm.newQuery(ByteArrayPKPC.class, "pk == bytes");
+        Query q = null; // = pm.newQuery(ByteArrayPKPC.class, "pk == bytes");
         q.declareParameters("byte[] bytes");
-        //FIXME jthomas - no execute for byte
-        //Collection results = (Collection) q.execute(new byte[]{ 1, 2 });
-        Collection results =null;//= (Collection) q.execute(new byte[]{ 1, 2 });
+        // FIXME jthomas - no execute for byte
+        // Collection results = (Collection) q.execute(new byte[]{ 1, 2 });
+        Collection results = null; // = (Collection) q.execute(new byte[]{ 1, 2 });
         assertEquals(1, results.size());
         ByteArrayPKPC2 child = (ByteArrayPKPC2) results.iterator().next();
         assertEquals("child", child.getStringField());
@@ -330,14 +305,13 @@ public class TestByteArrayAppId extends BaseJDBCTest {
         // make a bunch of objects persistent with the same initial pk values
         ByteArrayPKPC owner = new ByteArrayPKPC();
         pm.persist(owner);
-        owner.setPK(new byte[]{ 100, 101 });
+        owner.setPK(new byte[] {100, 101});
         owner.setStringField("owner");
         for (int i = 0; i < 20; i++) {
             ByteArrayPKPC bytes = new ByteArrayPKPC();
             pm.persist(bytes);
-            assertEquals(bytes, getStateManager(bytes, pm).
-                    getManagedInstance());
-            bytes.setPK(new byte[]{ (byte) (i + 5), (byte) (i + 6) });
+            assertEquals(bytes, getStateManager(bytes, pm).getManagedInstance());
+            bytes.setPK(new byte[] {(byte) (i + 5), (byte) (i + 6)});
             bytes.setStringField(String.valueOf(i));
             owner.getRels().add(bytes);
         }
@@ -368,24 +342,24 @@ public class TestByteArrayAppId extends BaseJDBCTest {
 
     private ByteArrayPKPC getParent() {
         ByteArrayPKPCId oid = new ByteArrayPKPCId();
-        oid.pk = new byte[]{ 3, 4 };
+        oid.pk = new byte[] {3, 4};
         OpenJPAEntityManager pm = _pmf.createEntityManager();
         return (ByteArrayPKPC) pm.getObjectId(oid);
     }
 
     private ByteArrayPKPC2 getChild() {
         ByteArrayPKPCId oid = new ByteArrayPKPCId();
-        oid.pk = new byte[]{ 1, 2 };
+        oid.pk = new byte[] {1, 2};
         OpenJPAEntityManager pm = _pmf.createEntityManager();
         return (ByteArrayPKPC2) pm.getObjectId(oid);
     }
 
     public static void main(String[] args) {
-       // main();
+        // main();
     }
 
     private Map getProps() {
-        Map props=new HashMap();
+        Map props = new HashMap();
         props.put("openjpa.jdbc.DBDictionary", "");
         props.put("UseGetBytesForBlobs", "true");
         props.put("UseSetBytesForBlobs", "true");
@@ -393,6 +367,4 @@ public class TestByteArrayAppId extends BaseJDBCTest {
 
         return props;
     }
-
-
 }

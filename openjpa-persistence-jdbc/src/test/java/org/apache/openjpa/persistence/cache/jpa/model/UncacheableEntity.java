@@ -28,11 +28,11 @@ import jakarta.persistence.Version;
 @Cacheable(false)
 public class UncacheableEntity implements CacheEntity {
     @Id
-    @Column(name="ID")
+    @Column(name = "ID")
     private int id;
 
     @Version
-    @Column(name="VERSN")
+    @Column(name = "VERSN")
     private int version;
 
     private String name;

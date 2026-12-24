@@ -32,20 +32,18 @@ import java.util.List;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObject;
-import org.apache.openjpa.persistence.kernel.common.apps.
-        FetchGroupTestObjectChild;
+import org.apache.openjpa.persistence.kernel.common.apps.FetchGroupTestObjectChild;
 
 public class TestFetchGroupsQuery extends TestFetchGroups {
 
     @Override
     protected FetchGroupTestObject getO1(OpenJPAEntityManager pm) {
-//        OpenJPAQuery q = pm.createNativeQuery("a == 5",
-//                FetchGroupTestObject.class);
-//        return (FetchGroupTestObject)
-//        ((Collection) q.getResultList()).iterator().next();
+        //        OpenJPAQuery q = pm.createNativeQuery("a == 5",
+        //                FetchGroupTestObject.class);
+        //        return (FetchGroupTestObject)
+        //        ((Collection) q.getResultList()).iterator().next();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObject o WHERE o.a = 5");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObject o WHERE o.a = 5");
         List l = q.getResultList();
 
         return (FetchGroupTestObject) (l.iterator().next());
@@ -53,13 +51,12 @@ public class TestFetchGroupsQuery extends TestFetchGroups {
 
     @Override
     protected FetchGroupTestObject getO2(OpenJPAEntityManager pm) {
-//        OpenJPAQuery q = pm.createNativeQuery("a == 3",
-//                FetchGroupTestObject.class);
-//        return (FetchGroupTestObject)
-//        ((Collection) q.getResultList()).iterator().next();
+        //        OpenJPAQuery q = pm.createNativeQuery("a == 3",
+        //                FetchGroupTestObject.class);
+        //        return (FetchGroupTestObject)
+        //        ((Collection) q.getResultList()).iterator().next();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObject o WHERE o.a = 3");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObject o WHERE o.a = 3");
         List l = q.getResultList();
 
         return (FetchGroupTestObject) (l.iterator().next());
@@ -67,13 +64,12 @@ public class TestFetchGroupsQuery extends TestFetchGroups {
 
     @Override
     protected FetchGroupTestObjectChild getC1(OpenJPAEntityManager pm) {
-//        OpenJPAQuery q = pm.createNativeQuery("a == 4",
-//                FetchGroupTestObjectChild.class);
-//        return (FetchGroupTestObjectChild)
-//        ((Collection) q.getResultList()).iterator().next();
+        //        OpenJPAQuery q = pm.createNativeQuery("a == 4",
+        //                FetchGroupTestObjectChild.class);
+        //        return (FetchGroupTestObjectChild)
+        //        ((Collection) q.getResultList()).iterator().next();
 
-        OpenJPAQuery q = pm.createQuery(
-            "SELECT o FROM FetchGroupTestObjectChild o WHERE o.a = 4");
+        OpenJPAQuery q = pm.createQuery("SELECT o FROM FetchGroupTestObjectChild o WHERE o.a = 4");
         List l = q.getResultList();
 
         return (FetchGroupTestObjectChild) (l.iterator().next());

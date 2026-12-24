@@ -43,8 +43,8 @@ import org.junit.jupiter.api.Test;
 class TestNullArithmeticInMemory extends SingleEMFTestCase {
 
     private static final String ARITHMETIC = "SELECT -n.intB, 0 - n.intB, n.intA + n.intB, "
-        + "n.intA * n.intB, n.intA / n.intB, MOD(n.intA, n.intB), n.longA - n.intB, "
-        + "-n.decA, n.decA + 1, n.doubleA * n.decA FROM SignedOperands n WHERE n.id = 1";
+            + "n.intA * n.intB, n.intA / n.intB, MOD(n.intA, n.intB), n.longA - n.intB, "
+            + "-n.decA, n.decA + 1, n.doubleA * n.decA FROM SignedOperands n WHERE n.id = 1";
 
     @BeforeEach
     public void setUp() {
@@ -76,10 +76,13 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
     @Test
     void numericFunctionsWithNullOperandInMemory() {
         try (EntityManager em = emf.createEntityManager()) {
-            Object[] row = (Object[]) inMemory(em, "SELECT ABS(n.intB), SQRT(n.intB), "
-                + "SIGN(n.intB), CEILING(n.decA), FLOOR(n.decA), EXP(n.decA), LN(n.decA), "
-                + "POWER(n.intA, n.intB), ROUND(n.decA, 1) FROM SignedOperands n "
-                + "WHERE n.id = 1").get(0);
+            Object[] row = (Object[]) inMemory(
+                            em,
+                            "SELECT ABS(n.intB), SQRT(n.intB), "
+                                    + "SIGN(n.intB), CEILING(n.decA), FLOOR(n.decA), EXP(n.decA), LN(n.decA), "
+                                    + "POWER(n.intA, n.intB), ROUND(n.decA, 1) FROM SignedOperands n "
+                                    + "WHERE n.id = 1")
+                    .get(0);
             assertAllNull(row);
         }
     }
@@ -89,11 +92,14 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             // a function nested in another expression must return null itself,
             // at the top level a failure on null is turned into null anyway
-            Object[] row = (Object[]) inMemory(em, "SELECT COALESCE(n.intB + 1, 5), "
-                + "COALESCE(-n.intB, 6), COALESCE(ABS(n.intB), 7), COALESCE(SQRT(n.decA), 8), "
-                + "COALESCE(SIGN(n.intB), 9), COALESCE(CEILING(n.decA), 10), "
-                + "COALESCE(FLOOR(n.decA), 11), COALESCE(EXP(n.decA), 12), "
-                + "COALESCE(LN(n.decA), 13) FROM SignedOperands n WHERE n.id = 1").get(0);
+            Object[] row = (Object[]) inMemory(
+                            em,
+                            "SELECT COALESCE(n.intB + 1, 5), "
+                                    + "COALESCE(-n.intB, 6), COALESCE(ABS(n.intB), 7), COALESCE(SQRT(n.decA), 8), "
+                                    + "COALESCE(SIGN(n.intB), 9), COALESCE(CEILING(n.decA), 10), "
+                                    + "COALESCE(FLOOR(n.decA), 11), COALESCE(EXP(n.decA), 12), "
+                                    + "COALESCE(LN(n.decA), 13) FROM SignedOperands n WHERE n.id = 1")
+                    .get(0);
             for (int i = 0; i < row.length; i++) {
                 String column = "column " + i + " of " + Arrays.toString(row);
                 assertNotNull(row[i], column);
@@ -107,22 +113,22 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             // with the null operand taken as zero, the row with intB = null
             // matched just like the row with intB = 0
-            assertEquals(List.of(2L), em.createQuery("SELECT m.id FROM SignedOperands m "
-                + "WHERE m.intA + m.intB = 7").getResultList());
-            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n "
-                + "WHERE n.intA + n.intB = 7"));
-            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n "
-                + "WHERE -n.intB = 0"));
-            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n "
-                + "WHERE n.decA * 2 > 1"));
+            assertEquals(
+                    List.of(2L),
+                    em.createQuery("SELECT m.id FROM SignedOperands m " + "WHERE m.intA + m.intB = 7")
+                            .getResultList());
+            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n " + "WHERE n.intA + n.intB = 7"));
+            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n " + "WHERE -n.intB = 0"));
+            assertEquals(List.of(2L), inMemory(em, "SELECT n.id FROM SignedOperands n " + "WHERE n.decA * 2 > 1"));
         }
     }
 
     @Test
     void aggregatesSkipNullInMemory() {
         try (EntityManager em = emf.createEntityManager()) {
-            Object[] row = (Object[]) inMemory(em, "SELECT SUM(n.intB), AVG(n.decA), "
-                + "SUM(n.intA) FROM SignedOperands n").get(0);
+            Object[] row =
+                    (Object[]) inMemory(em, "SELECT SUM(n.intB), AVG(n.decA), " + "SUM(n.intA) FROM SignedOperands n")
+                            .get(0);
             assertEquals(0L, ((Number) row[0]).longValue());
             assertEquals(0, BigDecimal.ONE.compareTo(new BigDecimal(row[1].toString())));
             assertEquals(14L, ((Number) row[2]).longValue());
@@ -137,9 +143,10 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
     void bulkUpdateOverCandidatesKeepsNull() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            List<?> candidates = em.createQuery("SELECT n FROM SignedOperands n").getResultList();
-            org.apache.openjpa.persistence.QueryImpl<?> q = query(em, candidates,
-                "UPDATE SignedOperands n SET n.intB = n.intB - 1, n.decA = -n.decA");
+            List<?> candidates =
+                    em.createQuery("SELECT n FROM SignedOperands n").getResultList();
+            org.apache.openjpa.persistence.QueryImpl<?> q =
+                    query(em, candidates, "UPDATE SignedOperands n SET n.intB = n.intB - 1, n.decA = -n.decA");
             assertEquals(2, q.executeUpdate());
             em.getTransaction().commit();
         }
@@ -158,14 +165,20 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
         dict.supportsSubselect = false;
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(2, em.createQuery("UPDATE SignedOperands n "
-                + "SET n.intB = n.intB + 1, n.decA = n.decA * 2 WHERE n.intA = 7")
-                .executeUpdate());
-            assertEquals(2, em.createQuery("UPDATE SignedOperands n "
-                + "SET n.intB = ABS(n.intB) WHERE n.intA = 7").executeUpdate());
+            assertEquals(
+                    2,
+                    em.createQuery("UPDATE SignedOperands n "
+                                    + "SET n.intB = n.intB + 1, n.decA = n.decA * 2 WHERE n.intA = 7")
+                            .executeUpdate());
+            assertEquals(
+                    2,
+                    em.createQuery("UPDATE SignedOperands n " + "SET n.intB = ABS(n.intB) WHERE n.intA = 7")
+                            .executeUpdate());
             // the primitive field cannot hold null and gets 0
-            assertEquals(1, em.createQuery("UPDATE SignedOperands n "
-                + "SET n.doubleA = SQRT(n.intB) WHERE n.id = 1").executeUpdate());
+            assertEquals(
+                    1,
+                    em.createQuery("UPDATE SignedOperands n " + "SET n.doubleA = SQRT(n.intB) WHERE n.id = 1")
+                            .executeUpdate());
             em.getTransaction().commit();
         } finally {
             dict.supportsSubselect = supportsSubselect;
@@ -196,15 +209,15 @@ class TestNullArithmeticInMemory extends SingleEMFTestCase {
     }
 
     private static List<?> inMemory(EntityManager em, String jpql) {
-        List<?> candidates = em.createQuery("SELECT n FROM SignedOperands n ORDER BY n.id")
-            .getResultList();
+        List<?> candidates =
+                em.createQuery("SELECT n FROM SignedOperands n ORDER BY n.id").getResultList();
         return query(em, candidates, jpql).getResultList();
     }
 
-    private static org.apache.openjpa.persistence.QueryImpl<?> query(EntityManager em,
-        List<?> candidates, String jpql) {
+    private static org.apache.openjpa.persistence.QueryImpl<?> query(
+            EntityManager em, List<?> candidates, String jpql) {
         org.apache.openjpa.persistence.QueryImpl<?> q =
-            (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
+                (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
         ((QueryImpl) q.getDelegate()).setCandidateCollection(candidates);
         return q;
     }

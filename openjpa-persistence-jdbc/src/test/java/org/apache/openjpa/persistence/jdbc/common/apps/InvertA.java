@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.CascadeType;
@@ -34,54 +33,46 @@ import jakarta.persistence.Table;
  *	@author		skim
  */
 @Entity
-@Table(name="INVERTA")
-public class InvertA implements Serializable
-{
+@Table(name = "INVERTA")
+public class InvertA implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-	private int id;
+    private int id;
 
-	@Column(length=35)
-	String test;
+    @Column(length = 35)
+    String test;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	InvertB	invertB;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    InvertB invertB;
 
-	public InvertA()
-	{
-	}
+    public InvertA() {}
 
-	public InvertA(int id)
-	{
-		this.id = id;
-	}
+    public InvertA(int id) {
+        this.id = id;
+    }
 
-	public InvertB getInvertB ()
-	{
-		return invertB;
-	}
+    public InvertB getInvertB() {
+        return invertB;
+    }
 
-	public void setInvertB (InvertB b)
-	{
-		invertB = b;
-	}
+    public void setInvertB(InvertB b) {
+        invertB = b;
+    }
 
-	public void setTest (String s)
-	{
-		test = s;
-	}
+    public void setTest(String s) {
+        test = s;
+    }
 
-	public String getTest ()
-	{
-		return test;
-	}
+    public String getTest() {
+        return test;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

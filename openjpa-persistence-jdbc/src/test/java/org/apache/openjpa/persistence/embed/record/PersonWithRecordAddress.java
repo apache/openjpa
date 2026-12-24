@@ -38,11 +38,9 @@ public class PersonWithRecordAddress {
     @Embedded
     private AddressRecord address;
 
-    public PersonWithRecordAddress() {
-    }
+    public PersonWithRecordAddress() {}
 
-    public PersonWithRecordAddress(final String name,
-                                   final AddressRecord address) {
+    public PersonWithRecordAddress(final String name, final AddressRecord address) {
         this.name = name;
         this.address = address;
     }

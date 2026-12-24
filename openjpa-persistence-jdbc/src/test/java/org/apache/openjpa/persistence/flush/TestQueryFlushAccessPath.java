@@ -56,12 +56,14 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedFlushSpouse.class,
-              UnenhancedFlushCustomer.class,
-              UnenhancedFlushOrder.class,
-              UnenhancedFlushExpressOrder.class,
-              "openjpa.RuntimeUnenhancedClasses", "supported",
-              DROP_TABLES);
+        setUp(
+                UnenhancedFlushSpouse.class,
+                UnenhancedFlushCustomer.class,
+                UnenhancedFlushOrder.class,
+                UnenhancedFlushExpressOrder.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -92,10 +94,9 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createQuery(
-                "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 0",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 0", UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertEquals(2, orders.size());
             assertNotSQL(ANY_UPDATE);
@@ -114,10 +115,9 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createQuery(
-                "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 17",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 17", UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(UPDATE_ORDER);
             assertEquals(1, orders.size());
@@ -137,10 +137,9 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createQuery(
-                "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 23",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT o FROM UnenhancedFlushOrder o WHERE o.totalPrice = 23", UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(UPDATE_ORDER);
             assertEquals(1, orders.size());
@@ -160,11 +159,10 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createQuery(
-                "SELECT o FROM UnenhancedFlushOrder o "
-                + "WHERE o.customer.spouse.lastName = 'Miller'",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT o FROM UnenhancedFlushOrder o " + "WHERE o.customer.spouse.lastName = 'Miller'",
+                            UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(UPDATE_SPOUSE);
             assertEquals(2, orders.size());
@@ -187,9 +185,8 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             CriteriaQuery<UnenhancedFlushOrder> cq = cb.createQuery(UnenhancedFlushOrder.class);
             Root<UnenhancedFlushOrder> order = cq.from(UnenhancedFlushOrder.class);
             cq.where(cb.equal(order.get("customer").get("spouse").get("lastName"), "Miller"));
-            List<UnenhancedFlushOrder> orders = em.createQuery(cq)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            List<UnenhancedFlushOrder> orders =
+                    em.createQuery(cq).setFlushMode(FlushModeType.AUTO).getResultList();
 
             assertSQL(UPDATE_SPOUSE);
             assertEquals(2, orders.size());
@@ -209,19 +206,18 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushOrder> orders = em.createQuery(
-                "SELECT o FROM UnenhancedFlushOrder o WHERE o.customer.id IN "
-                + "(SELECT c.id FROM UnenhancedFlushCustomer c "
-                + "WHERE c.name = 'Michael Bouschen')",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT o FROM UnenhancedFlushOrder o WHERE o.customer.id IN "
+                                    + "(SELECT c.id FROM UnenhancedFlushCustomer c "
+                                    + "WHERE c.name = 'Michael Bouschen')",
+                            UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(UPDATE_CUSTOMER);
             assertEquals(2, orders.size());
             em.getTransaction().rollback();
         }
     }
-
 
     /**
      * A collection-valued path used without a join variable - <code>SIZE()</code> -
@@ -238,10 +234,10 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushCustomer> customers = em.createQuery(
-                "SELECT c FROM UnenhancedFlushCustomer c WHERE SIZE(c.orders) = 3",
-                UnenhancedFlushCustomer.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT c FROM UnenhancedFlushCustomer c WHERE SIZE(c.orders) = 3",
+                            UnenhancedFlushCustomer.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(INSERT_ORDER);
             assertEquals(1, customers.size());
@@ -262,10 +258,10 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             resetSQL();
 
             List<UnenhancedFlushCustomer> customers = em.createQuery(
-                "SELECT c FROM UnenhancedFlushCustomer c WHERE c.orders IS EMPTY",
-                UnenhancedFlushCustomer.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+                            "SELECT c FROM UnenhancedFlushCustomer c WHERE c.orders IS EMPTY",
+                            UnenhancedFlushCustomer.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertSQL(DELETE_ORDER);
             assertEquals(1, customers.size());
@@ -287,11 +283,10 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             CriteriaBuilder cb = emf.getCriteriaBuilder();
             CriteriaQuery<UnenhancedFlushOrder> cq = cb.createQuery(UnenhancedFlushOrder.class);
             Root<UnenhancedFlushOrder> order = cq.from(UnenhancedFlushOrder.class);
-            Join<Object,Object> spouse = order.join("customer").join("spouse");
+            Join<Object, Object> spouse = order.join("customer").join("spouse");
             cq.where(cb.equal(spouse.get("lastName"), "Miller"));
-            List<UnenhancedFlushOrder> orders = em.createQuery(cq)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            List<UnenhancedFlushOrder> orders =
+                    em.createQuery(cq).setFlushMode(FlushModeType.AUTO).getResultList();
 
             assertSQL(UPDATE_SPOUSE);
             assertEquals(2, orders.size());
@@ -314,9 +309,8 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             Root<UnenhancedFlushOrder> order = cq.from(UnenhancedFlushOrder.class);
             order.fetch("customer");
             cq.where(cb.equal(order.get("totalPrice"), 0d));
-            List<UnenhancedFlushOrder> orders = em.createQuery(cq)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            List<UnenhancedFlushOrder> orders =
+                    em.createQuery(cq).setFlushMode(FlushModeType.AUTO).getResultList();
 
             assertSQL(UPDATE_CUSTOMER);
             assertEquals(2, orders.size());
@@ -340,12 +334,10 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             Root<UnenhancedFlushOrder> order = cq.from(UnenhancedFlushOrder.class);
             Subquery<String> sq = cq.subquery(String.class);
             Root<UnenhancedFlushCustomer> cust = sq.from(UnenhancedFlushCustomer.class);
-            sq.select(cust.<String>get("id"))
-              .where(cb.equal(cust.get("name"), "Michael Bouschen"));
+            sq.select(cust.<String>get("id")).where(cb.equal(cust.get("name"), "Michael Bouschen"));
             cq.where(cb.in(order.get("customer").get("id")).value(sq));
-            List<UnenhancedFlushOrder> orders = em.createQuery(cq)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            List<UnenhancedFlushOrder> orders =
+                    em.createQuery(cq).setFlushMode(FlushModeType.AUTO).getResultList();
 
             assertSQL(UPDATE_CUSTOMER);
             assertEquals(2, orders.size());
@@ -368,15 +360,13 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             CriteriaBuilder cb = emf.getCriteriaBuilder();
             CriteriaQuery<UnenhancedFlushOrder> cq = cb.createQuery(UnenhancedFlushOrder.class);
             Root<UnenhancedFlushOrder> order = cq.from(UnenhancedFlushOrder.class);
-            Join<Object,Object> cust = order.join("customer");
+            Join<Object, Object> cust = order.join("customer");
             Subquery<String> sq = cq.subquery(String.class);
-            Join<Object,Object> spouse = sq.correlate(cust).join("spouse");
-            sq.select(spouse.<String>get("id"))
-              .where(cb.equal(spouse.get("lastName"), "Miller"));
+            Join<Object, Object> spouse = sq.correlate(cust).join("spouse");
+            sq.select(spouse.<String>get("id")).where(cb.equal(spouse.get("lastName"), "Miller"));
             cq.where(cb.exists(sq));
-            List<UnenhancedFlushOrder> orders = em.createQuery(cq)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            List<UnenhancedFlushOrder> orders =
+                    em.createQuery(cq).setFlushMode(FlushModeType.AUTO).getResultList();
 
             assertSQL(UPDATE_SPOUSE);
             assertEquals(2, orders.size());
@@ -395,11 +385,11 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             em.find(UnenhancedFlushCustomer.class, "10").setName("Michael Bouschen");
             resetSQL();
 
-            em.createQuery("SELECT o FROM UnenhancedFlushOrder o "
-                + "WHERE o.customer.name = 'Michael Bouschen'",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.COMMIT)
-                .getResultList();
+            em.createQuery(
+                            "SELECT o FROM UnenhancedFlushOrder o " + "WHERE o.customer.name = 'Michael Bouschen'",
+                            UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.COMMIT)
+                    .getResultList();
 
             assertNotSQL(ANY_UPDATE);
             em.getTransaction().rollback();
@@ -417,11 +407,11 @@ class TestQueryFlushAccessPath extends SQLListenerTestCase {
             cust.setName("Michael Bouschen");
             resetSQL();
 
-            em.createQuery("SELECT o FROM UnenhancedFlushOrder o "
-                + "WHERE o.customer.name = 'Michael Bouschen'",
-                UnenhancedFlushOrder.class)
-                .setFlushMode(FlushModeType.AUTO)
-                .getResultList();
+            em.createQuery(
+                            "SELECT o FROM UnenhancedFlushOrder o " + "WHERE o.customer.name = 'Michael Bouschen'",
+                            UnenhancedFlushOrder.class)
+                    .setFlushMode(FlushModeType.AUTO)
+                    .getResultList();
 
             assertNotSQL(ANY_UPDATE);
         }

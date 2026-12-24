@@ -66,25 +66,27 @@ class TestMetamodel extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         if (model == null) {
-        super.setUp(
-                "openjpa.RuntimeUnenhancedClasses", "unsupported",
-                "openjpa.DynamicEnhancementAgent", "false",
-                ImplicitFieldAccessMappedSuperclass.class,
-                ImplicitFieldAccessBase.class,
-                ImplicitFieldAccessSubclass.class,
-                ExplicitFieldAccess.class,
-                ExplicitPropertyAccess.class,
-                Embed0.class,
-                Embed1.class,
-                OneOneParent.class,
-                OneOneChild.class,
-                Book.class,
-                Library.class,
-                Page.class,
-                Address.class,
-                Geocode.class);
-        emf.createEntityManager();
-        model = (MetamodelImpl)emf.getMetamodel();
+            super.setUp(
+                    "openjpa.RuntimeUnenhancedClasses",
+                    "unsupported",
+                    "openjpa.DynamicEnhancementAgent",
+                    "false",
+                    ImplicitFieldAccessMappedSuperclass.class,
+                    ImplicitFieldAccessBase.class,
+                    ImplicitFieldAccessSubclass.class,
+                    ExplicitFieldAccess.class,
+                    ExplicitPropertyAccess.class,
+                    Embed0.class,
+                    Embed1.class,
+                    OneOneParent.class,
+                    OneOneChild.class,
+                    Book.class,
+                    Library.class,
+                    Page.class,
+                    Address.class,
+                    Geocode.class);
+            emf.createEntityManager();
+            model = (MetamodelImpl) emf.getMetamodel();
         }
     }
 
@@ -97,7 +99,7 @@ class TestMetamodel extends SingleEMFTestCase {
 
     @Test
     void metaClassFieldsArePopulated() {
-        EntityType<ImplicitFieldAccessSubclass> m =  model.entity(ImplicitFieldAccessSubclass.class);
+        EntityType<ImplicitFieldAccessSubclass> m = model.entity(ImplicitFieldAccessSubclass.class);
         assertNotNull(m);
         Class<?> mCls = m.getJavaType();
         assertSame(ImplicitFieldAccessSubclass.class, mCls);
@@ -177,9 +179,9 @@ class TestMetamodel extends SingleEMFTestCase {
     void pCCollection() {
         ManagedType<ImplicitFieldAccessBase> e0 = model.entity(ImplicitFieldAccessBase.class);
         ManagedType<ExplicitFieldAccess> r1 = model.entity(ExplicitFieldAccess.class);
-        CollectionAttribute<?,?> relColl = e0.getCollection("collectionRelation", ExplicitFieldAccess.class);
-        assertEquals(jakarta.persistence.metamodel.PluralAttribute.CollectionType.COLLECTION,
-                relColl.getCollectionType());
+        CollectionAttribute<?, ?> relColl = e0.getCollection("collectionRelation", ExplicitFieldAccess.class);
+        assertEquals(
+                jakarta.persistence.metamodel.PluralAttribute.CollectionType.COLLECTION, relColl.getCollectionType());
         assertEquals(e0, relColl.getDeclaringType());
         assertEquals(r1, relColl.getElementType());
         assertEquals(ExplicitFieldAccess.class, relColl.getBindableJavaType());
@@ -219,8 +221,9 @@ class TestMetamodel extends SingleEMFTestCase {
         ManagedType<ImplicitFieldAccessSubclass> e1 = model.entity(ImplicitFieldAccessSubclass.class);
         java.util.Set<?> all = e1.getAttributes();
         java.util.Set<?> decl = e1.getDeclaredAttributes();
-        assertTrue(all.size() > decl.size(), "All fields " + all + "\r\nDeclared fields " + decl + "\r\n"+
-         "expecetd not all fields as declared");
+        assertTrue(
+                all.size() > decl.size(),
+                "All fields " + all + "\r\nDeclared fields " + decl + "\r\n" + "expecetd not all fields as declared");
     }
 
     @Test
@@ -282,7 +285,6 @@ class TestMetamodel extends SingleEMFTestCase {
         assertNotNull(superClass.getDeclaredSingularAttribute("one2oneRelation", ExplicitFieldAccess.class));
         assertNotNull(superClass.getDeclaredSingularAttributes());
 
-
         assertNotNull(subClass.getList("listRelation"));
         assertNotNull(subClass.getList("listRelation", ExplicitFieldAccess.class));
         assertNotNull(subClass.getMap("mapRelationKeyBasic"));
@@ -328,7 +330,7 @@ class TestMetamodel extends SingleEMFTestCase {
     @Test
     void basicAttributeType() {
         ManagedType<ImplicitFieldAccessBase> e0 = model.entity(ImplicitFieldAccessBase.class);
-        SingularAttribute<ImplicitFieldAccessBase,?> pInt = e0.getDeclaredSingularAttribute("primitiveInt");
+        SingularAttribute<ImplicitFieldAccessBase, ?> pInt = e0.getDeclaredSingularAttribute("primitiveInt");
         assertEquals(PersistentAttributeType.BASIC, pInt.getPersistentAttributeType());
     }
 
@@ -341,92 +343,78 @@ class TestMetamodel extends SingleEMFTestCase {
 
     @Test
     void entityByString() {
-    	assertNotNull(model.entity("ImplicitFieldAccessBase"));
+        assertNotNull(model.entity("ImplicitFieldAccessBase"));
     }
 
     @Test
     void entityByStringException() {
-    	try {
-    		model.entity("InexistentEntityToSearch");
-    		fail("Should have thrown an exception");
-    	} catch (Exception ex) {
+        try {
+            model.entity("InexistentEntityToSearch");
+            fail("Should have thrown an exception");
+        } catch (Exception ex) {
             assertInstanceOf(IllegalArgumentException.class, ex);
-    	}
+        }
     }
 
     @Test
-    void notFoundErrorMessage() {
+    void notFoundErrorMessage() throws Exception {
         IdentifiableType<ImplicitFieldAccessBase> e0 = model.entity(ImplicitFieldAccessBase.class);
         String name = "unknown";
-        try {
-          Method[] getters = {
+        Method[] getters = {
             e0.getClass().getMethod("getAttribute", String.class),
             e0.getClass().getMethod("getCollection", String.class),
             e0.getClass().getMethod("getList", String.class),
             e0.getClass().getMethod("getSet", String.class),
             e0.getClass().getMethod("getSingularAttribute", String.class),
-
             e0.getClass().getMethod("getDeclaredAttribute", String.class),
             e0.getClass().getMethod("getDeclaredCollection", String.class),
             e0.getClass().getMethod("getDeclaredList", String.class),
             e0.getClass().getMethod("getDeclaredSet", String.class),
             e0.getClass().getMethod("getDeclaredSingularAttribute", String.class),
-
             e0.getClass().getMethod("getAttribute", String.class, Class.class),
             e0.getClass().getMethod("getCollection", String.class, Class.class),
             e0.getClass().getMethod("getList", String.class, Class.class),
             e0.getClass().getMethod("getSet", String.class, Class.class),
             e0.getClass().getMethod("getSingularAttribute", String.class, Class.class),
-
             e0.getClass().getMethod("getDeclaredAttribute", String.class, Class.class),
             e0.getClass().getMethod("getDeclaredCollection", String.class, Class.class),
             e0.getClass().getMethod("getDeclaredList", String.class, Class.class),
             e0.getClass().getMethod("getDeclaredSet", String.class, Class.class),
             e0.getClass().getMethod("getDeclaredSingularAttribute", String.class, Class.class),
-
             e0.getClass().getMethod("getMap", String.class),
             e0.getClass().getMethod("getMap", String.class, Class.class, Class.class),
             e0.getClass().getMethod("getDeclaredMap", String.class),
             e0.getClass().getMethod("getDeclaredMap", String.class, Class.class, Class.class),
-          };
-//                 e0.getClass().getMethod("getDeclaredVersion", new Class<?>[]{Class.class}),
+        };
+        //                 e0.getClass().getMethod("getDeclaredVersion", new Class<?>[]{Class.class}),
 
         for (int i = 0; i < getters.length; i++) {
             Object[] args;
             if (i < 10) {
-                args = new Object[]{name};
+                args = new Object[] {name};
             } else if (i < 20) {
-                args = new Object[]{name, Object.class};
-            } else if (i%2 == 0) {
-                args = new Object[]{name};
+                args = new Object[] {name, Object.class};
+            } else if (i % 2 == 0) {
+                args = new Object[] {name};
             } else {
-                args = new Object[]{name, Object.class, String.class};
+                args = new Object[] {name, Object.class, String.class};
             }
             try {
                 getters[i].invoke(e0, args);
                 fail("Should have thrown an InvocationTargetException here.");
-            }  catch (InvocationTargetException e) {
-               // System.err.println("Expeceted:" + e.getTargetException());
+            } catch (InvocationTargetException e) {
             }
-        }
-        } catch (Exception e) {
-            e.printStackTrace();
-            fail();
         }
     }
 
     void assertFails(ManagedType<?> type, String name, boolean dec) {
-        try {
-            Attribute<?,?> a = dec ? type.getDeclaredAttribute(name)
-                : type.getAttribute(name);
-            fail("Expected to fail " + name + " on " + type);
-        } catch (IllegalArgumentException e) {
-            // System.err.println("Expeceted:" + e);
-        }
+        assertThrows(IllegalArgumentException.class, () -> {
+            Attribute<?, ?> a = dec ? type.getDeclaredAttribute(name) : type.getAttribute(name);
+        });
     }
 
     PersistenceType categorize(Class<?> c) {
-        AbstractManagedType<?> type = (AbstractManagedType<?>)model.getType(c);
+        AbstractManagedType<?> type = (AbstractManagedType<?>) model.getType(c);
         ClassMetaData meta = type.meta;
         return MetamodelImpl.getPersistenceType(meta);
     }
@@ -440,8 +428,9 @@ class TestMetamodel extends SingleEMFTestCase {
             Field[] fds = cls.getDeclaredFields();
             for (Field f : fds) {
                 int mods = f.getModifiers();
-                if (f.getName().equals(name) && Modifier.isStatic(mods))
+                if (f.getName().equals(name) && Modifier.isStatic(mods)) {
                     return f;
+                }
             }
         } catch (Exception e) {
         }
@@ -455,10 +444,8 @@ class TestMetamodel extends SingleEMFTestCase {
     @Test
     void isAssociationFalseForEmbeddable() {
         EntityType<Address> addrType = model.entity(Address.class);
-        SingularAttribute<? super Address, ?> geocodeAttr =
-            addrType.getSingularAttribute("geocode", Geocode.class);
-        assertFalse(geocodeAttr.isAssociation(),
-            "Embedded attribute should not be an association");
+        SingularAttribute<? super Address, ?> geocodeAttr = addrType.getSingularAttribute("geocode", Geocode.class);
+        assertFalse(geocodeAttr.isAssociation(), "Embedded attribute should not be an association");
     }
 
     /**
@@ -468,9 +455,8 @@ class TestMetamodel extends SingleEMFTestCase {
     void isAssociationTrueForEntityRelation() {
         EntityType<OneOneParent> parentType = model.entity(OneOneParent.class);
         SingularAttribute<? super OneOneParent, ?> childAttr =
-            parentType.getSingularAttribute("child", OneOneChild.class);
-        assertTrue(childAttr.isAssociation(),
-            "Entity relationship should be an association");
+                parentType.getSingularAttribute("child", OneOneChild.class);
+        assertTrue(childAttr.isAssociation(), "Entity relationship should be an association");
     }
 
     /**
@@ -480,7 +466,7 @@ class TestMetamodel extends SingleEMFTestCase {
     void bindableTypeForEmbeddable() {
         EntityType<Address> addrType = model.entity(Address.class);
         SingularAttribute<? super Address, Geocode> geocodeAttr =
-            addrType.getSingularAttribute("geocode", Geocode.class);
+                addrType.getSingularAttribute("geocode", Geocode.class);
         assertEquals(BindableType.SINGULAR_ATTRIBUTE, geocodeAttr.getBindableType());
     }
 
@@ -491,7 +477,7 @@ class TestMetamodel extends SingleEMFTestCase {
     void bindableTypeForEntityRelation() {
         EntityType<OneOneParent> parentType = model.entity(OneOneParent.class);
         SingularAttribute<? super OneOneParent, OneOneChild> childAttr =
-            parentType.getSingularAttribute("child", OneOneChild.class);
+                parentType.getSingularAttribute("child", OneOneChild.class);
         assertEquals(BindableType.ENTITY_TYPE, childAttr.getBindableType());
     }
 

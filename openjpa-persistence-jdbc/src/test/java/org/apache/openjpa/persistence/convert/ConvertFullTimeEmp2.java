@@ -34,18 +34,14 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "CONV_FT_EMP2")
-@Converts({@Convert(attributeName = "firstName",
-    converter = DotConverter2.class)})
-public class ConvertFullTimeEmp2 extends ConvertMappedSuper2
-        implements Serializable {
+@Converts({@Convert(attributeName = "firstName", converter = DotConverter2.class)})
+public class ConvertFullTimeEmp2 extends ConvertMappedSuper2 implements Serializable {
 
     private String salary;
 
-    public ConvertFullTimeEmp2() {
-    }
+    public ConvertFullTimeEmp2() {}
 
-    public ConvertFullTimeEmp2(int id, String firstName, String lastName,
-            String salary) {
+    public ConvertFullTimeEmp2(int id, String firstName, String lastName, String salary) {
         super(id, firstName, lastName);
         this.salary = salary;
     }
@@ -62,26 +58,32 @@ public class ConvertFullTimeEmp2 extends ConvertMappedSuper2
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ConvertFullTimeEmp2)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ConvertFullTimeEmp2)) {
+            return false;
+        }
         ConvertFullTimeEmp2 other = (ConvertFullTimeEmp2) o;
         return this.getId() == other.getId()
-            && this.getFirstName().equals(other.getFirstName())
-            && this.getLastName().equals(other.getLastName())
-            && this.getSalary().equals(other.getSalary());
+                && this.getFirstName().equals(other.getFirstName())
+                && this.getLastName().equals(other.getLastName())
+                && this.getSalary().equals(other.getSalary());
     }
 
     @Override
     public int hashCode() {
-        return getId() + getFirstName().hashCode()
-            + getLastName().hashCode() + getSalary().hashCode();
+        return getId()
+                + getFirstName().hashCode()
+                + getLastName().hashCode()
+                + getSalary().hashCode();
     }
 
     @Override
     public String toString() {
         return "ConvertFullTimeEmp2[id=" + getId()
-            + ", first=" + getFirstName()
-            + ", last=" + getLastName()
-            + ", salary=" + getSalary() + "]";
+                + ", first=" + getFirstName()
+                + ", last=" + getLastName()
+                + ", salary=" + getSalary() + "]";
     }
 }

@@ -22,19 +22,18 @@ package org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.st
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.
-    EntityB;
+import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.EntityB;
 
 @Entity
 @DiscriminatorValue("StrC")
-public class PIdSTSDMSCEntityB
-extends PIdSTSDMSCRootEntity implements EntityB {
+public class PIdSTSDMSCEntityB extends PIdSTSDMSCRootEntity implements EntityB {
     private String entityBData;
 
     @Override
     public String getEntityBData() {
         return entityBData;
     }
+
     @Override
     public void setEntityBData(String entityBData) {
         this.entityBData = entityBData;

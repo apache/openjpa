@@ -28,8 +28,7 @@ import java.util.BitSet;
  *
  * @author Patrick Linskey
  */
-public interface PCData
-    extends Serializable {
+public interface PCData extends Serializable {
 
     /**
      * Return the id of this instance.
@@ -69,8 +68,7 @@ public interface PCData
      * @param fetch the fetch configuration to use for loading related objects
      * @param context current context information
      */
-    void load(OpenJPAStateManager sm, FetchConfiguration fetch,
-        Object context);
+    void load(OpenJPAStateManager sm, FetchConfiguration fetch, Object context);
 
     /**
      * Loads some or all of the marked fields from the cache into the
@@ -82,8 +80,7 @@ public interface PCData
      * @param fetch the fetch configuration to use for loading related objects
      * @param context current context information
      */
-    void load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, Object context);
+    void load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, Object context);
 
     /**
      * Store all loaded fields of the state manager.

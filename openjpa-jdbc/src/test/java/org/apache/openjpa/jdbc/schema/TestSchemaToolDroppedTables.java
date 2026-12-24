@@ -61,8 +61,7 @@ class TestSchemaToolDroppedTables {
 
     @Test
     void keyIsStableWithNeitherIdNorConnection() {
-        assertEquals(SchemaTool.trackingKey(conf(null, null)),
-            SchemaTool.trackingKey(conf(null, null)));
+        assertEquals(SchemaTool.trackingKey(conf(null, null)), SchemaTool.trackingKey(conf(null, null)));
     }
 
     @Test
@@ -72,10 +71,8 @@ class TestSchemaToolDroppedTables {
 
         SchemaTool.trackScriptDdl(a, "DROP TABLE FOO");
 
-        assertFalse(SchemaTool.isDroppedTable(b, "FOO"),
-            "unit-b must not see unit-a's drop");
-        assertTrue(SchemaTool.isDroppedTable(a, "FOO"),
-            "unit-a must see its own drop");
+        assertFalse(SchemaTool.isDroppedTable(b, "FOO"), "unit-b must not see unit-a's drop");
+        assertTrue(SchemaTool.isDroppedTable(a, "FOO"), "unit-a must see its own drop");
     }
 
     @Test
@@ -96,8 +93,7 @@ class TestSchemaToolDroppedTables {
 
         SchemaTool.clearDroppedTables(b);
 
-        assertTrue(SchemaTool.isDroppedTable(a, "FOO"),
-            "clearing unit-b must not discard unit-a's tracking");
+        assertTrue(SchemaTool.isDroppedTable(a, "FOO"), "clearing unit-b must not discard unit-a's tracking");
         assertFalse(SchemaTool.isDroppedTable(b, "FOO"));
     }
 
@@ -116,7 +112,6 @@ class TestSchemaToolDroppedTables {
         SchemaTool.trackScriptDdl(a, "DROP TABLE FOO");
 
         assertTrue(SchemaTool.isDroppedTable(a, "FOO"));
-        assertFalse(SchemaTool.isDroppedTable(a, "FOO"),
-            "the entry suppresses one create only");
+        assertFalse(SchemaTool.isDroppedTable(a, "FOO"), "the entry suppresses one create only");
     }
 }

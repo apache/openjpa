@@ -30,11 +30,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.Reflection;
+import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.kernel.JDBCFetchConfiguration;
 import org.apache.openjpa.jdbc.kernel.JDBCStore;
 import org.apache.openjpa.jdbc.meta.strats.NoneClassStrategy;
 import org.apache.openjpa.jdbc.meta.strats.VerticalClassStrategy;
-import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ColumnIO;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
@@ -64,17 +64,13 @@ import org.apache.openjpa.util.OpenJPAId;
  *
  * @author Abe White
  */
-public class ClassMapping
-    extends ClassMetaData
-    implements ClassStrategy {
+public class ClassMapping extends ClassMetaData implements ClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final ClassMapping[] EMPTY_MAPPINGS = new ClassMapping[0];
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassMapping.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassMapping.class);
 
     private final ClassMappingInfo _info;
     private final Discriminator _discrim;
@@ -140,13 +136,12 @@ public class ClassMapping
      * key in place of this class' primary key columns
      * @see #isPrimaryKeyObjectId
      */
-    public Object getObjectId(JDBCStore store, Result res, ForeignKey fk,
-        boolean subs, Joins joins)
-        throws SQLException {
+    public Object getObjectId(JDBCStore store, Result res, ForeignKey fk, boolean subs, Joins joins)
+            throws SQLException {
         ValueMapping embed = getEmbeddingMapping();
-        if (embed != null)
-            return embed.getFieldMapping().getDefiningMapping().
-                getObjectId(store, res, fk, subs, joins);
+        if (embed != null) {
+            return embed.getFieldMapping().getDefiningMapping().getObjectId(store, res, fk, subs, joins);
+        }
 
         return getObjectId(this, store, res, fk, subs, joins);
     }
@@ -154,21 +149,20 @@ public class ClassMapping
     /**
      * Recursive helper for public <code>getObjectId</code> method.
      */
-    private Object getObjectId(ClassMapping cls, JDBCStore store, Result res,
-        ForeignKey fk, boolean subs, Joins joins)
-        throws SQLException {
-        if (!isPrimaryKeyObjectId(true))
-            return getPCSuperclassMapping().getObjectId(cls, store, res, fk,
-                subs, joins);
-        if (getIdentityType() == ID_UNKNOWN)
+    private Object getObjectId(ClassMapping cls, JDBCStore store, Result res, ForeignKey fk, boolean subs, Joins joins)
+            throws SQLException {
+        if (!isPrimaryKeyObjectId(true)) {
+            return getPCSuperclassMapping().getObjectId(cls, store, res, fk, subs, joins);
+        }
+        if (getIdentityType() == ID_UNKNOWN) {
             throw new InternalException();
+        }
 
         Column[] pks = getPrimaryKeyColumns();
         if (getIdentityType() == ID_DATASTORE) {
             Column col = (fk == null) ? pks[0] : fk.getColumn(pks[0]);
             long id = res.getLong(col, joins);
-            return (id == 0 && res.wasNull()) ? null
-                : store.newDataStoreId(id, cls, subs);
+            return (id == 0 && res.wasNull()) ? null : store.newDataStoreId(id, cls, subs);
         }
 
         // application identity
@@ -189,8 +183,7 @@ public class ClassMapping
             // could have already set value with previous multi-column joinable
             if (vals[pkIdx] == null) {
                 res.startDataRequest(fm);
-                vals[pkIdx] = join.getPrimaryKeyValue(res, join.getColumns(),
-                        fk, store, joins);
+                vals[pkIdx] = join.getPrimaryKeyValue(res, join.getColumns(), fk, store, joins);
                 res.endDataRequest();
                 isNullPK = isNullPK && vals[pkIdx] == null;
             }
@@ -212,9 +205,10 @@ public class ClassMapping
             res.startDataRequest(cls.getDiscriminator());
             try {
                 Class dtype = cls.getDiscriminator().getClass(store, cls, res);
-                if (dtype != cls.getDescribedType())
-                  dcls = cls.getMappingRepository().getMapping(dtype,
-                    store.getContext().getClassLoader(), true);
+                if (dtype != cls.getDescribedType()) {
+                    dcls = cls.getMappingRepository()
+                            .getMapping(dtype, store.getContext().getClassLoader(), true);
+                }
             } catch (Exception e) {
                 // intentionally ignored
             }
@@ -222,19 +216,21 @@ public class ClassMapping
         }
         Object oid = ApplicationIds.fromPKValues(vals, dcls);
         if (oid instanceof OpenJPAId) {
-            ((OpenJPAId) oid).setManagedInstanceType(dcls.getDescribedType(),
-                subs);
+            ((OpenJPAId) oid).setManagedInstanceType(dcls.getDescribedType(), subs);
         }
         return oid;
     }
 
     boolean isSelfReference(ForeignKey fk, Column[] cols) {
-    	if (fk == null)
-    		return true;
-    	for (Column col : cols)
-    		if (fk.getColumn(col) != col)
-    			return false;
-    	return true;
+        if (fk == null) {
+            return true;
+        }
+        for (Column col : cols) {
+            if (fk.getColumn(col) != col) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -252,19 +248,19 @@ public class ClassMapping
         // instance before asking our context
         OpenJPAStateManager sm;
         if (ImplHelper.isManageable(obj)) {
-        	PersistenceCapable pc = ImplHelper.toPersistenceCapable(obj,
-                    getRepository().getConfiguration());
+            PersistenceCapable pc =
+                    ImplHelper.toPersistenceCapable(obj, getRepository().getConfiguration());
             sm = (OpenJPAStateManager) pc.pcGetStateManager();
             if (sm == null) {
-            	ret = getValueFromUnmanagedInstance(obj, cols, true);
+                ret = getValueFromUnmanagedInstance(obj, cols, true);
 
                 // OPENJPA-2631 start
                 // Check to see if we are dealing with a Embeddable pk. If the PK is an Embeddable, AND IFF the
                 // columns in the Embeddable are greater than 1, we are dealing with a composite primary
                 // key, and as such 'ret' will be an instance of the embeddable, NOT the individual PK values.
                 // Given this, we need to dig deeper and get the individual values of the embeddable key.
-            	// On the other hand, if the embeddable only contains one column, 'ret' will be the value of
-            	// that column and as such no further digging is necessary.
+                // On the other hand, if the embeddable only contains one column, 'ret' will be the value of
+                // that column and as such no further digging is necessary.
                 FieldMapping[] fmsPK = this.getPrimaryKeyFieldMappings();
                 List<FieldMapping> fms = getFieldMappings(cols, true);
 
@@ -284,22 +280,24 @@ public class ClassMapping
                 }
                 // OPENJPA-2631 end
             } else if (sm.isDetached()) {
-            	obj = store.getContext().find(sm.getObjectId(), false, null);
-            	sm = store.getContext().getStateManager(obj);
+                obj = store.getContext().find(sm.getObjectId(), false, null);
+                sm = store.getContext().getStateManager(obj);
             }
         } else {
             sm = store.getContext().getStateManager(obj);
         }
-        if (sm == null)
+        if (sm == null) {
             return ret;
+        }
 
         Object val;
         for (int i = 0; i < cols.length; i++) {
             val = assertJoinable(cols[i]).getJoinValue(sm, cols[i], store);
-            if (cols.length == 1)
+            if (cols.length == 1) {
                 ret = val;
-            else
+            } else {
                 ((Object[]) ret)[i] = val;
+            }
         }
         return ret;
     }
@@ -310,9 +308,10 @@ public class ClassMapping
      */
     public Joinable assertJoinable(Column col) {
         Joinable join = getJoinable(col);
-        if (join == null)
-            throw new MetaDataException(_loc.get("no-joinable",
-                col.getQualifiedPath().toString()));
+        if (join == null) {
+            throw new MetaDataException(
+                    _loc.get("no-joinable", col.getQualifiedPath().toString()));
+        }
         return join;
     }
 
@@ -323,16 +322,17 @@ public class ClassMapping
     public Joinable getJoinable(Column col) {
         Joinable join;
         if (getEmbeddingMetaData() != null) {
-            join = getEmbeddingMapping().getFieldMapping().
-                getDefiningMapping().getJoinable(col);
-            if (join != null)
+            join = getEmbeddingMapping().getFieldMapping().getDefiningMapping().getJoinable(col);
+            if (join != null) {
                 return join;
+            }
         }
         ClassMapping sup = getJoinablePCSuperclassMapping();
         if (sup != null) {
             join = sup.getJoinable(col);
-            if (join != null)
+            if (join != null) {
                 return join;
+            }
         }
         return (Joinable) _joinables.get(col);
     }
@@ -343,9 +343,10 @@ public class ClassMapping
     public void setJoinable(Column col, Joinable joinable) {
         // don't let non-pk override pk
         Joinable join = (Joinable) _joinables.get(col);
-        if (join == null || (join.getFieldIndex() != -1
-            && getField(join.getFieldIndex()).getPrimaryKeyIndex() == -1))
+        if (join == null
+                || (join.getFieldIndex() != -1 && getField(join.getFieldIndex()).getPrimaryKeyIndex() == -1)) {
             _joinables.put(col, joinable);
+        }
     }
 
     /**
@@ -360,14 +361,16 @@ public class ClassMapping
     public Boolean isForeignKeyObjectId(ForeignKey fk) {
         // if this mapping's primary key can't construct an oid, then no way
         // foreign key can
-        if (getIdentityType() == ID_UNKNOWN || !isPrimaryKeyObjectId(false))
+        if (getIdentityType() == ID_UNKNOWN || !isPrimaryKeyObjectId(false)) {
             return Boolean.FALSE;
+        }
 
         // with datastore identity, it's all or nothing
         Column[] cols = fk.getPrimaryKeyColumns();
         if (getIdentityType() == ID_DATASTORE) {
-            if (cols.length != 1 || cols[0] != getPrimaryKeyColumns()[0])
+            if (cols.length != 1 || cols[0] != getPrimaryKeyColumns()[0]) {
                 return Boolean.FALSE;
+            }
             return Boolean.TRUE;
         }
 
@@ -376,15 +379,15 @@ public class ClassMapping
         Joinable join;
         for (Column col : cols) {
             join = assertJoinable(col);
-            if (join.getFieldIndex() != -1
-                    && getField(join.getFieldIndex()).getPrimaryKeyIndex() == -1)
+            if (join.getFieldIndex() != -1 && getField(join.getFieldIndex()).getPrimaryKeyIndex() == -1) {
                 return Boolean.FALSE;
+            }
         }
 
         // if all primary key links, see whether we join to all pks
-        if (isPrimaryKeyObjectId(true)
-            && cols.length == getPrimaryKeyColumns().length)
+        if (isPrimaryKeyObjectId(true) && cols.length == getPrimaryKeyColumns().length) {
             return Boolean.TRUE;
+        }
         return null;
     }
 
@@ -418,8 +421,9 @@ public class ClassMapping
         if (strategy != null) {
             try {
                 strategy.setClassMapping(this);
-                if (adapt != null)
+                if (adapt != null) {
                     strategy.map(adapt);
+                }
             } catch (RuntimeException re) {
                 // reset strategy
                 _strategy = orig;
@@ -475,8 +479,9 @@ public class ClassMapping
      * class uses to link to its superclass table.
      */
     public void setPrimaryKeyColumns(Column[] cols) {
-        if (cols == null)
+        if (cols == null) {
             cols = Schemas.EMPTY_COLUMNS;
+        }
         _cols = cols;
     }
 
@@ -512,10 +517,12 @@ public class ClassMapping
 
     public void refSchemaComponents() {
         if (getEmbeddingMetaData() == null) {
-            if (_table != null && _table.getPrimaryKey() != null)
+            if (_table != null && _table.getPrimaryKey() != null) {
                 _table.getPrimaryKey().ref();
-            if (_fk != null)
+            }
+            if (_fk != null) {
                 _fk.ref();
+            }
             Column[] pks = getPrimaryKeyColumns();
             for (Column pk : pks) {
                 pk.ref();
@@ -544,9 +551,9 @@ public class ClassMapping
      * Update {@link MappingInfo} with our current mapping information.
      */
     public void syncMappingInfo() {
-        if (getEmbeddingMetaData() == null)
+        if (getEmbeddingMetaData() == null) {
             _info.syncWith(this);
-        else {
+        } else {
             _info.clear();
             FieldMapping[] fields = getFieldMappings();
             for (FieldMapping field : fields) {
@@ -564,8 +571,9 @@ public class ClassMapping
         super.setDescribedType(type);
         // this method called from superclass constructor, so _info not yet
         // initialized
-        if (_info != null)
+        if (_info != null) {
             _info.setClassName(type.getName());
+        }
     }
 
     /**
@@ -574,11 +582,11 @@ public class ClassMapping
      */
     public int getSubclassFetchMode() {
         if (_subclassMode == Integer.MAX_VALUE) {
-            if (getPCSuperclass() != null)
-                _subclassMode = getPCSuperclassMapping().
-                    getSubclassFetchMode();
-            else
+            if (getPCSuperclass() != null) {
+                _subclassMode = getPCSuperclassMapping().getSubclassFetchMode();
+            } else {
                 _subclassMode = FetchConfiguration.DEFAULT;
+            }
         }
         return _subclassMode;
     }
@@ -614,10 +622,12 @@ public class ClassMapping
      */
     @Override
     public boolean isMapped() {
-        if (!super.isMapped())
+        if (!super.isMapped()) {
             return false;
-        if (_strategy != null)
+        }
+        if (_strategy != null) {
             return _strategy != NoneClassStrategy.getInstance();
+        }
         return !NoneClassStrategy.ALIAS.equals(_info.getStrategy());
     }
 
@@ -642,10 +652,12 @@ public class ClassMapping
      */
     public ClassMapping getJoinablePCSuperclassMapping() {
         ClassMapping sup = getMappedPCSuperclassMapping();
-        if (sup == null)
+        if (sup == null) {
             return null;
-        if (_fk != null || _table == null || _table.equals(sup.getTable()))
+        }
+        if (_fk != null || _table == null || _table.equals(sup.getTable())) {
             return sup;
+        }
         return null;
     }
 
@@ -671,15 +683,16 @@ public class ClassMapping
     public ClassMapping[] getJoinablePCSubclassMappings() {
         ClassMapping[] subs = getMappedPCSubclassMappings(); // checks for new
         if (_joinSubMaps == null) {
-            if (subs.length == 0)
+            if (subs.length == 0) {
                 _joinSubMaps = subs;
-            else {
+            } else {
                 List joinable = new ArrayList(subs.length);
-                for (ClassMapping sub : subs)
-                    if (isSubJoinable(sub))
+                for (ClassMapping sub : subs) {
+                    if (isSubJoinable(sub)) {
                         joinable.add(sub);
-                _joinSubMaps = (ClassMapping[]) joinable.toArray
-                    (new ClassMapping[joinable.size()]);
+                    }
+                }
+                _joinSubMaps = (ClassMapping[]) joinable.toArray(new ClassMapping[joinable.size()]);
             }
         }
         return _joinSubMaps;
@@ -689,10 +702,12 @@ public class ClassMapping
      * Return whether we can reach the given subclass via joins.
      */
     private boolean isSubJoinable(ClassMapping sub) {
-        if (sub == null)
+        if (sub == null) {
             return false;
-        if (sub == this)
+        }
+        if (sub == this) {
             return true;
+        }
         return isSubJoinable(sub.getJoinablePCSuperclassMapping());
     }
 
@@ -705,15 +720,17 @@ public class ClassMapping
         if (_assignMaps == null) {
             // remove unmapped subs
             if (subs.length == 0) {
-                if (isMapped())
-                    _assignMaps = new ClassMapping[]{ this };
-                else
+                if (isMapped()) {
+                    _assignMaps = new ClassMapping[] {this};
+                } else {
                     _assignMaps = subs;
+                }
             } else {
                 int size = (int) (subs.length * 1.33 + 2);
                 Set independent = new LinkedHashSet(size);
-                if (isMapped())
+                if (isMapped()) {
                     independent.add(this);
+                }
                 independent.addAll(Arrays.asList(subs));
 
                 // remove all mappings that have a superclass mapping in the set
@@ -723,16 +740,17 @@ public class ClassMapping
                     map = (ClassMapping) o;
                     sup = map.getJoinablePCSuperclassMapping();
                     if (sup != null && independent.contains(sup)) {
-                        if (clear == null)
+                        if (clear == null) {
                             clear = new ArrayList(independent.size() - 1);
+                        }
                         clear.add(map);
                     }
                 }
-                if (clear != null)
+                if (clear != null) {
                     independent.removeAll(clear);
+                }
 
-                _assignMaps = (ClassMapping[]) independent.toArray
-                    (new ClassMapping[independent.size()]);
+                _assignMaps = (ClassMapping[]) independent.toArray(new ClassMapping[independent.size()]);
             }
         }
         return _assignMaps;
@@ -854,11 +872,13 @@ public class ClassMapping
         // map class strategy; it may already be mapped by the repository before
         // the resolve process begins
         MappingRepository repos = getMappingRepository();
-        if (_strategy == null)
+        if (_strategy == null) {
             repos.getStrategyInstaller().installStrategy(this);
+        }
         Log log = getRepository().getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("strategy", this, _strategy.getAlias()));
+        }
 
         // make sure unmapped superclass fields are defined if we're mapped;
         // also may have been done by repository already
@@ -870,11 +890,9 @@ public class ClassMapping
         FieldMapping[] fms = getFieldMappings();
         for (FieldMapping fieldMapping : fms) {
             if (fieldMapping.getDefiningMetaData() == this) {
-                boolean fill = getMappingRepository().getMappingDefaults().
-                        defaultMissingInfo();
+                boolean fill = getMappingRepository().getMappingDefaults().defaultMissingInfo();
                 ForeignKey fk = fieldMapping.getForeignKey();
-                if (fill && fk != null &&
-                        fk.getPrimaryKeyColumns().length == 0) {
+                if (fill && fk != null && fk.getPrimaryKeyColumns().length == 0) {
                     // set resolve mode to force this field mapping to be
                     // resolved again. The need to resolve again occurs when
                     // a primary key is a relation field with the foreign key
@@ -885,8 +903,9 @@ public class ClassMapping
                     // the primary key of the parent entity may not have been
                     // resolved yet, resulting in missing information in the fk
                     fieldMapping.setResolve(MODE_META);
-                    if (fieldMapping.getStrategy() != null)
+                    if (fieldMapping.getStrategy() != null) {
                         fieldMapping.getStrategy().map(false);
+                    }
                 }
                 fieldMapping.resolve(MODE_MAPPING);
             }
@@ -900,10 +919,12 @@ public class ClassMapping
         if (_cols != null) {
             ColumnIO io = getColumnIO();
             for (int i = 0; i < _cols.length; i++) {
-                if (io.isInsertable(i, false))
+                if (io.isInsertable(i, false)) {
                     _cols[i].setFlag(Column.FLAG_DIRECT_INSERT, true);
-                if (io.isUpdatable(i, false))
+                }
+                if (io.isUpdatable(i, false)) {
                     _cols[i].setFlag(Column.FLAG_DIRECT_UPDATE, true);
+                }
             }
         }
         // once columns are resolved, resolve unique constraints as they need
@@ -938,14 +959,17 @@ public class ClassMapping
 
     private void resolveSecondaryTables(MappingRepository repos) {
         DBIdentifier[] secTableNames = _info.getSecondaryTableIdentifiers();
-        if (secTableNames == null || secTableNames.length == 0)
+        if (secTableNames == null || secTableNames.length == 0) {
             return;
+        }
         Table primaryTable = getTable();
-        if (primaryTable == null)
+        if (primaryTable == null) {
             return;
+        }
         PrimaryKey primaryPk = primaryTable.getPrimaryKey();
-        if (primaryPk == null)
+        if (primaryPk == null) {
             return;
+        }
         Column[] primaryPkCols = primaryPk.getColumns();
         if (primaryPkCols == null || primaryPkCols.length == 0) {
             // For application identity, PK columns might not be in the
@@ -961,40 +985,42 @@ public class ClassMapping
                 }
                 primaryPkCols = pkColList.toArray(new Column[0]);
             }
-            if (primaryPkCols.length == 0)
+            if (primaryPkCols.length == 0) {
                 return;
+            }
         }
 
         // Use the target repos' schema group to create secondary tables
-        org.apache.openjpa.jdbc.schema.SchemaGroup schemaGroup =
-            repos.getSchemaGroup();
+        org.apache.openjpa.jdbc.schema.SchemaGroup schemaGroup = repos.getSchemaGroup();
 
         for (DBIdentifier secTableName : secTableNames) {
-            if (DBIdentifier.isNull(secTableName))
+            if (DBIdentifier.isNull(secTableName)) {
                 continue;
+            }
 
             // Find or create the secondary table in the target schema group
             Table secTable = schemaGroup.findTable(
-                org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier.getPath(secTableName));
+                    org.apache.openjpa.jdbc.identifier.QualifiedDBIdentifier.getPath(secTableName));
             if (secTable == null) {
                 // Determine the schema to use
                 DBIdentifier schemaName = primaryTable.getSchema() != null
-                    ? primaryTable.getSchema().getIdentifier()
-                    : DBIdentifier.NULL;
-                org.apache.openjpa.jdbc.schema.Schema schema =
-                    schemaGroup.getSchema(schemaName);
-                if (schema == null)
+                        ? primaryTable.getSchema().getIdentifier()
+                        : DBIdentifier.NULL;
+                org.apache.openjpa.jdbc.schema.Schema schema = schemaGroup.getSchema(schemaName);
+                if (schema == null) {
                     schema = schemaGroup.addSchema(schemaName);
+                }
                 secTable = schema.getTable(secTableName);
-                if (secTable == null)
+                if (secTable == null) {
                     secTable = schema.addTable(secTableName);
+                }
             }
 
             // get the join column templates from @PrimaryKeyJoinColumn
-            List<Column> joinCols =
-                _info.getSecondaryTableJoinColumns(secTableName);
-            if (joinCols == null || joinCols.isEmpty())
+            List<Column> joinCols = _info.getSecondaryTableJoinColumns(secTableName);
+            if (joinCols == null || joinCols.isEmpty()) {
                 continue;
+            }
 
             // add PK to the secondary table if not already present
             PrimaryKey secPk = secTable.getPrimaryKey();
@@ -1008,11 +1034,13 @@ public class ClassMapping
             for (int i = 0; i < joinCols.size(); i++) {
                 Column tmpl = joinCols.get(i);
                 DBIdentifier colName = tmpl.getIdentifier();
-                if (DBIdentifier.isNull(colName))
+                if (DBIdentifier.isNull(colName)) {
                     continue;
+                }
                 Column secCol = secTable.getColumn(colName);
-                if (secCol == null)
+                if (secCol == null) {
                     secCol = secTable.addColumn(colName);
+                }
                 // configure the column type to match the primary PK
                 int pkIdx = Math.min(i, primaryPkCols.length - 1);
                 if (secCol.getType() == java.sql.Types.OTHER) {
@@ -1022,16 +1050,15 @@ public class ClassMapping
                 }
                 secCol.setNotNull(true);
                 secCols[i] = secCol;
-                if (!secPk.containsColumn(secCol))
+                if (!secPk.containsColumn(secCol)) {
                     secPk.addColumn(secCol);
+                }
             }
 
             // create FK from secondary table to primary table
             if (secTable.getForeignKeys().length == 0) {
-                ForeignKey fkTemplate =
-                    _info.getSecondaryTableForeignKey(secTableName);
-                DBIdentifier fkName = (fkTemplate != null)
-                    ? fkTemplate.getIdentifier() : DBIdentifier.NULL;
+                ForeignKey fkTemplate = _info.getSecondaryTableForeignKey(secTableName);
+                DBIdentifier fkName = (fkTemplate != null) ? fkTemplate.getIdentifier() : DBIdentifier.NULL;
                 ForeignKey fk = secTable.addForeignKey(fkName);
                 if (fkTemplate != null) {
                     fk.setDefinition(fkTemplate.getDefinition());
@@ -1065,7 +1092,8 @@ public class ClassMapping
         fms = getFieldMappings();
         for (FieldMapping fm : fms) {
             if (fm.getDefiningMetaData() == this
-                    && !fm.isTypePC() && !fm.getKey().isTypePC()
+                    && !fm.isTypePC()
+                    && !fm.getKey().isTypePC()
                     && !fm.getElement().isTypePC()) {
                 fm.resolve(MODE_MAPPING);
             }
@@ -1103,8 +1131,9 @@ public class ClassMapping
     @Override
     public void copy(ClassMetaData cls) {
         super.copy(cls);
-        if (_subclassMode == Integer.MAX_VALUE)
+        if (_subclassMode == Integer.MAX_VALUE) {
             _subclassMode = ((ClassMapping) cls).getSubclassFetchMode();
+        }
     }
 
     @Override
@@ -1132,20 +1161,17 @@ public class ClassMapping
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().insert(sm, store, rm);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().update(sm, store, rm);
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         assertStrategy().delete(sm, store, rm);
     }
 
@@ -1165,20 +1191,17 @@ public class ClassMapping
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customInsert(sm, store);
     }
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customUpdate(sm, store);
     }
 
     @Override
-    public void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         assertStrategy().customDelete(sm, store);
     }
 
@@ -1198,37 +1221,34 @@ public class ClassMapping
     }
 
     @Override
-    public boolean supportsEagerSelect(Select sel, OpenJPAStateManager sm,
-        JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
-        return assertStrategy().supportsEagerSelect(sel, sm, store, base,
-            fetch);
+    public boolean supportsEagerSelect(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, ClassMapping base, JDBCFetchConfiguration fetch) {
+        return assertStrategy().supportsEagerSelect(sel, sm, store, base, fetch);
     }
 
     @Override
-    public ResultObjectProvider customLoad(JDBCStore store, boolean subclasses,
-        JDBCFetchConfiguration fetch, long startIdx, long endIdx)
-        throws SQLException {
-        return assertStrategy().customLoad(store, subclasses, fetch,
-            startIdx, endIdx);
+    public ResultObjectProvider customLoad(
+            JDBCStore store, boolean subclasses, JDBCFetchConfiguration fetch, long startIdx, long endIdx)
+            throws SQLException {
+        return assertStrategy().customLoad(store, subclasses, fetch, startIdx, endIdx);
     }
 
     @Override
-    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        PCState state, JDBCFetchConfiguration fetch)
-        throws SQLException, ClassNotFoundException {
+    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store, PCState state, JDBCFetchConfiguration fetch)
+            throws SQLException, ClassNotFoundException {
         return assertStrategy().customLoad(sm, store, state, fetch);
     }
 
     @Override
-    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result result)
-        throws SQLException {
+    public boolean customLoad(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result result)
+            throws SQLException {
         return assertStrategy().customLoad(sm, store, fetch, result);
     }
 
     private ClassStrategy assertStrategy() {
-        if (_strategy == null)
+        if (_strategy == null) {
             throw new InternalException();
+        }
         return _strategy;
     }
 
@@ -1239,19 +1259,25 @@ public class ClassMapping
      * columns.
      */
     private List<FieldMapping> getFieldMappings(Column[] cols, boolean prime) {
-    	if (cols == null || cols.length == 0)
-    		return null;
-    	List<FieldMapping> result = null;
-    	for (Column c : cols) {
-    		List<FieldMapping> fms = hasColumn(c, prime);
-    		if (fms == null) continue;
-			if (result == null)
-				result = new ArrayList<>();
-			for (FieldMapping fm : fms)
-				if (!result.contains(fm))
-					result.add(fm);
-    	}
-    	return result;
+        if (cols == null || cols.length == 0) {
+            return null;
+        }
+        List<FieldMapping> result = null;
+        for (Column c : cols) {
+            List<FieldMapping> fms = hasColumn(c, prime);
+            if (fms == null) {
+                continue;
+            }
+            if (result == null) {
+                result = new ArrayList<>();
+            }
+            for (FieldMapping fm : fms) {
+                if (!result.contains(fm)) {
+                    result.add(fm);
+                }
+            }
+        }
+        return result;
     }
 
     /**
@@ -1261,25 +1287,27 @@ public class ClassMapping
      * @return null if no field mappings carry this column.
      */
     private List<FieldMapping> hasColumn(Column c, boolean prime) {
-    	List<FieldMapping> result = null;
-    	FieldMapping[] fms = (prime) ?
-    		getPrimaryKeyFieldMappings() : getFieldMappings();
-    	for (FieldMapping fm : fms) {
-    		Column[] cols = fm.getColumns();
-    		if (contains(cols, c)) {
-    			if (result == null)
-    				result = new ArrayList<>();
-    			result.add(fm);
-    		}
-    	}
-    	return result;
+        List<FieldMapping> result = null;
+        FieldMapping[] fms = (prime) ? getPrimaryKeyFieldMappings() : getFieldMappings();
+        for (FieldMapping fm : fms) {
+            Column[] cols = fm.getColumns();
+            if (contains(cols, c)) {
+                if (result == null) {
+                    result = new ArrayList<>();
+                }
+                result.add(fm);
+            }
+        }
+        return result;
     }
 
     boolean contains(Column[] cols, Column c) {
-    	for (Column col : cols)
-    		if (col == c)
-    			return true;
-    	return false;
+        for (Column col : cols) {
+            if (col == c) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -1289,25 +1317,27 @@ public class ClassMapping
      * @return a single object or an array of objects based on number of
      * fields the given columns represent.
      */
-    private Object getValueFromUnmanagedInstance(Object obj, Column[] cols,
-    		boolean prime) {
-    	List<FieldMapping> fms = getFieldMappings(cols, prime);
-    	if (fms == null)
-    		return null;
-    	if (fms.size() == 1)
-    		return Reflection.getValue(obj, fms.get(0).getName(), true);
-    	Object[] result = new Object[fms.size()];
-    	int i = 0;
-    	for (FieldMapping fm : fms) {
-    		result[i++] = Reflection.getValue(obj, fm.getName(), true);
-    	}
-    	return result;
+    private Object getValueFromUnmanagedInstance(Object obj, Column[] cols, boolean prime) {
+        List<FieldMapping> fms = getFieldMappings(cols, prime);
+        if (fms == null) {
+            return null;
+        }
+        if (fms.size() == 1) {
+            return Reflection.getValue(obj, fms.get(0).getName(), true);
+        }
+        Object[] result = new Object[fms.size()];
+        int i = 0;
+        for (FieldMapping fm : fms) {
+            result[i++] = Reflection.getValue(obj, fm.getName(), true);
+        }
+        return result;
     }
 
     public boolean isVerticalStrategy() {
         String strat = getMappingInfo().getHierarchyStrategy();
-        if (strat != null && strat.equals(VerticalClassStrategy.ALIAS))
+        if (strat != null && strat.equals(VerticalClassStrategy.ALIAS)) {
             return true;
+        }
         return false;
     }
 }

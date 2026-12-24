@@ -31,14 +31,13 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class Scrabble extends IndoorGame {
-	private int nTile;
+    private int nTile;
 
-	public int getTile() {
-		return nTile;
-	}
+    public int getTile() {
+        return nTile;
+    }
 
-	public void setTile(int n) {
-		this.nTile = n;
-	}
-
+    public void setTile(int n) {
+        this.nTile = n;
+    }
 }

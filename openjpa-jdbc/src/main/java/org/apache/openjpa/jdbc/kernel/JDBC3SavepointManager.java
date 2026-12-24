@@ -38,11 +38,9 @@ import org.apache.openjpa.util.UserException;
  * @author Steve Kim
  * @since 0.3.4
  */
-public class JDBC3SavepointManager
-    extends AbstractJDBCSavepointManager {
+public class JDBC3SavepointManager extends AbstractJDBCSavepointManager {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (JDBC3SavepointManager.class);
+    private static final Localizer _loc = Localizer.forPackage(JDBC3SavepointManager.class);
 
     @Override
     protected void rollbackDataStore(ConnectionSavepoint savepoint) {
@@ -50,8 +48,7 @@ public class JDBC3SavepointManager
             Connection conn = savepoint.getConnection();
             conn.rollback((Savepoint) savepoint.getDataStoreSavepoint());
         } catch (SQLException sqe) {
-            throw new UserException(_loc.get("error-rollback",
-                savepoint.getName()), sqe);
+            throw new UserException(_loc.get("error-rollback", savepoint.getName()), sqe);
         }
     }
 
@@ -59,11 +56,9 @@ public class JDBC3SavepointManager
     protected void setDataStore(ConnectionSavepoint savepoint) {
         try {
             Connection conn = savepoint.getConnection();
-            savepoint.setDataStoreSavepoint(conn.setSavepoint
-                (savepoint.getName()));
+            savepoint.setDataStoreSavepoint(conn.setSavepoint(savepoint.getName()));
         } catch (SQLException sqe) {
-            throw new UserException(_loc.get("error-save",
-                savepoint.getName()), sqe);
+            throw new UserException(_loc.get("error-save", savepoint.getName()), sqe);
         }
     }
 }

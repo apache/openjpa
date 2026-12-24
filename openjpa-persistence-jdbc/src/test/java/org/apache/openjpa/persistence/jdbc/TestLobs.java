@@ -70,8 +70,9 @@ public class TestLobs extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         Blobs lobs = new Blobs();
         byte[] bytes = new byte[10];
-        for (int i = 0; i < bytes.length; i++)
+        for (int i = 0; i < bytes.length; i++) {
             bytes[i] = randomByte();
+        }
 
         em.getTransaction().begin();
         lobs.setLobNotNullable(bytes);
@@ -83,8 +84,8 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Blobs e");
-        lobs = (Blobs)query.getSingleResult();
-        assertTrue(lobs.getLobNullable() == null || lobs.getLobNullable().length == 0);   // still an empty string
+        lobs = (Blobs) query.getSingleResult();
+        assertTrue(lobs.getLobNullable() == null || lobs.getLobNullable().length == 0); // still an empty string
         em.remove(lobs);
         em.getTransaction().commit();
         em.close();
@@ -116,7 +117,7 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Blobs e");
-        lobs = (Blobs)query.getSingleResult();
+        lobs = (Blobs) query.getSingleResult();
         assertTrue(lobs.getLobNullable() == null || lobs.getLobNullable().length == 0);
         assertTrue(lobs.getLobNotNullable() == null || lobs.getLobNotNullable().length == 0);
         for (int i = 0; i < bytes.length; i++) {
@@ -131,8 +132,9 @@ public class TestLobs extends SingleEMFTestCase {
     void blobLargeData() {
         // test with large data
         byte[] bytes = new byte[5000];
-        for (int i = 0; i < bytes.length; i++)
+        for (int i = 0; i < bytes.length; i++) {
             bytes[i] = randomByte();
+        }
 
         EntityManager em = emf.createEntityManager();
         Blobs lobs = new Blobs();
@@ -146,7 +148,7 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Blobs e");
-        lobs = (Blobs)query.getSingleResult();
+        lobs = (Blobs) query.getSingleResult();
         for (int i = 0; i < 5000; i++) {
             assertEquals(lobs.getLobNullable()[i], lobs.getLobNotNullable()[i]);
             assertEquals(bytes[i], lobs.getLobNullable()[i]);
@@ -173,9 +175,9 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Lobs e");
-        lobs = (Lobs)query.getSingleResult();
+        lobs = (Lobs) query.getSingleResult();
         // Oracle treats "" as null
-        assertTrue(lobs.getLobNullable() == null || lobs.getLobNullable().length() == 0);   // still an empty string
+        assertTrue(lobs.getLobNullable() == null || lobs.getLobNullable().length() == 0); // still an empty string
         em.remove(lobs);
         em.getTransaction().commit();
         em.close();
@@ -212,7 +214,7 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Lobs e");
-        lobs = (Lobs)query.getSingleResult();
+        lobs = (Lobs) query.getSingleResult();
 
         if (lobs.getLobNullable() != null) {
             if (getDBDictionary() instanceof SybaseDictionary) {
@@ -240,8 +242,9 @@ public class TestLobs extends SingleEMFTestCase {
     void lobLargeData() {
         // test with large data
         String temp = "";
-        for (int i = 0; i < 500; i++) // at 400 it changes from strings to Objects
-            temp = temp + "1234567890";
+        for (int i = 0; i < 500; i++) { // at 400 it changes from strings to Objects
+            temp += "1234567890";
+        }
 
         EntityManager em = emf.createEntityManager();
         Lobs lobs = new Lobs();
@@ -255,7 +258,7 @@ public class TestLobs extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
         Query query = em.createQuery("select e from Lobs e");
-        lobs = (Lobs)query.getSingleResult();
+        lobs = (Lobs) query.getSingleResult();
         assertEquals(lobs.getLobNullable(), lobs.getLobNotNullable());
         assertEquals(temp, lobs.getLobNullable());
         em.remove(lobs);
@@ -266,8 +269,8 @@ public class TestLobs extends SingleEMFTestCase {
     void assertError(Throwable actual, Class<? extends Throwable> expected) {
         if (!expected.isAssignableFrom(actual.getClass())) {
             actual.printStackTrace();
-            throw new AssertionFailedError(actual.getClass().getName() + " was raised but expected "
-                    + expected.getName());
+            throw new AssertionFailedError(
+                    actual.getClass().getName() + " was raised but expected " + expected.getName());
         }
     }
 }

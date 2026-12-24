@@ -41,8 +41,12 @@ class TestSQLBuffer {
         Parameter b = new Param("b", Object.class);
 
         SQLBuffer cond = new SQLBuffer(dict);
-        cond.appendValue("x", null, a).append(" >= ").appendValue("y", null, b)
-            .append(" AND ").appendValue("x", null, a).append(" <= t0.NAME");
+        cond.appendValue("x", null, a)
+                .append(" >= ")
+                .appendValue("y", null, b)
+                .append(" AND ")
+                .appendValue("x", null, a)
+                .append(" <= t0.NAME");
 
         SQLBuffer buf = new SQLBuffer(dict);
         buf.append("SELECT t0.ID FROM T t0 WHERE ").append(cond);
@@ -61,8 +65,13 @@ class TestSQLBuffer {
         Parameter b = new Param("b", Object.class);
 
         SQLBuffer cond = new SQLBuffer(dict);
-        cond.append("t0.NAME = ").appendValue("y", null, b).append(" AND t0.ID IN (")
-            .appendValue(1, null, a).append(", ").appendValue(2, null, a).append(")");
+        cond.append("t0.NAME = ")
+                .appendValue("y", null, b)
+                .append(" AND t0.ID IN (")
+                .appendValue(1, null, a)
+                .append(", ")
+                .appendValue(2, null, a)
+                .append(")");
 
         SQLBuffer buf = new SQLBuffer(dict);
         buf.append("SELECT t0.ID FROM T t0 WHERE ").append(cond);
@@ -98,9 +107,12 @@ class TestSQLBuffer {
         dict.backslashEscapesInStringLiterals = true;
         dict.storeCharsAsNumbers = false;
         buf = new SQLBuffer(dict);
-        buf.append("t0.NAME = ").appendValue("abc\\'", null, null, false)
-            .append(" AND t0.CODE = ").appendValue('\\', null, null, false)
-            .append(" AND t0.ALT = ").appendValue("O'Brien", null, null, false);
+        buf.append("t0.NAME = ")
+                .appendValue("abc\\'", null, null, false)
+                .append(" AND t0.CODE = ")
+                .appendValue('\\', null, null, false)
+                .append(" AND t0.ALT = ")
+                .appendValue("O'Brien", null, null, false);
         assertEquals("t0.NAME = ? AND t0.CODE = ? AND t0.ALT = 'O''Brien'", buf.getSQL());
         assertEquals(Arrays.asList("abc\\'", '\\'), buf.getParameters());
     }
@@ -125,8 +137,10 @@ class TestSQLBuffer {
         assertNull(dict.toStringLiteral("\u03a9"));
 
         SQLBuffer buf = new SQLBuffer(dict);
-        buf.append("t0.NAME = ").appendValue("\u03a9", null, null, false)
-            .append(" AND t0.ALT = ").appendValue("abc", null, null, false);
+        buf.append("t0.NAME = ")
+                .appendValue("\u03a9", null, null, false)
+                .append(" AND t0.ALT = ")
+                .appendValue("abc", null, null, false);
         assertEquals("t0.NAME = ? AND t0.ALT = 'abc'", buf.getSQL());
         assertEquals(Arrays.asList("\u03a9"), buf.getParameters());
     }

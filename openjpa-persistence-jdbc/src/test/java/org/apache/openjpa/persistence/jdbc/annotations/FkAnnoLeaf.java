@@ -30,8 +30,9 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "FKA_LEAF")
-@PrimaryKeyJoinColumns(value = @PrimaryKeyJoinColumn(name = "FKA_LEAF_ID",
-    foreignKey = @ForeignKey(name = "FKA_LEAF_INNER_FK")), foreignKey = @ForeignKey(name = "FKA_PKJOINS_FK"))
+@PrimaryKeyJoinColumns(
+        value = @PrimaryKeyJoinColumn(name = "FKA_LEAF_ID", foreignKey = @ForeignKey(name = "FKA_LEAF_INNER_FK")),
+        foreignKey = @ForeignKey(name = "FKA_PKJOINS_FK"))
 public class FkAnnoLeaf extends FkAnnoParent {
 
     private int weight;

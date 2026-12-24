@@ -53,46 +53,50 @@ class TestXmlCheckAndComment extends AbstractPersistenceTestCase {
     @Test
     void checksAndCommentsInSchema() {
         try (OpenJPAEntityManagerFactorySPI emf = createEMF()) {
-            ClassMapping mapping = (ClassMapping) emf.getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData(CheckCommentJoinOwner.class, null, true);
+            ClassMapping mapping = (ClassMapping) emf.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(CheckCommentJoinOwner.class, null, true);
 
             Table table = mapping.getTable();
             assertEquals("CCX_OWNER", table.getIdentifier().getName());
             assertEquals("CCX owner comment", table.getComment());
-            assertArrayEquals(new String[] { "CCX_QTY >= 0" }, constraints(table.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCX_QTY >= 0"}, constraints(table.getCheckConstraints()));
 
             Column col = mapping.getFieldMapping("qty").getColumns()[0];
             assertEquals("CCX column comment", col.getComment());
-            assertArrayEquals(new String[] { "CCX_QTY < 1000" }, constraints(col.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCX_QTY < 1000"}, constraints(col.getCheckConstraints()));
 
             Table secondary = mapping.getFieldMapping("extra").getColumns()[0].getTable();
             assertEquals("CCX_OWNER_SEC", secondary.getIdentifier().getName());
             assertEquals("CCX secondary comment", secondary.getComment());
-            assertArrayEquals(new String[] { "CCX_EXTRA <> 'bad'" }, constraints(secondary.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCX_EXTRA <> 'bad'"}, constraints(secondary.getCheckConstraints()));
 
             Column joinCol = mapping.getFieldMapping("target").getColumns()[0];
             assertEquals("CCX join column comment", joinCol.getComment());
-            assertArrayEquals(new String[] { "CCX_TARGET_ID > 0" }, constraints(joinCol.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCX_TARGET_ID > 0"}, constraints(joinCol.getCheckConstraints()));
 
             Table joinTable = mapping.getFieldMapping("targets").getTable();
             assertEquals("CCX_JT", joinTable.getIdentifier().getName());
             assertEquals("CCX join table comment", joinTable.getComment());
-            assertArrayEquals(new String[] { "CCX_JT_OWNER <> CCX_JT_TARGET" },
-                constraints(joinTable.getCheckConstraints()));
+            assertArrayEquals(
+                    new String[] {"CCX_JT_OWNER <> CCX_JT_TARGET"}, constraints(joinTable.getCheckConstraints()));
             Column joinTableCol = joinTable.getColumn("CCX_JT_OWNER");
             assertEquals("CCX join table column comment", joinTableCol.getComment());
-            assertArrayEquals(new String[] { "CCX_JT_OWNER > 0" }, constraints(joinTableCol.getCheckConstraints()));
-            assertEquals("CCX inverse column comment", joinTable.getColumn("CCX_JT_TARGET").getComment());
+            assertArrayEquals(new String[] {"CCX_JT_OWNER > 0"}, constraints(joinTableCol.getCheckConstraints()));
+            assertEquals(
+                    "CCX inverse column comment",
+                    joinTable.getColumn("CCX_JT_TARGET").getComment());
 
             Table collectionTable = mapping.getFieldMapping("tags").getTable();
             assertEquals("CCX_TAGS", collectionTable.getIdentifier().getName());
             Column ownerCol = collectionTable.getColumn("CCX_TAGS_OWNER");
             assertEquals("CCX collection table column comment", ownerCol.getComment());
-            assertArrayEquals(new String[] { "CCX_TAGS_OWNER > 0" }, constraints(ownerCol.getCheckConstraints()));
-            Column elementCol = mapping.getFieldMapping("tags").getElementMapping().getColumns()[0];
+            assertArrayEquals(new String[] {"CCX_TAGS_OWNER > 0"}, constraints(ownerCol.getCheckConstraints()));
+            Column elementCol =
+                    mapping.getFieldMapping("tags").getElementMapping().getColumns()[0];
             assertEquals("CCX_TAG", elementCol.getIdentifier().getName());
             assertEquals("CCX element column comment", elementCol.getComment());
-            assertArrayEquals(new String[] { "CCX_TAG <> 'bad'" }, constraints(elementCol.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCX_TAG <> 'bad'"}, constraints(elementCol.getCheckConstraints()));
 
             DBDictionary dict = getDbDictionary(emf);
             if (dict.supportsCheckConstraints) {
@@ -104,8 +108,9 @@ class TestXmlCheckAndComment extends AbstractPersistenceTestCase {
                 sql = ddl(dict, mapping, collectionTable);
                 assertTrue(sql.contains("CCX_TAGS_OWNER_CHK") && sql.contains("CCX_TAG_CHK"), sql);
                 sql = ddl(dict, mapping, table);
-                assertTrue(sql.contains("CCX_OWNER_CHK") && sql.contains("CCX_QTY_CHK")
-                    && sql.contains("CCX_TARGET_CHK"), sql);
+                assertTrue(
+                        sql.contains("CCX_OWNER_CHK") && sql.contains("CCX_QTY_CHK") && sql.contains("CCX_TARGET_CHK"),
+                        sql);
             }
         }
     }
@@ -144,8 +149,12 @@ class TestXmlCheckAndComment extends AbstractPersistenceTestCase {
     }
 
     private OpenJPAEntityManagerFactorySPI createEMF() {
-        return createEMF(CheckCommentJoinOwner.class, CheckCommentJoinTarget.class,
-            "openjpa.MetaDataFactory", "Resources=" + RSRC, DROP_TABLES);
+        return createEMF(
+                CheckCommentJoinOwner.class,
+                CheckCommentJoinTarget.class,
+                "openjpa.MetaDataFactory",
+                "Resources=" + RSRC,
+                DROP_TABLES);
     }
 
     private static String[] constraints(CheckConstraint[] checks) {
@@ -153,7 +162,10 @@ class TestXmlCheckAndComment extends AbstractPersistenceTestCase {
     }
 
     private static String ddl(DBDictionary dict, ClassMapping mapping, Table table) {
-        return String.join("\n", dict.getCreateTableSQL(table, mapping.getMappingRepository().getSchemaGroup()))
-            .toUpperCase(Locale.ROOT);
+        return String.join(
+                        "\n",
+                        dict.getCreateTableSQL(
+                                table, mapping.getMappingRepository().getSchemaGroup()))
+                .toUpperCase(Locale.ROOT);
     }
 }

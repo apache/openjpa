@@ -27,8 +27,7 @@ import java.util.List;
  * @since 0.4.0
  * @published
  */
-public interface Extent<T>
-    extends Iterable<T> {
+public interface Extent<T> extends Iterable<T> {
 
     /**
      * The extent's element type.
@@ -74,5 +73,6 @@ public interface Extent<T>
      * @deprecated cast to {@link ExtentImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated org.apache.openjpa.kernel.Extent getDelegate();
+    @Deprecated
+    org.apache.openjpa.kernel.Extent getDelegate();
 }

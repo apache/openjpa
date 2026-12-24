@@ -33,9 +33,12 @@ class TestMetamodelWithEnum extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         super.setUp(
-                "openjpa.RuntimeUnenhancedClasses", "unsupported",
-                "openjpa.DynamicEnhancementAgent", "false",
-                MetamodelWithEnumEntity.class, AttributeConverterImpl.class);
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                MetamodelWithEnumEntity.class,
+                AttributeConverterImpl.class);
     }
 
     @Test

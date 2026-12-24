@@ -32,10 +32,8 @@ import org.apache.openjpa.lib.util.SimpleRegex;
  * @deprecated Use <code>matches()</code> instead.
  */
 @Deprecated
-public class WildcardMatch
-    implements FilterListener {
+public class WildcardMatch implements FilterListener {
 
-    
     private static final long serialVersionUID = 1L;
     public static final String TAG = "wildcardMatch";
 
@@ -55,16 +53,18 @@ public class WildcardMatch
     }
 
     @Override
-    public Object evaluate(Object target, Class targetClass, Object[] args,
-        Class[] argClasses, Object candidate, StoreContext ctx) {
-        if (target == null || args[0] == null)
+    public Object evaluate(
+            Object target, Class targetClass, Object[] args, Class[] argClasses, Object candidate, StoreContext ctx) {
+        if (target == null || args[0] == null) {
             return Boolean.FALSE;
+        }
 
         // create a regexp for the wildcard expression by subbing '.' for '?'
         // and '.*' for '*'
         String wild = args[0].toString().replace('?', '.');
-        for (int st = 0, i; (i = wild.indexOf("*", st)) != -1; st = i + 3)
+        for (int st = 0, i; (i = wild.indexOf('*', st)) != -1; st = i + 3) {
             wild = wild.substring(0, i) + "." + wild.substring(i);
+        }
 
         SimpleRegex re = new SimpleRegex(wild, false);
         return (re.matches(target.toString())) ? Boolean.TRUE : Boolean.FALSE;

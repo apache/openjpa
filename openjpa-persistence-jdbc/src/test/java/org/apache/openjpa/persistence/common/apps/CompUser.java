@@ -69,7 +69,7 @@ public class CompUser {
     @PersistentCollection
     private String[] nicknames = new String[0];
 
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @JoinColumn(name = "ADD_ID")
     private Address address;
 
@@ -81,8 +81,7 @@ public class CompUser {
     @Basic
     private CreditRating creditRating;
 
-    public CompUser() {
-    }
+    public CompUser() {}
 
     public CompUser(String name, String cName, Address address, int age) {
         this.name = name;
@@ -145,7 +144,9 @@ public class CompUser {
     }
 
     public enum CreditRating {
-        POOR, GOOD, EXCELLENT
+        POOR,
+        GOOD,
+        EXCELLENT
     }
 
     public String[] getNicknames() {

@@ -30,8 +30,7 @@ import org.apache.openjpa.persistence.FetchGroup;
  * @author <A HREF="mailto:pinaki.poddar@gmail.com>Pinaki Poddar</A>
  */
 @Entity
-@FetchGroup(name = "address.country",
-    attributes = @FetchAttribute(name = "country"))
+@FetchGroup(name = "address.country", attributes = @FetchAttribute(name = "country"))
 public class PCAddress {
 
     private String street;
@@ -75,8 +74,9 @@ public class PCAddress {
     }
 
     public static Object reflect(PCAddress instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCAddress.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

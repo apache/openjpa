@@ -52,11 +52,12 @@ public class ClassWriterTracker {
         return cl;
     }
 
-    public MethodVisitor visitMethod(final int access,
-                                     final String name,
-                                     final String descriptor,
-                                     final String signature,
-                                     final String[] exceptionTypes) {
+    public MethodVisitor visitMethod(
+            final int access,
+            final String name,
+            final String descriptor,
+            final String signature,
+            final String[] exceptionTypes) {
         MethodVisitor mv = cw.visitMethod(access, name, descriptor, signature, exceptionTypes);
 
         createdMethods.add(name + descriptor);

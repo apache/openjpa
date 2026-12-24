@@ -22,19 +22,19 @@ import java.math.BigInteger;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+
 @Entity
 public class EBigIntegerID {
     @Id
-    private BigInteger  id;
+    private BigInteger id;
 
     private String name;
 
     public EBigIntegerID() {}
 
-
     public EBigIntegerID(BigInteger id) {
         this.id = id;
-        this.name = "BigIntegerID "+id;
+        this.name = "BigIntegerID " + id;
     }
 
     public BigInteger getId() {
@@ -48,8 +48,8 @@ public class EBigIntegerID {
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
-
 }

@@ -36,5 +36,6 @@ public interface IOrderedEntity {
 
     void insertEntity(int location, INameEntity entity);
 
-    @Override String toString();
+    @Override
+    String toString();
 }

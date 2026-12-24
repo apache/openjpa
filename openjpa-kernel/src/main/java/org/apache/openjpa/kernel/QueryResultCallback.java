@@ -36,8 +36,12 @@ public class QueryResultCallback {
     private final StoreQuery.Range range;
     private final QueryImpl kernel;
 
-    public QueryResultCallback(QueryImpl kernel, StoreQuery storeQuery, Executor executor,
-                               BatchedResultObjectProvider parent, Range range) {
+    public QueryResultCallback(
+            QueryImpl kernel,
+            StoreQuery storeQuery,
+            Executor executor,
+            BatchedResultObjectProvider parent,
+            Range range) {
         super();
         this.kernel = kernel;
         this.storeQuery = storeQuery;

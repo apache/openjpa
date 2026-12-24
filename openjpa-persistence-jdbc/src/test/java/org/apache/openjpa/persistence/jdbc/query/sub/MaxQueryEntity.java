@@ -26,8 +26,7 @@ import jakarta.persistence.Table;
 @Table(name = "OPENJPA_MAXQUERY_ENTITY")
 public class MaxQueryEntity {
 
-    public MaxQueryEntity() {
-    }
+    public MaxQueryEntity() {}
 
     public MaxQueryEntity(int id, int domainId, int revision) {
         this.id = id;
@@ -65,5 +64,4 @@ public class MaxQueryEntity {
     public void setDomainId(int domainId) {
         this.domainId = domainId;
     }
-
 }

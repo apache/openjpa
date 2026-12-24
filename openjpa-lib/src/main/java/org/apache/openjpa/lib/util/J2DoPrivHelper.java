@@ -113,9 +113,8 @@ import java.lang.reflect.Modifier;
  * </pre>
  * @author Albert Lee
  */
-
 public abstract class J2DoPrivHelper {
-	
+
     private static String lineSeparator = null;
     private static String pathSeparator = null;
 
@@ -154,17 +153,17 @@ public abstract class J2DoPrivHelper {
      * @exception InstantiationException
      */
     public static <T> T newInstance(final Class<T> clazz) throws IllegalAccessException, InstantiationException {
-    	try {
+        try {
             if (!Modifier.isAbstract(clazz.getModifiers())) {
                 java.lang.reflect.Constructor<T> ctor = clazz.getDeclaredConstructor();
                 ctor.setAccessible(true);
-        		return ctor.newInstance();
+                return ctor.newInstance();
             } else {
-                return (T) clazz.getMethod("newInstance", new Class[]{}).invoke(null, new Object[]{});
+                return (T) clazz.getMethod("newInstance", new Class[] {}).invoke(null, new Object[] {});
             }
-    	} catch (Throwable t) {
-    		throw new InstantiationException(t.toString());
-    	}
+        } catch (Throwable t) {
+            throw new InstantiationException(t.toString());
+        }
     }
 
     /**
@@ -173,9 +172,8 @@ public abstract class J2DoPrivHelper {
      * @return Thread
      */
     public static Thread newDeamonThread(final Runnable target, final String name) {
-    	Thread thread = new Thread(target, name);
-    	thread.setDaemon(true);
-    	return thread;
+        Thread thread = new Thread(target, name);
+        thread.setDaemon(true);
+        return thread;
     }
-
 }

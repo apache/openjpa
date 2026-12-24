@@ -26,8 +26,7 @@ package org.apache.openjpa.util;
  *
  * @author Abe White
  */
-public interface CollectionChangeTracker
-    extends ChangeTracker {
+public interface CollectionChangeTracker extends ChangeTracker {
 
     /**
      * Record that the given element was added.

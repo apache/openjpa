@@ -39,35 +39,35 @@ import org.apache.openjpa.persistence.datacache.TestEmbeddedCollection;
  */
 @Entity
 public class EmbeddingOwnerEntity {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	@PersistentCollection(elementEmbedded = true,
-			elementType = EmbeddedEntity.class,
-			fetch = FetchType.LAZY)
-	private List<EmbeddedEntity> members;
+    @PersistentCollection(elementEmbedded = true, elementType = EmbeddedEntity.class, fetch = FetchType.LAZY)
+    private List<EmbeddedEntity> members;
 
-	public List<EmbeddedEntity> getMembers() {
-		return members;
-	}
+    public List<EmbeddedEntity> getMembers() {
+        return members;
+    }
 
-	public void addMember(EmbeddedEntity member) {
-		if (members == null)
-			members = new ArrayList<>();
-		this.members.add(member);
-	}
+    public void addMember(EmbeddedEntity member) {
+        if (members == null) {
+            members = new ArrayList<>();
+        }
+        this.members.add(member);
+    }
 
-	public void removeMember(EmbeddedEntity member) {
-		if (members != null)
-			members.remove(member);
-	}
+    public void removeMember(EmbeddedEntity member) {
+        if (members != null) {
+            members.remove(member);
+        }
+    }
 
-	public EmbeddedEntity removeMember(int member) {
-		return (members != null) ? members.remove(member) : null;
-	}
+    public EmbeddedEntity removeMember(int member) {
+        return (members != null) ? members.remove(member) : null;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 }

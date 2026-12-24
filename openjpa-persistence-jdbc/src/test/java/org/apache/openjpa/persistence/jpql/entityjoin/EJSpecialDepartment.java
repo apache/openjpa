@@ -22,11 +22,9 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class EJSpecialDepartment extends EJDepartment {
-    public EJSpecialDepartment() {
-    }
+    public EJSpecialDepartment() {}
 
-    public EJSpecialDepartment(int id, int code, String name,
-        EJLocation location) {
+    public EJSpecialDepartment(int id, int code, String name, EJLocation location) {
         super(id, code, name, location);
     }
 }

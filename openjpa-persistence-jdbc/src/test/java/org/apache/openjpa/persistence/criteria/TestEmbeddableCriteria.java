@@ -99,7 +99,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     /**
@@ -174,8 +173,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery5() {
-        String jpql = "select a from EntityA_Coll_String a WHERE exists (select n from EntityA_Coll_String a, " +
-                " in (a.nickNames) n where n like '%1') order by a";
+        String jpql = "select a from EntityA_Coll_String a WHERE exists (select n from EntityA_Coll_String a, "
+                + " in (a.nickNames) n where n like '%1') order by a";
         CriteriaQuery<EntityA_Coll_String> q = cb.createQuery(EntityA_Coll_String.class);
         Root<EntityA_Coll_String> a = q.from(EntityA_Coll_String.class);
         q.select(a);
@@ -213,8 +212,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery9() {
-        String jpql = "select e from EntityA_Embed_ToOne a " +
-                " join a.embed e join e.b b where e.b.id > 0 order by a.id";
+        String jpql =
+                "select e from EntityA_Embed_ToOne a " + " join a.embed e join e.b b where e.b.id > 0 order by a.id";
         CriteriaQuery<Embed_ToOne> q = cb.createQuery(Embed_ToOne.class);
         Root<EntityA_Embed_ToOne> a = q.from(EntityA_Embed_ToOne.class);
         Join<EntityA_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Embed_ToOne_.embed);
@@ -239,8 +238,7 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery12() {
-        String jpql = "select a.embed from EntityA_Embed_ToOne a WHERE a.embed.b IS NOT NULL " +
-                " ORDER BY a.embed";
+        String jpql = "select a.embed from EntityA_Embed_ToOne a WHERE a.embed.b IS NOT NULL " + " ORDER BY a.embed";
         CriteriaQuery<Embed_ToOne> q = cb.createQuery(Embed_ToOne.class);
         Root<EntityA_Embed_ToOne> a = q.from(EntityA_Embed_ToOne.class);
         q.select(a.get(EntityA_Embed_ToOne_.embed));
@@ -252,9 +250,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery13() {
-        String jpql = "select a.embed from EntityA_Embed_ToOne a WHERE exists " +
-                " (select a from EntityA_Embed_ToOne a where a.embed.b IS NOT NULL) " +
-                " ORDER BY a.embed";
+        String jpql = "select a.embed from EntityA_Embed_ToOne a WHERE exists "
+                + " (select a from EntityA_Embed_ToOne a where a.embed.b IS NOT NULL) "
+                + " ORDER BY a.embed";
         CriteriaQuery<Embed_ToOne> q = cb.createQuery(Embed_ToOne.class);
         Root<EntityA_Embed_ToOne> a = q.from(EntityA_Embed_ToOne.class);
         q.select(a.get(EntityA_Embed_ToOne_.embed));
@@ -281,12 +279,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery15() {
-        String jpql = "select e from EntityA_Embed_MappedToOne a " +
-                " join a.embed e join e.bm bm where e.bm.id > 0 order by a.id";
+        String jpql = "select e from EntityA_Embed_MappedToOne a "
+                + " join a.embed e join e.bm bm where e.bm.id > 0 order by a.id";
         CriteriaQuery<Embed_MappedToOne> q = cb.createQuery(Embed_MappedToOne.class);
         Root<EntityA_Embed_MappedToOne> a = q.from(EntityA_Embed_MappedToOne.class);
-        Join<EntityA_Embed_MappedToOne,Embed_MappedToOne> e = a.join(EntityA_Embed_MappedToOne_.embed);
-        Join<Embed_MappedToOne,EntityB1> bm = e.join(Embed_MappedToOne_.bm);
+        Join<EntityA_Embed_MappedToOne, Embed_MappedToOne> e = a.join(EntityA_Embed_MappedToOne_.embed);
+        Join<Embed_MappedToOne, EntityB1> bm = e.join(Embed_MappedToOne_.bm);
         q.where(cb.gt(e.get(Embed_MappedToOne_.bm).get(EntityB1_.id), 0));
         q.orderBy(cb.asc(a.get(EntityA_Embed_MappedToOne_.id)));
         q.select(e);
@@ -320,9 +318,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery18() {
-        String jpql = "select a.embed from EntityA_Embed_MappedToOne a " +
-                " WHERE exists (select a from EntityA_Embed_MappedToOne a " +
-                " where a.embed.bm IS NOT NULL)";
+        String jpql = "select a.embed from EntityA_Embed_MappedToOne a "
+                + " WHERE exists (select a from EntityA_Embed_MappedToOne a "
+                + " where a.embed.bm IS NOT NULL)";
         CriteriaQuery<Embed_MappedToOne> q = cb.createQuery(Embed_MappedToOne.class);
         Root<EntityA_Embed_MappedToOne> a = q.from(EntityA_Embed_MappedToOne.class);
         Subquery<EntityA_Embed_MappedToOne> sq = q.subquery(EntityA_Embed_MappedToOne.class);
@@ -335,12 +333,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         assertEquivalence(q, jpql);
     }
 
-    //jpql does not support comparison of embeddable
+    // jpql does not support comparison of embeddable
     @Test
     void embeddableQuery19() {
-        String jpql = "select a.embed from EntityA_Embed_MappedToOne a " +
-                " WHERE exists (select e from EntityA_Embed_MappedToOne a" +
-                " join a.embed e where e.bm IS NOT NULL)";
+        String jpql = "select a.embed from EntityA_Embed_MappedToOne a "
+                + " WHERE exists (select e from EntityA_Embed_MappedToOne a"
+                + " join a.embed e where e.bm IS NOT NULL)";
         CriteriaQuery<Embed_MappedToOne> q = cb.createQuery(Embed_MappedToOne.class);
         Root<EntityA_Embed_MappedToOne> a = q.from(EntityA_Embed_MappedToOne.class);
         Subquery<Embed_MappedToOne> sq = q.subquery(Embed_MappedToOne.class);
@@ -355,12 +353,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         executeExpectFail(q, jpql);
     }
 
-    //no support for comparison of embeddable
+    // no support for comparison of embeddable
     @Test
     void embeddableQuery20() {
-        String jpql = "select a.embed from EntityA_Embed_MappedToOne a " +
-                " WHERE exists (select a.embed from EntityA_Embed_MappedToOne a " +
-                " where a.embed.bm IS NOT NULL)";
+        String jpql = "select a.embed from EntityA_Embed_MappedToOne a "
+                + " WHERE exists (select a.embed from EntityA_Embed_MappedToOne a "
+                + " where a.embed.bm IS NOT NULL)";
         CriteriaQuery<Embed_MappedToOne> q = cb.createQuery(Embed_MappedToOne.class);
         Root<EntityA_Embed_MappedToOne> a = q.from(EntityA_Embed_MappedToOne.class);
         Subquery<Embed_MappedToOne> sq = q.subquery(Embed_MappedToOne.class);
@@ -398,8 +396,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery23() {
-        String jpql = "select e, a.id from EntityA_Coll_Embed_ToOne a, in (a.embed1s) e where e.b.id > 0 " +
-            "order by a.id";
+        String jpql =
+                "select e, a.id from EntityA_Coll_Embed_ToOne a, in (a.embed1s) e where e.b.id > 0 " + "order by a.id";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_ToOne> a = q.from(EntityA_Coll_Embed_ToOne.class);
         Join<EntityA_Coll_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Coll_Embed_ToOne_.embed1s);
@@ -412,8 +410,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery24() {
-        String jpql = "select e, e.b.id from EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.name1 like '%1' order by e.name3";
+        String jpql = "select e, e.b.id from EntityA_Coll_Embed_ToOne a "
+                + " , in (a.embed1s) e where e.name1 like '%1' order by e.name3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_ToOne> a = q.from(EntityA_Coll_Embed_ToOne.class);
         Join<EntityA_Coll_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Coll_Embed_ToOne_.embed1s);
@@ -426,8 +424,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery25() {
-        String jpql = "select e, e.b.id  from EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where e.name1 like '%1' order by e";
+        String jpql = "select e, e.b.id  from EntityA_Coll_Embed_ToOne a "
+                + " , in (a.embed1s) e where e.name1 like '%1' order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_ToOne> a = q.from(EntityA_Coll_Embed_ToOne.class);
         Join<EntityA_Coll_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Coll_Embed_ToOne_.embed1s);
@@ -440,9 +438,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery26() {
-        String jpql = "select e, e.b.id  from EntityA_Coll_Embed_ToOne a, " +
-                "in (a.embed1s) e where e.name1 like '%1' and a.embed1s IS NOT EMPTY and " +
-                " e.b IS NOT NULL order by e";
+        String jpql = "select e, e.b.id  from EntityA_Coll_Embed_ToOne a, "
+                + "in (a.embed1s) e where e.name1 like '%1' and a.embed1s IS NOT EMPTY and "
+                + " e.b IS NOT NULL order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_ToOne> a = q.from(EntityA_Coll_Embed_ToOne.class);
         Join<EntityA_Coll_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Coll_Embed_ToOne_.embed1s);
@@ -459,10 +457,10 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
     // can not compare embeddable. Expect to fail
     @Test
     void embeddableQuery27() {
-        String jpql = "select e, e.b.id from EntityA_Coll_Embed_ToOne a " +
-                " , in (a.embed1s) e where exists (select a.embed1s from " +
-                " EntityA_Coll_Embed_ToOne a) and exists (select e.b from a.embed1s e) " +
-                " order by e";
+        String jpql = "select e, e.b.id from EntityA_Coll_Embed_ToOne a "
+                + " , in (a.embed1s) e where exists (select a.embed1s from "
+                + " EntityA_Coll_Embed_ToOne a) and exists (select e.b from a.embed1s e) "
+                + " order by e";
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<EntityA_Coll_Embed_ToOne> a = q.from(EntityA_Coll_Embed_ToOne.class);
         Join<EntityA_Coll_Embed_ToOne, Embed_ToOne> e = a.join(EntityA_Coll_Embed_ToOne_.embed1s);
@@ -500,7 +498,7 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e from EntityA_Embed_ToMany a join a.embed e";
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_ToMany> a = q.from(EntityA_Embed_ToMany.class);
-        Join<EntityA_Embed_ToMany,Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
+        Join<EntityA_Embed_ToMany, Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
         q.select(e);
         assertEquivalence(q, jpql);
     }
@@ -520,7 +518,7 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e from EntityA_Embed_ToMany a join a.embed e where e.name1 like '%1'";
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_ToMany> a = q.from(EntityA_Embed_ToMany.class);
-        Join<EntityA_Embed_ToMany,Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
+        Join<EntityA_Embed_ToMany, Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
         q.select(e);
         q.where(cb.like(e.get(Embed_ToMany_.name1), "%1"));
         assertEquivalence(q, jpql);
@@ -541,7 +539,7 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e from EntityA_Embed_ToMany a join a.embed e ORDER BY e";
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_ToMany> a = q.from(EntityA_Embed_ToMany.class);
-        Join<EntityA_Embed_ToMany,Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
+        Join<EntityA_Embed_ToMany, Embed_ToMany> e = a.join(EntityA_Embed_ToMany_.embed);
         e.alias("e");
         q.select(e);
         q.orderBy(cb.asc(e));
@@ -575,8 +573,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery36() {
-        String jpql = "select a from EntityA_Embed_ToMany a WHERE exists (select a from EntityA_Embed_ToMany a" +
-                " where a.embed.bs IS NOT EMPTY) ORDER BY a";
+        String jpql = "select a from EntityA_Embed_ToMany a WHERE exists (select a from EntityA_Embed_ToMany a"
+                + " where a.embed.bs IS NOT EMPTY) ORDER BY a";
         CriteriaQuery<EntityA_Embed_ToMany> q = cb.createQuery(EntityA_Embed_ToMany.class);
         Root<EntityA_Embed_ToMany> a = q.from(EntityA_Embed_ToMany.class);
         q.select(a);
@@ -584,7 +582,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         Subquery<EntityA_Embed_ToMany> sq = q.subquery(EntityA_Embed_ToMany.class);
         Root<EntityA_Embed_ToMany> a1 = sq.from(EntityA_Embed_ToMany.class);
         sq.select(a1);
-        sq.where(cb.isEmpty(a1.get(EntityA_Embed_ToMany_.embed).get(Embed_ToMany_.bs)).not());
+        sq.where(cb.isEmpty(a1.get(EntityA_Embed_ToMany_.embed).get(Embed_ToMany_.bs))
+                .not());
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(a));
         assertEquivalence(q, jpql);
@@ -614,8 +613,11 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         CriteriaQuery<Embed_Embed_ToMany> q = cb.createQuery(Embed_Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
         q.select(a.get(EntityA_Embed_Embed_ToMany_.embed));
-        q.where(cb.like(a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed).
-            get(Embed_ToMany_.name1), "%1"));
+        q.where(cb.like(
+                a.get(EntityA_Embed_Embed_ToMany_.embed)
+                        .get(Embed_Embed_ToMany_.embed)
+                        .get(Embed_ToMany_.name1),
+                "%1"));
         assertEquivalence(q, jpql);
     }
 
@@ -633,8 +635,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs b";
         CriteriaQuery<EntityB1> q = cb.createQuery(EntityB1.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
-        Join<Embed_ToMany, EntityB1> b = a.join(EntityA_Embed_Embed_ToMany_.embed).join(Embed_Embed_ToMany_.embed).
-            join(Embed_ToMany_.bs);
+        Join<Embed_ToMany, EntityB1> b = a.join(EntityA_Embed_Embed_ToMany_.embed)
+                .join(Embed_Embed_ToMany_.embed)
+                .join(Embed_ToMany_.bs);
         b.alias("b");
         q.select(b);
         assertEquivalence(q, jpql);
@@ -646,8 +649,11 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
         q.select(a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed));
-        q.where(cb.like(a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed).
-            get(Embed_ToMany_.name1), "%1"));
+        q.where(cb.like(
+                a.get(EntityA_Embed_Embed_ToMany_.embed)
+                        .get(Embed_Embed_ToMany_.embed)
+                        .get(Embed_ToMany_.name1),
+                "%1"));
         assertEquivalence(q, jpql);
     }
 
@@ -656,8 +662,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e2 from EntityA_Embed_Embed_ToMany a left join a.embed e1 left join e1.embed e2";
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
-        Join<EntityA_Embed_Embed_ToMany, Embed_Embed_ToMany> e1 = a.join(EntityA_Embed_Embed_ToMany_.embed,
-            JoinType.LEFT);
+        Join<EntityA_Embed_Embed_ToMany, Embed_Embed_ToMany> e1 =
+                a.join(EntityA_Embed_Embed_ToMany_.embed, JoinType.LEFT);
         Join<Embed_Embed_ToMany, Embed_ToMany> e2 = e1.join(Embed_Embed_ToMany_.embed, JoinType.LEFT);
         q.select(e2);
         assertEquivalence(q, jpql);
@@ -688,45 +694,50 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery47() {
-        String jpql = "select a.embed.embed as e from EntityA_Embed_Embed_ToMany a " +
-            "where a.embed.embed.name1 like '%1' ORDER BY e";
+        String jpql = "select a.embed.embed as e from EntityA_Embed_Embed_ToMany a "
+                + "where a.embed.embed.name1 like '%1' ORDER BY e";
         CriteriaQuery<Embed_ToMany> q = cb.createQuery(Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
         Expression<Embed_ToMany> e = a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed);
         e.alias("e");
         q.select(e);
-        q.where(cb.like(a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed).
-            get(Embed_ToMany_.name1), "%1"));
+        q.where(cb.like(
+                a.get(EntityA_Embed_Embed_ToMany_.embed)
+                        .get(Embed_Embed_ToMany_.embed)
+                        .get(Embed_ToMany_.name1),
+                "%1"));
         q.orderBy(cb.asc(e));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void embeddableQuery48() {
-        String jpql = "select a.embed from EntityA_Embed_Embed_ToMany a " +
-                " where a.embed.embed.bs IS NOT EMPTY";
+        String jpql = "select a.embed from EntityA_Embed_Embed_ToMany a " + " where a.embed.embed.bs IS NOT EMPTY";
         CriteriaQuery<Embed_Embed_ToMany> q = cb.createQuery(Embed_Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
         Expression<Embed_Embed_ToMany> e = a.get(EntityA_Embed_Embed_ToMany_.embed);
         q.select(e);
-        q.where(cb.isEmpty(a.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed).
-            get(Embed_ToMany_.bs)).not());
+        q.where(cb.isEmpty(a.get(EntityA_Embed_Embed_ToMany_.embed)
+                        .get(Embed_Embed_ToMany_.embed)
+                        .get(Embed_ToMany_.bs))
+                .not());
         q.orderBy(cb.asc(e));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void embeddableQuery49() {
-        String jpql = "select a.embed from EntityA_Embed_Embed_ToMany a " +
-                " where exists (select a.embed.embed.bs from EntityA_Embed_Embed_ToMany a)";
+        String jpql = "select a.embed from EntityA_Embed_Embed_ToMany a "
+                + " where exists (select a.embed.embed.bs from EntityA_Embed_Embed_ToMany a)";
         CriteriaQuery<Embed_Embed_ToMany> q = cb.createQuery(Embed_Embed_ToMany.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
         Expression<Embed_Embed_ToMany> e = a.get(EntityA_Embed_Embed_ToMany_.embed);
         q.select(e);
         Subquery<List> sq = q.subquery(List.class);
         Root<EntityA_Embed_Embed_ToMany> a1 = sq.from(EntityA_Embed_Embed_ToMany.class);
-        Expression bs = a1.get(EntityA_Embed_Embed_ToMany_.embed).get(Embed_Embed_ToMany_.embed).
-            get(Embed_ToMany_.bs);
+        Expression bs = a1.get(EntityA_Embed_Embed_ToMany_.embed)
+                .get(Embed_Embed_ToMany_.embed)
+                .get(Embed_ToMany_.bs);
         sq.select(bs);
         q.where(cb.exists(sq));
         assertEquivalence(q, jpql);
@@ -737,8 +748,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select b from EntityA_Embed_Embed_ToMany a join a.embed.embed.bs b";
         CriteriaQuery<EntityB1> q = cb.createQuery(EntityB1.class);
         Root<EntityA_Embed_Embed_ToMany> a = q.from(EntityA_Embed_Embed_ToMany.class);
-        Join<Embed_ToMany, EntityB1> b = a.join(EntityA_Embed_Embed_ToMany_.embed).
-            join(Embed_Embed_ToMany_.embed).join(Embed_ToMany_.bs);
+        Join<Embed_ToMany, EntityB1> b = a.join(EntityA_Embed_Embed_ToMany_.embed)
+                .join(Embed_Embed_ToMany_.embed)
+                .join(Embed_ToMany_.bs);
         b.alias("b");
         q.select(b);
         assertEquivalence(q, jpql);
@@ -758,8 +770,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e, a.id from EntityA_Embed_Coll_Integer a, in (a.embed.otherIntVals) e order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.id));
         q.orderBy(cb.asc(e));
@@ -771,8 +783,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e, a.id from EntityA_Embed_Coll_Integer a, in (a.embed.otherIntVals) e order by a.id";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.id));
         q.orderBy(cb.asc(a.get(EntityA_Embed_Coll_Integer_.id)));
@@ -781,12 +793,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery55() {
-        String jpql = "select e, a.embed.intVal1 from EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by a.id";
+        String jpql = "select e, a.embed.intVal1 from EntityA_Embed_Coll_Integer a "
+                + " , in (a.embed.otherIntVals) e order by a.id";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.intVal1));
         q.orderBy(cb.asc(a.get(EntityA_Embed_Coll_Integer_.id)));
@@ -795,12 +807,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery56() {
-        String jpql = "select e, a.embed.intVal2 from EntityA_Embed_Coll_Integer a " +
-                " , in (a.embed.otherIntVals) e order by e";
+        String jpql = "select e, a.embed.intVal2 from EntityA_Embed_Coll_Integer a "
+                + " , in (a.embed.otherIntVals) e order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.intVal2));
         q.orderBy(cb.asc(e));
@@ -809,38 +821,39 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery57() {
-        String jpql1 = "select e, a.embed.intVal2 from EntityA_Embed_Coll_Integer a " +
-            " , in (a.embed.otherIntVals) e WHERE a.embed.otherIntVals IS NOT EMPTY order by e";
+        String jpql1 = "select e, a.embed.intVal2 from EntityA_Embed_Coll_Integer a "
+                + " , in (a.embed.otherIntVals) e WHERE a.embed.otherIntVals IS NOT EMPTY order by e";
 
-        String jpql = "select e1, a.embed.intVal2 from EntityA_Embed_Coll_Integer a " +
-            "JOIN a.embed e JOIN e.otherIntVals e1 WHERE a.embed.otherIntVals IS NOT EMPTY order by e1";
+        String jpql = "select e1, a.embed.intVal2 from EntityA_Embed_Coll_Integer a "
+                + "JOIN a.embed e JOIN e.otherIntVals e1 WHERE a.embed.otherIntVals IS NOT EMPTY order by e1";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.intVal2));
-        q.where(cb.isEmpty(a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.otherIntVals)).not());
+        q.where(cb.isEmpty(a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.otherIntVals))
+                .not());
         q.orderBy(cb.asc(e));
         assertEquivalence(q, jpql);
     }
 
     @Test
     void embeddableQuery58() {
-        String jpql = "select e, a0.intVal2 from EntityA_Embed_Coll_Integer a " +
-                "JOIN a.embed a0 JOIN a0.otherIntVals e WHERE exists (select a from " +
-                " EntityA_Embed_Coll_Integer a JOIN a.embed a0 JOIN a0.otherIntVals e " +
-                " where e > 0) order by e";
+        String jpql = "select e, a0.intVal2 from EntityA_Embed_Coll_Integer a "
+                + "JOIN a.embed a0 JOIN a0.otherIntVals e WHERE exists (select a from "
+                + " EntityA_Embed_Coll_Integer a JOIN a.embed a0 JOIN a0.otherIntVals e "
+                + " where e > 0) order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Integer> a = q.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e = a.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e =
+                a.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         e.alias("e");
         q.multiselect(e, a.get(EntityA_Embed_Coll_Integer_.embed).get(Embed_Coll_Integer_.intVal2));
         Subquery<EntityA_Embed_Coll_Integer> sq = q.subquery(EntityA_Embed_Coll_Integer.class);
         Root<EntityA_Embed_Coll_Integer> a1 = sq.from(EntityA_Embed_Coll_Integer.class);
-        Join<Embed_Coll_Integer, Integer> e1 = a1.join(EntityA_Embed_Coll_Integer_.embed).
-            join(Embed_Coll_Integer_.otherIntVals);
+        Join<Embed_Coll_Integer, Integer> e1 =
+                a1.join(EntityA_Embed_Coll_Integer_.embed).join(Embed_Coll_Integer_.otherIntVals);
         sq.where(cb.gt(e1, 0));
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(e));
@@ -886,7 +899,7 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         assertEquivalence(q, jpql);
     }
 
-    //comparison of embed is not support
+    // comparison of embed is not support
     @AllowFailure(message = "")
     @Test
     void embeddableQuery63() {
@@ -901,8 +914,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery64() {
-        String jpql = "select a.embed from EntityA_Embed_Embed a WHERE exists " +
-                " (select a.embed.embed from EntityA_Embed_Embed a where a.embed IS NOT NULL) ";
+        String jpql = "select a.embed from EntityA_Embed_Embed a WHERE exists "
+                + " (select a.embed.embed from EntityA_Embed_Embed a where a.embed IS NOT NULL) ";
         CriteriaQuery<Embed_Embed> q = cb.createQuery(Embed_Embed.class);
         Root<EntityA_Embed_Embed> a = q.from(EntityA_Embed_Embed.class);
         q.select(a.get(EntityA_Embed_Embed_.embed));
@@ -912,7 +925,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         sq.select(a1.get(EntityA_Embed_Embed_.embed).get(Embed_Embed_.embed));
         q.where(cb.exists(sq));
         executeExpectFail(q, jpql);
-        executeExpectFail(jpql);    }
+        executeExpectFail(jpql);
+    }
 
     @Test
     void embeddableQuery65() {
@@ -925,8 +939,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery66() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -960,9 +974,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery70() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE a.embeds IS NOT EMPTY " +
-                " order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE a.embeds IS NOT EMPTY "
+                + " order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -975,9 +989,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
     // comparison of embeddable is not supported
     @Test
     void embeddableQuery71() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE exists (select a.embeds " +
-                " from EntityA_Coll_Embed_Embed a) order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE exists (select a.embeds "
+                + " from EntityA_Coll_Embed_Embed a) order by e.intVal3";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -995,10 +1009,10 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery72() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                + " order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1014,10 +1028,10 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery73() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                + " order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1033,10 +1047,10 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery74() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 <= SOME " +
-                " (select e2.intVal2 from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) " +
-                " order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 <= SOME "
+                + " (select e2.intVal2 from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) "
+                + " order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1052,9 +1066,9 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery75() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a1, in (a1.embeds) e2) order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1070,16 +1084,16 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery76() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ANY (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 < ANY (select e.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
 
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE " +
-        "(t1.intVal1 < ANY (" +
-        "SELECT t3.intVal2 FROM TBL1A t2 " +
-        "INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) " +
-        "ORDER BY t1.intVal3 ASC";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE "
+                + "(t1.intVal1 < ANY ("
+                + "SELECT t3.intVal2 FROM TBL1A t2 "
+                + "INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) "
+                + "ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1097,16 +1111,16 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery77() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ALL (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 < ALL (select e.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
 
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID " +
-        "WHERE (t1.intVal1 < ALL (" +
-        "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 " +
-        "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) " +
-        "ORDER BY t1.intVal3 ASC";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID "
+                + "WHERE (t1.intVal1 < ALL ("
+                + "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 "
+                + "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) "
+                + "ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1123,16 +1137,16 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery78() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from " +
-                " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 <= SOME " +
-                " (select e.intVal2 from EntityA_Coll_Embed_Embed a, in (a.embeds) e) " +
-                " order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID " +
-        "WHERE (t1.intVal1 <= ANY (" +
-        "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 " +
-        "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) " +
-        "ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from "
+                + " EntityA_Coll_Embed_Embed a, in (a.embeds) e WHERE e.intVal1 <= SOME "
+                + " (select e.intVal2 from EntityA_Coll_Embed_Embed a, in (a.embeds) e) "
+                + " order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID "
+                + "WHERE (t1.intVal1 <= ANY ("
+                + "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 "
+                + "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) "
+                + "ORDER BY t1.intVal3 ASC";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1148,15 +1162,15 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery79() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 > ALL (select e.intVal2 " +
-                " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-            "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID " +
-            "WHERE (t1.intVal1 > ALL (" +
-            "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 " +
-            "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) " +
-            "ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 > ALL (select e.intVal2 "
+                + " from EntityA_Coll_Embed_Embed a, in (a.embeds) e) order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID "
+                + "WHERE (t1.intVal1 > ALL ("
+                + "SELECT t3.intVal2 FROM TBL1A t2 INNER JOIN EntityA_Coll_Embed_Embed_embeds t3 "
+                + "ON t2.id = t3.ENTITYA_COLL_EMBED_EMBED_ID)) "
+                + "ORDER BY t1.intVal3 ASC";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1172,13 +1186,13 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery80() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 " +
-                " from in(a.embeds) e2) order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE " +
-        "(t1.intVal1 < ANY (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 " +
-        "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 < ANY (select e2.intVal2 "
+                + " from in(a.embeds) e2) order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE "
+                + "(t1.intVal1 < ANY (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 "
+                + "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1195,14 +1209,14 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery81() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 " +
-                " from a.embeds e2) order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE " +
-        "(t1.intVal1 < ALL (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 " +
-        "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) " +
-        "ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 < ALL (select e2.intVal2 "
+                + " from a.embeds e2) order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE "
+                + "(t1.intVal1 < ALL (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 "
+                + "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) "
+                + "ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1219,14 +1233,14 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery82() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 <= SOME (select e2.intVal2 " +
-                " from in(a.embeds) e2) order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE " +
-        "(t1.intVal1 <= ANY (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 " +
-        "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) " +
-        "ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 <= SOME (select e2.intVal2 "
+                + " from in(a.embeds) e2) order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE "
+                + "(t1.intVal1 <= ANY (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 "
+                + "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) "
+                + "ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1243,14 +1257,14 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery83() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 " +
-                " from a.embeds e2) order by e.intVal3";
-        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 " +
-        "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE " +
-        "(t1.intVal1 > ALL (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 " +
-        "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) " +
-        "ORDER BY t1.intVal3 ASC";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE e.intVal1 > ALL (select e2.intVal2 "
+                + " from a.embeds e2) order by e.intVal3";
+        String expectedSQL = "SELECT t1.IntVal1x, t1.IntVal2x, t1.IntVal3x, t1.intVal1, t1.intVal2, t1.intVal3 "
+                + "FROM TBL1A t0 INNER JOIN EntityA_Coll_Embed_Embed_embeds t1 ON t0.id = t1.ENTITYA_COLL_EMBED_EMBED_ID WHERE "
+                + "(t1.intVal1 > ALL (SELECT t2.intVal2 FROM EntityA_Coll_Embed_Embed_embeds t2 "
+                + "WHERE (t0.id = t2.ENTITYA_COLL_EMBED_EMBED_ID))) "
+                + "ORDER BY t1.intVal3 ASC";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
@@ -1268,8 +1282,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
     @AllowFailure(message = "JPQL parse error")
     @Test
     void embeddableQuery84() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a, " +
-                " in (a.embeds) e WHERE :embed2 MEMBER OF a.embeds order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a, "
+                + " in (a.embeds) e WHERE :embed2 MEMBER OF a.embeds order by e.intVal3";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
@@ -1277,19 +1291,22 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         q.multiselect(e, e.get(Embed_Embed_.intVal1), e.get(Embed_Embed_.embed).get(Embed_.intVal2));
         ParameterExpression<Embed_Embed> param1 = cb.parameter(Embed_Embed.class, "embed2");
         q.where(cb.isMember(param1, a.get(EntityA_Coll_Embed_Embed_.embeds)));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("embed2", new Embed_Embed());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("embed2", new Embed_Embed());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @AllowFailure(message = "JPQL parse error")
     @Test
     void embeddableQuery85() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " left join a.embeds e WHERE :embed2 MEMBER OF a.embeds order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " left join a.embeds e WHERE :embed2 MEMBER OF a.embeds order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds, JoinType.LEFT);
@@ -1298,32 +1315,38 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         ParameterExpression<Embed_Embed> param1 = cb.parameter(Embed_Embed.class, "embed2");
         q.where(cb.isMember(param1, a.get(EntityA_Coll_Embed_Embed_.embeds)));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("embed2", new Embed_Embed());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("embed2", new Embed_Embed());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @AllowFailure(message = "JPQL parse error")
     @Test
     void embeddableQuery86() {
-        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a " +
-                " , in (a.embeds) e WHERE ?1 = e order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.embed.intVal2 from EntityA_Coll_Embed_Embed a "
+                + " , in (a.embeds) e WHERE ?1 = e order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Coll_Embed_Embed> a = q.from(EntityA_Coll_Embed_Embed.class);
         ListJoin<EntityA_Coll_Embed_Embed, Embed_Embed> e = a.join(EntityA_Coll_Embed_Embed_.embeds);
         q.orderBy(cb.asc(e.get(Embed_Embed_.intVal3)));
         q.multiselect(e, e.get(Embed_Embed_.intVal1), e.get(Embed_Embed_.embed).get(Embed_.intVal2));
         Parameter<Embed_Embed> param1 = cb.parameter(Embed_Embed.class);
-        //q.where(cb.equal(param1, e));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("embed2", new Embed_Embed());
-            }
-        }, q, jpql);
+        // q.where(cb.equal(param1, e));
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("embed2", new Embed_Embed());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -1337,11 +1360,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery88() {
-        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by e";
+        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a "
+                + " , in (a.embed.embeds) e order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e));
         q.multiselect(e, e.get(Embed_.intVal1), e.get(Embed_.intVal2));
         assertEquivalence(q, jpql);
@@ -1352,7 +1376,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e, e.intVal1 from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e.get(Embed_.intVal3)));
         q.multiselect(e, e.get(Embed_.intVal1));
         assertEquivalence(q, jpql);
@@ -1363,7 +1388,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         String jpql = "select e, a.id from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e order by a.id";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(a.get(EntityA_Embed_Coll_Embed_.id)));
         q.multiselect(e, e.get(Embed_.intVal1), a.get(EntityA_Embed_Coll_Embed_.id));
         assertEquivalence(q, jpql);
@@ -1371,11 +1397,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery91() {
-        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a " +
-                " , in (a.embed.embeds) e order by e.intVal3";
+        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a "
+                + " , in (a.embed.embeds) e order by e.intVal3";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e.get(Embed_.intVal3)));
         q.multiselect(e, e.get(Embed_.intVal1), e.get(Embed_.intVal2));
         assertEquivalence(q, jpql);
@@ -1383,39 +1410,43 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery92() {
-        String jpql1 = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a " +
-            " , in (a.embed.embeds) e where a.embed.embeds IS NOT EMPTY order by e";
-        String jpql = "select e1, e1.intVal1, e1.intVal2 from EntityA_Embed_Coll_Embed a " +
-            "JOIN a.embed e JOIN e.embeds e1 where e.embeds IS NOT EMPTY order by e1";
+        String jpql1 = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a "
+                + " , in (a.embed.embeds) e where a.embed.embeds IS NOT EMPTY order by e";
+        String jpql = "select e1, e1.intVal1, e1.intVal2 from EntityA_Embed_Coll_Embed a "
+                + "JOIN a.embed e JOIN e.embeds e1 where e.embeds IS NOT EMPTY order by e1";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e));
         q.multiselect(e, e.get(Embed_.intVal1), e.get(Embed_.intVal2));
-        q.where(cb.isEmpty(a.get(EntityA_Embed_Coll_Embed_.embed).get(Embed_Coll_Embed_.embeds)).not());
+        q.where(cb.isEmpty(a.get(EntityA_Embed_Coll_Embed_.embed).get(Embed_Coll_Embed_.embeds))
+                .not());
         assertEquivalence(q, jpql);
     }
 
     @Test
     void embeddableQuery93() {
-        String jpql1 = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a " +
-            " , in (a.embed.embeds) e where exists (select e.intVal1 " +
-            " from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e " +
-            " where e.intVal2 = 105) order by e";
+        String jpql1 = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a "
+                + " , in (a.embed.embeds) e where exists (select e.intVal1 "
+                + " from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e "
+                + " where e.intVal2 = 105) order by e";
 
-        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a " +
-            " JOIN a.embed ae JOIN ae.embeds e where exists (select e.intVal1 " +
-            " from EntityA_Embed_Coll_Embed a JOIN a.embed ae JOIN ae.embeds e " +
-            " where e.intVal2 = 105) order by e";
+        String jpql = "select e, e.intVal1, e.intVal2 from EntityA_Embed_Coll_Embed a "
+                + " JOIN a.embed ae JOIN ae.embeds e where exists (select e.intVal1 "
+                + " from EntityA_Embed_Coll_Embed a JOIN a.embed ae JOIN ae.embeds e "
+                + " where e.intVal2 = 105) order by e";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e));
         q.multiselect(e, e.get(Embed_.intVal1), e.get(Embed_.intVal2));
         Subquery<Integer> sq = q.subquery(Integer.class);
         Root<EntityA_Embed_Coll_Embed> a1 = sq.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e1 = a1.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e1 =
+                a1.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         sq.where(cb.equal(e1.get(Embed_.intVal2), 105));
         sq.select(e1.get(Embed_.intVal1));
         q.where(cb.exists(sq));
@@ -1424,15 +1455,16 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery94() {
-        String jpql1 = "select e, a from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e " +
-            " where e.intVal1 = SOME (select e2.intVal1 from EntityA_Embed_Coll_Embed a2 " +
-            " , in (a2.embed.embeds) e2) order by e";
-        String jpql = "select e, a1 from EntityA_Embed_Coll_Embed a1 JOIN a1.embed a0 JOIN a0.embeds e " +
-            " where e.intVal1 = SOME (select e2.intVal1 from EntityA_Embed_Coll_Embed a2 " +
-            "JOIN a2.embed e0 JOIN e0.embeds e2) order by e";
+        String jpql1 = "select e, a from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e "
+                + " where e.intVal1 = SOME (select e2.intVal1 from EntityA_Embed_Coll_Embed a2 "
+                + " , in (a2.embed.embeds) e2) order by e";
+        String jpql = "select e, a1 from EntityA_Embed_Coll_Embed a1 JOIN a1.embed a0 JOIN a0.embeds e "
+                + " where e.intVal1 = SOME (select e2.intVal1 from EntityA_Embed_Coll_Embed a2 "
+                + "JOIN a2.embed e0 JOIN e0.embeds e2) order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e));
         q.multiselect(e, a);
         Subquery<Integer> sq = q.subquery(Integer.class);
@@ -1446,11 +1478,12 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery95() {
-        String jpql = "select e, a from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e " +
-                " where e = :p order by e";
+        String jpql =
+                "select e, a from EntityA_Embed_Coll_Embed a, in (a.embed.embeds) e " + " where e = :p order by e";
         CriteriaQuery<?> q = cb.createQuery();
         Root<EntityA_Embed_Coll_Embed> a = q.from(EntityA_Embed_Coll_Embed.class);
-        ListJoin<Embed_Coll_Embed, Embed> e = a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
+        ListJoin<Embed_Coll_Embed, Embed> e =
+                a.join(EntityA_Embed_Coll_Embed_.embed).join(Embed_Coll_Embed_.embeds);
         q.orderBy(cb.asc(e));
         q.multiselect(e, a);
         Parameter<Embed> param1 = cb.parameter(Embed.class, "p");
@@ -1534,8 +1567,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery103() {
-        String jpql = "select d from Department1 d where d.deptId < ANY " +
-                " (select KEY(e) from in(d.empMap) e) order by d";
+        String jpql =
+                "select d from Department1 d where d.deptId < ANY " + " (select KEY(e) from in(d.empMap) e) order by d";
         CriteriaQuery<Department1> q = cb.createQuery(Department1.class);
         Root<Department1> d = q.from(Department1.class);
         Subquery<Integer> sq = q.subquery(Integer.class);
@@ -1572,8 +1605,8 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery104() {
-        String jpql = "select d from Department1 d where d.deptId < SOME " +
-                " (select KEY(e) from Department1 d1, in(d1.empMap) e) order by d";
+        String jpql = "select d from Department1 d where d.deptId < SOME "
+                + " (select KEY(e) from Department1 d1, in(d1.empMap) e) order by d";
         CriteriaQuery<Department1> q = cb.createQuery(Department1.class);
         Root<Department1> d = q.from(Department1.class);
         Subquery<Integer> sq = q.subquery(Integer.class);
@@ -1653,18 +1686,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         ParameterExpression<String> param1 = cb.parameter(String.class, "image");
         q.where(cb.equal(param1, cb.any(sq)));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery112() {
-        String jpql = "select i from Item1 i where :image = any (select KEY(e) from Item1 i, in(i.images) e) " +
-                " order by i";
+        String jpql = "select i from Item1 i where :image = any (select KEY(e) from Item1 i, in(i.images) e) "
+                + " order by i";
         CriteriaQuery<Item1> q = cb.createQuery(Item1.class);
         Root<Item1> i = q.from(Item1.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1675,18 +1711,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         ParameterExpression<String> param1 = cb.parameter(String.class, "image");
         q.where(cb.equal(param1, cb.any(sq)));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery113() {
-        String jpql = "select i from Item1 i where exists (select e from Item1 i, in(i.images) e" +
-                " where :image = KEY(e)) order by i";
+        String jpql = "select i from Item1 i where exists (select e from Item1 i, in(i.images) e"
+                + " where :image = KEY(e)) order by i";
         CriteriaQuery<Item1> q = cb.createQuery(Item1.class);
         Root<Item1> i = q.from(Item1.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1698,18 +1737,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         sq.where(cb.equal(param1, e.key()));
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery114() {
-        String jpql = "select i from Item2 i where :image = any (select KEY(e) from Item2 i, in(i.images) e) " +
-                " order by i";
+        String jpql = "select i from Item2 i where :image = any (select KEY(e) from Item2 i, in(i.images) e) "
+                + " order by i";
         CriteriaQuery<Item2> q = cb.createQuery(Item2.class);
         Root<Item2> i = q.from(Item2.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1720,18 +1762,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         ParameterExpression<String> param1 = cb.parameter(String.class, "image");
         q.where(cb.equal(param1, cb.any(sq)));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery115() {
-        String jpql = "select i from Item2 i where exists (select e from Item2 i, in(i.images) e" +
-                "   where :image = KEY(e)) order by i";
+        String jpql = "select i from Item2 i where exists (select e from Item2 i, in(i.images) e"
+                + "   where :image = KEY(e)) order by i";
         CriteriaQuery<Item2> q = cb.createQuery(Item2.class);
         Root<Item2> i = q.from(Item2.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1743,18 +1788,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         sq.where(cb.equal(param1, e.key()));
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery116() {
-        String jpql = "select i from Item3 i where :image = any (select KEY(e) from Item3 i, in(i.images) e) " +
-                "order by i";
+        String jpql =
+                "select i from Item3 i where :image = any (select KEY(e) from Item3 i, in(i.images) e) " + "order by i";
         CriteriaQuery<Item3> q = cb.createQuery(Item3.class);
         Root<Item3> i = q.from(Item3.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1765,18 +1813,21 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         ParameterExpression<String> param1 = cb.parameter(String.class, "image");
         q.where(cb.equal(param1, cb.any(sq)));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery117() {
-        String jpql = "select i from Item3 i where exists (select e from Item3 i, in(i.images) e" +
-                " where :image = KEY(e)) order by i";
+        String jpql = "select i from Item3 i where exists (select e from Item3 i, in(i.images) e"
+                + " where :image = KEY(e)) order by i";
         CriteriaQuery<Item3> q = cb.createQuery(Item3.class);
         Root<Item3> i = q.from(Item3.class);
         Subquery<String> sq = q.subquery(String.class);
@@ -1788,12 +1839,15 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
         sq.where(cb.equal(param1, e.key()));
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(i));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("image", "my photo");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("image", "my photo");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -1816,140 +1870,158 @@ class TestEmbeddableCriteria extends EmbeddableDomainTestCase {
 
     @Test
     void embeddableQuery121() {
-        String jpql = "select c from Company1 c where :division = " +
-                " (select KEY(d) from Company1 c, in(c.organization) d where d.id = 1) order by c ";
+        String jpql = "select c from Company1 c where :division = "
+                + " (select KEY(d) from Company1 c, in(c.organization) d where d.id = 1) order by c ";
         CriteriaQuery<Company1> q = cb.createQuery(Company1.class);
         Root<Company1> c = q.from(Company1.class);
         Subquery<Division> sq = q.subquery(Division.class);
         Root<Company1> c1 = sq.from(Company1.class);
-        MapJoin<Company1,Division,VicePresident> d = c1.join(Company1_.organization);
+        MapJoin<Company1, Division, VicePresident> d = c1.join(Company1_.organization);
         sq.select(d.key());
         q.select(c);
         ParameterExpression<Division> param1 = cb.parameter(Division.class, "division");
         sq.where(cb.equal(d.value().get(VicePresident_.id), 1));
         q.where(cb.equal(param1, sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("division", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("division", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery122() {
-        String jpql = "select c from Company1 c where exists (select KEY(d) from in(c.organization) d" +
-                "  where KEY(d) = :division) order by c ";
+        String jpql = "select c from Company1 c where exists (select KEY(d) from in(c.organization) d"
+                + "  where KEY(d) = :division) order by c ";
         CriteriaQuery<Company1> q = cb.createQuery(Company1.class);
         Root<Company1> c = q.from(Company1.class);
         Subquery<Division> sq = q.subquery(Division.class);
         Root<Company1> c1 = sq.correlate(c);
-        MapJoin<Company1,Division,VicePresident> d = c1.join(Company1_.organization);
+        MapJoin<Company1, Division, VicePresident> d = c1.join(Company1_.organization);
         q.select(c);
         Parameter<Division> param1 = cb.parameter(Division.class, "division");
         sq.where(cb.equal(d.key(), param1));
         sq.select(d.key());
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("division", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("division", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery123() {
-        String jpql = "select c from Company1 c where exists (select KEY(d) from c.organization d" +
-                "  where KEY(d) = :division) order by c ";
+        String jpql = "select c from Company1 c where exists (select KEY(d) from c.organization d"
+                + "  where KEY(d) = :division) order by c ";
         CriteriaQuery<Company1> q = cb.createQuery(Company1.class);
         Root<Company1> c = q.from(Company1.class);
         Subquery<Division> sq = q.subquery(Division.class);
         Root<Company1> c1 = sq.correlate(c);
-        MapJoin<Company1,Division,VicePresident> d = c1.join(Company1_.organization);
+        MapJoin<Company1, Division, VicePresident> d = c1.join(Company1_.organization);
         sq.select(d.key());
         q.select(c);
         Parameter<Division> param1 = cb.parameter(Division.class, "division");
         sq.where(cb.equal(d.key(), param1));
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("division", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("division", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery124() {
         String jpql = "select c from Company2 c where :division = (select KEY(d) from Company2 c, in(c.organization) d"
-                    + " where d.id = 3) order by c ";
+                + " where d.id = 3) order by c ";
         CriteriaQuery<Company2> q = cb.createQuery(Company2.class);
         Root<Company2> c = q.from(Company2.class);
         Subquery<Division> sq = q.subquery(Division.class);
         Root<Company2> c1 = sq.from(Company2.class);
-        MapJoin<Company2,Division,VicePresident> d = c1.join(Company2_.organization);
+        MapJoin<Company2, Division, VicePresident> d = c1.join(Company2_.organization);
         sq.select(d.key());
         q.select(c);
         ParameterExpression<Division> param1 = cb.parameter(Division.class, "division");
         sq.where(cb.equal(d.value().get(VicePresident_.id), 3));
         q.where(cb.equal(param1, sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("division", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("division", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery125() {
-        String jpql = "select c from Company2 c where exists (select KEY(d) from in(c.organization) d" +
-                "  where KEY(d) = :k) order by c ";
+        String jpql = "select c from Company2 c where exists (select KEY(d) from in(c.organization) d"
+                + "  where KEY(d) = :k) order by c ";
         CriteriaQuery<Company2> q = cb.createQuery(Company2.class);
         Root<Company2> c = q.from(Company2.class);
         Subquery<Division> sq = q.subquery(Division.class);
         Root<Company2> c1 = sq.correlate(c);
-        MapJoin<Company2,Division,VicePresident> d = c1.join(Company2_.organization);
+        MapJoin<Company2, Division, VicePresident> d = c1.join(Company2_.organization);
         q.select(c);
         Parameter<Division> param1 = cb.parameter(Division.class, "k");
         sq.where(cb.equal(d.key(), param1));
         sq.select(d.key());
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("k", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("k", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void embeddableQuery126() {
         String jpql = "select c from Company2 c where exists (select VALUE(d) from c.organization d "
-            + "where KEY(d) = :k) order by c ";
+                + "where KEY(d) = :k) order by c ";
         CriteriaQuery<Company2> q = cb.createQuery(Company2.class);
         Root<Company2> c = q.from(Company2.class);
         Subquery<VicePresident> sq = q.subquery(VicePresident.class);
         Root<Company2> c1 = sq.correlate(c);
-        MapJoin<Company2,Division,VicePresident> d = c1.join(Company2_.organization);
+        MapJoin<Company2, Division, VicePresident> d = c1.join(Company2_.organization);
         q.select(c);
         Parameter<Division> param1 = cb.parameter(Division.class, "k");
         sq.where(cb.equal(d.key(), param1));
         sq.select(d.value());
         q.where(cb.exists(sq));
         q.orderBy(cb.asc(c));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("k", new Division());
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("k", new Division());
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test

@@ -21,8 +21,7 @@ package org.apache.openjpa.jdbc.sql;
 /**
  * Dictionary for Intersystems Cache.
  */
-public class CacheDictionary
-    extends DBDictionary {
+public class CacheDictionary extends DBDictionary {
 
     public CacheDictionary() {
         platform = "Intersystems Cache";

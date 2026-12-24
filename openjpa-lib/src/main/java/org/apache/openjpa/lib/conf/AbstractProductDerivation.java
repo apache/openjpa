@@ -29,8 +29,7 @@ import java.util.Set;
  * @author Pinaki Poddar
  * @since 0.4.1
  */
-public abstract class AbstractProductDerivation
-    implements ProductDerivation {
+public abstract class AbstractProductDerivation implements ProductDerivation {
 
     @Override
     public String getConfigurationPrefix() {
@@ -38,32 +37,25 @@ public abstract class AbstractProductDerivation
     }
 
     @Override
-    public void validate()
-        throws Exception {
-    }
+    public void validate() throws Exception {}
 
     @Override
-    public ConfigurationProvider loadGlobals(ClassLoader loader)
-        throws Exception {
+    public ConfigurationProvider loadGlobals(ClassLoader loader) throws Exception {
         return null;
     }
 
     @Override
-    public ConfigurationProvider loadDefaults(ClassLoader loader)
-        throws Exception {
+    public ConfigurationProvider loadDefaults(ClassLoader loader) throws Exception {
         return null;
     }
 
     @Override
-    public ConfigurationProvider load(String resource, String anchor,
-        ClassLoader loader)
-        throws Exception {
+    public ConfigurationProvider load(String resource, String anchor, ClassLoader loader) throws Exception {
         return null;
     }
 
     @Override
-    public ConfigurationProvider load(File file, String anchor)
-        throws Exception {
+    public ConfigurationProvider load(File file, String anchor) throws Exception {
         return null;
     }
 
@@ -98,8 +90,7 @@ public abstract class AbstractProductDerivation
     }
 
     @Override
-    public void beforeConfigurationClose(Configuration conf) {
-    }
+    public void beforeConfigurationClose(Configuration conf) {}
 
     @Override
     public Set<String> getSupportedQueryHints() {

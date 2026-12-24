@@ -33,10 +33,8 @@ import org.apache.openjpa.util.UserException;
  * <code>"price &lt; sql(\"(SELECT AVG (PRICE) FROM PRODUCT_TABLE)\")"</code>
  *
  */
-public class SQLEmbed
-    implements JDBCFilterListener {
+public class SQLEmbed implements JDBCFilterListener {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static String TAG = "sql";
@@ -59,16 +57,16 @@ public class SQLEmbed
     }
 
     @Override
-    public Object evaluate(Object target, Class targetClass, Object[] args,
-        Class[] argClasses, Object candidate, StoreContext ctx) {
+    public Object evaluate(
+            Object target, Class targetClass, Object[] args, Class[] argClasses, Object candidate, StoreContext ctx) {
         throw new UnsupportedException(_loc.get("no-in-mem", TAG));
     }
 
     @Override
-    public void appendTo(SQLBuffer buf, FilterValue target, FilterValue[] args,
-        ClassMapping type, JDBCStore store) {
-        if (!args[0].isConstant())
+    public void appendTo(SQLBuffer buf, FilterValue target, FilterValue[] args, ClassMapping type, JDBCStore store) {
+        if (!args[0].isConstant()) {
             throw new UserException(_loc.get("const-only", TAG));
+        }
         buf.append(args[0].getValue().toString());
     }
 

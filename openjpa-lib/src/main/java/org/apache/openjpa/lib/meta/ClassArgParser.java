@@ -40,7 +40,6 @@ import org.apache.xbean.asm9.ClassReader;
 import org.apache.xbean.asm9.ClassVisitor;
 import org.apache.xbean.asm9.Opcodes;
 
-
 /**
  * Parser used to resolve arguments into java classes.
  * Interprets command-line args as either class names, .class files or
@@ -62,15 +61,13 @@ public class ClassArgParser {
     private static final int TOKEN_PACKAGE_NOATTR = 3;
     private static final int TOKEN_CLASS_NOATTR = 4;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassArgParser.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassArgParser.class);
 
     private ClassLoader _loader = null;
     private char[] _packageAttr = "name".toCharArray();
     private char[] _classAttr = "name".toCharArray();
-    private char[][] _beginElements = { { 'p' }, { 'c' } };
-    private char[][] _endElements = { "ackage".toCharArray(),
-        "lass".toCharArray() };
+    private char[][] _beginElements = {{'p'}, {'c'}};
+    private char[][] _endElements = {"ackage".toCharArray(), "lass".toCharArray()};
 
     /**
      * The class loader with which to load parsed classes.
@@ -91,9 +88,11 @@ public class ClassArgParser {
      * containing class names can be parsed. Null attribute names indicate
      * that the text content of the element contains the data.
      */
-    public void setMetaDataStructure(String packageElementName,
-        String packageAttributeName, String[] classElementNames,
-        String classAttributeName) {
+    public void setMetaDataStructure(
+            String packageElementName,
+            String packageAttributeName,
+            String[] classElementNames,
+            String classAttributeName) {
         // calculate how many chars deep we have to go to identify each element
         // name as unique.  this is extremely inefficient for large N, but
         // should never be called for more than a few elements
@@ -102,36 +101,34 @@ public class ClassArgParser {
         for (; true; charIdx++) {
             for (int i = 0; i < buf.length; i++) {
                 if (i == 0) {
-                    if (charIdx == packageElementName.length())
-                        throw new UnsupportedOperationException(_loc.get
-                            ("cant-diff-elems").getMessage());
+                    if (charIdx == packageElementName.length()) {
+                        throw new UnsupportedOperationException(
+                                _loc.get("cant-diff-elems").getMessage());
+                    }
                     buf[i] = packageElementName.charAt(charIdx);
                 } else {
-                    if (charIdx == classElementNames[i - 1].length())
-                        throw new UnsupportedOperationException(_loc.get
-                            ("cant-diff-elems").getMessage());
+                    if (charIdx == classElementNames[i - 1].length()) {
+                        throw new UnsupportedOperationException(
+                                _loc.get("cant-diff-elems").getMessage());
+                    }
                     buf[i] = classElementNames[i - 1].charAt(charIdx);
                 }
             }
-            if (charsUnique(buf))
+            if (charsUnique(buf)) {
                 break;
+            }
         }
 
-        _packageAttr = (packageAttributeName == null) ? null
-            : packageAttributeName.toCharArray();
-        _classAttr = (classAttributeName == null) ? null
-            : classAttributeName.toCharArray();
+        _packageAttr = (packageAttributeName == null) ? null : packageAttributeName.toCharArray();
+        _classAttr = (classAttributeName == null) ? null : classAttributeName.toCharArray();
         _beginElements = new char[classElementNames.length + 1][];
         _endElements = new char[classElementNames.length + 1][];
-        _beginElements[0] = packageElementName.substring(0, charIdx + 1).
-            toCharArray();
-        _endElements[0] = packageElementName.substring(charIdx + 1).
-            toCharArray();
+        _beginElements[0] = packageElementName.substring(0, charIdx + 1).toCharArray();
+        _endElements[0] = packageElementName.substring(charIdx + 1).toCharArray();
         for (int i = 0; i < classElementNames.length; i++) {
-            _beginElements[i + 1] = classElementNames[i].
-                substring(0, charIdx + 1).toCharArray();
-            _endElements[i + 1] = classElementNames[i].
-                substring(charIdx + 1).toCharArray();
+            _beginElements[i + 1] =
+                    classElementNames[i].substring(0, charIdx + 1).toCharArray();
+            _endElements[i + 1] = classElementNames[i].substring(charIdx + 1).toCharArray();
         }
     }
 
@@ -139,10 +136,13 @@ public class ClassArgParser {
      * Return true if all characters in given buffer are unique.
      */
     private static boolean charsUnique(char[] buf) {
-        for (int i = buf.length - 1; i >= 0; i--)
-            for (int j = 0; j < i; j++)
-                if (buf[j] == buf[i])
+        for (int i = buf.length - 1; i >= 0; i--) {
+            for (int j = 0; j < i; j++) {
+                if (buf[j] == buf[i]) {
                     return false;
+                }
+            }
+        }
         return true;
     }
 
@@ -156,8 +156,9 @@ public class ClassArgParser {
     public Class<?>[] parseTypes(String arg) {
         String[] names = parseTypeNames(arg);
         Class<?>[] objs = new Class[names.length];
-        for (int i = 0; i < names.length; i++)
+        for (int i = 0; i < names.length; i++) {
             objs[i] = ClassUtil.toClass(names[i], _loader);
+        }
         return objs;
     }
 
@@ -168,8 +169,9 @@ public class ClassArgParser {
     public Class<?>[] parseTypes(MetaDataIterator itr) {
         String[] names = parseTypeNames(itr);
         Class<?>[] objs = new Class[names.length];
-        for (int i = 0; i < names.length; i++)
+        for (int i = 0; i < names.length; i++) {
             objs[i] = ClassUtil.toClass(names[i], _loader);
+        }
         return objs;
     }
 
@@ -203,34 +205,37 @@ public class ClassArgParser {
      * @throws IllegalArgumentException with appropriate message on error
      */
     public String[] parseTypeNames(String arg) {
-        if (arg == null)
+        if (arg == null) {
             return new String[0];
+        }
 
         try {
             File file = Files.getFile(arg, _loader);
-            if (arg.endsWith(".class"))
-                return new String[]{ getFromClassFile(file) };
-            if (arg.endsWith(".java"))
-                return new String[]{ getFromJavaFile(file) };
+            if (arg.endsWith(".class")) {
+                return new String[] {getFromClassFile(file)};
+            }
+            if (arg.endsWith(".java")) {
+                return new String[] {getFromJavaFile(file)};
+            }
             if (file.exists()) {
                 Collection<String> col = getFromMetaDataFile(file);
                 return col.toArray(new String[col.size()]);
             }
         } catch (Exception e) {
-            throw new RuntimeException(
-                _loc.get("class-arg", arg).getMessage(), e);
+            throw new RuntimeException(_loc.get("class-arg", arg).getMessage(), e);
         }
 
         // must be a class name
-        return new String[]{ arg };
+        return new String[] {arg};
     }
 
     /**
      * Return the names of the class(es) from the given metadatas.
      */
     public String[] parseTypeNames(MetaDataIterator itr) {
-        if (itr == null)
+        if (itr == null) {
             return new String[0];
+        }
 
         List<String> names = new ArrayList<>();
         Object source = null;
@@ -240,8 +245,7 @@ public class ClassArgParser {
                 appendTypeNames(source, itr.getInputStream(), names);
             }
         } catch (Exception e) {
-            throw new RuntimeException(
-                _loc.get("class-arg", source).getMessage(), e);
+            throw new RuntimeException(_loc.get("class-arg", source).getMessage(), e);
         }
         return names.toArray(new String[names.size()]);
     }
@@ -269,10 +273,11 @@ public class ClassArgParser {
      * class names.
      */
     public Map<Object, String[]> mapTypeNames(MetaDataIterator itr) {
-        if (itr == null)
+        if (itr == null) {
             return Collections.emptyMap();
+        }
 
-        Map<Object, String []> map = new HashMap<>();
+        Map<Object, String[]> map = new HashMap<>();
         Object source = null;
         List<String> names = new ArrayList<>();
         try {
@@ -285,8 +290,7 @@ public class ClassArgParser {
                 names.clear();
             }
         } catch (Exception e) {
-            throw new RuntimeException(
-                _loc.get("class-arg", source).getMessage(), e);
+            throw new RuntimeException(_loc.get("class-arg", source).getMessage(), e);
         }
         return map;
     }
@@ -303,8 +307,7 @@ public class ClassArgParser {
             if (fin != null) {
                 try {
                     fin.close();
-                }
-                catch (IOException ioe) {
+                } catch (IOException ioe) {
                 }
             }
         }
@@ -340,11 +343,11 @@ public class ClassArgParser {
                     // strip off anything beyond the package declaration
                     pack = new StringBuilder();
                     for (int i = 0; i < line.length(); i++) {
-                        if (Character.isJavaIdentifierPart(line.charAt(i))
-                            || line.charAt(i) == '.')
+                        if (Character.isJavaIdentifierPart(line.charAt(i)) || line.charAt(i) == '.') {
                             pack.append(line.charAt(i));
-                        else
+                        } else {
                             break;
+                        }
                     }
                     break;
                 }
@@ -355,31 +358,36 @@ public class ClassArgParser {
             clsName = clsName.substring(0, clsName.length() - 5);
 
             // prefix with package
-            if (pack != null && pack.length() > 0)
+            if (pack != null && pack.length() > 0) {
                 clsName = pack + "." + clsName;
+            }
 
             return clsName;
         } finally {
-            if (in != null)
-                try { in.close(); } catch (IOException ioe) {}
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (IOException ioe) {
+                }
+            }
         }
     }
 
     /**
      * Returns the classes named in the given common format metadata file.
      */
-    private Collection<String> getFromMetaDataFile(File file)
-        throws IOException {
+    private Collection<String> getFromMetaDataFile(File file) throws IOException {
         FileReader in = null;
         try {
             in = new FileReader(file);
             return getFromMetaData(in);
         } finally {
-            if (in != null)
+            if (in != null) {
                 try {
                     in.close();
                 } catch (IOException ioe) {
                 }
+            }
         }
     }
 
@@ -395,8 +403,7 @@ public class ClassArgParser {
         String pkg = "";
         String name;
         read:
-        for (int ch = 0, last = 0, last2 = 0;
-            ch == '<' || (ch = in.read()) != -1; last2 = last, last = ch) {
+        for (int ch = 0, last = 0, last2 = 0; ch == '<' || (ch = in.read()) != -1; last2 = last, last = ch) {
             // handle comments
             if (comment && last2 == '-' && last == '-' && ch == '>') {
                 comment = false;
@@ -405,8 +412,9 @@ public class ClassArgParser {
             if (comment) {
                 if (ch == '<') {
                     ch = in.read();
-                    if (ch == -1)
+                    if (ch == -1) {
                         break read;
+                    }
                 }
                 continue;
             }
@@ -416,13 +424,15 @@ public class ClassArgParser {
             }
 
             // if not an element start, skip it
-            if (ch != '<')
+            if (ch != '<') {
                 continue;
+            }
             token = TOKEN_NONE; // reset token
             last = ch; // update needed for comment detection
             ch = readThroughWhitespace(in);
-            if (ch == '/' || ch == '!' || ch == '?')
+            if (ch == '/' || ch == '!' || ch == '?') {
                 continue;
+            }
 
             // read element name; look for packages and classes
             token = readElementToken(ch, in);
@@ -431,33 +441,39 @@ public class ClassArgParser {
                     break read;
                 case TOKEN_PACKAGE:
                     pkg = readAttribute(in, _packageAttr);
-                    if (pkg == null)
+                    if (pkg == null) {
                         break read;
+                    }
                     break;
                 case TOKEN_PACKAGE_NOATTR:
                     pkg = readElementText(in);
-                    if (pkg == null)
+                    if (pkg == null) {
                         break read;
+                    }
                     ch = '<'; // reading element text reads to next '<'
                     break;
                 case TOKEN_CLASS:
                     name = readAttribute(in, _classAttr);
-                    if (name == null)
+                    if (name == null) {
                         break read;
-                    if (pkg.length() > 0 && name.indexOf('.') == -1)
+                    }
+                    if (pkg.length() > 0 && name.indexOf('.') == -1) {
                         names.add(pkg + "." + name);
-                    else
+                    } else {
                         names.add(name);
+                    }
                     break;
                 case TOKEN_CLASS_NOATTR:
                     name = readElementText(in);
-                    if (name == null)
+                    if (name == null) {
                         break read;
+                    }
                     ch = '<'; // reading element text reads to next '<'
-                    if (pkg.length() > 0 && name.indexOf('.') == -1)
+                    if (pkg.length() > 0 && name.indexOf('.') == -1) {
                         names.add(pkg + "." + name);
-                    else
+                    } else {
                         names.add(name);
+                    }
                     break;
             }
         }
@@ -473,55 +489,67 @@ public class ClassArgParser {
         int matchIdx = -1;
         int matched = 0;
         int dq = 0;
-        for (int beginIdx = 0; beginIdx < _beginElements[0].length; beginIdx++)
-        {
-            if (beginIdx != 0)
+        for (int beginIdx = 0; beginIdx < _beginElements[0].length; beginIdx++) {
+            if (beginIdx != 0) {
                 ch = in.read();
-            if (ch == -1)
+            }
+            if (ch == -1) {
                 return TOKEN_EOF;
+            }
 
             matched = 0;
             for (int i = 0; i < _beginElements.length; i++) {
-                if ((dq & (2 << i)) != 0)
+                if ((dq & (2 << i)) != 0) {
                     continue;
+                }
 
                 if (ch == _beginElements[i][beginIdx]) {
                     matchIdx = i;
                     matched++;
-                } else
+                } else {
                     dq |= 2 << i;
+                }
             }
 
-            if (matched == 0)
+            if (matched == 0) {
                 break;
+            }
         }
-        if (matched != 1)
+        if (matched != 1) {
             return TOKEN_NONE;
+        }
 
         // make sure the rest of the element name matches
         char[] match = _endElements[matchIdx];
         for (char c : match) {
             ch = in.read();
-            if (ch == -1)
+            if (ch == -1) {
                 return TOKEN_EOF;
-            if (ch != c)
+            }
+            if (ch != c) {
                 return TOKEN_NONE;
+            }
         }
 
         // read the next char to make sure we finished the element name
         ch = in.read();
-        if (ch == -1)
+        if (ch == -1) {
             return TOKEN_EOF;
+        }
         if (ch == '>') {
-            if (matchIdx == 0 && _packageAttr == null)
+            if (matchIdx == 0 && _packageAttr == null) {
                 return TOKEN_PACKAGE_NOATTR;
-            if (matchIdx != 0 && _classAttr == null)
+            }
+            if (matchIdx != 0 && _classAttr == null) {
                 return TOKEN_CLASS_NOATTR;
+            }
         } else if (Character.isWhitespace((char) ch)) {
-            if (matchIdx == 0 && _packageAttr != null)
+            if (matchIdx == 0 && _packageAttr != null) {
                 return TOKEN_PACKAGE;
-            if (matchIdx != 0 && _classAttr != null)
+            }
+            if (matchIdx != 0 && _classAttr != null) {
                 return TOKEN_CLASS;
+            }
         }
         return TOKEN_NONE;
     }
@@ -534,15 +562,16 @@ public class ClassArgParser {
         int expected = 0;
         for (int ch, last = 0; true; last = ch) {
             ch = in.read();
-            if (ch == -1)
+            if (ch == -1) {
                 return null;
-            if (ch == '>')
+            }
+            if (ch == '>') {
                 return "";
+            }
 
             // if not expected char or still looking for 'n' and previous
             // char is not whitespace, keep looking
-            if (ch != name[expected] || (expected == 0 && last != 0
-                && !Character.isWhitespace((char) last))) {
+            if (ch != name[expected] || (expected == 0 && last != 0 && !Character.isWhitespace((char) last))) {
                 expected = 0;
                 continue;
             }
@@ -552,8 +581,9 @@ public class ClassArgParser {
             if (expected == name.length) {
                 // make sure the next char is '='
                 ch = readThroughWhitespace(in);
-                if (ch == -1)
+                if (ch == -1) {
                     return null;
+                }
                 if (ch != '=') {
                     expected = 0;
                     continue;
@@ -576,14 +606,18 @@ public class ClassArgParser {
         int ch;
         while (true) {
             ch = in.read();
-            if (ch == -1)
+            if (ch == -1) {
                 return null;
-            if (ch == '<')
+            }
+            if (ch == '<') {
                 break;
-            if (Character.isWhitespace((char) ch))
+            }
+            if (Character.isWhitespace((char) ch)) {
                 continue;
-            if (buf == null)
+            }
+            if (buf == null) {
                 buf = new StringBuilder();
+            }
             buf.append((char) ch);
         }
         return (buf == null) ? "" : buf.toString();
@@ -596,8 +630,9 @@ public class ClassArgParser {
         int ch;
         while (true) {
             ch = in.read();
-            if (ch == -1 || !Character.isWhitespace((char) ch))
+            if (ch == -1 || !Character.isWhitespace((char) ch)) {
                 return ch;
+            }
         }
     }
 
@@ -609,14 +644,15 @@ public class ClassArgParser {
         int ch;
         while (true) {
             ch = in.read();
-            if (ch == -1)
+            if (ch == -1) {
                 return null;
-            if (ch == '\'' || ch == '"')
+            }
+            if (ch == '\'' || ch == '"') {
                 return buf.toString();
+            }
             buf.append((char) ch);
         }
     }
-
 
     public class ClassNameScanner extends ClassVisitor {
         String className = null;
@@ -626,7 +662,8 @@ public class ClassArgParser {
         }
 
         @Override
-        public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        public void visit(
+                int version, int access, String name, String signature, String superName, String[] interfaces) {
             this.className = name.replace("/", ".");
             super.visit(version, access, name, signature, superName, interfaces);
         }

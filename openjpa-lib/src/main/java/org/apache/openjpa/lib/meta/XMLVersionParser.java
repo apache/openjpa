@@ -37,10 +37,9 @@ public class XMLVersionParser extends XMLMetaDataParser {
     public static final String VERSION_3_1 = "3.1";
     public static final String VERSION_3_2 = "3.2";
 
-    static private final String VERSION_ATTR = "version";
-    static private final String XSI_NS =
-        "http://www.w3.org/2001/XMLSchema-instance";
-    static private final String SCHEMA_LOCATION = "schemaLocation";
+    private static final String VERSION_ATTR = "version";
+    private static final String XSI_NS = "http://www.w3.org/2001/XMLSchema-instance";
+    private static final String SCHEMA_LOCATION = "schemaLocation";
 
     private String _rootElement;
     private String _version;
@@ -54,13 +53,10 @@ public class XMLVersionParser extends XMLMetaDataParser {
     }
 
     @Override
-    protected void endElement(String name) throws SAXException {
-
-    }
+    protected void endElement(String name) throws SAXException {}
 
     @Override
-    protected boolean startElement(String name, Attributes attrs)
-            throws SAXException {
+    protected boolean startElement(String name, Attributes attrs) throws SAXException {
         if (name.equals(_rootElement)) {
             // save the version and schema location attributes
             _version = attrs.getValue("", VERSION_ATTR);

@@ -51,14 +51,11 @@ class TestEntityManagerTCKCompliance extends SingleEMFTestCase {
     void isJoinedToTransaction() {
         EntityManager em = emf.createEntityManager();
         try {
-            assertFalse(em.isJoinedToTransaction(),
-                "Should be false when no tx active");
+            assertFalse(em.isJoinedToTransaction(), "Should be false when no tx active");
             em.getTransaction().begin();
-            assertTrue(em.isJoinedToTransaction(),
-                "Should be true when tx active");
+            assertTrue(em.isJoinedToTransaction(), "Should be true when tx active");
             em.getTransaction().commit();
-            assertFalse(em.isJoinedToTransaction(),
-                "Should be false after commit");
+            assertFalse(em.isJoinedToTransaction(), "Should be false after commit");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -77,8 +74,7 @@ class TestEntityManagerTCKCompliance extends SingleEMFTestCase {
             em.getTransaction().begin();
             assertTrue(em.isJoinedToTransaction());
             em.getTransaction().rollback();
-            assertFalse(em.isJoinedToTransaction(),
-                "Should be false after rollback");
+            assertFalse(em.isJoinedToTransaction(), "Should be false after rollback");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -119,8 +115,7 @@ class TestEntityManagerTCKCompliance extends SingleEMFTestCase {
                 em.detach(TestEntityManagerTCKCompliance.class);
                 fail("Expected IllegalArgumentException");
             } catch (RuntimeException e) {
-                assertTrue(em.getTransaction().getRollbackOnly(),
-                    "Tx should be marked for rollback");
+                assertTrue(em.getTransaction().getRollbackOnly(), "Tx should be marked for rollback");
             }
         } finally {
             if (em.getTransaction().isActive()) {
@@ -255,5 +250,4 @@ class TestEntityManagerTCKCompliance extends SingleEMFTestCase {
             em.close();
         }
     }
-
 }

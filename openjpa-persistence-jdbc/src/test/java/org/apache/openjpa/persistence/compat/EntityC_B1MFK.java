@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.compat;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -26,7 +25,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="C_B1MFK")
+@Table(name = "C_B1MFK")
 public class EntityC_B1MFK {
 
     @Id
@@ -57,5 +56,4 @@ public class EntityC_B1MFK {
     public Bi_1ToM_FK getBi1mfk() {
         return bi1mfk;
     }
-
 }

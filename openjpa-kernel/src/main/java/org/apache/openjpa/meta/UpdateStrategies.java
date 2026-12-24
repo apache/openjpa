@@ -47,8 +47,7 @@ public class UpdateStrategies {
      */
     public static final int RESTRICT = 2;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (UpdateStrategies.class);
+    private static final Localizer _loc = Localizer.forPackage(UpdateStrategies.class);
 
     /**
      * Convert the given strategy to a name.
@@ -70,23 +69,25 @@ public class UpdateStrategies {
      * Convert the given strategy name to its constant.
      */
     public static int getCode(String val, Object context) {
-        if ("none".equals(val))
+        if ("none".equals(val)) {
             return NONE;
-        if ("ignore".equals(val))
+        }
+        if ("ignore".equals(val)) {
             return IGNORE;
-        if ("restrict".equals(val))
+        }
+        if ("restrict".equals(val)) {
             return RESTRICT;
+        }
 
-        List opts = Arrays.asList(new String[]{ "none", "ignore", "restrict" });
-        String closest = StringDistance.getClosestLevenshteinDistance(val,
-            opts, .5F);
+        List opts = Arrays.asList(new String[] {"none", "ignore", "restrict"});
+        String closest = StringDistance.getClosestLevenshteinDistance(val, opts, .5F);
         String msg;
-        if (closest != null)
-            msg = _loc.get("bad-update-strategy-hint", new Object[]{
-                context, val, closest, opts }).getMessage();
-        else
-            msg = _loc.get("bad-update-strategy", context, val, opts)
-                .getMessage();
+        if (closest != null) {
+            msg = _loc.get("bad-update-strategy-hint", new Object[] {context, val, closest, opts})
+                    .getMessage();
+        } else {
+            msg = _loc.get("bad-update-strategy", context, val, opts).getMessage();
+        }
         throw new IllegalArgumentException(msg);
-	}
+    }
 }

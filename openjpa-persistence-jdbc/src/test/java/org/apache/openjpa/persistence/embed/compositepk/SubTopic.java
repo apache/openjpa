@@ -35,8 +35,7 @@ public class SubTopic {
     @ManyToOne(fetch = FetchType.LAZY)
     private Topic topic;
 
-    public SubTopic() {
-    }
+    public SubTopic() {}
 
     public Integer getId() {
         return id;

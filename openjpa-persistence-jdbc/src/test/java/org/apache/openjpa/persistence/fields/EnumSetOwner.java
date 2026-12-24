@@ -57,8 +57,9 @@ public class EnumSetOwner {
         public EnumSetHolder(String externalizedValue) {
             // this implementation can only handle the special form created
             // by the externalizer above
-            if (!"all".equals(externalizedValue))
+            if (!"all".equals(externalizedValue)) {
                 throw new IllegalStateException(externalizedValue);
+            }
 
             enumSet = EnumSet.allOf(SampleEnum.class);
         }

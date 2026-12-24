@@ -35,7 +35,6 @@ import org.apache.openjpa.meta.ClassMetaData;
  */
 public class Context implements Serializable {
 
-
     private static final long serialVersionUID = 1L;
     public final ParsedJPQL parsed;
     public ClassMetaData meta;
@@ -47,9 +46,8 @@ public class Context implements Serializable {
     private List<Context> subsels = null;
     private Object select = null;
     protected int aliasCount = -1;
-    private Map<String,Value> variables = new HashMap<>();
-    private Map<String,ClassMetaData> schemas =
-        new HashMap<>();
+    private Map<String, Value> variables = new HashMap<>();
+    private Map<String, ClassMetaData> schemas = new HashMap<>();
 
     public Context(ParsedJPQL parsed, Subquery subquery, Context parent) {
         this.parsed = parsed;
@@ -121,10 +119,12 @@ public class Context implements Serializable {
      * Register the subquery context in this context.
      */
     public void addSubselContext(Context sub) {
-        if (sub == null)
+        if (sub == null) {
             return;
-        if (subsels == null)
+        }
+        if (subsels == null) {
             subsels = new ArrayList<>();
+        }
         subsels.add(sub);
     }
 
@@ -150,11 +150,11 @@ public class Context implements Serializable {
         variables.put(id.toLowerCase(Locale.ROOT), var);
     }
 
-    public Map<String,Value> getVariables() {
+    public Map<String, Value> getVariables() {
         return variables;
     }
 
-    public void setVariables(Map<String,Value> variables) {
+    public void setVariables(Map<String, Value> variables) {
         this.variables = variables;
     }
 
@@ -163,16 +163,17 @@ public class Context implements Serializable {
     }
 
     public ClassMetaData getSchema(String id) {
-        if (id != null)
+        if (id != null) {
             return schemas.get(id.toLowerCase(Locale.ROOT));
+        }
         return null;
     }
 
-    public Map<String,ClassMetaData> getSchemas() {
+    public Map<String, ClassMetaData> getSchemas() {
         return schemas;
     }
 
-    public void setSchemas(Map<String,ClassMetaData> schemas) {
+    public void setSchemas(Map<String, ClassMetaData> schemas) {
         this.schemas = schemas;
     }
 
@@ -180,8 +181,7 @@ public class Context implements Serializable {
      * Given an alias and return its associated variable.
      */
     public Value getVariable(String alias) {
-        Value variable = alias == null ? null
-            : variables.get(alias.toLowerCase(Locale.ROOT));
+        Value variable = alias == null ? null : variables.get(alias.toLowerCase(Locale.ROOT));
         return variable;
     }
 
@@ -191,20 +191,23 @@ public class Context implements Serializable {
      */
     public Context findContext(String alias) {
         Value var = getVariable(alias);
-        if (var != null)
+        if (var != null) {
             return this;
+        }
         for (Context p = parent; p != null; ) {
             var = p.getVariable(alias);
-            if (var != null)
+            if (var != null) {
                 return p;
+            }
             p = p.parent;
         }
         if (subsels != null) {
             for (Context subsel : subsels) {
                 if (subsel != null) {
                     var = subsel.getVariable(alias);
-                    if (var != null)
+                    if (var != null) {
                         return subsel;
+                    }
                 }
             }
         }
@@ -216,15 +219,16 @@ public class Context implements Serializable {
      */
     public Value findVariable(String alias) {
         Value var = getVariable(alias);
-        if (var != null)
+        if (var != null) {
             return var;
+        }
         for (Context p = parent; p != null; ) {
             var = p.getVariable(alias);
-            if (var != null)
+            if (var != null) {
                 return var;
+            }
             p = p.parent;
         }
         return null;
     }
 }
-

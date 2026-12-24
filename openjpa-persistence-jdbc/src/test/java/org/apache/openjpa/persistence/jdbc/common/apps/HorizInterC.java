@@ -23,8 +23,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
  *
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
-public interface HorizInterC
-    extends HorizInterB {
+public interface HorizInterC extends HorizInterB {
 
     void setStringC(String stringC);
 

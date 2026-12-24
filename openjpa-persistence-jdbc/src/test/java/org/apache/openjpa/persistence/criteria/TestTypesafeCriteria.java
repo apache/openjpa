@@ -140,8 +140,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         Root<Customer> cust = q.from(Customer.class);
         SetJoin<Customer, Order> order = cust.joinSet("orders");
         Join<Customer, Address> address = cust.join("address");
-        q.where(cb.equal(address.get("state"), "CA"), cb.equal(address
-            .get("county"), "Santa Clara"));
+        q.where(cb.equal(address.get("state"), "CA"), cb.equal(address.get("county"), "Santa Clara"));
         Expression<Double> taxedCost = cb.prod(order.get(Order_.totalCost), 1.08);
         q.multiselect(order.get("quantity"), taxedCost, address.get("zipCode"));
 
@@ -186,9 +185,7 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Account> c = cb.createQuery(Account.class);
         Root<Account> account = c.from(Account.class);
-        c.select(account).where(
-                cb.equal(account.get(Account_.balance), account
-                        .get(Account_.loan)));
+        c.select(account).where(cb.equal(account.get(Account_.balance), account.get(Account_.loan)));
 
         assertEquivalence(c, jpql);
     }
@@ -319,8 +316,10 @@ class TestTypesafeCriteria extends CriteriaTest {
         String jpql = "select a from Account a where a.owner.name in ('X','Y','Z')";
         CriteriaQuery<Account> c = cb.createQuery(Account.class);
         Root<Account> account = c.from(Account.class);
-        c.where(cb.in(account.get(Account_.owner).get(Person_.name)).value("X")
-                .value("Y").value("Z"));
+        c.where(cb.in(account.get(Account_.owner).get(Person_.name))
+                .value("X")
+                .value("Y")
+                .value("Z"));
         assertEquivalence(c, jpql);
     }
 
@@ -330,9 +329,10 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Account> c = cb.createQuery(Account.class);
         Root<Account> account = c.from(Account.class);
-        c.select(account).where(
-                cb.and(cb.greaterThan(account.get(Account_.balance), 100), cb
-                        .lessThan(account.get(Account_.balance), 200)));
+        c.select(account)
+                .where(cb.and(
+                        cb.greaterThan(account.get(Account_.balance), 100),
+                        cb.lessThan(account.get(Account_.balance), 200)));
 
         assertEquivalence(c, jpql);
     }
@@ -343,22 +343,18 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Account> c = cb.createQuery(Account.class);
         Root<Account> account = c.from(Account.class);
-        c.select(account).where(
-                cb.equal(account.get(Account_.balance), cb.abs(account
-                        .get(Account_.balance))));
+        c.select(account).where(cb.equal(account.get(Account_.balance), cb.abs(account.get(Account_.balance))));
 
         assertEquivalence(c, jpql);
     }
 
     @Test
     void betweenExpression() {
-        String jpql =
-            "select a from Account a where a.balance between 100 and 200";
+        String jpql = "select a from Account a where a.balance between 100 and 200";
 
         CriteriaQuery<Account> c = cb.createQuery(Account.class);
         Root<Account> account = c.from(Account.class);
-        c.select(account).where(
-                cb.between(account.get(Account_.balance), 100, 200));
+        c.select(account).where(cb.between(account.get(Account_.balance), 100, 200));
 
         assertEquivalence(c, jpql);
     }
@@ -395,15 +391,13 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void multiLevelJoins() {
         String jpql = "SELECT c FROM Customer c JOIN c.orders o "
-                    + "JOIN o.lineItems i WHERE i.product.productType = 'printer'";
+                + "JOIN o.lineItems i WHERE i.product.productType = 'printer'";
 
         CriteriaQuery<Customer> cq = cb.createQuery(Customer.class);
         Root<Customer> c = cq.from(Customer.class);
         Join<Customer, Order> o = c.join(Customer_.orders);
         Join<Order, LineItem> i = o.join(Order_.lineItems);
-        cq.select(c)
-            .where(cb.equal(i.get(LineItem_.product)
-            .get(Product_.productType), "printer"));
+        cq.select(c).where(cb.equal(i.get(LineItem_.product).get(Product_.productType), "printer"));
 
         assertEquivalence(cq, jpql);
     }
@@ -414,8 +408,7 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Customer> c = cb.createQuery(Customer.class);
         Root<Customer> cust = c.from(Customer.class);
-        Join<Customer, Order> order = cust
-        .join(Customer_.orders, JoinType.LEFT);
+        Join<Customer, Order> order = cust.join(Customer_.orders, JoinType.LEFT);
         c.where(cb.equal(cust.get(Customer_.status), 1)).select(cust);
 
         assertEquivalence(c, jpql);
@@ -436,13 +429,12 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void joinedPathInProjection() {
         String jpql = "SELECT p.vendor FROM Employee e JOIN e.contactInfo c JOIN c.phones p "
-                    + "WHERE c.address.zipCode = '95054'";
+                + "WHERE c.address.zipCode = '95054'";
 
         CriteriaQuery<String> cq = cb.createQuery(String.class);
         Root<Employee> e = cq.from(Employee.class);
         Join<Contact, Phone> p = e.join(Employee_.contactInfo).join(Contact_.phones);
-        cq.where(cb.equal(e.get(Employee_.contactInfo).get(Contact_.address)
-                .get(Address_.zipCode), "95054"));
+        cq.where(cb.equal(e.get(Employee_.contactInfo).get(Contact_.address).get(Address_.zipCode), "95054"));
         cq.select(p.get(Phone_.vendor));
 
         assertEquivalence(cq, jpql);
@@ -463,16 +455,15 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void indexExpression() {
         String jpql = "SELECT t FROM CreditCard c JOIN c.transactionHistory t "
-            + "WHERE c.customer.accountNum = 321987 AND INDEX(t) BETWEEN 0 AND 9";
+                + "WHERE c.customer.accountNum = 321987 AND INDEX(t) BETWEEN 0 AND 9";
 
         CriteriaQuery<TransactionHistory> q = cb.createQuery(TransactionHistory.class);
         Root<CreditCard> c = q.from(CreditCard.class);
-        ListJoin<CreditCard, TransactionHistory> t = c
-        .join(CreditCard_.transactionHistory);
-        q.select(t).where(cb.and(
-            cb.equal(c.get(CreditCard_.customer).get(Customer_.accountNum),
-                321987),
-            cb.between(t.index(), 0, 9)));
+        ListJoin<CreditCard, TransactionHistory> t = c.join(CreditCard_.transactionHistory);
+        q.select(t)
+                .where(cb.and(
+                        cb.equal(c.get(CreditCard_.customer).get(Customer_.accountNum), 321987),
+                        cb.between(t.index(), 0, 9)));
 
         assertEquivalence(q, jpql);
     }
@@ -491,18 +482,15 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void expressionInProjection() {
         String jpql = "SELECT o.quantity, o.totalCost*1.08, "
-            + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
-            + "WHERE a.state = 'CA' AND a.county = 'Santa Clara'";
+                + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = 'CA' AND a.county = 'Santa Clara'";
 
         CriteriaQuery<Tuple> cq = cb.createTupleQuery();
         Root<Customer> c = cq.from(Customer.class);
         Join<Customer, Order> o = c.join(Customer_.orders);
         Join<Customer, Address> a = c.join(Customer_.address);
-        cq.where(cb.and(
-            cb.equal(a.get(Address_.state), "CA"),
-            cb.equal(a.get(Address_.county), "Santa Clara")));
-        cq.multiselect(o.get(Order_.quantity), cb.prod(o
-                .get(Order_.totalCost), 1.08), a.get(Address_.zipCode));
+        cq.where(cb.and(cb.equal(a.get(Address_.state), "CA"), cb.equal(a.get(Address_.county), "Santa Clara")));
+        cq.multiselect(o.get(Order_.quantity), cb.prod(o.get(Order_.totalCost), 1.08), a.get(Address_.zipCode));
 
         assertEquivalence(cq, jpql);
     }
@@ -520,32 +508,29 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void indexExpressionAndLiteral() {
-        String jpql = "SELECT w.name FROM Course c JOIN c.studentWaitList w "
-                    + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
+        String jpql =
+                "SELECT w.name FROM Course c JOIN c.studentWaitList w " + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Course> course = q.from(Course.class);
         ListJoin<Course, Student> w = course.join(Course_.studentWaitList);
-        q.where(cb.and(
-            cb.equal(course.get(Course_.name), "Calculus"),
-            cb.equal(w.index(), 0))).select(w.get(Student_.name));
+        q.where(cb.and(cb.equal(course.get(Course_.name), "Calculus"), cb.equal(w.index(), 0)))
+                .select(w.get(Student_.name));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void aggregateInProjection() {
-        String jpql = "SELECT SUM(i.price) FROM Order o JOIN o.lineItems i " +
-            "JOIN o.customer c WHERE c.lastName = 'Smith' AND " +
-            "c.firstName = 'John'";
+        String jpql = "SELECT SUM(i.price) FROM Order o JOIN o.lineItems i "
+                + "JOIN o.customer c WHERE c.lastName = 'Smith' AND "
+                + "c.firstName = 'John'";
 
         CriteriaQuery<Double> q = cb.createQuery(Double.class);
         Root<Order> o = q.from(Order.class);
         Join<Order, LineItem> i = o.join(Order_.lineItems);
         Join<Order, Customer> c = o.join(Order_.customer);
-        q.where(cb.and(
-            cb.equal(c.get(Customer_.lastName), "Smith"),
-            cb.equal(c.get(Customer_.firstName), "John")));
+        q.where(cb.and(cb.equal(c.get(Customer_.lastName), "Smith"), cb.equal(c.get(Customer_.firstName), "John")));
         q.select(cb.sum(i.get(LineItem_.price)));
 
         assertEquivalence(q, jpql);
@@ -553,8 +538,7 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void sizeExpression() {
-        String jpql = "SELECT SIZE(d.employees) FROM Department d "
-            + "WHERE d.name = 'Sales'";
+        String jpql = "SELECT SIZE(d.employees) FROM Department d " + "WHERE d.name = 'Sales'";
 
         CriteriaQuery<Integer> q = cb.createQuery(Integer.class);
         Root<Department> d = q.from(Department.class);
@@ -567,18 +551,19 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void caseExpression() {
         String jpql = "SELECT e.name, CASE "
-            + "WHEN e.rating = 1 THEN e.salary * 1.1 "
+                + "WHEN e.rating = 1 THEN e.salary * 1.1 "
                 + "WHEN e.rating = 2 THEN e.salary * 1.2 "
                 + "ELSE e.salary * 1.01 END "
-            + "FROM Employee e WHERE e.department.name = 'Engineering'";
+                + "FROM Employee e WHERE e.department.name = 'Engineering'";
         CriteriaQuery<?> q = cb.createQuery();
         Root<Employee> e = q.from(Employee.class);
         q.where(cb.equal(e.get(Employee_.department).get(Department_.name), "Engineering"));
-        q.multiselect(e.get(Employee_.name),
+        q.multiselect(
+                e.get(Employee_.name),
                 cb.selectCase()
-                  .when(cb.equal(e.get(Employee_.rating), 1), cb.prod(e.get(Employee_.salary), 1.1))
-                  .when(cb.equal(e.get(Employee_.rating), 2), cb.prod(e.get(Employee_.salary), 1.2))
-                  .otherwise(cb.prod(e.get(Employee_.salary), 1.01)));
+                        .when(cb.equal(e.get(Employee_.rating), 1), cb.prod(e.get(Employee_.salary), 1.1))
+                        .when(cb.equal(e.get(Employee_.rating), 2), cb.prod(e.get(Employee_.salary), 1.2))
+                        .otherwise(cb.prod(e.get(Employee_.salary), 1.01)));
 
         assertEquivalence(q, jpql);
     }
@@ -586,33 +571,31 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void expression1() {
         String jpql = "SELECT o.quantity, o.totalCost*1.08, "
-            + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
-            + "WHERE a.state = 'CA' AND a.county = 'Santa Clara'";
+                + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = 'CA' AND a.county = 'Santa Clara'";
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> cust = q.from(Customer.class);
         Join<Customer, Order> order = cust.join(Customer_.orders);
         Join<Customer, Address> address = cust.join(Customer_.address);
         q.where(cb.and(
-            cb.equal(address.get(Address_.state), "CA"),
-            cb.equal(address.get(Address_.county), "Santa Clara")));
-        q.multiselect(order.get(Order_.quantity), cb.prod(order
-                .get(Order_.totalCost), 1.08), address.get(Address_.zipCode));
+                cb.equal(address.get(Address_.state), "CA"), cb.equal(address.get(Address_.county), "Santa Clara")));
+        q.multiselect(
+                order.get(Order_.quantity), cb.prod(order.get(Order_.totalCost), 1.08), address.get(Address_.zipCode));
 
         assertEquivalence(q, jpql);
     }
 
     @Test
     void expression3() {
-        String jpql = "SELECT w.name FROM Course c JOIN c.studentWaitList w "
-            + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
+        String jpql =
+                "SELECT w.name FROM Course c JOIN c.studentWaitList w " + "WHERE c.name = 'Calculus' AND INDEX(w) = 0";
 
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<Course> course = q.from(Course.class);
         ListJoin<Course, Student> w = course.join(Course_.studentWaitList);
-        q.where(cb.and(
-            cb.equal(course.get(Course_.name), "Calculus"),
-            cb.equal(w.index(), 0))).select(w.get(Student_.name));
+        q.where(cb.and(cb.equal(course.get(Course_.name), "Calculus"), cb.equal(w.index(), 0)))
+                .select(w.get(Student_.name));
 
         assertEquivalence(q, jpql);
     }
@@ -620,18 +603,19 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void generalCaseExpression() {
         String jpql = "SELECT e.name, CASE "
-            + "WHEN e.rating = 1 THEN e.salary * 1.1 "
-            + "WHEN e.rating = 2 THEN e.salary * 1.2 ELSE e.salary * "
-            + "1.01 END "
-            + "FROM Employee e WHERE e.department.name = 'Engineering'";
+                + "WHEN e.rating = 1 THEN e.salary * 1.1 "
+                + "WHEN e.rating = 2 THEN e.salary * 1.2 ELSE e.salary * "
+                + "1.01 END "
+                + "FROM Employee e WHERE e.department.name = 'Engineering'";
         CriteriaQuery<?> q = cb.createQuery();
         Root<Employee> e = q.from(Employee.class);
         q.where(cb.equal(e.get(Employee_.department).get(Department_.name), "Engineering"));
-        q.multiselect(e.get(Employee_.name),
+        q.multiselect(
+                e.get(Employee_.name),
                 cb.selectCase()
-                  .when(cb.equal(e.get(Employee_.rating), 1), cb.prod(e.get(Employee_.salary), 1.1))
-                  .when(cb.equal(e.get(Employee_.rating), 2), cb.prod(e.get(Employee_.salary), 1.2))
-                  .otherwise(cb.prod(e.get(Employee_.salary), 1.01)));
+                        .when(cb.equal(e.get(Employee_.rating), 1), cb.prod(e.get(Employee_.salary), 1.1))
+                        .when(cb.equal(e.get(Employee_.rating), 2), cb.prod(e.get(Employee_.salary), 1.2))
+                        .otherwise(cb.prod(e.get(Employee_.salary), 1.01)));
 
         assertEquivalence(q, jpql);
     }
@@ -639,19 +623,20 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void simpleCaseExpression1() {
         String jpql = "SELECT e.name, CASE e.rating "
-            + "WHEN 1 THEN e.salary * 1.1 "
-            + "WHEN 2 THEN e.salary * 1.2 ELSE e.salary * 1.01 END "
-            + "FROM Employee e WHERE e.department.name = 'Engineering'";
+                + "WHEN 1 THEN e.salary * 1.1 "
+                + "WHEN 2 THEN e.salary * 1.2 ELSE e.salary * 1.01 END "
+                + "FROM Employee e WHERE e.department.name = 'Engineering'";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Employee> e = q.from(Employee.class);
         q.where(cb.equal(e.get(Employee_.department).get(Department_.name), "Engineering"));
         Expression<Long> salary = e.get(Employee_.salary);
-        Expression<Integer> rating  = e.get(Employee_.rating);
-        q.multiselect(e.get(Employee_.name),
-                      cb.selectCase(rating).
-                              when(1, cb.prod(salary, 1.1))
-                             .when(2, cb.prod(salary, 1.2))
-                             .otherwise(cb.prod(salary, 1.01)));
+        Expression<Integer> rating = e.get(Employee_.rating);
+        q.multiselect(
+                e.get(Employee_.name),
+                cb.selectCase(rating)
+                        .when(1, cb.prod(salary, 1.1))
+                        .when(2, cb.prod(salary, 1.2))
+                        .otherwise(cb.prod(salary, 1.01)));
 
         assertEquivalence(q, jpql);
     }
@@ -659,17 +644,15 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void simpleCaseExpression2() {
         String jpql = "SELECT e.name, CASE e.rating WHEN 1 THEN 10 "
-            + "WHEN 2 THEN 20 ELSE 30 END "
-            + "FROM Employee e WHERE e.department.name = 'Engineering'";
+                + "WHEN 2 THEN 20 ELSE 30 END "
+                + "FROM Employee e WHERE e.department.name = 'Engineering'";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Employee> e = q.from(Employee.class);
-        Expression<Integer> rating  = e.get(Employee_.rating);
+        Expression<Integer> rating = e.get(Employee_.rating);
         q.where(cb.equal(e.get(Employee_.department).get(Department_.name), "Engineering"));
-        q.multiselect(e.get(Employee_.name),
-                cb.selectCase(rating)
-                  .when(1, 10)
-                  .when(2, 20)
-                  .otherwise(30));
+        q.multiselect(
+                e.get(Employee_.name),
+                cb.selectCase(rating).when(1, 10).when(2, 20).otherwise(30));
         assertEquivalence(q, jpql);
     }
 
@@ -692,12 +675,15 @@ class TestTypesafeCriteria extends CriteriaTest {
         Parameter<Integer> param = cb.parameter(Integer.class, "stat");
         q.select(c).where(cb.equal(c.get(Customer_.status), param));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -708,16 +694,18 @@ class TestTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = q.from(Customer.class);
         Parameter<Integer> param1 = cb.parameter(Integer.class, "stat");
         Parameter<String> param2 = cb.parameter(String.class, "name");
-        q.select(c).where(cb.and(cb.equal(c.get(Customer_.status), param1),
-                cb.equal(c.get(Customer_.name), param2)));
+        q.select(c).where(cb.and(cb.equal(c.get(Customer_.status), param1), cb.equal(c.get(Customer_.name), param2)));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-                q.setParameter("name", "test");
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                        q.setParameter("name", "test");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -737,8 +725,10 @@ class TestTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = q.from(Customer.class);
         Parameter<String> paramName = cb.parameter(String.class);
         Parameter<String> paramLastName = cb.parameter(String.class);
-        q.select(c).where(cb.and(cb.equal(c.get(Customer_.lastName), paramLastName),
-                cb.equal(c.get(Customer_.name), paramName)));
+        q.select(c)
+                .where(cb.and(
+                        cb.equal(c.get(Customer_.lastName), paramLastName),
+                        cb.equal(c.get(Customer_.name), paramName)));
 
         final TypedQuery<Customer> query = em.createQuery(q);
         query.setParameter(paramName, name);
@@ -760,12 +750,15 @@ class TestTypesafeCriteria extends CriteriaTest {
         Parameter<Integer> param = cb.parameter(Integer.class, "stat");
         q.select(c).where(cb.equal(c.get(Customer_.status), param));
 
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -776,15 +769,17 @@ class TestTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = q.from(Customer.class);
         Parameter<Integer> param1 = cb.parameter(Integer.class, "stat");
         Parameter<String> param2 = cb.parameter(String.class, "name");
-        q.select(c).where(cb.and(cb.equal(c.get(Customer_.status), param1),
-                cb.equal(c.get(Customer_.name), param2)));
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("stat", 1);
-                q.setParameter("name", "test");
-            }
-        }, q, jpql);
+        q.select(c).where(cb.and(cb.equal(c.get(Customer_.status), param1), cb.equal(c.get(Customer_.name), param2)));
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("stat", 1);
+                        q.setParameter("name", "test");
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
@@ -799,29 +794,28 @@ class TestTypesafeCriteria extends CriteriaTest {
         final List vals = new ArrayList();
         vals.add(1);
         vals.add(2);
-        assertEquivalence(new QueryDecorator() {
-            @Override
-            public void decorate(Query q) {
-                q.setParameter("coll", vals);
-            }
-        }, q, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setParameter("coll", vals);
+                    }
+                },
+                q,
+                jpql);
     }
 
     @Test
     void selectList1() {
         String jpql = "SELECT v.location.street, KEY(i).title, VALUE(i) FROM "
-            + "VideoStore v JOIN v.videoInventory i WHERE v.location.zipCode = "
-            + "'94301' AND VALUE(i) > 0";
+                + "VideoStore v JOIN v.videoInventory i WHERE v.location.zipCode = "
+                + "'94301' AND VALUE(i) > 0";
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<VideoStore> v = q.from(VideoStore.class);
         MapJoin<VideoStore, Movie, Integer> i = v.join(VideoStore_.videoInventory);
-        q.where(cb.and(
-        cb.equal(v.get(VideoStore_.location).get(Address_.zipCode), "94301"),
-        cb.gt(i.value(), 0)));
-        q.multiselect(v.get(VideoStore_.location).get(Address_.street),
-                i.key().get(Movie_.title),
-                i.value());
+        q.where(cb.and(cb.equal(v.get(VideoStore_.location).get(Address_.zipCode), "94301"), cb.gt(i.value(), 0)));
+        q.multiselect(v.get(VideoStore_.location).get(Address_.street), i.key().get(Movie_.title), i.value());
 
         assertEquivalence(q, jpql);
     }
@@ -840,16 +834,14 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void constructorInProjection() {
         String jpql = "SELECT NEW CustomerDetails(c.id, c.status, o.quantity) "
-                    + "FROM Customer c JOIN c.orders o WHERE o.quantity > 100";
+                + "FROM Customer c JOIN c.orders o WHERE o.quantity > 100";
 
         CriteriaQuery<CustomerDetails> q = cb.createQuery(CustomerDetails.class);
         Root<Customer> c = q.from(Customer.class);
         SetJoin<Customer, Order> o = c.join(Customer_.orders);
         q.where(cb.gt(o.get(Order_.quantity), 100));
-        q.select(cb.construct(CustomerDetails.class,
-                            c.get(Customer_.id),
-                            c.get(Customer_.status),
-                            o.get(Order_.quantity)));
+        q.select(cb.construct(
+                CustomerDetails.class, c.get(Customer_.id), c.get(Customer_.status), o.get(Order_.quantity)));
 
         assertEquivalence(q, jpql);
     }
@@ -857,36 +849,30 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void multipleConstructorInProjection() {
         String jpql = "SELECT NEW CustomerDetails(c.id, c.status), "
-                    + "NEW CustomerFullName(c.firstName, c.lastName) "
-                    + "FROM Customer c";
+                + "NEW CustomerFullName(c.firstName, c.lastName) "
+                + "FROM Customer c";
 
         CriteriaQuery<?> q = cb.createQuery();
         Root<Customer> c = q.from(Customer.class);
-        q.multiselect(cb.construct(CustomerDetails.class,
-                             c.get(Customer_.id),
-                             c.get(Customer_.status)),
-                cb.construct(CustomerFullName.class,
-                             c.get(Customer_.firstName),
-                             c.get(Customer_.lastName))
-        );
+        q.multiselect(
+                cb.construct(CustomerDetails.class, c.get(Customer_.id), c.get(Customer_.status)),
+                cb.construct(CustomerFullName.class, c.get(Customer_.firstName), c.get(Customer_.lastName)));
         em.createQuery(q).getResultList();
 
         // assertEquivalence(q, jpql);
     }
 
-
     @Test
     void subqueries1() {
         String jpql = "SELECT goodCustomer FROM Customer goodCustomer WHERE "
-            + "goodCustomer.balanceOwed < (SELECT AVG(c.balanceOwed) "
-            + " FROM "
-            + "Customer c)";
+                + "goodCustomer.balanceOwed < (SELECT AVG(c.balanceOwed) "
+                + " FROM "
+                + "Customer c)";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> goodCustomer = q.from(Customer.class);
         Subquery<Double> sq = q.subquery(Double.class);
         Root<Customer> c = sq.from(Customer.class);
-        q.where(cb.lt(goodCustomer.get(Customer_.balanceOwed), sq.select(cb
-                .avg(c.get(Customer_.balanceOwed)))));
+        q.where(cb.lt(goodCustomer.get(Customer_.balanceOwed), sq.select(cb.avg(c.get(Customer_.balanceOwed)))));
         q.select(goodCustomer);
 
         assertEquivalence(q, jpql);
@@ -895,8 +881,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void subqueries2() {
         String jpql = "SELECT DISTINCT emp FROM Employee emp WHERE EXISTS ("
-            + "SELECT spouseEmp FROM Employee spouseEmp WHERE spouseEmp ="
-            + " emp.spouse)";
+                + "SELECT spouseEmp FROM Employee spouseEmp WHERE spouseEmp ="
+                + " emp.spouse)";
         CriteriaQuery<Employee> q = cb.createQuery(Employee.class);
         Root<Employee> emp = q.from(Employee.class);
         Subquery<Employee> sq = q.subquery(Employee.class);
@@ -912,16 +898,15 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void subqueries3() {
         String jpql = "SELECT emp FROM Employee emp WHERE emp.salary > ALL ("
-            + "SELECT m.salary FROM Manager m WHERE m.department = "
-            + "emp.department)";
+                + "SELECT m.salary FROM Manager m WHERE m.department = "
+                + "emp.department)";
         CriteriaQuery<Employee> q = cb.createQuery(Employee.class);
         Root<Employee> emp = q.from(Employee.class);
         q.select(emp);
         Subquery<BigDecimal> sq = q.subquery(BigDecimal.class);
         Root<Manager> m = sq.from(Manager.class);
         sq.select(m.get(Manager_.salary));
-        sq.where(cb.equal(m.get(Manager_.department), emp
-                .get(Employee_.department)));
+        sq.where(cb.equal(m.get(Manager_.department), emp.get(Employee_.department)));
         q.where(cb.gt(emp.get(Employee_.salary), cb.all(sq)));
 
         assertEquivalence(q, jpql);
@@ -929,8 +914,7 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void subqueries4() {
-        String jpql = "SELECT c FROM Customer c WHERE "
-            + "(SELECT COUNT(o) FROM c.orders o) > 10";
+        String jpql = "SELECT c FROM Customer c WHERE " + "(SELECT COUNT(o) FROM c.orders o) > 10";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c1 = q.from(Customer.class);
         q.select(c1);
@@ -944,8 +928,8 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void subqueries5() {
-        String jpql = "SELECT o FROM Order o WHERE 10000 < ALL ("
-            + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o WHERE 10000 < ALL (" + "SELECT a.balance FROM o.customer c JOIN c.accounts a)";
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
         q.select(o);
@@ -961,8 +945,8 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void subqueries6() {
-        String jpql = "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < "
-            + "ALL (SELECT a.balance FROM c.accounts a)";
+        String jpql =
+                "SELECT o FROM Order o JOIN o.customer c WHERE 10000 < " + "ALL (SELECT a.balance FROM c.accounts a)";
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Order> o = q.from(Order.class);
         q.select(o);
@@ -979,13 +963,12 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void groupByAndHaving() {
         String jpql = "SELECT c.status, AVG(c.filledOrderCount), COUNT(c) FROM "
-            + "Customer c GROUP BY c.status HAVING c.status IN (1, 2)";
+                + "Customer c GROUP BY c.status HAVING c.status IN (1, 2)";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
         q.groupBy(c.get(Customer_.status));
         q.having(cb.in(c.get(Customer_.status)).value(1).value(2));
-        q.multiselect(c.get(Customer_.status), cb.avg(c
-                .get(Customer_.filledOrderCount)), cb.count(c));
+        q.multiselect(c.get(Customer_.status), cb.avg(c.get(Customer_.filledOrderCount)), cb.count(c));
 
         assertEquivalence(q, jpql);
     }
@@ -993,15 +976,14 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void ordering1() {
         String jpql = "SELECT o FROM Customer c JOIN c.orders o "
-            + "JOIN c.address a WHERE a.state = 'CA' ORDER BY o.quantity DESC, "
-            + "o.totalCost";
+                + "JOIN c.address a WHERE a.state = 'CA' ORDER BY o.quantity DESC, "
+                + "o.totalCost";
         CriteriaQuery<Order> q = cb.createQuery(Order.class);
         Root<Customer> c = q.from(Customer.class);
         Join<Customer, Order> o = c.join(Customer_.orders);
         Join<Customer, Address> a = c.join(Customer_.address);
         q.where(cb.equal(a.get(Address_.state), "CA"));
-        q.orderBy(cb.desc(o.get(Order_.quantity)), cb.asc(o
-                .get(Order_.totalCost)));
+        q.orderBy(cb.desc(o.get(Order_.quantity)), cb.asc(o.get(Order_.totalCost)));
         q.select(o);
 
         assertEquivalence(q, jpql);
@@ -1010,15 +992,14 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void ordering2() {
         String jpql = "SELECT o.quantity, a.zipCode FROM Customer c "
-            + "JOIN c.orders o JOIN c.address a WHERE a.state = 'CA' "
-            + "ORDER BY o.quantity, a.zipCode";
+                + "JOIN c.orders o JOIN c.address a WHERE a.state = 'CA' "
+                + "ORDER BY o.quantity, a.zipCode";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
         Join<Customer, Order> o = c.join(Customer_.orders);
         Join<Customer, Address> a = c.join(Customer_.address);
         q.where(cb.equal(a.get(Address_.state), "CA"));
-        q.orderBy(cb.asc(o.get(Order_.quantity)), cb.asc(a
-                .get(Address_.zipCode)));
+        q.orderBy(cb.asc(o.get(Order_.quantity)), cb.asc(a.get(Address_.zipCode)));
         q.multiselect(o.get(Order_.quantity), a.get(Address_.zipCode));
 
         assertEquivalence(q, jpql);
@@ -1027,19 +1008,17 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void ordering3() {
         String jpql = "SELECT o.quantity, o.totalCost * 1.08 AS taxedCost, "
-            + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
-            + "WHERE a.state = 'CA' AND a.county = 'Santa Clara' "
-            + "ORDER BY o.quantity, taxedCost, a.zipCode";
+                + "a.zipCode FROM Customer c JOIN c.orders o JOIN c.address a "
+                + "WHERE a.state = 'CA' AND a.county = 'Santa Clara' "
+                + "ORDER BY o.quantity, taxedCost, a.zipCode";
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
         Join<Customer, Order> o = c.join(Customer_.orders);
         Join<Customer, Address> a = c.join(Customer_.address);
-        Expression<Double> taxedCost = (Expression<Double>)cb.prod(o.get(Order_.totalCost), 1.08).alias("taxedCost");
-        q.where(cb.equal(a.get(Address_.state), "CA"),
-                cb.equal(a.get(Address_.county), "Santa Clara"));
-        q.orderBy(cb.asc(o.get(Order_.quantity)),
-                cb.asc(taxedCost),
-                cb.asc(a.get(Address_.zipCode)));
+        Expression<Double> taxedCost =
+                (Expression<Double>) cb.prod(o.get(Order_.totalCost), 1.08).alias("taxedCost");
+        q.where(cb.equal(a.get(Address_.state), "CA"), cb.equal(a.get(Address_.county), "Santa Clara"));
+        q.orderBy(cb.asc(o.get(Order_.quantity)), cb.asc(taxedCost), cb.asc(a.get(Address_.zipCode)));
         q.multiselect(o.get(Order_.quantity), taxedCost, a.get(Address_.zipCode));
 
         assertEquivalence(q, jpql);
@@ -1050,8 +1029,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         String jpql = "SELECT c FROM Customer c ORDER BY c.name DESC, c.status";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Customer> c = q.from(Customer.class);
-        q.orderBy(cb.desc(c.get(Customer_.name)),
-                  cb.asc(c.get(Customer_.status)));
+        q.orderBy(cb.desc(c.get(Customer_.name)), cb.asc(c.get(Customer_.status)));
         q.select(c);
 
         assertEquivalence(q, jpql);
@@ -1063,10 +1041,8 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
-        q.orderBy(cb.desc(c.get(Customer_.name)), cb.asc(c
-                .get(Customer_.status)));
-        q.multiselect(c.get(Customer_.firstName), c.get(Customer_.lastName), c
-                .get(Customer_.balanceOwed));
+        q.orderBy(cb.desc(c.get(Customer_.name)), cb.asc(c.get(Customer_.status)));
+        q.multiselect(c.get(Customer_.firstName), c.get(Customer_.lastName), c.get(Customer_.balanceOwed));
 
         assertEquivalence(q, jpql);
     }
@@ -1082,10 +1058,10 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Tuple> q = cb.createTupleQuery();
         Root<Customer> c = q.from(Customer.class);
-        q.multiselect(cb.function("CURRENT_USER", String.class, (Expression<?>[])null), c.get(Customer_.balanceOwed));
+        q.multiselect(cb.function("CURRENT_USER", String.class, (Expression<?>[]) null), c.get(Customer_.balanceOwed));
 
         executeAndCompareSQL(q, sql);
-//        assertEquivalence(q, jpql);
+        //        assertEquivalence(q, jpql);
     }
 
     @Test
@@ -1097,7 +1073,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         q.multiselect(cb.function("MAX", Integer.class, c.get(Customer_.balanceOwed)));
 
         assertEquivalence(q, jpql);
-
     }
 
     @Test
@@ -1108,8 +1083,10 @@ class TestTypesafeCriteria extends CriteriaTest {
             // @AllowFailure
             // TODO - Skip executing this until OPENJPA-16xx is fixed, as CriteriaBuilder always
             // generates JPQL with MOD(,) instead of using "%" for Microsoft SQL Server
-            getEntityManagerFactory().getConfiguration().getLog("test").warn(
-                "SKIPPING testFunctionWithTwoArgument() for SQLServer");
+            getEntityManagerFactory()
+                    .getConfiguration()
+                    .getLog("test")
+                    .warn("SKIPPING testFunctionWithTwoArgument() for SQLServer");
             return;
         }
 
@@ -1118,21 +1095,22 @@ class TestTypesafeCriteria extends CriteriaTest {
         q.multiselect(cb.function("MOD", Integer.class, c.get(Customer_.balanceOwed), cb.literal(10)));
 
         assertEquivalence(q, jpql);
-
     }
 
     @Test
     void functionWithFunctionArgumentInOrderBy() {
         String jpql = "SELECT MOD(c.balanceOwed,10) FROM Customer c WHERE LENGTH(c.name)>3 ORDER BY LENGTH(c.name)";
-        String sql = "SELECT MOD(t0.balanceOwed, ?), LENGTH(t0.name) FROM CR_CUST t0 WHERE (LENGTH(t0.name) > ?) " +
-                     "ORDER BY LENGTH(t0.name) ASC";
+        String sql = "SELECT MOD(t0.balanceOwed, ?), LENGTH(t0.name) FROM CR_CUST t0 WHERE (LENGTH(t0.name) > ?) "
+                + "ORDER BY LENGTH(t0.name) ASC";
 
         if (getDictionary().supportsModOperator) {
             // @AllowFailure
             // TODO - Skip executing this until OPENJPA-16xx is fixed, as CriteriaBuilder always
             // generates JPQL with MOD(,) instead of using "%" for Microsoft SQL Server
-            getEntityManagerFactory().getConfiguration().getLog("test").warn(
-            "SKIPPING testFunctionWithFunctionArgumentInOrderBy() for SQLServer");
+            getEntityManagerFactory()
+                    .getConfiguration()
+                    .getLog("test")
+                    .warn("SKIPPING testFunctionWithFunctionArgumentInOrderBy() for SQLServer");
             return;
         }
 
@@ -1144,16 +1122,15 @@ class TestTypesafeCriteria extends CriteriaTest {
         q.orderBy(cb.asc(nameLength));
 
         executeAndCompareSQL(q, sql);
-
     }
 
     @Test
     void keys1() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
-            "((t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
-            + "AND t1.photos_KEY IS NOT NULL)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE "
+                + "((t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
+                + "AND t1.photos_KEY IS NOT NULL)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1172,9 +1149,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys2() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
-            "(t1.photos_KEY IN (?, ?, ?, ?, ?))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " + "(t1.photos_KEY IN (?, ?, ?, ?, ?))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1193,8 +1169,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys3() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (1 <> 1)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (1 <> 1)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1213,8 +1189,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys4() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 5)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 5)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1233,10 +1209,10 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys5() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
-            "(NOT (t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
-            + "AND t1.photos_KEY IS NOT NULL)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE "
+                + "(NOT (t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ? OR t1.photos_KEY = ?) "
+                + "AND t1.photos_KEY IS NOT NULL)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1255,9 +1231,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys6() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
-            "(NOT (t1.photos_KEY IN (?, ?, ?, ?, ?)))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " + "(NOT (t1.photos_KEY IN (?, ?, ?, ?, ?)))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1276,8 +1251,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys7() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (1 <> 1))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (1 <> 1))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1296,8 +1271,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void keys8() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 4)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 4)";
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
         MapJoin<Item, String, Photo> photo = item.join(Item_.photos);
@@ -1315,10 +1290,10 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values1() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE " +
-            "((t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ?) "
-            + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE "
+                + "((t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ? OR t1.VALUE_ID = ?) "
+                + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1337,8 +1312,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values2() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (t1.VALUE_ID IN (?, ?, ?, ?, ?))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (t1.VALUE_ID IN (?, ?, ?, ?, ?))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1357,8 +1332,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values3() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (1 <> 1)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (1 <> 1)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1377,8 +1352,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void value4() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 5)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 5)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1397,12 +1372,12 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values5() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE "
-            + "(0 = (SELECT COUNT(*) FROM CR_ITEM_photos t3 WHERE "
-            + "(t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ?) "
-            + "AND t0.id = t1.ITEM_ID) "
-            + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE "
+                + "(0 = (SELECT COUNT(*) FROM CR_ITEM_photos t3 WHERE "
+                + "(t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ? OR t3.VALUE_ID = ?) "
+                + "AND t0.id = t1.ITEM_ID) "
+                + "AND 0 < (SELECT COUNT(*) FROM CR_ITEM_photos WHERE CR_ITEM_photos.ITEM_ID = t0.id))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1421,8 +1396,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values6() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (t1.VALUE_ID IN (?, ?, ?, ?, ?)))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (t1.VALUE_ID IN (?, ?, ?, ?, ?)))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1441,8 +1416,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void values7() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (1 <> 1))";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (NOT (1 <> 1))";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1461,8 +1436,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     @Test
     void value8() {
         String sql = "SELECT t0.name, t2.id, t2.label FROM CR_ITEM t0 "
-            + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
-            + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 4)";
+                + "INNER JOIN CR_ITEM_photos t1 ON t0.id = t1.ITEM_ID "
+                + "INNER JOIN CR_PHT t2 ON t1.VALUE_ID = t2.id WHERE (5 = 4)";
 
         CriteriaQuery<Customer> q = cb.createQuery(Customer.class);
         Root<Item> item = q.from(Item.class);
@@ -1491,23 +1466,38 @@ class TestTypesafeCriteria extends CriteriaTest {
         em.getTransaction().commit();
 
         em.getTransaction().begin();
-        Student s1 = new Student(); s1.setName("S1");
-        Student s2 = new Student(); s2.setName("S2");
-        Student s3 = new Student(); s3.setName("S3");
-        Student s4 = new Student(); s4.setName("S4");
-        Semester sm1 = new Semester(); sm1.setName("Summer");
-        Semester sm2 = new Semester(); sm2.setName("Fall");
-        Course c1 = new Course(); c1.setName("C1");
-        Course c2 = new Course(); c2.setName("C2");
+        Student s1 = new Student();
+        s1.setName("S1");
+        Student s2 = new Student();
+        s2.setName("S2");
+        Student s3 = new Student();
+        s3.setName("S3");
+        Student s4 = new Student();
+        s4.setName("S4");
+        Semester sm1 = new Semester();
+        sm1.setName("Summer");
+        Semester sm2 = new Semester();
+        sm2.setName("Fall");
+        Course c1 = new Course();
+        c1.setName("C1");
+        Course c2 = new Course();
+        c2.setName("C2");
 
-        s1.addToEnrollment(c1, sm1); s1.addToEnrollment(c2, sm2);
-        s2.addToEnrollment(c2, sm1); s2.addToEnrollment(c1, sm2);
-                                     s3.addToEnrollment(c1, sm2);
+        s1.addToEnrollment(c1, sm1);
+        s1.addToEnrollment(c2, sm2);
+        s2.addToEnrollment(c2, sm1);
+        s2.addToEnrollment(c1, sm2);
+        s3.addToEnrollment(c1, sm2);
         s4.addToEnrollment(c2, sm1);
 
-        em.persist(s1); em.persist(s2); em.persist(s3); em.persist(s4);
-        em.persist(c1); em.persist(c2);
-        em.persist(sm1); em.persist(sm2);
+        em.persist(s1);
+        em.persist(s2);
+        em.persist(s3);
+        em.persist(s4);
+        em.persist(c1);
+        em.persist(c2);
+        em.persist(sm1);
+        em.persist(sm2);
         em.getTransaction().commit();
 
         String jpql = "select s from Student s JOIN s.enrollment e where KEY(e).name=:name";
@@ -1515,10 +1505,10 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         CriteriaQuery<Student> q = cb.createQuery(Student.class);
         Root<Student> s = q.from(Student.class);
-        Join<Map<Course,Semester>,Course> c = ((Joins.Map)s.join(Student_.enrollment)).joinKey();
+        Join<Map<Course, Semester>, Course> c = ((Joins.Map) s.join(Student_.enrollment)).joinKey();
         q.where(cb.equal(c.get(Course_.name), cb.parameter(String.class, "name")));
 
-        List<Student> cResult = em.createQuery(q).setParameter("name","C1").getResultList();
+        List<Student> cResult = em.createQuery(q).setParameter("name", "C1").getResultList();
 
         assertFalse(jResult.isEmpty());
         assertEquals(cResult.size(), jResult.size());
@@ -1534,7 +1524,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         OpenJPACriteriaQuery<Double> c = cb.createQuery(Double.class);
         Root<Account> account = c.from(Account.class);
         Expression<Double> original = cb.avg(account.get(Account_.balance));
-        Expression<Double> aliased = (Expression<Double>)original.alias("x");
+        Expression<Double> aliased = (Expression<Double>) original.alias("x");
         c.orderBy(cb.asc(aliased));
         assertSame(original, aliased);
         assertEquals("x", aliased.getAlias());
@@ -1606,29 +1596,31 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void groupByOnMaxResult() {
-        String jpql = "SELECT c.address.country, count(c) from Customer c GROUP BY c.address.country " +
-                      "HAVING COUNT(c.address.country)>3";
+        String jpql = "SELECT c.address.country, count(c) from Customer c GROUP BY c.address.country "
+                + "HAVING COUNT(c.address.country)>3";
 
         CriteriaQuery<Object[]> c = cb.createQuery(Object[].class);
         Root<Customer> customer = c.from(Customer.class);
         Path<String> country = customer.get(Customer_.address).get(Address_.country);
-        c.multiselect(country, cb.count(customer))
-         .groupBy(country)
-         .having(cb.gt(cb.count(country), 3));
+        c.multiselect(country, cb.count(customer)).groupBy(country).having(cb.gt(cb.count(country), 3));
 
-        assertEquivalence(new QueryDecorator(){
-            @Override
-            public void decorate(Query q) {
-                q.setMaxResults(20);
-            }
-        }, c, jpql);
+        assertEquivalence(
+                new QueryDecorator() {
+                    @Override
+                    public void decorate(Query q) {
+                        q.setMaxResults(20);
+                    }
+                },
+                c,
+                jpql);
     }
 
     @Test
     void emptyAnd() {
         CriteriaQuery<Order> c = cb.createQuery(Order.class);
         Root<Order> order = c.from(Order.class);
-        c.where(cb.and(cb.not(cb.equal(order.get(Order_.customer).get(Customer_.name), "Robert E. Bissett")),
+        c.where(cb.and(
+                cb.not(cb.equal(order.get(Order_.customer).get(Customer_.name), "Robert E. Bissett")),
                 cb.isTrue(cb.conjunction())));
         em.createQuery(c).getResultList();
     }
@@ -1637,7 +1629,8 @@ class TestTypesafeCriteria extends CriteriaTest {
     void emptyOr() {
         CriteriaQuery<Order> c = cb.createQuery(Order.class);
         Root<Order> order = c.from(Order.class);
-        c.where(cb.and(cb.not(cb.equal(order.get(Order_.customer).get(Customer_.name), "Robert E. Bissett")),
+        c.where(cb.and(
+                cb.not(cb.equal(order.get(Order_.customer).get(Customer_.name), "Robert E. Bissett")),
                 cb.isTrue(cb.disjunction())));
         em.createQuery(c).getResultList();
     }
@@ -1647,12 +1640,11 @@ class TestTypesafeCriteria extends CriteriaTest {
         CriteriaQuery cquery = cb.createQuery();
         Root<Customer> customer = cquery.from(Customer.class);
 
-        //Get Metamodel from Root
+        // Get Metamodel from Root
         EntityType<Customer> Customer_ = customer.getModel();
 
         cquery.where(cb.equal(
-                customer.get(Customer_.getSingularAttribute("name", String.class)),
-                cb.nullLiteral(String.class)));
+                customer.get(Customer_.getSingularAttribute("name", String.class)), cb.nullLiteral(String.class)));
 
         Query q = em.createQuery(cquery);
     }
@@ -1679,7 +1671,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         assertEquivalence(c, jpql);
     }
 
-
     @Test
     void sizeReturnsInteger() {
         String jpql = "select SIZE(c.accounts) from Customer c";
@@ -1688,7 +1679,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         c.select(cb.size(customer.get(Customer_.accounts)));
 
         assertEquivalence(c, jpql);
-
     }
 
     @Test
@@ -1698,18 +1688,20 @@ class TestTypesafeCriteria extends CriteriaTest {
         CriteriaQuery<Order> cquery = cb.createQuery(Order.class);
         Root<Order> order = cquery.from(Order.class);
 
-       EntityType<Order> Order_ = order.getModel();
-       EntityType<Customer> Customer_ = mm.entity(Customer.class);
-       cquery.where(cb.and(cb.equal(
-         order.get(Order_.getSingularAttribute("customer", Customer.class))
-                  .get(Customer_.getSingularAttribute("name", String.class)), "Robert E. Bissett"),
-         cb.isFalse(cb.disjunction())));
+        EntityType<Order> Order_ = order.getModel();
+        EntityType<Customer> Customer_ = mm.entity(Customer.class);
+        cquery.where(cb.and(
+                cb.equal(
+                        order.get(Order_.getSingularAttribute("customer", Customer.class))
+                                .get(Customer_.getSingularAttribute("name", String.class)),
+                        "Robert E. Bissett"),
+                cb.isFalse(cb.disjunction())));
 
-       cquery.distinct(true);
+        cquery.distinct(true);
 
-       Query q = em.createQuery(cquery);
+        Query q = em.createQuery(cquery);
 
-       List result = q.getResultList();
+        List result = q.getResultList();
     }
 
     @Test
@@ -1729,7 +1721,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<Time> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(Time.class, result, result.getClass() + " not instance of Time");
-
     }
 
     @Test
@@ -1749,7 +1740,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<Date> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(Date.class, result, result.getClass() + " not instance of Date");
-
     }
 
     @Test
@@ -1769,7 +1759,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<Timestamp> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(Timestamp.class, result, result.getClass() + " not instance of Timestamp");
-
     }
 
     @Test
@@ -1789,7 +1778,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<LocalDateTime> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(LocalDateTime.class, result, result.getClass() + " not instance of LocalDateTime");
-
     }
 
     @Test
@@ -1809,7 +1797,6 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<LocalTime> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(LocalTime.class, result, result.getClass() + " not instance of LocalTime");
-
     }
 
     @Test
@@ -1829,24 +1816,22 @@ class TestTypesafeCriteria extends CriteriaTest {
         TypedQuery<LocalDate> tq = em.createQuery(cquery);
         Object result = tq.getSingleResult();
         assertInstanceOf(LocalDate.class, result, result.getClass() + " not instance of LocalDate");
-
     }
 
-
-//    @Test
-//    void inMemoryAccessPath() {
-//        em.getTransaction().begin();
-//        // must have new/dirty managed instances to exercise the code path
-//        em.persist(new Customer());
-//        CriteriaQuery<Customer> cquery = cb.createQuery(Customer.class);
-//        Root<Customer> customer = cquery.from(Customer.class);
-//        Fetch<Customer, Account> c = customer.fetch("accounts", JoinType.LEFT);
-//        cquery.where(cb.like(customer.<String>get("firstName"), "a%")).select(customer).distinct(true);
-//        TypedQuery<Customer> tquery = em.createQuery(cquery);
-//        tquery.setMaxResults(3);
-//        List<Customer> result = tquery.getResultList();
-//
-//    }
+    //    @Test
+    //    void inMemoryAccessPath() {
+    //        em.getTransaction().begin();
+    //        // must have new/dirty managed instances to exercise the code path
+    //        em.persist(new Customer());
+    //        CriteriaQuery<Customer> cquery = cb.createQuery(Customer.class);
+    //        Root<Customer> customer = cquery.from(Customer.class);
+    //        Fetch<Customer, Account> c = customer.fetch("accounts", JoinType.LEFT);
+    //        cquery.where(cb.like(customer.<String>get("firstName"), "a%")).select(customer).distinct(true);
+    //        TypedQuery<Customer> tquery = em.createQuery(cquery);
+    //        tquery.setMaxResults(3);
+    //        List<Customer> result = tquery.getResultList();
+    //
+    //    }
 
     @Test
     void literalInProjection() {
@@ -1868,8 +1853,10 @@ class TestTypesafeCriteria extends CriteriaTest {
             // @AllowFailure
             // TODO - Skipping for MSSQL & Sybase, as the calculation result has a precision larger than 38
             // params=(BigDecimal) 10.3259699999999998709654391859658062458038330078125
-            getEntityManagerFactory().getConfiguration().getLog("test").warn(
-                "SKIPPING testBigDecimalConversion() for SQLServer & Sybase");
+            getEntityManagerFactory()
+                    .getConfiguration()
+                    .getLog("test")
+                    .warn("SKIPPING testBigDecimalConversion() for SQLServer & Sybase");
             return;
         }
 
@@ -1885,7 +1872,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         Root<Customer> c = cq.from(Customer.class);
         cq.select(cb.toBigDecimal(cb.prod(c.get(Customer_.accountNum), new BigDecimal(10.32597))));
         cq.where(cb.equal(c.get(Customer_.id), cid));
-        //assertEquivalence(cq, jpql);
+        // assertEquivalence(cq, jpql);
 
         List<BigDecimal> result = em.createQuery(cq).getResultList();
         assertFalse(result.isEmpty());
@@ -1904,24 +1891,7 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void left() {
-    	String jpql = "select p from Person p where left(p.name, 4) = 'John'";
-        em.getTransaction().begin();
-        Person p = new Person();
-        p.setName("John Fitzgerald Doe");
-        em.persist(p);
-        em.getTransaction().commit();
-
-    	CriteriaQuery<Person> cq = cb.createQuery(Person.class);
-    	Root<Person> c = cq.from(Person.class);
-    	cq.where(cb.equal(cb.left(c.get("name"), 4), "John"));
-    	em.createQuery(cq).getResultList();
-
-    	assertEquivalence(cq, jpql);
-    }
-
-    @Test
-    void right() {
-    	String jpql = "select p from Person p where RIGHT(p.name, 3) = 'Doe'";
+        String jpql = "select p from Person p where left(p.name, 4) = 'John'";
         em.getTransaction().begin();
         Person p = new Person();
         p.setName("John Fitzgerald Doe");
@@ -1929,11 +1899,28 @@ class TestTypesafeCriteria extends CriteriaTest {
         em.getTransaction().commit();
 
         CriteriaQuery<Person> cq = cb.createQuery(Person.class);
-    	Root<Person> c = cq.from(Person.class);
-    	cq.where(cb.equal(cb.right(c.get("name"), 3), "Doe"));
-    	em.createQuery(cq).getResultList();
+        Root<Person> c = cq.from(Person.class);
+        cq.where(cb.equal(cb.left(c.get("name"), 4), "John"));
+        em.createQuery(cq).getResultList();
 
-    	assertEquivalence(cq, jpql);
+        assertEquivalence(cq, jpql);
+    }
+
+    @Test
+    void right() {
+        String jpql = "select p from Person p where RIGHT(p.name, 3) = 'Doe'";
+        em.getTransaction().begin();
+        Person p = new Person();
+        p.setName("John Fitzgerald Doe");
+        em.persist(p);
+        em.getTransaction().commit();
+
+        CriteriaQuery<Person> cq = cb.createQuery(Person.class);
+        Root<Person> c = cq.from(Person.class);
+        cq.where(cb.equal(cb.right(c.get("name"), 3), "Doe"));
+        em.createQuery(cq).getResultList();
+
+        assertEquivalence(cq, jpql);
     }
 
     @Test
@@ -1949,13 +1936,16 @@ class TestTypesafeCriteria extends CriteriaTest {
         ParameterExpression<Integer> len = cb.parameter(Integer.class, "len");
         ParameterExpression<String> str = cb.parameter(String.class, "str");
         cq.multiselect(cb.left(c.get("name"), 100), cb.right(c.get("name"), 100));
-        cq.where(cb.equal(cb.left(str, 4), cb.left(c.get("name"), 4)),
-            cb.equal(cb.right(cb.literal("Jane Doe"), 3), cb.right(c.get("name"), 3)),
-            cb.equal(cb.left(c.get("name"), len), "John"),
-            cb.equal(cb.right(c.get("name"), len), " Doe"));
+        cq.where(
+                cb.equal(cb.left(str, 4), cb.left(c.get("name"), 4)),
+                cb.equal(cb.right(cb.literal("Jane Doe"), 3), cb.right(c.get("name"), 3)),
+                cb.equal(cb.left(c.get("name"), len), "John"),
+                cb.equal(cb.right(c.get("name"), len), " Doe"));
 
-        List<Object[]> result = em.createQuery(cq).setParameter("len", 4).setParameter("str", "John Smith")
-            .getResultList();
+        List<Object[]> result = em.createQuery(cq)
+                .setParameter("len", 4)
+                .setParameter("str", "John Smith")
+                .getResultList();
         assertFalse(result.isEmpty());
         for (Object[] row : result) {
             assertEquals("John Fitzgerald Doe", row[0]);
@@ -1965,10 +1955,10 @@ class TestTypesafeCriteria extends CriteriaTest {
 
     @Test
     void replace() {
-    	if (getDictionary() instanceof DerbyDictionary) {
-    		// TODO Derby DB does not support LEFT, RIGHT or REPLACE functions
-    		return;
-    	}
+        if (getDictionary() instanceof DerbyDictionary) {
+            // TODO Derby DB does not support LEFT, RIGHT or REPLACE functions
+            return;
+        }
         em.getTransaction().begin();
         Person p = new Person();
         p.setName("John Fitzgerald Doe");
@@ -1977,11 +1967,11 @@ class TestTypesafeCriteria extends CriteriaTest {
 
         String jpql = "select p from Person p where REPLACE(p.name, 'ohn', 'ack') = 'Jack Fitzgerald Doe'";
         CriteriaQuery<Person> cq = cb.createQuery(Person.class);
-    	Root<Person> c = cq.from(Person.class);
-    	cq.where(cb.equal(cb.replace(c.get("name"), "ohn", "ack"), "Jack Fitzgerald Doe"));
-    	em.createQuery(cq).getResultList();
+        Root<Person> c = cq.from(Person.class);
+        cq.where(cb.equal(cb.replace(c.get("name"), "ohn", "ack"), "Jack Fitzgerald Doe"));
+        em.createQuery(cq).getResultList();
 
-    	assertEquivalence(cq, jpql);
+        assertEquivalence(cq, jpql);
     }
 
     /**
@@ -1994,13 +1984,11 @@ class TestTypesafeCriteria extends CriteriaTest {
     void criteriaUnion() {
         CriteriaQuery<String> q1 = cb.createQuery(String.class);
         Root<CompUser> r1 = q1.from(CompUser.class);
-        q1.select(r1.<String>get("name"))
-            .where(cb.gt(r1.<Integer>get("age"), 30));
+        q1.select(r1.<String>get("name")).where(cb.gt(r1.<Integer>get("age"), 30));
 
         CriteriaQuery<String> q2 = cb.createQuery(String.class);
         Root<CompUser> r2 = q2.from(CompUser.class);
-        q2.select(r2.<String>get("name"))
-            .where(cb.equal(r2.get("name"), "Ugo"));
+        q2.select(r2.<String>get("name")).where(cb.equal(r2.get("name"), "Ugo"));
 
         jakarta.persistence.criteria.CriteriaSelect<String> union = cb.union(q1, q2);
         assertNotNull(em.createQuery(union).getResultList());
@@ -2010,13 +1998,11 @@ class TestTypesafeCriteria extends CriteriaTest {
     void criteriaUnionAll() {
         CriteriaQuery<String> q1 = cb.createQuery(String.class);
         Root<CompUser> r1 = q1.from(CompUser.class);
-        q1.select(r1.<String>get("name"))
-            .where(cb.gt(r1.<Integer>get("age"), 25));
+        q1.select(r1.<String>get("name")).where(cb.gt(r1.<Integer>get("age"), 25));
 
         CriteriaQuery<String> q2 = cb.createQuery(String.class);
         Root<CompUser> r2 = q2.from(CompUser.class);
-        q2.select(r2.<String>get("name"))
-            .where(cb.gt(r2.<Integer>get("age"), 30));
+        q2.select(r2.<String>get("name")).where(cb.gt(r2.<Integer>get("age"), 30));
 
         jakarta.persistence.criteria.CriteriaSelect<String> unionAll = cb.unionAll(q1, q2);
         assertNotNull(em.createQuery(unionAll).getResultList());
@@ -2026,13 +2012,11 @@ class TestTypesafeCriteria extends CriteriaTest {
     void criteriaExcept() {
         CriteriaQuery<String> q1 = cb.createQuery(String.class);
         Root<CompUser> r1 = q1.from(CompUser.class);
-        q1.select(r1.<String>get("name"))
-            .where(cb.gt(r1.<Integer>get("age"), 20));
+        q1.select(r1.<String>get("name")).where(cb.gt(r1.<Integer>get("age"), 20));
 
         CriteriaQuery<String> q2 = cb.createQuery(String.class);
         Root<CompUser> r2 = q2.from(CompUser.class);
-        q2.select(r2.<String>get("name"))
-            .where(cb.gt(r2.<Integer>get("age"), 30));
+        q2.select(r2.<String>get("name")).where(cb.gt(r2.<Integer>get("age"), 30));
 
         jakarta.persistence.criteria.CriteriaSelect<String> except = cb.except(q1, q2);
         assertNotNull(em.createQuery(except).getResultList());
@@ -2043,24 +2027,23 @@ class TestTypesafeCriteria extends CriteriaTest {
         DBDictionary dict = getDictionary();
         if (dict instanceof H2Dictionary
                 || (dict instanceof OracleDictionary && dict.getMajorVersion() < 21)
-                || dict instanceof SQLServerDictionary
-            )
-        {
+                || dict instanceof SQLServerDictionary) {
             // @AllowFailure
             // Orcale supports `EXCEPT ALL` since 21c
-            getEntityManagerFactory().getConfiguration().getLog("test").warn(
-                "SKIPPING testCriteriaExceptAll() for " + dict.getClass().getSimpleName() + " v" + dict.getMajorVersion());
+            getEntityManagerFactory()
+                    .getConfiguration()
+                    .getLog("test")
+                    .warn("SKIPPING testCriteriaExceptAll() for "
+                            + dict.getClass().getSimpleName() + " v" + dict.getMajorVersion());
             return;
         }
         CriteriaQuery<String> q1 = cb.createQuery(String.class);
         Root<CompUser> r1 = q1.from(CompUser.class);
-        q1.select(r1.<String>get("name"))
-            .where(cb.gt(r1.<Integer>get("age"), 20));
+        q1.select(r1.<String>get("name")).where(cb.gt(r1.<Integer>get("age"), 20));
 
         CriteriaQuery<String> q2 = cb.createQuery(String.class);
         Root<CompUser> r2 = q2.from(CompUser.class);
-        q2.select(r2.<String>get("name"))
-            .where(cb.gt(r2.<Integer>get("age"), 30));
+        q2.select(r2.<String>get("name")).where(cb.gt(r2.<Integer>get("age"), 30));
 
         jakarta.persistence.criteria.CriteriaSelect<String> except = cb.exceptAll(q1, q2);
         assertNotNull(em.createQuery(except).getResultList());
@@ -2070,13 +2053,11 @@ class TestTypesafeCriteria extends CriteriaTest {
     void criteriaIntersect() {
         CriteriaQuery<String> q1 = cb.createQuery(String.class);
         Root<CompUser> r1 = q1.from(CompUser.class);
-        q1.select(r1.<String>get("name"))
-            .where(cb.gt(r1.<Integer>get("age"), 20));
+        q1.select(r1.<String>get("name")).where(cb.gt(r1.<Integer>get("age"), 20));
 
         CriteriaQuery<String> q2 = cb.createQuery(String.class);
         Root<CompUser> r2 = q2.from(CompUser.class);
-        q2.select(r2.<String>get("name"))
-            .where(cb.gt(r2.<Integer>get("age"), 30));
+        q2.select(r2.<String>get("name")).where(cb.gt(r2.<Integer>get("age"), 30));
 
         jakarta.persistence.criteria.CriteriaSelect<String> intersect = cb.intersect(q1, q2);
         assertNotNull(em.createQuery(intersect).getResultList());
@@ -2087,8 +2068,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         String jpql = "SELECT u.name FROM CompUser u ORDER BY u.name ASC NULLS FIRST";
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<CompUser> r = q.from(CompUser.class);
-        q.select(r.<String>get("name"))
-            .orderBy(cb.asc(r.get("name"), jakarta.persistence.criteria.Nulls.FIRST));
+        q.select(r.<String>get("name")).orderBy(cb.asc(r.get("name"), jakarta.persistence.criteria.Nulls.FIRST));
         assertEquivalence(q, jpql);
     }
 
@@ -2097,8 +2077,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         String jpql = "SELECT u.name FROM CompUser u ORDER BY u.name DESC NULLS FIRST";
         CriteriaQuery<String> q = cb.createQuery(String.class);
         Root<CompUser> r = q.from(CompUser.class);
-        jakarta.persistence.criteria.Order asc =
-            cb.asc(r.get("name"), jakarta.persistence.criteria.Nulls.FIRST);
+        jakarta.persistence.criteria.Order asc = cb.asc(r.get("name"), jakarta.persistence.criteria.Nulls.FIRST);
         jakarta.persistence.criteria.Order reversed = asc.reverse();
 
         assertNotSame(asc, reversed);
@@ -2136,9 +2115,7 @@ class TestTypesafeCriteria extends CriteriaTest {
         parts.add(r.<String>get("name"));
         parts.add(cb.literal("-"));
         parts.add(r.<String>get("computerName"));
-        q.select(cb.concat(parts))
-            .where(cb.equal(r.get("name"), "Seetha"));
+        q.select(cb.concat(parts)).where(cb.equal(r.get("name"), "Seetha"));
         assertEquivalence(q, jpql);
     }
-
 }

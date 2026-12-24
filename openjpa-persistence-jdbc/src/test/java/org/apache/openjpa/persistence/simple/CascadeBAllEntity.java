@@ -57,9 +57,23 @@ public class CascadeBAllEntity implements java.io.Serializable {
         this.a1 = a1;
     }
 
-    public String getId() { return id; }
-    public String getName() { return name; }
-    public int getValue() { return value; }
-    public CascadeAEntity getA1() { return a1; }
-    public void setA1(CascadeAEntity a1) { this.a1 = a1; }
+    public String getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getValue() {
+        return value;
+    }
+
+    public CascadeAEntity getA1() {
+        return a1;
+    }
+
+    public void setA1(CascadeAEntity a1) {
+        this.a1 = a1;
+    }
 }

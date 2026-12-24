@@ -28,12 +28,14 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EAIAccountGroup")
+@Table(name = "EAIAccountGroup")
 public class AccountGroup {
     @Id
     private Integer id;
 
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.LAZY)
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY)
     private Set<Account> accountSet;
 
     public AccountGroup() {
@@ -55,6 +57,4 @@ public class AccountGroup {
     public void setAccountSet(Set<Account> accountSet) {
         this.accountSet = accountSet;
     }
-
-
 }

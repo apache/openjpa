@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T29x3Cors")
+@Table(name = "T29x3Cors")
 public class Course {
     @Id
     int id;
@@ -49,9 +49,9 @@ public class Course {
     @Override
     public boolean equals(Object o) {
         Course c = (Course) o;
-        if (c.name.equals(name) &&
-            c.getId() == id)
+        if (c.name.equals(name) && c.getId() == id) {
             return true;
+        }
         return false;
     }
 
@@ -59,7 +59,7 @@ public class Course {
     public int hashCode() {
         int ret = 0;
         ret = ret * 31 + name.hashCode();
-        ret = ret *31 + id;
+        ret = ret * 31 + id;
         return ret;
     }
 }

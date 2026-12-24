@@ -31,17 +31,14 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @since 1.1.0
  */
-public class CacheMarshallersValue
-    extends PluginListValue {
+public class CacheMarshallersValue extends PluginListValue {
 
     private static final String KEY = "CacheMarshallers";
-    private static final CacheMarshaller NO_OP_CACHE_MARSHALLER
-        = new NoOpCacheMarshaller();
-    private static final Localizer _loc =
-        Localizer.forPackage(CacheMarshallersValue.class);
+    private static final CacheMarshaller NO_OP_CACHE_MARSHALLER = new NoOpCacheMarshaller();
+    private static final Localizer _loc = Localizer.forPackage(CacheMarshallersValue.class);
 
     private Configuration _conf;
-    private Map<String,CacheMarshaller> _marshallers;
+    private Map<String, CacheMarshaller> _marshallers;
     private boolean _initialized;
 
     public CacheMarshallersValue(Configuration conf) {
@@ -55,16 +52,15 @@ public class CacheMarshallersValue
     }
 
     @Override
-    public Object instantiate(Class<?> elemType, Configuration conf,
-        boolean fatal) {
-        CacheMarshaller[] ms = (CacheMarshaller[])
-            super.instantiate(elemType, conf, fatal);
+    public Object instantiate(Class<?> elemType, Configuration conf, boolean fatal) {
+        CacheMarshaller[] ms = (CacheMarshaller[]) super.instantiate(elemType, conf, fatal);
         if (ms != null) {
             _marshallers = new HashMap<>();
             for (CacheMarshaller m : ms) {
                 String mid = m.getId();
-                if (mid != null)
+                if (mid != null) {
                     _marshallers.put(mid, m);
+                }
             }
         } else {
             _marshallers = null;
@@ -82,13 +78,15 @@ public class CacheMarshallersValue
 
         CacheMarshaller cm = (CacheMarshaller) _marshallers.get(id);
         if (cm == null) {
-            if (getLog().isTraceEnabled())
+            if (getLog().isTraceEnabled()) {
                 getLog().trace(_loc.get("cache-marshaller-not-found", id));
+            }
             return NO_OP_CACHE_MARSHALLER;
         } else {
-            if (getLog().isTraceEnabled())
-                getLog().trace(_loc.get("cache-marshaller-found", id,
-                    cm.getClass().getName()));
+            if (getLog().isTraceEnabled()) {
+                getLog().trace(_loc.get(
+                        "cache-marshaller-found", id, cm.getClass().getName()));
+            }
             return cm;
         }
     }
@@ -102,13 +100,12 @@ public class CacheMarshallersValue
      * <code>id</code>. If no marshaller exists for the id, returns
      * {@link NoOpCacheMarshaller}.
      */
-    public static CacheMarshaller getMarshallerById(Configuration c, String id){
-        CacheMarshallersValue v =
-            ((OpenJPAConfigurationImpl) c).cacheMarshallerPlugins;
+    public static CacheMarshaller getMarshallerById(Configuration c, String id) {
+        CacheMarshallersValue v = ((OpenJPAConfigurationImpl) c).cacheMarshallerPlugins;
         return v.getMarshallerById(id);
     }
 
-    public Map<String,CacheMarshaller> getInstancesAsMap() {
+    public Map<String, CacheMarshaller> getInstancesAsMap() {
         return _marshallers;
     }
 

@@ -42,8 +42,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public interface Joinable
-    extends Serializable {
+public interface Joinable extends Serializable {
 
     /**
      * Return the field index of this joinable, or -1 if not a field.
@@ -56,9 +55,8 @@ public interface Joinable
      * key's columns by translating the given columns through
      * {@link ForeignKey#getColumn}.
      */
-    Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk,
-        JDBCStore store, Joins joins)
-        throws SQLException;
+    Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk, JDBCStore store, Joins joins)
+            throws SQLException;
 
     /**
      * The columns managed by this joinable.
@@ -79,13 +77,11 @@ public interface Joinable
      * @param sm the instance from which to get the value
      * @param col the column whose value to return
      */
-    Object getJoinValue(OpenJPAStateManager sm, Column col,
-        JDBCStore store);
+    Object getJoinValue(OpenJPAStateManager sm, Column col, JDBCStore store);
 
     /**
      * Use the given auto-assigned value to set this join value's field
      * on the given instance.
      */
-    void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store,
-        Column col, Object autogen);
+    void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store, Column col, Object autogen);
 }

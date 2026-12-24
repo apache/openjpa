@@ -50,10 +50,7 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES,
-            Department.class,
-            Employee.class,
-            EmployeeName.class);
+        super.setUp(DROP_TABLES, Department.class, Employee.class, EmployeeName.class);
         createObj(emf);
         rsAllDepartments = getAll(Department.class);
     }
@@ -69,43 +66,42 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == Department.class)
+        if (clz == Department.class) {
             qi.setCandidateCollection(rsAllDepartments);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
-        String query = "select KEY(e) from Department d, " +
-            " in (d.emps) e order by d.deptId, e.empId";
+        String query = "select KEY(e) from Department d, " + " in (d.emps) e order by d.deptId, e.empId";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         List rs = q.getResultList();
         EmployeeName d = (EmployeeName) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from Department d, " +
-            " in (d.emps) e order by d.deptId, e.empId";
+        query = "select ENTRY(e) from Department d, " + " in (d.emps) e order by d.deptId, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
         assertEquals(d, me.getKey());
 
         // test ORDER BY qualified path
-        query = "select KEY(e), KEY(e).fName from Department d, " +
-            " in (d.emps) e order by KEY(e).fName";
+        query = "select KEY(e), KEY(e).fName from Department d, " + " in (d.emps) e order by KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
         d = (EmployeeName) ((Object[]) rs.get(0))[0];
         String fname = (String) ((Object[]) rs.get(0))[1];
@@ -114,54 +110,59 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
 
         // test GROUP BY qualified path
         sql.clear();
-        query = "select COUNT(KEY(e).fName) from Department d " +
-            " left join d.emps e GROUP BY KEY(e).fName";
+        query = "select COUNT(KEY(e).fName) from Department d " + " left join d.emps e GROUP BY KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
+        if (!inMemory) {
             assertTrue(sql.get(0).toUpperCase(Locale.ROOT).indexOf(" GROUP BY ") != -1);
+        }
 
-        query = "select KEY(e) from Department d, " +
-            " in (d.emps) e where VALUE(e).department.deptId = 1" +
-            " ORDER BY KEY(e).fName";
+        query = "select KEY(e) from Department d, " + " in (d.emps) e where VALUE(e).department.deptId = 1"
+                + " ORDER BY KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
+        if (!inMemory) {
             assertEquals("f1", ((EmployeeName) rs.get(0)).getFName());
+        }
 
-        query = "select KEY(e) from Department d, " +
-            " in (d.emps) e where VALUE(e).name.fName = 'f1'" +
-            " ORDER BY KEY(e).fName";
+        query = "select KEY(e) from Department d, " + " in (d.emps) e where VALUE(e).name.fName = 'f1'"
+                + " ORDER BY KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
+        if (!inMemory) {
             assertEquals("f1", ((EmployeeName) rs.get(0)).getFName());
+        }
 
-        query = "select KEY(e) from Department d, " +
-            " in (d.emps) e where SUBSTRING(VALUE(e).name.fName, 1) = 'f1'" +
-            " ORDER BY KEY(e).fName";
+        query = "select KEY(e) from Department d, " + " in (d.emps) e where SUBSTRING(VALUE(e).name.fName, 1) = 'f1'"
+                + " ORDER BY KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
+        if (!inMemory) {
             assertEquals("f1", ((EmployeeName) rs.get(0)).getFName());
+        }
 
-        query = "select KEY(e) from Department d, " +
-            " in (d.emps) e where LOCATE(VALUE(e).name.fName, 'f1') <> 0" +
-            " ORDER BY KEY(e).fName";
+        query = "select KEY(e) from Department d, " + " in (d.emps) e where LOCATE(VALUE(e).name.fName, 'f1') <> 0"
+                + " ORDER BY KEY(e).fName";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Department.class);
+        }
         rs = q.getResultList();
-        if (!inMemory)
+        if (!inMemory) {
             assertEquals("f1", ((EmployeeName) rs.get(0)).getFName());
+        }
 
         em.close();
     }
@@ -174,8 +175,9 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
     public void createObj(EntityManagerFactory emf) {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment(em, deptId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -207,8 +209,8 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
         Department d = em.find(Department.class, 1);
         assertDepartment(d);
 
-        //Employee e = em.find(Employee.class, 1);
-        //assertEmployee(e);
+        // Employee e = em.find(Employee.class, 1);
+        // assertEmployee(e);
 
         updateObj(em, d);
         deleteObj(em, d);
@@ -219,8 +221,7 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
         EntityTransaction tran = em.getTransaction();
         // add an element
         tran.begin();
-        Employee e = createEmployee(
-                em, numDepartments * numEmployeesPerDept + 1);
+        Employee e = createEmployee(em, numDepartments * numEmployeesPerDept + 1);
         d.addEmployee(e);
         e.setDepartment(d);
         em.persist(d);
@@ -247,11 +248,11 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
     public void assertDepartment(Department d) {
         int id = d.getDeptId();
         Map<EmployeeName, Employee> es = d.getEmployees();
-        assertEquals(2,es.size());
+        assertEquals(2, es.size());
         Set keys = es.keySet();
         for (Object obj : keys) {
             EmployeeName empName = (EmployeeName) obj;
-            Employee e = (Employee)es.get(empName);
+            Employee e = (Employee) es.get(empName);
             assertEquals(empName, e.getName());
         }
     }
@@ -267,7 +268,7 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Department d");
         List<Department> ds = q.getResultList();
-        for (Department d : ds){
+        for (Department d : ds) {
             assertDepartment(d);
         }
         tran.commit();
@@ -280,7 +281,7 @@ public class TestSpec10_1_26_Ex3 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select e from Employee e");
         List<Employee> es = q.getResultList();
-        for (Employee e : es){
+        for (Employee e : es) {
             assertEmployee(e);
         }
         tran.commit();

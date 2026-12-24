@@ -33,8 +33,7 @@ public class MapsIdJoinColBossDepId {
 
     private long bossKey;
 
-    public MapsIdJoinColBossDepId() {
-    }
+    public MapsIdJoinColBossDepId() {}
 
     public MapsIdJoinColBossDepId(String name, long bossKey) {
         this.name = name;

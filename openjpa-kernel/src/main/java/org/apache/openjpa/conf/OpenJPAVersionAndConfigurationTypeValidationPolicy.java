@@ -29,31 +29,29 @@ import org.apache.openjpa.lib.conf.Configuration;
  *
  * @since 1.1.0
  */
-public class OpenJPAVersionAndConfigurationTypeValidationPolicy
-    implements ValidationPolicy, Configurable {
+public class OpenJPAVersionAndConfigurationTypeValidationPolicy implements ValidationPolicy, Configurable {
 
     private String confClassName;
 
     @Override
     public Object getCacheableData(Object o) {
         return new Object[] {
-            OpenJPAVersion.VERSION_ID,
-            confClassName,
-            o,
+            OpenJPAVersion.VERSION_ID, confClassName, o,
         };
     }
 
     @Override
     public Object getValidData(Object o) {
         Object[] array = (Object[]) o;
-        if (array.length != 3)
+        if (array.length != 3) {
             return null;
+        }
 
-        if (OpenJPAVersion.VERSION_ID.equals(array[0])
-            && confClassName.equals(array[1]))
+        if (OpenJPAVersion.VERSION_ID.equals(array[0]) && confClassName.equals(array[1])) {
             return array[2];
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -62,10 +60,8 @@ public class OpenJPAVersionAndConfigurationTypeValidationPolicy
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 }

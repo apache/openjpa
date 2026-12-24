@@ -41,11 +41,11 @@ import org.apache.openjpa.persistence.jdbc.common.apps.HelperPC;
 import org.apache.openjpa.persistence.jdbc.common.apps.HelperPC2;
 import org.junit.jupiter.api.Test;
 
-
 public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase {
 
     public boolean skipTest() {
-        return ((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax == JoinSyntaxes.SYNTAX_TRADITIONAL;
+        return ((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax
+                == JoinSyntaxes.SYNTAX_TRADITIONAL;
     }
 
     @Override
@@ -67,49 +67,47 @@ public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kerne
         pc2.getHelperCollection().add(shared);
         pc2.getHelperCollection().add(new HelperPC());
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
         endTx(pm);
 
         // to make sure subclasses are selected, etc
-        //FIXME jthomas
-        //pm.createNativeQuery("",HelperPC.class).execute();
-        //pm.newQuery(HelperPC2.class).execute();
+        // FIXME jthomas
+        // pm.createNativeQuery("",HelperPC.class).execute();
+        // pm.newQuery(HelperPC2.class).execute();
         pm.close();
     }
 
     @Override
     public OpenJPAEntityManager getPM() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().setMaxFetchDepth(-1);
         return pm;
     }
 
     @Test
-    void testEagerParallelWithNonDistinctQuery()
-        throws Exception {
+    void testEagerParallelWithNonDistinctQuery() throws Exception {
         eagerParallelWithNonDistinctQuery(-1);
     }
 
     @Test
-    void pagingEagerParallelWithNonDistinctQuery()
-        throws Exception {
+    void pagingEagerParallelWithNonDistinctQuery() throws Exception {
         eagerParallelWithNonDistinctQuery(0);
     }
 
-    private void eagerParallelWithNonDistinctQuery(int fetchSize)
-    throws Exception {
+    private void eagerParallelWithNonDistinctQuery(int fetchSize) throws Exception {
         OpenJPAEntityManager pm = getPM();
         OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("stringField.startsWith ('pc')", HelperPC2.class);
-        //FIXME jthomas
-        //q.setOrdering("stringField ascending");
+        // FIXME jthomas
+        // q.setOrdering("stringField ascending");
         q.getFetchPlan().setFetchBatchSize(fetchSize);
         List res = (List) q.getResultList();
 
-        if (fetchSize == -1)
+        if (fetchSize == -1) {
             assertEquals(2, sql.size());
+        }
 
         assertEquals(2, res.size());
         assertHelperPC2("pc1", (HelperPC2) res.get(0));
@@ -122,37 +120,31 @@ public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kerne
     private void assertHelperPC2(String stringField, HelperPC2 pc) {
         assertEquals(stringField, pc.getStringField());
         assertEquals(2, pc.getHelperCollection().size());
-        assertEquals("shared", ((HelperPC) pc.getHelperCollection().get(0)).
-                getStringField());
-        assertNull(((HelperPC) pc.getHelperCollection().get(1)).
-                getStringField());
+        assertEquals("shared", ((HelperPC) pc.getHelperCollection().get(0)).getStringField());
+        assertNull(((HelperPC) pc.getHelperCollection().get(1)).getStringField());
     }
 
     @Test
-    void testEagerParallelWithDistinctQuery()
-        throws Exception {
+    void testEagerParallelWithDistinctQuery() throws Exception {
         eagerParallelWithDistinctQuery(-1);
     }
 
     @Test
-    void pagingEagerParallelWithDistinctQuery()
-        throws Exception {
+    void pagingEagerParallelWithDistinctQuery() throws Exception {
         eagerParallelWithDistinctQuery(0);
     }
 
-    private void eagerParallelWithDistinctQuery(int fetchSize)
-    throws Exception {
+    private void eagerParallelWithDistinctQuery(int fetchSize) throws Exception {
         OpenJPAEntityManager pm = getPM();
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery(
-                "helperCollection.contains (h) && h.stringField == 'shared'",
-                HelperPC2.class);
-        //FIXME  jthomas
-        //q.setOrdering("stringField ascending");
+        OpenJPAQuery q = (OpenJPAQuery)
+                pm.createNativeQuery("helperCollection.contains (h) && h.stringField == 'shared'", HelperPC2.class);
+        // FIXME  jthomas
+        // q.setOrdering("stringField ascending");
         q.getFetchPlan().setFetchBatchSize(fetchSize);
         List res = (List) q.getResultList();
 
         if (fetchSize == -1) {
-            sql.remove(0);    // orig sel
+            sql.remove(0); // orig sel
             assertSQL("DISTINCT");
         }
 
@@ -163,23 +155,20 @@ public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kerne
     }
 
     @Test
-    void testNestedEagerParallel()
-        throws Exception {
+    void testNestedEagerParallel() throws Exception {
         nestedEagerParallel(-1);
     }
 
     @Test
-    void pagingNestedEagerParallel()
-        throws Exception {
+    void pagingNestedEagerParallel() throws Exception {
         nestedEagerParallel(0);
     }
 
-    private void nestedEagerParallel(int fetchSize)
-    throws Exception {
+    private void nestedEagerParallel(int fetchSize) throws Exception {
         OpenJPAEntityManager pm = getPM();
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",HelperPC2.class);
-        //FIXME jthomas
-        //q.setOrdering("stringField ascending");
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", HelperPC2.class);
+        // FIXME jthomas
+        // q.setOrdering("stringField ascending");
         List helpers = (List) q.getResultList();
 
         EagerPC eager1 = new EagerPC();
@@ -201,15 +190,15 @@ public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kerne
         pm.persist(eager2);
         endTx(pm);
         // make sure subclasses selected, etc
-        //FIXME jthomas
-        pm.createNativeQuery("",EagerPC.class).getResultList();
+        // FIXME jthomas
+        pm.createNativeQuery("", EagerPC.class).getResultList();
         pm.close();
         sql.clear();
 
         pm = getPM();
         q = (OpenJPAQuery) pm.createNativeQuery("stringField.startsWith ('eager')", EagerPC.class);
-        //FIXME jthomas
-        //q.setOrdering("stringField ascending");
+        // FIXME jthomas
+        // q.setOrdering("stringField ascending");
         q.getFetchPlan().setFetchBatchSize(fetchSize);
         List res = (List) q.getResultList();
 
@@ -222,22 +211,17 @@ public class TestEagerDistinct extends org.apache.openjpa.persistence.jdbc.kerne
         eager1 = (EagerPC) res.get(0);
         assertEquals("eager1", eager1.getStringField());
         assertEquals(2, eager1.getRecurseCollection().size());
-        assertHelperPC2("pc1", (HelperPC2) eager1.getRecurseCollection().
-                get(0));
-        assertHelperPC2("pc2", (HelperPC2) eager1.getRecurseCollection().
-                get(1));
+        assertHelperPC2("pc1", (HelperPC2) eager1.getRecurseCollection().get(0));
+        assertHelperPC2("pc2", (HelperPC2) eager1.getRecurseCollection().get(1));
 
         eager2 = (EagerPC) res.get(1);
         assertEquals("eager2", eager2.getStringField());
         assertEquals(3, eager2.getRecurseCollection().size());
-        assertHelperPC2("pc1", (HelperPC2) eager2.getRecurseCollection().
-                get(0));
-        assertHelperPC2("pc2", (HelperPC2) eager2.getRecurseCollection().
-                get(1));
+        assertHelperPC2("pc1", (HelperPC2) eager2.getRecurseCollection().get(0));
+        assertHelperPC2("pc2", (HelperPC2) eager2.getRecurseCollection().get(1));
         pc3 = (HelperPC2) eager2.getRecurseCollection().get(2);
         assertEquals("pc3", pc3.getStringField());
         assertEquals(3, pc3.getHelperCollection().size());
         pm.close();
     }
-
 }

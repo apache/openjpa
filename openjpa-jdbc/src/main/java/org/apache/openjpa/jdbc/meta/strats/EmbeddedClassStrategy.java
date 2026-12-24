@@ -32,31 +32,29 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class EmbeddedClassStrategy
-    extends AbstractClassStrategy {
+public class EmbeddedClassStrategy extends AbstractClassStrategy {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (EmbeddedClassStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(EmbeddedClassStrategy.class);
 
     @Override
     public void map(boolean adapt) {
         ValueMapping vm = cls.getEmbeddingMapping();
-        if (vm == null || vm.getType() != cls.getDescribedType())
+        if (vm == null || vm.getType() != cls.getDescribedType()) {
             throw new MetaDataException(_loc.get("not-embed", cls));
+        }
 
         ClassMappingInfo info = cls.getMappingInfo();
         info.assertNoSchemaComponents(cls, true);
 
         ClassMapping owner = null;
-        if (vm.getValueMappedByMapping() != null)
+        if (vm.getValueMappedByMapping() != null) {
             owner = vm.getValueMappedByMapping().getDefiningMapping();
-        else
+        } else {
             owner = vm.getFieldMapping().getDefiningMapping();
+        }
         cls.setIdentityType(owner.getIdentityType());
-        cls.setObjectIdType(owner.getObjectIdType(),
-            owner.isObjectIdTypeShared());
+        cls.setObjectIdType(owner.getObjectIdType(), owner.isObjectIdTypeShared());
         cls.setTable(vm.getFieldMapping().getTable());
         cls.setPrimaryKeyColumns(owner.getPrimaryKeyColumns());
         cls.setColumnIO(owner.getColumnIO());
@@ -67,12 +65,15 @@ public class EmbeddedClassStrategy
      */
     public Object getNullIndicatorValue(OpenJPAStateManager sm) {
         Column[] cols = cls.getEmbeddingMapping().getColumns();
-        if (cols.length != 1)
+        if (cols.length != 1) {
             return null;
-        if (sm == null && !cols[0].isNotNull())
+        }
+        if (sm == null && !cols[0].isNotNull()) {
             return null;
-        if (sm == null)
+        }
+        if (sm == null) {
             return JavaSQLTypes.getEmptyValue(cols[0].getJavaType());
+        }
         return JavaSQLTypes.getNonEmptyValue(cols[0].getJavaType());
     }
 
@@ -81,22 +82,23 @@ public class EmbeddedClassStrategy
      */
     public boolean indicatesNull(Object val) {
         Column[] cols = cls.getEmbeddingMapping().getColumns();
-        if (cols.length != 1)
+        if (cols.length != 1) {
             return false;
-        if (val == null)
+        }
+        if (val == null) {
             return true;
-        if (cols[0].isNotNull()
-            && val.equals(JavaSQLTypes.getEmptyValue(cols[0].getJavaType())))
+        }
+        if (cols[0].isNotNull() && val.equals(JavaSQLTypes.getEmptyValue(cols[0].getJavaType()))) {
             return true;
-        if (cols[0].getDefaultString() != null
-            && val.toString().equals(cols[0].getDefaultString()))
+        }
+        if (cols[0].getDefaultString() != null && val.toString().equals(cols[0].getDefaultString())) {
             return true;
+        }
         return false;
     }
 
     @Override
     public boolean isPrimaryKeyObjectId(boolean hasAll) {
-        return cls.getEmbeddingMapping().getFieldMapping().
-            getDefiningMapping().isPrimaryKeyObjectId(hasAll);
+        return cls.getEmbeddingMapping().getFieldMapping().getDefiningMapping().isPrimaryKeyObjectId(hasAll);
     }
 }

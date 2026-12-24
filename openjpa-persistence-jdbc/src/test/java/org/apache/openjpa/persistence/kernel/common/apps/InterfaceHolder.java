@@ -35,7 +35,6 @@ import jakarta.persistence.Table;
 @Table(name = "holder")
 public class InterfaceHolder implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private Set intfs = new HashSet();
@@ -44,15 +43,15 @@ public class InterfaceHolder implements Serializable {
     @Column(length = 35)
     private String stringField;
 
-    @OneToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private InterfaceTest intf;
 
     @Id
     private int id;
 
-    public InterfaceHolder() {
-    }
+    public InterfaceHolder() {}
 
     public InterfaceHolder(int id) {
         this.id = id;
@@ -84,7 +83,6 @@ public class InterfaceHolder implements Serializable {
 
     @Override
     public String toString() {
-        return "intfs: " + intfs + ", StringField: " + stringField +
-            ", Intf: " + intf + ".";
+        return "intfs: " + intfs + ", StringField: " + stringField + ", Intf: " + intf + ".";
     }
 }

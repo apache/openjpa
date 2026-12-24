@@ -31,8 +31,7 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class ResultListIterator extends AbstractListIterator {
 
-    private static final Localizer _loc = Localizer.forPackage(
-        ResultListIterator.class);
+    private static final Localizer _loc = Localizer.forPackage(ResultListIterator.class);
 
     private final ListIterator _li;
     private final ResultList _rl;
@@ -48,8 +47,9 @@ public class ResultListIterator extends AbstractListIterator {
 
     @Override
     public boolean hasNext() {
-        if (_rl.isClosed())
+        if (_rl.isClosed()) {
             return false;
+        }
         return _li.hasNext();
     }
 
@@ -60,8 +60,9 @@ public class ResultListIterator extends AbstractListIterator {
 
     @Override
     public Object next() {
-        if (_rl.isClosed())
+        if (_rl.isClosed()) {
             throw new NoSuchElementException(_loc.get("closed").getMessage());
+        }
         return _li.next();
     }
 
@@ -80,4 +81,3 @@ public class ResultListIterator extends AbstractListIterator {
         return _li.previousIndex();
     }
 }
-

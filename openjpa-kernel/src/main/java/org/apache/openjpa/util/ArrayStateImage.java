@@ -45,8 +45,9 @@ public class ArrayStateImage {
      * image.
      */
     public static boolean isImage(Object obj) {
-        if (!(obj instanceof Object[]))
+        if (!(obj instanceof Object[])) {
             return false;
+        }
         Object[] arr = (Object[]) obj;
         return arr.length > 0 && arr[arr.length - 1] instanceof BitSet;
     }
@@ -81,25 +82,27 @@ public class ArrayStateImage {
      * locking perspective.
      */
     public static boolean sameVersion(Object[] state1, Object[] state2) {
-        if (state1 == state2)
+        if (state1 == state2) {
             return true;
+        }
 
         // if either state is null, then we report that it is the
         // same: this is because a null version will indicate that
         // there are no loaded fields in the version at all, which
         // indicates that there is nothing to compare
-        if (state1 == null || state2 == null)
+        if (state1 == null || state2 == null) {
             return true;
+        }
 
         // check only the fields that are in the loaded set for the
         // first version
         BitSet loaded1 = getLoaded(state1);
         BitSet loaded2 = getLoaded(state2);
         for (int i = 0, max = loaded1.length(); i < max; i++) {
-            if (loaded1.get(i) && loaded2.get(i)
-                && !Objects.equals(state1[i], state2[i]))
+            if (loaded1.get(i) && loaded2.get(i) && !Objects.equals(state1[i], state2[i])) {
                 return false;
+            }
         }
         return true;
-	}
+    }
 }

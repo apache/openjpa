@@ -31,7 +31,7 @@ import jakarta.persistence.ManyToMany;
 public class Author extends Person {
     private String name;
 
-    @ManyToMany(fetch=FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY)
     private Set<Book> books;
 
     public String getName() {
@@ -55,8 +55,9 @@ public class Author extends Person {
     }
 
     public void addBook(Book b) {
-        if (books == null)
+        if (books == null) {
             books = new HashSet<>();
+        }
         if (books.add(b)) {
             b.addAuthor(this);
         }

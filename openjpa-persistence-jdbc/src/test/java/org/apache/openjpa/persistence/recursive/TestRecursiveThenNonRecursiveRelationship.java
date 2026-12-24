@@ -18,13 +18,13 @@
  */
 package org.apache.openjpa.persistence.recursive;
 
-import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.apache.openjpa.persistence.test.SingleEMFTestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test accessing a non-recursive relation of an instance that has been loaded via a recursive relation.
@@ -32,9 +32,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class TestRecursiveThenNonRecursiveRelationship extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, Cat.class, Human.class,
-                "openjpa.ConnectionFactoryProperties", "PrintParameters=True",
-                "openjpa.Log", "SQL=trace");
+        setUp(
+                DROP_TABLES,
+                Cat.class,
+                Human.class,
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=True",
+                "openjpa.Log",
+                "SQL=trace");
     }
 
     @Test

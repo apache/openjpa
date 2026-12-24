@@ -29,9 +29,12 @@ import org.apache.openjpa.persistence.ManagedInterface;
 public interface MixedInterface {
 
     @Id
-    @GeneratedValue int getId();
+    @GeneratedValue
+    int getId();
+
     void setId(int id);
 
     int getIntField();
+
     void setIntField(int i);
 }

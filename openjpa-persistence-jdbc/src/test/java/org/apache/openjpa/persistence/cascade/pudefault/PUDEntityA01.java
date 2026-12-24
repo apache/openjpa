@@ -108,9 +108,7 @@ public class PUDEntityA01 {
     @Override
     public String toString() {
         return "PUDEntityA01 [id=" + id + ", strData=" + strData + ", colM2M="
-            + colM2M + ", colO2M=" + colO2M + ", m2o=" + m2o + ", o2o=" + o2o
-            + "]";
+                + colM2M + ", colO2M=" + colO2M + ", m2o=" + m2o + ", o2o=" + o2o
+                + "]";
     }
-
-
 }

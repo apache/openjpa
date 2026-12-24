@@ -31,57 +31,34 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openjpa.util.UserException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TestPartitionedDataCache extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp("openjpa.DataCache", "partitioned(PartitionType=concurrent,partitions="+
-                "'(name=a,cacheSize=100),(name=b,cacheSize=200)')",
-                    "openjpa.RemoteCommitProvider", "sjvm",
-        "openjpa.CacheDistributionPolicy",
-        "org.apache.openjpa.persistence.datacache.TestPartitionedDataCache$TestPolicy");
+        super.setUp(
+                "openjpa.DataCache",
+                "partitioned(PartitionType=concurrent,partitions=" + "'(name=a,cacheSize=100),(name=b,cacheSize=200)')",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.CacheDistributionPolicy",
+                "org.apache.openjpa.persistence.datacache.TestPartitionedDataCache$TestPolicy");
     }
 
-    @Test
-    void propertyParsing() {
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "(name=a,cacheSize=100),(name=b,cacheSize=200", // missing last bracket
+                "(name=a,cacheSize=100)(name=b,cacheSize=200)", // missing comma
+                "(cacheSize=100),(name=b,cacheSize=200)", // missing name
+                "(name=a,cacheSize=100),(name=a,cacheSize=200)", // duplicate name
+                "(name=default,cacheSize=100),(name=a,cacheSize=200)", // default name
+            })
+    void propertyParsing(String badProperty) {
         PartitionedDataCache cache = new PartitionedDataCache();
-        String badProperty = "(name=a,cacheSize=100),(name=b,cacheSize=200";// missing last bracket
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=a,cacheSize=100)(name=b,cacheSize=200)";// missing comma
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(cacheSize=100),(name=b,cacheSize=200)";// missing name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=a,cacheSize=100),(name=a,cacheSize=200)";// duplicate name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=default,cacheSize=100),(name=a,cacheSize=200)";// default name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-
+        assertThrows(UserException.class, () -> cache.setPartitions(badProperty));
     }
 
     @Test
@@ -89,15 +66,15 @@ class TestPartitionedDataCache extends SingleEMFTestCase {
         Object v = emf.getConfiguration().toProperties(true).get("openjpa.CacheDistributionPolicy");
         String policyPlugin = emf.getConfiguration().getCacheDistributionPolicy();
         CacheDistributionPolicy policyInstance = emf.getConfiguration().getCacheDistributionPolicyInstance();
-        CacheDistributionPolicy policy = emf.getConfiguration().getDataCacheManagerInstance().getDistributionPolicy();
+        CacheDistributionPolicy policy =
+                emf.getConfiguration().getDataCacheManagerInstance().getDistributionPolicy();
         assertNotNull(policy);
         assertInstanceOf(TestPolicy.class, policy, policy.getClass() + " not TestPolicy");
-
     }
 
     @Test
     void pluginConfiguration() {
-        DataCache cache = ((StoreCacheImpl)emf.getStoreCache()).getDelegate();
+        DataCache cache = ((StoreCacheImpl) emf.getStoreCache()).getDelegate();
         assertInstanceOf(PartitionedDataCache.class, cache);
         assertFalse(cache.getPartitionNames().isEmpty());
         assertNotNull(cache.getPartition("a", false));
@@ -111,7 +88,7 @@ class TestPartitionedDataCache extends SingleEMFTestCase {
         DataCache cache = emf.getConfiguration().getDataCacheManagerInstance().getDataCache(name);
         assertNotNull(cache);
         assertInstanceOf(ConcurrentDataCache.class, cache);
-        assertEquals(size, ((ConcurrentDataCache)cache).getCacheSize());
+        assertEquals(size, ((ConcurrentDataCache) cache).getCacheSize());
     }
 
     public static class TestPolicy implements CacheDistributionPolicy {
@@ -122,16 +99,12 @@ class TestPartitionedDataCache extends SingleEMFTestCase {
         }
 
         @Override
-        public void endConfiguration() {
-        }
+        public void endConfiguration() {}
 
         @Override
-        public void setConfiguration(Configuration conf) {
-        }
+        public void setConfiguration(Configuration conf) {}
 
         @Override
-        public void startConfiguration() {
-        }
-
+        public void startConfiguration() {}
     }
 }

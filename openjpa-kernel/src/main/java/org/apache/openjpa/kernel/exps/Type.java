@@ -20,7 +20,6 @@ package org.apache.openjpa.kernel.exps;
 
 import org.apache.openjpa.kernel.StoreContext;
 
-
 /**
  * Returns the entity type.
  *
@@ -28,7 +27,6 @@ import org.apache.openjpa.kernel.StoreContext;
  */
 class Type extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -46,12 +44,10 @@ class Type extends Val {
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         _val.eval(candidate, orig, ctx, params);
         return _val.getType();
     }

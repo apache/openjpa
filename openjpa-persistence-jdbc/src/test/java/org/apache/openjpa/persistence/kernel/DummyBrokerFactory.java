@@ -27,6 +27,7 @@ import org.apache.openjpa.lib.conf.ConfigurationProvider;
 public class DummyBrokerFactory extends JDBCBrokerFactory {
     private static final long serialVersionUID = 1L;
     JDBCConfiguration _conf;
+
     public DummyBrokerFactory(JDBCConfiguration conf) {
         super(conf);
         _conf = conf;

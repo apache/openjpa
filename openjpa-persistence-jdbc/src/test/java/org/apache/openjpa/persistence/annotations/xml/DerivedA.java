@@ -28,7 +28,5 @@ import jakarta.persistence.NamedQuery;
  *
  */
 @Entity
-@NamedQuery(name="DerivedA.SelectAll", query="SELECT a FROM DerivedA a")
-public class DerivedA extends EntityA {
-
-}
+@NamedQuery(name = "DerivedA.SelectAll", query = "SELECT a FROM DerivedA a")
+public class DerivedA extends EntityA {}

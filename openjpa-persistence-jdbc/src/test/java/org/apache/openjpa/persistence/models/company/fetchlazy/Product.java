@@ -30,23 +30,23 @@ import jakarta.persistence.ManyToMany;
 import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="LAZ_Product")
+@Entity(name = "LAZ_Product")
 public class Product implements IProduct {
     private static long idCounter = System.currentTimeMillis();
 
     @Id
     private long id = idCounter++;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private byte[] image;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private float price;
 
-    @ManyToMany(fetch=FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.LAZY)
     private Set<Company> distributors = new HashSet<>();
 
     @Override
@@ -59,7 +59,6 @@ public class Product implements IProduct {
         return this.name;
     }
 
-
     @Override
     public void setImage(byte[] image) {
         this.image = image;
@@ -69,7 +68,6 @@ public class Product implements IProduct {
     public byte[] getImage() {
         return this.image;
     }
-
 
     @Override
     public void setPrice(float price) {
@@ -81,7 +79,6 @@ public class Product implements IProduct {
         return this.price;
     }
 
-
     @Override
     public void setDistributors(Set<? extends ICompany> distributors) {
         this.distributors = (Set<Company>) distributors;
@@ -92,7 +89,6 @@ public class Product implements IProduct {
         return this.distributors;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -100,5 +96,4 @@ public class Product implements IProduct {
     public long getId() {
         return this.id;
     }
-
 }

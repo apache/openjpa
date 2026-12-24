@@ -110,8 +110,8 @@ public interface PathExpression extends Expression {
      * correspond to an attribute of a numeric type. It is not permitted to
      * invoke this method on a path expression that corresponds to a
      * multi-valued association or element collection.
-	 *
-	 * @return the resulting aggregate
-	 */
-	Aggregate sum();
+     *
+     * @return the resulting aggregate
+     */
+    Aggregate sum();
 }

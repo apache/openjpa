@@ -38,18 +38,23 @@ public class CombinedPKTestEntity {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         CombinedPKTestEntity other = (CombinedPKTestEntity) obj;
         if (pk == null) {
-            if (other.pk != null)
+            if (other.pk != null) {
                 return false;
-        } else if (!pk.equals(other.pk))
+            }
+        } else if (!pk.equals(other.pk)) {
             return false;
+        }
         return true;
     }
 
@@ -76,5 +81,4 @@ public class CombinedPKTestEntity {
     public void setData2(String data2) {
         this.data2 = data2;
     }
-
 }

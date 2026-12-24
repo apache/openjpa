@@ -43,16 +43,13 @@ import org.apache.openjpa.util.MetaDataException;
  *
  * @author Abe White
  */
-public class StateComparisonVersionStrategy
-    extends AbstractVersionStrategy {
+public class StateComparisonVersionStrategy extends AbstractVersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "state-comparison";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (StateComparisonVersionStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(StateComparisonVersionStrategy.class);
 
     @Override
     public String getAlias() {
@@ -62,16 +59,15 @@ public class StateComparisonVersionStrategy
     @Override
     public void map(boolean adapt) {
         ClassMapping cls = vers.getClassMapping();
-        if (cls.getJoinablePCSuperclassMapping() != null
-            || cls.getEmbeddingMetaData() != null)
+        if (cls.getJoinablePCSuperclassMapping() != null || cls.getEmbeddingMetaData() != null) {
             throw new MetaDataException(_loc.get("not-base-vers", cls));
+        }
 
         vers.getMappingInfo().assertNoSchemaComponents(vers, true);
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         FieldMapping[] fields = (FieldMapping[]) sm.getMetaData().getFields();
         Object[] state = ArrayStateImage.newImage(fields.length);
         BitSet loaded = ArrayStateImage.getLoaded(state);
@@ -91,19 +87,18 @@ public class StateComparisonVersionStrategy
      * process, but still want to use this indicator for optimistic locking.
      */
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
         insert(sm, store, null);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         // if there is no recorded state (for example, modification made to
         // hollow instance and no fields every loaded), can't do anything
         Object[] state = (Object[]) sm.getVersion();
-        if (state == null)
+        if (state == null) {
             return;
+        }
 
         BitSet loaded = ArrayStateImage.getLoaded(state);
         Object[] nextState = ArrayStateImage.clone(state);
@@ -115,22 +110,24 @@ public class StateComparisonVersionStrategy
         Row row;
         if (sm.isVersionCheckRequired()) {
             for (int i = 0, max = loaded.length(); i < max; i++) {
-                if (!loaded.get(i))
+                if (!loaded.get(i)) {
                     continue;
+                }
 
                 // update our next state image with the new field value
-                if (sm.getDirty().get(i) && !sm.getFlushed().get(i))
+                if (sm.getDirty().get(i) && !sm.getFlushed().get(i)) {
                     nextState[i] = sm.fetch(fields[i].getIndex());
+                }
 
                 // fetch the row for this field; if no row exists, then we can't
                 // add one because we have no updates to perform; that means we
                 // won't detect OL exceptions when another transaction changes
                 // fields that aren't in any of the same tables as fields that
                 // this transaction changed
-                row = rm.getRow(fields[i].getTable(), Row.ACTION_UPDATE,
-                    sm, false);
-                if (row == null)
+                row = rm.getRow(fields[i].getTable(), Row.ACTION_UPDATE, sm, false);
+                if (row == null) {
                     continue;
+                }
 
                 // set WHERE criteria matching the previous state image so the
                 // update will fail for any changes made by another transaction
@@ -160,31 +157,36 @@ public class StateComparisonVersionStrategy
      * setParameters method parameterizes the given prepared
      * statement with the values used in the above boolean expression
      */
-    public CustomUpdate customUpdate(OpenJPAStateManager sm, JDBCStore store,
-        Table table, boolean record)
-        throws SQLException {
+    public CustomUpdate customUpdate(OpenJPAStateManager sm, JDBCStore store, Table table, boolean record)
+            throws SQLException {
         CustomUpdate custom = new CustomUpdate(table);
         Object[] state = (Object[]) sm.getVersion();
-        if (state == null)
+        if (state == null) {
             return custom;
+        }
 
         BitSet loaded = ArrayStateImage.getLoaded(state);
         Object[] nextState = null;
-        if (record)
+        if (record) {
             nextState = ArrayStateImage.clone(state);
+        }
 
         FieldMapping[] fields = (FieldMapping[]) sm.getMetaData().getFields();
         for (int i = 0, max = loaded.length(); i < max; i++) {
-            if (!loaded.get(i))
+            if (!loaded.get(i)) {
                 continue;
+            }
 
-            if (record && sm.getDirty().get(i) && !sm.getFlushed().get(i))
+            if (record && sm.getDirty().get(i) && !sm.getFlushed().get(i)) {
                 nextState[i] = sm.fetch(fields[i].getIndex());
-            if (fields[i].getTable() == table)
+            }
+            if (fields[i].getTable() == table) {
                 fields[i].where(sm, store, custom, state[i]);
+            }
         }
-        if (record)
+        if (record) {
             sm.setNextVersion(nextState);
+        }
 
         return custom;
     }
@@ -194,17 +196,18 @@ public class StateComparisonVersionStrategy
         FieldMapping[] fields = (FieldMapping[]) sm.getMetaData().getFields();
 
         Object[] state = (Object[]) sm.getVersion();
-        if (state == null)
+        if (state == null) {
             state = ArrayStateImage.newImage(fields.length);
+        }
         BitSet loaded = ArrayStateImage.getLoaded(state);
 
         // take a snapshot of all versionable field values that were loaded
         for (int i = 0; i < fields.length; i++) {
             if (!fields[i].isPrimaryKey()
-                && fields[i].isVersionable()
-                && sm.getLoaded().get(fields[i].getIndex())
-                && !loaded.get(i)
-                && !sm.getDirty().get(fields[i].getIndex())) {
+                    && fields[i].isVersionable()
+                    && sm.getLoaded().get(fields[i].getIndex())
+                    && !loaded.get(i)
+                    && !sm.getDirty().get(fields[i].getIndex())) {
                 loaded.set(i);
                 state[i] = sm.fetch(fields[i].getIndex());
             }
@@ -213,18 +216,18 @@ public class StateComparisonVersionStrategy
     }
 
     @Override
-    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store,
-        boolean updateVersion)
-        throws SQLException {
-        if (updateVersion)
+    public boolean checkVersion(OpenJPAStateManager sm, JDBCStore store, boolean updateVersion) throws SQLException {
+        if (updateVersion) {
             sm.setVersion(null);
+        }
         return !updateVersion;
     }
 
     @Override
     public int compareVersion(Object v1, Object v2) {
         return (ArrayStateImage.sameVersion((Object[]) v1, (Object[]) v2))
-            ? StoreManager.VERSION_SAME : StoreManager.VERSION_DIFFERENT;
+                ? StoreManager.VERSION_SAME
+                : StoreManager.VERSION_DIFFERENT;
     }
 
     /**
@@ -233,9 +236,7 @@ public class StateComparisonVersionStrategy
      *
      * @author Abe White
      */
-    public static class CustomUpdate
-        extends RowImpl
-        implements RowManager {
+    public static class CustomUpdate extends RowImpl implements RowManager {
 
         private CustomUpdate(Table table) {
             this(table.getColumns());
@@ -258,15 +259,18 @@ public class StateComparisonVersionStrategy
             Object val;
             for (Column col : cols) {
                 val = getWhere(col);
-                if (val == null)
+                if (val == null) {
                     continue;
+                }
 
-                if (hasWhere)
+                if (hasWhere) {
                     buf.append(" AND ");
-                if (val == NULL)
+                }
+                if (val == NULL) {
                     buf.append(dict.getColumnDBName(col) + " IS NULL");
-                else
+                } else {
                     buf.append(dict.getColumnDBName(col) + " = ?");
+                }
                 hasWhere = true;
             }
             return buf.toString();
@@ -314,12 +318,12 @@ public class StateComparisonVersionStrategy
         }
 
         @Override
-        public Row getRow(Table table, int action, OpenJPAStateManager sm,
-            boolean create) {
+        public Row getRow(Table table, int action, OpenJPAStateManager sm, boolean create) {
             // verionable mappings will never want to create rows, so we
             // can always safely return null
-            if (table != getTable())
+            if (table != getTable()) {
                 return null;
+            }
             return this;
         }
 
@@ -329,8 +333,7 @@ public class StateComparisonVersionStrategy
         }
 
         @Override
-        public void flushSecondaryRow(Row row) {
-        }
+        public void flushSecondaryRow(Row row) {}
 
         @Override
         public Row getAllRows(Table table, int action) {
@@ -338,12 +341,10 @@ public class StateComparisonVersionStrategy
         }
 
         @Override
-        public void flushAllRows(Row row) {
-        }
+        public void flushAllRows(Row row) {}
 
         @Override
-        public void setObject(Column col, Object val)
-            throws SQLException {
+        public void setObject(Column col, Object val) throws SQLException {
             throw new InternalException();
         }
     }

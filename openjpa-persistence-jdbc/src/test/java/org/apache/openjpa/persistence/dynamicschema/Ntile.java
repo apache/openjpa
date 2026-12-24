@@ -34,8 +34,7 @@ public class Ntile {
 
     private String keys;
 
-    public Ntile() {
-    }
+    public Ntile() {}
 
     public Ntile(int id, String keys) {
         this.id = id;

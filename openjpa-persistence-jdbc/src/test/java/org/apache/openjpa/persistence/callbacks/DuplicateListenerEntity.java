@@ -26,7 +26,8 @@ import jakarta.persistence.Id;
 @Entity
 @EntityListeners(value = {ListenerImpl.class, ListenerImpl.class})
 public class DuplicateListenerEntity implements ListenerTestEntity {
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private long id;
 
     private int value;

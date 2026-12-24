@@ -34,5 +34,4 @@ public interface ResettableIterator<E> extends Iterator<E> {
      * was created.
      */
     void reset();
-
 }

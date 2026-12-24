@@ -28,11 +28,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.RollbackException;
 
-import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DerbyDictionary;
 import org.apache.openjpa.persistence.ArgumentException;
-import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -44,7 +42,7 @@ import org.junit.jupiter.api.Test;
  */
 public class TestOverrideNonJtaDataSource extends SingleEMFTestCase {
     private String defaultJndiName = "jdbc/mocked";
-    private String[] jndiNames = { "jdbc/mocked1" };
+    private String[] jndiNames = {"jdbc/mocked1"};
 
     @Override
     protected boolean isSupported(DBDictionary dict) {
@@ -78,19 +76,28 @@ public class TestOverrideNonJtaDataSource extends SingleEMFTestCase {
         // null out the driver to prevent system properties from taking effect.
         if (syncMappings) {
             return createEMF(
-                "openjpa.jdbc.SynchronizeMappings", "buildSchema",
-                "openjpa.ConnectionDriverName", "",
-                "openjpa.ConnectionFactoryMode", "managed",
-                "openjpa.ConnectionFactoryName", defaultJndiName,  // must have a cf1, to initialize configuration
-                cfPropertyName,cfPropertyValue,
-                Person.class);
+                    "openjpa.jdbc.SynchronizeMappings",
+                    "buildSchema",
+                    "openjpa.ConnectionDriverName",
+                    "",
+                    "openjpa.ConnectionFactoryMode",
+                    "managed",
+                    "openjpa.ConnectionFactoryName",
+                    defaultJndiName, // must have a cf1, to initialize configuration
+                    cfPropertyName,
+                    cfPropertyValue,
+                    Person.class);
         }
         return createEMF(
-            "openjpa.ConnectionDriverName", "",
-            "openjpa.ConnectionFactoryMode", "managed",
-            "openjpa.ConnectionFactoryName", defaultJndiName, // must have a cf1, to initialize configuration
-            cfPropertyName,cfPropertyValue,
-            Person.class);
+                "openjpa.ConnectionDriverName",
+                "",
+                "openjpa.ConnectionFactoryMode",
+                "managed",
+                "openjpa.ConnectionFactoryName",
+                defaultJndiName, // must have a cf1, to initialize configuration
+                cfPropertyName,
+                cfPropertyValue,
+                Person.class);
     }
 
     protected EntityManager getEm(EntityManagerFactory emf, String name, String value) {
@@ -120,7 +127,7 @@ public class TestOverrideNonJtaDataSource extends SingleEMFTestCase {
 
     public void overridePropertyOnEM(String name, String value) {
         // use the default JndiName for the base EntityManagerFactory
-        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI)getEmf(name, defaultJndiName);
+        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI) getEmf(name, defaultJndiName);
         assertNotNull(emf1);
         try {
             OpenJPAEntityManagerSPI em = emf1.createEntityManager();
@@ -157,7 +164,10 @@ public class TestOverrideNonJtaDataSource extends SingleEMFTestCase {
                 em.getTransaction().commit();
                 fail("Should not be able to commit the same row a second time");
             } catch (RollbackException rbe) {
-                assertInstanceOf(EntityExistsException.class, rbe.getCause(), "Expected EntityExistsException but found " + rbe.getCause());
+                assertInstanceOf(
+                        EntityExistsException.class,
+                        rbe.getCause(),
+                        "Expected EntityExistsException but found " + rbe.getCause());
                 // expected
             }
 

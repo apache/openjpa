@@ -30,19 +30,18 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Table;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
-@Table(name="MPTZZT")
+@Inheritance(strategy = InheritanceType.JOINED)
+@Table(name = "MPTZZT")
 public class Textile implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
-    @Column(name="ID_TXE", length=4)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID_TXE", length = 4)
     private Integer textileId;
 
-    @Column(name="NA_TXE", length=20)
+    @Column(name = "NA_TXE", length = 20)
     private String txeName;
 
     public Integer getTextileId() {

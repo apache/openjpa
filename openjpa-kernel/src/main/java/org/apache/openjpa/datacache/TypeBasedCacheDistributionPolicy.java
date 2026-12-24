@@ -25,7 +25,6 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
 import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.meta.ClassMetaData;
 
-
 /**
  * A cache distribution policy based on the type of the managed objects.
  * <br>
@@ -41,10 +40,9 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  */
 public class TypeBasedCacheDistributionPolicy extends DefaultCacheDistributionPolicy
-    implements CacheDistributionPolicy {
+        implements CacheDistributionPolicy {
     private Set<String> _excludedTypes;
     private Set<String> _includedTypes;
-
 
     /**
      * Gets the excluded types, if configured.
@@ -75,12 +73,13 @@ public class TypeBasedCacheDistributionPolicy extends DefaultCacheDistributionPo
     }
 
     private Set<String> parseNames(String types) {
-        if (StringUtil.isEmpty(types))
+        if (StringUtil.isEmpty(types)) {
             return Collections.emptySet();
+        }
         String[] names = StringUtil.split(types, ";", 0);
         Set<String> set = new HashSet<>(Arrays.asList(names));
 
-        return  Collections.unmodifiableSet(set);
+        return Collections.unmodifiableSet(set);
     }
 
     @Override
@@ -91,8 +90,9 @@ public class TypeBasedCacheDistributionPolicy extends DefaultCacheDistributionPo
             return null;
         }
         if (_includedTypes != null && !_includedTypes.isEmpty()) {
-            if (_includedTypes.contains(className))
+            if (_includedTypes.contains(className)) {
                 return meta.getDataCacheName();
+            }
             return (meta.getDataCacheEnabled()) ? meta.getDataCacheName() : null;
 
         } else {

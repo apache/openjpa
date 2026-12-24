@@ -160,10 +160,9 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
     /**
      * Initialise subclasses during construction, cloning or deserialization.
      */
-    protected void init() {
-    }
+    protected void init() {}
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the value mapped to the key specified.
      *
@@ -204,7 +203,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return size == 0;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Checks whether the map contains the specified key.
      *
@@ -257,7 +256,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return false;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Puts a key-value mapping into this map.
      *
@@ -317,7 +316,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
         final int newSize = (int) ((size + mapSize) / loadFactor + 1);
         ensureCapacity(calculateNewCapacity(newSize));
-        for (final Entry<? extends K, ? extends V> entry: map.entrySet()) {
+        for (final Entry<? extends K, ? extends V> entry : map.entrySet()) {
             put(entry.getKey(), entry.getValue());
         }
     }
@@ -361,7 +360,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         size = 0;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Converts input keys to another object for storage in the map.
      * This implementation masks nulls.
@@ -389,9 +388,9 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         // same as JDK 1.4
         int h = key.hashCode();
         h += ~(h << 9);
-        h ^=  h >>> 14;
-        h +=  h << 4;
-        h ^=  h >>> 10;
+        h ^= h >>> 14;
+        h += h << 4;
+        h ^= h >>> 10;
         return h;
     }
 
@@ -434,7 +433,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return hashCode & dataSize - 1;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the entry mapped to the key specified.
      * <p>
@@ -458,7 +457,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return null;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Updates an existing key-value mapping to change the value.
      * <p>
@@ -484,15 +483,15 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
      * @param key  the key to add
      * @param value  the value to add
      */
-    protected void reuseEntry(final HashEntry<K, V> entry, final int hashIndex, final int hashCode,
-                              final K key, final V value) {
+    protected void reuseEntry(
+            final HashEntry<K, V> entry, final int hashIndex, final int hashCode, final K key, final V value) {
         entry.next = data[hashIndex];
         entry.hashCode = hashCode;
         entry.key = key;
         entry.value = value;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Adds a new key-value mapping into this map.
      * <p>
@@ -544,7 +543,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         data[hashIndex] = entry;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Removes a mapping from the map.
      * <p>
@@ -596,7 +595,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         entry.value = null;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Checks the capacity of the map and enlarges it if necessary.
      * <p>
@@ -633,7 +632,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
             for (int i = oldCapacity - 1; i >= 0; i--) {
                 HashEntry<K, V> entry = oldEntries[i];
                 if (entry != null) {
-                    oldEntries[i] = null;  // gc
+                    oldEntries[i] = null; // gc
                     do {
                         final HashEntry<K, V> next = entry.next;
                         final int index = hashIndex(entry.hashCode, newCapacity);
@@ -661,7 +660,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
             newCapacity = MAXIMUM_CAPACITY;
         } else {
             while (newCapacity < proposedCapacity) {
-                newCapacity <<= 1;  // multiply by two
+                newCapacity <<= 1; // multiply by two
             }
             if (newCapacity > MAXIMUM_CAPACITY) {
                 newCapacity = MAXIMUM_CAPACITY;
@@ -682,7 +681,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return (int) (newCapacity * factor);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the <code>next</code> field from a <code>HashEntry</code>.
      * Used in subclasses that have no visibility of the field.
@@ -735,7 +734,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         return entry.getValue();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets an iterator over the map.
      * Changes made to the iterator affect this map.
@@ -797,7 +796,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the entrySet view of the map.
      * Changes made to the view affect this map.
@@ -892,7 +891,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the keySet view of the map.
      * Changes made to the view affect this map.
@@ -977,7 +976,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the values view of the map.
      * Changes made to the view affect this map.
@@ -1055,7 +1054,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * HashEntry used to store the data.
      * <p>
@@ -1114,27 +1113,32 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
                 return false;
             }
             final Entry<?, ?> other = (Entry<?, ?>) obj;
-            return
-                (getKey() == null ? other.getKey() == null : getKey().equals(other.getKey())) &&
-                (getValue() == null ? other.getValue() == null : getValue().equals(other.getValue()));
+            return (getKey() == null ? other.getKey() == null : getKey().equals(other.getKey()))
+                    && (getValue() == null
+                            ? other.getValue() == null
+                            : getValue().equals(other.getValue()));
         }
 
         @Override
         public int hashCode() {
-            return (getKey() == null ? 0 : getKey().hashCode()) ^
-                   (getValue() == null ? 0 : getValue().hashCode());
+            return (getKey() == null ? 0 : getKey().hashCode())
+                    ^ (getValue() == null ? 0 : getValue().hashCode());
         }
 
         @Override
         public String toString() {
-            return new StringBuilder().append(getKey()).append('=').append(getValue()).toString();
+            return new StringBuilder()
+                    .append(getKey())
+                    .append('=')
+                    .append(getValue())
+                    .toString();
         }
     }
 
     /**
      * Base Iterator
      */
-    protected static abstract class HashIterator<K, V> {
+    protected abstract static class HashIterator<K, V> {
 
         /** The parent map */
         private final AbstractHashedMap<K, V> parent;
@@ -1170,7 +1174,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
                 throw new ConcurrentModificationException();
             }
             final HashEntry<K, V> newCurrent = next;
-            if (newCurrent == null)  {
+            if (newCurrent == null) {
                 throw new NoSuchElementException(AbstractHashedMap.NO_NEXT_ENTRY);
             }
             final HashEntry<K, V>[] data = parent.data;
@@ -1210,7 +1214,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Writes the map data to the stream. This method must be overridden if a
      * subclass must be setup before <code>put()</code> is used.
@@ -1235,7 +1239,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         out.writeFloat(loadFactor);
         out.writeInt(data.length);
         out.writeInt(size);
-        for (final MapIterator<K, V> it = mapIterator(); it.hasNext();) {
+        for (final MapIterator<K, V> it = mapIterator(); it.hasNext(); ) {
             out.writeObject(it.next());
             out.writeObject(it.getValue());
         }
@@ -1276,7 +1280,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Clones the map without cloning the keys or values.
      * <p>
@@ -1319,11 +1323,11 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         if (!(obj instanceof Map)) {
             return false;
         }
-        final Map<?,?> map = (Map<?,?>) obj;
+        final Map<?, ?> map = (Map<?, ?>) obj;
         if (map.size() != size()) {
             return false;
         }
-        final MapIterator<?,?> it = mapIterator();
+        final MapIterator<?, ?> it = mapIterator();
         try {
             while (it.hasNext()) {
                 final Object key = it.next();
@@ -1338,7 +1342,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
                     }
                 }
             }
-        } catch (final ClassCastException | NullPointerException ignored)   {
+        } catch (final ClassCastException | NullPointerException ignored) {
             return false;
         }
         return true;
@@ -1377,9 +1381,7 @@ public class AbstractHashedMap<K, V> extends AbstractMap<K, V> implements Iterab
         while (hasNext) {
             final K key = it.next();
             final V value = it.getValue();
-            buf.append(key == this ? "(this Map)" : key)
-               .append('=')
-               .append(value == this ? "(this Map)" : value);
+            buf.append(key == this ? "(this Map)" : key).append('=').append(value == this ? "(this Map)" : value);
 
             hasNext = it.hasNext();
             if (hasNext) {

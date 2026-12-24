@@ -46,17 +46,13 @@ public class A {
     @Column(name = "AGE")
     private int age;
 
-    @PersistentMap(keyType = String.class,
-        elementType = String.class)
-    @ContainerTable(name="JPA_A_MAPS_C",
-         joinColumns = @XJoinColumn(name = "MAP_ID"))
-    @KeyColumn(name="MAP_KEY")
-    @ElementColumn(name="MAP_VALUE")
-    private Map<String,String> map = new HashMap<>();
+    @PersistentMap(keyType = String.class, elementType = String.class)
+    @ContainerTable(name = "JPA_A_MAPS_C", joinColumns = @XJoinColumn(name = "MAP_ID"))
+    @KeyColumn(name = "MAP_KEY")
+    @ElementColumn(name = "MAP_VALUE")
+    private Map<String, String> map = new HashMap<>();
 
-    public A() {
-    }
-
+    public A() {}
 
     public int getId() {
         return id;
@@ -65,7 +61,6 @@ public class A {
     public void setId(int id) {
         this.id = id;
     }
-
 
     public String getName() {
         return name;
@@ -83,12 +78,11 @@ public class A {
         this.age = age;
     }
 
-    public Map<String,String> getMap() {
+    public Map<String, String> getMap() {
         return this.map;
     }
 
-    public void setMap(Map<String,String> map) {
+    public void setMap(Map<String, String> map) {
         this.map = map;
     }
-
 }

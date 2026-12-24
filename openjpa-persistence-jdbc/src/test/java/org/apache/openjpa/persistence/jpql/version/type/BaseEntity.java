@@ -27,5 +27,7 @@ abstract class BaseEntity {
     @Version
     protected Long version;
 
-    public Long getVersion() { return version; }
+    public Long getVersion() {
+        return version;
+    }
 }

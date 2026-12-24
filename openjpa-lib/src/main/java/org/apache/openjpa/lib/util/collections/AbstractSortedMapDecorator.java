@@ -40,8 +40,8 @@ import java.util.SortedMap;
  * @param <V> the type of the values in the map
  * @since 3.0
  */
-public abstract class AbstractSortedMapDecorator<K, V> extends AbstractMapDecorator<K, V> implements
-        IterableSortedMap<K, V> {
+public abstract class AbstractSortedMapDecorator<K, V> extends AbstractMapDecorator<K, V>
+        implements IterableSortedMap<K, V> {
 
     /**
      * Constructor only used in deserialization, do not use otherwise.
@@ -71,7 +71,7 @@ public abstract class AbstractSortedMapDecorator<K, V> extends AbstractMapDecora
         return (SortedMap<K, V>) super.decorated();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public Comparator<? super K> comparator() {
         return decorated().comparator();

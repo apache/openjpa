@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Catalina Wei
  */
-public class NullIf
-    extends Val {
+public class NullIf extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -43,8 +41,7 @@ public class NullIf
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig, StoreContext ctx,
-        Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object o1 = _val1.eval(candidate, orig, ctx, params);
         Object o2 = _val2.eval(candidate, orig, ctx, params);
         if (o1 != null && o2 != null) {
@@ -52,14 +49,14 @@ public class NullIf
             o1 = Filters.convert(o1, c);
             o2 = Filters.convert(o2, c);
         }
-        if (compare(o1, o2))
+        if (compare(o1, o2)) {
             return null;
-        else
+        } else {
             return o1;
+        }
     }
 
-    protected Object eval(Object candidate, StoreContext ctx,
-            Object[] params) {
+    protected Object eval(Object candidate, StoreContext ctx, Object[] params) {
         Object o1 = _val1.eval(candidate, null, ctx, params);
         Object o2 = _val2.eval(candidate, null, ctx, params);
         if (o1 != null && o2 != null) {
@@ -67,18 +64,18 @@ public class NullIf
             o1 = Filters.convert(o1, c);
             o2 = Filters.convert(o2, c);
         }
-        if (compare(o1, o2))
+        if (compare(o1, o2)) {
             return null;
-        else
+        } else {
             return o1;
+        }
     }
 
     /**
      * Compare the two values.
      */
     protected boolean compare(Object o1, Object o2) {
-        return (o1 == null && o2 == null)
-            || (o1 != null && o1.equals(o2));
+        return (o1 == null && o2 == null) || (o1 != null && o1.equals(o2));
     }
 
     public Val getVal1() {
@@ -95,8 +92,7 @@ public class NullIf
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

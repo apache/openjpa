@@ -25,15 +25,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /*
-* Test for JIRA OPENJPA-2650.
-*/
+ * Test for JIRA OPENJPA-2650.
+ */
 class TestTableGeneratorUseSchemaNameProp extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Dog.class, "openjpa.jdbc.SchemaFactory",
-            "native(ForeignKeys=true)", "openjpa.jdbc.DBDictionary",
-            "useSchemaName=false", DROP_TABLES);
+        setUp(
+                Dog.class,
+                "openjpa.jdbc.SchemaFactory",
+                "native(ForeignKeys=true)",
+                "openjpa.jdbc.DBDictionary",
+                "useSchemaName=false",
+                DROP_TABLES);
     }
 
     /*

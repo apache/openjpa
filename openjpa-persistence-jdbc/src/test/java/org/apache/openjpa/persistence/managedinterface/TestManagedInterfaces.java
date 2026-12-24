@@ -31,6 +31,9 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.Query;
+
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.persistence.Extent;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
@@ -41,36 +44,35 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.persistence.Query;
-
-@AllowFailure(message =
-    "On JDK6 Upgrade these tests are failing with wrong mapping. " +
-        "Column PC_ID in ManagedInterfaceSup Table is not created. getPC() is " +
-        "defined as property in ManageIFace sub-interface")
+@AllowFailure(
+        message = "On JDK6 Upgrade these tests are failing with wrong mapping. "
+                + "Column PC_ID in ManagedInterfaceSup Table is not created. getPC() is "
+                + "defined as property in ManageIFace sub-interface")
 class TestManagedInterfaces extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(SimpleEntity.class, ManagedInterfaceEmbed.class,
-            ManagedInterfaceSup.class, ManagedIface.class,
-            ManagedInterfaceOwner.class, MixedInterface.class,
-            MixedInterfaceImpl.class, NonMappedInterfaceImpl.class,
-            CLEAR_TABLES);
+        super.setUp(
+                SimpleEntity.class,
+                ManagedInterfaceEmbed.class,
+                ManagedInterfaceSup.class,
+                ManagedIface.class,
+                ManagedInterfaceOwner.class,
+                MixedInterface.class,
+                MixedInterfaceImpl.class,
+                NonMappedInterfaceImpl.class,
+                CLEAR_TABLES);
     }
 
     @Test
     void embeddedMetaData() {
         emf.createEntityManager().close();
-        ClassMetaData ownerMeta = JPAFacadeHelper.getMetaData(emf,
-            ManagedIface.class);
-        ClassMetaData embeddedMeta = ownerMeta.getField("embed")
-            .getDefiningMetaData();
+        ClassMetaData ownerMeta = JPAFacadeHelper.getMetaData(emf, ManagedIface.class);
+        ClassMetaData embeddedMeta = ownerMeta.getField("embed").getDefiningMetaData();
         assertTrue(embeddedMeta.isManagedInterface());
         assertTrue(embeddedMeta.isIntercepting());
 
-        ClassMetaData embeddableMeta = JPAFacadeHelper.getMetaData(emf,
-            ManagedInterfaceEmbed.class);
+        ClassMetaData embeddableMeta = JPAFacadeHelper.getMetaData(emf, ManagedInterfaceEmbed.class);
         assertTrue(embeddableMeta.isManagedInterface());
         assertTrue(embeddableMeta.isIntercepting());
     }
@@ -101,10 +103,9 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         em.getTransaction().commit();
         em.close();
 
-        em = emf.createEntityManager ();
+        em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query = em.createQuery("select o from ManagedIface o " +
-            "where o.intField = 14");
+        Query query = em.createQuery("select o from ManagedIface o " + "where o.intField = 14");
         pc = (ManagedIface) query.getSingleResult();
         assertEquals(14, pc.getIntField());
         em.remove(pc);
@@ -114,7 +115,8 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         em = emf.createEntityManager();
         try {
             assertNull(em.find(ManagedIface.class, oid));
-        } catch (EntityNotFoundException onfe) {}
+        } catch (EntityNotFoundException onfe) {
+        }
 
         em.close();
     }
@@ -145,8 +147,8 @@ class TestManagedInterfaces extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query q = em.createQuery("select o from ManagedInterfaceOwner o " +
-            "where o.iface.intFieldSup = 3 and o.embed.embedIntField = 5");
+        Query q = em.createQuery("select o from ManagedInterfaceOwner o "
+                + "where o.iface.intFieldSup = 3 and o.embed.embedIntField = 5");
         pc = (ManagedInterfaceOwner) q.getSingleResult();
         assertEquals(3, pc.getIFace().getIntFieldSup());
         assertEquals(5, pc.getEmbed().getEmbedIntField());
@@ -210,7 +212,7 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         em = emf.createEntityManager();
         pc = em.find(ManagedIface.class, oid);
         set = pc.getSetInteger();
-        assertTrue (set == null || set.size() == 0);
+        assertTrue(set == null || set.isEmpty());
         em.close();
     }
 
@@ -239,8 +241,9 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         for (Object value : set) {
             rel = (SimpleEntity) value;
             seen.add(rel.getName());
-            if (rel.getValue().equals("4"))
+            if (rel.getValue().equals("4")) {
                 toRem = rel;
+            }
         }
         assertEquals(3, seen.size());
         assertTrue(seen.contains("a"));
@@ -276,7 +279,7 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         em = emf.createEntityManager();
         pc = em.find(ManagedIface.class, oid);
         set = pc.getSetPC();
-        assertTrue (set == null || set.size() == 0);
+        assertTrue(set == null || set.isEmpty());
         em.close();
     }
 
@@ -305,8 +308,9 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         for (Object value : set) {
             rel = (ManagedIface) value;
             seen.add(rel.getIntField());
-            if (rel.getIntField() == 4)
+            if (rel.getIntField() == 4) {
                 toRem = rel;
+            }
         }
         assertEquals(3, seen.size());
         assertTrue(seen.contains(3));
@@ -342,7 +346,7 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         em = emf.createEntityManager();
         pc = em.find(ManagedIface.class, oid);
         set = pc.getSetPC();
-        assertTrue (set == null || set.size() == 0);
+        assertTrue(set == null || set.isEmpty());
         em.close();
     }
 
@@ -351,8 +355,7 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         createMixed();
 
         OpenJPAEntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select o from MixedInterface o " +
-            "where o.intField = 4");
+        Query q = em.createQuery("select o from MixedInterface o " + "where o.intField = 4");
         Collection c = q.getResultList();
         Set seen = new HashSet();
         assertEquals(2, c.size());
@@ -374,8 +377,7 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         createMixed();
 
         OpenJPAEntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select o from MixedInterfaceImpl o " +
-            "where o.intField = 4");
+        Query q = em.createQuery("select o from MixedInterfaceImpl o " + "where o.intField = 4");
         MixedInterface pc = (MixedInterface) q.getSingleResult();
         assertEquals(4, pc.getIntField());
         assertInstanceOf(MixedInterfaceImpl.class, pc);
@@ -432,7 +434,8 @@ class TestManagedInterfaces extends SingleEMFTestCase {
         try {
             pc.unimplemented();
             fail("Exception expected.");
-        } catch (UnsupportedOperationException uoe) {} // good
+        } catch (UnsupportedOperationException uoe) {
+        } // good
         em.close();
     }
 
@@ -446,9 +449,11 @@ class TestManagedInterfaces extends SingleEMFTestCase {
             em = emf.createEntityManager();
             em.createInstance(NonMappedInterface.class);
             fail("IllegalArgumentException expected");
-        } catch (IllegalArgumentException e) {} // good
-        if (em != null)
+        } catch (IllegalArgumentException e) {
+        } // good
+        if (em != null) {
             em.close();
+        }
     }
 
     @Test

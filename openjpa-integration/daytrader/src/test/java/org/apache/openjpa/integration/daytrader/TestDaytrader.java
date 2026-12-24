@@ -54,8 +54,9 @@ class TestDaytrader extends AbstractPersistenceTestCase {
         boolean poolEm = true;
 
         Map<String, Object> map = new HashMap<>();
-        map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true,"
-            + "SchemaAction='add,deleteTableContents')");
+        map.put(
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true," + "SchemaAction='add,deleteTableContents')");
         emf = createEmf("daytrader", map);
         assertNotNull(emf);
         EntityManager em = emf.createEntityManager();
@@ -65,7 +66,6 @@ class TestDaytrader extends AbstractPersistenceTestCase {
         em.createQuery("DELETE FROM accountejb").executeUpdate();
         em.createQuery("DELETE FROM accountprofileejb").executeUpdate();
         em.getTransaction().commit();
-
 
         log = new LogFactoryImpl().getLog("test");
         TradeConfig.setRunTimeMode(TradeConfig.JPA);
@@ -117,10 +117,9 @@ class TestDaytrader extends AbstractPersistenceTestCase {
         config.putAll(map);
         emf = Persistence.createEntityManagerFactory(pu, config);
         if (emf == null) {
-            throw new NullPointerException("Expected an entity manager factory " + "for the persistence unit named: \""
-                + pu + "\"");
+            throw new NullPointerException(
+                    "Expected an entity manager factory " + "for the persistence unit named: \"" + pu + "\"");
         }
         return emf;
     }
-
 }

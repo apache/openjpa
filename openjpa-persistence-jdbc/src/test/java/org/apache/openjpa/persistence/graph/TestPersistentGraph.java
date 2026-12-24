@@ -57,37 +57,37 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestPersistentGraph extends SingleEMFTestCase {
-	
-	private static final Logger logger = Logger.getLogger(TestPersistentGraph.class.getCanonicalName());
-	
-    private static enum Emotion {
-        LOVES, HATES, KNOWS
+
+    private static final Logger logger = Logger.getLogger(TestPersistentGraph.class.getCanonicalName());
+
+    private enum Emotion {
+        LOVES,
+        HATES,
+        KNOWS
     }
 
     // Identity of People is their SSN
-    private static final long[] SSN = { 123456781, 123456782, 123456783, 123456784, 123456785 };
-    private static final String[] PERSON_NAMES = { "P1", "P2", "P3", "P4", "P5" };
-    private static final String[] CITY_NAMES = { "San Francisco", "Paris", "Rome" };
+    private static final long[] SSN = {123456781, 123456782, 123456783, 123456784, 123456785};
+    private static final String[] PERSON_NAMES = {"P1", "P2", "P3", "P4", "P5"};
+    private static final String[] CITY_NAMES = {"San Francisco", "Paris", "Rome"};
 
     private static final String ATTR_SINCE = "since";
     private static final Date SINCE = new Date(90, 1, 27);
 
     private static final String ATTR_EMOTION = "feels";
     private static final Emotion[][] EMOTIONS = {
-                            /*    P1             P2             P3             P4             P5       */
-    /* P1 */new Emotion[] {          null, Emotion.LOVES, Emotion.HATES,          null, Emotion.KNOWS },
-    /* P2 */new Emotion[] { Emotion.LOVES,          null, Emotion.LOVES,          null, Emotion.LOVES },
-    /* P3 */new Emotion[] { Emotion.HATES, Emotion.LOVES,          null,          null, Emotion.KNOWS },
-    /* P4 */new Emotion[] { Emotion.LOVES, Emotion.HATES, Emotion.KNOWS, Emotion.LOVES, Emotion.LOVES },
-    /* P5 */new Emotion[] {          null, Emotion.LOVES, Emotion.KNOWS, Emotion.KNOWS,          null },
+        /*    P1             P2             P3             P4             P5       */
+        /* P1 */ new Emotion[] {null, Emotion.LOVES, Emotion.HATES, null, Emotion.KNOWS},
+        /* P2 */ new Emotion[] {Emotion.LOVES, null, Emotion.LOVES, null, Emotion.LOVES},
+        /* P3 */ new Emotion[] {Emotion.HATES, Emotion.LOVES, null, null, Emotion.KNOWS},
+        /* P4 */ new Emotion[] {Emotion.LOVES, Emotion.HATES, Emotion.KNOWS, Emotion.LOVES, Emotion.LOVES},
+        /* P5 */ new Emotion[] {null, Emotion.LOVES, Emotion.KNOWS, Emotion.KNOWS, null},
     };
 
     private static final String ATTR_DISTANCE = "distance";
     private static final int[][] ATTR_DISTANCE_VALUE = {
-                       /* C1 C2 C3 */
-    /* C1 */new int[] { 0, 200, 400 },
-    /* C2 */new int[] { 200, 0, 500 },
-    /* C3 */new int[] { 400, 500, 0 }
+        /* C1 C2 C3 */
+        /* C1 */ new int[] {0, 200, 400}, /* C2 */ new int[] {200, 0, 500}, /* C3 */ new int[] {400, 500, 0}
     };
 
     private EntityManager em;
@@ -95,8 +95,13 @@ class TestPersistentGraph extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES, PersistentGraph.class, RelationGraph.class,
-                PersistentRelation.class, People.class, City.class);
+        super.setUp(
+                CLEAR_TABLES,
+                PersistentGraph.class,
+                RelationGraph.class,
+                PersistentRelation.class,
+                People.class,
+                City.class);
         em = emf.createEntityManager();
         graph = createData();
         em.clear();
@@ -113,24 +118,25 @@ class TestPersistentGraph extends SingleEMFTestCase {
     }
 
     private void printMapping(FieldMapping fm) {
-    	logger.fine("Field :" + fm.getName());
-    	logger.fine("Type :" + fm.getTypeCode() + " " + fm.getType());
-    	logger.fine("Type (declared):" + fm.getDeclaredTypeCode() + " " + fm.getDeclaredType());
-    	logger.fine("Type Override :" + fm.getTypeOverride());
-    	logger.fine("Key type  :" + fm.getKey().getType());
-    	logger.fine("Key declared type  :" + fm.getKey().getDeclaredType());
-    	logger.fine("Element type  :" + fm.getElement().getType());
-    	logger.fine("Element declared type  :" + fm.getElement().getDeclaredType());
+        logger.fine("Field :" + fm.getName());
+        logger.fine("Type :" + fm.getTypeCode() + " " + fm.getType());
+        logger.fine("Type (declared):" + fm.getDeclaredTypeCode() + " " + fm.getDeclaredType());
+        logger.fine("Type Override :" + fm.getTypeOverride());
+        logger.fine("Key type  :" + fm.getKey().getType());
+        logger.fine("Key declared type  :" + fm.getKey().getDeclaredType());
+        logger.fine("Element type  :" + fm.getElement().getType());
+        logger.fine("Element declared type  :" + fm.getElement().getDeclaredType());
     }
 
     FieldMapping getFieldMapping(Class<?> pcClass, String field) {
-        MappingRepository repos = (MappingRepository) emf.getConfiguration()
-                .getMetaDataRepositoryInstance();
+        MappingRepository repos = (MappingRepository) emf.getConfiguration().getMetaDataRepositoryInstance();
         ClassMapping cmd = repos.getMapping(pcClass, null, true);
         assertNotNull(cmd, "No metadata found for " + pcClass);
         FieldMapping fmd = cmd.getFieldMapping(field);
-        assertNotNull(fmd, "No metadata found for " + pcClass.getName() + "." + field + " Fields are "
-                + Arrays.toString(cmd.getFieldNames()));
+        assertNotNull(
+                fmd,
+                "No metadata found for " + pcClass.getName() + "." + field + " Fields are "
+                        + Arrays.toString(cmd.getFieldNames()));
         return fmd;
     }
 
@@ -138,7 +144,10 @@ class TestPersistentGraph extends SingleEMFTestCase {
      * Asserts that the given field of the given class has been mapped with the
      * given strategy or value handler.
      */
-    void assertStrategy(Class<?> pcClass, String field, Class<? extends FieldStrategy> strategy,
+    void assertStrategy(
+            Class<?> pcClass,
+            String field,
+            Class<? extends FieldStrategy> strategy,
             Class<? extends ValueHandler> handler) {
 
         FieldMapping fmd = getFieldMapping(pcClass, field);
@@ -148,8 +157,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
         if (handler == null) {
             if (actualHandler != null) {
                 printMapping(fmd);
-                fail("Expected no value handler for " + pcClass.getName() + "." + field +
-                        " but found " + actualHandler);
+                fail("Expected no value handler for " + pcClass.getName() + "." + field + " but found "
+                        + actualHandler);
             }
         } else {
             if (actualHandler == null) {
@@ -168,8 +177,10 @@ class TestPersistentGraph extends SingleEMFTestCase {
         ClassMetaData cmd = repos.getMetaData(cls, null, true);
         assertNotNull(cmd, "No metadat found for " + cls);
         FieldMetaData fmd = cmd.getField(field);
-        assertNotNull(fmd, "No metadata found for " + cls.getName() + "." + field + " Fields are "
-                + Arrays.toString(cmd.getFieldNames()));
+        assertNotNull(
+                fmd,
+                "No metadata found for " + cls.getName() + "." + field + " Fields are "
+                        + Arrays.toString(cmd.getFieldNames()));
         FieldStrategy strategy = ((FieldMapping) fmd).getStrategy();
         logger.fine(cls.getName() + "." + field + ":" + strategy.getClass().getSimpleName());
         return strategy;
@@ -209,7 +220,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
     @Test
     void queryRelation() {
         String jpql = "select r from PersistentRelation r";
-        List<PersistentRelation> relations = em.createQuery(jpql, PersistentRelation.class).getResultList();
+        List<PersistentRelation> relations =
+                em.createQuery(jpql, PersistentRelation.class).getResultList();
         for (Relation<?, ?> r : relations) {
             Object source = r.getSource();
             Object target = r.getTarget();
@@ -223,14 +235,14 @@ class TestPersistentGraph extends SingleEMFTestCase {
                     int j = indexOf((City) target);
                     assertEquals(i % CITY_NAMES.length, j);
                     assertTrue(r.getAttributes().isEmpty());
-                } else if (target != null){
+                } else if (target != null) {
                     fail("Unexpected relation " + r);
                 }
             } else if (source instanceof City) {
                 int i = indexOf((City) source);
                 if (target instanceof City) {
                     int j = indexOf((City) target);
-                    assertEquals(""+ATTR_DISTANCE_VALUE[i][j], r.getAttribute(ATTR_DISTANCE));
+                    assertEquals("" + ATTR_DISTANCE_VALUE[i][j], r.getAttribute(ATTR_DISTANCE));
                 } else if (target != null) {
                     fail("Unexpected relation " + r);
                 }
@@ -246,8 +258,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
         People p1 = em.find(People.class, SSN[0]);
         String jpql = "select r from PersistentRelation r where r.source = :node";
         List<PersistentRelation> result = em.createQuery(jpql, PersistentRelation.class)
-                                  .setParameter("node", p1)
-                                  .getResultList();
+                .setParameter("node", p1)
+                .getResultList();
         assertFalse(result.isEmpty(), "Result of [" + jpql + "] on source = " + p1 + " should not be empty");
     }
 
@@ -258,8 +270,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
     void queryRelationOnSingleAttributeKey() {
         String jpql = "select r from PersistentRelation r join r.attrs a where key(a) = :key";
         List<PersistentRelation> result = em.createQuery(jpql, PersistentRelation.class)
-                                  .setParameter("key", ATTR_EMOTION)
-                                  .getResultList();
+                .setParameter("key", ATTR_EMOTION)
+                .getResultList();
 
         assertFalse(result.isEmpty(), "Result of [" + jpql + "] on key = " + ATTR_EMOTION + " should not be empty");
     }
@@ -273,11 +285,12 @@ class TestPersistentGraph extends SingleEMFTestCase {
         String jpql = "select r from PersistentRelation r join r.attrs a where key(a) = :key and value(a) = :value";
         String value = EMOTIONS[0][2].toString();
         List<PersistentRelation> result = em.createQuery(jpql, PersistentRelation.class)
-                                  .setParameter("key", ATTR_EMOTION)
-                                  .setParameter("value", value)
-                                  .getResultList();
+                .setParameter("key", ATTR_EMOTION)
+                .setParameter("value", value)
+                .getResultList();
 
-        assertFalse(result.isEmpty(),
+        assertFalse(
+                result.isEmpty(),
                 "Result of [" + jpql + "] on key-value (" + ATTR_EMOTION + "," + value + ") should not be empty");
     }
 
@@ -289,33 +302,35 @@ class TestPersistentGraph extends SingleEMFTestCase {
     @Test
     void queryRelationOnMultipleAttributeKeyValuePairs() {
         String jpql = "select r from PersistentRelation r join r.attrs a1 join r.attrs a2 "
-                    + "where key(a1) = :key1 and value(a1) = :value1 "
-                    + "and key(a2) = :key2 and value(a2) = :value2";
+                + "where key(a1) = :key1 and value(a1) = :value1 "
+                + "and key(a2) = :key2 and value(a2) = :value2";
         String value = EMOTIONS[0][2].toString();
         List<PersistentRelation> result = em.createQuery(jpql, PersistentRelation.class)
-                                  .setParameter("key1", ATTR_EMOTION)
-                                  .setParameter("value1", value)
-                                  .setParameter("key2", ATTR_SINCE)
-                                  .setParameter("value2", SINCE.toString())
-                                  .getResultList();
+                .setParameter("key1", ATTR_EMOTION)
+                .setParameter("value1", value)
+                .setParameter("key2", ATTR_SINCE)
+                .setParameter("value2", SINCE.toString())
+                .getResultList();
 
-        assertFalse(result.isEmpty(),
-                "Result of [" + jpql + "] on key-value = (" + ATTR_EMOTION + "," + value
-                + ") and key-value=("  + ATTR_SINCE + "," + SINCE + ") should not be empty");
+        assertFalse(
+                result.isEmpty(),
+                "Result of [" + jpql + "] on key-value = (" + ATTR_EMOTION + "," + value + ") and key-value=("
+                        + ATTR_SINCE + "," + SINCE + ") should not be empty");
 
         String wrongJPQL = "select r from PersistentRelation r join r.attrs a "
-                         + "where key(a) = :key1 and value(a) = :value1 "
-                         + "and key(a) = :key2 and value(a) = :value2";
+                + "where key(a) = :key1 and value(a) = :value1 "
+                + "and key(a) = :key2 and value(a) = :value2";
         List<PersistentRelation> result2 = em.createQuery(wrongJPQL, PersistentRelation.class)
-                                   .setParameter("key1", ATTR_EMOTION)
-                                   .setParameter("value1", value)
-                                   .setParameter("key2", ATTR_SINCE)
-                                   .setParameter("value2", SINCE.toString())
-                                   .getResultList();
+                .setParameter("key1", ATTR_EMOTION)
+                .setParameter("value1", value)
+                .setParameter("key2", ATTR_SINCE)
+                .setParameter("value2", SINCE.toString())
+                .getResultList();
 
-        assertTrue(result2.isEmpty(),
-                "Result of [" + jpql + "] on key-value = (" + ATTR_EMOTION + "," + value
-                + ") and key-value=("+ ATTR_SINCE + "," + SINCE + ") should be empty");
+        assertTrue(
+                result2.isEmpty(),
+                "Result of [" + jpql + "] on key-value = (" + ATTR_EMOTION + "," + value + ") and key-value=("
+                        + ATTR_SINCE + "," + SINCE + ") should be empty");
     }
 
     @Test
@@ -324,9 +339,9 @@ class TestPersistentGraph extends SingleEMFTestCase {
         People p1 = em.find(People.class, SSN[0]);
         String jpql = "select r from PersistentRelation r where r.source = :node";
         List<PersistentRelation> r = em.createQuery(jpql, PersistentRelation.class)
-                            .setHint(QueryHints.HINT_IGNORE_PREPARED_QUERY, true)
-                            .setParameter("node", p1)
-                            .getResultList();
+                .setHint(QueryHints.HINT_IGNORE_PREPARED_QUERY, true)
+                .setParameter("node", p1)
+                .getResultList();
         assertFalse(r.isEmpty());
         r.get(0).addAttribute("new-key", "new-value");
         em.getTransaction().commit();
@@ -335,8 +350,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
         em.getTransaction().begin();
         jpql = "select r from PersistentRelation r join r.attrs a where key(a) = :key";
         Relation newR = em.createQuery(jpql, PersistentRelation.class)
-                          .setParameter("key", "new-key")
-                          .getSingleResult();
+                .setParameter("key", "new-key")
+                .getSingleResult();
         assertNotNull(newR);
         assertEquals("new-value", newR.getAttribute("new-key"));
         newR.removeAttribute("new-key");
@@ -346,8 +361,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
         jpql = "select r from PersistentRelation r join r.attrs a where key(a) = :key";
         try {
             newR = em.createQuery(jpql, PersistentRelation.class)
-                          .setParameter("key", "new-key")
-                          .getSingleResult();
+                    .setParameter("key", "new-key")
+                    .getSingleResult();
             fail(jpql + " with new-key expected no result");
         } catch (NoResultException nre) {
             // this is what is expected
@@ -387,8 +402,8 @@ class TestPersistentGraph extends SingleEMFTestCase {
         for (int i = 0; i < people.length; i++) {
             for (int j = 0; j < people.length; j++) {
                 if (EMOTIONS[i][j] != null) {
-                    Relation<People, People> r = graph.link(people[i], people[j])
-                                 .addAttribute(ATTR_EMOTION, EMOTIONS[i][j]);
+                    Relation<People, People> r =
+                            graph.link(people[i], people[j]).addAttribute(ATTR_EMOTION, EMOTIONS[i][j]);
                     if (i == 0 && j == 2) {
                         r.addAttribute(ATTR_SINCE, SINCE);
                     }
@@ -427,7 +442,7 @@ class TestPersistentGraph extends SingleEMFTestCase {
             People p1 = people[i];
             for (int j = 0; j < people.length; j++) {
                 People p2 = people[j];
-                Relation<People, People> r = graph.getRelation(p1,p2);
+                Relation<People, People> r = graph.getRelation(p1, p2);
                 if (EMOTIONS[i][j] != null) {
                     assertNotNull(r);
                     assertEquals(EMOTIONS[i][j].toString(), r.getAttribute(ATTR_EMOTION));
@@ -440,9 +455,9 @@ class TestPersistentGraph extends SingleEMFTestCase {
             City c1 = cities[i];
             for (int j = 0; j < cities.length; j++) {
                 City c2 = cities[j];
-                Relation<City, City> r12 = graph.getRelation(c1,c2);
+                Relation<City, City> r12 = graph.getRelation(c1, c2);
                 assertNotNull(r12);
-                assertEquals(""+ATTR_DISTANCE_VALUE[i][j], r12.getAttribute(ATTR_DISTANCE));
+                assertEquals("" + ATTR_DISTANCE_VALUE[i][j], r12.getAttribute(ATTR_DISTANCE));
             }
         }
 
@@ -450,29 +465,30 @@ class TestPersistentGraph extends SingleEMFTestCase {
             People p = people[i];
             for (int j = 0; j < cities.length; j++) {
                 City c = cities[j];
-                Relation<People, City> r = graph.getRelation(p,c);
+                Relation<People, City> r = graph.getRelation(p, c);
                 if (i % CITY_NAMES.length == j) {
                     assertNotNull(r);
                 } else {
                     assertNull(r);
                 }
             }
-
         }
     }
 
     int indexOf(People p) {
         for (int i = 0; i < SSN.length; i++) {
-            if (SSN[i] == p.getSsn())
+            if (SSN[i] == p.getSsn()) {
                 return i;
+            }
         }
         return -1;
     }
 
     int indexOf(City c) {
         for (int i = 0; i < CITY_NAMES.length; i++) {
-            if (CITY_NAMES[i].equals(c.getName()))
+            if (CITY_NAMES[i].equals(c.getName())) {
                 return i;
+            }
         }
         return -1;
     }

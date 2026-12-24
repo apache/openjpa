@@ -51,12 +51,13 @@ public class FullName {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof FullName))
+        if (!(o instanceof FullName)) {
             return false;
+        }
         FullName other = (FullName) o;
-        if (fName1.equals(other.fName1) &&
-            lName1.equals(other.lName1))
+        if (fName1.equals(other.fName1) && lName1.equals(other.lName1)) {
             return true;
+        }
         return false;
     }
 

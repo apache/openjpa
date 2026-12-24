@@ -48,10 +48,8 @@ import org.junit.jupiter.api.Test;
  */
 class TestTemporalTypeParameterConversion extends SingleEMFTestCase {
 
-    private static final String JPQL_POSITIONAL =
-        "SELECT e FROM HireDateEmployee e WHERE e.hireDate = ?1";
-    private static final String JPQL_NAMED =
-        "SELECT e FROM HireDateEmployee e WHERE e.hireDate = :hDate";
+    private static final String JPQL_POSITIONAL = "SELECT e FROM HireDateEmployee e WHERE e.hireDate = ?1";
+    private static final String JPQL_NAMED = "SELECT e FROM HireDateEmployee e WHERE e.hireDate = :hDate";
 
     private Date targetDate;
 
@@ -103,7 +101,8 @@ class TestTemporalTypeParameterConversion extends SingleEMFTestCase {
         // Test TypedQuery version
         em.getTransaction().begin();
         TypedQuery<HireDateEmployee> tquery = em.createQuery(JPQL_POSITIONAL, HireDateEmployee.class);
-        List<HireDateEmployee> tresults = tquery.setParameter(1, cal, TemporalType.DATE).getResultList();
+        List<HireDateEmployee> tresults =
+                tquery.setParameter(1, cal, TemporalType.DATE).getResultList();
         assertEquals(1, tresults.size(), "TypedQuery with positional Calendar param should find 1 result");
         assertEquals("John", tresults.get(0).getName());
 
@@ -134,7 +133,8 @@ class TestTemporalTypeParameterConversion extends SingleEMFTestCase {
         // Test TypedQuery version
         em.getTransaction().begin();
         TypedQuery<HireDateEmployee> tquery = em.createQuery(JPQL_NAMED, HireDateEmployee.class);
-        List<HireDateEmployee> tresults = tquery.setParameter("hDate", cal, TemporalType.DATE).getResultList();
+        List<HireDateEmployee> tresults =
+                tquery.setParameter("hDate", cal, TemporalType.DATE).getResultList();
         assertEquals(1, tresults.size(), "TypedQuery with named Calendar param should find 1 result");
         assertEquals("John", tresults.get(0).getName());
 
@@ -165,7 +165,8 @@ class TestTemporalTypeParameterConversion extends SingleEMFTestCase {
         // Test TypedQuery version
         em.getTransaction().begin();
         TypedQuery<HireDateEmployee> tquery = em.createQuery(JPQL_POSITIONAL, HireDateEmployee.class);
-        List<HireDateEmployee> tresults = tquery.setParameter(1, utilDate, TemporalType.DATE).getResultList();
+        List<HireDateEmployee> tresults =
+                tquery.setParameter(1, utilDate, TemporalType.DATE).getResultList();
         assertEquals(1, tresults.size(), "TypedQuery with positional Date param should find 1 result");
         assertEquals("John", tresults.get(0).getName());
 

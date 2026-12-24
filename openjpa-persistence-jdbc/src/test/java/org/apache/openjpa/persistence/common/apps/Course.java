@@ -30,59 +30,56 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Transient;
 
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class Course implements Serializable
-{
-	@Transient
-	private static final long serialVersionUID = 1L;
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class Course implements Serializable {
+    @Transient
+    private static final long serialVersionUID = 1L;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	@Basic
-	private int units;
+    @Basic
+    private int units;
 
-	@ManyToMany(mappedBy="course")
-	private List<Student> students;
+    @ManyToMany(mappedBy = "course")
+    private List<Student> students;
 
-	@Id
-	private int courseId;
+    @Id
+    private int courseId;
 
-	public Course(){}
+    public Course() {}
 
-	public Course(int courseId)
-	{
-		this.courseId = courseId;
-	}
+    public Course(int courseId) {
+        this.courseId = courseId;
+    }
 
-	public Course(String name, int units, int courseId)
-	{
-		this.name = name;
-		this.units = units;
-		this.courseId = courseId;
-	}
+    public Course(String name, int units, int courseId) {
+        this.name = name;
+        this.units = units;
+        this.courseId = courseId;
+    }
 
-	public int getCourseId() {
-		return courseId;
-	}
+    public int getCourseId() {
+        return courseId;
+    }
 
-	public void setCourseId(int courseId) {
-		this.courseId = courseId;
-	}
+    public void setCourseId(int courseId) {
+        this.courseId = courseId;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getUnits() {
-		return units;
-	}
+    public int getUnits() {
+        return units;
+    }
 
-	public void setUnits(int units) {
-		this.units = units;
-	}
+    public void setUnits(int units) {
+        this.units = units;
+    }
 }

@@ -34,8 +34,15 @@ public class PrimativeShortVersionEntity implements Serializable {
     @Version
     protected short version;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public short getVersion() { return version; }
-}
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public short getVersion() {
+        return version;
+    }
+}

@@ -32,25 +32,25 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
  * the entity will be cached even though DataCache ExcludedTypes indicate it should be excluded
  * since shared-cache-mode take the precedence.
  */
-public class TestCacheModeEnableSelectedDataCacheTrue  extends TestCacheModeEnableSelective{
+public class TestCacheModeEnableSelectedDataCacheTrue extends TestCacheModeEnableSelective {
 
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
-    	Map<String,Object> props = new HashMap<>();
-    	//exclude types will be ignored since shared cache mode take precedence
-   	 	props.put("openjpa.DataCache", "true(ExcludedTypes=" +
-   	 			"org.apache.openjpa.persistence.cache.jpa.model.CacheableEntity)");
-   	 	props.put("openjpa.RemoteCommitProvider", "sjvm");
+        Map<String, Object> props = new HashMap<>();
+        // exclude types will be ignored since shared cache mode take precedence
+        props.put(
+                "openjpa.DataCache",
+                "true(ExcludedTypes=" + "org.apache.openjpa.persistence.cache.jpa.model.CacheableEntity)");
+        props.put("openjpa.RemoteCommitProvider", "sjvm");
         if (emf == null) {
             emf = createEntityManagerFactory("cache-mode-enable", props);
             assertNotNull(emf);
-            assertEquals("true(ExcludedTypes=" +
-   	 			"org.apache.openjpa.persistence.cache.jpa.model.CacheableEntity)",
-   	 			emf.getConfiguration().getDataCache());
+            assertEquals(
+                    "true(ExcludedTypes=" + "org.apache.openjpa.persistence.cache.jpa.model.CacheableEntity)",
+                    emf.getConfiguration().getDataCache());
             cache = emf.getCache();
             assertNotNull(cache);
         }
         return emf;
     }
-
 }

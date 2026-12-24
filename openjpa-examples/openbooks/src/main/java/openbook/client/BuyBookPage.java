@@ -78,11 +78,11 @@ import openbook.server.QueryDecorator;
  */
 public final class BuyBookPage extends JPanel {
     private static final long serialVersionUID = 1L;
-    private final OpenBookService   _service;
-    private final Customer          _customer;
-    private final SearchPanel       _searchPanel;
-    private final BuyPanel          _buyPanel;
-    private final SelectBookPanel   _selectPanel;
+    private final OpenBookService _service;
+    private final Customer _customer;
+    private final SearchPanel _searchPanel;
+    private final BuyPanel _buyPanel;
+    private final SelectBookPanel _selectPanel;
     private final ShoppingCartPanel _cartPanel;
 
     /**
@@ -100,17 +100,15 @@ public final class BuyBookPage extends JPanel {
 
         _searchPanel = new SearchPanel("Step 1: Search for Books");
         _selectPanel = new SelectBookPanel("Step 2: Select Books to view details");
-        _buyPanel    = new BuyPanel("Step 3: Add Book to Shopping Cart");
-        _cartPanel   = new ShoppingCartPanel("Step 4: Purchase Books in the Shopping Cart");
+        _buyPanel = new BuyPanel("Step 3: Add Book to Shopping Cart");
+        _cartPanel = new ShoppingCartPanel("Step 4: Purchase Books in the Shopping Cart");
 
         add(_searchPanel);
         add(_cartPanel);
         add(_selectPanel);
         add(_buyPanel);
 
-        _selectPanel._selectedBooks.getTable()
-            .getSelectionModel()
-            .addListSelectionListener(_buyPanel);
+        _selectPanel._selectedBooks.getTable().getSelectionModel().addListSelectionListener(_buyPanel);
     }
 
     /**
@@ -129,24 +127,24 @@ public final class BuyBookPage extends JPanel {
      *
      */
     class SearchPanel extends JPanel implements ActionListener {
-        
+
         private static final long serialVersionUID = 1L;
-        private final JTextField _title       = new JTextField("", 20);
-        private final JTextField _author      = new JTextField("", 20);
-        private final JTextField _maxPrice    = new JTextField("", 6);
-        private final JTextField _minPrice    = new JTextField("", 6);
-        private final JTextArea  _queryView   = new JTextArea();
+        private final JTextField _title = new JTextField("", 20);
+        private final JTextField _author = new JTextField("", 20);
+        private final JTextField _maxPrice = new JTextField("", 6);
+        private final JTextField _minPrice = new JTextField("", 6);
+        private final JTextArea _queryView = new JTextArea();
         private final SQLFormatter _formatter = new SQLFormatter();
 
         SearchPanel(String title) {
             super(true);
             setBorder(BorderFactory.createTitledBorder(title));
 
-            JLabel titleLabel  = new JLabel("Title :", SwingConstants.RIGHT);
+            JLabel titleLabel = new JLabel("Title :", SwingConstants.RIGHT);
             JLabel authorLabel = new JLabel("Author:", SwingConstants.RIGHT);
-            JLabel priceLabel  = new JLabel("Price :", SwingConstants.RIGHT);
-            JLabel fromLabel   = new JLabel("from ", SwingConstants.RIGHT);
-            JLabel toLabel     = new JLabel("to ", SwingConstants.RIGHT);
+            JLabel priceLabel = new JLabel("Price :", SwingConstants.RIGHT);
+            JLabel fromLabel = new JLabel("from ", SwingConstants.RIGHT);
+            JLabel toLabel = new JLabel("to ", SwingConstants.RIGHT);
 
             JPanel panel = new JPanel();
             GroupLayout layout = new GroupLayout(panel);
@@ -155,17 +153,17 @@ public final class BuyBookPage extends JPanel {
             layout.setAutoCreateGaps(true);
             GroupLayout.SequentialGroup hGroup = layout.createSequentialGroup();
             hGroup.addGroup(layout.createParallelGroup()
-                                  .addComponent(titleLabel)
-                                  .addComponent(authorLabel)
-                                  .addComponent(priceLabel));
+                    .addComponent(titleLabel)
+                    .addComponent(authorLabel)
+                    .addComponent(priceLabel));
             hGroup.addGroup(layout.createParallelGroup(GroupLayout.Alignment.CENTER)
-                                  .addComponent(_title)
-                                  .addComponent(_author)
-                                  .addGroup(layout.createSequentialGroup()
-                                          .addComponent(fromLabel)
-                                          .addComponent(_minPrice)
-                                          .addComponent(toLabel)
-                                          .addComponent(_maxPrice)));
+                    .addComponent(_title)
+                    .addComponent(_author)
+                    .addGroup(layout.createSequentialGroup()
+                            .addComponent(fromLabel)
+                            .addComponent(_minPrice)
+                            .addComponent(toLabel)
+                            .addComponent(_maxPrice)));
 
             GroupLayout.SequentialGroup vGroup = layout.createSequentialGroup();
             vGroup.addGroup(layout.createParallelGroup(GroupLayout.Alignment.CENTER)
@@ -219,15 +217,17 @@ public final class BuyBookPage extends JPanel {
         public void actionPerformed(ActionEvent e) {
             new SwingWorker<List<Book>, Void>() {
                 private String queryString;
+
                 @Override
                 protected List<Book> doInBackground() throws Exception {
-                    queryString = _service.getQuery(_title.getText(),
-                            asDouble(_minPrice), asDouble(_maxPrice),
-                            _author.getText());
-                    return _service.select(_title.getText(),
-                            asDouble(_minPrice), asDouble(_maxPrice),
+                    queryString = _service.getQuery(
+                            _title.getText(), asDouble(_minPrice), asDouble(_maxPrice), _author.getText());
+                    return _service.select(
+                            _title.getText(),
+                            asDouble(_minPrice),
+                            asDouble(_maxPrice),
                             _author.getText(),
-                            (QueryDecorator[])null);
+                            (QueryDecorator[]) null);
                 }
 
                 @Override
@@ -244,18 +244,23 @@ public final class BuyBookPage extends JPanel {
         }
 
         boolean isEmpty(JTextField text) {
-            if (text == null)
+            if (text == null) {
                 return true;
+            }
             String s = text.getText();
             return s == null || s.isEmpty() || s.trim().isEmpty();
         }
 
         Double asDouble(JTextField field) {
-            if (isEmpty(field)) return null;
+            if (isEmpty(field)) {
+                return null;
+            }
             try {
                 return Double.parseDouble(field.getText());
             } catch (NumberFormatException e) {
+                // spotless:off
                 System.err.println("Can not convert [" + field.getText() + "] to a double");
+                // spotless:on
             }
             return null;
         }
@@ -268,7 +273,7 @@ public final class BuyBookPage extends JPanel {
      *
      */
     class SelectBookPanel extends JPanel {
-        
+
         private static final long serialVersionUID = 1L;
         private final JLabel _bookCount;
         private final EntityTableView<Book> _selectedBooks;
@@ -277,9 +282,8 @@ public final class BuyBookPage extends JPanel {
             setLayout(new BorderLayout());
             setBorder(BorderFactory.createTitledBorder(title));
 
-            _selectedBooks = new EntityTableView<>(Book.class,
-                    EntityDataModel.BASIC_ATTR | EntityDataModel.ROW_COUNT,
-                    _service.getUnit());
+            _selectedBooks = new EntityTableView<>(
+                    Book.class, EntityDataModel.BASIC_ATTR | EntityDataModel.ROW_COUNT, _service.getUnit());
             _bookCount = new JLabel();
 
             add(_bookCount, BorderLayout.NORTH);
@@ -300,7 +304,7 @@ public final class BuyBookPage extends JPanel {
      *
      */
     class BuyPanel extends JPanel implements ListSelectionListener {
-        
+
         private static final long serialVersionUID = 1L;
         JLabel _bookTitle;
         JLabel _bookAuthors;
@@ -318,10 +322,10 @@ public final class BuyBookPage extends JPanel {
 
             JPanel descPanel = new JPanel();
             descPanel.setLayout(new BoxLayout(descPanel, BoxLayout.Y_AXIS));
-            _bookTitle   = new JLabel();
+            _bookTitle = new JLabel();
             _bookAuthors = new JLabel();
-            _bookPrice   = new JLabel();
-            _bookISBN    = new JLabel();
+            _bookPrice = new JLabel();
+            _bookISBN = new JLabel();
             descPanel.add(_bookTitle);
             descPanel.add(_bookAuthors);
             descPanel.add(_bookPrice);
@@ -350,8 +354,7 @@ public final class BuyBookPage extends JPanel {
             _addToCart.addActionListener(new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
-                    _cartPanel.addBook((Book)_addToCart.getClientProperty("Book"),
-                            (Integer)_quantity.getValue());
+                    _cartPanel.addBook((Book) _addToCart.getClientProperty("Book"), (Integer) _quantity.getValue());
                 }
             });
         }
@@ -362,7 +365,9 @@ public final class BuyBookPage extends JPanel {
             if (authors != null && !authors.isEmpty()) {
                 StringBuilder names = new StringBuilder();
                 for (Author author : authors) {
-                    if (names.length() != 0) names.append(", ");
+                    if (names.length() != 0) {
+                        names.append(", ");
+                    }
                     names.append(author.getName());
                 }
                 _bookAuthors.setText("by " + names);
@@ -379,11 +384,13 @@ public final class BuyBookPage extends JPanel {
         public void valueChanged(ListSelectionEvent e) {
             EntityTable<Book> table = _selectPanel._selectedBooks.getTable();
             int row = table.getSelectedRow();
-            if (row == -1)
+            if (row == -1) {
                 return;
+            }
             int col = table.getSelectedColumn();
-            if (col == -1)
+            if (col == -1) {
                 return;
+            }
             EntityDataModel<Book> model = (EntityDataModel<Book>) table.getModel();
             Book book = model.getRow(row);
             showBookDetails(book);
@@ -397,7 +404,7 @@ public final class BuyBookPage extends JPanel {
      *
      */
     class ShoppingCartPanel extends JPanel implements ActionListener {
-        
+
         private static final long serialVersionUID = 1L;
         private static final int MAX_ITEMS = 10;
         private final ShoppingCart _cart;
@@ -406,7 +413,7 @@ public final class BuyBookPage extends JPanel {
 
         public ShoppingCartPanel(String title) {
             _cart = _customer.newCart();
-            setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));
+            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
             setBorder(BorderFactory.createTitledBorder(title));
             _placeOrder = new JButton("Place Order", Images.START);
             _placeOrder.setHorizontalTextPosition(SwingConstants.LEADING);
@@ -443,7 +450,7 @@ public final class BuyBookPage extends JPanel {
                 item.setText(quantity + (quantity == 1 ? " copy of " : " copies of ") + book.getTitle());
                 item.setIcon(Images.DONE);
             }
-            _placeOrder.setEnabled(items.size()>0);
+            _placeOrder.setEnabled(items.size() > 0);
             super.repaint();
         }
 
@@ -473,4 +480,3 @@ public final class BuyBookPage extends JPanel {
         }
     }
 }
-

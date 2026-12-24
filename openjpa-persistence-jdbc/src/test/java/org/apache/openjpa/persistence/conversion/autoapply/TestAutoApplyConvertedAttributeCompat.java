@@ -24,11 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.sql.SQLException;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.metamodel.Attribute;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * <code>MapAutoApplyConvertedFields=false</code> restores the 4.1.x mapping:
@@ -42,9 +42,10 @@ class TestAutoApplyConvertedAttributeCompat extends AbstractAutoApplyTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUpUnit(List.of(UnenhancedAutoApplyCompatEntity.class,
-            UnenhancedAutoApplyBasicEntity.class),
-            "openjpa.Compatibility", "MapAutoApplyConvertedFields=false");
+        setUpUnit(
+                List.of(UnenhancedAutoApplyCompatEntity.class, UnenhancedAutoApplyBasicEntity.class),
+                "openjpa.Compatibility",
+                "MapAutoApplyConvertedFields=false");
     }
 
     @Test
@@ -65,8 +66,7 @@ class TestAutoApplyConvertedAttributeCompat extends AbstractAutoApplyTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            UnenhancedAutoApplyCompatEntity found =
-                em.find(UnenhancedAutoApplyCompatEntity.class, 1L);
+            UnenhancedAutoApplyCompatEntity found = em.find(UnenhancedAutoApplyCompatEntity.class, 1L);
             assertNull(found.getSku());
             assertNull(found.getWeight());
         }
@@ -76,9 +76,9 @@ class TestAutoApplyConvertedAttributeCompat extends AbstractAutoApplyTestCase {
 
     @Test
     void metamodelHasNoSuchAttributes() {
-        List<String> names = emf.getMetamodel()
-            .entity(UnenhancedAutoApplyCompatEntity.class).getAttributes().stream()
-            .map(Attribute::getName).toList();
+        List<String> names = emf.getMetamodel().entity(UnenhancedAutoApplyCompatEntity.class).getAttributes().stream()
+                .map(Attribute::getName)
+                .toList();
         assertEquals(List.of("id"), names);
     }
 
@@ -94,8 +94,7 @@ class TestAutoApplyConvertedAttributeCompat extends AbstractAutoApplyTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            UnenhancedAutoApplyBasicEntity found =
-                em.find(UnenhancedAutoApplyBasicEntity.class, 1L);
+            UnenhancedAutoApplyBasicEntity found = em.find(UnenhancedAutoApplyBasicEntity.class, 1L);
             assertEquals(new Sku("B-2"), found.getSku());
             assertEquals(new Weight(3L), found.getWeight());
         }

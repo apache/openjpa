@@ -37,136 +37,112 @@ import jakarta.persistence.Transient;
  *	@author		Abe White
  */
 @Entity
-@Table(name="EAGERPC")
-@Inheritance(strategy=InheritanceType.JOINED)
-public class EagerPC
-{
-	@Id
-	private int id;
+@Table(name = "EAGERPC")
+@Inheritance(strategy = InheritanceType.JOINED)
+public class EagerPC {
+    @Id
+    private int id;
 
-	@Column(name="strngfld", length=50)
-	private String		stringField;
+    @Column(name = "strngfld", length = 50)
+    private String stringField;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private HelperPC 	eager;
-	@Column(name="eagsub")
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private HelperPC4	eagerSub;
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private HelperPC2	recurse;
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private HelperPC 	helper;
-    @Transient private List eagerCollection   = new LinkedList ();
-    @Transient private List recurseCollection = new LinkedList ();
-    @Transient private List helperCollection  = new LinkedList ();
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private HelperPC eager;
 
-	public EagerPC()
-	{}
+    @Column(name = "eagsub")
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private HelperPC4 eagerSub;
 
-	public EagerPC(int id)
-	{
-		this.id = id;
-	}
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private HelperPC2 recurse;
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private HelperPC helper;
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    @Transient
+    private List eagerCollection = new LinkedList();
 
+    @Transient
+    private List recurseCollection = new LinkedList();
 
-	public HelperPC getEager ()
-	{
-		return this.eager;
-	}
+    @Transient
+    private List helperCollection = new LinkedList();
 
+    public EagerPC() {}
 
-	public void setEager (HelperPC eager)
-	{
-		this.eager = eager;
-	}
+    public EagerPC(int id) {
+        this.id = id;
+    }
 
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public HelperPC2 getRecurse ()
-	{
-		return this.recurse;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
+    public HelperPC getEager() {
+        return this.eager;
+    }
 
-	public void setRecurse (HelperPC2 recurse)
-	{
-		this.recurse = recurse;
-	}
+    public void setEager(HelperPC eager) {
+        this.eager = eager;
+    }
 
+    public HelperPC2 getRecurse() {
+        return this.recurse;
+    }
 
-	public HelperPC getHelper ()
-	{
-		return this.helper;
-	}
+    public void setRecurse(HelperPC2 recurse) {
+        this.recurse = recurse;
+    }
 
+    public HelperPC getHelper() {
+        return this.helper;
+    }
 
-	public void setHelper (HelperPC helper)
-	{
-		this.helper = helper;
-	}
+    public void setHelper(HelperPC helper) {
+        this.helper = helper;
+    }
 
+    public List getEagerCollection() {
+        return this.eagerCollection;
+    }
 
-	public List getEagerCollection ()
-	{
-		return this.eagerCollection;
-	}
+    public void setEagerCollection(List eagerCollection) {
+        this.eagerCollection = eagerCollection;
+    }
 
+    public List getRecurseCollection() {
+        return this.recurseCollection;
+    }
 
-	public void setEagerCollection (List eagerCollection)
-	{
-		this.eagerCollection = eagerCollection;
-	}
+    public void setRecurseCollection(List recurseCollection) {
+        this.recurseCollection = recurseCollection;
+    }
 
+    public List getHelperCollection() {
+        return this.helperCollection;
+    }
 
-	public List getRecurseCollection ()
-	{
-		return this.recurseCollection;
-	}
+    public void setHelperCollection(List helperCollection) {
+        this.helperCollection = helperCollection;
+    }
 
+    public HelperPC4 getEagerSub() {
+        return this.eagerSub;
+    }
 
-	public void setRecurseCollection (List recurseCollection)
-	{
-		this.recurseCollection = recurseCollection;
-	}
+    public void setEagerSub(HelperPC4 eagerSub) {
+        this.eagerSub = eagerSub;
+    }
 
+    public int getId() {
+        return id;
+    }
 
-	public List getHelperCollection ()
-	{
-		return this.helperCollection;
-	}
-
-
-	public void setHelperCollection (List helperCollection)
-	{
-		this.helperCollection = helperCollection;
-	}
-
-
-	public HelperPC4 getEagerSub ()
-	{
-		return this.eagerSub;
-	}
-
-
-	public void setEagerSub (HelperPC4 eagerSub)
-	{
-		this.eagerSub = eagerSub;
-	}
-
-	public int getId() {
-		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

@@ -26,7 +26,7 @@ import jakarta.persistence.Id;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 
-@Entity(name="Vbook")
+@Entity(name = "Vbook")
 public class Book {
     int id;
     String title;

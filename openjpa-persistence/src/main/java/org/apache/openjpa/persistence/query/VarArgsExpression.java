@@ -27,28 +27,26 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class VarArgsExpression extends ExpressionImpl {
-	
+
     private static final long serialVersionUID = 1L;
     private final Expression[] _values;
 
-	public VarArgsExpression(Expression[] values) {
-		_values = values;
-	}
+    public VarArgsExpression(Expression[] values) {
+        _values = values;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		StringBuilder tmp = new StringBuilder();
-		for (int i = 0; i < _values.length; i++) {
-			Visitable v = (Visitable)_values[i];
-			tmp.append(v.asExpression(ctx))
-			   .append(i == _values.length-1 ? "" : ", ");
-		}
-		return tmp.toString();
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        StringBuilder tmp = new StringBuilder();
+        for (int i = 0; i < _values.length; i++) {
+            Visitable v = (Visitable) _values[i];
+            tmp.append(v.asExpression(ctx)).append(i == _values.length - 1 ? "" : ", ");
+        }
+        return tmp.toString();
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		return asExpression(ctx);
-	}
-
+    @Override
+    public String asProjection(AliasContext ctx) {
+        return asExpression(ctx);
+    }
 }

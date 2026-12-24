@@ -26,8 +26,7 @@ import java.util.Comparator;
  *
  * @author Abe White
  */
-public interface Order
-    extends Serializable {
+public interface Order extends Serializable {
 
     /**
      * Token denoting to order by the element value.
@@ -48,5 +47,5 @@ public interface Order
      * Return a comparator for ordering by this element, or null if
      * the ordering is done in the datastore.
      */
-    Comparator getComparator ();
+    Comparator getComparator();
 }

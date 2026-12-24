@@ -30,10 +30,8 @@ import org.apache.openjpa.meta.FieldMetaData;
  * @author Patrick Linskey
  * @author Abe White
  */
-public class PCDataImpl
-    extends AbstractPCData {
+public class PCDataImpl extends AbstractPCData {
 
-    
     private static final long serialVersionUID = 1L;
     private final Object _oid;
     private final Class<?> _type;
@@ -109,11 +107,13 @@ public class PCDataImpl
 
     public void setImplData(int index, Object val) {
         if (val != null) {
-            if (_fieldImpl == null)
+            if (_fieldImpl == null) {
                 _fieldImpl = new Object[_data.length];
+            }
             _fieldImpl[index] = val;
-        } else if (_fieldImpl != null)
+        } else if (_fieldImpl != null) {
             _fieldImpl[index] = null;
+        }
     }
 
     public Object getIntermediate(int index) {
@@ -131,10 +131,11 @@ public class PCDataImpl
     }
 
     public void setLoaded(int index, boolean loaded) {
-        if (loaded)
+        if (loaded) {
             _loaded.set(index);
-        else
+        } else {
             _loaded.clear(index);
+        }
     }
 
     @Override
@@ -148,27 +149,25 @@ public class PCDataImpl
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, FetchConfiguration fetch,
-        Object context) {
+    public void load(OpenJPAStateManager sm, FetchConfiguration fetch, Object context) {
         loadVersion(sm);
         loadImplData(sm);
 
         FieldMetaData[] fmds = sm.getMetaData().getFields();
-        ((StateManagerImpl)sm).setLoading(true);
+        ((StateManagerImpl) sm).setLoading(true);
         for (int i = 0; i < fmds.length; i++) {
             // load intermediate data for all unloaded fields and data for
             // fields in configured fetch groups
-            if (!isLoaded(i))
+            if (!isLoaded(i)) {
                 loadIntermediate(sm, fmds[i]);
-            else if (!sm.getLoaded().get(i) && fetch.requiresFetch(fmds[i])
-                != FetchConfiguration.FETCH_NONE)
+            } else if (!sm.getLoaded().get(i) && fetch.requiresFetch(fmds[i]) != FetchConfiguration.FETCH_NONE) {
                 loadField(sm, fmds[i], fetch, context);
+            }
         }
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, Object context) {
+    public void load(OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, Object context) {
         loadVersion(sm);
         loadImplData(sm);
 
@@ -176,18 +175,18 @@ public class PCDataImpl
         int len = (fields == null) ? 0 : fields.length();
         FieldMetaData fmd;
         for (int i = 0; i < len; i++) {
-            if (!fields.get(i))
+            if (!fields.get(i)) {
                 continue;
+            }
 
             fmd = sm.getMetaData().getField(i);
             boolean loading = false;
-            if(sm.getContext() != null && sm.getContext() instanceof BrokerImpl) {
+            if (sm.getContext() != null && sm.getContext() instanceof BrokerImpl) {
                 loading = ((BrokerImpl) sm.getContext()).isLoading(sm.getObjectId());
             }
             if (!isLoaded(i) || loading) { // prevent reentrant calls.
                 loadIntermediate(sm, fmd);
-            }
-            else {
+            } else {
                 loadField(sm, fmd, fetch, context);
                 loadImplData(sm, fmd);
                 fields.clear(i);
@@ -199,8 +198,9 @@ public class PCDataImpl
      * Set version information into the given state manager.
      */
     protected void loadVersion(OpenJPAStateManager sm) {
-        if (sm.getVersion() == null)
+        if (sm.getVersion() == null) {
             sm.setVersion(getVersion());
+        }
     }
 
     /**
@@ -208,8 +208,9 @@ public class PCDataImpl
      */
     protected void loadImplData(OpenJPAStateManager sm) {
         Object impl = getImplData();
-        if (sm.getImplData() == null && impl != null)
+        if (sm.getImplData() == null && impl != null) {
             sm.setImplData(impl, true);
+        }
     }
 
     /**
@@ -236,8 +237,9 @@ public class PCDataImpl
     protected void loadImplData(OpenJPAStateManager sm, FieldMetaData fmd) {
         int index = fmd.getIndex();
         Object impl = getImplData(index);
-        if (impl != null)
+        if (impl != null) {
             sm.setImplData(index, impl);
+        }
     }
 
     /**
@@ -246,8 +248,9 @@ public class PCDataImpl
     protected void loadIntermediate(OpenJPAStateManager sm, FieldMetaData fmd) {
         int index = fmd.getIndex();
         Object inter = getIntermediate(index);
-        if (inter != null && !sm.getLoaded().get(index))
+        if (inter != null && !sm.getLoaded().get(index)) {
             sm.setIntermediate(index, inter);
+        }
     }
 
     @Override
@@ -260,8 +263,9 @@ public class PCDataImpl
             if (sm.getLoaded().get(i)) {
                 storeField(sm, fmds[i]);
                 storeImplData(sm, fmds[i], isLoaded(i));
-            } else if (!isLoaded(i))
+            } else if (!isLoaded(i)) {
                 storeIntermediate(sm, fmds[i]);
+            }
         }
     }
 
@@ -275,8 +279,9 @@ public class PCDataImpl
             if (fields != null && fields.get(i)) {
                 storeField(sm, fmds[i]);
                 storeImplData(sm, fmds[i], isLoaded(i));
-            } else if (!isLoaded(i))
+            } else if (!isLoaded(i)) {
                 storeIntermediate(sm, fmds[i]);
+            }
         }
     }
 
@@ -291,59 +296,62 @@ public class PCDataImpl
      * Store impl data from the given state manager.
      */
     protected void storeImplData(OpenJPAStateManager sm) {
-        if (sm.isImplDataCacheable())
+        if (sm.isImplDataCacheable()) {
             setImplData(sm.getImplData());
+        }
     }
 
     /**
      * Store field-level information from the given state manager.
      */
     protected void storeField(OpenJPAStateManager sm, FieldMetaData fmd) {
-        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (fmd.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return;
+        }
 
         int index = fmd.getIndex();
         OpenJPAStateManager dsm = null;
         if (sm.getPersistenceCapable().pcIsDetached()) {
-            dsm = (DetachedStateManager) sm.getPersistenceCapable().
-                pcGetStateManager();
+            dsm = (DetachedStateManager) sm.getPersistenceCapable().pcGetStateManager();
             sm.getPersistenceCapable().pcReplaceStateManager(sm);
         }
 
-        Object val = toData(fmd, sm.fetchField(index, false),
-            sm.getContext());
-        if (dsm != null)
+        Object val = toData(fmd, sm.fetchField(index, false), sm.getContext());
+        if (dsm != null) {
             sm.getPersistenceCapable().pcReplaceStateManager(dsm);
-        if (val != NULL)
+        }
+        if (val != NULL) {
             setData(index, val);
-        else // unable to store field value; clear out any old values
+        } else { // unable to store field value; clear out any old values
             clearData(index);
+        }
     }
 
     /**
      * Store the intermediate field value for the given field.
      */
-    protected void storeIntermediate(OpenJPAStateManager sm,
-        FieldMetaData fmd) {
+    protected void storeIntermediate(OpenJPAStateManager sm, FieldMetaData fmd) {
         int index = fmd.getIndex();
         Object val = sm.getIntermediate(index);
-        if (val != null)
+        if (val != null) {
             setIntermediate(index, val);
+        }
     }
 
     /**
      * Store impl data for the given field.
      */
-    protected void storeImplData(OpenJPAStateManager sm, FieldMetaData fmd,
-        boolean fieldLoaded) {
+    protected void storeImplData(OpenJPAStateManager sm, FieldMetaData fmd, boolean fieldLoaded) {
         int index = fmd.getIndex();
         if (fieldLoaded) {
             // is there impl data to store?
             Object impl = sm.getImplData(index);
-            if (impl != null && sm.isImplDataCacheable(index))
+            if (impl != null && sm.isImplDataCacheable(index)) {
                 setImplData(index, impl);
-        } else
+            }
+        } else {
             setImplData(index, null);
+        }
     }
 
     /**
@@ -352,8 +360,8 @@ public class PCDataImpl
      */
     @Override
     public AbstractPCData newEmbeddedPCData(OpenJPAStateManager sm) {
-        return new PCDataImpl(sm.getId (), sm.getMetaData (), _cache);
-	}
+        return new PCDataImpl(sm.getId(), sm.getMetaData(), _cache);
+    }
 
     @Override
     public String getCache() {

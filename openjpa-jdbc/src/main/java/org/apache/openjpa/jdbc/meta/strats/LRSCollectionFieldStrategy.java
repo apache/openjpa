@@ -39,8 +39,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public interface LRSCollectionFieldStrategy
-    extends FieldStrategy {
+public interface LRSCollectionFieldStrategy extends FieldStrategy {
 
     /**
      * The owning field mapping.
@@ -76,18 +75,16 @@ public interface LRSCollectionFieldStrategy
      * (or null). Elements of the result will be loaded with
      * {@link #loadElement}.
      */
-    void selectElement(Select sel, ClassMapping elem,
-        JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode,
-        Joins joins);
+    void selectElement(
+            Select sel, ClassMapping elem, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode, Joins joins);
 
     /**
      * Load an element of the collection. The given state manager might be
      * null if the load is for a projection or for processing eager parallel
      * results.
      */
-    Object loadElement(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException;
+    Object loadElement(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException;
 
     /**
      * Join this value's table to the table for the given element mapping

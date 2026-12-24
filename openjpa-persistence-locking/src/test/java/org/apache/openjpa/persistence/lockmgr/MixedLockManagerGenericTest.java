@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.lockmgr;
 
 import jakarta.persistence.LockModeType;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,61 +29,49 @@ import org.junit.jupiter.api.Test;
 class MixedLockManagerGenericTest extends SequencedActionsTest {
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
     }
 
     @Test
     void refreshRead() {
-        common("testRefreshRead",
-            LockModeType.READ, 0, 1);
+        common("testRefreshRead", LockModeType.READ, 0, 1);
     }
 
     @Test
     void refreshWrite() {
-        common("testRefreshWrite",
-            LockModeType.WRITE, 1, 1);
+        common("testRefreshWrite", LockModeType.WRITE, 1, 1);
     }
 
     @Test
     void refreshOptimistic() {
-        common("testRefreshOptimistic",
-            LockModeType.OPTIMISTIC, 0, 1);
+        common("testRefreshOptimistic", LockModeType.OPTIMISTIC, 0, 1);
     }
 
     @Test
     void refreshOptimisticForceInc() {
-        common("testRefreshOptimisticForceInc",
-            LockModeType.OPTIMISTIC_FORCE_INCREMENT, 1, 1);
+        common("testRefreshOptimisticForceInc", LockModeType.OPTIMISTIC_FORCE_INCREMENT, 1, 1);
     }
 
     @Test
     void refreshPessimisticRead() {
-        common("testRefreshPessimisticRead",
-            LockModeType.PESSIMISTIC_READ, 0, 1);
+        common("testRefreshPessimisticRead", LockModeType.PESSIMISTIC_READ, 0, 1);
     }
 
     @Test
     void refreshPessimisticWrite() {
-        common("testRefreshPessimisticWrite",
-            LockModeType.PESSIMISTIC_WRITE, 0, 1);
+        common("testRefreshPessimisticWrite", LockModeType.PESSIMISTIC_WRITE, 0, 1);
     }
 
     @Test
     void refreshPessimisticForceInc() {
-        common("testRefreshPessimisticForceInc",
-            LockModeType.PESSIMISTIC_FORCE_INCREMENT, 1, 1);
+        common("testRefreshPessimisticForceInc", LockModeType.PESSIMISTIC_FORCE_INCREMENT, 1, 1);
     }
 
-    void common(String testName, LockModeType lockMode,
-        int commitVersionIncrement, int updateCommitVersionIncrement) {
+    void common(String testName, LockModeType lockMode, int commitVersionIncrement, int updateCommitVersionIncrement) {
 
         Object[][] threadTest = {
-          { Act.CreateEm },
-          { Act.StartTx },
-          { Act.Test},
+            {Act.CreateEm}, {Act.StartTx}, {Act.Test},
         };
 
         launchActionSequence(testName, "LockMode=" + lockMode, threadTest);

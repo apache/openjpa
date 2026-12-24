@@ -33,9 +33,9 @@ class TestMixedAccess extends AbstractCachedEMFTestCase {
             emf.createEntityManager().close();
         } catch (RuntimeException e) {
             String msg = e.getMessage();
-            if (!(msg.contains("UnenhancedMixedAccess.id") &&
-                msg.contains("UnenhancedMixedAccess.getStringField")))
+            if (!(msg.contains("UnenhancedMixedAccess.id") && msg.contains("UnenhancedMixedAccess.getStringField"))) {
                 throw e;
+            }
         } finally {
             closeEMF(emf);
         }
@@ -47,13 +47,14 @@ class TestMixedAccess extends AbstractCachedEMFTestCase {
         try {
             emf = createEMF(UnenhancedInappropriateTransient.class, "openjpa.RuntimeUnenhancedClasses", "supported");
             emf.createEntityManager().close();
-         } catch (RuntimeException e) {
+        } catch (RuntimeException e) {
             String msg = e.getMessage();
-            if (!(msg.contains("UnenhancedInappropriateTransient.id") &&
-                msg.contains("UnenhancedInappropriateTransient.prePersist")))
+            if (!(msg.contains("UnenhancedInappropriateTransient.id")
+                    && msg.contains("UnenhancedInappropriateTransient.prePersist"))) {
                 throw e;
-         } finally {
-             closeEMF(emf);
-         }
+            }
+        } finally {
+            closeEMF(emf);
+        }
     }
 }

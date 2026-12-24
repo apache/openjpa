@@ -39,8 +39,7 @@ public class UnenhancedMKTEmp implements java.io.Serializable {
     private String lastName;
     private UnenhancedMKTDept department;
 
-    public UnenhancedMKTEmp() {
-    }
+    public UnenhancedMKTEmp() {}
 
     public UnenhancedMKTEmp(int id, String lastName) {
         this.id = id;

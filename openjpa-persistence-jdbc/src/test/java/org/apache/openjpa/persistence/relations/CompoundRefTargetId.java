@@ -31,8 +31,7 @@ public class CompoundRefTargetId implements Serializable {
     private String id1;
     private String id2;
 
-    public CompoundRefTargetId() {
-    }
+    public CompoundRefTargetId() {}
 
     public CompoundRefTargetId(String id1, String id2) {
         this.id1 = id1;

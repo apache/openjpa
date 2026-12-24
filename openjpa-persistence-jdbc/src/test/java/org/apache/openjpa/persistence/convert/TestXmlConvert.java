@@ -40,10 +40,13 @@ class TestXmlConvert extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/convert/xml-convert-orm.xml",
-            XmlConvertEntity.class, XmlConvertKey.class, ConvertAddress.class,
-            DROP_TABLES);
+        setUp(
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/convert/xml-convert-orm.xml",
+                XmlConvertEntity.class,
+                XmlConvertKey.class,
+                ConvertAddress.class,
+                DROP_TABLES);
     }
 
     @Test
@@ -56,12 +59,23 @@ class TestXmlConvert extends SingleEMFTestCase {
         assertEquals(XmlSuffixConverter.class, cm.getFieldMapping("entityLevel").getConverter());
         assertEquals(XmlSuffixConverter.class, cm.getFieldMapping("classAnno").getConverter());
         assertEquals(XmlSuffixConverter.class, cm.getFieldMapping("classBoth").getConverter());
-        assertEquals(XmlSuffixConverter.class, cm.getFieldMapping("address")
-            .getEmbeddedMapping().getFieldMapping("street").getConverter());
+        assertEquals(
+                XmlSuffixConverter.class,
+                cm.getFieldMapping("address")
+                        .getEmbeddedMapping()
+                        .getFieldMapping("street")
+                        .getConverter());
         assertNull(cm.getFieldMapping("address")
-            .getEmbeddedMapping().getFieldMapping("city").getConverter());
-        assertEquals(XmlSuffixConverter.class, cm.getFieldMapping("labels").getKeyMapping()
-            .getEmbeddedMapping().getFieldMapping("code").getConverter());
+                .getEmbeddedMapping()
+                .getFieldMapping("city")
+                .getConverter());
+        assertEquals(
+                XmlSuffixConverter.class,
+                cm.getFieldMapping("labels")
+                        .getKeyMapping()
+                        .getEmbeddedMapping()
+                        .getFieldMapping("code")
+                        .getConverter());
     }
 
     @Test
@@ -75,9 +89,9 @@ class TestXmlConvert extends SingleEMFTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             Object[] row = (Object[]) em.createNativeQuery(
-                "SELECT NAME, OVERRIDDEN, DISABLED, ENTITYLEVEL, STREET, CITY, CLASSANNO, CLASSBOTH"
-                + " FROM XML_CONV")
-                .getSingleResult();
+                            "SELECT NAME, OVERRIDDEN, DISABLED, ENTITYLEVEL, STREET, CITY, CLASSANNO, CLASSBOTH"
+                                    + " FROM XML_CONV")
+                    .getSingleResult();
             assertEquals("DB_abc", row[0]);
             assertEquals("abc_X", row[1]);
             assertEquals("abc", row[2]);
@@ -86,8 +100,9 @@ class TestXmlConvert extends SingleEMFTestCase {
             assertEquals("abc", row[5]);
             assertEquals("abc_X", row[6]);
             assertEquals("abc_X", row[7]);
-            assertEquals("abc_X", em.createNativeQuery(
-                "SELECT CODE FROM XML_CONV_LABELS").getSingleResult());
+            assertEquals(
+                    "abc_X",
+                    em.createNativeQuery("SELECT CODE FROM XML_CONV_LABELS").getSingleResult());
 
             XmlConvertEntity found = em.find(XmlConvertEntity.class, 1L);
             assertEquals("abc", found.getName());

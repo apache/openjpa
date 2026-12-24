@@ -71,5 +71,4 @@ abstract class AbstractEmptyIterator<E> {
     public void reset() {
         // do nothing
     }
-
 }

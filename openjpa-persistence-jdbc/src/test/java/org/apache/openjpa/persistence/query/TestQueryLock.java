@@ -60,8 +60,10 @@ class TestQueryLock extends BaseQueryTest {
         startTx(em);
         try {
             q.setLockMode(LockModeType.OPTIMISTIC_FORCE_INCREMENT);
-            assertEquals(LockModeType.OPTIMISTIC_FORCE_INCREMENT, q
-                    .getLockMode(), "Verify changed to OPTIMISTIC_FORCE_INCREMENT");
+            assertEquals(
+                    LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                    q.getLockMode(),
+                    "Verify changed to OPTIMISTIC_FORCE_INCREMENT");
         } catch (Exception e) {
             fail("Do not expected " + e.getClass().getName());
         }
@@ -92,8 +94,10 @@ class TestQueryLock extends BaseQueryTest {
         startTx(em);
         try {
             q.setLockMode(LockModeType.OPTIMISTIC_FORCE_INCREMENT);
-            assertEquals(LockModeType.OPTIMISTIC_FORCE_INCREMENT, q
-                    .getLockMode(), "Verify changed to OPTIMISTIC_FORCE_INCREMENT");
+            assertEquals(
+                    LockModeType.OPTIMISTIC_FORCE_INCREMENT,
+                    q.getLockMode(),
+                    "Verify changed to OPTIMISTIC_FORCE_INCREMENT");
         } catch (Exception e) {
             fail("Do not expected " + e.getClass().getName());
         }

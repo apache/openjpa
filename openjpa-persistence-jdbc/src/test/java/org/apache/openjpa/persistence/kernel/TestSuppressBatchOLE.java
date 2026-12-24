@@ -37,10 +37,18 @@ import org.junit.jupiter.api.Test;
 class TestSuppressBatchOLE extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(CLEAR_TABLES, org.apache.openjpa.jdbc.kernel.EntityA.class, org.apache.openjpa.jdbc.kernel.EntityB.class,
-            org.apache.openjpa.jdbc.kernel.EntityC.class, org.apache.openjpa.jdbc.kernel.EntityD.class,
-            "openjpa.BrokerImpl", "SuppressBatchOLELogging=true", "openjpa.jdbc.DBDictionary", "batchLimit=-1",
-            "openjpa.DataCache", "false");
+        setUp(
+                CLEAR_TABLES,
+                org.apache.openjpa.jdbc.kernel.EntityA.class,
+                org.apache.openjpa.jdbc.kernel.EntityB.class,
+                org.apache.openjpa.jdbc.kernel.EntityC.class,
+                org.apache.openjpa.jdbc.kernel.EntityD.class,
+                "openjpa.BrokerImpl",
+                "SuppressBatchOLELogging=true",
+                "openjpa.jdbc.DBDictionary",
+                "batchLimit=-1",
+                "openjpa.DataCache",
+                "false");
     }
 
     @Test
@@ -72,7 +80,6 @@ class TestSuppressBatchOLE extends SingleEMFTestCase {
         } catch (RollbackException e) {
             assertTrue(e.getMessage().contains("Suppressing"));
         }
-
     }
 
     EntityA createEntity() {
@@ -87,5 +94,4 @@ class TestSuppressBatchOLE extends SingleEMFTestCase {
 
         return res;
     }
-
 }

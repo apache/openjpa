@@ -24,7 +24,8 @@ import jakarta.persistence.Id;
 
 @Entity
 public class AddListenerEntity {
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private long id;
 
     private int value;

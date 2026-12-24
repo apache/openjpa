@@ -30,15 +30,15 @@ import org.apache.openjpa.persistence.models.company.IAddress;
 import org.apache.openjpa.persistence.models.company.ICustomer;
 import org.apache.openjpa.persistence.models.company.IProductOrder;
 
-@Entity(name="LAZ_Customer")
+@Entity(name = "LAZ_Customer")
 public class Customer extends Person implements ICustomer {
-    @OneToMany(mappedBy="customer",fetch=FetchType.LAZY)
+    @OneToMany(mappedBy = "customer", fetch = FetchType.LAZY)
     private Collection<ProductOrder> orders = new ArrayList<>();
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address shippingAddress;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Address billingAddress;
 
     @Override
@@ -51,7 +51,6 @@ public class Customer extends Person implements ICustomer {
         return this.orders;
     }
 
-
     @Override
     public void setShippingAddress(IAddress shippingAddress) {
         this.shippingAddress = (Address) shippingAddress;
@@ -61,7 +60,6 @@ public class Customer extends Person implements ICustomer {
     public IAddress getShippingAddress() {
         return this.shippingAddress;
     }
-
 
     @Override
     public void setBillingAddress(IAddress billingAddress) {

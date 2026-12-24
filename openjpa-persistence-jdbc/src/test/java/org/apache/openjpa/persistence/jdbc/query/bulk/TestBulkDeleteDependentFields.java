@@ -19,6 +19,7 @@ package org.apache.openjpa.persistence.jdbc.query.bulk;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -54,8 +55,11 @@ class TestBulkDeleteDependentFields extends AbstractBulkDeleteTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteDependentOwner.class,
-            BulkDeleteDependentChild.class, BulkDeleteDependentNote.class);
+        super.setUp(
+                CLEAR_TABLES,
+                BulkDeleteDependentOwner.class,
+                BulkDeleteDependentChild.class,
+                BulkDeleteDependentNote.class);
         createDependentData();
         sql.clear();
     }
@@ -86,8 +90,9 @@ class TestBulkDeleteDependentFields extends AbstractBulkDeleteTestCase {
                 em.persist(part);
                 owner.getParts().add(part);
             }
-            for (int i = 0; i < TAG_COUNT; i++)
+            for (int i = 0; i < TAG_COUNT; i++) {
                 owner.getTags().add("tag" + i);
+            }
             em.persist(owner);
 
             for (int i = 0; i < NOTE_COUNT; i++) {
@@ -110,9 +115,7 @@ class TestBulkDeleteDependentFields extends AbstractBulkDeleteTestCase {
      */
     @Test
     void filteredDeleteCleansOwnedTablesOfDependentFields() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteDependentOwner o where o.name=:n",
-            "n", "owner"));
+        assertEquals(1, delete("delete from BulkDeleteDependentOwner o where o.name=:n", "n", "owner"));
 
         assertEquals(0, count(BulkDeleteDependentOwner.class));
         assertEquals(0, countRows("BULK_DEP_OWNER_PARTS"));

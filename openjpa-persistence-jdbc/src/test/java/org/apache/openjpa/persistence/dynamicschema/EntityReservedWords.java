@@ -29,7 +29,6 @@ import java.util.Calendar;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-
 /**
  * Entity using reserved words for column names
  *
@@ -40,10 +39,11 @@ import jakarta.persistence.Id;
 @Entity
 public class EntityReservedWords implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
+
     @Id
     private int id;
+
     private Integer add;
     private int application;
     private BigDecimal begin;
@@ -102,12 +102,12 @@ public class EntityReservedWords implements Serializable {
     private String alias;
     private int Boolean;
 
-    public EntityReservedWords() {
-    }
+    public EntityReservedWords() {}
 
     public int getId() {
         return id;
     }
+
     public void setId(int id) {
         this.id = id;
     }
@@ -115,6 +115,7 @@ public class EntityReservedWords implements Serializable {
     public int getAdd() {
         return add;
     }
+
     public void setAdd(int add) {
         this.add = add;
     }
@@ -122,6 +123,7 @@ public class EntityReservedWords implements Serializable {
     public int getApplication() {
         return application;
     }
+
     public void setApplication(int application) {
         this.application = application;
     }
@@ -129,6 +131,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getBegin() {
         return begin;
     }
+
     public void setBegin(BigDecimal begin) {
         this.begin = begin;
     }
@@ -136,6 +139,7 @@ public class EntityReservedWords implements Serializable {
     public BigInteger getBigint() {
         return bigint;
     }
+
     public void setBigint(BigInteger bigint) {
         this.bigint = bigint;
     }
@@ -143,6 +147,7 @@ public class EntityReservedWords implements Serializable {
     public Calendar getCalendar() {
         return calendar;
     }
+
     public void setCalendar(int Calendar) {
         this.calendar = calendar;
     }
@@ -150,6 +155,7 @@ public class EntityReservedWords implements Serializable {
     public String getCharacter() {
         return character;
     }
+
     public void setCharacter(String character) {
         this.character = character;
     }
@@ -157,6 +163,7 @@ public class EntityReservedWords implements Serializable {
     public int getConditional() {
         return conditional;
     }
+
     public void setConditional(int conditional) {
         this.conditional = conditional;
     }
@@ -164,6 +171,7 @@ public class EntityReservedWords implements Serializable {
     public Date getDate() {
         return date;
     }
+
     public void setDate(Date date) {
         this.date = date;
     }
@@ -171,6 +179,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getDecimal() {
         return decimal;
     }
+
     public void setDecimal(BigDecimal decimal) {
         this.decimal = decimal;
     }
@@ -178,6 +187,7 @@ public class EntityReservedWords implements Serializable {
     public Time getDistinct() {
         return distinct;
     }
+
     public void setDistinct(Time distinct) {
         this.distinct = distinct;
     }
@@ -185,6 +195,7 @@ public class EntityReservedWords implements Serializable {
     public String getException() {
         return exception;
     }
+
     public void setException(String exception) {
         this.exception = exception;
     }
@@ -192,6 +203,7 @@ public class EntityReservedWords implements Serializable {
     public int getEach() {
         return each;
     }
+
     public void setEach(int each) {
         this.each = each;
     }
@@ -199,6 +211,7 @@ public class EntityReservedWords implements Serializable {
     public String getFrom() {
         return from;
     }
+
     public void setFrom(String from) {
         this.from = from;
     }
@@ -206,6 +219,7 @@ public class EntityReservedWords implements Serializable {
     public int getFile() {
         return file;
     }
+
     public void setFile(int file) {
         this.file = file;
     }
@@ -213,6 +227,7 @@ public class EntityReservedWords implements Serializable {
     public String getGrant() {
         return grant;
     }
+
     public void setGrant(String grant) {
         this.grant = grant;
     }
@@ -220,6 +235,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getGlobal() {
         return global;
     }
+
     public void setGlobal(BigDecimal global) {
         this.global = global;
     }
@@ -227,6 +243,7 @@ public class EntityReservedWords implements Serializable {
     public String getHour() {
         return hour;
     }
+
     public void setHour(String hour) {
         this.hour = hour;
     }
@@ -234,6 +251,7 @@ public class EntityReservedWords implements Serializable {
     public String getHoldlock() {
         return holdlock;
     }
+
     public void setHoldlock(String holdlock) {
         this.holdlock = holdlock;
     }
@@ -241,6 +259,7 @@ public class EntityReservedWords implements Serializable {
     public BigInteger getInteger() {
         return integer;
     }
+
     public void setInteger(BigInteger integer) {
         this.integer = integer;
     }
@@ -248,6 +267,7 @@ public class EntityReservedWords implements Serializable {
     public int getIndex() {
         return index;
     }
+
     public void setIndex(int index) {
         this.index = index;
     }
@@ -255,6 +275,7 @@ public class EntityReservedWords implements Serializable {
     public BigInteger getJoin() {
         return join;
     }
+
     public void setJoin(BigInteger join) {
         this.join = join;
     }
@@ -262,6 +283,7 @@ public class EntityReservedWords implements Serializable {
     public String getJar() {
         return jar;
     }
+
     public void setJar(String jar) {
         this.jar = jar;
     }
@@ -269,6 +291,7 @@ public class EntityReservedWords implements Serializable {
     public Calendar getKey() {
         return key;
     }
+
     public void setKey(Calendar key) {
         this.key = key;
     }
@@ -276,6 +299,7 @@ public class EntityReservedWords implements Serializable {
     public Timestamp getKill() {
         return kill;
     }
+
     public void setKill(Timestamp kill) {
         this.kill = kill;
     }
@@ -283,6 +307,7 @@ public class EntityReservedWords implements Serializable {
     public Integer getLike() {
         return like;
     }
+
     public void setLike(Integer like) {
         this.like = like;
     }
@@ -290,6 +315,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getLoop() {
         return loop;
     }
+
     public void setLoop(BigDecimal loop) {
         this.loop = loop;
     }
@@ -297,6 +323,7 @@ public class EntityReservedWords implements Serializable {
     public int getMinute() {
         return minute;
     }
+
     public void setMinute(int minute) {
         this.minute = minute;
     }
@@ -304,6 +331,7 @@ public class EntityReservedWords implements Serializable {
     public Date getMerge() {
         return merge;
     }
+
     public void setMerge(Date merge) {
         this.merge = merge;
     }
@@ -311,6 +339,7 @@ public class EntityReservedWords implements Serializable {
     public String getNumber() {
         return number;
     }
+
     public void setNumber(String number) {
         this.number = number;
     }
@@ -318,6 +347,7 @@ public class EntityReservedWords implements Serializable {
     public int getNot() {
         return not;
     }
+
     public void setNot(int not) {
         this.not = not;
     }
@@ -325,6 +355,7 @@ public class EntityReservedWords implements Serializable {
     public Date getOuter() {
         return outer;
     }
+
     public void setOuter(Date outer) {
         this.outer = outer;
     }
@@ -332,6 +363,7 @@ public class EntityReservedWords implements Serializable {
     public String getOn() {
         return on;
     }
+
     public void setOn(String on) {
         this.on = on;
     }
@@ -339,6 +371,7 @@ public class EntityReservedWords implements Serializable {
     public BigInteger getPrimary() {
         return primary;
     }
+
     public void setPrimary(BigInteger primary) {
         this.primary = primary;
     }
@@ -346,6 +379,7 @@ public class EntityReservedWords implements Serializable {
     public int getPurge() {
         return purge;
     }
+
     public void setPurge(int purge) {
         this.purge = purge;
     }
@@ -353,6 +387,7 @@ public class EntityReservedWords implements Serializable {
     public int getQuiesce() {
         return quiesce;
     }
+
     public void setQuiesce(int quiesce) {
         this.quiesce = quiesce;
     }
@@ -360,6 +395,7 @@ public class EntityReservedWords implements Serializable {
     public String getQuit() {
         return quit;
     }
+
     public void setQuit(String quit) {
         this.quit = quit;
     }
@@ -367,6 +403,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getRestrict() {
         return restrict;
     }
+
     public void setRestrict(BigDecimal restrict) {
         this.restrict = restrict;
     }
@@ -374,6 +411,7 @@ public class EntityReservedWords implements Serializable {
     public Time getRename() {
         return rename;
     }
+
     public void setRename(Time rename) {
         this.rename = rename;
     }
@@ -381,6 +419,7 @@ public class EntityReservedWords implements Serializable {
     public String getSelect() {
         return select;
     }
+
     public void setSelect(String select) {
         this.select = select;
     }
@@ -388,6 +427,7 @@ public class EntityReservedWords implements Serializable {
     public int getSavepoint() {
         return savepoint;
     }
+
     public void setSavepoint(int savepoint) {
         this.savepoint = savepoint;
     }
@@ -395,6 +435,7 @@ public class EntityReservedWords implements Serializable {
     public Time getTime() {
         return time;
     }
+
     public void setTime(Time time) {
         this.time = time;
     }
@@ -402,6 +443,7 @@ public class EntityReservedWords implements Serializable {
     public Timestamp getTimestamp() {
         return timestamp;
     }
+
     public void setTimestamp(Timestamp timestamp) {
         this.timestamp = timestamp;
     }
@@ -409,6 +451,7 @@ public class EntityReservedWords implements Serializable {
     public Calendar getTrigger() {
         return trigger;
     }
+
     public void settrigger(Calendar trigger) {
         this.trigger = trigger;
     }
@@ -416,6 +459,7 @@ public class EntityReservedWords implements Serializable {
     public int getUpdate() {
         return update;
     }
+
     public void setUpdate(int update) {
         this.update = update;
     }
@@ -423,6 +467,7 @@ public class EntityReservedWords implements Serializable {
     public String getUntil() {
         return until;
     }
+
     public void setUntil(String until) {
         this.until = until;
     }
@@ -430,6 +475,7 @@ public class EntityReservedWords implements Serializable {
     public String getVarchar() {
         return varchar;
     }
+
     public void setVarchar(String varchar) {
         this.varchar = varchar;
     }
@@ -437,6 +483,7 @@ public class EntityReservedWords implements Serializable {
     public int getVariable() {
         return variable;
     }
+
     public void setVariable(int variable) {
         this.variable = variable;
     }
@@ -444,6 +491,7 @@ public class EntityReservedWords implements Serializable {
     public Timestamp getWait() {
         return wait;
     }
+
     public void setWait(Timestamp wait) {
         this.wait = wait;
     }
@@ -451,6 +499,7 @@ public class EntityReservedWords implements Serializable {
     public BigDecimal getWhere() {
         return where;
     }
+
     public void setwHere(BigDecimal where) {
         this.where = where;
     }
@@ -458,6 +507,7 @@ public class EntityReservedWords implements Serializable {
     public BigInteger getXml() {
         return xml;
     }
+
     public void setxml(BigInteger xml) {
         this.xml = xml;
     }
@@ -465,6 +515,7 @@ public class EntityReservedWords implements Serializable {
     public int getYear() {
         return year;
     }
+
     public void setyear(int year) {
         this.year = year;
     }
@@ -472,6 +523,7 @@ public class EntityReservedWords implements Serializable {
     public int getYears() {
         return years;
     }
+
     public void setyears(int years) {
         this.years = years;
     }
@@ -479,6 +531,7 @@ public class EntityReservedWords implements Serializable {
     public Date getZerofill() {
         return zerofill;
     }
+
     public void setZerofill(Date zerofill) {
         this.zerofill = zerofill;
     }
@@ -486,6 +539,7 @@ public class EntityReservedWords implements Serializable {
     public String getZone() {
         return zone;
     }
+
     public void setZone(String zone) {
         this.zone = zone;
     }
@@ -493,6 +547,7 @@ public class EntityReservedWords implements Serializable {
     public Integer getType() {
         return type;
     }
+
     public void setType(Integer type) {
         this.type = type;
     }
@@ -500,6 +555,7 @@ public class EntityReservedWords implements Serializable {
     public String getAlias() {
         return alias;
     }
+
     public void setAlias(String alias) {
         this.alias = alias;
     }
@@ -507,6 +563,7 @@ public class EntityReservedWords implements Serializable {
     public int getBoolean() {
         return Boolean;
     }
+
     public void setBoolean(int Boolean) {
         this.Boolean = Boolean;
     }

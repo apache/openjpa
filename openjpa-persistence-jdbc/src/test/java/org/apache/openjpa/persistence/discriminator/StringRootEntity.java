@@ -23,5 +23,4 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("StringRoot")
-public class StringRootEntity extends StringAbstractEntity {
-}
+public class StringRootEntity extends StringAbstractEntity {}

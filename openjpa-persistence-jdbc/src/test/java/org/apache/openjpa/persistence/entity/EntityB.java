@@ -31,7 +31,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 
-@Entity(name="oaopeEntityB")
+@Entity(name = "oaopeEntityB")
 public class EntityB {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,15 +39,14 @@ public class EntityB {
 
     private String name;
 
-    @ManyToOne(cascade = { CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST })
+    @ManyToOne(cascade = {CascadeType.DETACH, CascadeType.MERGE, CascadeType.PERSIST})
     private EntityA center;
 
     @OneToMany(fetch = FetchType.EAGER, mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderColumn
     private Set<EntityC> linacs;
 
-    public EntityB() {
-    }
+    public EntityB() {}
 
     public EntityB(EntityA center) {
         this.center = center;

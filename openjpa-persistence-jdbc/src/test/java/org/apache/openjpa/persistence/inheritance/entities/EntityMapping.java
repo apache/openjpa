@@ -20,8 +20,7 @@ package org.apache.openjpa.persistence.inheritance.entities;
 
 import java.lang.reflect.Constructor;
 
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.
-    PrimitiveIDMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.PrimitiveIDMappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.chardiscriminator.PIdJTCDMSCEntityB;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.chardiscriminator.PIdJTCDMSCEntityD;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.chardiscriminator.PIdJTCDMSCLeafA;
@@ -50,8 +49,7 @@ import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.strin
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.PIdJTSDMSCLeafC;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.PIdJTSDMSCLeafD1;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.PIdJTSDMSCLeafD2;
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.
-    PIdJTSDMSCMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.PIdJTSDMSCMappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.stringdiscriminator.PIdJTSDMSCRootEntity;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCEntityB;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCEntityD;
@@ -61,8 +59,7 @@ import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.cha
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCLeafC;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCLeafD1;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCLeafD2;
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.
-    PIdSTCDMSCMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCMappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.chardiscriminator.PIdSTCDMSCRootEntity;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCEntityB;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCEntityD;
@@ -72,8 +69,7 @@ import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.int
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCLeafC;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCLeafD1;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCLeafD2;
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.
-    PIdSTIDMSCMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCMappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.intdiscriminator.PIdSTIDMSCRootEntity;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCEntityB;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCEntityD;
@@ -83,13 +79,12 @@ import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.str
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCLeafC;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCLeafD1;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCLeafD2;
-import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.
-    PIdSTSDMSCMappedSuperclass;
+import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCMappedSuperclass;
 import org.apache.openjpa.persistence.inheritance.entities.idmsc.singletable.stringdiscriminator.PIdSTSDMSCRootEntity;
 
 public class EntityMapping {
     @SuppressWarnings("unchecked")
-    public static enum InheritanceEntityMapping {
+    public enum InheritanceEntityMapping {
         /*
          * Primitive Identity defined on a Mapped Superclass,
          * Joined Table Entity Inheritance
@@ -442,7 +437,6 @@ public class EntityMapping {
             }
         },
 
-
         /*
          * Non Entity PC-Aware Types
          */
@@ -487,17 +481,16 @@ public class EntityMapping {
             public Class getEntityClass() {
                 return PIdSTSDMSCMappedSuperclass.class;
             }
-        }
-
-        ;
+        };
 
         public abstract Class getEntityClass();
+
         public String getEntityName() {
             return getEntityClass().getSimpleName();
         }
     }
 
-    public final static InheritanceEntityMapping[] PIdJTIDMSC = {
+    public static final InheritanceEntityMapping[] PIdJTIDMSC = {
         InheritanceEntityMapping.PIdJTIDMSCRootEntity,
         InheritanceEntityMapping.PIdJTIDMSCLeafA,
         InheritanceEntityMapping.PIdJTIDMSCEntityB,
@@ -509,7 +502,7 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdJTIDMSCLeafD2
     };
 
-    public final static InheritanceEntityMapping[] PIdJTCDMSC = {
+    public static final InheritanceEntityMapping[] PIdJTCDMSC = {
         InheritanceEntityMapping.PIdJTCDMSCRootEntity,
         InheritanceEntityMapping.PIdJTCDMSCLeafA,
         InheritanceEntityMapping.PIdJTCDMSCEntityB,
@@ -521,7 +514,7 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdJTCDMSCLeafD2
     };
 
-    public final static InheritanceEntityMapping[] PIdJTSDMSC = {
+    public static final InheritanceEntityMapping[] PIdJTSDMSC = {
         InheritanceEntityMapping.PIdJTSDMSCRootEntity,
         InheritanceEntityMapping.PIdJTSDMSCLeafA,
         InheritanceEntityMapping.PIdJTSDMSCEntityB,
@@ -533,7 +526,7 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdJTSDMSCLeafD2
     };
 
-    public final static InheritanceEntityMapping[] PIdSTIDMSC = {
+    public static final InheritanceEntityMapping[] PIdSTIDMSC = {
         InheritanceEntityMapping.PIdSTIDMSCRootEntity,
         InheritanceEntityMapping.PIdSTIDMSCLeafA,
         InheritanceEntityMapping.PIdSTIDMSCEntityB,
@@ -545,7 +538,7 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdSTIDMSCLeafD2
     };
 
-    public final static InheritanceEntityMapping[] PIdSTCDMSC = {
+    public static final InheritanceEntityMapping[] PIdSTCDMSC = {
         InheritanceEntityMapping.PIdSTCDMSCRootEntity,
         InheritanceEntityMapping.PIdSTCDMSCLeafA,
         InheritanceEntityMapping.PIdSTCDMSCEntityB,
@@ -557,7 +550,7 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdSTCDMSCLeafD2
     };
 
-    public final static InheritanceEntityMapping[] PIdSTSDMSC = {
+    public static final InheritanceEntityMapping[] PIdSTSDMSC = {
         InheritanceEntityMapping.PIdSTSDMSCRootEntity,
         InheritanceEntityMapping.PIdSTSDMSCLeafA,
         InheritanceEntityMapping.PIdSTSDMSCEntityB,
@@ -569,10 +562,8 @@ public class EntityMapping {
         InheritanceEntityMapping.PIdSTSDMSCLeafD2
     };
 
-
     @SuppressWarnings("unchecked")
-    public static Object createEntityObjectInstance(
-            InheritanceEntityMapping eType) throws Exception {
+    public static Object createEntityObjectInstance(InheritanceEntityMapping eType) throws Exception {
         Class eClassType = eType.getEntityClass();
 
         Constructor c = eClassType.getConstructor(new Class[] {});

@@ -46,11 +46,11 @@ public class IncompleteRelationshipParentEntity implements Serializable {
 
         @Column(name = "ID", nullable = false, precision = 9)
         protected int id;
+
         @Column(name = "CLIENT_ID", nullable = false, length = 35)
         protected String clientId;
 
-        public IncompleteRelationshipParentEntityPk() {
-        }
+        public IncompleteRelationshipParentEntityPk() {}
 
         public IncompleteRelationshipParentEntityPk(int id, String clientId) {
             this.id = id;
@@ -101,13 +101,13 @@ public class IncompleteRelationshipParentEntity implements Serializable {
 
         @Override
         public String toString() {
-            return "IncompleteRelationshipParentEntityPk[id="+id+","+
-                    "clientId="+clientId+"]";
+            return "IncompleteRelationshipParentEntityPk[id=" + id + "," + "clientId=" + clientId + "]";
         }
     }
 
     @EmbeddedId
     protected IncompleteRelationshipParentEntityPk pk;
+
     @JoinColumns({
         @JoinColumn(name = "DEFAULT_DISCOUNT", referencedColumnName = "DISCOUNT"),
         @JoinColumn(name = "CLIENT_ID", referencedColumnName = "CLIENT_ID")
@@ -115,8 +115,7 @@ public class IncompleteRelationshipParentEntity implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     protected IncompleteRelationshipChildEntity child;
 
-    public IncompleteRelationshipParentEntity() {
-    }
+    public IncompleteRelationshipParentEntity() {}
 
     public IncompleteRelationshipParentEntity(IncompleteRelationshipParentEntityPk pk) {
         this.pk = pk;

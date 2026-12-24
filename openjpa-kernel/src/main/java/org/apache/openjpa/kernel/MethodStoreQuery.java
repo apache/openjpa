@@ -46,33 +46,29 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class MethodStoreQuery
-    extends AbstractStoreQuery {
+public class MethodStoreQuery extends AbstractStoreQuery {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String LANGUAGE = QueryLanguages.LANG_METHODQL;
 
-    private static final Class[] ARGS_DATASTORE = new Class[]{
-        StoreContext.class, ClassMetaData.class, boolean.class, Map.class,
-        FetchConfiguration.class
-    };
-    private static final Class[] ARGS_INMEM = new Class[]{
+    private static final Class[] ARGS_DATASTORE =
+            new Class[] {StoreContext.class, ClassMetaData.class, boolean.class, Map.class, FetchConfiguration.class};
+    private static final Class[] ARGS_INMEM = new Class[] {
         StoreContext.class, ClassMetaData.class, boolean.class,
         Object.class, Map.class, FetchConfiguration.class
     };
     private static final int OBJ_INDEX = 3;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MethodStoreQuery.class);
+    private static final Localizer _loc = Localizer.forPackage(MethodStoreQuery.class);
 
     private OrderedMap<Object, Class<?>> _params = null;
 
     @Override
     public void invalidateCompilation() {
-        if (_params != null)
+        if (_params != null) {
             _params.clear();
+        }
     }
 
     @Override
@@ -106,22 +102,26 @@ public class MethodStoreQuery
     private OrderedMap<Object, Class<?>> bindParameterTypes() {
         ctx.lock();
         try {
-            if (_params != null)
+            if (_params != null) {
                 return _params;
+            }
             String params = ctx.getParameterDeclaration();
-            if (params == null)
+            if (params == null) {
                 return EMPTY_ORDERED_PARAMS;
+            }
 
             List decs = Filters.parseDeclaration(params, ',', "parameters");
-            if (_params == null)
+            if (_params == null) {
                 _params = new OrderedMap<>();
+            }
             String name;
             Class cls;
             for (int i = 0; i < decs.size(); i += 2) {
                 name = (String) decs.get(i);
                 cls = ctx.classForName(name, null);
-                if (cls == null)
+                if (cls == null) {
                     throw new UserException(_loc.get("bad-param-type", name));
+                }
                 _params.put(decs.get(i + 1), cls);
             }
             return _params;
@@ -134,36 +134,32 @@ public class MethodStoreQuery
      * Uses a user-defined method named by the filter string to execute the
      * query.
      */
-    private static class MethodExecutor
-        extends AbstractExecutor
-        implements Executor {
+    private static class MethodExecutor extends AbstractExecutor implements Executor {
 
         private final ClassMetaData _meta;
         private final boolean _subs;
         private final boolean _inMem;
         private Method _meth = null;
 
-        public MethodExecutor(MethodStoreQuery q, ClassMetaData candidate,
-            boolean subclasses, boolean inMem) {
+        public MethodExecutor(MethodStoreQuery q, ClassMetaData candidate, boolean subclasses, boolean inMem) {
             _meta = candidate;
             _subs = subclasses;
             _inMem = inMem;
         }
 
         @Override
-        public ResultObjectProvider executeQuery(StoreQuery q,
-            Object[] params, Range range) {
+        public ResultObjectProvider executeQuery(StoreQuery q, Object[] params, Range range) {
             // convert the parameters into a map
             Map paramMap;
-            if (params.length == 0)
+            if (params.length == 0) {
                 paramMap = Collections.EMPTY_MAP;
-            else {
+            } else {
                 Map paramTypes = q.getContext().getOrderedParameterTypes();
                 paramMap = new HashMap((int) (params.length * 1.33 + 1));
                 int idx = 0;
-                for (Iterator itr = paramTypes.keySet().iterator();
-                    itr.hasNext(); idx++)
+                for (Iterator itr = paramTypes.keySet().iterator(); itr.hasNext(); idx++) {
                     paramMap.put(itr.next(), params[idx]);
+                }
             }
 
             FetchConfiguration fetch = q.getContext().getFetchConfiguration();
@@ -171,45 +167,44 @@ public class MethodStoreQuery
             ResultObjectProvider rop;
             Object[] args;
             if (_inMem) {
-                args = new Object[]{ sctx, _meta, (_subs) ? Boolean.TRUE
-                    : Boolean.FALSE, null, paramMap, fetch };
+                args = new Object[] {sctx, _meta, (_subs) ? Boolean.TRUE : Boolean.FALSE, null, paramMap, fetch};
 
                 Iterator itr = null;
                 Collection coll = q.getContext().getCandidateCollection();
                 if (coll == null) {
-                    Extent ext = q.getContext().getQuery().
-                        getCandidateExtent();
+                    Extent ext = q.getContext().getQuery().getCandidateExtent();
                     itr = ext.iterator();
-                } else
+                } else {
                     itr = coll.iterator();
+                }
 
                 List results = new ArrayList();
                 try {
                     Object obj;
                     while (itr.hasNext()) {
                         obj = itr.next();
-                        if (obj == null
-                            || !_meta.getDescribedType().isInstance(obj))
+                        if (obj == null || !_meta.getDescribedType().isInstance(obj)) {
                             continue;
+                        }
 
                         args[OBJ_INDEX] = obj;
-                        if ((Boolean) invoke(q, args))
+                        if ((Boolean) invoke(q, args)) {
                             results.add(obj);
+                        }
                     }
-                }
-                finally {
+                } finally {
                     ImplHelper.close(itr);
                 }
                 rop = new ListResultObjectProvider(results);
             } else {
                 // datastore
-                args = new Object[]{ sctx, _meta, (_subs) ? Boolean.TRUE
-                    : Boolean.FALSE, paramMap, fetch };
+                args = new Object[] {sctx, _meta, (_subs) ? Boolean.TRUE : Boolean.FALSE, paramMap, fetch};
                 rop = (ResultObjectProvider) invoke(q, args);
             }
 
-            if (range.start != 0 || range.end != Long.MAX_VALUE)
-                rop = new RangeResultObjectProvider(rop, range.start,range.end);
+            if (range.start != 0 || range.end != Long.MAX_VALUE) {
+                rop = new RangeResultObjectProvider(rop, range.start, range.end);
+            }
             return rop;
         }
 
@@ -224,30 +219,30 @@ public class MethodStoreQuery
             } catch (OpenJPAException ke) {
                 throw ke;
             } catch (Exception e) {
-                throw new UserException(_loc.get("method-error", _meth,
-                    Exceptions.toString(Arrays.asList(args))), e);
+                throw new UserException(_loc.get("method-error", _meth, Exceptions.toString(Arrays.asList(args))), e);
             }
         }
 
         @Override
         public void validate(StoreQuery q) {
-            if (_meth != null)
+            if (_meth != null) {
                 return;
+            }
 
             String methName = q.getContext().getQueryString();
-            if (StringUtil.isEmpty(methName))
+            if (StringUtil.isEmpty(methName)) {
                 throw new UserException(_loc.get("no-method"));
+            }
 
             int dotIdx = methName.lastIndexOf('.');
             Class cls;
-            if (dotIdx == -1)
+            if (dotIdx == -1) {
                 cls = _meta.getDescribedType();
-            else {
-                cls = q.getContext().classForName(methName.substring(0, dotIdx),
-                    null);
-                if (cls == null)
-                    throw new UserException(_loc.get("bad-method-class",
-                        methName.substring(0, dotIdx), methName));
+            } else {
+                cls = q.getContext().classForName(methName.substring(0, dotIdx), null);
+                if (cls == null) {
+                    throw new UserException(_loc.get("bad-method-class", methName.substring(0, dotIdx), methName));
+                }
                 methName = methName.substring(dotIdx + 1);
             }
 
@@ -256,41 +251,40 @@ public class MethodStoreQuery
             try {
                 meth = cls.getMethod(methName, types);
             } catch (Exception e) {
-                String msg = (_inMem) ? "bad-inmem-method"
-                    : "bad-datastore-method";
+                String msg = (_inMem) ? "bad-inmem-method" : "bad-datastore-method";
                 throw new UserException(_loc.get(msg, methName, cls));
             }
-            if (!Modifier.isStatic(meth.getModifiers()))
+            if (!Modifier.isStatic(meth.getModifiers())) {
                 throw new UserException(_loc.get("method-not-static", meth));
-            if (!ResultObjectProvider.class.isAssignableFrom(
-                meth.getReturnType()))
-                throw new UserException(_loc.get("method-return-type-invalid",
-                    meth, meth.getReturnType()));
+            }
+            if (!ResultObjectProvider.class.isAssignableFrom(meth.getReturnType())) {
+                throw new UserException(_loc.get("method-return-type-invalid", meth, meth.getReturnType()));
+            }
             _meth = meth;
         }
 
         @Override
         public OrderedMap<Object, Class<?>> getOrderedParameterTypes(StoreQuery q) {
             return ((MethodStoreQuery) q).bindParameterTypes();
-		}
+        }
 
         @Override
         public Object[] toParameterArray(StoreQuery q, Map userParams) {
-            if (userParams == null || userParams.isEmpty())
+            if (userParams == null || userParams.isEmpty()) {
                 return StoreQuery.EMPTY_OBJECTS;
+            }
 
             OrderedMap<Object, Class<?>> paramTypes = getOrderedParameterTypes(q);
             Object[] arr = new Object[userParams.size()];
             int base = positionalParameterBase(userParams.keySet());
             for (Object key : paramTypes.keySet()) {
-                int idx = (key instanceof Integer)
-                    ? (Integer) key - base
-                    : paramTypes.indexOf(key);
-                if (idx >= arr.length || idx < 0)
-                        throw new UserException(_loc.get("gap-query-param",
-                            new Object[]{q.getContext().getQueryString(), key,
-                            userParams.size(), userParams}));
-                    arr[idx] = userParams.get(key);
+                int idx = (key instanceof Integer) ? (Integer) key - base : paramTypes.indexOf(key);
+                if (idx >= arr.length || idx < 0) {
+                    throw new UserException(_loc.get(
+                            "gap-query-param",
+                            new Object[] {q.getContext().getQueryString(), key, userParams.size(), userParams}));
+                }
+                arr[idx] = userParams.get(key);
             }
             return arr;
         }
@@ -304,16 +298,18 @@ public class MethodStoreQuery
             int val;
             for (Object param : params) {
                 obj = param;
-                if (!(obj instanceof Number))
+                if (!(obj instanceof Number)) {
                     return 0; // use 0 base when params are mixed types
-
+                }
                 val = ((Number) obj).intValue();
-                if (val == 0)
+                if (val == 0) {
                     return val;
-                if (val < low)
+                }
+                if (val < low) {
                     low = val;
+                }
             }
             return low;
         }
-	}
+    }
 }

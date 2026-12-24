@@ -29,8 +29,7 @@ import jakarta.persistence.InheritanceType;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "DISC_COL",
-        discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "DISC_COL", discriminatorType = DiscriminatorType.STRING)
 public abstract class StringAbstractEntity {
 
     @Id

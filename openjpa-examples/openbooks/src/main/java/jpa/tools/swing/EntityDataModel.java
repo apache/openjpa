@@ -30,6 +30,7 @@ import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.Metamodel;
 import jakarta.persistence.metamodel.PluralAttribute;
 import jakarta.persistence.metamodel.SingularAttribute;
+
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableModel;
 
@@ -49,7 +50,7 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
     /**
      * Constant designates to include non-relation fields.
      */
-    public static int BASIC_ATTR       = 1 << 0;
+    public static int BASIC_ATTR = 1 << 0;
     /**
      * Constant designates to include single-valued relation fields.
      */
@@ -57,21 +58,21 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
     /**
      * Constant designates to include multi-valued relation fields.
      */
-    public static int PLURAL_ATTR      = 1 << 2;
+    public static int PLURAL_ATTR = 1 << 2;
     /**
      * Constant designates to include all fields.
      */
-    public static int ALL_ATTR         = BASIC_ATTR | ASSOCIATION_ATTR | PLURAL_ATTR;
+    public static int ALL_ATTR = BASIC_ATTR | ASSOCIATION_ATTR | PLURAL_ATTR;
     /**
      * Constant designates to show a row count field at the first column.
      */
-    public static int ROW_COUNT        = 1 << 3;
+    public static int ROW_COUNT = 1 << 3;
 
-    private List<String>   columnNames;
+    private List<String> columnNames;
     private List<Class<?>> columnClasses;
-    private List<Method>   methods;
-    private List<T>        data;
-    private List<Attribute<? super T,?>> attributes;
+    private List<Method> methods;
+    private List<T> data;
+    private List<Attribute<? super T, ?>> attributes;
     private static Object[] EMPTY_ARGS = null;
     private static Class<?>[] EMPTY_CLASSES = null;
 
@@ -89,15 +90,15 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
         this.data = data;
         EntityType<T> entityType = meta.entity(cls);
 
-        columnNames   = new ArrayList<>();
+        columnNames = new ArrayList<>();
         columnClasses = new ArrayList<>();
-        attributes    = new ArrayList<>();
-        methods       = new ArrayList<>();
+        attributes = new ArrayList<>();
+        methods = new ArrayList<>();
 
-        showsRowCount     = (styleBits & ROW_COUNT) != 0;
-        showsBasicAttr    = (styleBits & BASIC_ATTR) != 0;
+        showsRowCount = (styleBits & ROW_COUNT) != 0;
+        showsBasicAttr = (styleBits & BASIC_ATTR) != 0;
         showsSingularAttr = (styleBits & ASSOCIATION_ATTR) != 0;
-        showsPluralAttr   = (styleBits & PLURAL_ATTR) != 0;
+        showsPluralAttr = (styleBits & PLURAL_ATTR) != 0;
 
         Set<SingularAttribute<? super T, ?>> sAttrs = entityType.getSingularAttributes();
         if (showsBasicAttr) {
@@ -125,14 +126,14 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
             populate(cls, attr);
         }
         if (showsRowCount) {
-            columnNames.add(0,"Row");
+            columnNames.add(0, "Row");
             columnClasses.add(0, Long.class);
             attributes.add(0, null);
             methods.add(0, null);
         }
     }
 
-    private void populate(Class<T> cls, Attribute<?,?> attr) {
+    private void populate(Class<T> cls, Attribute<?, ?> attr) {
         columnNames.add(attr.getName());
         columnClasses.add(wrap(attr.getJavaType()));
         methods.add(getMethod(cls, attr.getName()));
@@ -142,7 +143,7 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
      * Gets the attribute at a given column index.
      * Can be null for 0-th index if row count is being shown.
      */
-    public Attribute<?,?> getAttribute(int columnIndex) {
+    public Attribute<?, ?> getAttribute(int columnIndex) {
         return attributes.get(columnIndex);
     }
 
@@ -177,7 +178,7 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
     public Object getValueAt(int rowIndex, int columnIndex) {
         Method method = methods.get(columnIndex);
         if (method == null) {
-            return columnIndex == 0 && showsRowCount ? rowIndex+1 :  "?";
+            return columnIndex == 0 && showsRowCount ? rowIndex + 1 : "?";
         }
         Object row = data.get(rowIndex);
         Object val = getValueByReflection(rowIndex, row, columnIndex, method);
@@ -199,47 +200,69 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
      */
     Object getValueByReflection(int rowIndex, Object o, int columnIndex, Method m) {
         if (o == null) {
+            // spotless:off
             System.err.println("Row " + rowIndex + " is null");
+            // spotless:on
             return null;
         }
         if (m == null) {
+            // spotless:off
             System.err.println("Column " + columnIndex + ":" + getColumnName(columnIndex) + " method is null");
+            // spotless:on
             return null;
         }
         try {
             return m.invoke(o, EMPTY_ARGS);
         } catch (Exception e) {
+            // spotless:off
             System.err.println("Can not extract value at [" + rowIndex + "," + columnIndex + "] due to " + e);
+            // spotless:on
             e.printStackTrace();
         }
         return null;
     }
 
     Class<?> wrap(Class<?> c) {
-        if (c == null || c.isInterface() || c.isArray())
+        if (c == null || c.isInterface() || c.isArray()) {
             return Object.class;
+        }
         if (c.isPrimitive()) {
-            if (c == boolean.class) return Boolean.class;
-            if (c == byte.class) return Byte.class;
-            if (c == char.class) return Character.class;
-            if (c == double.class) return Double.class;
-            if (c == float.class) return Float.class;
-            if (c == int.class) return Integer.class;
-            if (c == long.class) return Long.class;
-            if (c == short.class) return Short.class;
+            if (c == boolean.class) {
+                return Boolean.class;
+            }
+            if (c == byte.class) {
+                return Byte.class;
+            }
+            if (c == char.class) {
+                return Character.class;
+            }
+            if (c == double.class) {
+                return Double.class;
+            }
+            if (c == float.class) {
+                return Float.class;
+            }
+            if (c == int.class) {
+                return Integer.class;
+            }
+            if (c == long.class) {
+                return Long.class;
+            }
+            if (c == short.class) {
+                return Short.class;
+            }
         }
         return c;
     }
 
     private Method getMethod(Class<T> type, String p) {
         try {
-            String getter = "get" + Character.toUpperCase(p.charAt(0))+p.substring(1);
+            String getter = "get" + Character.toUpperCase(p.charAt(0)) + p.substring(1);
             return type.getMethod(getter, EMPTY_CLASSES);
         } catch (Exception e) {
             e.printStackTrace();
         }
         return null;
-
     }
 
     public void updateData(List<T> newData) {
@@ -251,5 +274,4 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
     public Iterator<T> iterator() {
         return data.iterator();
     }
-
 }

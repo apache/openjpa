@@ -32,9 +32,7 @@ import jakarta.persistence.Entity;
 
 */
 
-public class Duration
-
-    implements Cloneable {
+public class Duration implements Cloneable {
 
     private String _name;
 
@@ -42,9 +40,9 @@ public class Duration
 
     private boolean _running;
 
-    private long _startTime;        // millis
+    private long _startTime; // millis
 
-    private long _stopTime;        // millis
+    private long _stopTime; // millis
 
     // NYI clock time of day at start
 
@@ -94,9 +92,7 @@ public class Duration
     }
 
     @Override
-    protected Object clone()
-
-        throws CloneNotSupportedException {
+    protected Object clone() throws CloneNotSupportedException {
 
         return super.clone();
     }
@@ -199,40 +195,9 @@ public class Duration
             buf.append("Duration for '" + _name + "' is " + time + " (s).");
         } else {
 
-            buf.append("Duration for '" + _name +
-
-                "' has not yet been started.");
+            buf.append("Duration for '" + _name + "' has not yet been started.");
         }
 
         return buf.toString();
     }
-
-/* Example usage:
-
-       public static void main (String[] args)
-
-        throws Exception
-
-    {
-
-        Duration test = new Duration ("hello, count to 1 million");
-
-        System.out.println (test);
-
-        test.start ();
-
-        for (int i = 0; i < 1000000000; i++)
-
-            {
-
-            }
-
-        test.stop ();
-
-        System.out.println (test);
-
-    }
-
-    */
 }
-

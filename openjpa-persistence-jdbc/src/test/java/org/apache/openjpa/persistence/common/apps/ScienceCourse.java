@@ -23,25 +23,21 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("Science")
-public class ScienceCourse extends Course
-{
-	private static final long serialVersionUID = 1L;
+public class ScienceCourse extends Course {
+    private static final long serialVersionUID = 1L;
 
-	private String relCourse;
+    private String relCourse;
 
-	public ScienceCourse(String relCourse)
-	{
-		this.relCourse = relCourse;
-	}
+    public ScienceCourse(String relCourse) {
+        this.relCourse = relCourse;
+    }
 
-	public ScienceCourse(int id, String relCourse)
-	{
-		super(id);
-		this.relCourse = relCourse;
-	}
+    public ScienceCourse(int id, String relCourse) {
+        super(id);
+        this.relCourse = relCourse;
+    }
 
-	public String getRelCourse()
-	{
-		return relCourse;
-	}
+    public String getRelCourse() {
+        return relCourse;
+    }
 }

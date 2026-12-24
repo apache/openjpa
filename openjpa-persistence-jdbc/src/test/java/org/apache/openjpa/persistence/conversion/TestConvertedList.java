@@ -47,14 +47,15 @@ class TestConvertedList extends SingleEMFTestCase {
     @Test
     void theAttributeIsMappedToOneColumn() {
         ClassMapping cm = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance()
-            .getMapping(ConvertedListEntity.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(ConvertedListEntity.class, null, true);
         FieldMapping fm = (FieldMapping) cm.getField("items");
         assertNotNull(fm, "the converted attribute must be mapped");
-        assertEquals(1,
-            fm.getColumns().length, "the whole collection is one column value");
-        assertInstanceOf(ConverterValueHandler.class, fm.getHandler(), "the converter must map the value as a whole, got "
-            + fm.getHandler());
+        assertEquals(1, fm.getColumns().length, "the whole collection is one column value");
+        assertInstanceOf(
+                ConverterValueHandler.class,
+                fm.getHandler(),
+                "the converter must map the value as a whole, got " + fm.getHandler());
     }
 
     @Test
@@ -111,8 +112,9 @@ class TestConvertedList extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             ConvertedListEntity found = em.find(ConvertedListEntity.class, 1L);
             assertTrue(emf.getPersistenceUnitUtil().isLoaded(found, "items"));
-            assertFalse(emf.getPersistenceUnitUtil().isLoaded(found, "lazyItems"),
-                "fetch = LAZY must keep the attribute out of the fetch");
+            assertFalse(
+                    emf.getPersistenceUnitUtil().isLoaded(found, "lazyItems"),
+                    "fetch = LAZY must keep the attribute out of the fetch");
             assertEquals(1, found.getLazyItems().size());
             assertEquals("one", found.getLazyItems().get(0).getName());
         }

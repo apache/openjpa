@@ -74,37 +74,6 @@ public class TestNoSchemaManualDelimIdSeqGen extends SQLListenerTestCase {
         entityE = new EntityE("e name");
     }
 
-    // TODO: temp
-//    @Test void dBCapability() {
-//        Connection conn = (Connection)em.getConnection();
-//        try {
-//            DatabaseMetaData meta = conn.getMetaData();
-//            System.out.println("LC - " +
-//                meta.storesLowerCaseIdentifiers());
-//            System.out.println("LCQ - " +
-//                meta.storesLowerCaseQuotedIdentifiers());
-//            System.out.println("MC - " +
-//                meta.storesMixedCaseIdentifiers());
-//            System.out.println("MCQ - " +
-//                meta.storesMixedCaseQuotedIdentifiers());
-//            System.out.println("UC - " +
-//                meta.storesUpperCaseIdentifiers());
-//            System.out.println("UCQ - " +
-//                meta.storesUpperCaseQuotedIdentifiers());
-//
-//            System.out.println("db product name - " +
-//                meta.getDatabaseProductName());
-//            System.out.println("db product version - " +
-//                meta.getDatabaseProductVersion());
-//            System.out.println("driver name - " +
-//                meta.getDriverName());
-//            System.out.println("driver version - " +
-//                meta.getDriverVersion());
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-//    }
-
     @Test
     void seqGen() {
         if (!supportsNativeSequence) {

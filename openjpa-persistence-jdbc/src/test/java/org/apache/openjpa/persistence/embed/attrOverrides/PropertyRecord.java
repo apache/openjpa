@@ -31,19 +31,18 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PROPREC_ATTROVER")
+@Table(name = "PROPREC_ATTROVER")
 public class PropertyRecord {
-    @EmbeddedId PropertyOwner owner;
+    @EmbeddedId
+    PropertyOwner owner;
 
     @AttributeOverrides({
-        @AttributeOverride(name="key.street",
-                column=@Column(name="STREET_NAME")),
-        @AttributeOverride(name="value.size",
-                column=@Column(name="SQUARE_FEET")),
-        @AttributeOverride(name="value.tax", column=@Column(name="ASSESSMENT"))
+        @AttributeOverride(name = "key.street", column = @Column(name = "STREET_NAME")),
+        @AttributeOverride(name = "value.size", column = @Column(name = "SQUARE_FEET")),
+        @AttributeOverride(name = "value.tax", column = @Column(name = "ASSESSMENT"))
     })
     @ElementCollection
-    @CollectionTable(name="PROPREC_ATTROVER_parcels")
+    @CollectionTable(name = "PROPREC_ATTROVER_parcels")
     Map<Address, PropertyInfo> parcels = new HashMap<>();
 
     @Column(length = 10)
@@ -58,18 +57,18 @@ public class PropertyRecord {
     }
 
     public PropertyOwner getOwner() {
-    	return owner;
+        return owner;
     }
 
     public void setOwner(PropertyOwner owner) {
-    	this.owner = owner;
+        this.owner = owner;
     }
 
     public Map<Address, PropertyInfo> getParcels() {
-    	return parcels;
+        return parcels;
     }
 
     public void addParcel(Address addr, PropertyInfo p) {
-    	parcels.put(addr, p);
+        parcels.put(addr, p);
     }
 }

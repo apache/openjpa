@@ -43,7 +43,7 @@ import org.apache.openjpa.persistence.proxy.delayed.Location;
 import org.apache.openjpa.persistence.proxy.delayed.Product;
 
 @Entity
-@Table(name="DC_DEPARTMENT")
+@Table(name = "DC_DEPARTMENT")
 public class Department implements IDepartment, Serializable {
 
     private static final long serialVersionUID = -6923551949033215888L;
@@ -52,30 +52,37 @@ public class Department implements IDepartment, Serializable {
     @GeneratedValue
     private int id;
 
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.LAZY, targetEntity=Employee.class)
-    @JoinTable(name="DC_DEP_EMP")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY,
+            targetEntity = Employee.class)
+    @JoinTable(name = "DC_DEP_EMP")
     private Queue<IEmployee> employees;
 
     @OrderColumn
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.LAZY)
-    @JoinTable(name="DC_DEP_LOC")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY)
+    @JoinTable(name = "DC_DEP_LOC")
     private LinkedList<Location> locations;
 
-    @OneToMany(cascade={CascadeType.ALL}, fetch=FetchType.EAGER)
-    @JoinTable(name="DC_DEP_PRD")
+    @OneToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.EAGER)
+    @JoinTable(name = "DC_DEP_PRD")
     private Queue<Product> products;
 
-    @ElementCollection(fetch=FetchType.LAZY)
-    @CollectionTable(name="DC_DEP_CERT")
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "DC_DEP_CERT")
     private Queue<Certification> certifications;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="DC_DEP_AWD")
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "DC_DEP_AWD")
     private LinkedList<Award> awards;
 
     @Override
     public void setEmployees(Collection<IEmployee> employees) {
-        this.employees = (Queue<IEmployee>)employees;
+        this.employees = (Queue<IEmployee>) employees;
     }
 
     @Override
@@ -95,7 +102,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setLocations(Collection<Location> locations) {
-        this.locations =(LinkedList<Location>)locations;
+        this.locations = (LinkedList<Location>) locations;
     }
 
     @Override
@@ -105,7 +112,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setProducts(Collection<Product> products) {
-        this.products = (Queue<Product>)products;
+        this.products = (Queue<Product>) products;
     }
 
     @Override
@@ -115,7 +122,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setCertifications(Collection<Certification> certifications) {
-        this.certifications = (Queue<Certification>)certifications;
+        this.certifications = (Queue<Certification>) certifications;
     }
 
     @Override
@@ -125,7 +132,7 @@ public class Department implements IDepartment, Serializable {
 
     @Override
     public void setAwards(Collection<Award> awards) {
-        this.awards = (LinkedList<Award>)awards;
+        this.awards = (LinkedList<Award>) awards;
     }
 
     @Override

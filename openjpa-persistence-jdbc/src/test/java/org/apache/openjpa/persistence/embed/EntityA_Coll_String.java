@@ -40,23 +40,23 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-@Table(name="TBL3A")
+@Table(name = "TBL3A")
 public class EntityA_Coll_String implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="NickNames_Tbl")
-    @Column(name="nicknames1", length=20)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "NickNames_Tbl")
+    @Column(name = "nicknames1", length = 20)
     protected Set<String> nickNames = new HashSet<>();
 
     @ElementCollection
@@ -127,6 +127,9 @@ public class EntityA_Coll_String implements Serializable {
         lobs.add(lob);
     }
 
-    public enum CreditRating { POOR, GOOD, EXCELLENT }
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 }
-

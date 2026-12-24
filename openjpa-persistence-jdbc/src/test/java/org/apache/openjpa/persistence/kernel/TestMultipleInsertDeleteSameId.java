@@ -28,8 +28,7 @@ import org.apache.openjpa.persistence.test.SingleEMTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestMultipleInsertDeleteSameId
-    extends SingleEMTestCase {
+class TestMultipleInsertDeleteSameId extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -42,8 +41,7 @@ class TestMultipleInsertDeleteSameId
 
         RuntimeTest1 o = new RuntimeTest1("one", 99);
         em.persist(o);
-        Query q = em.createQuery("select o from RuntimeTest1 o "
-          + " where o.stringField = 'one'");
+        Query q = em.createQuery("select o from RuntimeTest1 o " + " where o.stringField = 'one'");
         assertEquals(o, q.getSingleResult());
 
         em.remove(o);
@@ -51,8 +49,7 @@ class TestMultipleInsertDeleteSameId
 
         RuntimeTest1 o2 = new RuntimeTest1("two", 99);
         em.persist(o2);
-        q = em.createQuery("select o from RuntimeTest1 o "
-          + " where o.stringField = 'two'");
+        q = em.createQuery("select o from RuntimeTest1 o " + " where o.stringField = 'two'");
         assertEquals(o2, q.getSingleResult());
 
         em.remove(o2);

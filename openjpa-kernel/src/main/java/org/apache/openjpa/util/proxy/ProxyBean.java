@@ -26,8 +26,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public interface ProxyBean
-    extends Proxy {
+public interface ProxyBean extends Proxy {
 
     /**
      * Create a new instance of this proxy type with the same state as the

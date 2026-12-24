@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.meta;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
@@ -35,8 +34,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-public class TestNonPersistentFields
-    extends AbstractTestCase {
+public class TestNonPersistentFields extends AbstractTestCase {
 
     private ClassMetaData _meta = null;
 
@@ -46,8 +44,7 @@ public class TestNonPersistentFields
 
     @BeforeEach
     void setUp() {
-        MetaDataRepository repos = new OpenJPAConfigurationImpl().
-            newMetaDataRepositoryInstance();
+        MetaDataRepository repos = new OpenJPAConfigurationImpl().newMetaDataRepositoryInstance();
         _meta = repos.getMetaData(NonPersistentFieldsPC.class, null, true);
     }
 

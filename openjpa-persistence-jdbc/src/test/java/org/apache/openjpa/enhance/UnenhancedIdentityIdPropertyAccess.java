@@ -29,8 +29,7 @@ public class UnenhancedIdentityIdPropertyAccess {
     private int id;
     private String stringField;
 
-    public UnenhancedIdentityIdPropertyAccess() {
-    }
+    public UnenhancedIdentityIdPropertyAccess() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

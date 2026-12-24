@@ -26,22 +26,37 @@ public class Ent1 {
     // primary key:
     @Id
     private int pk;
-    public int getPk() {return pk;}
-    public void setPk(int pk) {this.pk = pk;}
+
+    public int getPk() {
+        return pk;
+    }
+
+    public void setPk(int pk) {
+        this.pk = pk;
+    }
 
     private String name;
-    public String getName(){return name;}
-    public void setName(String str){
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String str) {
         name = str;
     }
 
     public Ent1() {}
-    public Ent1(int pk, String str) {this.pk = pk;name=str;}
+
+    public Ent1(int pk, String str) {
+        this.pk = pk;
+        name = str;
+    }
 
     @Override
-    public String toString(){
-        return "Ent1 [pk = " + pk + ", " + name +"]";
+    public String toString() {
+        return "Ent1 [pk = " + pk + ", " + name + "]";
     }
+
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -53,22 +68,26 @@ public class Ent1 {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Ent1 other = (Ent1) obj;
         if (name == null) {
-            if (other.name != null)
+            if (other.name != null) {
                 return false;
-        } else if (!name.equals(other.name))
+            }
+        } else if (!name.equals(other.name)) {
             return false;
-        if (pk != other.pk)
+        }
+        if (pk != other.pk) {
             return false;
+        }
         return true;
     }
 }
-
-

@@ -29,9 +29,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * Represents the current temporal.
  *
  */
-class CurrentTemporal
-    extends Val {
-    
+class CurrentTemporal extends Val {
+
     private static final long serialVersionUID = 1L;
     private final Class<? extends Temporal> _type;
 
@@ -45,8 +44,7 @@ class CurrentTemporal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {

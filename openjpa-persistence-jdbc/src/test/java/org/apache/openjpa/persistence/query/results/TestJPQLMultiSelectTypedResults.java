@@ -49,16 +49,25 @@ public class TestJPQLMultiSelectTypedResults extends SingleEMFTestCase {
     private static final int N_ITEMS_PER_ORDER = 3;
 
     // use short data format
-    private static final String[] ORDER_DATES =
-        { "3/12/2008 1:00 PM", "10/01/2008 1:51 AM", "12/12/2008 10:01 AM", "5/21/2009 3:23 PM" };
+    private static final String[] ORDER_DATES = {
+        "3/12/2008 1:00 PM", "10/01/2008 1:51 AM", "12/12/2008 10:01 AM", "5/21/2009 3:23 PM"
+    };
 
     DateFormat df = DateFormat.getDateInstance(DateFormat.SHORT, Locale.US);
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(CLEAR_TABLES, Order.class, Item.class, Shop.class, Producer.class,
-              Person.class, Foo.class, Bar.class,
-             "openjpa.DynamicEnhancementAgent", "false");
+        setUp(
+                CLEAR_TABLES,
+                Order.class,
+                Item.class,
+                Shop.class,
+                Producer.class,
+                Person.class,
+                Foo.class,
+                Bar.class,
+                "openjpa.DynamicEnhancementAgent",
+                "false");
         populate();
     }
 
@@ -112,8 +121,8 @@ public class TestJPQLMultiSelectTypedResults extends SingleEMFTestCase {
 
     @Test
     void multipleConstructor() {
-        String query = "SELECT NEW Foo(f.fid,f.fint), b, NEW FooBar(f.fid, b.bid) " +
-                    "from Foo f JOIN f.bar b WHERE f.bar=b";
+        String query =
+                "SELECT NEW Foo(f.fid,f.fint), b, NEW FooBar(f.fid, b.bid) " + "from Foo f JOIN f.bar b WHERE f.bar=b";
         EntityManager em = emf.createEntityManager();
         Query jpqlQuery = em.createQuery(query);
         List<Object[]> result = jpqlQuery.getResultList();
@@ -125,7 +134,6 @@ public class TestJPQLMultiSelectTypedResults extends SingleEMFTestCase {
             assertInstanceOf(Bar.class, row[1], "1-st element " + row[1].getClass() + " is not Bar");
             assertInstanceOf(FooBar.class, row[2], "2-nd element " + row[2].getClass() + " is not FooBar");
         }
-
     }
 
     @Test
@@ -138,13 +146,13 @@ public class TestJPQLMultiSelectTypedResults extends SingleEMFTestCase {
         for (Object[] row : result) {
             assertEquals(4, row.length);
 
-            assertEquals(Person.class,  row[0].getClass());
+            assertEquals(Person.class, row[0].getClass());
             assertEquals(Integer.class, row[1].getClass());
-            assertEquals(Person.class,  row[2].getClass());
-            assertEquals(String.class,  row[3].getClass());
+            assertEquals(Person.class, row[2].getClass());
+            assertEquals(String.class, row[3].getClass());
 
-            assertEquals(((Person)row[0]).getName(), ((Person)row[2]).getName());
-            assertEquals(((Person)row[0]).getName(), row[3]);
+            assertEquals(((Person) row[0]).getName(), ((Person) row[2]).getName());
+            assertEquals(((Person) row[0]).getName(), row[3]);
         }
     }
 
@@ -159,7 +167,7 @@ public class TestJPQLMultiSelectTypedResults extends SingleEMFTestCase {
         // get results from traditional JPQL
         EntityManager em = emf.createEntityManager();
         Query jpqlQuery =
-            em.createQuery("SELECT o, p from Order o JOIN o.items i JOIN i.producer p WHERE o.filled = true");
+                em.createQuery("SELECT o, p from Order o JOIN o.items i JOIN i.producer p WHERE o.filled = true");
         // don't suppress warnings.
         List<Object[]> jpqlResults = jpqlQuery.getResultList();
 

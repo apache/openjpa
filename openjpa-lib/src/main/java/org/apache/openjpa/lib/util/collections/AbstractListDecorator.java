@@ -29,8 +29,7 @@ import java.util.ListIterator;
  * @param <E> the type of the elements in the list
  * @since 3.0
  */
-public abstract class AbstractListDecorator<E> extends AbstractCollectionDecorator<E>
-        implements List<E> {
+public abstract class AbstractListDecorator<E> extends AbstractCollectionDecorator<E> implements List<E> {
 
     /** Serialization version--necessary in an abstract class? */
     private static final long serialVersionUID = 4500739654952315623L;
@@ -73,7 +72,7 @@ public abstract class AbstractListDecorator<E> extends AbstractCollectionDecorat
         return decorated().hashCode();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public void add(final int index, final E object) {
@@ -124,5 +123,4 @@ public abstract class AbstractListDecorator<E> extends AbstractCollectionDecorat
     public List<E> subList(final int fromIndex, final int toIndex) {
         return decorated().subList(fromIndex, toIndex);
     }
-
 }

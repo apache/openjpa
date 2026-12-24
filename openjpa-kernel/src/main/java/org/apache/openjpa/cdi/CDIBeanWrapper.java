@@ -18,24 +18,23 @@
  */
 package org.apache.openjpa.cdi;
 
-import org.apache.openjpa.event.BeanWrapper;
-
 import jakarta.enterprise.context.spi.CreationalContext;
 import jakarta.enterprise.inject.spi.InjectionTarget;
 
-public record CDIBeanWrapper<T>(T instance, InjectionTarget<T> target, CreationalContext<T> context, boolean cacheable) 
-	implements BeanWrapper<T> {
-	
-	@Override
-	public void dispose() {
-		try {
-			target().preDestroy(instance());
-			target().dispose(instance());
-		} finally {
-			if (context != null) {
-				context.release();
-			}
-		}
-	}
-	
+import org.apache.openjpa.event.BeanWrapper;
+
+public record CDIBeanWrapper<T>(T instance, InjectionTarget<T> target, CreationalContext<T> context, boolean cacheable)
+        implements BeanWrapper<T> {
+
+    @Override
+    public void dispose() {
+        try {
+            target().preDestroy(instance());
+            target().dispose(instance());
+        } finally {
+            if (context != null) {
+                context.release();
+            }
+        }
+    }
 }

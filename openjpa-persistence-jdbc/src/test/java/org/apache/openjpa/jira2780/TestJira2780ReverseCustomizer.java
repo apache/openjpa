@@ -46,7 +46,7 @@ import org.junit.jupiter.api.Test;
  * @author Austin Dorenkamp (ajdorenk)
  */
 public class TestJira2780ReverseCustomizer extends SingleEMFTestCase {
-	private static final Logger logger = Logger.getLogger(TestJira2780ReverseCustomizer.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestJira2780ReverseCustomizer.class.getCanonicalName());
 
     @Override
     protected boolean isSupported(DBDictionary dict) {
@@ -65,7 +65,7 @@ public class TestJira2780ReverseCustomizer extends SingleEMFTestCase {
     }
 
     @Override
-    public String getPersistenceUnitName(){
+    public String getPersistenceUnitName() {
         return "rev-mapping-jira2780-pu";
     }
 
@@ -95,14 +95,12 @@ public class TestJira2780ReverseCustomizer extends SingleEMFTestCase {
         flags.directory = Files.getFile("./target", null);
         flags.customizer = new Jira2780ReverseCustomizer();
         Properties customProps = new Properties();
-        customProps.put(flags.packageName + "." + clsName + ".testEnum.type"
-            , Jira2780Enum.class.getName());
+        customProps.put(flags.packageName + "." + clsName + ".testEnum.type", Jira2780Enum.class.getName());
         flags.customizer.setConfiguration(customProps);
         ReverseMappingTool.run(conf, new String[0], flags, null);
 
         /* Now that the tool has been run, we will test it by reading the generated files */
-        File abc = new File(Files.getPackageFile(flags.directory, flags.packageName, false)
-            , clsName + ".java");
+        File abc = new File(Files.getPackageFile(flags.directory, flags.packageName, false), clsName + ".java");
         String currLine = null, prevLine;
         try (Scanner inFile = new Scanner(abc)) {
             while (inFile.hasNextLine()) {

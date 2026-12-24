@@ -27,16 +27,16 @@ import jakarta.persistence.OrderColumn;
 @Entity
 public class Trainer extends Person {
 
-    @OrderColumn(name="trainingOrder")
+    @OrderColumn(name = "trainingOrder")
     @ManyToMany
     private List<Player> playersTrained;
 
-    public Trainer() {
-    }
+    public Trainer() {}
 
     public Trainer(String name) {
         setName(name);
     }
+
     public void setPlayersTrained(List<Player> playersTrained) {
         this.playersTrained = playersTrained;
     }
@@ -44,5 +44,4 @@ public class Trainer extends Person {
     public List<Player> getPlayersTrained() {
         return playersTrained;
     }
-
 }

@@ -49,19 +49,20 @@ public class PropertyHelper {
      *
      * @return key-value pairs that match.
      */
-    public static Map<String,Object> filter(Map<String,Object> props, String name, boolean prefix,
-            boolean includeArrays) {
+    public static Map<String, Object> filter(
+            Map<String, Object> props, String name, boolean prefix, boolean includeArrays) {
         Map<String, Object> result = new HashMap<>();
         for (String key : props.keySet()) {
-            if (key == null)
+            if (key == null) {
                 continue;
+            }
             boolean match = prefix ? key.startsWith(name) : (key.indexOf(name) != -1);
             if (match && !isArray(key)) {
                 result.put(key, props.get(key));
             }
         }
         if (includeArrays) {
-            Map<String,List<Object>> arrayProperties = filterArrayKeys(props, name, prefix);
+            Map<String, List<Object>> arrayProperties = filterArrayKeys(props, name, prefix);
             result.putAll(arrayProperties);
         }
         return result;
@@ -86,7 +87,7 @@ public class PropertyHelper {
      *
      * @return key-value pairs that match.
      */
-    public static Map<String,List<Object>> filterArrayKeys(Map<String,Object> props, String name, boolean prefix) {
+    public static Map<String, List<Object>> filterArrayKeys(Map<String, Object> props, String name, boolean prefix) {
         Map<String, List<Object>> result = new HashMap<>();
         for (String key : props.keySet()) {
             boolean match = prefix ? key.startsWith(name) : (key.indexOf(name) != -1);
@@ -103,7 +104,6 @@ public class PropertyHelper {
         return result;
     }
 
-
     /**
      * Load properties from the given name resource.
      * The given named resource is first looked up as resource on the current thread's context
@@ -113,7 +113,7 @@ public class PropertyHelper {
      *
      * @return empty properties if no resource found.
      */
-    public static Map<String,Object> load(String resource) {
+    public static Map<String, Object> load(String resource) {
         Properties p = new Properties();
         try {
             InputStream stream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resource);
@@ -122,7 +122,9 @@ public class PropertyHelper {
             }
             p.load(stream);
         } catch (Exception e) {
+            // spotless:off
             System.err.println("Error reading " + resource + " due to " + e);
+            // spotless:on
         }
         return toMap(p);
     }
@@ -133,11 +135,13 @@ public class PropertyHelper {
      *
      */
     public static boolean canFind(String resource) {
-        if (resource == null)
+        if (resource == null) {
             return false;
+        }
         InputStream stream = Thread.currentThread().getContextClassLoader().getResourceAsStream(resource);
-        if (stream != null)
+        if (stream != null) {
             return true;
+        }
         return new File(resource).exists();
     }
 
@@ -164,62 +168,66 @@ public class PropertyHelper {
         return original;
     }
 
-
-    public static int getInteger(Map<String,Object> props, String key, int def) {
+    public static int getInteger(Map<String, Object> props, String key, int def) {
         int result = def;
         try {
             Object value = props.get(key);
-            if (value != null)
+            if (value != null) {
                 result = Integer.parseInt(value.toString());
+            }
         } catch (NumberFormatException nfe) {
 
         }
         return result;
     }
 
-    public static double getDouble(Map<String,Object> props, String key, double def) {
+    public static double getDouble(Map<String, Object> props, String key, double def) {
         double result = def;
         try {
             Object value = props.get(key);
-            if (value != null)
+            if (value != null) {
                 result = Double.parseDouble(value.toString());
+            }
         } catch (NumberFormatException nfe) {
 
         }
         return result;
     }
 
-    public static String getString(Map<String,Object> props, String key, String def) {
+    public static String getString(Map<String, Object> props, String key, String def) {
         Object value = props.get(key);
-        if (value != null)
+        if (value != null) {
             return value.toString();
+        }
         return def;
     }
 
-    public static List<String> getStringList(Map<String,Object> props, String key) {
+    public static List<String> getStringList(Map<String, Object> props, String key) {
         return getStringList(props, key, Collections.EMPTY_LIST);
     }
 
-    public static List<String> getStringList(Map<String,Object> props, String key, List<String> def) {
+    public static List<String> getStringList(Map<String, Object> props, String key, List<String> def) {
         Object value = props.get(key);
-        if (value != null)
+        if (value != null) {
             return Arrays.asList(value.toString().split("\\,"));
+        }
         return def;
     }
 
-    public static Map<String,String> getMap(Map<String,Object> props, String key) {
+    public static Map<String, String> getMap(Map<String, Object> props, String key) {
         return getMap(props, key, Collections.EMPTY_MAP);
     }
 
-    public static Map<String,String> getMap(Map<String,Object> props, String key, Map<String,String> def) {
+    public static Map<String, String> getMap(Map<String, Object> props, String key, Map<String, String> def) {
         List<String> pairs = getStringList(props, key);
-        if (pairs == null || pairs.isEmpty())
+        if (pairs == null || pairs.isEmpty()) {
             return def;
-        Map<String,String> result = new LinkedHashMap<>();
+        }
+        Map<String, String> result = new LinkedHashMap<>();
         for (String pair : pairs) {
             int index = pair.indexOf("->");
             if (index != -1) {
-                String name  = pair.substring(0, index).trim();
+                String name = pair.substring(0, index).trim();
                 String value = pair.substring(index + 2).trim();
                 result.put(name, value);
             }
@@ -233,24 +241,28 @@ public class PropertyHelper {
      * @param key a string to check for array symbol.
      */
     private static boolean isArray(String key) {
-        if (key == null || key.length() < 3 || !key.endsWith("]"))
+        if (key == null || key.length() < 3 || !key.endsWith("]")) {
             return false;
-        int i = key.indexOf("[");
-        if (i == -1 || i != key.lastIndexOf("["))
+        }
+        int i = key.indexOf('[');
+        if (i == -1 || i != key.lastIndexOf('[')) {
             return false;
-        String index = key.substring(i+1,key.length()-1);
+        }
+        String index = key.substring(i + 1, key.length() - 1);
         try {
             Integer.parseInt(index);
         } catch (NumberFormatException e) {
+            // spotless:off
             System.err.println("Bad index " + index + " in " + key);
+            // spotless:on
             return false;
         }
         return true;
     }
 
     private static String removeArray(String key) {
-        int i = key.indexOf("[");
-        return key.substring(0,i);
+        int i = key.indexOf('[');
+        return key.substring(0, i);
     }
 
     public static Set<String> getSubsectionKeys(Set<String> keys, String section) {
@@ -265,10 +277,14 @@ public class PropertyHelper {
     }
 
     private static final String DOT = ".";
+
     private static String asPrefix(String s) {
-        if (s.endsWith(DOT)) return s;
+        if (s.endsWith(DOT)) {
+            return s;
+        }
         return s + DOT;
     }
+
     public static String getPrefix(String s) {
         int i = s.indexOf(DOT);
         return (i == -1) ? s : s.substring(0, i);
@@ -282,7 +298,7 @@ public class PropertyHelper {
      *
      * @return a new map with only the keys that starts with the given section.
      */
-    public static Map<String,Object> getSection(Map<String,Object> props, String section) {
+    public static Map<String, Object> getSection(Map<String, Object> props, String section) {
         return getSection(props, section, false);
     }
 
@@ -296,8 +312,8 @@ public class PropertyHelper {
      *
      * @return the map with only the keys that starts with the given section.
      */
-    public static Map<String,Object> getSection(Map<String,Object> props, String section, boolean retain) {
-        Map<String,Object> result = new HashMap<>(props);
+    public static Map<String, Object> getSection(Map<String, Object> props, String section, boolean retain) {
+        Map<String, Object> result = new HashMap<>(props);
         Set<String> keys = props.keySet();
         String prefix = asPrefix(section);
         for (String key : keys) {

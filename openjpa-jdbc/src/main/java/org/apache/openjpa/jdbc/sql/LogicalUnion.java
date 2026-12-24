@@ -47,18 +47,15 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class LogicalUnion
-    implements Union {
+public class LogicalUnion implements Union {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (LogicalUnion.class);
+    private static final Localizer _loc = Localizer.forPackage(LogicalUnion.class);
 
     protected final UnionSelect[] sels;
     protected final DBDictionary dict;
     protected final ClassMapping[] mappings;
     protected final BitSet desc = new BitSet();
     private boolean _distinct = true;
-
 
     /**
      * Constructor.
@@ -81,8 +78,9 @@ public class LogicalUnion
      * Delegate constructor.
      */
     protected LogicalUnion(JDBCConfiguration conf, int sels, Select[] seeds) {
-        if (sels == 0)
+        if (sels == 0) {
             throw new InternalException("sels == 0");
+        }
 
         dict = conf.getDBDictionaryInstance();
         mappings = new ClassMapping[sels];
@@ -90,9 +88,7 @@ public class LogicalUnion
 
         SelectImpl seed;
         for (int i = 0; i < sels; i++) {
-            seed = (seeds == null)
-                ? (SelectImpl) conf.getSQLFactoryInstance().newSelect()
-                : (SelectImpl) seeds[i];
+            seed = (seeds == null) ? (SelectImpl) conf.getSQLFactoryInstance().newSelect() : (SelectImpl) seeds[i];
             this.sels[i] = newUnionSelect(seed, i);
         }
     }
@@ -115,8 +111,7 @@ public class LogicalUnion
     }
 
     @Override
-    public void abortUnion() {
-    }
+    public void abortUnion() {}
 
     @Override
     public String getOrdering() {
@@ -187,8 +182,7 @@ public class LogicalUnion
     }
 
     @Override
-    public void setExpectedResultCount(int expectedResultCount,
-        boolean force) {
+    public void setExpectedResultCount(int expectedResultCount, boolean force) {
         for (UnionSelect sel : sels) {
             sel.setExpectedResultCount(expectedResultCount, force);
         }
@@ -208,31 +202,35 @@ public class LogicalUnion
 
     @Override
     public boolean supportsRandomAccess(boolean forUpdate) {
-        if (sels.length == 1)
+        if (sels.length == 1) {
             return sels[0].supportsRandomAccess(forUpdate);
+        }
         return false;
     }
 
     @Override
     public boolean supportsLocking() {
-        if (sels.length == 1)
+        if (sels.length == 1) {
             return sels[0].supportsLocking();
-        for (UnionSelect sel : sels)
-            if (!sel.supportsLocking())
+        }
+        for (UnionSelect sel : sels) {
+            if (!sel.supportsLocking()) {
                 return false;
+            }
+        }
         return true;
     }
 
     @Override
     public boolean hasMultipleSelects() {
-        if (sels != null && sels.length > 1)
+        if (sels != null && sels.length > 1) {
             return true;
+        }
         return sels[0].hasMultipleSelects();
     }
 
     @Override
-    public int getCount(JDBCStore store)
-        throws SQLException {
+    public int getCount(JDBCStore store) throws SQLException {
         int count = 0;
         for (UnionSelect sel : sels) {
             count += sel.getCount(store);
@@ -241,19 +239,18 @@ public class LogicalUnion
     }
 
     @Override
-    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
-        if (fetch == null)
+    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
+        if (fetch == null) {
             fetch = store.getFetchConfiguration();
+        }
         return execute(store, fetch, fetch.getReadLockLevel());
     }
 
     @Override
-    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch,
-        int lockLevel)
-        throws SQLException {
-        if (fetch == null)
+    public Result execute(JDBCStore store, JDBCFetchConfiguration fetch, int lockLevel) throws SQLException {
+        if (fetch == null) {
             fetch = store.getFetchConfiguration();
+        }
 
         if (sels.length == 1) {
             Result res = sels[0].execute(store, fetch, lockLevel);
@@ -264,25 +261,24 @@ public class LogicalUnion
         if (getExpectedResultCount() == 1) {
             AbstractResult res;
             for (int i = 0; i < sels.length; i++) {
-                res = (AbstractResult) sels[i].execute(store, fetch,
-                    lockLevel);
+                res = (AbstractResult) sels[i].execute(store, fetch, lockLevel);
                 res.setBaseMapping(mappings[i]);
                 res.setIndexOf(i);
 
                 // if we get to the last select, just return its result
-                if (i == sels.length - 1)
+                if (i == sels.length - 1) {
                     return res;
+                }
 
                 // return the first result that has a row
                 try {
-                    if (!res.next())
+                    if (!res.next()) {
                         res.close();
-                    else {
+                    } else {
                         res.pushBack();
                         return res;
                     }
-                }
-                catch (SQLException se) {
+                } catch (SQLException se) {
                     res.close();
                     throw se;
                 }
@@ -296,35 +292,38 @@ public class LogicalUnion
         try {
             List l;
             for (int i = 0; i < res.length; i++) {
-                res[i] = (AbstractResult) sels[i].execute(store, fetch,
-                    lockLevel);
+                res[i] = (AbstractResult) sels[i].execute(store, fetch, lockLevel);
                 res[i].setBaseMapping(mappings[i]);
                 res[i].setIndexOf(i);
 
                 l = sels[i].getSelectedOrderIndexes();
                 if (l != null) {
-                    if (orderIdxs == null)
+                    if (orderIdxs == null) {
                         orderIdxs = new List[sels.length];
+                    }
                     orderIdxs[i] = l;
                 }
             }
         } catch (SQLException se) {
-            for (int i = 0; res[i] != null; i++)
+            for (int i = 0; res[i] != null; i++) {
                 res[i].close();
+            }
             throw se;
         }
 
         // if multiple selects have ordering, use a comparator to collate
         ResultComparator comp = null;
-        if (orderIdxs != null)
+        if (orderIdxs != null) {
             comp = new ResultComparator(orderIdxs, desc, dict);
+        }
         return new MergedResult(res, comp);
     }
 
     @Override
     public void select(Union.Selector selector) {
-        for (int i = 0; i < sels.length; i++)
+        for (int i = 0; i < sels.length; i++) {
             selector.select(sels[i], i);
+        }
     }
 
     @Override
@@ -346,8 +345,7 @@ public class LogicalUnion
     /**
      * A select that is part of a logical union.
      */
-    public class UnionSelect
-        implements Select {
+    public class UnionSelect implements Select {
 
         protected final SelectImpl sel;
         protected final int pos;
@@ -372,8 +370,9 @@ public class LogicalUnion
          * ordered by.
          */
         public List getSelectedOrderIndexes() {
-            if (orderIdxs == null)
+            if (orderIdxs == null) {
                 orderIdxs = sel.getOrderedIndexes();
+            }
             return orderIdxs;
         }
 
@@ -388,8 +387,7 @@ public class LogicalUnion
         }
 
         @Override
-        public SQLBuffer toSelect(boolean forUpdate,
-            JDBCFetchConfiguration fetch) {
+        public SQLBuffer toSelect(boolean forUpdate, JDBCFetchConfiguration fetch) {
             return sel.toSelect(forUpdate, fetch);
         }
 
@@ -459,21 +457,17 @@ public class LogicalUnion
         }
 
         @Override
-        public int getCount(JDBCStore store)
-            throws SQLException {
+        public int getCount(JDBCStore store) throws SQLException {
             return sel.getCount(store);
         }
 
         @Override
-        public Result execute(JDBCStore store, JDBCFetchConfiguration fetch)
-            throws SQLException {
+        public Result execute(JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
             return sel.execute(store, fetch);
         }
 
         @Override
-        public Result execute(JDBCStore store, JDBCFetchConfiguration fetch,
-            int lockLevel)
-            throws SQLException {
+        public Result execute(JDBCStore store, JDBCFetchConfiguration fetch, int lockLevel) throws SQLException {
             return sel.execute(store, fetch, lockLevel);
         }
 
@@ -573,8 +567,7 @@ public class LogicalUnion
         }
 
         @Override
-        public JoinCondition joinCondition(Joins varJoins, Joins joins,
-            Table varTable, boolean joinTable) {
+        public JoinCondition joinCondition(Joins varJoins, Joins joins, Table varTable, boolean joinTable) {
             return sel.joinCondition(varJoins, joins, varTable, joinTable);
         }
 
@@ -709,29 +702,38 @@ public class LogicalUnion
         }
 
         @Override
-        public void select(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
+        public void select(
+                ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
             select(mapping, subclasses, store, fetch, eager, null, false);
         }
 
         @Override
-        public void select(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-            Joins joins) {
+        public void select(
+                ClassMapping mapping,
+                int subclasses,
+                JDBCStore store,
+                JDBCFetchConfiguration fetch,
+                int eager,
+                Joins joins) {
             select(mapping, subclasses, store, fetch, eager, joins, false);
         }
 
-        private void select(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-            Joins joins, boolean identifier) {
+        private void select(
+                ClassMapping mapping,
+                int subclasses,
+                JDBCStore store,
+                JDBCFetchConfiguration fetch,
+                int eager,
+                Joins joins,
+                boolean identifier) {
             // if this is the first (primary) mapping selected for this
             // SELECT, record it so we can figure out what the result type is
             // since the discriminator might not be selected
-            if (mappings[pos] == null)
+            if (mappings[pos] == null) {
                 mappings[pos] = mapping;
+            }
 
-            sel.select(this, mapping, subclasses, store, fetch, eager,
-                joins, identifier);
+            sel.select(this, mapping, subclasses, store, fetch, eager, joins, identifier);
         }
 
         @Override
@@ -755,15 +757,19 @@ public class LogicalUnion
         }
 
         @Override
-        public void selectIdentifier(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
+        public void selectIdentifier(
+                ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, int eager) {
             select(mapping, subclasses, store, fetch, eager, null, true);
         }
 
         @Override
-        public void selectIdentifier(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, int eager,
-            Joins joins) {
+        public void selectIdentifier(
+                ClassMapping mapping,
+                int subclasses,
+                JDBCStore store,
+                JDBCFetchConfiguration fetch,
+                int eager,
+                Joins joins) {
             select(mapping, subclasses, store, fetch, eager, joins, true);
         }
 
@@ -778,36 +784,37 @@ public class LogicalUnion
         }
 
         @Override
-        public int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-            boolean select) {
+        public int orderByPrimaryKey(ClassMapping mapping, boolean asc, boolean select) {
             return orderByPrimaryKey(mapping, asc, null, select);
         }
 
         @Override
-        public int orderByPrimaryKey(ClassMapping mapping, boolean asc,
-            Joins joins, boolean select) {
+        public int orderByPrimaryKey(ClassMapping mapping, boolean asc, Joins joins, boolean select) {
             ClassMapping pks = mapping;
-            while (!pks.isPrimaryKeyObjectId(true))
+            while (!pks.isPrimaryKeyObjectId(true)) {
                 pks = pks.getJoinablePCSuperclassMapping();
+            }
             Column[] cols = pks.getPrimaryKeyColumns();
             recordOrderColumns(cols, asc);
-            return sel.orderByPrimaryKey(mapping, asc, joins, select,
-                isUnion());
+            return sel.orderByPrimaryKey(mapping, asc, joins, select, isUnion());
         }
 
         /**
          * Record that we're ordering by a SQL expression.
          */
         protected void recordOrder(Object ord, boolean asc) {
-            if (ord == null)
+            if (ord == null) {
                 return;
+            }
             orderIdxs = null;
 
             int idx = orders++;
-            if (desc.get(idx) && asc)
+            if (desc.get(idx) && asc) {
                 throw new UserException(_loc.get("incompat-ordering"));
-            if (!asc)
+            }
+            if (!asc) {
                 desc.set(idx);
+            }
         }
 
         /**
@@ -825,8 +832,7 @@ public class LogicalUnion
         }
 
         @Override
-        public boolean orderBy(Column col, boolean asc, Joins joins,
-            boolean select) {
+        public boolean orderBy(Column col, boolean asc, Joins joins, boolean select) {
             recordOrder(col, asc);
             return sel.orderBy(col, asc, joins, select, isUnion());
         }
@@ -837,21 +843,18 @@ public class LogicalUnion
         }
 
         @Override
-        public int orderBy(Column[] cols, boolean asc, Joins joins,
-            boolean select) {
+        public int orderBy(Column[] cols, boolean asc, Joins joins, boolean select) {
             recordOrderColumns(cols, asc);
             return sel.orderBy(cols, asc, joins, select, isUnion());
         }
 
         @Override
-        public boolean orderBy(SQLBuffer sql, boolean asc, boolean select,
-            Value selAs) {
+        public boolean orderBy(SQLBuffer sql, boolean asc, boolean select, Value selAs) {
             return orderBy(sql, asc, null, select, selAs);
         }
 
         @Override
-        public boolean orderBy(SQLBuffer sql, boolean asc, Joins joins,
-            boolean select, Value selAs) {
+        public boolean orderBy(SQLBuffer sql, boolean asc, Joins joins, boolean select, Value selAs) {
             recordOrder(sql.getSQL(false), asc);
             return sel.orderBy(sql, asc, joins, select, isUnion(), selAs);
         }
@@ -862,8 +865,7 @@ public class LogicalUnion
         }
 
         @Override
-        public boolean orderBy(String sql, boolean asc, Joins joins,
-            boolean select) {
+        public boolean orderBy(String sql, boolean asc, Joins joins, boolean select) {
             recordOrder(sql, asc);
             return sel.orderBy(sql, asc, joins, select, isUnion());
         }
@@ -889,14 +891,12 @@ public class LogicalUnion
         }
 
         @Override
-        public void wherePrimaryKey(Object oid, ClassMapping mapping,
-            JDBCStore store) {
+        public void wherePrimaryKey(Object oid, ClassMapping mapping, JDBCStore store) {
             sel.wherePrimaryKey(oid, mapping, store);
         }
 
         @Override
-        public void whereForeignKey(ForeignKey fk, Object oid,
-            ClassMapping mapping, JDBCStore store) {
+        public void whereForeignKey(ForeignKey fk, Object oid, ClassMapping mapping, JDBCStore store) {
             sel.whereForeignKey(fk, oid, mapping, store);
         }
 
@@ -986,14 +986,13 @@ public class LogicalUnion
         }
 
         @Override
-        public void groupBy(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch) {
+        public void groupBy(ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch) {
             sel.groupBy(mapping, subclasses, store, fetch);
         }
 
         @Override
-        public void groupBy(ClassMapping mapping, int subclasses,
-            JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
+        public void groupBy(
+                ClassMapping mapping, int subclasses, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) {
             sel.groupBy(mapping, subclasses, store, fetch, joins);
         }
 
@@ -1008,8 +1007,7 @@ public class LogicalUnion
         }
 
         @Override
-        public SelectExecutor eagerClone(FieldMapping key, int eagerType,
-            boolean toMany, int sels) {
+        public SelectExecutor eagerClone(FieldMapping key, int eagerType, boolean toMany, int sels) {
             SelectExecutor ex = sel.eagerClone(key, eagerType, toMany, sels);
             return (ex == sel) ? this : ex;
         }
@@ -1061,8 +1059,7 @@ public class LogicalUnion
         }
 
         @Override
-        public void setExpectedResultCount(int expectedResultCount,
-            boolean force) {
+        public void setExpectedResultCount(int expectedResultCount, boolean force) {
             sel.setExpectedResultCount(expectedResultCount, force);
         }
 
@@ -1085,9 +1082,9 @@ public class LogicalUnion
         public void logEagerRelations() {
             sel.logEagerRelations();
         }
+
         @Override
-        public void setTablePerClassMeta(ClassMapping meta) {
-        }
+        public void setTablePerClassMeta(ClassMapping meta) {}
 
         @Override
         public ClassMapping getTablePerClassMeta() {
@@ -1123,8 +1120,7 @@ public class LogicalUnion
     /**
      * Comparator for collating ordered results when faking a union.
      */
-    private static class ResultComparator
-        implements MergedResult.ResultComparator {
+    private static class ResultComparator implements MergedResult.ResultComparator {
 
         private final List[] _orders;
         private final BitSet _desc;
@@ -1140,13 +1136,15 @@ public class LogicalUnion
         public Object getOrderingValue(Result res, int idx) {
             // if one value just return it
             ResultSet rs = ((ResultSetResult) res).getResultSet();
-            if (_orders[idx].size() == 1)
+            if (_orders[idx].size() == 1) {
                 return getOrderingValue(rs, _orders[idx].get(0));
+            }
 
             // return array of values
             Object[] vals = new Object[_orders[idx].size()];
-            for (int i = 0; i < vals.length; i++)
+            for (int i = 0; i < vals.length; i++) {
                 vals[i] = getOrderingValue(rs, _orders[idx].get(i));
+            }
             return vals;
         }
 
@@ -1163,12 +1161,15 @@ public class LogicalUnion
 
         @Override
         public int compare(Object o1, Object o2) {
-            if (o1 == o2)
+            if (o1 == o2) {
                 return 0;
-            if (o1 == null)
+            }
+            if (o1 == null) {
                 return (_desc.get(0)) ? -1 : 1;
-            if (o2 == null)
+            }
+            if (o2 == null) {
                 return (_desc.get(0)) ? 1 : -1;
+            }
 
             int cmp;
             if (!(o1 instanceof Object[])) {
@@ -1178,15 +1179,17 @@ public class LogicalUnion
                 }
 
                 cmp = ((Comparable) o1).compareTo(((Object[]) o2)[0]);
-                if (cmp != 0)
+                if (cmp != 0) {
                     return (_desc.get(0)) ? -cmp : cmp;
+                }
                 return -1;
             }
 
             if (!(o2 instanceof Object[])) {
                 cmp = ((Comparable) ((Object[]) o1)[0]).compareTo(o2);
-                if (cmp != 0)
+                if (cmp != 0) {
                     return (_desc.get(0)) ? -cmp : cmp;
+                }
                 return 1;
             }
 
@@ -1194,8 +1197,9 @@ public class LogicalUnion
             Object[] a2 = (Object[]) o2;
             for (int i = 0; i < a1.length; i++) {
                 cmp = ((Comparable) a1[i]).compareTo(a2[i]);
-                if (cmp != 0)
+                if (cmp != 0) {
                     return (_desc.get(i)) ? -cmp : cmp;
+                }
             }
             return a1.length - a2.length;
         }

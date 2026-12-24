@@ -39,16 +39,18 @@ public class SimpleRegex {
 
         // If we're case insensitive, toLowerCase the expr.  We'll toLowerCase
         // each target, too, in the matches call.
-        if (caseInsensitive)
+        if (caseInsensitive) {
             this.expr = expr.toLowerCase(Locale.ROOT);
-        else
+        } else {
             this.expr = expr;
+        }
     }
 
     public boolean matches(String target) {
         // If we're case insensitive, toLowerCase the target
-        if (caseInsensitive)
+        if (caseInsensitive) {
             target = target.toLowerCase(Locale.ROOT);
+        }
 
         // By default, we are not position independent("mobile"). We only
         // become position independent once we hit our first ".*".
@@ -79,30 +81,32 @@ public class SimpleRegex {
                 // match.  If we're mobile, then the length doesn't have to
                 // be the same as long as the remainder of the expression
                 // is equal to the end of the target
-                if (!mobile && targetPos != target.length() - len)
+                if (!mobile && targetPos != target.length() - len) {
                     return false;
+                }
 
                 // In anycase, the remaining length of the target must be
                 // at least as long as the remaining length of the expression.
                 // (We check now to avoid sending a negative start pos to
                 // indexOf)
-                if (target.length() < len)
+                if (target.length() < len) {
                     return false;
+                }
 
                 // Match the end of the target to the remainder of the
                 // expression
-                int match = indexOf(target, target.length() - len, exprPos,
-                    len, true);
-                if (match != -1)
+                int match = indexOf(target, target.length() - len, exprPos, len, true);
+                if (match != -1) {
                     return true;
+                }
                 return false;
             }
 
             // Match the fragment of the expression to the target
-            int match = indexOf(target, targetPos, exprPos,
-                star - exprPos, !mobile);
-            if (match == -1)
+            int match = indexOf(target, targetPos, exprPos, star - exprPos, !mobile);
+            if (match == -1) {
                 return false;
+            }
             targetPos = match + star - exprPos;
             exprPos = star + 2;
             mobile = true;
@@ -116,28 +120,27 @@ public class SimpleRegex {
      * at the targetStart position). A "." in the expression matches any
      * character.
      */
-    private int indexOf(String target, int targetStart,
-        int exprStart, int exprLength, boolean beginOnly) {
+    private int indexOf(String target, int targetStart, int exprStart, int exprLength, boolean beginOnly) {
         // Run through the target seeing if there is a match
         while (target.length() - targetStart >= exprLength) {
             // Assume success.  If there isn't a match we'll break out
             boolean found = true;
             for (int i = 0; i < exprLength; i++) {
                 // "." in the expr matches any character in the target
-                if (expr.charAt(exprStart + i) != '.' &&
-                    expr.charAt(exprStart + i) !=
-                        target.charAt(targetStart + i)) {
+                if (expr.charAt(exprStart + i) != '.' && expr.charAt(exprStart + i) != target.charAt(targetStart + i)) {
                     found = false;
                     break;
                 }
             }
-            if (found)
+            if (found) {
                 return targetStart;
+            }
 
             // If we're position dependent(beginOnly == true), then don't
             // continue the search
-            if (beginOnly)
+            if (beginOnly) {
                 return -1;
+            }
 
             targetStart++;
         }

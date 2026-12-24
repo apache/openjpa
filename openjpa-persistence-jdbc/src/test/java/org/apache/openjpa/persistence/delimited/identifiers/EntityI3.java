@@ -24,11 +24,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="entity i3", schema="delim id2")
+@Table(name = "entity i3", schema = "delim id2")
 public class EntityI3 {
     @Id
-    @Column(name="entityI3 id")
+    @Column(name = "entityI3 id")
     int id;
+
     String name;
 
     public EntityI3() {}
@@ -61,5 +62,4 @@ public class EntityI3 {
     public void setName(String name) {
         this.name = name;
     }
-
 }

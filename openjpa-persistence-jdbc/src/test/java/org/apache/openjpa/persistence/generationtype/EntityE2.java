@@ -27,15 +27,14 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="primary_entityE2")
+@Table(name = "primary_entityE2")
 public class EntityE2 {
     @Id
-    @SequenceGenerator(name="entityE2_seq_gen_name",
-                       sequenceName="entityE2_seq_gen")
-    @GeneratedValue(strategy=GenerationType.SEQUENCE,
-        generator="entityE2_seq_gen_name")
+    @SequenceGenerator(name = "entityE2_seq_gen_name", sequenceName = "entityE2_seq_gen")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "entityE2_seq_gen_name")
     private int id;
-    @Column(name="e_name")
+
+    @Column(name = "e_name")
     private String name;
 
     public EntityE2(String name) {

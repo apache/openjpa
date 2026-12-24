@@ -61,8 +61,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @author Abe White
  * @see ResultSetResult
  */
-public interface Result
-    extends Closeable {
+public interface Result extends Closeable {
 
     /**
      * The eager result for the given key, or null if none.
@@ -83,7 +82,8 @@ public interface Result
      * Free the resources used by this result; do <strong>not</strong>
      * close the SQL connection.
      */
-    @Override void close();
+    @Override
+    void close();
 
     /**
      * Set to true if row locking has been issued for the row.
@@ -99,23 +99,20 @@ public interface Result
     /**
      * Return true if the result supports random access.
      */
-    boolean supportsRandomAccess()
-        throws SQLException;
+    boolean supportsRandomAccess() throws SQLException;
 
     /**
      * Move to the given <strong>0-based</strong> row in the result, or
      * return false if the row does not exist. This method will only be
      * called if the result supports random access.
      */
-    boolean absolute(int row)
-        throws SQLException;
+    boolean absolute(int row) throws SQLException;
 
     /**
      * Advance to the next row, or return false if there are no more rows
      * in the result.
      */
-    boolean next()
-        throws SQLException;
+    boolean next() throws SQLException;
 
     /**
      * Push back the last result. In other words, just ignore the next call
@@ -123,38 +120,32 @@ public interface Result
      * additional calls before a call to {@link #next} or {@link #absolute}
      * should have no further affect.
      */
-    void pushBack()
-        throws SQLException;
+    void pushBack() throws SQLException;
 
     /**
      * Return the number of rows in this result.
      */
-    int size()
-        throws SQLException;
+    int size() throws SQLException;
 
     /**
      * Return true if the given id or column is available in the result.
      */
-    boolean contains(Object obj)
-        throws SQLException;
+    boolean contains(Object obj) throws SQLException;
 
     /**
      * Return true if all the given ids or columns are available in the result.
      */
-    boolean containsAll(Object[] objs)
-        throws SQLException;
+    boolean containsAll(Object[] objs) throws SQLException;
 
     /**
      * Return true if the given column is available in the result.
      */
-    boolean contains(Column col, Joins joins)
-        throws SQLException;
+    boolean contains(Column col, Joins joins) throws SQLException;
 
     /**
      * Return true if all the given columns are available in the result.
      */
-    boolean containsAll(Column[] cols, Joins joins)
-        throws SQLException;
+    boolean containsAll(Column[] cols, Joins joins) throws SQLException;
 
     /**
      * If this is the result of a UNION used to select a hierarchy of
@@ -211,194 +202,161 @@ public interface Result
     /**
      * Load a pc object using the given store manager.
      */
-    Object load(ClassMapping mapping, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException;
+    Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException;
 
     /**
      * Load a pc object using the given store manager.
      */
-    Object load(ClassMapping mapping, JDBCStore store,
-        JDBCFetchConfiguration fetch, Joins joins)
-        throws SQLException;
+    Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Array getArray(Object obj)
-        throws SQLException;
+    Array getArray(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    InputStream getAsciiStream(Object obj)
-        throws SQLException;
+    InputStream getAsciiStream(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    BigDecimal getBigDecimal(Object obj)
-        throws SQLException;
+    BigDecimal getBigDecimal(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    BigInteger getBigInteger(Object obj)
-        throws SQLException;
+    BigInteger getBigInteger(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    InputStream getBinaryStream(Object obj)
-        throws SQLException;
+    InputStream getBinaryStream(Object obj) throws SQLException;
 
-    InputStream getLOBStream(JDBCStore store, Object obj)
-        throws SQLException;
+    InputStream getLOBStream(JDBCStore store, Object obj) throws SQLException;
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Blob getBlob(Object obj)
-        throws SQLException;
+    Blob getBlob(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    boolean getBoolean(Object obj)
-        throws SQLException;
+    boolean getBoolean(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    byte getByte(Object obj)
-        throws SQLException;
+    byte getByte(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    byte[] getBytes(Object obj)
-        throws SQLException;
+    byte[] getBytes(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Calendar getCalendar(Object obj)
-        throws SQLException;
+    Calendar getCalendar(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    LocalDate getLocalDate(Object obj)
-        throws SQLException;
+    LocalDate getLocalDate(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    LocalTime getLocalTime(Object obj)
-        throws SQLException;
+    LocalTime getLocalTime(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    LocalDateTime getLocalDateTime(Object obj)
-        throws SQLException;
+    LocalDateTime getLocalDateTime(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    OffsetTime getOffsetTime(Object obj)
-        throws SQLException;
+    OffsetTime getOffsetTime(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    OffsetDateTime getOffsetDateTime(Object obj)
-        throws SQLException;
+    OffsetDateTime getOffsetDateTime(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Instant getInstant(Object obj)
-        throws SQLException;
+    Instant getInstant(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Year getYear(Object obj)
-        throws SQLException;
+    Year getYear(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    char getChar(Object obj)
-        throws SQLException;
+    char getChar(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Reader getCharacterStream(Object obj)
-        throws SQLException;
+    Reader getCharacterStream(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Clob getClob(Object obj)
-        throws SQLException;
+    Clob getClob(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Date getDate(Object obj)
-        throws SQLException;
+    Date getDate(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    java.sql.Date getDate(Object obj, Calendar cal)
-        throws SQLException;
+    java.sql.Date getDate(Object obj, Calendar cal) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    double getDouble(Object obj)
-        throws SQLException;
+    double getDouble(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    float getFloat(Object obj)
-        throws SQLException;
+    float getFloat(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    int getInt(Object obj)
-        throws SQLException;
+    int getInt(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Locale getLocale(Object obj)
-        throws SQLException;
+    Locale getLocale(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    long getLong(Object obj)
-        throws SQLException;
+    long getLong(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    Number getNumber(Object obj)
-        throws SQLException;
+    Number getNumber(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
@@ -411,182 +369,154 @@ public interface Result
      * @param arg some JDBC data access methods use an argument, such
      * as a {@link Calendar} or {@link Map}
      */
-    Object getObject(Object obj, int metaType, Object arg)
-        throws SQLException;
+    Object getObject(Object obj, int metaType, Object arg) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Object getSQLObject(Object obj, Map map)
-        throws SQLException;
+    Object getSQLObject(Object obj, Map map) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Ref getRef(Object obj, Map map)
-        throws SQLException;
+    Ref getRef(Object obj, Map map) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    short getShort(Object obj)
-        throws SQLException;
+    short getShort(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id.
      */
-    String getString(Object obj)
-        throws SQLException;
+    String getString(Object obj) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Time getTime(Object obj, Calendar cal)
-        throws SQLException;
+    Time getTime(Object obj, Calendar cal) throws SQLException;
 
     /**
      * Return the value stored in the given column or id; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Timestamp getTimestamp(Object obj, Calendar cal)
-        throws SQLException;
+    Timestamp getTimestamp(Object obj, Calendar cal) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Array getArray(Column col, Joins joins)
-        throws SQLException;
+    Array getArray(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    InputStream getAsciiStream(Column col, Joins joins)
-        throws SQLException;
+    InputStream getAsciiStream(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    BigDecimal getBigDecimal(Column col, Joins joins)
-        throws SQLException;
+    BigDecimal getBigDecimal(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    BigInteger getBigInteger(Column col, Joins joins)
-        throws SQLException;
+    BigInteger getBigInteger(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    InputStream getBinaryStream(Column col, Joins joins)
-        throws SQLException;
+    InputStream getBinaryStream(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Blob getBlob(Column col, Joins joins)
-        throws SQLException;
+    Blob getBlob(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    boolean getBoolean(Column col, Joins joins)
-        throws SQLException;
+    boolean getBoolean(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    byte getByte(Column col, Joins joins)
-        throws SQLException;
+    byte getByte(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    byte[] getBytes(Column col, Joins joins)
-        throws SQLException;
+    byte[] getBytes(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    Calendar getCalendar(Column col, Joins joins)
-        throws SQLException;
+    Calendar getCalendar(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    char getChar(Column col, Joins joins)
-        throws SQLException;
+    char getChar(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Reader getCharacterStream(Column col, Joins joins)
-        throws SQLException;
+    Reader getCharacterStream(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Clob getClob(Column col, Joins joins)
-        throws SQLException;
+    Clob getClob(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    Date getDate(Column col, Joins joins)
-        throws SQLException;
+    Date getDate(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    java.sql.Date getDate(Column col, Calendar cal, Joins joins)
-        throws SQLException;
+    java.sql.Date getDate(Column col, Calendar cal, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    double getDouble(Column col, Joins joins)
-        throws SQLException;
+    double getDouble(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    float getFloat(Column col, Joins joins)
-        throws SQLException;
+    float getFloat(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    int getInt(Column col, Joins joins)
-        throws SQLException;
+    int getInt(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    Locale getLocale(Column col, Joins joins)
-        throws SQLException;
+    Locale getLocale(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    long getLong(Column col, Joins joins)
-        throws SQLException;
+    long getLong(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    Number getNumber(Column col, Joins joins)
-        throws SQLException;
+    Number getNumber(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
@@ -595,54 +525,46 @@ public interface Result
      * @param arg some JDBC data access methods use an argument, such
      * as a {@link Calendar} or {@link Map}
      */
-    Object getObject(Column col, Object arg, Joins joins)
-        throws SQLException;
+    Object getObject(Column col, Object arg, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Object getSQLObject(Column col, Map map, Joins joins)
-        throws SQLException;
+    Object getSQLObject(Column col, Map map, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Ref getRef(Column col, Map map, Joins joins)
-        throws SQLException;
+    Ref getRef(Column col, Map map, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    short getShort(Column col, Joins joins)
-        throws SQLException;
+    short getShort(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column.
      */
-    String getString(Column col, Joins joins)
-        throws SQLException;
+    String getString(Column col, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Time getTime(Column col, Calendar cal, Joins joins)
-        throws SQLException;
+    Time getTime(Column col, Calendar cal, Joins joins) throws SQLException;
 
     /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */
-    Timestamp getTimestamp(Column col, Calendar cal, Joins joins)
-        throws SQLException;
+    Timestamp getTimestamp(Column col, Calendar cal, Joins joins) throws SQLException;
 
     /**
      * Return true if the last value fetched was null.
      */
-    boolean wasNull()
-        throws SQLException;
+    boolean wasNull() throws SQLException;
 
     /**
      * Informs this receiver about the application element for which a

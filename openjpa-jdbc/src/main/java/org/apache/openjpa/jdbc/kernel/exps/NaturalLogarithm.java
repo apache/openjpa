@@ -24,12 +24,10 @@ import org.apache.openjpa.jdbc.sql.Select;
 /**
  * Natural logarithm (base e) value.
  */
-public class NaturalLogarithm
-    extends UnaryOp {
-
+public class NaturalLogarithm extends UnaryOp {
 
     private static final long serialVersionUID = 1L;
-    
+
     private String operator = "LN";
 
     /**
@@ -60,4 +58,3 @@ public class NaturalLogarithm
         return Val.LN_VAL;
     }
 }
-

@@ -30,8 +30,7 @@ import java.util.ResourceBundle;
 class SimpleResourceBundleProvider implements ResourceBundleProvider {
 
     @Override
-    public ResourceBundle findResource(String name, Locale locale,
-        ClassLoader loader) {
+    public ResourceBundle findResource(String name, Locale locale, ClassLoader loader) {
         ResourceBundle bundle = null;
         if (loader != null) {
             try {

@@ -28,7 +28,10 @@ import jakarta.persistence.Table;
 public class TSoftwareProduct extends TProduct {
     private double revisionNumber;
 
-    public double getRevisionNumber() { return revisionNumber; }
+    public double getRevisionNumber() {
+        return revisionNumber;
+    }
+
     public void setRevisionNumber(double revisionNumber) {
         this.revisionNumber = revisionNumber;
     }

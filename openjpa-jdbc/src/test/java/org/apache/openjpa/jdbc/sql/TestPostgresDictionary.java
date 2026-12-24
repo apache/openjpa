@@ -66,8 +66,8 @@ class TestPostgresDictionary {
         PostgresDictionary dict = newConfiguredDictionary("StoreCharsAsNumbers=true");
         assertTrue(dict.storeCharsAsNumbers);
         dict.connectedConfiguration(connection(16, 0));
-        assertTrue(dict.storeCharsAsNumbers,
-            "explicit StoreCharsAsNumbers=true must not be overridden on PostgreSQL 16");
+        assertTrue(
+                dict.storeCharsAsNumbers, "explicit StoreCharsAsNumbers=true must not be overridden on PostgreSQL 16");
     }
 
     @Test
@@ -75,8 +75,9 @@ class TestPostgresDictionary {
         PostgresDictionary dict = newConfiguredDictionary("StoreCharsAsNumbers=false");
         assertFalse(dict.storeCharsAsNumbers);
         dict.connectedConfiguration(connection(8, 4));
-        assertFalse(dict.storeCharsAsNumbers,
-            "explicit StoreCharsAsNumbers=false must not be overridden on PostgreSQL 8.4");
+        assertFalse(
+                dict.storeCharsAsNumbers,
+                "explicit StoreCharsAsNumbers=false must not be overridden on PostgreSQL 8.4");
     }
 
     @Test
@@ -100,8 +101,9 @@ class TestPostgresDictionary {
         PostgresDictionary dict = newConfiguredDictionary(null);
         dict.storeCharsAsNumbers = true;
         dict.connectedConfiguration(connection(16, 0));
-        assertTrue(dict.storeCharsAsNumbers,
-            "storeCharsAsNumbers=true assigned via the public field must survive on PostgreSQL 16");
+        assertTrue(
+                dict.storeCharsAsNumbers,
+                "storeCharsAsNumbers=true assigned via the public field must survive on PostgreSQL 16");
     }
 
     @Test
@@ -113,8 +115,9 @@ class TestPostgresDictionary {
         };
         Configurations.configureInstance(dict, new JDBCConfigurationImpl(), (String) null, "DBDictionary");
         dict.connectedConfiguration(connection(16, 0));
-        assertTrue(dict.storeCharsAsNumbers,
-            "storeCharsAsNumbers=true assigned by a subclass constructor must survive on PostgreSQL 16");
+        assertTrue(
+                dict.storeCharsAsNumbers,
+                "storeCharsAsNumbers=true assigned by a subclass constructor must survive on PostgreSQL 16");
     }
 
     @Test
@@ -206,16 +209,16 @@ class TestPostgresDictionary {
     }
 
     private static DataSource dataSource(final Connection conn) {
-        return (DataSource) Proxy.newProxyInstance(TestPostgresDictionary.class.getClassLoader(),
-            new Class<?>[] { DataSource.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    if ("getConnection".equals(method.getName())) {
-                        return conn;
+        return (DataSource) Proxy.newProxyInstance(
+                TestPostgresDictionary.class.getClassLoader(), new Class<?>[] {DataSource.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        if ("getConnection".equals(method.getName())) {
+                            return conn;
+                        }
+                        return null;
                     }
-                    return null;
-                }
-            });
+                });
     }
 
     /**
@@ -224,46 +227,47 @@ class TestPostgresDictionary {
      */
     private static Connection connection(final int major, final int minor) {
         final DatabaseMetaData metaData = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestPostgresDictionary.class.getClassLoader(), new Class<?>[] { DatabaseMetaData.class },
-            new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    switch (method.getName()) {
-                        case "getDatabaseProductName":
-                            return "PostgreSQL";
-                        case "getDatabaseProductVersion":
-                            return major + "." + minor;
-                        case "getDatabaseMajorVersion":
-                            return major;
-                        case "getDatabaseMinorVersion":
-                            return minor;
-                        case "getJDBCMajorVersion":
-                            return 4;
-                        case "getJDBCMinorVersion":
-                            return 2;
-                        case "getDriverName":
-                            return "PostgreSQL JDBC Driver";
-                        case "getDriverVersion":
-                            return "42.7";
-                        case "getIdentifierQuoteString":
-                            return "\"";
-                        case "getURL":
-                            return "jdbc:postgresql://localhost/test";
-                        default:
-                            return null;
+                TestPostgresDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        switch (method.getName()) {
+                            case "getDatabaseProductName":
+                                return "PostgreSQL";
+                            case "getDatabaseProductVersion":
+                                return major + "." + minor;
+                            case "getDatabaseMajorVersion":
+                                return major;
+                            case "getDatabaseMinorVersion":
+                                return minor;
+                            case "getJDBCMajorVersion":
+                                return 4;
+                            case "getJDBCMinorVersion":
+                                return 2;
+                            case "getDriverName":
+                                return "PostgreSQL JDBC Driver";
+                            case "getDriverVersion":
+                                return "42.7";
+                            case "getIdentifierQuoteString":
+                                return "\"";
+                            case "getURL":
+                                return "jdbc:postgresql://localhost/test";
+                            default:
+                                return null;
+                        }
                     }
-                }
-            });
-        return (Connection) Proxy.newProxyInstance(TestPostgresDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    if ("getMetaData".equals(method.getName())) {
-                        return metaData;
+                });
+        return (Connection) Proxy.newProxyInstance(
+                TestPostgresDictionary.class.getClassLoader(), new Class<?>[] {Connection.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        if ("getMetaData".equals(method.getName())) {
+                            return metaData;
+                        }
+                        return null;
                     }
-                    return null;
-                }
-            });
+                });
     }
 
     /**
@@ -272,43 +276,48 @@ class TestPostgresDictionary {
      * java.sql.DatabaseMetaData#getColumns}.
      */
     private static ResultSet columnMetaData(final int dataType, final String typeName) {
-        return (ResultSet) Proxy.newProxyInstance(TestPostgresDictionary.class.getClassLoader(),
-            new Class<?>[] { ResultSet.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    switch (method.getName()) {
-                        case "getString":
-                            String column = (String) args[0];
-                            if ("TABLE_SCHEM".equals(column))
-                                return "public";
-                            if ("TABLE_NAME".equals(column))
-                                return "t";
-                            if ("COLUMN_NAME".equals(column))
-                                return "c";
-                            if ("TYPE_NAME".equals(column))
-                                return typeName;
-                            return "";
-                        case "getInt":
-                            if ("DATA_TYPE".equals(args[0]))
-                                return dataType;
-                            if ("COLUMN_SIZE".equals(args[0]))
-                                return 1;
-                            return 0;
-                        case "next":
-                            return true;
-                        default:
-                            return null;
+        return (ResultSet) Proxy.newProxyInstance(
+                TestPostgresDictionary.class.getClassLoader(), new Class<?>[] {ResultSet.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        switch (method.getName()) {
+                            case "getString":
+                                String column = (String) args[0];
+                                if ("TABLE_SCHEM".equals(column)) {
+                                    return "public";
+                                }
+                                if ("TABLE_NAME".equals(column)) {
+                                    return "t";
+                                }
+                                if ("COLUMN_NAME".equals(column)) {
+                                    return "c";
+                                }
+                                if ("TYPE_NAME".equals(column)) {
+                                    return typeName;
+                                }
+                                return "";
+                            case "getInt":
+                                if ("DATA_TYPE".equals(args[0])) {
+                                    return dataType;
+                                }
+                                if ("COLUMN_SIZE".equals(args[0])) {
+                                    return 1;
+                                }
+                                return 0;
+                            case "next":
+                                return true;
+                            default:
+                                return null;
+                        }
                     }
-                }
-            });
+                });
     }
 
     /**
      * Runs {@link PostgresDictionary#newColumn(ResultSet)} on a synthetic result
      * set and returns the resulting column.
      */
-    private static Column newColumn(PostgresDictionary dict, int dataType, String typeName)
-        throws Exception {
+    private static Column newColumn(PostgresDictionary dict, int dataType, String typeName) throws Exception {
         return dict.newColumn(columnMetaData(dataType, typeName));
     }
 

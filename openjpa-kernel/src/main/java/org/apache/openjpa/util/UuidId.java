@@ -28,10 +28,8 @@ import java.util.UUID;
  * @author Paulo Cristovão Filho
  * @author Max Solodovnik
  */
-public final class UuidId
-    extends OpenJPAId {
+public final class UuidId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private UUID _key;
 

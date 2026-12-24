@@ -62,7 +62,6 @@ import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.meta.ClassArgParser;
-import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.lib.util.ClassUtil;
 import org.apache.openjpa.lib.util.Files;
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
@@ -100,13 +99,13 @@ import org.apache.openjpa.util.ShortId;
 import org.apache.openjpa.util.StringId;
 import org.apache.openjpa.util.UserException;
 import org.apache.openjpa.util.asm.AsmHelper;
+import org.apache.openjpa.util.asm.BytecodeWriter;
 import org.apache.openjpa.util.asm.ClassNodeTracker;
 import org.apache.openjpa.util.asm.EnhancementProject;
 import org.apache.openjpa.util.asm.RedefinedAttribute;
 import org.apache.xbean.asm9.Opcodes;
 import org.apache.xbean.asm9.Type;
 import org.apache.xbean.asm9.tree.*;
-
 
 /**
  * Bytecode enhancer used to enhance persistent classes from metadata. The
@@ -160,11 +159,12 @@ public class PCEnhancer {
 
     private static final Method LONG_VALUE_OF = Stream.of(Long.class.getDeclaredMethods())
             .filter(m -> "valueOf".equals(m.getName()) && long.class == m.getParameterTypes()[0])
-            .findAny().get();
+            .findAny()
+            .get();
 
     static {
-        Class[] classes = Services.getImplementorClasses(
-                AuxiliaryEnhancer.class, AuxiliaryEnhancer.class.getClassLoader());
+        Class[] classes =
+                Services.getImplementorClasses(AuxiliaryEnhancer.class, AuxiliaryEnhancer.class.getClassLoader());
         List auxEnhancers = new ArrayList(classes.length);
         for (Class aClass : classes) {
             try {
@@ -185,13 +185,11 @@ public class PCEnhancer {
                 }
             }
             rev = GitUtils.convertGitInfoToPCEnhancerVersion(revisionProps.getProperty("openjpa.enhancer.revision"));
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         }
         if (rev > 0) {
             ENHANCER_VERSION = rev;
-        }
-        else {
+        } else {
             // Something bad happened and we couldn't load from the properties file. We need to default to using the
             // value of 2 because that is the value that was the value as of rev.511998.
             ENHANCER_VERSION = 2;
@@ -203,7 +201,6 @@ public class PCEnhancer {
     private final Log _log;
 
     boolean _addVersionInitFlag = true;
-
 
     private final EnhancementProject project;
 
@@ -298,8 +295,7 @@ public class PCEnhancer {
         if (repos == null) {
             _repos = conf.newMetaDataRepositoryInstance();
             _repos.setSourceMode(MetaDataModes.MODE_META);
-        }
-        else {
+        } else {
             _repos = repos;
         }
 
@@ -331,8 +327,7 @@ public class PCEnhancer {
         managedType = type;
         pc = managedType;
 
-        _log = repos.getConfiguration()
-                .getLog(OpenJPAConfiguration.LOG_ENHANCE);
+        _log = repos.getConfiguration().getLog(OpenJPAConfiguration.LOG_ENHANCE);
 
         _repos = repos;
         _meta = meta;
@@ -345,8 +340,7 @@ public class PCEnhancer {
 
     @Deprecated
     static String toPCSubclassName(Class cls) {
-        return ClassUtil.getPackageName(PCEnhancer.class) + "."
-                + cls.getName().replace('.', '$') + PCSUBCLASS_SUFFIX;
+        return ClassUtil.getPackageName(PCEnhancer.class) + "." + cls.getName().replace('.', '$') + PCSUBCLASS_SUFFIX;
     }
 
     /**
@@ -371,7 +365,7 @@ public class PCEnhancer {
         if (isPCSubclassName(className)) {
             className = className.substring(
                     ClassUtil.getPackageName(PCEnhancer.class).length() + 1);
-            className = className.substring(0, className.lastIndexOf("$"));
+            className = className.substring(0, className.lastIndexOf('$'));
             // this is not correct for nested PCs
             className = className.replace('$', '.');
         }
@@ -579,7 +573,6 @@ public class PCEnhancer {
                 _log.trace(_loc.get("enhance-start", managedType.getClassNode().name));
             }
 
-
             configureBCs();
 
             // validate properties before replacing field access so that
@@ -607,29 +600,26 @@ public class PCEnhancer {
                 return ENHANCE_PC;
             }
             return ENHANCE_AWARE;
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
-        }
-        catch (Exception e) {
-            throw new GeneralException(_loc.get("enhance-error",
-                                                managedType.getClassNode().name, e.getMessage()), e);
+        } catch (Exception e) {
+            throw new GeneralException(_loc.get("enhance-error", managedType.getClassNode().name, e.getMessage()), e);
         }
     }
 
     private void configureBCs() {
         if (!_bcsConfigured) {
             if (getRedefine()) {
-                final boolean isRedefined = managedType.getClassNode().attrs != null &&
-                        managedType.getClassNode().attrs.stream().anyMatch(a -> a.isUnknown() && a.type.equals(RedefinedAttribute.ATTR_TYPE));
+                final boolean isRedefined = managedType.getClassNode().attrs != null
+                        && managedType.getClassNode().attrs.stream()
+                                .anyMatch(a -> a.isUnknown() && a.type.equals(RedefinedAttribute.ATTR_TYPE));
 
                 if (!isRedefined) {
                     if (managedType.getClassNode().attrs == null) {
                         managedType.getClassNode().attrs = new ArrayList<>();
                     }
                     managedType.getClassNode().attrs.add(new RedefinedAttribute());
-                }
-                else {
+                } else {
                     _isAlreadyRedefined = true;
                 }
             }
@@ -646,8 +636,7 @@ public class PCEnhancer {
                     }
 
                     pc.declareInterface(DynamicPersistenceCapable.class);
-                }
-                else {
+                } else {
                     _isAlreadySubclassed = true;
                 }
             }
@@ -670,12 +659,10 @@ public class PCEnhancer {
     /**
      * Write the given class.
      */
-    private void record(ClassNodeTracker cnt)
-            throws IOException {
+    private void record(ClassNodeTracker cnt) throws IOException {
         if (_writer != null) {
             _writer.write(cnt);
-        }
-        else if (_dir == null) {
+        } else if (_dir == null) {
             String name = cnt.getClassNode().name.replace(".", "/");
             ClassLoader cl = cnt.getClassLoader();
             if (cl == null) {
@@ -686,8 +673,7 @@ public class PCEnhancer {
                 out.write(AsmHelper.toByteArray(cnt));
                 out.flush();
             }
-        }
-        else {
+        } else {
             String name = cnt.getClassNode().name.replace(".", "/") + ".class";
             File targetFile = new File(_dir, name);
             if (!targetFile.getParentFile().exists()) {
@@ -707,8 +693,7 @@ public class PCEnhancer {
         FieldMetaData[] fmds;
         if (getCreateSubclass()) {
             fmds = _meta.getFields();
-        }
-        else {
+        } else {
             fmds = _meta.getDeclaredFields();
         }
 
@@ -721,11 +706,8 @@ public class PCEnhancer {
                 // field access (e.g. inherited from a superclass with field
                 // access), do not flag it — it is a valid persistent
                 // attribute that just happens to be field-accessed.
-                if (!_meta.isMixedAccess()
-                        && !AccessCode.isField(fmd.getAccessType())) {
-                    addViolation("property-bad-member",
-                                 new Object[]{fmd, fmd.getBackingMember()},
-                                 true);
+                if (!_meta.isMixedAccess() && !AccessCode.isField(fmd.getAccessType())) {
+                    addViolation("property-bad-member", new Object[] {fmd, fmd.getBackingMember()}, true);
                 }
                 continue;
             }
@@ -733,18 +715,15 @@ public class PCEnhancer {
             getter = (Method) fmd.getBackingMember();
 
             if (getter == null) {
-                addViolation("property-no-getter", new Object[]{fmd},
-                             true);
+                addViolation("property-no-getter", new Object[] {fmd}, true);
                 continue;
             }
             returned = getReturnedField(classNode, getter);
 
             // For inherited getters, the method bytecode is in the declaring
             // (parent) class, not in this subclass. Try the parent ClassNode.
-            if (returned == null
-                && getter.getDeclaringClass() != managedType.getType()) {
-                ClassNode declaringNode = AsmHelper.readClassNode(
-                    getter.getDeclaringClass());
+            if (returned == null && getter.getDeclaringClass() != managedType.getType()) {
+                ClassNode declaringNode = AsmHelper.readClassNode(getter.getDeclaringClass());
                 returned = getReturnedField(declaringNode, getter);
             }
 
@@ -756,41 +735,40 @@ public class PCEnhancer {
 
             if (setter == null) {
                 if (returned == null) {
-                    addViolation("property-no-setter",
-                                 new Object[]{fmd}, true);
+                    addViolation("property-no-setter", new Object[] {fmd}, true);
                     continue;
-                }
-                else if (!getRedefine()) {
+                } else if (!getRedefine()) {
                     // create synthetic setter
-                    MethodNode setterNode = new MethodNode(Opcodes.ACC_PRIVATE,
-                                                           getSetterName(fmd),
-                                                           Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType())),
-                                                           null, null);
-                    //X TODO: pc or managedType?
+                    MethodNode setterNode = new MethodNode(
+                            Opcodes.ACC_PRIVATE,
+                            getSetterName(fmd),
+                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType())),
+                            null,
+                            null);
+                    // X TODO: pc or managedType?
                     pc.getClassNode().methods.add(setterNode);
                     InsnList instructions = setterNode.instructions;
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                     instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(fmd.getDeclaredType()), 1)); // param1
-                    instructions.add(new FieldInsnNode(Opcodes.PUTFIELD,
-                                                       Type.getInternalName(returned.getDeclaringClass()),
-                                                       returned.getName(),
-                                                       Type.getDescriptor(fmd.getDeclaredType())));
+                    instructions.add(new FieldInsnNode(
+                            Opcodes.PUTFIELD,
+                            Type.getInternalName(returned.getDeclaringClass()),
+                            returned.getName(),
+                            Type.getDescriptor(fmd.getDeclaredType())));
                     instructions.add(new InsnNode(Opcodes.RETURN));
                 }
             }
 
             if (setter != null) {
-                Method setterForAnalysis = getMethod(fmd.getDeclaringType(),
-                    fmd.getSetterName(), fmd.getDeclaredType());
+                Method setterForAnalysis =
+                        getMethod(fmd.getDeclaringType(), fmd.getSetterName(), fmd.getDeclaredType());
                 assigned = getAssignedField(classNode, setterForAnalysis);
                 // For inherited setters, try the declaring class's ClassNode
-                if (assigned == null && setterForAnalysis != null
-                    && setterForAnalysis.getDeclaringClass()
-                        != managedType.getType()) {
-                    ClassNode declaringNode = AsmHelper.readClassNode(
-                        setterForAnalysis.getDeclaringClass());
-                    assigned = getAssignedField(declaringNode,
-                        setterForAnalysis);
+                if (assigned == null
+                        && setterForAnalysis != null
+                        && setterForAnalysis.getDeclaringClass() != managedType.getType()) {
+                    ClassNode declaringNode = AsmHelper.readClassNode(setterForAnalysis.getDeclaringClass());
+                    assigned = getAssignedField(declaringNode, setterForAnalysis);
                 }
             }
 
@@ -800,9 +778,10 @@ public class PCEnhancer {
                 }
 
                 if (!assigned.equals(returned)) {
-                    addViolation("property-setter-getter-mismatch", new Object[]
-                            {fmd, assigned.getName(), (returned == null)
-                                    ? null : returned.getName()}, false);
+                    addViolation(
+                            "property-setter-getter-mismatch",
+                            new Object[] {fmd, assigned.getName(), (returned == null) ? null : returned.getName()},
+                            false);
                 }
             }
         }
@@ -825,7 +804,6 @@ public class PCEnhancer {
         _fieldsToAttrs.put(field.getName(), fmd.getName());
     }
 
-
     private void addAttributeTranslation() {
 
         // Get all field metadata
@@ -846,7 +824,7 @@ public class PCEnhancer {
             }
 
             // if no fields have property access do not do attribute translation
-            if (propFmds.size() == 0) {
+            if (propFmds.isEmpty()) {
                 return;
             }
         }
@@ -854,10 +832,12 @@ public class PCEnhancer {
         ClassNode classNode = pc.getClassNode();
         classNode.interfaces.add(Type.getInternalName(AttributeTranslator.class));
 
-        MethodNode attrIdxMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                PRE + "AttributeIndexToFieldName",
-                                                Type.getMethodDescriptor(Type.getType(String.class), Type.INT_TYPE),
-                                                null, null);
+        MethodNode attrIdxMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "AttributeIndexToFieldName",
+                Type.getMethodDescriptor(Type.getType(String.class), Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(attrIdxMeth);
 
         InsnList instructions = attrIdxMeth.instructions;
@@ -891,8 +871,7 @@ public class PCEnhancer {
             // default: throw new IllegalArgumentException ()
             instructions.add(defLbl);
             instructions.add(AsmHelper.throwException(IllegalArgumentException.class));
-        }
-        else {
+        } else {
             // In mixed access mode, property indexes are not +1 incremental
             // a lookup switch must be used to do indexed lookup.
             LabelNode defLbl = new LabelNode();
@@ -928,9 +907,9 @@ public class PCEnhancer {
      * Package-protected and static for testing.
      */
     static Field getReturnedField(ClassNode classNode, Method meth) {
-        return findField(classNode, meth, (ain) -> ain.getOpcode() == AsmHelper.getReturnInsn(meth.getReturnType()), false);
+        return findField(
+                classNode, meth, (ain) -> ain.getOpcode() == AsmHelper.getReturnInsn(meth.getReturnType()), false);
     }
-
 
     /**
      * Return the field assigned in the given method, or null if none.
@@ -945,7 +924,8 @@ public class PCEnhancer {
      * null if non-fields (methods, literals, parameters, variables) are
      * returned, or if non-parameters are assigned to fields.
      */
-    private static Field findField(ClassNode classNode, Method meth, Predicate<AbstractInsnNode> ain, boolean findAccessed) {
+    private static Field findField(
+            ClassNode classNode, Method meth, Predicate<AbstractInsnNode> ain, boolean findAccessed) {
         // ignore any static methods. OpenJPA only currently supports
         // non-static setters and getters
         if (Modifier.isStatic(meth.getModifiers())) {
@@ -989,8 +969,7 @@ public class PCEnhancer {
             // if the opcode two before the template was an aload_0, check
             // against the middle instruction based on what type of find
             // we're doing
-            if (!AsmHelper.isLoadInsn(earlierInsn)
-                    || !AsmHelper.isThisInsn(earlierInsn)) {
+            if (!AsmHelper.isLoadInsn(earlierInsn) || !AsmHelper.isThisInsn(earlierInsn)) {
                 return null;
             }
 
@@ -1003,23 +982,18 @@ public class PCEnhancer {
 
                 // if the middle instruction was an xload_1, then the
                 // matched instruction is the field that's being set.
-            }
-            else if (findAccessed && AsmHelper.isLoadInsn(prevInsn)
-                    && ((VarInsnNode) prevInsn).var == 1) {
+            } else if (findAccessed && AsmHelper.isLoadInsn(prevInsn) && ((VarInsnNode) prevInsn).var == 1) {
                 final FieldInsnNode fieldInsn = (FieldInsnNode) insn;
                 cur = getField(meth.getDeclaringClass(), fieldInsn.name);
-            }
-            else {
+            } else {
                 return null;
             }
-
 
             if (field != null && !cur.equals(field)) {
                 return null;
             }
             field = cur;
         }
-
 
         return field;
     }
@@ -1028,12 +1002,10 @@ public class PCEnhancer {
         return AsmHelper.getMethodNode(classNode, meth).orElse(null);
     }
 
-
     private static Field getField(Class<?> clazz, String fieldName) {
         try {
             return clazz.getDeclaredField(fieldName);
-        }
-        catch (NoSuchFieldException e) {
+        } catch (NoSuchFieldException e) {
             if (clazz.getSuperclass() == Object.class) {
                 throw new IllegalStateException("Cannot find field " + fieldName + " in Class " + clazz);
             }
@@ -1044,8 +1016,7 @@ public class PCEnhancer {
     private static Method getMethod(Class<?> clazz, String methodName, Class<?>... paramTypes) {
         try {
             return clazz.getDeclaredMethod(methodName, paramTypes);
-        }
-        catch (NoSuchMethodException e) {
+        } catch (NoSuchMethodException e) {
             if (clazz.getSuperclass() == Object.class) {
                 throw new IllegalStateException("Cannot find method " + methodName + " in Class " + clazz);
             }
@@ -1114,10 +1085,10 @@ public class PCEnhancer {
             final ClassNode managedClassNode = managedType.getClassNode();
             for (MethodNode methodNode : managedClassNode.methods) {
                 if (methodNode.instructions.size() > 0 && !skipEnhance(methodNode)) {
-                    replaceAndValidateFieldAccess(managedClassNode, methodNode,
-                        (a) -> a.getOpcode() == Opcodes.GETFIELD, true);
-                    replaceAndValidateFieldAccess(managedClassNode, methodNode,
-                        (a) -> a.getOpcode() == Opcodes.PUTFIELD, false);
+                    replaceAndValidateFieldAccess(
+                            managedClassNode, methodNode, (a) -> a.getOpcode() == Opcodes.GETFIELD, true);
+                    replaceAndValidateFieldAccess(
+                            managedClassNode, methodNode, (a) -> a.getOpcode() == Opcodes.PUTFIELD, false);
                 }
             }
         }
@@ -1135,7 +1106,7 @@ public class PCEnhancer {
                 final ClassNode mNode = managedType.getClassNode();
                 for (MethodNode methodNode : mNode.methods) {
                     if (("equals".equals(methodNode.name) || "hashCode".equals(methodNode.name))
-                        && methodNode.instructions.size() > 0) {
+                            && methodNode.instructions.size() > 0) {
                         replaceGetClassCalls(methodNode);
                     }
                 }
@@ -1147,8 +1118,8 @@ public class PCEnhancer {
                 final ClassNode parentNode = managedType.getClassNode();
                 for (MethodNode parentMethod : parentNode.methods) {
                     if (("equals".equals(parentMethod.name) || "hashCode".equals(parentMethod.name))
-                        && parentMethod.instructions.size() > 0
-                        && hasGetClassCall(parentMethod)) {
+                            && parentMethod.instructions.size() > 0
+                            && hasGetClassCall(parentMethod)) {
                         MethodNode copy = copyMethodWithLabelRemap(parentMethod);
                         replaceGetClassCalls(copy);
                         replacePrivateFieldAccess(copy, parentNode.name);
@@ -1169,8 +1140,8 @@ public class PCEnhancer {
             if (insn instanceof MethodInsnNode) {
                 MethodInsnNode mi = (MethodInsnNode) insn;
                 if (mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                    && "java/lang/Object".equals(mi.owner)
-                    && "getClass".equals(mi.name)) {
+                        && "java/lang/Object".equals(mi.owner)
+                        && "getClass".equals(mi.name)) {
                     return true;
                 }
             }
@@ -1185,9 +1156,11 @@ public class PCEnhancer {
      */
     private MethodNode copyMethodWithLabelRemap(MethodNode source) {
         MethodNode copy = new MethodNode(
-            source.access, source.name, source.desc,
-            source.signature,
-            source.exceptions == null ? null : source.exceptions.toArray(new String[0]));
+                source.access,
+                source.name,
+                source.desc,
+                source.signature,
+                source.exceptions == null ? null : source.exceptions.toArray(new String[0]));
         Map<LabelNode, LabelNode> labelMap = new HashMap<>();
         // First pass: create label mappings
         AbstractInsnNode insn = source.instructions.getFirst();
@@ -1208,10 +1181,10 @@ public class PCEnhancer {
             copy.tryCatchBlocks = new ArrayList<>();
             for (TryCatchBlockNode tcb : source.tryCatchBlocks) {
                 copy.tryCatchBlocks.add(new TryCatchBlockNode(
-                    labelMap.getOrDefault(tcb.start, tcb.start),
-                    labelMap.getOrDefault(tcb.end, tcb.end),
-                    labelMap.getOrDefault(tcb.handler, tcb.handler),
-                    tcb.type));
+                        labelMap.getOrDefault(tcb.start, tcb.start),
+                        labelMap.getOrDefault(tcb.end, tcb.end),
+                        labelMap.getOrDefault(tcb.handler, tcb.handler),
+                        tcb.type));
             }
         }
         // Copy local variable info
@@ -1219,10 +1192,12 @@ public class PCEnhancer {
             copy.localVariables = new ArrayList<>();
             for (LocalVariableNode lv : source.localVariables) {
                 copy.localVariables.add(new LocalVariableNode(
-                    lv.name, lv.desc, lv.signature,
-                    labelMap.getOrDefault(lv.start, lv.start),
-                    labelMap.getOrDefault(lv.end, lv.end),
-                    lv.index));
+                        lv.name,
+                        lv.desc,
+                        lv.signature,
+                        labelMap.getOrDefault(lv.start, lv.start),
+                        labelMap.getOrDefault(lv.end, lv.end),
+                        lv.index));
             }
         }
         copy.maxStack = source.maxStack;
@@ -1251,11 +1226,7 @@ public class PCEnhancer {
                         Method getter = (Method) fmd.getBackingMember();
                         String getterDesc = Type.getMethodDescriptor(getter);
                         MethodInsnNode call = new MethodInsnNode(
-                            Opcodes.INVOKEVIRTUAL,
-                            fi.owner,
-                            getter.getName(),
-                            getterDesc,
-                            false);
+                                Opcodes.INVOKEVIRTUAL, fi.owner, getter.getName(), getterDesc, false);
                         methodNode.instructions.insertBefore(insn, call);
                         methodNode.instructions.remove(insn);
                     }
@@ -1278,15 +1249,15 @@ public class PCEnhancer {
             if (insn instanceof MethodInsnNode) {
                 MethodInsnNode mi = (MethodInsnNode) insn;
                 if (mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                    && "java/lang/Object".equals(mi.owner)
-                    && "getClass".equals(mi.name)
-                    && "()Ljava/lang/Class;".equals(mi.desc)) {
+                        && "java/lang/Object".equals(mi.owner)
+                        && "getClass".equals(mi.name)
+                        && "()Ljava/lang/Class;".equals(mi.desc)) {
                     MethodInsnNode replacement = new MethodInsnNode(
-                        Opcodes.INVOKESTATIC,
-                        "org/apache/openjpa/util/ImplHelper",
-                        "getEntityClass",
-                        "(Ljava/lang/Object;)Ljava/lang/Class;",
-                        false);
+                            Opcodes.INVOKESTATIC,
+                            "org/apache/openjpa/util/ImplHelper",
+                            "getEntityClass",
+                            "(Ljava/lang/Object;)Ljava/lang/Class;",
+                            false);
                     methodNode.instructions.insertBefore(insn, replacement);
                     methodNode.instructions.remove(insn);
                 }
@@ -1306,8 +1277,9 @@ public class PCEnhancer {
      *                   getfield or putfield instruction
      * @param get        boolean indicating if this is a get instruction
      */
-    private void replaceAndValidateFieldAccess(ClassNode classNode, MethodNode methodNode, Predicate<AbstractInsnNode> insnCheck,
-                                               boolean get) throws NoSuchMethodException, ClassNotFoundException {
+    private void replaceAndValidateFieldAccess(
+            ClassNode classNode, MethodNode methodNode, Predicate<AbstractInsnNode> insnCheck, boolean get)
+            throws NoSuchMethodException, ClassNotFoundException {
         AbstractInsnNode currentInsn = methodNode.instructions.getFirst();
 
         // skip to the next instruction we are looking for
@@ -1324,38 +1296,39 @@ public class PCEnhancer {
             if (isPropertyAccess(fmd)) {
                 // if we're directly accessing a field in another class
                 // hierarchy that uses property access, something is wrong
-                if (owner != _meta && owner.getDeclaredField(name) != null &&
-                        _meta != null && !owner.getDescribedType()
-                        .isAssignableFrom(_meta.getDescribedType())) {
-                    throw new UserException(_loc.get("property-field-access",
-                                                     new Object[]{_meta, owner, name, methodNode.name}));
+                if (owner != _meta
+                        && owner.getDeclaredField(name) != null
+                        && _meta != null
+                        && !owner.getDescribedType().isAssignableFrom(_meta.getDescribedType())) {
+                    throw new UserException(
+                            _loc.get("property-field-access", new Object[] {_meta, owner, name, methodNode.name}));
                 }
 
                 // if we're directly accessing a property-backing field outside
                 // the property in our own class, notify user
                 if (isBackingFieldOfAnotherProperty(methodNode, name)) {
-                    addViolation("property-field-access", new Object[]{_meta, owner, name, methodNode.name}, false);
+                    addViolation("property-field-access", new Object[] {_meta, owner, name, methodNode.name}, false);
                 }
             }
 
             if (owner == null || owner.getDeclaredField(fromBackingFieldName(name)) == null) {
                 // not a persistent field?
-            }
-            else if (!getRedefine() && !getCreateSubclass() && isFieldAccess(fmd)) {
+            } else if (!getRedefine() && !getCreateSubclass() && isFieldAccess(fmd)) {
                 // replace the instruction with a call to the generated access method
                 Type ownerType = Type.getType(getType(owner));
                 MethodInsnNode pcCall;
                 if (get) {
-                    pcCall = new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                ownerType.getInternalName(),
-                                                PRE + "Get" + name,
-                                                Type.getMethodDescriptor(Type.getType(fi.desc), ownerType));
-                }
-                else {
-                    pcCall = new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                ownerType.getInternalName(),
-                                                PRE + "Set" + name,
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, ownerType, Type.getType(fi.desc)));
+                    pcCall = new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            ownerType.getInternalName(),
+                            PRE + "Get" + name,
+                            Type.getMethodDescriptor(Type.getType(fi.desc), ownerType));
+                } else {
+                    pcCall = new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            ownerType.getInternalName(),
+                            PRE + "Set" + name,
+                            Type.getMethodDescriptor(Type.VOID_TYPE, ownerType, Type.getType(fi.desc)));
                 }
                 methodNode.instructions.insertBefore(currentInsn, pcCall);
                 // and now delete the direct field access
@@ -1363,13 +1336,11 @@ public class PCEnhancer {
 
                 // next iteration will be started here.
                 currentInsn = pcCall;
-            }
-            else if (getRedefine()) {
+            } else if (getRedefine()) {
                 name = fromBackingFieldName(name);
                 if (get) {
                     addNotifyAccess(methodNode, currentInsn, owner.getField(name));
-                }
-                else {
+                } else {
                     // insert the set operations after the field mutation, but
                     // first load the old value for use in the
                     // StateManager.settingXXX method.
@@ -1396,7 +1367,6 @@ public class PCEnhancer {
 
                     currentInsn = addNotifyMutation(classNode, methodNode, currentInsn, fieldMd, valVarPos, -1);
                 }
-
             }
 
             currentInsn = currentInsn.getNext();
@@ -1410,7 +1380,8 @@ public class PCEnhancer {
      * @param insnCheck   the condition which has to be met
      * @return the instruction node we did search for or {@code null} if there is no such instruction.
      */
-    private AbstractInsnNode searchNextInstruction(AbstractInsnNode currentInsn, Predicate<AbstractInsnNode> insnCheck) {
+    private AbstractInsnNode searchNextInstruction(
+            AbstractInsnNode currentInsn, Predicate<AbstractInsnNode> insnCheck) {
         while (currentInsn != null && !insnCheck.test(currentInsn)) {
             currentInsn = currentInsn.getNext();
         }
@@ -1429,15 +1400,15 @@ public class PCEnhancer {
 
         insns.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         insns.add(AsmHelper.getLoadConstantInsn(fmd.getIndex()));
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                     Type.getInternalName(RedefinitionHelper.class),
-                                     "accessingField",
-                                     Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
+        insns.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(RedefinitionHelper.class),
+                "accessingField",
+                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
 
         if (methodNode.instructions.size() == 0) {
             methodNode.instructions.add(insns);
-        }
-        else {
+        } else {
             methodNode.instructions.insertBefore(currentInsn, insns);
         }
     }
@@ -1452,8 +1423,13 @@ public class PCEnhancer {
      *                  up.
      * @return the last inserted InsnNode
      */
-    private AbstractInsnNode addNotifyMutation(ClassNode classNode, MethodNode methodNode, AbstractInsnNode currentInsn,
-                                               FieldMetaData fmd, int valVarPos, int param) {
+    private AbstractInsnNode addNotifyMutation(
+            ClassNode classNode,
+            MethodNode methodNode,
+            AbstractInsnNode currentInsn,
+            FieldMetaData fmd,
+            int valVarPos,
+            int param) {
         // PCHelper.settingField(this, <absolute-index>, old, new);
         InsnList insns = new InsnList();
 
@@ -1469,23 +1445,22 @@ public class PCEnhancer {
         if (param == -1) {
             insns.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             addGetManagedValueCode(classNode, insns, fmd, true);
-        }
-        else {
+        } else {
             // the method parameter
             insns.add(new VarInsnNode(AsmHelper.getLoadInsn(type), param + 1));
         }
-        insns.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                     Type.getInternalName(RedefinitionHelper.class),
-                                     "settingField",
-                                     Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                              AsmHelper.TYPE_OBJECT, Type.INT_TYPE, Type.getType(type), Type.getType(type))));
+        insns.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(RedefinitionHelper.class),
+                "settingField",
+                Type.getMethodDescriptor(
+                        Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.INT_TYPE, Type.getType(type), Type.getType(type))));
 
         // Save reference before insert() which empties the source InsnList
         AbstractInsnNode lastInsn = insns.getLast();
         methodNode.instructions.insert(currentInsn, insns);
         return lastInsn;
     }
-
 
     /**
      * Return true if the given instruction accesses a field that is a backing
@@ -1508,8 +1483,7 @@ public class PCEnhancer {
      * @return the metadata for the PersistenceCapable type that
      * declares the field (and therefore has the static method), or null if none
      */
-    private ClassMetaData getPersistenceCapableOwner(String fieldName,
-                                                     Class owner) {
+    private ClassMetaData getPersistenceCapableOwner(String fieldName, Class owner) {
         // find the actual ancestor class that declares the field, then
         // check if the class is persistent, and if the field is managed
         Field f = Reflection.findField(owner, fieldName, false);
@@ -1560,8 +1534,10 @@ public class PCEnhancer {
         // a subclass with an app id hierarchy that matches the
         // persistent class inheritance hierarchy
         if (_meta.getIdentityType() == ClassMetaData.ID_APPLICATION
-                && (_meta.getPCSuperclass() == null || getCreateSubclass() ||
-                _meta.getObjectIdType() != _meta.getPCSuperclassMetaData().getObjectIdType())) {
+                && (_meta.getPCSuperclass() == null
+                        || getCreateSubclass()
+                        || _meta.getObjectIdType()
+                                != _meta.getPCSuperclassMetaData().getObjectIdType())) {
 
             addCopyKeyFieldsToObjectIdMethod(true);
             addCopyKeyFieldsToObjectIdMethod(false);
@@ -1578,8 +1554,7 @@ public class PCEnhancer {
 
             addNewObjectIdInstanceMethod(true);
             addNewObjectIdInstanceMethod(false);
-        }
-        else if (_meta.hasPKFieldsFromAbstractClass()) {
+        } else if (_meta.hasPKFieldsFromAbstractClass()) {
             addGetIDOwningClass();
         }
     }
@@ -1591,19 +1566,18 @@ public class PCEnhancer {
      */
     private void addClearFieldsMethod(ClassNode classNode) throws NoSuchMethodException {
         // protected void pcClearFields ()
-        MethodNode clearFieldMethod = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                     PRE + "ClearFields",
-                                                     Type.getMethodDescriptor(Type.VOID_TYPE),
-                                                     null, null);
+        MethodNode clearFieldMethod = new MethodNode(
+                Opcodes.ACC_PROTECTED, PRE + "ClearFields", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
         classNode.methods.add(clearFieldMethod);
         final InsnList instructions = clearFieldMethod.instructions;
 
         if (_meta.getPCSuperclass() != null && !getCreateSubclass()) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
-                                                PRE + "ClearFields",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
+                    PRE + "ClearFields",
+                    Type.getMethodDescriptor(Type.VOID_TYPE)));
         }
 
         FieldMetaData[] fmds = _meta.getDeclaredFields();
@@ -1648,12 +1622,10 @@ public class PCEnhancer {
     private void addNewInstanceMethod(ClassNode classNode, boolean oid) {
         // public PersistenceCapable pcNewInstance (...)
         String desc = oid
-                ? Type.getMethodDescriptor(Type.getType(PCTYPE), Type.getType(SMTYPE), AsmHelper.TYPE_OBJECT, Type.BOOLEAN_TYPE)
+                ? Type.getMethodDescriptor(
+                        Type.getType(PCTYPE), Type.getType(SMTYPE), AsmHelper.TYPE_OBJECT, Type.BOOLEAN_TYPE)
                 : Type.getMethodDescriptor(Type.getType(PCTYPE), Type.getType(SMTYPE), Type.BOOLEAN_TYPE);
-        MethodNode newInstance = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                PRE + "NewInstance",
-                                                desc,
-                                                null, null);
+        MethodNode newInstance = new MethodNode(Opcodes.ACC_PUBLIC, PRE + "NewInstance", desc, null, null);
         classNode.methods.add(newInstance);
         final InsnList instructions = newInstance.instructions;
 
@@ -1665,10 +1637,8 @@ public class PCEnhancer {
         // XXX pc = new XXX ();
         instructions.add(new TypeInsnNode(Opcodes.NEW, classNode.name));
         instructions.add(new InsnNode(Opcodes.DUP));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            classNode.name,
-                                            "<init>",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL, classNode.name, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE)));
 
         int newPcVarPos = (oid) ? 4 : 3; // number of params +1
         instructions.add(new VarInsnNode(Opcodes.ASTORE, newPcVarPos));
@@ -1681,10 +1651,8 @@ public class PCEnhancer {
 
         // inside the if
         instructions.add(new VarInsnNode(Opcodes.ALOAD, newPcVarPos));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            PRE + "ClearFields",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, classNode.name, PRE + "ClearFields", Type.getMethodDescriptor(Type.VOID_TYPE)));
 
         instructions.add(labelAfterClearFields);
 
@@ -1697,10 +1665,11 @@ public class PCEnhancer {
         if (oid) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, newPcVarPos));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // the 2nd method param, Object
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "CopyKeyFieldsFromObjectId",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "CopyKeyFieldsFromObjectId",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
         }
 
         instructions.add(new VarInsnNode(Opcodes.ALOAD, newPcVarPos));
@@ -1713,10 +1682,12 @@ public class PCEnhancer {
      * to the number of managed fields in the current PersistenceCapable class.
      */
     private void addManagedFieldCountMethod(ClassNode classNode) {
-        MethodNode getFieldCountMeth = new MethodNode(Opcodes.ACC_PROTECTED | Opcodes.ACC_STATIC,
-                                                      PRE + "GetManagedFieldCount",
-                                                      Type.getMethodDescriptor(Type.INT_TYPE),
-                                                      null, null);
+        MethodNode getFieldCountMeth = new MethodNode(
+                Opcodes.ACC_PROTECTED | Opcodes.ACC_STATIC,
+                PRE + "GetManagedFieldCount",
+                Type.getMethodDescriptor(Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(getFieldCountMeth);
 
         // return <fields> + pcInheritedFieldCount
@@ -1729,13 +1700,14 @@ public class PCEnhancer {
         instructions.add(AsmHelper.getLoadConstantInsn(_meta.getDeclaredFields().length));
         if (_meta.getPCSuperclass() != null) {
             Class superClass = getType(_meta.getPCSuperclassMetaData());
-            String superName = getCreateSubclass() ?
-                    PCEnhancer.toPCSubclassName(superClass).replace(".", "/") :
-                    Type.getInternalName(superClass);
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                superName,
-                                                PRE + "GetManagedFieldCount",
-                                                Type.getMethodDescriptor(Type.INT_TYPE)));
+            String superName = getCreateSubclass()
+                    ? PCEnhancer.toPCSubclassName(superClass).replace(".", "/")
+                    : Type.getInternalName(superClass);
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    superName,
+                    PRE + "GetManagedFieldCount",
+                    Type.getMethodDescriptor(Type.INT_TYPE)));
             instructions.add(new InsnNode(Opcodes.IADD));
         }
 
@@ -1747,22 +1719,22 @@ public class PCEnhancer {
      * {@link PersistenceCapable#pcProvideFields} methods to the bytecode.
      */
     private void addProvideFieldsMethods(ClassNode classNode) throws NoSuchMethodException {
-        MethodNode provideFieldsMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                      PRE + "ProvideField",
-                                                      Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
-                                                      null, null);
+        MethodNode provideFieldsMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "ProvideField",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(provideFieldsMeth);
         final InsnList instructions = provideFieldsMeth.instructions;
 
         final int relLocal = beginSwitchMethod(classNode, PRE + "ProvideField", instructions, false);
 
         // if no fields in this inst, just throw exception
-        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields()
-                : _meta.getDeclaredFields();
+        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields() : _meta.getDeclaredFields();
         if (fmds.length == 0) {
             instructions.add(AsmHelper.throwException(IllegalArgumentException.class));
-        }
-        else {
+        } else {
             // switch (val)
             instructions.add(new VarInsnNode(Opcodes.ILOAD, relLocal));
 
@@ -1790,10 +1762,11 @@ public class PCEnhancer {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this for the getfield
                 addGetManagedValueCode(classNode, instructions, fmd, true);
 
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(SMTYPE),
-                                                    smProvidedMeth.getName(),
-                                                    Type.getMethodDescriptor(smProvidedMeth)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(SMTYPE),
+                        smProvidedMeth.getName(),
+                        Type.getMethodDescriptor(smProvidedMeth)));
 
                 instructions.add(new InsnNode(Opcodes.RETURN));
             }
@@ -1810,21 +1783,21 @@ public class PCEnhancer {
      * {@link PersistenceCapable#pcReplaceFields} methods to the bytecode.
      */
     private void addReplaceFieldsMethods(ClassNode classNode) throws NoSuchMethodException {
-        MethodNode replaceFieldMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                     PRE + "ReplaceField",
-                                                     Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
-                                                     null, null);
+        MethodNode replaceFieldMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "ReplaceField",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(replaceFieldMeth);
         final InsnList instructions = replaceFieldMeth.instructions;
         final int relLocal = beginSwitchMethod(classNode, PRE + "ReplaceField", instructions, false);
 
         // if no fields in this inst, just throw exception
-        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields()
-                : _meta.getDeclaredFields();
+        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields() : _meta.getDeclaredFields();
         if (fmds.length == 0) {
             instructions.add(AsmHelper.throwException(IllegalArgumentException.class));
-        }
-        else {
+        } else {
             // switch (val)
             instructions.add(new VarInsnNode(Opcodes.ILOAD, relLocal));
 
@@ -1849,10 +1822,11 @@ public class PCEnhancer {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 instructions.add(new VarInsnNode(Opcodes.ILOAD, 1)); // fieldNr int
                 final Method rmReplaceMeth = getStateManagerMethod(fmd.getDeclaredType(), "replace", true, false);
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(SMTYPE),
-                                                    rmReplaceMeth.getName(),
-                                                    Type.getMethodDescriptor(rmReplaceMeth)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(SMTYPE),
+                        rmReplaceMeth.getName(),
+                        Type.getMethodDescriptor(rmReplaceMeth)));
                 if (!fmd.getDeclaredType().isPrimitive()) {
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(fmd.getDeclaredType())));
                 }
@@ -1877,28 +1851,26 @@ public class PCEnhancer {
         addMultipleFieldsMethodVersion(classNode, replaceFieldMeth, false);
     }
 
-
     /**
      * Adds the {@link PersistenceCapable#pcCopyFields} method to the bytecode.
      */
     private void addCopyFieldsMethod(ClassNode classNode) {
-        MethodNode copyFieldMeth = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                  PRE + "CopyField",
-                                                  Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                           Type.getObjectType(managedType.getClassNode().name),
-                                                                           Type.INT_TYPE),
-                                                  null, null);
+        MethodNode copyFieldMeth = new MethodNode(
+                Opcodes.ACC_PROTECTED,
+                PRE + "CopyField",
+                Type.getMethodDescriptor(
+                        Type.VOID_TYPE, Type.getObjectType(managedType.getClassNode().name), Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(copyFieldMeth);
         final InsnList instructions = copyFieldMeth.instructions;
         final int relLocal = beginSwitchMethod(classNode, PRE + "CopyField", instructions, true);
 
         // if no fields in this inst, just throw exception
-        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields()
-                : _meta.getDeclaredFields();
+        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields() : _meta.getDeclaredFields();
         if (fmds.length == 0) {
             instructions.add(AsmHelper.throwException(IllegalArgumentException.class));
-        }
-        else {
+        } else {
             instructions.add(new VarInsnNode(Opcodes.ILOAD, relLocal));
 
             LabelNode defaultCase = new LabelNode();
@@ -1969,13 +1941,10 @@ public class PCEnhancer {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // the instance to copy into
             }
             instructions.add(new VarInsnNode(Opcodes.ILOAD, fieldNumber));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(pcSuperClass),
-                                                name,
-                                                mDesc));
+            instructions.add(
+                    new MethodInsnNode(Opcodes.INVOKESPECIAL, Type.getInternalName(pcSuperClass), name, mDesc));
             instructions.add(new InsnNode(Opcodes.RETURN));
-        }
-        else {
+        } else {
             instructions.add(AsmHelper.throwException(IllegalArgumentException.class));
         }
         instructions.add(afterRelCheck);
@@ -1996,10 +1965,7 @@ public class PCEnhancer {
                 ? Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.getType(int[].class))
                 : Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(int[].class));
 
-        MethodNode multiMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                              single.name + "s",
-                                              desc,
-                                              null, null);
+        MethodNode multiMeth = new MethodNode(Opcodes.ACC_PUBLIC, single.name + "s", desc, null, null);
         final InsnList instructions = multiMeth.instructions;
         classNode.methods.add(multiMeth);
 
@@ -2011,10 +1977,11 @@ public class PCEnhancer {
 
                 // (EntityType)ImplHelper.getManagedInstance(other_param1) to Stack
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // other instance
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(ImplHelper.class),
-                                                    "getManagedInstance",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(ImplHelper.class),
+                        "getManagedInstance",
+                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)));
                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, managedType.getClassNode().name));
                 instructions.add(new VarInsnNode(Opcodes.ASTORE, instVarPos));
 
@@ -2025,20 +1992,20 @@ public class PCEnhancer {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
 
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(ImplHelper.class),
-                                                    "toPersistenceCapable",
-                                                    Type.getMethodDescriptor(Type.getType(PersistenceCapable.class),
-                                                                             AsmHelper.TYPE_OBJECT,
-                                                                             AsmHelper.TYPE_OBJECT)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(ImplHelper.class),
+                        "toPersistenceCapable",
+                        Type.getMethodDescriptor(
+                                Type.getType(PersistenceCapable.class), AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)));
 
                 // now we get the StateManager from the other instance
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(PersistenceCapable.class),
-                                                    "pcGetStateManager",
-                                                    Type.getMethodDescriptor(Type.getType(StateManager.class))));
-            }
-            else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(PersistenceCapable.class),
+                        "pcGetStateManager",
+                        Type.getMethodDescriptor(Type.getType(StateManager.class))));
+            } else {
                 // XXX other = (XXX) pc;
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // other object
                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, pc.getClassNode().name));
@@ -2084,24 +2051,21 @@ public class PCEnhancer {
         instructions.add(new JumpInsnNode(Opcodes.IF_ICMPGE, toEnd)); // if i >= int[].length
 
         // otherwise call the single method
-        instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));        // this
+        instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         if (copy) {
-            instructions.add(new VarInsnNode(Opcodes.ALOAD, instVarPos));  // instance
+            instructions.add(new VarInsnNode(Opcodes.ALOAD, instVarPos)); // instance
         }
-        instructions.add(new VarInsnNode(Opcodes.ALOAD, fieldNumbersPos));        // the int[] param
-        instructions.add(new VarInsnNode(Opcodes.ILOAD, iVarPos));  // int[ i ]
-        instructions.add(new InsnNode(Opcodes.IALOAD));             // load the value at that position
+        instructions.add(new VarInsnNode(Opcodes.ALOAD, fieldNumbersPos)); // the int[] param
+        instructions.add(new VarInsnNode(Opcodes.ILOAD, iVarPos)); // int[ i ]
+        instructions.add(new InsnNode(Opcodes.IALOAD)); // load the value at that position
 
         // now invoke the single method
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            single.name,
-                                            single.desc));
+        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, classNode.name, single.name, single.desc));
 
         instructions.add(new IincInsnNode(iVarPos, 1));
         instructions.add(new JumpInsnNode(Opcodes.GOTO, toI));
 
-        instructions.add(toEnd);        // end of loop
+        instructions.add(toEnd); // end of loop
 
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
@@ -2140,10 +2104,12 @@ public class PCEnhancer {
         translateFromStateManagerMethod(SMTYPE.getDeclaredMethod("dirty", String.class), false);
 
         // pcGetStateManager
-        MethodNode getSmMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                              PRE + "GetStateManager",
-                                              Type.getMethodDescriptor(Type.getType(SMTYPE)),
-                                              null, null);
+        MethodNode getSmMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "GetStateManager",
+                Type.getMethodDescriptor(Type.getType(SMTYPE)),
+                null,
+                null);
         pc.getClassNode().methods.add(getSmMeth);
 
         InsnList instructions = getSmMeth.instructions;
@@ -2152,7 +2118,6 @@ public class PCEnhancer {
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, pc.getClassNode().name, SM, Type.getDescriptor(SMTYPE)));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
-
 
     /**
      * Helper method to add a stock method to the bytecode. Each
@@ -2164,18 +2129,14 @@ public class PCEnhancer {
         // form the name of the method by prepending 'pc' to the sm method
         String name = PRE + StringUtil.capitalize(m.getName());
         Class[] params = m.getParameterTypes();
-        Type[] paramTypes = Arrays.stream(params)
-                .map(Type::getType)
-                .toArray(Type[]::new);
+        Type[] paramTypes = Arrays.stream(params).map(Type::getType).toArray(Type[]::new);
         Class returnType = m.getReturnType();
 
         final ClassNode classNode = pc.getClassNode();
 
         // add the method to the pc
-        MethodNode methodNode = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               name,
-                                               Type.getMethodDescriptor(Type.getType(returnType), paramTypes),
-                                               null, null);
+        MethodNode methodNode = new MethodNode(
+                Opcodes.ACC_PUBLIC, name, Type.getMethodDescriptor(Type.getType(returnType), paramTypes), null, null);
         InsnList instructions = methodNode.instructions;
         classNode.methods.add(methodNode);
 
@@ -2187,8 +2148,7 @@ public class PCEnhancer {
         instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblAfterIf));
         if (returnType.equals(boolean.class)) {
             instructions.add(new InsnNode(Opcodes.ICONST_0)); // false
-        }
-        else if (!returnType.equals(void.class)) {
+        } else if (!returnType.equals(void.class)) {
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         }
         instructions.add(new InsnNode(AsmHelper.getReturnInsn(returnType)));
@@ -2203,22 +2163,20 @@ public class PCEnhancer {
         if (isDirtyCheckMethod && !getRedefine()) {
             // RedefinitionHelper.dirtyCheck(sm);
             instructions.add(new InsnNode(Opcodes.DUP)); // duplicate the StateManager for the return statement below
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                Type.getInternalName(RedefinitionHelper.class),
-                                                "dirtyCheck",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(SMTYPE))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(RedefinitionHelper.class),
+                    "dirtyCheck",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(SMTYPE))));
         }
-
 
         // return pcStateManager.<method> (<args>);
         // managed instance loaded above in if-else block
         for (int i = 0; i < params.length; i++) {
             instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(params[i]), i + 1));
         }
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(SMTYPE),
-                                            m.getName(),
-                                            Type.getMethodDescriptor(m)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE, Type.getInternalName(SMTYPE), m.getName(), Type.getMethodDescriptor(m)));
 
         instructions.add(new InsnNode(AsmHelper.getReturnInsn(returnType)));
     }
@@ -2228,10 +2186,8 @@ public class PCEnhancer {
      */
     private void addGetVersionMethod() throws NoSuchMethodException {
         final ClassNode classNode = pc.getClassNode();
-        MethodNode getVersionMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                   PRE + "GetVersion",
-                                                   Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
-                                                   null, null);
+        MethodNode getVersionMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC, PRE + "GetVersion", Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT), null, null);
         classNode.methods.add(getVersionMeth);
         InsnList instructions = getVersionMeth.instructions;
 
@@ -2244,8 +2200,7 @@ public class PCEnhancer {
         FieldMetaData versionField = _meta.getVersionField();
         if (versionField == null) {
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
-        }
-        else {
+        } else {
             // return <versionField>;
             Class wrapper = toPrimitiveWrapper(versionField);
             if (wrapper != versionField.getDeclaredType()) {
@@ -2255,10 +2210,11 @@ public class PCEnhancer {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             addGetManagedValueCode(classNode, instructions, versionField, true);
             if (wrapper != versionField.getDeclaredType()) {
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                    Type.getInternalName(wrapper),
-                                                    "<init>",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(versionField.getDeclaredType()))));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESPECIAL,
+                        Type.getInternalName(wrapper),
+                        "<init>",
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(versionField.getDeclaredType()))));
             }
         }
         instructions.add(new InsnNode(Opcodes.ARETURN));
@@ -2268,10 +2224,11 @@ public class PCEnhancer {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
 
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(SMTYPE),
-                                            "getVersion",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(SMTYPE),
+                "getVersion",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
 
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
@@ -2308,10 +2265,12 @@ public class PCEnhancer {
      */
     private void addReplaceStateManagerMethod() {
         // public void pcReplaceStateManager (StateManager sm)
-        MethodNode replaceSmMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                  PRE + "ReplaceStateManager",
-                                                  Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(SMTYPE)),
-                                                  null, new String[]{Type.getInternalName(SecurityException.class)});
+        MethodNode replaceSmMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "ReplaceStateManager",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(SMTYPE)),
+                null,
+                new String[] {Type.getInternalName(SecurityException.class)});
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(replaceSmMeth);
         InsnList instructions = replaceSmMeth.instructions;
@@ -2329,10 +2288,11 @@ public class PCEnhancer {
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
 
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st method param, the new StateManager
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(SMTYPE),
-                                            "replaceStateManager",
-                                            Type.getMethodDescriptor(Type.getType(SMTYPE), Type.getType(SMTYPE))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(SMTYPE),
+                "replaceStateManager",
+                Type.getMethodDescriptor(Type.getType(SMTYPE), Type.getType(SMTYPE))));
         instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
         instructions.add(new InsnNode(Opcodes.RETURN));
 
@@ -2354,50 +2314,60 @@ public class PCEnhancer {
         ClassNode classNode = pc.getClassNode();
         {
             // public void pcCopyKeyFieldsToObjectId (ObjectIdFieldSupplier fs, Object oid)
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "CopyKeyFieldsToObjectId",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFSTYPE), AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "CopyKeyFieldsToObjectId",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFSTYPE), AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         {
             // public void pcCopyKeyFieldsToObjectId (Object oid)
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "CopyKeyFieldsToObjectId",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "CopyKeyFieldsToObjectId",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         {
             // public void pcCopyKeyFieldsFromObjectId (ObjectIdFieldConsumer fc, Object oid)
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "CopyKeyFieldsFromObjectId",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFCTYPE), AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "CopyKeyFieldsFromObjectId",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFCTYPE), AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         {
             // public void pcCopyKeyFieldsFromObjectId (Object oid)
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "CopyKeyFieldsFromObjectId",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "CopyKeyFieldsFromObjectId",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
         {
             // public Object pcNewObjectIdInstance ()
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "NewObjectIdInstance",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "NewObjectIdInstance",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.ARETURN));
@@ -2405,14 +2375,15 @@ public class PCEnhancer {
 
         {
             // public Object pcNewObjectIdInstance (Object obj)
-            MethodNode copyKeyMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                    PRE + "NewObjectIdInstance",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT),
-                                                    null, null);
+            MethodNode copyKeyMeth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    PRE + "NewObjectIdInstance",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT),
+                    null,
+                    null);
             classNode.methods.add(copyKeyMeth);
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
             copyKeyMeth.instructions.add(new InsnNode(Opcodes.ARETURN));
-
         }
     }
 
@@ -2426,10 +2397,7 @@ public class PCEnhancer {
         String mDesc = fieldManager
                 ? Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFSTYPE), AsmHelper.TYPE_OBJECT)
                 : Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT);
-        MethodNode copyKFMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               PRE + "CopyKeyFieldsToObjectId",
-                                               mDesc,
-                                               null, null);
+        MethodNode copyKFMeth = new MethodNode(Opcodes.ACC_PUBLIC, PRE + "CopyKeyFieldsToObjectId", mDesc, null, null);
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(copyKFMeth);
         InsnList instructions = copyKFMeth.instructions;
@@ -2447,27 +2415,28 @@ public class PCEnhancer {
             if (fieldManager) {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd parameter object
             }
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
-                                                PRE + "CopyKeyFieldsToObjectId",
-                                                mDesc));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
+                    PRE + "CopyKeyFieldsToObjectId",
+                    mDesc));
         }
 
         // Object id = oid;
         if (fieldManager) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd parameter object
-        }
-        else {
+        } else {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter object
         }
 
         if (_meta.isObjectIdTypeShared()) {
             // oid = ((ObjectId) id).getId ();
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ObjectId.class),
-                                                "getId",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ObjectId.class),
+                    "getId",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
         }
 
         // <oid type> id = (<oid type>) oid;
@@ -2481,15 +2450,15 @@ public class PCEnhancer {
         // int inherited = pcInheritedFieldCount;
         int inherited = 0;
         if (fieldManager) {
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
             inherited = nextFreeVarPos++;
             instructions.add(new VarInsnNode(Opcodes.ISTORE, inherited));
         }
 
         // id.<field> = fs.fetch<type>Field (<index>); or...
         // id.<field> = pc.<field>;
-        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields()
-                : _meta.getDeclaredFields();
+        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields() : _meta.getDeclaredFields();
 
         // If optimizeIdCopy is enabled and not a field manager method, try to
         // optimize the copyTo by using a public constructor instead of reflection
@@ -2515,12 +2484,14 @@ public class PCEnhancer {
                             instructions.add(new InsnNode(Opcodes.IADD));
 
                             final Method fieldSupplierMethod = getFieldSupplierMethod(fmds[k].getObjectIdFieldType());
-                            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                                Type.getInternalName(fieldSupplierMethod.getDeclaringClass()),
-                                                                fieldSupplierMethod.getName(),
-                                                                Type.getMethodDescriptor(fieldSupplierMethod)));
+                            instructions.add(new MethodInsnNode(
+                                    Opcodes.INVOKEINTERFACE,
+                                    Type.getInternalName(fieldSupplierMethod.getDeclaringClass()),
+                                    fieldSupplierMethod.getName(),
+                                    Type.getMethodDescriptor(fieldSupplierMethod)));
                             localIndexes[k] = nextFreeVarPos++;
-                            instructions.add(new VarInsnNode(AsmHelper.getStoreInsn(fmds[k].getObjectIdFieldType()), localIndexes[k]));
+                            instructions.add(new VarInsnNode(
+                                    AsmHelper.getStoreInsn(fmds[k].getObjectIdFieldType()), localIndexes[k]));
                         }
                     }
 
@@ -2536,39 +2507,41 @@ public class PCEnhancer {
                         if (!fieldManager) {
                             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                             addGetManagedValueCode(classNode, instructions, fmds[parmIndex], true);
-                        }
-                        else {
+                        } else {
                             // Load constructor parameters in appropriate order
-                            instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(fmds[parmIndex].getObjectIdFieldType()), localIndexes[parmIndex]));
+                            instructions.add(new VarInsnNode(
+                                    AsmHelper.getLoadInsn(fmds[parmIndex].getObjectIdFieldType()),
+                                    localIndexes[parmIndex]));
 
-                            if (fmds[parmIndex].getObjectIdFieldTypeCode() == JavaTypes.OBJECT &&
-                                    !fmds[parmIndex].getDeclaredType().isEnum()) {
-                                instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-                                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                                    Type.getInternalName(ObjectId.class),
-                                                                    "getId",
-                                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+                            if (fmds[parmIndex].getObjectIdFieldTypeCode() == JavaTypes.OBJECT
+                                    && !fmds[parmIndex].getDeclaredType().isEnum()) {
+                                instructions.add(
+                                        new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
+                                instructions.add(new MethodInsnNode(
+                                        Opcodes.INVOKEVIRTUAL,
+                                        Type.getInternalName(ObjectId.class),
+                                        "getId",
+                                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
                             }
 
                             // if the type of this field meta data is
                             // non-primitive and non-string, be sure to cast
                             // to the appropriate type.
-                            if (!clsArgs[i].isPrimitive() && !clsArgs[i].getName().equals(String.class.getName())) {
+                            if (!clsArgs[i].isPrimitive()
+                                    && !clsArgs[i].getName().equals(String.class.getName())) {
                                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(clsArgs[i])));
                             }
                         }
                     }
 
                     // invoke the public constructor to create a new local id
-                    Type[] parms = Arrays.stream(clsArgs)
-                            .map(Type::getType)
-                            .toArray(Type[]::new);
+                    Type[] parms = Arrays.stream(clsArgs).map(Type::getType).toArray(Type[]::new);
 
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                        Type.getInternalName(oidType),
-                                                        "<init>",
-                                                        Type.getMethodDescriptor(Type.VOID_TYPE, parms)));
-
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESPECIAL,
+                            Type.getInternalName(oidType),
+                            "<init>",
+                            Type.getMethodDescriptor(Type.VOID_TYPE, parms)));
 
                     int retVarPos = inherited + fmds.length;
                     instructions.add(new VarInsnNode(Opcodes.ASTORE, retVarPos));
@@ -2577,11 +2550,12 @@ public class PCEnhancer {
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, fieldManager ? 2 : 1));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, retVarPos));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                        Type.getInternalName(ApplicationIds.class),
-                                                        "setAppId",
-                                                        Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                                 Type.getType(ObjectId.class), AsmHelper.TYPE_OBJECT)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            Type.getInternalName(ApplicationIds.class),
+                            "setAppId",
+                            Type.getMethodDescriptor(
+                                    Type.VOID_TYPE, Type.getType(ObjectId.class), AsmHelper.TYPE_OBJECT)));
                     instructions.add(new InsnNode(Opcodes.RETURN));
                     return;
                 }
@@ -2608,14 +2582,17 @@ public class PCEnhancer {
                     instructions.add(AsmHelper.getLoadConstantInsn(oidType));
                     instructions.add(AsmHelper.getLoadConstantInsn(name));
                     instructions.add(AsmHelper.getLoadConstantInsn(true));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                        Type.getInternalName(Reflection.class),
-                                                        "findField",
-                                                        Type.getMethodDescriptor(Type.getType(Field.class), Type.getType(Class.class),
-                                                                                 Type.getType(String.class), Type.BOOLEAN_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            Type.getInternalName(Reflection.class),
+                            "findField",
+                            Type.getMethodDescriptor(
+                                    Type.getType(Field.class),
+                                    Type.getType(Class.class),
+                                    Type.getType(String.class),
+                                    Type.BOOLEAN_TYPE)));
                 }
-            }
-            else {
+            } else {
                 setter = Reflection.findSetter(oidType, name, type, true);
                 reflect = !Modifier.isPublic(setter.getModifiers());
                 if (reflect) {
@@ -2623,36 +2600,40 @@ public class PCEnhancer {
                     instructions.add(AsmHelper.getLoadConstantInsn(name));
                     instructions.add(AsmHelper.getLoadConstantInsn(type));
                     instructions.add(AsmHelper.getLoadConstantInsn(true));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                        Type.getInternalName(Reflection.class),
-                                                        "findSetter",
-                                                        Type.getMethodDescriptor(Type.getType(Method.class),
-                                                                                 Type.getType(Class.class),
-                                                                                 Type.getType(String.class),
-                                                                                 Type.getType(Class.class),
-                                                                                 Type.BOOLEAN_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            Type.getInternalName(Reflection.class),
+                            "findSetter",
+                            Type.getMethodDescriptor(
+                                    Type.getType(Method.class),
+                                    Type.getType(Class.class),
+                                    Type.getType(String.class),
+                                    Type.getType(Class.class),
+                                    Type.BOOLEAN_TYPE)));
                 }
             }
 
             if (fieldManager) {
-                instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));  // 1st param
+                instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
                 instructions.add(new VarInsnNode(Opcodes.ILOAD, inherited));
                 instructions.add(new InsnNode(Opcodes.IADD));
 
                 final Method fieldSupplierMethod = getFieldSupplierMethod(type);
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(fieldSupplierMethod.getDeclaringClass()),
-                                                    fieldSupplierMethod.getName(),
-                                                    Type.getMethodDescriptor(fieldSupplierMethod)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(fieldSupplierMethod.getDeclaringClass()),
+                        fieldSupplierMethod.getName(),
+                        Type.getMethodDescriptor(fieldSupplierMethod)));
 
-
-                if (fmds[i].getObjectIdFieldTypeCode() == JavaTypes.OBJECT && !fmds[i].getDeclaredType().isEnum()) {
+                if (fmds[i].getObjectIdFieldTypeCode() == JavaTypes.OBJECT
+                        && !fmds[i].getDeclaredType().isEnum()) {
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(ObjectId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(ObjectId.class),
+                            "getId",
+                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
                 }
 
                 // if the type of this field meta data is
@@ -2661,8 +2642,7 @@ public class PCEnhancer {
                 if (!reflect && !type.isPrimitive() && !type.getName().equals(String.class.getName())) {
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(type)));
                 }
-            }
-            else {
+            } else {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 addGetManagedValueCode(classNode, instructions, fmds[i], true);
 
@@ -2673,33 +2653,39 @@ public class PCEnhancer {
             }
 
             if (reflect && field != null) {
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(Reflection.class),
-                                                    "set",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.getType(Field.class),
-                                                                             (type.isPrimitive()) ? Type.getType(type) : AsmHelper.TYPE_OBJECT)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(Reflection.class),
+                        "set",
+                        Type.getMethodDescriptor(
+                                Type.VOID_TYPE,
+                                AsmHelper.TYPE_OBJECT,
+                                Type.getType(Field.class),
+                                (type.isPrimitive()) ? Type.getType(type) : AsmHelper.TYPE_OBJECT)));
 
+            } else if (reflect) {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(Reflection.class),
+                        "set",
+                        Type.getMethodDescriptor(
+                                Type.VOID_TYPE,
+                                AsmHelper.TYPE_OBJECT,
+                                Type.getType(Method.class),
+                                (type.isPrimitive()) ? Type.getType(type) : AsmHelper.TYPE_OBJECT)));
+            } else if (field != null) {
+                instructions.add(new FieldInsnNode(
+                        Opcodes.PUTFIELD,
+                        Type.getInternalName(field.getDeclaringClass()),
+                        field.getName(),
+                        Type.getDescriptor(field.getType())));
+            } else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(setter.getDeclaringClass()),
+                        setter.getName(),
+                        Type.getMethodDescriptor(setter)));
             }
-            else if (reflect) {
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(Reflection.class),
-                                                    "set",
-                                                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.getType(Method.class),
-                                                                             (type.isPrimitive()) ? Type.getType(type) : AsmHelper.TYPE_OBJECT)));
-            }
-            else if (field != null) {
-                instructions.add(new FieldInsnNode(Opcodes.PUTFIELD,
-                                                   Type.getInternalName(field.getDeclaringClass()),
-                                                   field.getName(),
-                                                   Type.getDescriptor(field.getType())));
-            }
-            else {
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    Type.getInternalName(setter.getDeclaringClass()),
-                                                    setter.getName(),
-                                                    Type.getMethodDescriptor(setter)));
-            }
-
         }
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
@@ -2708,7 +2694,8 @@ public class PCEnhancer {
      * Add code to extract the id of the given primary key relation field for
      * setting into an objectid instance.
      */
-    private void addExtractObjectIdFieldValueCode(ClassNode classNode, InsnList instructions, FieldMetaData pk, int nextFreeVarPos) {
+    private void addExtractObjectIdFieldValueCode(
+            ClassNode classNode, InsnList instructions, FieldMetaData pk, int nextFreeVarPos) {
         // if (val != null) {
         int pcVarPos = nextFreeVarPos++;
         instructions.add(new VarInsnNode(Opcodes.ASTORE, pcVarPos));
@@ -2721,10 +2708,11 @@ public class PCEnhancer {
         // Use ApplicationIds.getRelatedObjectId() instead of casting to PersistenceCapable directly.
         // This handles both enhanced and unenhanced (runtime-reflected) entity instances,
         // which is needed for derived identity (@MapsId) support.
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                            Type.getInternalName(ApplicationIds.class),
-                                            "getRelatedObjectId",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(ApplicationIds.class),
+                "getRelatedObjectId",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)));
 
         int oidVarPos = nextFreeVarPos++;
         instructions.add(new VarInsnNode(Opcodes.ASTORE, oidVarPos));
@@ -2742,163 +2730,179 @@ public class PCEnhancer {
         if (pkmeta.getIdentityType() == ClassMetaData.ID_DATASTORE && pkcode == JavaTypes.LONG) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(Id.class)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(Id.class),
-                                                "getId",
-                                                Type.getMethodDescriptor(Type.LONG_TYPE)));
-        }
-        else if (pkmeta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(Id.class),
+                    "getId",
+                    Type.getMethodDescriptor(Type.LONG_TYPE)));
+        } else if (pkmeta.getIdentityType() == ClassMetaData.ID_DATASTORE) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
-        }
-        else if (pkmeta.isOpenJPAIdentity()) {
+        } else if (pkmeta.isOpenJPAIdentity()) {
             switch (pkcode) {
                 case JavaTypes.BYTE_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Byte.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.BYTE:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ByteId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(ByteId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.BYTE_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(ByteId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.BYTE_TYPE)));
                     if (pkcode == JavaTypes.BYTE_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Byte.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.BYTE_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Byte.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.BYTE_TYPE)));
                     }
                     break;
                 case JavaTypes.CHAR_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Character.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.CHAR:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(CharId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(CharId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.CHAR_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(CharId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.CHAR_TYPE)));
                     if (pkcode == JavaTypes.CHAR_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Character.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.CHAR_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Character.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.CHAR_TYPE)));
                     }
                     break;
                 case JavaTypes.DOUBLE_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Double.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.DOUBLE:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(DoubleId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(DoubleId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.DOUBLE_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(DoubleId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.DOUBLE_TYPE)));
                     if (pkcode == JavaTypes.DOUBLE_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Character.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.CHAR_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Character.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.CHAR_TYPE)));
                     }
                     break;
                 case JavaTypes.FLOAT_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Float.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.FLOAT:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(FloatId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(FloatId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.FLOAT_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(FloatId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.FLOAT_TYPE)));
                     if (pkcode == JavaTypes.FLOAT_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Float.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.FLOAT_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Float.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.FLOAT_TYPE)));
                     }
                     break;
                 case JavaTypes.INT_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Integer.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.INT:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(IntId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(IntId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.INT_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(IntId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.INT_TYPE)));
                     if (pkcode == JavaTypes.INT_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Integer.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Integer.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
                     }
                     break;
                 case JavaTypes.LONG_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Long.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.LONG:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(LongId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(LongId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.LONG_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(LongId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.LONG_TYPE)));
                     if (pkcode == JavaTypes.LONG_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Long.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Long.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.LONG_TYPE)));
                     }
                     break;
                 case JavaTypes.SHORT_OBJ:
                     instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(Short.class)));
                     instructions.add(new InsnNode(Opcodes.DUP));
-                    // no break
+                // no break
                 case JavaTypes.SHORT:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ShortId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(ShortId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.SHORT_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(ShortId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.SHORT_TYPE)));
                     if (pkcode == JavaTypes.SHORT_OBJ) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                            Type.getInternalName(Short.class),
-                                                            "<init>",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.SHORT_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESPECIAL,
+                                Type.getInternalName(Short.class),
+                                "<init>",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.SHORT_TYPE)));
                     }
                     break;
                 case JavaTypes.DATE:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(DateId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(DateId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(Date.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(DateId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(Date.class))));
                     if (pktype == java.util.Calendar.class) {
                         // Calendar field mapped via @Temporal — convert Date to Calendar
                         int dateVarPosDate = nextFreeVarPos++;
                         instructions.add(new VarInsnNode(Opcodes.ASTORE, dateVarPosDate));
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                            Type.getInternalName(java.util.Calendar.class),
-                                                            "getInstance",
-                                                            Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESTATIC,
+                                Type.getInternalName(java.util.Calendar.class),
+                                "getInstance",
+                                Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
                         instructions.add(new InsnNode(Opcodes.DUP));
                         instructions.add(new VarInsnNode(Opcodes.ALOAD, dateVarPosDate));
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                            Type.getInternalName(java.util.Calendar.class),
-                                                            "setTime",
-                                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKEVIRTUAL,
+                                Type.getInternalName(java.util.Calendar.class),
+                                "setTime",
+                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
                     } else if (pktype != Date.class) {
                         // java.sql.Date.class
                         instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(pktype)));
@@ -2909,74 +2913,80 @@ public class PCEnhancer {
                     // 1. Get the Date from DateId
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(DateId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(DateId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(Date.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(DateId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(Date.class))));
                     // 2. Store Date in temp var
                     int dateVarPos2 = nextFreeVarPos++;
                     instructions.add(new VarInsnNode(Opcodes.ASTORE, dateVarPos2));
                     // 3. Calendar.getInstance()
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                        Type.getInternalName(java.util.Calendar.class),
-                                                        "getInstance",
-                                                        Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKESTATIC,
+                            Type.getInternalName(java.util.Calendar.class),
+                            "getInstance",
+                            Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
                     // 4. Dup Calendar (one for setTime call, one stays as result)
                     instructions.add(new InsnNode(Opcodes.DUP));
                     // 5. Load Date from temp var
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, dateVarPos2));
                     // 6. cal.setTime(date)
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(java.util.Calendar.class),
-                                                        "setTime",
-                                                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(java.util.Calendar.class),
+                            "setTime",
+                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
                     // Calendar remains on stack
                     break;
                 case JavaTypes.STRING:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(StringId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(StringId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(String.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(StringId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(String.class))));
                     break;
                 case JavaTypes.BIGDECIMAL:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(BigDecimalId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(BigDecimalId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(BigDecimal.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(BigDecimalId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(BigDecimal.class))));
                     break;
                 case JavaTypes.BIGINTEGER:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(BigIntegerId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(BigIntegerId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(BigInteger.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(BigIntegerId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(BigInteger.class))));
                     break;
                 default:
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
                     instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(ObjectId.class),
-                                                        "getId",
-                                                        Type.getMethodDescriptor(Type.getType(Object.class))));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(ObjectId.class),
+                            "getId",
+                            Type.getMethodDescriptor(Type.getType(Object.class))));
             }
-        }
-        else if (pkmeta.getObjectIdType() != null) {
+        } else if (pkmeta.getObjectIdType() != null) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
             if (pkcode == JavaTypes.OBJECT) {
                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    Type.getInternalName(ObjectId.class),
-                                                    "getId",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        Type.getInternalName(ObjectId.class),
+                        "getId",
+                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
             }
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(pktype)));
-        }
-        else {
+        } else {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, oidVarPos));
         }
 
@@ -3017,7 +3027,6 @@ public class PCEnhancer {
                 instructions.add(AsmHelper.getLoadConstantInsn(null));
         }
 
-
         instructions.add(lblGo2End);
     }
 
@@ -3030,14 +3039,11 @@ public class PCEnhancer {
         String mDesc = fieldManager
                 ? Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(OIDFCTYPE), AsmHelper.TYPE_OBJECT)
                 : Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT);
-        MethodNode copyKFMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               PRE + "CopyKeyFieldsFromObjectId",
-                                               mDesc,
-                                               null, null);
+        MethodNode copyKFMeth =
+                new MethodNode(Opcodes.ACC_PUBLIC, PRE + "CopyKeyFieldsFromObjectId", mDesc, null, null);
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(copyKFMeth);
         InsnList instructions = copyKFMeth.instructions;
-
 
         // call superclass method
         if (_meta.getPCSuperclass() != null && !getCreateSubclass()) {
@@ -3046,27 +3052,28 @@ public class PCEnhancer {
             if (fieldManager) {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd parameter object
             }
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
-                                                PRE + "CopyKeyFieldsFromObjectId",
-                                                mDesc));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
+                    PRE + "CopyKeyFieldsFromObjectId",
+                    mDesc));
         }
 
         // Object id = oid;
         if (fieldManager) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd parameter object
-        }
-        else {
+        } else {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st parameter object
         }
 
         if (!_meta.isOpenJPAIdentity() && _meta.isObjectIdTypeShared()) {
             // oid = ((ObjectId) id).getId ();
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(ObjectId.class)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ObjectId.class),
-                                                "getId",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ObjectId.class),
+                    "getId",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
         }
 
         // <oid type> id = (<oid type>) oid;
@@ -3080,8 +3087,7 @@ public class PCEnhancer {
         // fs.store<type>Field (<index>, id.<field>); or...
         // this.<field> = id.<field>
         // or for single field identity: id.getId ()
-        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields()
-                : _meta.getDeclaredFields();
+        FieldMetaData[] fmds = getCreateSubclass() ? _meta.getFields() : _meta.getDeclaredFields();
         for (int i = 0; i < fmds.length; i++) {
             if (!fmds[i].isPrimaryKey()) {
                 continue;
@@ -3107,23 +3113,25 @@ public class PCEnhancer {
                 instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, idVarPos));
                 instructions.add(AsmHelper.getLoadConstantInsn(i));
-                instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
+                instructions.add(
+                        new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
                 instructions.add(new InsnNode(Opcodes.IADD));
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(SMTYPE),
-                                                    "getPCPrimaryKey",
-                                                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(SMTYPE),
+                        "getPCPrimaryKey",
+                        Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT, Type.INT_TYPE)));
                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(fmds[i].getDeclaredType())));
-            }
-            else {
-                Class<?> unwrapped = (fmds[i].getDeclaredTypeCode() == JavaTypes.PC) ? type : unwrapSingleFieldIdentity(fmds[i]);
+            } else {
+                Class<?> unwrapped =
+                        (fmds[i].getDeclaredTypeCode() == JavaTypes.PC) ? type : unwrapSingleFieldIdentity(fmds[i]);
                 if (fieldManager) {
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
                     instructions.add(AsmHelper.getLoadConstantInsn(i));
-                    instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
+                    instructions.add(new FieldInsnNode(
+                            Opcodes.GETSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
                     instructions.add(new InsnNode(Opcodes.IADD));
-                }
-                else {
+                } else {
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 }
 
@@ -3135,79 +3143,85 @@ public class PCEnhancer {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, idVarPos));
                 if (_meta.isOpenJPAIdentity()) {
                     if (oidType == ObjectId.class) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                            Type.getInternalName(oidType),
-                                                            "getId",
-                                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKEVIRTUAL,
+                                Type.getInternalName(oidType),
+                                "getId",
+                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
                         if (!fieldManager && type != Object.class) {
-                            instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(fmds[i].getDeclaredType())));
+                            instructions.add(new TypeInsnNode(
+                                    Opcodes.CHECKCAST, Type.getInternalName(fmds[i].getDeclaredType())));
                         }
-                    }
-                    else if (oidType == DateId.class) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                            Type.getInternalName(oidType),
-                                                            "getId",
-                                                            Type.getMethodDescriptor(Type.getType(Date.class))));
+                    } else if (oidType == DateId.class) {
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKEVIRTUAL,
+                                Type.getInternalName(oidType),
+                                "getId",
+                                Type.getMethodDescriptor(Type.getType(Date.class))));
                         if (!fieldManager && fmds[i].getDeclaredType() == java.util.Calendar.class) {
                             // Convert Date to Calendar:
                             // Calendar cal = Calendar.getInstance();
                             // cal.setTime(date);
                             int dateVarPos = nextFreeVarPos++;
                             instructions.add(new VarInsnNode(Opcodes.ASTORE, dateVarPos));
-                            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                                Type.getInternalName(java.util.Calendar.class),
-                                                                "getInstance",
-                                                                Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
+                            instructions.add(new MethodInsnNode(
+                                    Opcodes.INVOKESTATIC,
+                                    Type.getInternalName(java.util.Calendar.class),
+                                    "getInstance",
+                                    Type.getMethodDescriptor(Type.getType(java.util.Calendar.class))));
                             instructions.add(new InsnNode(Opcodes.DUP));
                             instructions.add(new VarInsnNode(Opcodes.ALOAD, dateVarPos));
-                            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                                Type.getInternalName(java.util.Calendar.class),
-                                                                "setTime",
-                                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
+                            instructions.add(new MethodInsnNode(
+                                    Opcodes.INVOKEVIRTUAL,
+                                    Type.getInternalName(java.util.Calendar.class),
+                                    "setTime",
+                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Date.class))));
+                        } else if (!fieldManager && type != Date.class) {
+                            instructions.add(new TypeInsnNode(
+                                    Opcodes.CHECKCAST, Type.getInternalName(fmds[i].getDeclaredType())));
                         }
-                        else if (!fieldManager && type != Date.class) {
-                            instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(fmds[i].getDeclaredType())));
-                        }
-                    }
-                    else {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                            Type.getInternalName(oidType),
-                                                            "getId",
-                                                            Type.getMethodDescriptor(Type.getType(unwrapped))));
+                    } else {
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKEVIRTUAL,
+                                Type.getInternalName(oidType),
+                                "getId",
+                                Type.getMethodDescriptor(Type.getType(unwrapped))));
                         if (unwrapped != type) {
                             if (type == Long.class) {
-                                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                                    Type.getInternalName(type),
-                                                                    LONG_VALUE_OF.getName(),
-                                                                    Type.getMethodDescriptor(LONG_VALUE_OF)));
+                                instructions.add(new MethodInsnNode(
+                                        Opcodes.INVOKESTATIC,
+                                        Type.getInternalName(type),
+                                        LONG_VALUE_OF.getName(),
+                                        Type.getMethodDescriptor(LONG_VALUE_OF)));
                             } else {
-                                instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                                    Type.getInternalName(type),
-                                                                    "<init>",
-                                                                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(unwrapped))));
+                                instructions.add(new MethodInsnNode(
+                                        Opcodes.INVOKESPECIAL,
+                                        Type.getInternalName(type),
+                                        "<init>",
+                                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(unwrapped))));
                             }
                         }
                     }
-                }
-                else if (isFieldAccess(fmds[i])) {
+                } else if (isFieldAccess(fmds[i])) {
                     Field field = Reflection.findField(oidType, name, true);
                     if (Modifier.isPublic(field.getModifiers())) {
-                        instructions.add(new FieldInsnNode(Opcodes.GETFIELD,
-                                                           Type.getInternalName(field.getDeclaringClass()),
-                                                           field.getName(),
-                                                           Type.getDescriptor(field.getType())));
-                    }
-                    else {
+                        instructions.add(new FieldInsnNode(
+                                Opcodes.GETFIELD,
+                                Type.getInternalName(field.getDeclaringClass()),
+                                field.getName(),
+                                Type.getDescriptor(field.getType())));
+                    } else {
                         boolean usedFastOid = false;
                         if (_optimizeIdCopy) {
                             // If fastOids, ignore access type and try to use a public getter
                             Method getter = Reflection.findGetter(oidType, name, false);
                             if (getter != null && Modifier.isPublic(getter.getModifiers())) {
                                 usedFastOid = true;
-                                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                                    Type.getInternalName(getter.getDeclaringClass()),
-                                                                    getter.getName(),
-                                                                    Type.getMethodDescriptor(getter)));
+                                instructions.add(new MethodInsnNode(
+                                        Opcodes.INVOKEVIRTUAL,
+                                        Type.getInternalName(getter.getDeclaringClass()),
+                                        getter.getName(),
+                                        Type.getMethodDescriptor(getter)));
                             }
                         }
                         if (!usedFastOid) {
@@ -3215,47 +3229,56 @@ public class PCEnhancer {
                             instructions.add(AsmHelper.getLoadConstantInsn(oidType));
                             instructions.add(AsmHelper.getLoadConstantInsn(name));
                             instructions.add(AsmHelper.getLoadConstantInsn(true));
-                            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                                Type.getInternalName(Reflection.class),
-                                                                "findField",
-                                                                Type.getMethodDescriptor(Type.getType(Field.class), Type.getType(Class.class),
-                                                                                         Type.getType(String.class), Type.BOOLEAN_TYPE)));
+                            instructions.add(new MethodInsnNode(
+                                    Opcodes.INVOKESTATIC,
+                                    Type.getInternalName(Reflection.class),
+                                    "findField",
+                                    Type.getMethodDescriptor(
+                                            Type.getType(Field.class),
+                                            Type.getType(Class.class),
+                                            Type.getType(String.class),
+                                            Type.BOOLEAN_TYPE)));
 
                             final Method reflectionGetterMethod = getReflectionGetterMethod(type, Field.class);
-                            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                                Type.getInternalName(reflectionGetterMethod.getDeclaringClass()),
-                                                                reflectionGetterMethod.getName(),
-                                                                Type.getMethodDescriptor(reflectionGetterMethod)));
+                            instructions.add(new MethodInsnNode(
+                                    Opcodes.INVOKESTATIC,
+                                    Type.getInternalName(reflectionGetterMethod.getDeclaringClass()),
+                                    reflectionGetterMethod.getName(),
+                                    Type.getMethodDescriptor(reflectionGetterMethod)));
                             if (!type.isPrimitive() && type != Object.class) {
                                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(type)));
                             }
                         }
                     }
-                }
-                else {
+                } else {
                     Method getter = Reflection.findGetter(oidType, name, true);
                     if (Modifier.isPublic(getter.getModifiers())) {
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                            Type.getInternalName(getter.getDeclaringClass()),
-                                                            getter.getName(),
-                                                            Type.getMethodDescriptor(getter)));
-                    }
-                    else {
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKEVIRTUAL,
+                                Type.getInternalName(getter.getDeclaringClass()),
+                                getter.getName(),
+                                Type.getMethodDescriptor(getter)));
+                    } else {
                         // Reflection.getXXX(oid, Reflection.findGetter(...));
                         instructions.add(AsmHelper.getLoadConstantInsn(oidType));
                         instructions.add(AsmHelper.getLoadConstantInsn(name));
                         instructions.add(AsmHelper.getLoadConstantInsn(true));
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                            Type.getInternalName(Reflection.class),
-                                                            "findGetter",
-                                                            Type.getMethodDescriptor(Type.getType(Method.class), Type.getType(Class.class),
-                                                                                     Type.getType(String.class), Type.BOOLEAN_TYPE)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESTATIC,
+                                Type.getInternalName(Reflection.class),
+                                "findGetter",
+                                Type.getMethodDescriptor(
+                                        Type.getType(Method.class),
+                                        Type.getType(Class.class),
+                                        Type.getType(String.class),
+                                        Type.BOOLEAN_TYPE)));
 
                         final Method reflectionGetterMethod = getReflectionGetterMethod(type, Method.class);
-                        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                            Type.getInternalName(reflectionGetterMethod.getDeclaringClass()),
-                                                            reflectionGetterMethod.getName(),
-                                                            Type.getMethodDescriptor(reflectionGetterMethod)));
+                        instructions.add(new MethodInsnNode(
+                                Opcodes.INVOKESTATIC,
+                                Type.getInternalName(reflectionGetterMethod.getDeclaringClass()),
+                                reflectionGetterMethod.getName(),
+                                Type.getMethodDescriptor(reflectionGetterMethod)));
                         if (!type.isPrimitive() && type != Object.class) {
                             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(type)));
                         }
@@ -3265,12 +3288,12 @@ public class PCEnhancer {
 
             if (fieldManager) {
                 final Method fieldConsumerMethod = getFieldConsumerMethod(type);
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                    Type.getInternalName(fieldConsumerMethod.getDeclaringClass()),
-                                                    fieldConsumerMethod.getName(),
-                                                    Type.getMethodDescriptor(fieldConsumerMethod)));
-            }
-            else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEINTERFACE,
+                        Type.getInternalName(fieldConsumerMethod.getDeclaringClass()),
+                        fieldConsumerMethod.getName(),
+                        Type.getMethodDescriptor(fieldConsumerMethod)));
+            } else {
                 addSetManagedValueCode(classNode, instructions, fmds[i]);
             }
         }
@@ -3298,14 +3321,12 @@ public class PCEnhancer {
         try {
             oidType.getConstructor(Class.class, String.class);
             return Boolean.TRUE;
-        }
-        catch (Throwable t) {
+        } catch (Throwable t) {
         }
         try {
             oidType.getConstructor(String.class);
             return Boolean.FALSE;
-        }
-        catch (Throwable t) {
+        } catch (Throwable t) {
         }
         return null;
     }
@@ -3343,22 +3364,19 @@ public class PCEnhancer {
      * Return the proper getter method of the {@link Reflection} helper for
      * a field or getter method of the given type.
      */
-    private Method getReflectionGetterMethod(Class type, Class argType)
-            throws NoSuchMethodException {
+    private Method getReflectionGetterMethod(Class type, Class argType) throws NoSuchMethodException {
         String name = "get";
         if (type.isPrimitive()) {
             name += StringUtil.capitalize(type.getName());
         }
-        return Reflection.class.getMethod(name, Object.class,
-                argType);
+        return Reflection.class.getMethod(name, Object.class, argType);
     }
 
     /**
      * Return the proper fetch method of the ObjectIdFieldSupplier for
      * a field of the given type.
      */
-    private Method getFieldSupplierMethod(Class type)
-            throws NoSuchMethodException {
+    private Method getFieldSupplierMethod(Class type) throws NoSuchMethodException {
         return getMethod(OIDFSTYPE, type, "fetch", true, false, false);
     }
 
@@ -3366,8 +3384,7 @@ public class PCEnhancer {
      * Return the proper fetch method of the ObjectIdFieldConsumer for
      * a field of the given type.
      */
-    private Method getFieldConsumerMethod(Class type)
-            throws NoSuchMethodException {
+    private Method getFieldConsumerMethod(Class type) throws NoSuchMethodException {
         return getMethod(OIDFCTYPE, type, "store", false, false, false);
     }
 
@@ -3381,10 +3398,7 @@ public class PCEnhancer {
                 ? Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, AsmHelper.TYPE_OBJECT)
                 : Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT);
 
-        MethodNode newOidMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               PRE + "NewObjectIdInstance",
-                                               mDesc,
-                                               null, null);
+        MethodNode newOidMeth = new MethodNode(Opcodes.ACC_PUBLIC, PRE + "NewObjectIdInstance", mDesc, null, null);
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(newOidMeth);
         InsnList instructions = newOidMeth.instructions;
@@ -3406,12 +3420,12 @@ public class PCEnhancer {
 
             if (_meta.isEmbeddedOnly() || _meta.hasAbstractPKField()) {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    classNode.name,
-                                                    PRE + "GetIDOwningClass",
-                                                    Type.getMethodDescriptor(Type.getType(Class.class))));
-            }
-            else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        classNode.name,
+                        PRE + "GetIDOwningClass",
+                        Type.getMethodDescriptor(Type.getType(Class.class))));
+            } else {
                 instructions.add(AsmHelper.getLoadConstantInsn(getType(_meta)));
             }
         }
@@ -3421,15 +3435,15 @@ public class PCEnhancer {
         instructions.add(new InsnNode(Opcodes.DUP));
         if (_meta.isOpenJPAIdentity() || (obj && usesClsString)) {
             if ((_meta.isEmbeddedOnly()
-                    && !(_meta.isEmbeddable() && _meta.getIdentityType() == ClassMetaData.ID_APPLICATION))
+                            && !(_meta.isEmbeddable() && _meta.getIdentityType() == ClassMetaData.ID_APPLICATION))
                     || _meta.hasAbstractPKField()) {
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                    classNode.name,
-                                                    PRE + "GetIDOwningClass",
-                                                    Type.getMethodDescriptor(Type.getType(Class.class))));
-            }
-            else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKEVIRTUAL,
+                        classNode.name,
+                        PRE + "GetIDOwningClass",
+                        Type.getMethodDescriptor(Type.getType(Class.class))));
+            } else {
                 instructions.add(AsmHelper.getLoadConstantInsn(getType(_meta)));
             }
         }
@@ -3440,13 +3454,12 @@ public class PCEnhancer {
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(String.class)));
 
             if (usesClsString) {
-                mDescInit = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(String.class));
-            }
-            else if (!usesClsString) {
+                mDescInit =
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(String.class));
+            } else if (!usesClsString) {
                 mDescInit = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(String.class));
             }
-        }
-        else if (_meta.isOpenJPAIdentity()) {
+        } else if (_meta.isOpenJPAIdentity()) {
             // new <type>Identity (XXX.class, <pk>);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             FieldMetaData pk = _meta.getPrimaryKeyFields()[0];
@@ -3457,27 +3470,25 @@ public class PCEnhancer {
             }
 
             if (_meta.getObjectIdType() == ObjectId.class) {
-                mDescInit = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Object.class));
-            }
-            else if (_meta.getObjectIdType() == Date.class) {
-                mDescInit = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Date.class));
-            }
-            else {
-                mDescInit = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(pk.getObjectIdFieldType()));
+                mDescInit =
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Object.class));
+            } else if (_meta.getObjectIdType() == Date.class) {
+                mDescInit =
+                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Date.class));
+            } else {
+                mDescInit = Type.getMethodDescriptor(
+                        Type.VOID_TYPE, Type.getType(Class.class), Type.getType(pk.getObjectIdFieldType()));
             }
         }
 
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(oidType),
-                                            "<init>",
-                                            mDescInit));
+        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, Type.getInternalName(oidType), "<init>", mDescInit));
 
         if (!_meta.isOpenJPAIdentity() && _meta.isObjectIdTypeShared()) {
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(ObjectId.class),
-                                                "<init>",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Object.class))));
-
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(ObjectId.class),
+                    "<init>",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Class.class), Type.getType(Object.class))));
         }
 
         instructions.add(new InsnNode(Opcodes.ARETURN));
@@ -3498,8 +3509,7 @@ public class PCEnhancer {
      * @param curValue true if the current state value is passed to
      *                 the StateManager as an extra argument
      */
-    private Method getStateManagerMethod(Class type, String prefix,
-                                         boolean get, boolean curValue)
+    private Method getStateManagerMethod(Class type, String prefix, boolean get, boolean curValue)
             throws NoSuchMethodException {
         return getMethod(SMTYPE, type, prefix, get, true, curValue);
     }
@@ -3516,21 +3526,17 @@ public class PCEnhancer {
      * @param curValue true if the current state value is passed to
      *                 the owner as an extra argument
      */
-    private Method getMethod(Class owner, Class type, String prefix,
-                             boolean get, boolean haspc, boolean curValue)
+    private Method getMethod(Class owner, Class type, String prefix, boolean get, boolean haspc, boolean curValue)
             throws NoSuchMethodException {
         // all methods end in [field type]Field, where the field type
         // can be any of the primitve types (but capitalized), 'String',
         // or 'Object'; figure out what type to use
         String typeName = type.getName();
         if (type.isPrimitive()) {
-            typeName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH)
-                    + typeName.substring(1);
-        }
-        else if (type.equals(String.class)) {
+            typeName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH) + typeName.substring(1);
+        } else if (type.equals(String.class)) {
             typeName = "String";
-        }
-        else {
+        } else {
             typeName = "Object";
             type = Object.class;
         }
@@ -3555,7 +3561,7 @@ public class PCEnhancer {
         String name = prefix + typeName + "Field";
         Class[] params = (Class[]) plist.toArray(new Class[0]);
 
-    	return owner.getDeclaredMethod(name, params);
+        return owner.getDeclaredMethod(name, params);
     }
 
     /**
@@ -3573,8 +3579,8 @@ public class PCEnhancer {
         addGetEnhancementContractVersionMethod(classNodeTracker);
 
         // find the default constructor
-        final boolean hasDefaultCt = classNode.methods.stream()
-                .anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
+        final boolean hasDefaultCt =
+                classNode.methods.stream().anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
         if (!hasDefaultCt) {
             if (!_defCons) {
                 throw new UserException(_loc.get("enhance-defaultconst", classNode.name));
@@ -3587,30 +3593,24 @@ public class PCEnhancer {
                 // be public, so make the added constructor public
                 accessMode = Opcodes.ACC_PUBLIC;
                 access = "public";
-            }
-            else if ((pc.getClassNode().access & Opcodes.ACC_FINAL) > 0) {
+            } else if ((pc.getClassNode().access & Opcodes.ACC_FINAL) > 0) {
                 accessMode = Opcodes.ACC_PRIVATE;
                 access = "private";
-            }
-            else {
+            } else {
                 accessMode = Opcodes.ACC_PROTECTED;
                 access = "protected";
             }
 
-            MethodNode ctNode = new MethodNode(accessMode,
-                                               "<init>",
-                                               Type.getMethodDescriptor(Type.VOID_TYPE),
-                                               null, null);
+            MethodNode ctNode =
+                    new MethodNode(accessMode, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
             ctNode.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName,
-                                                       "<init>", "()V"));
+            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName, "<init>", "()V"));
             ctNode.instructions.add(new InsnNode(Opcodes.RETURN));
             classNode.methods.add(ctNode);
 
             if (!(_meta.getDescribedType().isInterface() || getCreateSubclass()) && _log.isWarnEnabled()) {
                 _log.warn(_loc.get("enhance-adddefaultconst", classNode.name, access));
             }
-
         }
     }
 
@@ -3630,24 +3630,40 @@ public class PCEnhancer {
     private void addFields(ClassNodeTracker classNodeTracker) {
         final ClassNode classNode = classNodeTracker.getClassNode();
 
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                           INHERIT, Type.getDescriptor(int.class), null, null));
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                           PRE + "FieldNames", Type.getDescriptor(String[].class), null, null));
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                           PRE + "FieldTypes", Type.getDescriptor(Class[].class), null, null));
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                           PRE + "FieldFlags", Type.getDescriptor(byte[].class), null, null));
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
-                                           SUPER, Type.getDescriptor(Class.class), null, null));
+        classNode.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, INHERIT, Type.getDescriptor(int.class), null, null));
+        classNode.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                PRE + "FieldNames",
+                Type.getDescriptor(String[].class),
+                null,
+                null));
+        classNode.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                PRE + "FieldTypes",
+                Type.getDescriptor(Class[].class),
+                null,
+                null));
+        classNode.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC,
+                PRE + "FieldFlags",
+                Type.getDescriptor(byte[].class),
+                null,
+                null));
+        classNode.fields.add(new FieldNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, SUPER, Type.getDescriptor(Class.class), null, null));
 
         if (_addVersionInitFlag && _meta.getVersionField() != null) {
-            classNode.fields.add(new FieldNode(Opcodes.ACC_PROTECTED | Opcodes.ACC_TRANSIENT,
-                                               VERSION_INIT_STR, Type.getDescriptor(boolean.class), null, null));
+            classNode.fields.add(new FieldNode(
+                    Opcodes.ACC_PROTECTED | Opcodes.ACC_TRANSIENT,
+                    VERSION_INIT_STR,
+                    Type.getDescriptor(boolean.class),
+                    null,
+                    null));
         }
         if (_meta.getPCSuperclass() == null || getCreateSubclass()) {
-            classNode.fields.add(new FieldNode(Opcodes.ACC_PROTECTED | Opcodes.ACC_TRANSIENT,
-                                               SM, Type.getDescriptor(SMTYPE), null, null));
+            classNode.fields.add(new FieldNode(
+                    Opcodes.ACC_PROTECTED | Opcodes.ACC_TRANSIENT, SM, Type.getDescriptor(SMTYPE), null, null));
         }
     }
 
@@ -3662,22 +3678,26 @@ public class PCEnhancer {
         if (_meta.getPCSuperclass() != null) {
             if (getCreateSubclass()) {
                 instructions.add(AsmHelper.getLoadConstantInsn(0));
-                instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
-            }
-            else {
+                instructions.add(
+                        new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
+            } else {
                 // pcInheritedFieldCount = <superClass>.pcGetManagedFieldCount()
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    classNode.superName,
-                                                    PRE + "GetManagedFieldCount",
-                                                    Type.getMethodDescriptor(Type.INT_TYPE)));
-                instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        classNode.superName,
+                        PRE + "GetManagedFieldCount",
+                        Type.getMethodDescriptor(Type.INT_TYPE)));
+                instructions.add(
+                        new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, INHERIT, Type.INT_TYPE.getDescriptor()));
             }
 
             // pcPCSuperclass = <superClass>;
             // this intentionally calls getDescribedType() directly
             // instead of PCEnhancer.getType()
-            instructions.add(AsmHelper.getLoadConstantInsn(_meta.getPCSuperclassMetaData().getDescribedType()));
-            instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, SUPER, Type.getDescriptor(Class.class)));
+            instructions.add(AsmHelper.getLoadConstantInsn(
+                    _meta.getPCSuperclassMetaData().getDescribedType()));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, SUPER, Type.getDescriptor(Class.class)));
         }
 
         FieldMetaData[] fmds = _meta.getDeclaredFields();
@@ -3691,7 +3711,8 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(fmds[i].getName()));
             instructions.add(new InsnNode(Opcodes.AASTORE));
         }
-        instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, PRE + "FieldNames", Type.getDescriptor(String[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.PUTSTATIC, classNode.name, PRE + "FieldNames", Type.getDescriptor(String[].class)));
 
         // pcFieldTypes = new Class[] { <type1>.class, <type2>.class, ... };
         instructions.add(AsmHelper.getLoadConstantInsn(fmds.length));
@@ -3702,7 +3723,8 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(fmds[i].getDeclaredType()));
             instructions.add(new InsnNode(Opcodes.AASTORE));
         }
-        instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, PRE + "FieldTypes", Type.getDescriptor(Class[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.PUTSTATIC, classNode.name, PRE + "FieldTypes", Type.getDescriptor(Class[].class)));
 
         // pcFieldFlags = new byte[] { <flag1>, <flag2>, ... };
         instructions.add(AsmHelper.getLoadConstantInsn(fmds.length));
@@ -3713,44 +3735,49 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(getFieldFlag(fmds[i])));
             instructions.add(new InsnNode(Opcodes.BASTORE));
         }
-        instructions.add(new FieldInsnNode(Opcodes.PUTSTATIC, classNode.name, PRE + "FieldFlags", Type.getDescriptor(byte[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.PUTSTATIC, classNode.name, PRE + "FieldFlags", Type.getDescriptor(byte[].class)));
 
         // PCRegistry.register (cls,
         //    pcFieldNames, pcFieldTypes, pcFieldFlags,
         //  pcPCSuperclass, alias, new XXX ());
         instructions.add(AsmHelper.getLoadConstantInsn(_meta.getDescribedType()));
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, PRE + "FieldNames", Type.getDescriptor(String[].class)));
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, PRE + "FieldTypes", Type.getDescriptor(Class[].class)));
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, PRE + "FieldFlags", Type.getDescriptor(byte[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, classNode.name, PRE + "FieldNames", Type.getDescriptor(String[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, classNode.name, PRE + "FieldTypes", Type.getDescriptor(Class[].class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, classNode.name, PRE + "FieldFlags", Type.getDescriptor(byte[].class)));
         instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, classNode.name, SUPER, Type.getDescriptor(Class.class)));
 
         if (_meta.isMapped() || _meta.isAbstract()) {
             instructions.add(AsmHelper.getLoadConstantInsn(_meta.getTypeAlias()));
-        }
-        else {
+        } else {
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         }
 
         if ((pc.getClassNode().access & Opcodes.ACC_ABSTRACT) > 0) {
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
-        }
-        else {
+        } else {
             instructions.add(new TypeInsnNode(Opcodes.NEW, classNode.name));
             instructions.add(new InsnNode(Opcodes.DUP));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                classNode.name,
-                                                "<init>",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, classNode.name, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE)));
         }
 
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                            Type.getInternalName(HELPERTYPE),
-                                            "register",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                     Type.getType(Class.class), Type.getType(String[].class),
-                                                                     Type.getType(Class[].class), Type.getType(byte[].class),
-                                                                     Type.getType(Class.class), Type.getType(String.class),
-                                                                     Type.getType(PersistenceCapable.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(HELPERTYPE),
+                "register",
+                Type.getMethodDescriptor(
+                        Type.VOID_TYPE,
+                        Type.getType(Class.class),
+                        Type.getType(String[].class),
+                        Type.getType(Class[].class),
+                        Type.getType(byte[].class),
+                        Type.getType(Class.class),
+                        Type.getType(String.class),
+                        Type.getType(PersistenceCapable.class))));
 
         // now add those instructions to the <clinit> method
         MethodNode clinit = getOrCreateClassInitMethod(classNode);
@@ -3770,21 +3797,16 @@ public class PCEnhancer {
         }
 
         byte flags = 0;
-        if (fmd.getDeclaredType().isPrimitive()
-                || Serializable.class.isAssignableFrom(fmd.getDeclaredType())) {
+        if (fmd.getDeclaredType().isPrimitive() || Serializable.class.isAssignableFrom(fmd.getDeclaredType())) {
             flags = PersistenceCapable.SERIALIZABLE;
         }
 
         if (fmd.getManagement() == FieldMetaData.MANAGE_TRANSACTIONAL) {
             flags |= PersistenceCapable.CHECK_WRITE;
-        }
-        else if (!fmd.isPrimaryKey() && !fmd.isInDefaultFetchGroup()) {
-            flags |= PersistenceCapable.CHECK_WRITE
-                    | PersistenceCapable.CHECK_READ;
-        }
-        else {
-            flags |= PersistenceCapable.MEDIATE_WRITE
-                    | PersistenceCapable.MEDIATE_READ;
+        } else if (!fmd.isPrimaryKey() && !fmd.isInDefaultFetchGroup()) {
+            flags |= PersistenceCapable.CHECK_WRITE | PersistenceCapable.CHECK_READ;
+        } else {
+            flags |= PersistenceCapable.MEDIATE_WRITE | PersistenceCapable.MEDIATE_READ;
         }
         return flags;
     }
@@ -3823,14 +3845,12 @@ public class PCEnhancer {
             Long uid = null;
             try {
                 uid = ObjectStreamClass.lookup(_meta.getDescribedType()).getSerialVersionUID();
-            }
-            catch (Throwable t) {
+            } catch (Throwable t) {
                 // last-chance catch for bug #283 (which can happen
                 // in a variety of ClassLoading environments)
                 if (_log.isTraceEnabled()) {
                     _log.warn(_loc.get("enhance-uid-access", _meta), t);
-                }
-                else {
+                } else {
                     _log.warn(_loc.get("enhance-uid-access", _meta));
                 }
             }
@@ -3839,15 +3859,18 @@ public class PCEnhancer {
             // skip the override of that field and not be serialization
             // compatible with non-enhanced classes
             if (uid != null) {
-                FieldNode serVersField = new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
-                                                       "serialVersionUID",
-                                                       Type.LONG_TYPE.getDescriptor(),
-                                                       null, uid);
+                FieldNode serVersField = new FieldNode(
+                        Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL,
+                        "serialVersionUID",
+                        Type.LONG_TYPE.getDescriptor(),
+                        null,
+                        uid);
                 pc.getClassNode().fields.add(serVersField);
             }
         }
 
-        MethodNode writeObjectMeth = AsmHelper.getMethodNode(pc.getClassNode(), "writeObject", void.class, ObjectOutputStream.class)
+        MethodNode writeObjectMeth = AsmHelper.getMethodNode(
+                        pc.getClassNode(), "writeObject", void.class, ObjectOutputStream.class)
                 .orElse(null);
 
         boolean full = writeObjectMeth == null;
@@ -3855,31 +3878,33 @@ public class PCEnhancer {
         // add write object method
         if (full) {
             // private void writeObject (ObjectOutputStream out)
-            writeObjectMeth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                             "writeObject",
-                                             Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectOutputStream.class)),
-                                             null,
-                                             new String[]{Type.getInternalName(IOException.class)});
+            writeObjectMeth = new MethodNode(
+                    Opcodes.ACC_PRIVATE,
+                    "writeObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectOutputStream.class)),
+                    null,
+                    new String[] {Type.getInternalName(IOException.class)});
             pc.getClassNode().methods.add(writeObjectMeth);
         }
         modifyWriteObjectMethod(pc.getClassNode(), writeObjectMeth, full);
 
         // and read object
-        MethodNode readObjectMeth = AsmHelper.getMethodNode(pc.getClassNode(), "readObject",
-                                                            void.class, ObjectInputStream.class)
+        MethodNode readObjectMeth = AsmHelper.getMethodNode(
+                        pc.getClassNode(), "readObject", void.class, ObjectInputStream.class)
                 .orElse(null);
 
         full = readObjectMeth == null;
         if (full) {
             // private void readObject (ObjectInputStream in)
-            readObjectMeth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                            "readObject",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectInputStream.class)),
-                                            null,
-                                            new String[]{Type.getInternalName(IOException.class),
-                                                    Type.getInternalName(ClassNotFoundException.class)});
+            readObjectMeth = new MethodNode(
+                    Opcodes.ACC_PRIVATE,
+                    "readObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectInputStream.class)),
+                    null,
+                    new String[] {
+                        Type.getInternalName(IOException.class), Type.getInternalName(ClassNotFoundException.class)
+                    });
             pc.getClassNode().methods.add(readObjectMeth);
-
         }
         modifyReadObjectMethod(pc.getClassNode(), readObjectMeth, full);
     }
@@ -3890,11 +3915,12 @@ public class PCEnhancer {
         // deserialize successfully.
 
         // private Object writeReplace() throws ObjectStreamException
-        MethodNode writeReplaceMeth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                                     "writeReplace",
-                                                     Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
-                                                     null,
-                                                     new String[]{Type.getInternalName(ObjectStreamException.class)});
+        MethodNode writeReplaceMeth = new MethodNode(
+                Opcodes.ACC_PRIVATE,
+                "writeReplace",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
+                null,
+                new String[] {Type.getInternalName(ObjectStreamException.class)});
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(writeReplaceMeth);
         InsnList instructions = writeReplaceMeth.instructions;
@@ -3905,25 +3931,26 @@ public class PCEnhancer {
         instructions.add(AsmHelper.getLoadConstantInsn(_meta.getDescribedType()));
         instructions.add(new InsnNode(Opcodes.ICONST_0));
         instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, Type.getInternalName(Class.class)));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(Class.class),
-                                            "getDeclaredConstructor",
-                                            Type.getMethodDescriptor(
-                                                Type.getType(java.lang.reflect.Constructor.class),
-                                                Type.getType(Class[].class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(Class.class),
+                "getDeclaredConstructor",
+                Type.getMethodDescriptor(
+                        Type.getType(java.lang.reflect.Constructor.class), Type.getType(Class[].class))));
         instructions.add(new InsnNode(Opcodes.DUP));
         instructions.add(new InsnNode(Opcodes.ICONST_1));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(java.lang.reflect.AccessibleObject.class),
-                                            "setAccessible",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(java.lang.reflect.AccessibleObject.class),
+                "setAccessible",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.BOOLEAN_TYPE)));
         instructions.add(new InsnNode(Opcodes.ICONST_0));
         instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, AsmHelper.TYPE_OBJECT.getInternalName()));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(java.lang.reflect.Constructor.class),
-                                            "newInstance",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                Type.getType(Object[].class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(java.lang.reflect.Constructor.class),
+                "newInstance",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT, Type.getType(Object[].class))));
         instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, managedType.getClassNode().name));
 
         // copy all the fields.
@@ -3949,8 +3976,7 @@ public class PCEnhancer {
     private boolean externalizeDetached() {
         return ClassMetaData.SYNTHETIC.equals(_meta.getDetachedState())
                 && Serializable.class.isAssignableFrom(_meta.getDescribedType())
-                && !_repos.getConfiguration().getDetachStateInstance().
-                isDetachedStateTransient();
+                && !_repos.getConfiguration().getDetachStateInstance().isDetachedStateTransient();
     }
 
     /**
@@ -3963,20 +3989,22 @@ public class PCEnhancer {
 
         // bool clear = pcSerializing ();
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            PRE + "Serializing",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                classNode.name,
+                PRE + "Serializing",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
         int clearVarPos = full ? 2 : method.maxLocals + 1;
         instructions.add(new VarInsnNode(Opcodes.ISTORE, clearVarPos));
 
         if (full) {
             // out.defaultWriteObject ();
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ObjectOutputStream.class),
-                                                "defaultWriteObject",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ObjectOutputStream.class),
+                    "defaultWriteObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE)));
             instructions.add(new InsnNode(Opcodes.RETURN));
 
             method.instructions.insert(instructions);
@@ -3992,10 +4020,11 @@ public class PCEnhancer {
             insns.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIf));
             insns.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             insns.add(new InsnNode(Opcodes.ACONST_NULL));
-            insns.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                         classNode.name,
-                                         PRE + "SetDetachedState",
-                                         Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Object.class))));
+            insns.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "SetDetachedState",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(Object.class))));
             insns.add(lblEndIf);
             method.instructions.insertBefore(insn, insns);
 
@@ -4017,24 +4046,27 @@ public class PCEnhancer {
         if (ClassMetaData.SYNTHETIC.equals(_meta.getDetachedState())) {
 
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC,
-                                               Type.getInternalName(PersistenceCapable.class),
-                                               "DESERIALIZED",
-                                               Type.getDescriptor(Object.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(PersistenceCapable.class),
+                    "DESERIALIZED",
+                    Type.getDescriptor(Object.class)));
 
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "SetDetachedState",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "SetDetachedState",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
         }
 
         if (full) {
             // in.defaultReadObject ();
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                Type.getInternalName(ObjectInputStream.class),
-                                                "defaultReadObject",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    Type.getInternalName(ObjectInputStream.class),
+                    "defaultReadObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE)));
             instructions.add(new InsnNode(Opcodes.RETURN));
         }
 
@@ -4047,10 +4079,12 @@ public class PCEnhancer {
      */
     private void addIsDetachedMethod(ClassNode classNode) throws NoSuchMethodException {
         // public boolean pcIsDetached()
-        MethodNode isDetachedMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                   PRE + "IsDetached",
-                                                   Type.getMethodDescriptor(Type.getType(Boolean.class)),
-                                                   null, null);
+        MethodNode isDetachedMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "IsDetached",
+                Type.getMethodDescriptor(Type.getType(Boolean.class)),
+                null,
+                null);
         classNode.methods.add(isDetachedMeth);
 
         boolean needsDefinitiveMethod = writeIsDetachedMethod(classNode, isDetachedMeth);
@@ -4063,10 +4097,12 @@ public class PCEnhancer {
         // auxilliary enhancers may change the return value of this method
         // if their specs consider detached state definitive
 
-        MethodNode isDetachedStateDefinitiveMeth = new MethodNode(Opcodes.ACC_PRIVATE,
-                                                                  ISDETACHEDSTATEDEFINITIVE,
-                                                                  Type.getMethodDescriptor(Type.BOOLEAN_TYPE),
-                                                                  null, null);
+        MethodNode isDetachedStateDefinitiveMeth = new MethodNode(
+                Opcodes.ACC_PRIVATE,
+                ISDETACHEDSTATEDEFINITIVE,
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE),
+                null,
+                null);
         classNode.methods.add(isDetachedStateDefinitiveMeth);
         isDetachedStateDefinitiveMeth.instructions.add(AsmHelper.getLoadConstantInsn(false));
         isDetachedStateDefinitiveMeth.instructions.add(new InsnNode(Opcodes.IRETURN));
@@ -4083,8 +4119,11 @@ public class PCEnhancer {
         InsnList instructions = meth.instructions;
         // not detachable: return Boolean.FALSE
         if (!_meta.isDetachable()) {
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                               "FALSE", Type.getDescriptor(Boolean.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(Boolean.class),
+                    "FALSE",
+                    Type.getDescriptor(Boolean.class)));
             instructions.add(new InsnNode(Opcodes.ARETURN));
             return false;
         }
@@ -4098,22 +4137,22 @@ public class PCEnhancer {
         instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndIfNull));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(SMTYPE),
-                                            "isDetached",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(SMTYPE),
+                "isDetached",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
 
         LabelNode lblEndIfFalse = new LabelNode();
         instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIfFalse));
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                           "TRUE", Type.getDescriptor(Boolean.class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, Type.getInternalName(Boolean.class), "TRUE", Type.getDescriptor(Boolean.class)));
         instructions.add(new InsnNode(Opcodes.ARETURN));
         instructions.add(lblEndIfFalse);
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                           "FALSE", Type.getDescriptor(Boolean.class)));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC, Type.getInternalName(Boolean.class), "FALSE", Type.getDescriptor(Boolean.class)));
         instructions.add(new InsnNode(Opcodes.ARETURN));
         // END - if (sm != null)
-
 
         // if we use detached state:
         // if (pcGetDetachedState () != null
@@ -4125,27 +4164,30 @@ public class PCEnhancer {
         if (state != Boolean.FALSE) {
             instructions.add(lblEndIfNull);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "GetDetachedState",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "GetDetachedState",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
 
             lblEndIfNull = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndIfNull));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "GetDetachedState",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC,
-                                               Type.getInternalName(PersistenceCapable.class),
-                                               "DESERIALIZED",
-                                               AsmHelper.TYPE_OBJECT.getDescriptor()));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "GetDetachedState",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(PersistenceCapable.class),
+                    "DESERIALIZED",
+                    AsmHelper.TYPE_OBJECT.getDescriptor()));
 
             lblNotDeser = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IF_ACMPEQ, lblNotDeser));
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                               "TRUE", Type.getDescriptor(Boolean.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC, Type.getInternalName(Boolean.class), "TRUE", Type.getDescriptor(Boolean.class)));
             instructions.add(new InsnNode(Opcodes.ARETURN));
 
             if (state == Boolean.TRUE) {
@@ -4153,8 +4195,11 @@ public class PCEnhancer {
                 // return Boolean.FALSE;
                 instructions.add(lblEndIfNull);
                 instructions.add(lblNotDeser);
-                instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                                   "FALSE", Type.getDescriptor(Boolean.class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        Type.getInternalName(Boolean.class),
+                        "FALSE",
+                        Type.getDescriptor(Boolean.class)));
                 instructions.add(new InsnNode(Opcodes.ARETURN));
                 return false;
             }
@@ -4178,19 +4223,21 @@ public class PCEnhancer {
             LabelNode lblAfterDefault = ifDefaultValue(instructions, version);
 
             // return true
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                               "TRUE", Type.getDescriptor(Boolean.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC, Type.getInternalName(Boolean.class), "TRUE", Type.getDescriptor(Boolean.class)));
             instructions.add(new InsnNode(Opcodes.ARETURN));
 
             instructions.add(lblAfterDefault);
 
             if (!_addVersionInitFlag) {
                 // else return false;
-                instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                                   "FALSE", Type.getDescriptor(Boolean.class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        Type.getInternalName(Boolean.class),
+                        "FALSE",
+                        Type.getDescriptor(Boolean.class)));
                 instructions.add(new InsnNode(Opcodes.ARETURN));
-            }
-            else {
+            } else {
                 // if (pcVersionInit != false)
                 // return true
                 // else return null; //  (returning null because we don't know the correct answer)
@@ -4198,8 +4245,11 @@ public class PCEnhancer {
                 getfield(classNode, instructions, null, VERSION_INIT_STR, boolean.class);
                 LabelNode lblAfterEq = new LabelNode();
                 instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblAfterEq));
-                instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                                   "TRUE", Type.getDescriptor(Boolean.class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        Type.getInternalName(Boolean.class),
+                        "TRUE",
+                        Type.getDescriptor(Boolean.class)));
                 instructions.add(new InsnNode(Opcodes.ARETURN));
 
                 instructions.add(lblAfterEq);
@@ -4238,16 +4288,20 @@ public class PCEnhancer {
                     instructions.add(AsmHelper.getLoadConstantInsn(""));
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                     addGetManagedValueCode(classNode, instructions, pk, true);
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                        Type.getInternalName(String.class),
-                                                        "equals",
-                                                        Type.getMethodDescriptor(Type.BOOLEAN_TYPE, AsmHelper.TYPE_OBJECT)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEVIRTUAL,
+                            Type.getInternalName(String.class),
+                            "equals",
+                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE, AsmHelper.TYPE_OBJECT)));
                     ifIns2 = new LabelNode();
                     instructions.add(new JumpInsnNode(Opcodes.IFNE, ifIns2));
                 }
 
-                instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                                   "TRUE", Type.getDescriptor(Boolean.class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETSTATIC,
+                        Type.getInternalName(Boolean.class),
+                        "TRUE",
+                        Type.getDescriptor(Boolean.class)));
                 instructions.add(new InsnNode(Opcodes.ARETURN));
             }
         }
@@ -4262,10 +4316,11 @@ public class PCEnhancer {
         // null so that the runtime will perform a DB lookup to determine
         // whether we're detached or new
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            classNode.name,
-                                            ISDETACHEDSTATEDEFINITIVE,
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                classNode.name,
+                ISDETACHEDSTATEDEFINITIVE,
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
         LabelNode lblAfterNe = new LabelNode();
         instructions.add(new JumpInsnNode(Opcodes.IFNE, lblAfterNe));
         instructions.add(AsmHelper.getLoadConstantInsn(null));
@@ -4277,11 +4332,14 @@ public class PCEnhancer {
         // transient, must not be detached
         if (state == null
                 && (!ClassMetaData.SYNTHETIC.equals(_meta.getDetachedState())
-                || !Serializable.class.isAssignableFrom(_meta.getDescribedType())
-                || !_repos.getConfiguration().getDetachStateInstance().isDetachedStateTransient())) {
+                        || !Serializable.class.isAssignableFrom(_meta.getDescribedType())
+                        || !_repos.getConfiguration().getDetachStateInstance().isDetachedStateTransient())) {
             // return Boolean.FALSE
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                               "FALSE", Type.getDescriptor(Boolean.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(Boolean.class),
+                    "FALSE",
+                    Type.getDescriptor(Boolean.class)));
             instructions.add(new InsnNode(Opcodes.ARETURN));
             return true;
         }
@@ -4293,14 +4351,18 @@ public class PCEnhancer {
             // if (pcGetDetachedState () == null) // instead of DESERIALIZED
             //     return Boolean.FALSE;
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "GetDetachedState",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "GetDetachedState",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
             LabelNode lblIfNn = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblIfNn));
-            instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(Boolean.class),
-                                               "FALSE", Type.getDescriptor(Boolean.class)));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.GETSTATIC,
+                    Type.getInternalName(Boolean.class),
+                    "FALSE",
+                    Type.getDescriptor(Boolean.class)));
             instructions.add(new InsnNode(Opcodes.ARETURN));
             instructions.add(lblIfNn);
         }
@@ -4317,8 +4379,7 @@ public class PCEnhancer {
      *
      * @return the LabelNode for the else block.
      */
-    private static LabelNode ifDefaultValue(InsnList instructions,
-                                            FieldMetaData fmd) {
+    private static LabelNode ifDefaultValue(InsnList instructions, FieldMetaData fmd) {
         LabelNode lbl = new LabelNode();
         switch (fmd.getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
@@ -4360,13 +4421,9 @@ public class PCEnhancer {
         if (clinitMethodNode.isPresent()) {
 
             return clinitMethodNode.get();
-        }
-        else {
+        } else {
             // add static initializer method if non exists
-            MethodNode clinit = new MethodNode(Opcodes.ACC_STATIC,
-                                               "<clinit>",
-                                               "()V",
-                                               null, null);
+            MethodNode clinit = new MethodNode(Opcodes.ACC_STATIC, "<clinit>", "()V", null, null);
             clinit.instructions.add(new InsnNode(Opcodes.RETURN));
             classNode.methods.add(clinit);
             return clinit;
@@ -4389,8 +4446,8 @@ public class PCEnhancer {
 
         ClassNode classNode = pc.getClassNode();
 
-        MethodNode cloneMeth = AsmHelper.getMethodNode(classNode, "clone", Object.class)
-                .orElse(null);
+        MethodNode cloneMeth =
+                AsmHelper.getMethodNode(classNode, "clone", Object.class).orElse(null);
 
         String superName = managedType.getClassNode().superName;
 
@@ -4412,24 +4469,19 @@ public class PCEnhancer {
 
             // add clone method
             // protected Object clone () throws CloneNotSupportedException
-            cloneMeth = new MethodNode(0,
-                                       "clone",
-                                       Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
-                                       null,
-                                       new String[]{Type.getInternalName(CloneNotSupportedException.class)});
+            cloneMeth = new MethodNode(0, "clone", Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT), null, new String[] {
+                Type.getInternalName(CloneNotSupportedException.class)
+            });
             if (!setVisibilityToSuperMethod(cloneMeth)) {
                 cloneMeth.access |= Opcodes.ACC_PROTECTED;
             }
 
             // return super.clone ();
             cloneMeth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            cloneMeth.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                          superName,
-                                                          "clone",
-                                                          Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            cloneMeth.instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, superName, "clone", Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
             cloneMeth.instructions.add(new InsnNode(Opcodes.ARETURN));
-        }
-        else {
+        } else {
             if (cloneMeth.instructions.size() <= 1) {
                 // if the clone method is basically empty
                 return;
@@ -4439,9 +4491,12 @@ public class PCEnhancer {
         // find calls to the template instruction; on match
         // clone will be on stack
         AbstractInsnNode insn = cloneMeth.instructions.getFirst();
-        if ((insn = searchNextInstruction(insn, i -> i.getOpcode() == Opcodes.INVOKESPECIAL &&
-                i instanceof MethodInsnNode && ((MethodInsnNode) i).name.equals("clone"))
-        ) != null) {
+        if ((insn = searchNextInstruction(
+                        insn,
+                        i -> i.getOpcode() == Opcodes.INVOKESPECIAL
+                                && i instanceof MethodInsnNode
+                                && ((MethodInsnNode) i).name.equals("clone")))
+                != null) {
             // ((<type>) clone).pcStateManager = null;
             InsnList instructions = new InsnList();
             instructions.add(new InsnNode(Opcodes.DUP));
@@ -4503,8 +4558,7 @@ public class PCEnhancer {
                     addSubclassSetMethod(classNode, fmds[i]);
                     addSubclassGetMethod(classNode, fmds[i]);
                 }
-            }
-            else {
+            } else {
                 addGetMethod(classNode, i, fmds[i]);
                 addSetMethod(classNode, i, fmds[i]);
             }
@@ -4519,16 +4573,17 @@ public class PCEnhancer {
         Class propType = fmd.getDeclaredType();
         String setterName = getSetterName(fmd);
 
-        MethodNode newMethod = new MethodNode(Opcodes.ACC_PUBLIC,
-                                              setterName,
-                                              Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(propType)),
-                                              null, null);
+        MethodNode newMethod = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                setterName,
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(propType)),
+                null,
+                null);
         classNode.methods.add(newMethod);
         final InsnList instructions = newMethod.instructions;
         int nextFreeVarPos = 1 + Type.getType(propType).getSize();
 
         setVisibilityToSuperMethod(newMethod);
-
 
         // not necessary if we're already tracking access via redefinition
         if (!getRedefine()) {
@@ -4546,10 +4601,11 @@ public class PCEnhancer {
         // super.setXXX(...)
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(propType), 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            managedType.getClassNode().name,
-                                            setterName,
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(propType))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                managedType.getClassNode().name,
+                setterName,
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(propType))));
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
@@ -4557,13 +4613,11 @@ public class PCEnhancer {
         // Search the class hierarchy for the method, starting with the
         // managed type and walking up to parent classes
         List<MethodNode> methods = null;
-        for (Class<?> cls = managedType.getType(); cls != null
-            && cls != Object.class; cls = cls.getSuperclass()) {
+        for (Class<?> cls = managedType.getType(); cls != null && cls != Object.class; cls = cls.getSuperclass()) {
             ClassNode cn = AsmHelper.readClassNode(cls);
             methods = cn.methods.stream()
-                .filter(m -> m.name.equals(method.name)
-                    && Objects.equals(m.parameters, method.parameters))
-                .collect(Collectors.toList());
+                    .filter(m -> m.name.equals(method.name) && Objects.equals(m.parameters, method.parameters))
+                    .collect(Collectors.toList());
             if (!methods.isEmpty()) {
                 break;
             }
@@ -4612,10 +4666,8 @@ public class PCEnhancer {
         }
 
         final Class propType = fmd.getDeclaredType();
-        MethodNode getterMethod = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                 getterName,
-                                                 Type.getMethodDescriptor(Type.getType(propType)),
-                                                 null, null);
+        MethodNode getterMethod = new MethodNode(
+                Opcodes.ACC_PUBLIC, getterName, Type.getMethodDescriptor(Type.getType(propType)), null, null);
         classNode.methods.add(getterMethod);
         final InsnList instructions = getterMethod.instructions;
 
@@ -4627,10 +4679,11 @@ public class PCEnhancer {
         }
 
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            managedType.getClassNode().name,
-                                            getterName,
-                                            Type.getMethodDescriptor(Type.getType(propType))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                managedType.getClassNode().name,
+                getterName,
+                Type.getMethodDescriptor(Type.getType(propType))));
         instructions.add(new InsnNode(AsmHelper.getReturnInsn(propType)));
     }
 
@@ -4679,10 +4732,11 @@ public class PCEnhancer {
         instructions.add(loadManagedInstance());
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
         instructions.add(new VarInsnNode(Opcodes.ILOAD, fieldLocalVarPos));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(SMTYPE),
-                                            "accessingField",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(SMTYPE),
+                "accessingField",
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
 
         instructions.add(loadManagedInstance());
         addGetManagedValueCode(classNode, instructions, fmd, true);
@@ -4723,7 +4777,8 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(1));
 
             // pcVersionInit = true;
-            instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, VERSION_INIT_STR, Type.BOOLEAN_TYPE.getDescriptor()));
+            instructions.add(new FieldInsnNode(
+                    Opcodes.PUTFIELD, classNode.name, VERSION_INIT_STR, Type.BOOLEAN_TYPE.getDescriptor()));
         }
         instructions.add(new InsnNode(Opcodes.RETURN));
 
@@ -4745,10 +4800,11 @@ public class PCEnhancer {
         instructions.add(new InsnNode(Opcodes.ICONST_0));
 
         final Method stateMgrMethod = getStateManagerMethod(fmd.getDeclaredType(), "setting", false, true);
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(stateMgrMethod.getDeclaringClass()),
-                                            stateMgrMethod.getName(),
-                                            Type.getMethodDescriptor(stateMgrMethod)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(stateMgrMethod.getDeclaringClass()),
+                stateMgrMethod.getName(),
+                Type.getMethodDescriptor(stateMgrMethod)));
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
@@ -4759,7 +4815,8 @@ public class PCEnhancer {
         // see if any superclasses are detachable
         boolean parentDetachable = false;
         for (ClassMetaData parent = _meta.getPCSuperclassMetaData();
-             parent != null; parent = parent.getPCSuperclassMetaData()) {
+                parent != null;
+                parent = parent.getPCSuperclassMetaData()) {
             if (parent.isDetachable()) {
                 parentDetachable = true;
                 break;
@@ -4781,8 +4838,7 @@ public class PCEnhancer {
         if (externalizeDetached()) {
             try {
                 addDetachExternalize(parentDetachable, _meta.usesDetachedState() != Boolean.FALSE);
-            }
-            catch (NoSuchMethodException nsme) {
+            } catch (NoSuchMethodException nsme) {
                 throw new GeneralException(nsme);
             }
         }
@@ -4799,43 +4855,45 @@ public class PCEnhancer {
         Class<?> declarer = null;
         final ClassNode classNode = pc.getClassNode();
 
-
         if (impl && detachField == null) {
             name = PRE + "DetachedState";
-            FieldNode field = new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
-                                            name,
-                                            AsmHelper.TYPE_OBJECT.getDescriptor(),
-                                            null, null);
+            FieldNode field = new FieldNode(
+                    Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT,
+                    name,
+                    AsmHelper.TYPE_OBJECT.getDescriptor(),
+                    null,
+                    null);
             classNode.fields.add(field);
-        }
-        else if (impl) {
+        } else if (impl) {
             name = detachField.getName();
             declarer = detachField.getDeclaringClass();
         }
 
         // public Object pcGetDetachedState ()
-        MethodNode getDetachedStateMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                         PRE + "GetDetachedState",
-                                                         Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
-                                                         null, null);
+        MethodNode getDetachedStateMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "GetDetachedState",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT),
+                null,
+                null);
         classNode.methods.add(getDetachedStateMeth);
 
         if (impl) {
             // return pcDetachedState;
             getDetachedStateMeth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             getfield(classNode, getDetachedStateMeth.instructions, declarer, name, Object.class);
-        }
-        else {
+        } else {
             getDetachedStateMeth.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
         }
         getDetachedStateMeth.instructions.add(new InsnNode(Opcodes.ARETURN));
 
-
         // public void pcSetDetachedState (Object state)
-        MethodNode setDetachedStateMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                         PRE + "SetDetachedState",
-                                                         Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
-                                                         null, null);
+        MethodNode setDetachedStateMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "SetDetachedState",
+                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT),
+                null,
+                null);
         classNode.methods.add(setDetachedStateMeth);
 
         if (impl) {
@@ -4855,7 +4913,8 @@ public class PCEnhancer {
      * The instance to access must already be on the top of the
      * stack when this is invoked.
      */
-    private void getfield(ClassNode classNode, InsnList instructions, Class declarer, String attrName, Class fieldType) {
+    private void getfield(
+            ClassNode classNode, InsnList instructions, Class declarer, String attrName, Class fieldType) {
         // first, see if we can convert the attribute name to a field name
         String fieldName = toBackingFieldName(attrName);
         FieldNode field = findField(classNode, declarer, fieldName);
@@ -4869,21 +4928,25 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(declarer));
             instructions.add(AsmHelper.getLoadConstantInsn(fieldName));
             instructions.add(new InsnNode(Opcodes.ICONST_1)); // true
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                Type.getInternalName(Reflection.class),
-                                                "findField",
-                                                Type.getMethodDescriptor(Type.getType(Field.class),
-                                                                         Type.getType(Class.class), Type.getType(String.class), Type.BOOLEAN_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(Reflection.class),
+                    "findField",
+                    Type.getMethodDescriptor(
+                            Type.getType(Field.class),
+                            Type.getType(Class.class),
+                            Type.getType(String.class),
+                            Type.BOOLEAN_TYPE)));
 
             // Reflection.getXXX(this, Field as stackparam);
             try {
                 final Method getterMethod = getReflectionGetterMethod(fieldType, Field.class);
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                    Type.getInternalName(Reflection.class),
-                                                    getterMethod.getName(),
-                                                    Type.getMethodDescriptor(getterMethod)));
-            }
-            catch (NoSuchMethodException e) {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESTATIC,
+                        Type.getInternalName(Reflection.class),
+                        getterMethod.getName(),
+                        Type.getMethodDescriptor(getterMethod)));
+            } catch (NoSuchMethodException e) {
                 // should never happen
                 throw new InternalException(e);
             }
@@ -4891,12 +4954,10 @@ public class PCEnhancer {
                 instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(fieldType)));
             }
 
-        }
-        else {
+        } else {
             String owner = declarer != null ? Type.getInternalName(declarer) : classNode.name;
             instructions.add(new FieldInsnNode(Opcodes.GETFIELD, owner, fieldName, Type.getDescriptor(fieldType)));
         }
-
     }
 
     private FieldNode findField(ClassNode classNode, Class clazz, String fieldName) {
@@ -4914,8 +4975,7 @@ public class PCEnhancer {
         try {
             final Field field = clazz.getDeclaredField(fieldName);
             return new FieldNode(Opcodes.ACC_PRIVATE, field.getName(), Type.getDescriptor(field.getType()), null, null);
-        }
-        catch (NoSuchFieldException e) {
+        } catch (NoSuchFieldException e) {
             if (clazz.getSuperclass() != Object.class) {
                 return findField(null, clazz.getSuperclass(), fieldName);
             }
@@ -4935,7 +4995,8 @@ public class PCEnhancer {
      * @param classNode
      * @param declarer  internal class name (org/bla/..) which contains the field
      */
-    private void putfield(ClassNode classNode, InsnList instructions, Class declarer, String attrName, Class fieldType) {
+    private void putfield(
+            ClassNode classNode, InsnList instructions, Class declarer, String attrName, Class fieldType) {
         String fieldName = toBackingFieldName(attrName);
 
         if (getRedefine() || getCreateSubclass()) {
@@ -4944,30 +5005,32 @@ public class PCEnhancer {
             instructions.add(AsmHelper.getLoadConstantInsn(declarer));
             instructions.add(AsmHelper.getLoadConstantInsn(fieldName));
             instructions.add(new InsnNode(Opcodes.ICONST_1)); // true
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                Type.getInternalName(Reflection.class),
-                                                "findField",
-                                                Type.getMethodDescriptor(Type.getType(Field.class),
-                                                                         Type.getType(Class.class), Type.getType(String.class), Type.BOOLEAN_TYPE)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(Reflection.class),
+                    "findField",
+                    Type.getMethodDescriptor(
+                            Type.getType(Field.class),
+                            Type.getType(Class.class),
+                            Type.getType(String.class),
+                            Type.BOOLEAN_TYPE)));
 
             // Reflection.set(stackvalue, stackvalue, field);
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                                Type.getInternalName(Reflection.class),
-                                                "set",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                         AsmHelper.TYPE_OBJECT,
-                                                                         fieldType.isPrimitive()
-                                                                                 ? Type.getType(fieldType)
-                                                                                 : AsmHelper.TYPE_OBJECT,
-                                                                         Type.getType(Field.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESTATIC,
+                    Type.getInternalName(Reflection.class),
+                    "set",
+                    Type.getMethodDescriptor(
+                            Type.VOID_TYPE,
+                            AsmHelper.TYPE_OBJECT,
+                            fieldType.isPrimitive() ? Type.getType(fieldType) : AsmHelper.TYPE_OBJECT,
+                            Type.getType(Field.class))));
 
-        }
-        else {
+        } else {
             String owner = declarer != null ? Type.getInternalName(declarer) : classNode.name;
             instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, owner, fieldName, Type.getDescriptor(fieldType)));
         }
     }
-
 
     /**
      * If using property access, see if there is a different backing field
@@ -4976,8 +5039,7 @@ public class PCEnhancer {
     private String toBackingFieldName(String name) {
         // meta is null when enhancing persistence-aware
         FieldMetaData fmd = _meta == null ? null : _meta.getField(name);
-        if (_meta != null && isPropertyAccess(fmd)
-                && _attrsToFields != null && _attrsToFields.containsKey(name)) {
+        if (_meta != null && isPropertyAccess(fmd) && _attrsToFields != null && _attrsToFields.containsKey(name)) {
             name = _attrsToFields.get(name);
         }
         return name;
@@ -5009,15 +5071,13 @@ public class PCEnhancer {
     /**
      * Implement the externalizable interface to detach on serialize.
      */
-    private void addDetachExternalize(boolean parentDetachable, boolean detachedState)
-            throws NoSuchMethodException {
+    private void addDetachExternalize(boolean parentDetachable, boolean detachedState) throws NoSuchMethodException {
         // ensure that the declared default constructor is public
         // for externalization
         final MethodNode ctNode = pc.getClassNode().methods.stream()
                 .filter(m -> m.name.equals("<init>") && m.desc.equals("()V"))
                 .findAny()
                 .get();
-
 
         if ((ctNode.access & Opcodes.ACC_PUBLIC) == 0) {
             if (_log.isWarnEnabled()) {
@@ -5077,15 +5137,12 @@ public class PCEnhancer {
     /**
      * Add custom readExternal method.
      */
-    private void addReadExternal(boolean parentDetachable, boolean detachedState)
-            throws NoSuchMethodException {
+    private void addReadExternal(boolean parentDetachable, boolean detachedState) throws NoSuchMethodException {
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectInput.class));
-        MethodNode readExternalMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                     "readExternal",
-                                                     methodDescriptor,
-                                                     null,
-                                                     new String[]{Type.getInternalName(IOException.class),
-                                                             Type.getInternalName(ClassNotFoundException.class)});
+        MethodNode readExternalMeth =
+                new MethodNode(Opcodes.ACC_PUBLIC, "readExternal", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class), Type.getInternalName(ClassNotFoundException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(readExternalMeth);
         InsnList instructions = readExternalMeth.instructions;
@@ -5098,46 +5155,46 @@ public class PCEnhancer {
         if (!parentDetachable && Externalizable.class.isAssignableFrom(sup)) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(sup),
-                                                "readExternal",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, Type.getInternalName(sup), "readExternal", methodDescriptor));
         }
 
         // readUnmanaged (in);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(getType(_meta)),
-                                            PRE + "ReadUnmanaged",
-                                            methodDescriptor));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, Type.getInternalName(getType(_meta)), PRE + "ReadUnmanaged", methodDescriptor));
 
         if (detachedState) {
             // pcSetDetachedState (in.readObject ());
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(ObjectInput.class),
-                                                "readObject",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "SetDetachedState",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(ObjectInput.class),
+                    "readObject",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "SetDetachedState",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
 
             // pcReplaceStateManager ((StateManager) in.readObject ());
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(ObjectInput.class),
-                                                "readObject",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(ObjectInput.class),
+                    "readObject",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
 
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, Type.getInternalName(StateManager.class)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "ReplaceStateManager",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(StateManager.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "ReplaceStateManager",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(StateManager.class))));
         }
 
         addReadExternalFields();
@@ -5145,34 +5202,28 @@ public class PCEnhancer {
         // readExternalFields(in.readObject ());
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "readExternalFields",
-                                            methodDescriptor));
+        instructions.add(
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, classNode.name, "readExternalFields", methodDescriptor));
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
     private void addReadExternalFields() throws NoSuchMethodException {
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectInput.class));
-        MethodNode readExternalMeth = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                     "readExternalFields",
-                                                     methodDescriptor,
-                                                     null,
-                                                     new String[]{Type.getInternalName(IOException.class),
-                                                             Type.getInternalName(ClassNotFoundException.class)});
+        MethodNode readExternalMeth =
+                new MethodNode(Opcodes.ACC_PROTECTED, "readExternalFields", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class), Type.getInternalName(ClassNotFoundException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(readExternalMeth);
         InsnList instructions = readExternalMeth.instructions;
 
         Class<?> sup = _meta.getPCSuperclass();
         if (sup != null) {
-            //add a call to super.readExternalFields()
+            // add a call to super.readExternalFields()
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(sup),
-                                                "readExternalFields",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, Type.getInternalName(sup), "readExternalFields", methodDescriptor));
         }
 
         // read managed fields
@@ -5188,15 +5239,12 @@ public class PCEnhancer {
     /**
      * Read unmanaged fields from the stream (pcReadUnmanaged).
      */
-    private void addReadUnmanaged(List<FieldNode> unmgd, boolean parentDetachable)
-            throws NoSuchMethodException {
+    private void addReadUnmanaged(List<FieldNode> unmgd, boolean parentDetachable) throws NoSuchMethodException {
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectInput.class));
-        MethodNode readUnmanagedMeth = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                      PRE + "ReadUnmanaged",
-                                                      methodDescriptor,
-                                                      null,
-                                                      new String[]{Type.getInternalName(IOException.class),
-                                                              Type.getInternalName(ClassNotFoundException.class)});
+        MethodNode readUnmanagedMeth =
+                new MethodNode(Opcodes.ACC_PROTECTED, PRE + "ReadUnmanaged", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class), Type.getInternalName(ClassNotFoundException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(readUnmanagedMeth);
         InsnList instructions = readUnmanagedMeth.instructions;
@@ -5205,10 +5253,11 @@ public class PCEnhancer {
         if (parentDetachable) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
-                                                PRE + "ReadUnmanaged",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
+                    PRE + "ReadUnmanaged",
+                    methodDescriptor));
         }
 
         // read declared unmanaged serializable fields
@@ -5221,7 +5270,8 @@ public class PCEnhancer {
     /**
      * Helper method to read a field from an externalization input stream.
      */
-    private void readExternal(ClassNode classNode, InsnList instructions, String fieldName, Type fieldType, FieldMetaData fmd)
+    private void readExternal(
+            ClassNode classNode, InsnList instructions, String fieldName, Type fieldType, FieldMetaData fmd)
             throws NoSuchMethodException {
 
         if (fieldType == null) {
@@ -5232,11 +5282,9 @@ public class PCEnhancer {
 
         String methName;
         if (isPrimitive) {
-            methName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH)
-                    + typeName.substring(1);
+            methName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH) + typeName.substring(1);
             methName = "read" + methName;
-        }
-        else {
+        } else {
             methName = "readObject";
         }
 
@@ -5244,10 +5292,11 @@ public class PCEnhancer {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
         Type retType = isPrimitive ? fieldType : AsmHelper.TYPE_OBJECT;
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(ObjectInput.class),
-                                            methName,
-                                            Type.getMethodDescriptor(retType)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(ObjectInput.class),
+                methName,
+                Type.getMethodDescriptor(retType)));
 
         if (!isPrimitive && !fieldType.getClassName().equals(Object.class.getName())) {
             instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, fieldType.getInternalName()));
@@ -5258,8 +5307,7 @@ public class PCEnhancer {
                 throw new RuntimeException("Cannot Load class " + fieldType.getDescriptor());
             }
             putfield(classNode, instructions, null, fieldName, type);
-        }
-        else {
+        } else {
             addSetManagedValueCode(classNode, instructions, fmd);
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.DATE:
@@ -5272,17 +5320,20 @@ public class PCEnhancer {
                     // if (sm != null)
                     //   sm.proxyDetachedDeserialized (<index>);
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                    instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
+                    instructions.add(
+                            new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
 
                     LabelNode lblEndIf = new LabelNode();
                     instructions.add(new JumpInsnNode(Opcodes.IFNULL, lblEndIf));
                     instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                    instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
+                    instructions.add(
+                            new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
                     instructions.add(AsmHelper.getLoadConstantInsn(fmd.getIndex()));
-                    instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                        Type.getInternalName(SMTYPE),
-                                                        "proxyDetachedDeserialized",
-                                                        Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
+                    instructions.add(new MethodInsnNode(
+                            Opcodes.INVOKEINTERFACE,
+                            Type.getInternalName(SMTYPE),
+                            "proxyDetachedDeserialized",
+                            Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE)));
                     instructions.add(lblEndIf);
             }
         }
@@ -5291,38 +5342,31 @@ public class PCEnhancer {
     /**
      * Add custom writeExternal method.
      */
-    private void addWriteExternal(boolean parentDetachable, boolean detachedState)
-            throws NoSuchMethodException {
+    private void addWriteExternal(boolean parentDetachable, boolean detachedState) throws NoSuchMethodException {
 
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectOutput.class));
-        MethodNode writeExternalMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                      "writeExternal",
-                                                      methodDescriptor,
-                                                      null,
-                                                      new String[]{Type.getInternalName(IOException.class)});
+        MethodNode writeExternalMeth =
+                new MethodNode(Opcodes.ACC_PUBLIC, "writeExternal", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(writeExternalMeth);
         InsnList instructions = writeExternalMeth.instructions;
-
 
         // super.writeExternal (out);
         Class sup = getType(_meta).getSuperclass();
         if (!parentDetachable && Externalizable.class.isAssignableFrom(sup)) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(sup),
-                                                "writeExternal",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, Type.getInternalName(sup), "writeExternal", methodDescriptor));
         }
 
         // writeUnmanaged (out);
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(getType(_meta)),
-                                            PRE + "WriteUnmanaged",
-                                            methodDescriptor));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL, Type.getInternalName(getType(_meta)), PRE + "WriteUnmanaged", methodDescriptor));
 
         LabelNode go2 = null;
 
@@ -5338,10 +5382,11 @@ public class PCEnhancer {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, SM, Type.getDescriptor(SMTYPE)));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(SMTYPE),
-                                                "writeDetached",
-                                                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.getType(ObjectOutput.class))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(SMTYPE),
+                    "writeDetached",
+                    Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.getType(ObjectOutput.class))));
 
             go2 = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFEQ, go2));
@@ -5352,21 +5397,24 @@ public class PCEnhancer {
             instructions.add(endIfNull);
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + "GetDetachedState",
-                                                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(ObjectOutput.class),
-                                                "writeObject",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + "GetDetachedState",
+                    Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(ObjectOutput.class),
+                    "writeObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
 
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
             instructions.add(AsmHelper.getLoadConstantInsn(null));
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                                Type.getInternalName(ObjectOutput.class),
-                                                "writeObject",
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEINTERFACE,
+                    Type.getInternalName(ObjectOutput.class),
+                    "writeObject",
+                    Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT)));
         }
         if (go2 != null) {
             instructions.add(go2);
@@ -5376,23 +5424,19 @@ public class PCEnhancer {
 
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            classNode.name,
-                                            "writeExternalFields",
-                                            methodDescriptor));
+        instructions.add(
+                new MethodInsnNode(Opcodes.INVOKEVIRTUAL, classNode.name, "writeExternalFields", methodDescriptor));
 
         // return
         instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
-
     private void addWriteExternalFields() throws NoSuchMethodException {
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectOutput.class));
-        MethodNode writeExternalFieldsMeth = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                            "writeExternalFields",
-                                                            methodDescriptor,
-                                                            null,
-                                                            new String[]{Type.getInternalName(IOException.class)});
+        MethodNode writeExternalFieldsMeth =
+                new MethodNode(Opcodes.ACC_PROTECTED, "writeExternalFields", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(writeExternalFieldsMeth);
         InsnList instructions = writeExternalFieldsMeth.instructions;
@@ -5402,17 +5446,14 @@ public class PCEnhancer {
             // add a call to super.writeExternalFields()
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(sup),
-                                                "writeExternalFields",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL, Type.getInternalName(sup), "writeExternalFields", methodDescriptor));
         }
 
         FieldMetaData[] fmds = _meta.getDeclaredFields();
         for (FieldMetaData fmd : fmds) {
             if (!fmd.isTransient()) {
-                writeExternal(classNode, instructions, fmd.getName(),
-                              Type.getType(fmd.getDeclaredType()), fmd);
+                writeExternal(classNode, instructions, fmd.getName(), Type.getType(fmd.getDeclaredType()), fmd);
             }
         }
 
@@ -5423,14 +5464,12 @@ public class PCEnhancer {
     /**
      * Write unmanaged fields to the stream (pcWriteUnmanaged).
      */
-    private void addWriteUnmanaged(List<FieldNode> unmgd, boolean parentDetachable)
-            throws NoSuchMethodException {
+    private void addWriteUnmanaged(List<FieldNode> unmgd, boolean parentDetachable) throws NoSuchMethodException {
         final String methodDescriptor = Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(ObjectOutput.class));
-        MethodNode writeUnmanagedMeth = new MethodNode(Opcodes.ACC_PROTECTED,
-                                                       PRE + "WriteUnmanaged",
-                                                       methodDescriptor,
-                                                       null,
-                                                       new String[]{Type.getInternalName(IOException.class)});
+        MethodNode writeUnmanagedMeth =
+                new MethodNode(Opcodes.ACC_PROTECTED, PRE + "WriteUnmanaged", methodDescriptor, null, new String[] {
+                    Type.getInternalName(IOException.class)
+                });
         final ClassNode classNode = pc.getClassNode();
         classNode.methods.add(writeUnmanagedMeth);
         InsnList instructions = writeUnmanagedMeth.instructions;
@@ -5439,10 +5478,11 @@ public class PCEnhancer {
         if (parentDetachable) {
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
-                                                PRE + "WriteUnmanaged",
-                                                methodDescriptor));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    Type.getInternalName(getType(_meta.getPCSuperclassMetaData())),
+                    PRE + "WriteUnmanaged",
+                    methodDescriptor));
         }
 
         // write declared unmanaged serializable fields
@@ -5455,18 +5495,17 @@ public class PCEnhancer {
     /**
      * Helper method to write a field to an externalization output stream.
      */
-    private void writeExternal(ClassNode classNode, InsnList instructions, String fieldName, Type fieldType, FieldMetaData fmd)
+    private void writeExternal(
+            ClassNode classNode, InsnList instructions, String fieldName, Type fieldType, FieldMetaData fmd)
             throws NoSuchMethodException {
         String typeName = fieldType.getClassName();
         boolean isPrimitive = fieldType.getSort() != Type.OBJECT && fieldType.getSort() != Type.ARRAY;
 
         String methName;
         if (isPrimitive) {
-            methName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH)
-                    + typeName.substring(1);
+            methName = typeName.substring(0, 1).toUpperCase(Locale.ENGLISH) + typeName.substring(1);
             methName = "write" + methName;
-        }
-        else {
+        } else {
             methName = "writeObject";
         }
 
@@ -5477,27 +5516,21 @@ public class PCEnhancer {
         if (fmd == null) {
             Class<?> type = AsmHelper.getDescribedClass(pc.getClassLoader(), fieldType.getDescriptor());
             getfield(classNode, instructions, null, fieldName, type);
-        }
-        else {
+        } else {
             addGetManagedValueCode(classNode, instructions, fmd, true);
         }
 
         String mdesc;
         if (fieldType.getSort() == Type.BYTE || fieldType.getSort() == Type.CHAR || fieldType.getSort() == Type.SHORT) {
             mdesc = Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE);
-        }
-        else if (!isPrimitive) {
+        } else if (!isPrimitive) {
             mdesc = Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT);
-        }
-        else {
+        } else {
             mdesc = Type.getMethodDescriptor(Type.VOID_TYPE, fieldType);
         }
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(ObjectOutput.class),
-                                            methName,
-                                            mdesc));
+        instructions.add(
+                new MethodInsnNode(Opcodes.INVOKEINTERFACE, Type.getInternalName(ObjectOutput.class), methName, mdesc));
     }
-
 
     /**
      * Load the field value specified by <code>fmd</code> onto the stack.
@@ -5509,7 +5542,8 @@ public class PCEnhancer {
      *                      context. If <code>false</code>, then the instance on the top of the stack
      *                      might be a superclass of the current execution context's 'this' instance.
      */
-    private void addGetManagedValueCode(ClassNode classNode, InsnList instructions, FieldMetaData fmd, boolean fromSameClass) {
+    private void addGetManagedValueCode(
+            ClassNode classNode, InsnList instructions, FieldMetaData fmd, boolean fromSameClass) {
         // if redefining, then we must always reflect (or access the field
         // directly if accessible), since the redefined methods will always
         // trigger method calls to StateManager, even from internal direct-
@@ -5519,33 +5553,28 @@ public class PCEnhancer {
 
         if (getRedefine() || isFieldAccess(fmd)) {
             getfield(classNode, instructions, getType(_meta), fmd.getName(), fmd.getDeclaredType());
-        }
-        else if (getCreateSubclass()) {
+        } else if (getCreateSubclass()) {
             // property access, and we're not redefining. If we're operating
             // on an instance that is definitely the same type as 'this', then
             // call superclass method to bypass tracking. Otherwise, reflect
             // to both bypass tracking and avoid class verification errors.
             if (fromSameClass) {
                 Method meth = (Method) fmd.getBackingMember();
-                instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                    Type.getInternalName(meth.getDeclaringClass()),
-                                                    meth.getName(),
-                                                    Type.getMethodDescriptor(meth)));
-            }
-            else {
+                instructions.add(new MethodInsnNode(
+                        Opcodes.INVOKESPECIAL,
+                        Type.getInternalName(meth.getDeclaringClass()),
+                        meth.getName(),
+                        Type.getMethodDescriptor(meth)));
+            } else {
                 getfield(classNode, instructions, getType(_meta), fmd.getName(), fmd.getDeclaredType());
             }
-        }
-        else {
+        } else {
             // regular enhancement + property access
             Method meth = (Method) fmd.getBackingMember();
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + meth.getName(),
-                                                Type.getMethodDescriptor(meth)));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL, classNode.name, PRE + meth.getName(), Type.getMethodDescriptor(meth)));
         }
     }
-
 
     /**
      * Store the given value into the field value specified
@@ -5557,8 +5586,7 @@ public class PCEnhancer {
         InsnList instructions = new InsnList();
         if (value == null) {
             instructions.add(new InsnNode(Opcodes.ACONST_NULL));
-        }
-        else {
+        } else {
             instructions.add(AsmHelper.getLoadConstantInsn(value));
         }
 
@@ -5570,22 +5598,21 @@ public class PCEnhancer {
         // since it would sacrifice lazy loading and efficient dirty tracking.
         if (getRedefine() || isFieldAccess(fmd)) {
             putfield(classNode, instructions, fmd.getDeclaringType(), fmd.getName(), fmd.getDeclaredType());
-        }
-        else if (getCreateSubclass()) {
+        } else if (getCreateSubclass()) {
             // property access, and we're not redefining. invoke the
             // superclass method to bypass tracking.
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                managedType.getClassNode().name,
-                                                getSetterName(fmd),
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
-        }
-        else {
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    managedType.getClassNode().name,
+                    getSetterName(fmd),
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
+        } else {
             // regular enhancement + property access
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + getSetterName(fmd),
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
-
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + getSetterName(fmd),
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
         }
         return instructions;
     }
@@ -5605,21 +5632,21 @@ public class PCEnhancer {
         // since it would sacrifice lazy loading and efficient dirty tracking.
         if (getRedefine() || isFieldAccess(fmd)) {
             putfield(classNode, instructions, getType(_meta), fmd.getName(), fmd.getDeclaredType());
-        }
-        else if (getCreateSubclass()) {
+        } else if (getCreateSubclass()) {
             // property access, and we're not redefining. invoke the
             // superclass method to bypass tracking.
-            instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                                classNode.superName,
-                                                getSetterName(fmd),
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
-        }
-        else {
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKESPECIAL,
+                    classNode.superName,
+                    getSetterName(fmd),
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
+        } else {
             // regular enhancement + property access
-            instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                                classNode.name,
-                                                PRE + getSetterName(fmd),
-                                                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
+            instructions.add(new MethodInsnNode(
+                    Opcodes.INVOKEVIRTUAL,
+                    classNode.name,
+                    PRE + getSetterName(fmd),
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(fmd.getDeclaredType()))));
         }
     }
 
@@ -5642,8 +5669,7 @@ public class PCEnhancer {
      * Affirms if the given class is using field-based access.
      */
     boolean isPropertyAccess(ClassMetaData meta) {
-        return meta != null && (meta.isMixedAccess() ||
-                AccessCode.isProperty(meta.getAccessType()));
+        return meta != null && (meta.isMixedAccess() || AccessCode.isProperty(meta.getAccessType()));
     }
 
     /**
@@ -5672,11 +5698,14 @@ public class PCEnhancer {
                     .findFirst()
                     .get();
 
-            MethodNode getter = new MethodNode((field.access & ~Opcodes.ACC_TRANSIENT & ~Opcodes.ACC_VOLATILE)
-                                                       | Opcodes.ACC_FINAL | Opcodes.ACC_STATIC,
-                                               PRE + "Get" + fmd.getName(),
-                                               Type.getMethodDescriptor(Type.getType(fmd.getDeclaredType()), Type.getObjectType(classNode.name)),
-                                               null, null);
+            MethodNode getter = new MethodNode(
+                    (field.access & ~Opcodes.ACC_TRANSIENT & ~Opcodes.ACC_VOLATILE)
+                            | Opcodes.ACC_FINAL
+                            | Opcodes.ACC_STATIC,
+                    PRE + "Get" + fmd.getName(),
+                    Type.getMethodDescriptor(Type.getType(fmd.getDeclaredType()), Type.getObjectType(classNode.name)),
+                    null,
+                    null);
             return getter;
         }
 
@@ -5687,10 +5716,8 @@ public class PCEnhancer {
         MethodNode getter = AsmHelper.getMethodNode(classNode, meth).get();
 
         // and a new method which replaces the old one
-        MethodNode newGetter = new MethodNode(getter.access,
-                                              meth.getName(),
-                                              Type.getMethodDescriptor(meth),
-                                              null, null);
+        MethodNode newGetter =
+                new MethodNode(getter.access, meth.getName(), Type.getMethodDescriptor(meth), null, null);
 
         getter.name = PRE + meth.getName();
         getter.access = (getter.access & ~Opcodes.ACC_PUBLIC & ~Opcodes.ACC_PRIVATE) | Opcodes.ACC_PROTECTED;
@@ -5702,7 +5729,6 @@ public class PCEnhancer {
 
         return newGetter;
     }
-
 
     /**
      * move the annotations over from the original method to the other method
@@ -5729,28 +5755,29 @@ public class PCEnhancer {
                     .filter(f -> f.name.equals(fmd.getName()))
                     .findFirst()
                     .get();
-            MethodNode setter = new MethodNode((field.access & ~Opcodes.ACC_TRANSIENT & ~Opcodes.ACC_VOLATILE)
-                                                       | Opcodes.ACC_FINAL | Opcodes.ACC_STATIC,
-                                               PRE + "Set" + fmd.getName(),
-                                               Type.getMethodDescriptor(Type.VOID_TYPE,
-                                                                        Type.getType(getType(_meta)),
-                                                                        Type.getType(fmd.getDeclaredType())),
-                                               null, null);
+            MethodNode setter = new MethodNode(
+                    (field.access & ~Opcodes.ACC_TRANSIENT & ~Opcodes.ACC_VOLATILE)
+                            | Opcodes.ACC_FINAL
+                            | Opcodes.ACC_STATIC,
+                    PRE + "Set" + fmd.getName(),
+                    Type.getMethodDescriptor(
+                            Type.VOID_TYPE, Type.getType(getType(_meta)), Type.getType(fmd.getDeclaredType())),
+                    null,
+                    null);
 
             return setter;
         }
 
         // property access:
         // change the user's setter method to a new name and create a new method with the old name
-        final MethodNode setter = AsmHelper.getMethodNode(classNode, getSetterName(fmd), void.class, fmd.getDeclaredType()).get();
+        final MethodNode setter = AsmHelper.getMethodNode(
+                        classNode, getSetterName(fmd), void.class, fmd.getDeclaredType())
+                .get();
 
         final String setterName = setter.name;
 
         // and a new method which replaces the old one
-        MethodNode newSetter = new MethodNode(setter.access,
-                                              setterName,
-                                              setter.desc,
-                                              null, null);
+        MethodNode newSetter = new MethodNode(setter.access, setterName, setter.desc, null, null);
 
         setter.name = PRE + setterName;
         setter.access = (setter.access & ~Opcodes.ACC_PRIVATE & ~Opcodes.ACC_PUBLIC) | Opcodes.ACC_PROTECTED;
@@ -5763,10 +5790,12 @@ public class PCEnhancer {
     }
 
     private void addGetEnhancementContractVersionMethod(ClassNodeTracker cnt) {
-        MethodNode methodNode = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               PRE + "GetEnhancementContractVersion",
-                                               Type.getMethodDescriptor(Type.INT_TYPE),
-                                               null, null);
+        MethodNode methodNode = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "GetEnhancementContractVersion",
+                Type.getMethodDescriptor(Type.INT_TYPE),
+                null,
+                null);
         methodNode.instructions.add(AsmHelper.getLoadConstantInsn(ENHANCER_VERSION));
         methodNode.instructions.add(new InsnNode(Opcodes.IRETURN));
         cnt.getClassNode().methods.add(methodNode);
@@ -5827,9 +5856,9 @@ public class PCEnhancer {
         Options opts = new Options();
         args = opts.setFromCmdLine(args);
         if (!run(args, opts)) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.err.println(_loc.get("enhance-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -5838,38 +5867,30 @@ public class PCEnhancer {
      * the persistence units defined in the resource to parse.
      */
     public static boolean run(final String[] args, Options opts) {
-        return Configurations.runAgainstAllAnchors(opts,
-                                                   opts1 -> {
-                                                       OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
-                                                       try {
-                                                           return run(conf, args, opts1);
-                                                       }
-                                                       finally {
-                                                           conf.close();
-                                                       }
-                                                   });
+        return Configurations.runAgainstAllAnchors(opts, opts1 -> {
+            OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
+            try {
+                return run(conf, args, opts1);
+            } finally {
+                conf.close();
+            }
+        });
     }
 
     /**
      * Run the tool. Returns false if invalid options given.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-                              Options opts)
-            throws IOException {
+    public static boolean run(OpenJPAConfiguration conf, String[] args, Options opts) throws IOException {
         Flags flags = new Flags();
-        flags.directory = Files.getFile(opts.removeProperty("directory", "d",
-                                                            null), null);
-        flags.addDefaultConstructor = opts.removeBooleanProperty
-                ("addDefaultConstructor", "adc", flags.addDefaultConstructor);
-        flags.tmpClassLoader = opts.removeBooleanProperty
-                ("tmpClassLoader", "tcl", flags.tmpClassLoader);
-        flags.enforcePropertyRestrictions = opts.removeBooleanProperty
-                ("enforcePropertyRestrictions", "epr",
-                 flags.enforcePropertyRestrictions);
+        flags.directory = Files.getFile(opts.removeProperty("directory", "d", null), null);
+        flags.addDefaultConstructor =
+                opts.removeBooleanProperty("addDefaultConstructor", "adc", flags.addDefaultConstructor);
+        flags.tmpClassLoader = opts.removeBooleanProperty("tmpClassLoader", "tcl", flags.tmpClassLoader);
+        flags.enforcePropertyRestrictions =
+                opts.removeBooleanProperty("enforcePropertyRestrictions", "epr", flags.enforcePropertyRestrictions);
 
         // for unit testing
-        BytecodeWriter writer = (BytecodeWriter) opts.get(
-                PCEnhancer.class.getName() + "#bytecodeWriter");
+        BytecodeWriter writer = (BytecodeWriter) opts.get(PCEnhancer.class.getName() + "#bytecodeWriter");
 
         Configurations.populateConfiguration(conf, opts);
         return run(conf, args, flags, null, writer, null);
@@ -5878,16 +5899,19 @@ public class PCEnhancer {
     /**
      * Enhance the given classes.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-                              Flags flags, MetaDataRepository repos, BytecodeWriter writer,
-                              ClassLoader loader)
+    public static boolean run(
+            OpenJPAConfiguration conf,
+            String[] args,
+            Flags flags,
+            MetaDataRepository repos,
+            BytecodeWriter writer,
+            ClassLoader loader)
             throws IOException {
         if (loader == null) {
-            loader = conf.getClassResolverInstance().
-                    getClassLoader(PCEnhancer.class, null);
+            loader = conf.getClassResolverInstance().getClassLoader(PCEnhancer.class, null);
         }
         if (flags.tmpClassLoader) {
-        	loader = new TemporaryClassLoader(loader);
+            loader = new TemporaryClassLoader(loader);
         }
 
         if (repos == null) {
@@ -5903,10 +5927,9 @@ public class PCEnhancer {
                 log.warn(_loc.get("no-class-to-enhance"));
                 return false;
             }
-        }
-        else {
-            ClassArgParser cap = conf.getMetaDataRepositoryInstance().
-                    getMetaDataFactory().newClassArgParser();
+        } else {
+            ClassArgParser cap =
+                    conf.getMetaDataRepositoryInstance().getMetaDataFactory().newClassArgParser();
             cap.setClassLoader(loader);
             classes = new HashSet();
             for (String arg : args) {
@@ -5927,8 +5950,7 @@ public class PCEnhancer {
 
             if (o instanceof String) {
                 cnt = project.loadClass((String) o, loader);
-            }
-            else {
+            } else {
                 cnt = project.loadClass((Class) o);
             }
             enhancer = new PCEnhancer(conf, cnt, repos, loader);
@@ -5942,17 +5964,14 @@ public class PCEnhancer {
                 if (log.isTraceEnabled()) {
                     log.trace(_loc.get("enhance-norun"));
                 }
-            }
-            else if (status == ENHANCE_INTERFACE) {
+            } else if (status == ENHANCE_INTERFACE) {
                 if (log.isTraceEnabled()) {
                     log.trace(_loc.get("enhance-interface"));
                 }
-            }
-            else if (status == ENHANCE_AWARE) {
+            } else if (status == ENHANCE_AWARE) {
                 persAwareClasses.add(o);
                 enhancer.record();
-            }
-            else {
+            } else {
                 enhancer.record();
             }
             project.clear();
@@ -5984,10 +6003,12 @@ public class PCEnhancer {
     }
 
     private void addGetIDOwningClass() {
-        MethodNode idOCMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                             PRE + "GetIDOwningClass",
-                                             Type.getMethodDescriptor(Type.getType(Class.class)),
-                                             null, null);
+        MethodNode idOCMeth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                PRE + "GetIDOwningClass",
+                Type.getMethodDescriptor(Type.getType(Class.class)),
+                null,
+                null);
         pc.getClassNode().methods.add(idOCMeth);
 
         idOCMeth.instructions.add(AsmHelper.getLoadConstantInsn(getType(_meta)));
@@ -6013,8 +6034,9 @@ public class PCEnhancer {
             return false;
         }
         if (pc.pcGetEnhancementContractVersion() < PCEnhancer.ENHANCER_VERSION) {
-            log.info(_loc.get("down-level-enhanced-entity", new Object[]{cls.getName(),
-                    pc.pcGetEnhancementContractVersion(), PCEnhancer.ENHANCER_VERSION}));
+            log.info(_loc.get(
+                    "down-level-enhanced-entity",
+                    new Object[] {cls.getName(), pc.pcGetEnhancementContractVersion(), PCEnhancer.ENHANCER_VERSION}));
             return true;
         }
         return false;
@@ -6057,8 +6079,7 @@ public class PCEnhancer {
             Method setter = Reflection.findSetter(oidType, name, false);
             if (setter == null || !Modifier.isPublic(setter.getModifiers())) {
                 pkFields.add(i);
-            }
-            else {
+            } else {
                 return null;
             }
         }
@@ -6075,9 +6096,8 @@ public class PCEnhancer {
      */
     private int[] getIdClassConstructorParmOrder(Class<?> oidType, List<Integer> pkfields, FieldMetaData[] fmds) {
         final ClassNode classNode = AsmHelper.readClassNode(oidType);
-        final List<MethodNode> cts = classNode.methods.stream()
-                .filter(m -> "<init>".equals(m.name))
-                .collect(Collectors.toList());
+        final List<MethodNode> cts =
+                classNode.methods.stream().filter(m -> "<init>".equals(m.name)).collect(Collectors.toList());
 
         if (cts.isEmpty()) {
             return null;
@@ -6123,8 +6143,7 @@ public class PCEnhancer {
                                 parmOrder[parmOrderIndex] = fieldNum;
                                 parmOrderIndex++;
                             }
-                        }
-                        else {
+                        } else {
                             // Some other instruction found. can't make a determination of which local/parm
                             // is being used on the putfield.
                             break;

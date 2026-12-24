@@ -46,10 +46,7 @@ class TestMixedLockManagerNonVersion extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployeeNonVersion.class
-            , "openjpa.LockManager", "mixed"
-            , "openjpa.Optimistic", "false"
-        );
+        setUp(LockEmployeeNonVersion.class, "openjpa.LockManager", "mixed", "openjpa.Optimistic", "false");
         commonSetUp();
     }
 
@@ -72,8 +69,7 @@ class TestMixedLockManagerNonVersion extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
 
         em.getTransaction().begin();
-        LockEmployeeNonVersion emp = em.find(LockEmployeeNonVersion.class, 1,
-            lockMode);
+        LockEmployeeNonVersion emp = em.find(LockEmployeeNonVersion.class, 1, lockMode);
         assertNotNull(emp);
         String lastLastName = emp.getLastName();
         em.getTransaction().commit();
@@ -186,8 +182,7 @@ class TestMixedLockManagerNonVersion extends SQLListenerTestCase {
     }
 
     protected void commonSetUp() {
-        empTableName = getMapping(LockEmployeeNonVersion.class).getTable()
-            .getFullName();
+        empTableName = getMapping(LockEmployeeNonVersion.class).getTable().getFullName();
 
         cleanupDB();
 
@@ -222,7 +217,7 @@ class TestMixedLockManagerNonVersion extends SQLListenerTestCase {
             em.createQuery("delete from " + empTableName).executeUpdate();
 
             em.getTransaction().commit();
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         } finally {
             if (em != null && em.isOpen()) {

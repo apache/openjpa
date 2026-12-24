@@ -44,23 +44,19 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class VersionMappingInfo
-    extends MappingInfo {
+public class VersionMappingInfo extends MappingInfo {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-    	(VersionMappingInfo.class);
+    private static final Localizer _loc = Localizer.forPackage(VersionMappingInfo.class);
     /**
      * Return the columns set for this version, based on the given templates.
      */
-    public Column[] getColumns(Version version, Column[] templates,
-        boolean adapt) {
-    	if (spansMultipleTables(templates))
-    		return getMultiTableColumns(version, templates, adapt);
+    public Column[] getColumns(Version version, Column[] templates, boolean adapt) {
+        if (spansMultipleTables(templates)) {
+            return getMultiTableColumns(version, templates, adapt);
+        }
         Table table = getSingleTable(version, templates);
-        version.getMappingRepository().getMappingDefaults().populateColumns
-            (version, table, templates);
+        version.getMappingRepository().getMappingDefaults().populateColumns(version, table, templates);
         return createColumns(version, null, templates, table, adapt);
     }
 
@@ -68,41 +64,39 @@ public class VersionMappingInfo
      * Return the columns set for this version when the columns are spread
      * across multiple tables.
      */
-    public Column[] getMultiTableColumns(Version vers, Column[] templates,
-            boolean adapt) {
-    	Table primaryTable = vers.getClassMapping().getTable();
-    	List<DBIdentifier> secondaryTableNames = Arrays.asList(vers
-                .getClassMapping().getMappingInfo().getSecondaryTableIdentifiers());
+    public Column[] getMultiTableColumns(Version vers, Column[] templates, boolean adapt) {
+        Table primaryTable = vers.getClassMapping().getTable();
+        List<DBIdentifier> secondaryTableNames =
+                Arrays.asList(vers.getClassMapping().getMappingInfo().getSecondaryTableIdentifiers());
         Map<Table, List<Column>> assign = new LinkedHashMap<>();
-    	for (Column col : templates) {
-    	    DBIdentifier tableName = col.getTableIdentifier();
-    	    Table table;
-    		if (DBIdentifier.isEmpty(tableName)
-    		  || tableName.equals(primaryTable.getIdentifier())) {
-    			table = primaryTable;
-    		} else if (secondaryTableNames.contains(tableName)) {
-    			table = primaryTable.getSchema().getTable(tableName);
-    		} else {
-                throw new UserException(_loc.get("bad-version-column-table",
-    					col.getIdentifier().toString(), tableName));
-    		}
-    		if (!assign.containsKey(table))
-    			assign.put(table, new ArrayList<>());
-    		assign.get(table).add(col);
-    	}
-    	MappingDefaults def = vers.getMappingRepository().getMappingDefaults();
-    	List<Column> result = new ArrayList<>();
+        for (Column col : templates) {
+            DBIdentifier tableName = col.getTableIdentifier();
+            Table table;
+            if (DBIdentifier.isEmpty(tableName) || tableName.equals(primaryTable.getIdentifier())) {
+                table = primaryTable;
+            } else if (secondaryTableNames.contains(tableName)) {
+                table = primaryTable.getSchema().getTable(tableName);
+            } else {
+                throw new UserException(
+                        _loc.get("bad-version-column-table", col.getIdentifier().toString(), tableName));
+            }
+            if (!assign.containsKey(table)) {
+                assign.put(table, new ArrayList<>());
+            }
+            assign.get(table).add(col);
+        }
+        MappingDefaults def = vers.getMappingRepository().getMappingDefaults();
+        List<Column> result = new ArrayList<>();
 
-        Set<Map.Entry<Table,List<Column>>> assignSet = assign.entrySet();
-        for (Map.Entry<Table,List<Column>> assignEntry : assignSet) {
+        Set<Map.Entry<Table, List<Column>>> assignSet = assign.entrySet();
+        for (Map.Entry<Table, List<Column>> assignEntry : assignSet) {
             Table table = assignEntry.getKey();
             List<Column> cols = assignEntry.getValue();
             Column[] partTemplates = cols.toArray(new Column[cols.size()]);
             def.populateColumns(vers, table, partTemplates);
-            result.addAll(Arrays.asList(createColumns(vers, null, partTemplates,
-    				table, adapt)));
-    	}
-    	return result.toArray(new Column[result.size()]);
+            result.addAll(Arrays.asList(createColumns(vers, null, partTemplates, table, adapt)));
+        }
+        return result.toArray(new Column[result.size()]);
     }
 
     /**
@@ -110,9 +104,9 @@ public class VersionMappingInfo
      */
     public Index getIndex(Version version, Column[] cols, boolean adapt) {
         Index idx = null;
-        if (cols.length > 0)
-            idx = version.getMappingRepository().getMappingDefaults().
-                getIndex(version, cols[0].getTable(), cols);
+        if (cols.length > 0) {
+            idx = version.getMappingRepository().getMappingDefaults().getIndex(version, cols[0].getTable(), cols);
+        }
         return createIndex(version, null, idx, cols, adapt);
     }
 
@@ -130,9 +124,9 @@ public class VersionMappingInfo
         syncColumns(version, cols, false);
         syncIndex(version, version.getIndex());
 
-        if (version.getStrategy() == null
-            || version.getStrategy() instanceof SuperclassVersionStrategy)
+        if (version.getStrategy() == null || version.getStrategy() instanceof SuperclassVersionStrategy) {
             return;
+        }
 
         // explicit version strategy if:
         // - unmapped class and version mapped
@@ -140,34 +134,34 @@ public class VersionMappingInfo
         // - mapped subclass that doesn't rely on superclass version
         String strat = version.getStrategy().getAlias();
         if ((!cls.isMapped() && !NoneVersionStrategy.ALIAS.equals(strat))
-            || (cls.isMapped()
-            && cls.getJoinablePCSuperclassMapping() == null))
+                || (cls.isMapped() && cls.getJoinablePCSuperclassMapping() == null)) {
             setStrategy(strat);
+        }
     }
 
     /**
      * Affirms if the given columns belong to more than one tables.
      */
     boolean spansMultipleTables(Column[] cols) {
-    	if (cols == null || cols.length <= 1)
-    		return false;
-    	Set<DBIdentifier> tables = new HashSet<>();
-    	for (Column col : cols)
-    		if (tables.add(col.getTableIdentifier()) && tables.size() > 1)
-    			return true;
-    	return false;
+        if (cols == null || cols.length <= 1) {
+            return false;
+        }
+        Set<DBIdentifier> tables = new HashSet<>();
+        for (Column col : cols) {
+            if (tables.add(col.getTableIdentifier()) && tables.size() > 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Gets the table where this version columns are mapped.
      */
     private Table getSingleTable(Version version, Column[] cols) {
-    	if (cols == null || cols.length == 0
-    	 || DBIdentifier.isEmpty(cols[0].getTableIdentifier()))
-    		return version.getClassMapping().getTable();
-    	return version.getClassMapping().getTable().getSchema()
-    		.getTable(cols[0].getTableIdentifier());
+        if (cols == null || cols.length == 0 || DBIdentifier.isEmpty(cols[0].getTableIdentifier())) {
+            return version.getClassMapping().getTable();
+        }
+        return version.getClassMapping().getTable().getSchema().getTable(cols[0].getTableIdentifier());
     }
-
-
 }

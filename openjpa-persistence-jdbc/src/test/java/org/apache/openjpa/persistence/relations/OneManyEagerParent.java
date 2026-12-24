@@ -38,15 +38,13 @@ public class OneManyEagerParent {
 
     private String name;
 
-    @OneToMany(mappedBy="parent", fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "parent", fetch = FetchType.EAGER)
     @OrderBy("name ASC")
-    private List<OneManyLazyChild> lazychildren =
-        new ArrayList<>();
+    private List<OneManyLazyChild> lazychildren = new ArrayList<>();
 
-    @OneToMany(mappedBy="parent", fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "parent", fetch = FetchType.EAGER)
     @OrderBy("name ASC")
-    private List<OneManyEagerChild> eagerchildren =
-        new ArrayList<>();
+    private List<OneManyEagerChild> eagerchildren = new ArrayList<>();
 
     @Version
     private Integer optLock;

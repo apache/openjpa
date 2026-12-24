@@ -26,15 +26,16 @@ import jakarta.persistence.Transient;
 public class MixedMappingLocationEmbeddedId implements Serializable {
     @Transient
     private static final long serialVersionUID = 1L;
+
     @Basic
     private int id;
+
     @Basic
     private String country;
 
     private String basic10;
 
-    public MixedMappingLocationEmbeddedId() {
-    }
+    public MixedMappingLocationEmbeddedId() {}
 
     public int getId() {
         return id;

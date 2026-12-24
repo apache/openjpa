@@ -52,8 +52,7 @@ public class NestedSubqueryOwner {
     @OneToMany(mappedBy = "parent")
     private Set<NestedSubqueryOwner> children = new HashSet<>();
 
-    public NestedSubqueryOwner() {
-    }
+    public NestedSubqueryOwner() {}
 
     public NestedSubqueryOwner(long id, String name, String... tags) {
         this.id = id;

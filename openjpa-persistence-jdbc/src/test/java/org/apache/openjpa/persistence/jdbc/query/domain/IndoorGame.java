@@ -31,13 +31,13 @@ import jakarta.persistence.Entity;
 
 @Entity
 public class IndoorGame extends Game {
-	private int nPlayer;
+    private int nPlayer;
 
-	public int getPlayer() {
-		return nPlayer;
-	}
+    public int getPlayer() {
+        return nPlayer;
+    }
 
-	public void setPlayer(int n) {
-		this.nPlayer = n;
-	}
+    public void setPlayer(int n) {
+        this.nPlayer = n;
+    }
 }

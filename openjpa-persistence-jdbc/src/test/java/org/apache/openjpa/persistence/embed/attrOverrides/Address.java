@@ -25,16 +25,22 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ADR_AO")
+@Table(name = "ADR_AO")
 public class Address {
-    @Id int id;
+    @Id
+    int id;
+
     @Column(length = 20)
     protected String street;
+
     @Column(length = 20)
     protected String city;
+
     @Column(length = 20)
     protected String state;
-    @Embedded protected Zipcode zipcode;
+
+    @Embedded
+    protected Zipcode zipcode;
 
     public int getId() {
         return id;
@@ -69,33 +75,46 @@ public class Address {
     }
 
     public Zipcode getZipcode() {
-    	return zipcode;
+        return zipcode;
     }
 
     public void setZipcode(Zipcode zipcode) {
-    	this.zipcode = zipcode;
+        this.zipcode = zipcode;
     }
 
-	@Override
+    @Override
     public boolean equals(Object o) {
-		if (o == this) return true;
-		if (!(o instanceof Address)) return false;
-		Address a = (Address) o;
-		if (!city.equals(a.city)) return false;
-		if (!state.equals(a.state)) return false;
-		if (!street.equals(a.street)) return false;
-		if (zipcode != null && !zipcode.equals(a.zipcode)) return false;
-		return true;
-	}
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof Address)) {
+            return false;
+        }
+        Address a = (Address) o;
+        if (!city.equals(a.city)) {
+            return false;
+        }
+        if (!state.equals(a.state)) {
+            return false;
+        }
+        if (!street.equals(a.street)) {
+            return false;
+        }
+        if (zipcode != null && !zipcode.equals(a.zipcode)) {
+            return false;
+        }
+        return true;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		int ret = 0;
-		ret = ret + 31 * city.hashCode();
-		ret = ret + 31 * state.hashCode();
-		ret = ret + 31 * street.hashCode();
-		if (zipcode != null)
-		    ret = ret + 31 * zipcode.hashCode();
-		return ret;
-	}
+        int ret = 0;
+        ret += 31 * city.hashCode();
+        ret += 31 * state.hashCode();
+        ret += 31 * street.hashCode();
+        if (zipcode != null) {
+            ret += 31 * zipcode.hashCode();
+        }
+        return ret;
+    }
 }

@@ -57,8 +57,10 @@ class TestTimeParameterPrecision extends SingleEMFTestCase {
     @Test
     void findByLocalTime() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery("SELECT e.id FROM Java8TimeTypes e WHERE e.localTimeField = :t",
-                Integer.class).setParameter("t", TIME).getResultList();
+            List<Integer> ids = em.createQuery(
+                            "SELECT e.id FROM Java8TimeTypes e WHERE e.localTimeField = :t", Integer.class)
+                    .setParameter("t", TIME)
+                    .getResultList();
             assertEquals(List.of(1), ids);
         }
     }
@@ -66,8 +68,10 @@ class TestTimeParameterPrecision extends SingleEMFTestCase {
     @Test
     void findByOffsetTime() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<Integer> ids = em.createQuery("SELECT e.id FROM Java8TimeTypes e WHERE e.offsetTimeField = :t",
-                Integer.class).setParameter("t", OFFSET_TIME).getResultList();
+            List<Integer> ids = em.createQuery(
+                            "SELECT e.id FROM Java8TimeTypes e WHERE e.offsetTimeField = :t", Integer.class)
+                    .setParameter("t", OFFSET_TIME)
+                    .getResultList();
             assertEquals(List.of(1), ids);
         }
     }

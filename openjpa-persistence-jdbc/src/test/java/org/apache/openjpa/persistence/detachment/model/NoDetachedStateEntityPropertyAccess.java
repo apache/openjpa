@@ -27,39 +27,39 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="PropertyAccessNoDetachedState")
+@Table(name = "PropertyAccessNoDetachedState")
 public class NoDetachedStateEntityPropertyAccess {
-	int id;
-	int version;
-	String string;
-	public NoDetachedStateEntityPropertyAccess(){
+    int id;
+    int version;
+    String string;
 
-	}
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	public int getId() {
-		return id;
-	}
+    public NoDetachedStateEntityPropertyAccess() {}
 
-	public void setId(int id) {
-		this.id = id;
-	}
-	@Version
-	public int getVersion() {
-		return version;
-	}
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    public int getId() {
+        return id;
+    }
 
-	public void setVersion(int version) {
-		this.version = version;
-	}
-	@Basic
-	public String getString() {
-		return string;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public void setString(String string) {
-		this.string = string;
-	}
+    @Version
+    public int getVersion() {
+        return version;
+    }
 
+    public void setVersion(int version) {
+        this.version = version;
+    }
 
+    @Basic
+    public String getString() {
+        return string;
+    }
+
+    public void setString(String string) {
+        this.string = string;
+    }
 }

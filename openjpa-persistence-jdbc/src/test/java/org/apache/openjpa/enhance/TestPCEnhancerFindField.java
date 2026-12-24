@@ -32,15 +32,17 @@ public class TestPCEnhancerFindField {
     private String field;
 
     public String myMethod() {
-        if (Math.abs(1) == 1)
+        if (Math.abs(1) == 1) {
             return field;
-        else
+        } else {
             return field;
+        }
     }
 
     @Test
     void pCEnhancerFindField() throws Exception {
-        ClassNode classNode = AsmHelper.readClassNode(this.getClass().getClassLoader(), TestPCEnhancerFindField.class.getName());
+        ClassNode classNode =
+                AsmHelper.readClassNode(this.getClass().getClassLoader(), TestPCEnhancerFindField.class.getName());
 
         Method meth = TestPCEnhancerFindField.class.getMethod("myMethod");
 

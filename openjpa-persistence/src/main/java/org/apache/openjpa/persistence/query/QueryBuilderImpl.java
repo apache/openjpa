@@ -30,54 +30,54 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
  *
  */
 public class QueryBuilderImpl implements OpenJPAQueryBuilder {
-	private final OpenJPAEntityManagerFactorySPI _emf;
+    private final OpenJPAEntityManagerFactorySPI _emf;
 
-	public QueryBuilderImpl(OpenJPAEntityManagerFactorySPI emf) {
-		_emf = emf;
-	}
+    public QueryBuilderImpl(OpenJPAEntityManagerFactorySPI emf) {
+        _emf = emf;
+    }
 
-	/**
-	 * Creates a QueryDefinition without a domain.
-	 */
-	@Override
+    /**
+     * Creates a QueryDefinition without a domain.
+     */
+    @Override
     public QueryDefinition createQueryDefinition() {
-		return new QueryDefinitionImpl(this);
-	}
+        return new QueryDefinitionImpl(this);
+    }
 
-	/**
-	 * Creates a QueryDefinition with given class as domain.
-	 */
-	@Override
+    /**
+     * Creates a QueryDefinition with given class as domain.
+     */
+    @Override
     public DomainObject createQueryDefinition(Class root) {
-		return new QueryDefinitionImpl(this).addRoot(root);
-	}
+        return new QueryDefinitionImpl(this).addRoot(root);
+    }
 
-	/**
-	 * Creates a QueryDefinition that can be used a correlated subquery
-	 * with the given path as domain.
-	 */
-	@Override
+    /**
+     * Creates a QueryDefinition that can be used a correlated subquery
+     * with the given path as domain.
+     */
+    @Override
     public DomainObject createSubqueryDefinition(PathExpression path) {
-		return new QueryDefinitionImpl(this).addSubqueryRoot(path);
-	}
+        return new QueryDefinitionImpl(this).addSubqueryRoot(path);
+    }
 
-	@Override
+    @Override
     public String toJPQL(QueryDefinition query) {
-		MetaDataRepository repos = _emf.getConfiguration()
-			.getMetaDataRepositoryInstance();
-		AliasContext ctx = new AliasContext(repos);
-		if (query instanceof AbstractDomainObject)
-            return ((AbstractDomainObject)query).getOwner().asExpression(ctx);
-		return ((QueryDefinitionImpl)query).asExpression(ctx);
-	}
+        MetaDataRepository repos = _emf.getConfiguration().getMetaDataRepositoryInstance();
+        AliasContext ctx = new AliasContext(repos);
+        if (query instanceof AbstractDomainObject) {
+            return ((AbstractDomainObject) query).getOwner().asExpression(ctx);
+        }
+        return ((QueryDefinitionImpl) query).asExpression(ctx);
+    }
 
-	@Override
+    @Override
     public QueryDefinition createQueryDefinition(String jpql) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public QueryDefinition createQueryDefinition(Query jpql) {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 }

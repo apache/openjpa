@@ -65,8 +65,7 @@ public class TestPessimisticLocking extends BaseKernelTest {
      */
     protected OpenJPAEntityManager getLockingPM() {
         OpenJPAEntityManager pm = _factory.createEntityManager();
-        ((JDBCFetchPlan) pm.getFetchPlan())
-            .setSubclassFetchMode(FetchMode.NONE);
+        ((JDBCFetchPlan) pm.getFetchPlan()).setSubclassFetchMode(FetchMode.NONE);
         return pm;
     }
 
@@ -126,8 +125,7 @@ public class TestPessimisticLocking extends BaseKernelTest {
      * @param useReentrantLock true if we want to synchronize on a lock instead
      * of relying on the data store (used for validating the test case).
      */
-    public void pessimisticLockingTest(boolean useReentrantLock)
-        throws Throwable {
+    public void pessimisticLockingTest(boolean useReentrantLock) throws Throwable {
         if (skipTest()) {
             return;
         }
@@ -135,8 +133,9 @@ public class TestPessimisticLocking extends BaseKernelTest {
         long timeout = System.currentTimeMillis() + (60 * 5 * 1000);
 
         ReentrantLock lock = null;
-        if (useReentrantLock)
+        if (useReentrantLock) {
             lock = new ReentrantLock();
+        }
 
         TestThread t1 = new TestThread(lock);
         TestThread t2 = new TestThread(lock);
@@ -146,45 +145,44 @@ public class TestPessimisticLocking extends BaseKernelTest {
         getLog().trace("started thread");
 
         // wait for threads to die or timeout
-        while ((t1.isAlive() || t2.isAlive())
-            && System.currentTimeMillis() < timeout) {
+        while ((t1.isAlive() || t2.isAlive()) && System.currentTimeMillis() < timeout) {
             Thread.sleep(1000);
-            getLog().trace(
-                "thread waiting for completion ("
-                    + (timeout - System.currentTimeMillis())
-                    + " ms left)");
+            getLog().trace("thread waiting for completion (" + (timeout - System.currentTimeMillis()) + " ms left)");
         }
 
         getLog().trace("checking if thread is alive");
+        // spotless:off
         System.out.flush();
+        // spotless:on
 
         if (t1.isAlive() || t2.isAlive()) {
             getLog().trace("thread is still alive");
+            // spotless:off
             System.out.flush();
+            // spotless:on
 
             // do out best to clean them up
             try {
                 t1.interrupt();
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
             }
             try {
                 t2.interrupt();
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
             }
 
-            throw new Exception("Thread did not complete after timeout ("
-                + timeout + "): possible deadlock");
+            throw new Exception("Thread did not complete after timeout (" + timeout + "): possible deadlock");
         }
 
         getLog().trace("checking exception for t1");
-        if (t1.exception != null)
+        if (t1.exception != null) {
             throw t1.exception;
+        }
 
         getLog().trace("checking exception for t2");
-        if (t2.exception != null)
+        if (t2.exception != null) {
             throw t2.exception;
+        }
 
         getLog().trace("verifying pessimistic locking worked...");
         OpenJPAEntityManager pm = getLockingPM();
@@ -220,55 +218,44 @@ public class TestPessimisticLocking extends BaseKernelTest {
 
         @Override
         public synchronized void run() {
-            getLog().trace(
-                Thread.currentThread().getName()
-                    + ": starting update thread");
+            getLog().trace(Thread.currentThread().getName() + ": starting update thread");
             try {
                 for (int i = 0; i < 10; i++) {
-                    if (_lock != null)
+                    if (_lock != null) {
                         _lock.lock();
+                    }
 
                     try {
                         _pm.setOptimistic(false);
                         startTx(_pm);
-                        RuntimeTest1 a = (RuntimeTest1) _pm.find(
-                            RuntimeTest1.class, _id);
-                        getLog().trace(
-                            Thread.currentThread().getName()
-                                + ": obtained and locked: " + a);
+                        RuntimeTest1 a = (RuntimeTest1) _pm.find(RuntimeTest1.class, _id);
+                        getLog().trace(Thread.currentThread().getName() + ": obtained and locked: " + a);
                         Thread.yield();
                         super.wait(50);
-                        getLog().trace(
-                            Thread.currentThread().getName()
-                                + ": updating age from "
-                                + a.getIntField1());
+                        getLog().trace(Thread.currentThread().getName() + ": updating age from " + a.getIntField1());
                         a.setIntField1(a.getIntField1() + 1);
-                        getLog().trace(
-                            Thread.currentThread().getName()
-                                + ": committed update");
+                        getLog().trace(Thread.currentThread().getName() + ": committed update");
                         try {
                             _pm.flush();
                             endTx(_pm);
-                        }
-                        catch (Exception ex) {
+                        } catch (Exception ex) {
                             throw new org.apache.openjpa.util.UserException(
-                                "Optimistic lock probably failed after "
-                                    + i + " iterations ("
-                                    + Thread.currentThread().getName()
-                                    + ")", ex);
+                                    "Optimistic lock probably failed after "
+                                            + i + " iterations ("
+                                            + Thread.currentThread().getName()
+                                            + ")",
+                                    ex);
                         }
                         Thread.yield();
-                    }
-                    finally {
-                        if (_lock != null)
+                    } finally {
+                        if (_lock != null) {
                             _lock.unlock();
+                        }
                     }
                 }
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 exception = e;
             }
         }
     }
-
 }

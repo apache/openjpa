@@ -43,12 +43,9 @@ class TestDerivedIdentity extends SingleEMFTestCase {
         } catch (PersistenceException e) {
             fail("Wrong exception");
         } catch (ArgumentException e) {
-            //Correct exception is thrown:
-            //"org.apache.openjpa.persistence.enhance.identity.Dependent5a.emp" defines a target of "xFIRSTNAME"
-            //for column "FIRSTNAME", but that target does not exist in table "Employee5".
+            // Correct exception is thrown:
+            // "org.apache.openjpa.persistence.enhance.identity.Dependent5a.emp" defines a target of "xFIRSTNAME"
+            // for column "FIRSTNAME", but that target does not exist in table "Employee5".
         }
-
-
     }
-
 }

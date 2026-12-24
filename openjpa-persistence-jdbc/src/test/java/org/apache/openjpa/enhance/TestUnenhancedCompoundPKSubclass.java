@@ -25,25 +25,23 @@ class TestUnenhancedCompoundPKSubclass extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedCompoundPKFieldAccessSuperclass.class,
-            UnenhancedCompoundPKFieldAccessSubclass.class, CLEAR_TABLES);
+        setUp(
+                UnenhancedCompoundPKFieldAccessSuperclass.class,
+                UnenhancedCompoundPKFieldAccessSubclass.class,
+                CLEAR_TABLES);
     }
 
     @Test
     void compoundPKFieldAccessUserDefined() {
-        UnenhancedCompoundPKFieldAccessSuperclass un =
-            new UnenhancedCompoundPKFieldAccessSubclass(17, 31);
-        UnenhancedCompoundPKFieldAccessSuperclass.PK oid =
-            new UnenhancedCompoundPKFieldAccessSuperclass.PK(17, 31);
+        UnenhancedCompoundPKFieldAccessSuperclass un = new UnenhancedCompoundPKFieldAccessSubclass(17, 31);
+        UnenhancedCompoundPKFieldAccessSuperclass.PK oid = new UnenhancedCompoundPKFieldAccessSuperclass.PK(17, 31);
         compoundPKHelper(un, oid, true);
     }
 
     @Test
     void compoundPKFieldAccessOpenJPADefined() {
-        UnenhancedCompoundPKFieldAccessSuperclass un =
-            new UnenhancedCompoundPKFieldAccessSubclass(17, 31);
-        UnenhancedCompoundPKFieldAccessSuperclass.PK oid =
-            new UnenhancedCompoundPKFieldAccessSuperclass.PK(17, 31);
+        UnenhancedCompoundPKFieldAccessSuperclass un = new UnenhancedCompoundPKFieldAccessSubclass(17, 31);
+        UnenhancedCompoundPKFieldAccessSuperclass.PK oid = new UnenhancedCompoundPKFieldAccessSuperclass.PK(17, 31);
         compoundPKHelper(un, oid, false);
     }
 

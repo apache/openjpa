@@ -29,8 +29,7 @@ public class MKTEmbeddedEmployee implements Serializable {
     public String employeeName;
     public int employeeId;
 
-    public MKTEmbeddedEmployee() {
-    }
+    public MKTEmbeddedEmployee() {}
 
     public MKTEmbeddedEmployee(int id, String name) {
         this.employeeId = id;

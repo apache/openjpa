@@ -27,7 +27,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="qual_path_Division")
+@Table(name = "qual_path_Division")
 public class Division {
     @Id
     private int id;

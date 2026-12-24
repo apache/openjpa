@@ -32,8 +32,7 @@ public class CompoundRefEmbeddedTarget {
 
     private String name;
 
-    public CompoundRefEmbeddedTarget() {
-    }
+    public CompoundRefEmbeddedTarget() {}
 
     public CompoundRefEmbeddedTarget(String id1, String id2, String name) {
         this.id = new CompoundRefEmbeddedTargetKey(id1, id2);

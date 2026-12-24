@@ -26,7 +26,7 @@ import jakarta.persistence.MappedSuperclass;
 public abstract class Person {
 
     @Id
-    @GeneratedValue(generator="uuid-type4-hex")
+    @GeneratedValue(generator = "uuid-type4-hex")
     private String id;
 
     private String name;
@@ -50,11 +50,9 @@ public abstract class Person {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Player) {
-            Player player = (Player)obj;
-            return getId().equalsIgnoreCase(player.getId()) &&
-                player.getName().equals(getName());
+            Player player = (Player) obj;
+            return getId().equalsIgnoreCase(player.getId()) && player.getName().equals(getName());
         }
         return false;
     }
-
 }

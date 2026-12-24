@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class IndexOf
-    extends Val {
+class IndexOf extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Val _args;
@@ -49,21 +47,19 @@ class IndexOf
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object str = _val.eval(candidate, orig, ctx, params);
         Object arg = _args.eval(candidate, orig, ctx, params);
         int idx;
         if (arg instanceof Object[]) {
             Object[] args = (Object[]) arg;
-            idx = str.toString().indexOf(args[0].toString(),
-                ((Number) args[1]).intValue() - 1) + 1;
-        } else
+            idx = str.toString().indexOf(args[0].toString(), ((Number) args[1]).intValue() - 1) + 1;
+        } else {
             idx = str.toString().indexOf(arg.toString()) + 1;
+        }
         return idx;
     }
 

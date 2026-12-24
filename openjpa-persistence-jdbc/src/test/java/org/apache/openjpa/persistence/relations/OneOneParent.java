@@ -33,7 +33,7 @@ public class OneOneParent {
 
     private String name;
 
-    @OneToOne(mappedBy="parent")
+    @OneToOne(mappedBy = "parent")
     private OneOneChild child;
 
     @Version

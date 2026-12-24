@@ -35,8 +35,7 @@ import org.apache.openjpa.persistence.FetchPlan;
  * @author Pinaki Poddar
  * @published
  */
-public interface JDBCFetchPlan
-    extends FetchPlan {
+public interface JDBCFetchPlan extends FetchPlan {
 
     /**
      * Eager fetch mode in loading relations.
@@ -116,118 +115,187 @@ public interface JDBCFetchPlan
      */
     JDBCFetchPlan setIsolation(IsolationLevel level);
 
-
     // covariant type support for return vals
 
-    @Override JDBCFetchPlan addFetchGroup(String group);
-    @Override JDBCFetchPlan addFetchGroups(Collection groups);
-    @Override JDBCFetchPlan addFetchGroups(String... groups);
-    @Override JDBCFetchPlan addField(Class cls, String field);
-    @Override JDBCFetchPlan addField(String field);
-    @Override JDBCFetchPlan addFields(Class cls, Collection fields);
-    @Override JDBCFetchPlan addFields(Class cls, String... fields);
-    @Override JDBCFetchPlan addFields(Collection fields);
-    @Override JDBCFetchPlan addFields(String... fields);
-    @Override JDBCFetchPlan clearFetchGroups();
-    @Override JDBCFetchPlan clearFields();
-    @Override JDBCFetchPlan removeFetchGroup(String group);
-    @Override JDBCFetchPlan removeFetchGroups(Collection groups);
-    @Override JDBCFetchPlan removeFetchGroups(String... groups);
-    @Override JDBCFetchPlan removeField(Class cls, String field);
-    @Override JDBCFetchPlan removeField(String field);
-    @Override JDBCFetchPlan removeFields(Class cls, Collection fields);
-    @Override JDBCFetchPlan removeFields(Class cls, String... fields);
-    @Override JDBCFetchPlan removeFields(String... fields);
-    @Override JDBCFetchPlan removeFields(Collection fields);
-    @Override JDBCFetchPlan resetFetchGroups();
-    @Override JDBCFetchPlan setQueryResultCacheEnabled(boolean cache);
-    @Override JDBCFetchPlan setFetchBatchSize(int fetchBatchSize);
-    @Override JDBCFetchPlan setLockTimeout(int timeout);
-    @Override JDBCFetchPlan setMaxFetchDepth(int depth);
-    @Override JDBCFetchPlan setReadLockMode(LockModeType mode);
-    @Override JDBCFetchPlan setWriteLockMode(LockModeType mode);
-    @Override JDBCFetchPlan setQueryTimeout(int timeout);
+    @Override
+    JDBCFetchPlan addFetchGroup(String group);
+
+    @Override
+    JDBCFetchPlan addFetchGroups(Collection groups);
+
+    @Override
+    JDBCFetchPlan addFetchGroups(String... groups);
+
+    @Override
+    JDBCFetchPlan addField(Class cls, String field);
+
+    @Override
+    JDBCFetchPlan addField(String field);
+
+    @Override
+    JDBCFetchPlan addFields(Class cls, Collection fields);
+
+    @Override
+    JDBCFetchPlan addFields(Class cls, String... fields);
+
+    @Override
+    JDBCFetchPlan addFields(Collection fields);
+
+    @Override
+    JDBCFetchPlan addFields(String... fields);
+
+    @Override
+    JDBCFetchPlan clearFetchGroups();
+
+    @Override
+    JDBCFetchPlan clearFields();
+
+    @Override
+    JDBCFetchPlan removeFetchGroup(String group);
+
+    @Override
+    JDBCFetchPlan removeFetchGroups(Collection groups);
+
+    @Override
+    JDBCFetchPlan removeFetchGroups(String... groups);
+
+    @Override
+    JDBCFetchPlan removeField(Class cls, String field);
+
+    @Override
+    JDBCFetchPlan removeField(String field);
+
+    @Override
+    JDBCFetchPlan removeFields(Class cls, Collection fields);
+
+    @Override
+    JDBCFetchPlan removeFields(Class cls, String... fields);
+
+    @Override
+    JDBCFetchPlan removeFields(String... fields);
+
+    @Override
+    JDBCFetchPlan removeFields(Collection fields);
+
+    @Override
+    JDBCFetchPlan resetFetchGroups();
+
+    @Override
+    JDBCFetchPlan setQueryResultCacheEnabled(boolean cache);
+
+    @Override
+    JDBCFetchPlan setFetchBatchSize(int fetchBatchSize);
+
+    @Override
+    JDBCFetchPlan setLockTimeout(int timeout);
+
+    @Override
+    JDBCFetchPlan setMaxFetchDepth(int depth);
+
+    @Override
+    JDBCFetchPlan setReadLockMode(LockModeType mode);
+
+    @Override
+    JDBCFetchPlan setWriteLockMode(LockModeType mode);
+
+    @Override
+    JDBCFetchPlan setQueryTimeout(int timeout);
 
     /**
      * @deprecated use the {@link FetchMode} enum instead.
      */
-    @Deprecated int EAGER_NONE = EagerFetchModes.EAGER_NONE;
+    @Deprecated
+    int EAGER_NONE = EagerFetchModes.EAGER_NONE;
 
     /**
      * @deprecated use the {@link FetchMode} enum instead.
      */
-    @Deprecated int EAGER_JOIN = EagerFetchModes.EAGER_JOIN;
+    @Deprecated
+    int EAGER_JOIN = EagerFetchModes.EAGER_JOIN;
 
     /**
      * @deprecated use the {@link FetchMode} enum instead.
      */
-    @Deprecated int EAGER_PARALLEL = EagerFetchModes.EAGER_PARALLEL;
+    @Deprecated
+    int EAGER_PARALLEL = EagerFetchModes.EAGER_PARALLEL;
 
     /**
      * @deprecated use the {@link LRSSizeAlgorithm} enum instead.
      */
-    @Deprecated int SIZE_UNKNOWN = LRSSizes.SIZE_UNKNOWN;
+    @Deprecated
+    int SIZE_UNKNOWN = LRSSizes.SIZE_UNKNOWN;
 
     /**
      * @deprecated use the {@link LRSSizeAlgorithm} enum instead.
      */
-    @Deprecated int SIZE_LAST = LRSSizes.SIZE_LAST;
+    @Deprecated
+    int SIZE_LAST = LRSSizes.SIZE_LAST;
 
     /**
      * @deprecated use the {@link LRSSizeAlgorithm} enum instead.
      */
-    @Deprecated int SIZE_QUERY = LRSSizes.SIZE_QUERY;
+    @Deprecated
+    int SIZE_QUERY = LRSSizes.SIZE_QUERY;
 
     /**
      * @deprecated use the {@link JoinSyntax} enum instead.
      */
-    @Deprecated int SYNTAX_SQL92 = JoinSyntaxes.SYNTAX_SQL92;
+    @Deprecated
+    int SYNTAX_SQL92 = JoinSyntaxes.SYNTAX_SQL92;
 
     /**
      * @deprecated use the {@link JoinSyntax} enum instead.
      */
-    @Deprecated int SYNTAX_TRADITIONAL =
-        JoinSyntaxes.SYNTAX_TRADITIONAL;
+    @Deprecated
+    int SYNTAX_TRADITIONAL = JoinSyntaxes.SYNTAX_TRADITIONAL;
 
     /**
      * @deprecated use the {@link JoinSyntax} enum instead.
      */
-    @Deprecated int SYNTAX_DATABASE = JoinSyntaxes.SYNTAX_DATABASE;
+    @Deprecated
+    int SYNTAX_DATABASE = JoinSyntaxes.SYNTAX_DATABASE;
 
     /**
      * @deprecated use {@link #setEagerFetchMode(FetchMode)} instead.
      */
-    @Deprecated JDBCFetchPlan setEagerFetchMode(int mode);
+    @Deprecated
+    JDBCFetchPlan setEagerFetchMode(int mode);
 
     /**
      * @deprecated use {@link #setSubclassFetchMode(FetchMode)} instead.
      */
-    @Deprecated JDBCFetchPlan setSubclassFetchMode(int mode);
+    @Deprecated
+    JDBCFetchPlan setSubclassFetchMode(int mode);
 
     /**
      * @deprecated use {@link #setResultSetType(ResultSetType)} instead.
      */
-    @Deprecated JDBCFetchPlan setResultSetType(int mode);
+    @Deprecated
+    JDBCFetchPlan setResultSetType(int mode);
 
     /**
      * @deprecated use {@link #setFetchDirection(FetchDirection)} instead.
      */
-    @Deprecated JDBCFetchPlan setFetchDirection(int direction);
+    @Deprecated
+    JDBCFetchPlan setFetchDirection(int direction);
 
     /**
      * @deprecated use {@link #getLRSSizeAlgorithm()} instead.
      */
-    @Deprecated int getLRSSize();
+    @Deprecated
+    int getLRSSize();
 
     /**
      * @deprecated use {@link #setLRSSizeAlgorithm(LRSSizeAlgorithm)} instead.
      */
-    @Deprecated JDBCFetchPlan setLRSSize(int lrsSizeMode);
+    @Deprecated
+    JDBCFetchPlan setLRSSize(int lrsSizeMode);
 
     /**
      * @deprecated use {@link #setJoinSyntax(JoinSyntax)} instead.
      */
-    @Deprecated JDBCFetchPlan setJoinSyntax(int syntax);
+    @Deprecated
+    JDBCFetchPlan setJoinSyntax(int syntax);
 
     /**
      * Affirms if foreign key for a relation field will be pre-fetched as part of the owning object irrespective of

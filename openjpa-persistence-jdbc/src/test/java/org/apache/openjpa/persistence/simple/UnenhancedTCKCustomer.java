@@ -44,13 +44,14 @@ public class UnenhancedTCKCustomer implements java.io.Serializable {
     private UnenhancedTCKAddress work;
     private UnenhancedTCKCountry country;
 
-    public UnenhancedTCKCustomer() {
-    }
+    public UnenhancedTCKCustomer() {}
 
-    public UnenhancedTCKCustomer(String id, String name,
-                                 UnenhancedTCKAddress home,
-                                 UnenhancedTCKAddress work,
-                                 UnenhancedTCKCountry country) {
+    public UnenhancedTCKCustomer(
+            String id,
+            String name,
+            UnenhancedTCKAddress home,
+            UnenhancedTCKAddress work,
+            UnenhancedTCKCountry country) {
         this.id = id;
         this.name = name;
         this.home = home;

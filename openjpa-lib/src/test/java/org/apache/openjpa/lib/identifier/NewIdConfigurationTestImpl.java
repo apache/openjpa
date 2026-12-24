@@ -64,7 +64,7 @@ public class NewIdConfigurationTestImpl implements IdentifierConfiguration {
 
     @Override
     public <T> IdentifierRule getIdentifierRule(T t) {
-        IdentifierRule r =  _rules.get(t);
+        IdentifierRule r = _rules.get(t);
         if (r == null) {
             return getDefaultIdentifierRule();
         }

@@ -42,8 +42,7 @@ import org.apache.openjpa.util.ImplHelper;
  * @author Patrick Linskey
  * @author Pinaki Poddar
  */
-public class DataCacheManagerImpl
-    implements Closeable, DataCacheManager {
+public class DataCacheManagerImpl implements Closeable, DataCacheManager {
 
     private OpenJPAConfiguration _conf;
     private DataCache _cache = null;
@@ -63,22 +62,24 @@ public class DataCacheManagerImpl
         _conf = conf;
         _cacheable = new ConcurrentHashMap<>();
         _queryCache = (QueryCache) queryCache.instantiate(QueryCache.class, conf);
-        if (_queryCache != null)
+        if (_queryCache != null) {
             _queryCache.initialize(this);
+        }
         _cache = (DataCache) dataCache.instantiate(DataCache.class, conf);
 
-        if (_cache == null)
+        if (_cache == null) {
             return;
+        }
 
         // create helpers before initializing caches
-        if (conf.getDynamicDataStructs())
+        if (conf.getDynamicDataStructs()) {
             _pcGenerator = new DataCachePCDataGenerator(conf);
+        }
         _scheduler = new ClearableScheduler(conf);
 
         _policy = conf.getCacheDistributionPolicyInstance();
 
         _cache.initialize(this);
-
     }
 
     @Override
@@ -99,10 +100,12 @@ public class DataCacheManagerImpl
      */
     @Override
     public DataCache getDataCache(String name, boolean create) {
-        if (name == null || (_cache != null && name.equals(_cache.getName())))
+        if (name == null || (_cache != null && name.equals(_cache.getName()))) {
             return _cache;
-        if (_cache != null)
+        }
+        if (_cache != null) {
             return _cache.getPartition(name, create);
+        }
         return null;
     }
 
@@ -125,8 +128,9 @@ public class DataCacheManagerImpl
     public void close() {
         ImplHelper.close(_cache);
         ImplHelper.close(_queryCache);
-        if (_scheduler != null)
+        if (_scheduler != null) {
             _scheduler.stop();
+        }
     }
 
     /**
@@ -136,8 +140,9 @@ public class DataCacheManagerImpl
      */
     @Override
     public DataCache selectCache(OpenJPAStateManager sm) {
-        if (sm == null || !isCachable(sm.getMetaData()))
+        if (sm == null || !isCachable(sm.getMetaData())) {
             return null;
+        }
         String name = _policy.selectCache(sm, null);
         return name == null ? null : getDataCache(name);
     }
@@ -155,19 +160,19 @@ public class DataCacheManagerImpl
      */
     public boolean isCachable(ClassMetaData meta) {
         Boolean res = _cacheable.get(meta);
-        if(res != null){
+        if (res != null) {
             return res;
         }
 
         Boolean isCachable = isCacheableByMode(meta);
         if (isCachable == null) {
-           isCachable = isCacheableByType(meta);
+            isCachable = isCacheableByType(meta);
         }
         _cacheable.put(meta, isCachable);
         return isCachable;
     }
 
-    public void setTypes(Set<String> includedTypes, Set<String> excludedTypes){
+    public void setTypes(Set<String> includedTypes, Set<String> excludedTypes) {
         _includedTypes = includedTypes;
         _excludedTypes = excludedTypes;
     }
@@ -180,14 +185,18 @@ public class DataCacheManagerImpl
      */
     private Boolean isCacheableByMode(ClassMetaData meta) {
         String mode = _conf.getDataCacheMode();
-        if (DataCacheMode.ALL.toString().equalsIgnoreCase(mode))
+        if (DataCacheMode.ALL.toString().equalsIgnoreCase(mode)) {
             return true;
-        if (DataCacheMode.NONE.toString().equalsIgnoreCase(mode))
+        }
+        if (DataCacheMode.NONE.toString().equalsIgnoreCase(mode)) {
             return false;
-        if (DataCacheMode.ENABLE_SELECTIVE.toString().equalsIgnoreCase(mode))
+        }
+        if (DataCacheMode.ENABLE_SELECTIVE.toString().equalsIgnoreCase(mode)) {
             return Boolean.TRUE.equals(meta.getCacheEnabled());
-        if (DataCacheMode.DISABLE_SELECTIVE.toString().equalsIgnoreCase(mode))
+        }
+        if (DataCacheMode.DISABLE_SELECTIVE.toString().equalsIgnoreCase(mode)) {
             return !Boolean.FALSE.equals(meta.getCacheEnabled());
+        }
         return null;
     }
 

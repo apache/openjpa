@@ -35,8 +35,7 @@ import org.apache.openjpa.util.UserException;
 /**
  * A simple MBean JMX instrumentation provider
  */
-public class JMXProvider
-    extends AbstractInstrumentationProvider {
+public class JMXProvider extends AbstractInstrumentationProvider {
 
     // Aliases for built-in JMX Instrumentation
     public static final String[] JMX_INSTRUMENT_ALIASES = {
@@ -71,7 +70,7 @@ public class JMXProvider
      */
     public Set<MBeanServer> getMBeanServer() {
         if (_mbs == null) {
-            _mbs =  new HashSet<>();
+            _mbs = new HashSet<>();
             // Look in both of these static methods to find all MBServers. In some environments the server returned by
             // the getPlatformMBeanServer() call isn't the one used by the runtime. Might be over kill by calling both,
             // but it shouldn't hurt anything.
@@ -86,7 +85,7 @@ public class JMXProvider
         Set<MBeanServer> mbs = getMBeanServer();
         try {
             for (MBeanServer s : mbs) {
-                if (mbs == null || mbs.size() == 0) {
+                if (mbs == null || mbs.isEmpty()) {
                     throw new UserException("jmx-server-failed-creation");
                 }
             }
@@ -126,8 +125,7 @@ public class JMXProvider
      * @return the JMX object name
      * @throws Exception a generic JMX-type exception
      */
-    public static ObjectName createObjectName(JMXInstrument instrument, Map<String,String> props)
-        throws Exception {
+    public static ObjectName createObjectName(JMXInstrument instrument, Map<String, String> props) throws Exception {
         // Construct the base name
         StringBuilder sbName = new StringBuilder(MBEAN_DOMAIN);
         sbName.append(":type=");
@@ -138,11 +136,11 @@ public class JMXProvider
         sbName.append(instrument.getContextRef());
         // Add any additional key properties that were provided
         if (props != null && !props.isEmpty()) {
-            for (Entry<String,String> prop : props.entrySet()) {
-               sbName.append(",");
-               sbName.append(prop.getKey());
-               sbName.append("=");
-               sbName.append(prop.getValue());
+            for (Entry<String, String> prop : props.entrySet()) {
+                sbName.append(",");
+                sbName.append(prop.getKey());
+                sbName.append("=");
+                sbName.append(prop.getValue());
             }
         }
         return new ObjectName(sbName.toString());
@@ -154,7 +152,7 @@ public class JMXProvider
     @Override
     public void startInstrument(Instrument instrument) {
         if (!instrument.isStarted()) {
-            registerMBean((JMXInstrument)instrument);
+            registerMBean((JMXInstrument) instrument);
             instrument.setStarted(true);
         }
     }
@@ -175,7 +173,7 @@ public class JMXProvider
                 // If force, swallow the exception since the bean may not even
                 // be registered.
                 if (!force) {
-                    throw new UserException("cannot-stop-instrument",e);
+                    throw new UserException("cannot-stop-instrument", e);
                 }
             }
         }

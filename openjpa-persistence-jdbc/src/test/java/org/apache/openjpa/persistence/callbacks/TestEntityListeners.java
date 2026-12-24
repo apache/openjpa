@@ -62,8 +62,7 @@ public class TestEntityListeners extends SingleEMFTestCase {
 
     @Test
     void duplicateListeners() {
-        super.setUp(CLEAR_TABLES, DuplicateListenerEntity.class,
-            "openjpa.Callbacks", "AllowsDuplicateListener=false");
+        super.setUp(CLEAR_TABLES, DuplicateListenerEntity.class, "openjpa.Callbacks", "AllowsDuplicateListener=false");
         assertFalse(emf.getConfiguration().getCallbackOptionsInstance().getAllowsDuplicateListener());
         helper(DUPLICATE_LISTENER_ENTITY);
     }
@@ -74,16 +73,15 @@ public class TestEntityListeners extends SingleEMFTestCase {
             em.getTransaction().begin();
             ListenerTestEntity o = null;
             switch (entityListeners) {
-            case ENTITY_LISTENER_ENTITY:
-                o = new EntityListenerEntity();
-                break;
-            case GLOBAL_LISTENER_ENTITY:
-                o = new GlobalListenerEntity();
-                break;
-            case DUPLICATE_LISTENER_ENTITY:
-                o = new DuplicateListenerEntity();
-                break;
-
+                case ENTITY_LISTENER_ENTITY:
+                    o = new EntityListenerEntity();
+                    break;
+                case GLOBAL_LISTENER_ENTITY:
+                    o = new GlobalListenerEntity();
+                    break;
+                case DUPLICATE_LISTENER_ENTITY:
+                    o = new DuplicateListenerEntity();
+                    break;
             }
             em.persist(o);
 
@@ -98,16 +96,15 @@ public class TestEntityListeners extends SingleEMFTestCase {
             em = emf.createEntityManager();
             em.getTransaction().begin();
             switch (entityListeners) {
-            case ENTITY_LISTENER_ENTITY:
-                o = em.find(EntityListenerEntity.class, id);
-                break;
-            case GLOBAL_LISTENER_ENTITY:
-                o = em.find(GlobalListenerEntity.class, id);
-                break;
-            case DUPLICATE_LISTENER_ENTITY:
-                o = em.find(DuplicateListenerEntity.class, id);
-                break;
-
+                case ENTITY_LISTENER_ENTITY:
+                    o = em.find(EntityListenerEntity.class, id);
+                    break;
+                case GLOBAL_LISTENER_ENTITY:
+                    o = em.find(GlobalListenerEntity.class, id);
+                    break;
+                case DUPLICATE_LISTENER_ENTITY:
+                    o = em.find(DuplicateListenerEntity.class, id);
+                    break;
             }
             assertNotNull(o);
             assertStatus(1, 1, 0, 0, 0, 0, 1);
@@ -126,18 +123,23 @@ public class TestEntityListeners extends SingleEMFTestCase {
 
             em.close();
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
     private void assertStatus(
-        int prePersist, int postPersist,
-        int preUpdate, int postUpdate,
-        int preRemove, int postRemove,
-        int postLoad) {
+            int prePersist,
+            int postPersist,
+            int preUpdate,
+            int postUpdate,
+            int preRemove,
+            int postRemove,
+            int postLoad) {
         assertEquals(prePersist, ListenerImpl.prePersistCount);
         assertEquals(postPersist, ListenerImpl.postPersistCount);
         assertEquals(preUpdate, ListenerImpl.preUpdateCount);
@@ -146,5 +148,4 @@ public class TestEntityListeners extends SingleEMFTestCase {
         assertEquals(postRemove, ListenerImpl.postRemoveCount);
         assertEquals(postLoad, ListenerImpl.postLoadCount);
     }
-
 }

@@ -34,13 +34,11 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestMultipleMappedSuperclassHierarchy
-    extends SingleEMFTestCase {
+class TestMultipleMappedSuperclassHierarchy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(MappedSuperclassBase.class, MappedSuperclassL2.class,
-            EntityL3.class);
+        setUp(MappedSuperclassBase.class, MappedSuperclassL2.class, EntityL3.class);
     }
 
     @Test

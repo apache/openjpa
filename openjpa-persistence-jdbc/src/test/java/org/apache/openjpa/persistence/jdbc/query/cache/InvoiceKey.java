@@ -24,8 +24,7 @@ public class InvoiceKey {
     private int id;
     private String brandName;
 
-    public InvoiceKey() {
-    }
+    public InvoiceKey() {}
 
     public InvoiceKey(int id, String brandName) {
         this.id = id;
@@ -34,13 +33,21 @@ public class InvoiceKey {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
 
         InvoiceKey invoiceKey = (InvoiceKey) o;
 
-        if (id != invoiceKey.id) return false;
-        if (!brandName.equals(invoiceKey.brandName)) return false;
+        if (id != invoiceKey.id) {
+            return false;
+        }
+        if (!brandName.equals(invoiceKey.brandName)) {
+            return false;
+        }
 
         return true;
     }

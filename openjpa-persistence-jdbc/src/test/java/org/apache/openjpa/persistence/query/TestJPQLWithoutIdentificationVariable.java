@@ -34,11 +34,10 @@ class TestJPQLWithoutIdentificationVariable extends SingleEMTestCase {
     @Test
     void jpqlWithoutIdentificationVariable() {
         try {
-            em.createQuery("select o from ManyOneEntity o " +
-                "where rel.name = :name").compile();
+            em.createQuery("select o from ManyOneEntity o " + "where rel.name = :name")
+                    .compile();
         } catch (RuntimeException e) {
-            assertTrue(e.getMessage().contains(
-                "Perhaps you forgot to prefix the path"));
+            assertTrue(e.getMessage().contains("Perhaps you forgot to prefix the path"));
         }
     }
 }

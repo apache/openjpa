@@ -41,8 +41,7 @@ public class SharedTableBigDecimalId {
     @Column(name = "THEVALUE")
     private BigDecimal value;
 
-    public SharedTableBigDecimalId() {
-    }
+    public SharedTableBigDecimalId() {}
 
     public SharedTableBigDecimalId(BigDecimal id, BigDecimal value) {
         this.id = id;

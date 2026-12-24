@@ -23,9 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import jakarta.persistence.EntityManager;
 
-import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
-import org.apache.openjpa.jdbc.schema.Index;
 import org.apache.openjpa.jdbc.schema.Table;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,18 +76,15 @@ class TestIndexColumnParsing extends SingleEMFTestCase {
      */
     @Test
     void indexMetadataColumns() {
-        ClassMapping mapping = (ClassMapping) emf.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData(IndexedEntity.class, null, true);
+        ClassMapping mapping = (ClassMapping)
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(IndexedEntity.class, null, true);
         assertNotNull(mapping);
 
         Table table = mapping.getTable();
         assertNotNull(table);
 
         // Verify the columns exist in the table (no "svalue DESC" nonsense)
-        assertNotNull(table.getColumn("svalue"),
-            "Column 'svalue' should exist");
-        assertNotNull(table.getColumn("svalue2"),
-            "Column 'svalue2' should exist");
+        assertNotNull(table.getColumn("svalue"), "Column 'svalue' should exist");
+        assertNotNull(table.getColumn("svalue2"), "Column 'svalue2' should exist");
     }
 }

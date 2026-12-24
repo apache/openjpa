@@ -18,48 +18,56 @@
  */
 package org.apache.openjpa.persistence.embed.attrOverrides;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class Zipcode {
     @Column(length = 20)
-	protected String zip;
+    protected String zip;
+
     @Column(length = 20)
-	protected String plusFour;
+    protected String plusFour;
 
-	public String getZip() {
-		return zip;
-	}
+    public String getZip() {
+        return zip;
+    }
 
-	public void setZip(String zip) {
-		this.zip = zip;
-	}
+    public void setZip(String zip) {
+        this.zip = zip;
+    }
 
-	public String getPlusFour() {
-		return plusFour;
-	}
+    public String getPlusFour() {
+        return plusFour;
+    }
 
-	public void setPlusFour(String plusFour) {
-		this.plusFour = plusFour;
-	}
+    public void setPlusFour(String plusFour) {
+        this.plusFour = plusFour;
+    }
 
-	@Override
+    @Override
     public boolean equals(Object o) {
-		if (o == this) return true;
-		if (!(o instanceof Zipcode)) return false;
-		Zipcode z = (Zipcode) o;
-		if (!zip.equals(z.zip)) return false;
-		if (!plusFour.equals(z.plusFour)) return false;
-		return true;
-	}
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof Zipcode)) {
+            return false;
+        }
+        Zipcode z = (Zipcode) o;
+        if (!zip.equals(z.zip)) {
+            return false;
+        }
+        if (!plusFour.equals(z.plusFour)) {
+            return false;
+        }
+        return true;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		int ret = 0;
-		ret = ret + 31 * zip.hashCode();
-		ret = ret + 31 * plusFour.hashCode();
-		return ret;
-	}
+        int ret = 0;
+        ret += 31 * zip.hashCode();
+        ret += 31 * plusFour.hashCode();
+        return ret;
+    }
 }

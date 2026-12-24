@@ -28,8 +28,7 @@ import jakarta.persistence.Converter;
  * attribute value {@link #ERASE} is stored as a null column value.
  */
 @Converter
-public class NullDefaultConverter
-        implements AttributeConverter<String, String> {
+public class NullDefaultConverter implements AttributeConverter<String, String> {
 
     public static final String DB_DEFAULT = "DB_DEFAULT";
     public static final String ENTITY_DEFAULT = "ENTITY_DEFAULT";
@@ -37,19 +36,23 @@ public class NullDefaultConverter
 
     @Override
     public String convertToDatabaseColumn(String attribute) {
-        if (attribute == null)
+        if (attribute == null) {
             return DB_DEFAULT;
-        if (ERASE.equals(attribute))
+        }
+        if (ERASE.equals(attribute)) {
             return null;
+        }
         return attribute;
     }
 
     @Override
     public String convertToEntityAttribute(String dbData) {
-        if (dbData == null)
+        if (dbData == null) {
             return ENTITY_DEFAULT;
-        if (DB_DEFAULT.equals(dbData))
+        }
+        if (DB_DEFAULT.equals(dbData)) {
             return null;
+        }
         return dbData;
     }
 }

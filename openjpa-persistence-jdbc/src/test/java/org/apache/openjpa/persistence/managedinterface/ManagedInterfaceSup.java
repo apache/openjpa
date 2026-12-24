@@ -27,9 +27,13 @@ import org.apache.openjpa.persistence.ManagedInterface;
 @ManagedInterface
 @Entity
 public interface ManagedInterfaceSup {
-    @Id @GeneratedValue int getId();
+    @Id
+    @GeneratedValue
+    int getId();
+
     void setId(int id);
 
     int getIntFieldSup();
+
     void setIntFieldSup(int i);
 }

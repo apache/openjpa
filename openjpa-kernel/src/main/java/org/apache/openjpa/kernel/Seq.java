@@ -26,8 +26,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public interface Seq
-    extends Closeable {
+public interface Seq extends Closeable {
 
     int TYPE_DEFAULT = 0;
     int TYPE_NONTRANSACTIONAL = 1;
@@ -69,5 +68,6 @@ public interface Seq
     /**
      * Free resources used by this sequence.
      */
-    @Override void close ();
+    @Override
+    void close();
 }

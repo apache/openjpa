@@ -35,7 +35,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestMappingToolAutoDelete {
 
     private JDBCConfiguration _conf;
@@ -44,10 +43,9 @@ class TestMappingToolAutoDelete {
     @BeforeEach
     void setUp() {
         Map props = new HashMap(System.getProperties());
-        props.put("openjpa.MetaDataFactory",
-            "jpa(Types=" + AllFieldTypes.class.getName() + ")");
-        emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(
-            Persistence.createEntityManagerFactory("test", props));
+        props.put("openjpa.MetaDataFactory", "jpa(Types=" + AllFieldTypes.class.getName() + ")");
+        emf = (OpenJPAEntityManagerFactorySPI)
+                OpenJPAPersistence.cast(Persistence.createEntityManagerFactory("test", props));
         _conf = (JDBCConfiguration) emf.getConfiguration();
 
         EntityManager em = emf.createEntityManager();
@@ -63,20 +61,16 @@ class TestMappingToolAutoDelete {
     }
 
     @Test
-    void mappingToolAutoDelete()
-        throws Exception {
+    void mappingToolAutoDelete() throws Exception {
         MappingTool.Flags flags = new MappingTool.Flags();
 
         // indirect validation that comma-separated schema actions work
-        flags.schemaAction = SchemaTool.ACTION_ADD + ","
-            + SchemaTool.ACTION_DELETE_TABLE_CONTENTS;
+        flags.schemaAction = SchemaTool.ACTION_ADD + "," + SchemaTool.ACTION_DELETE_TABLE_CONTENTS;
 
         MappingTool.run(_conf, new String[0], flags, null);
 
         EntityManager em = emf.createEntityManager();
-        assertEquals(0L,
-            em.createQuery("select count(o) from AllFieldTypes o")
-                .getSingleResult());
+        assertEquals(0L, em.createQuery("select count(o) from AllFieldTypes o").getSingleResult());
         em.close();
     }
 }

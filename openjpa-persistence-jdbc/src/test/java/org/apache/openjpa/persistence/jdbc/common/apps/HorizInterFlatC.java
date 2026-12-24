@@ -26,9 +26,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class HorizInterFlatC
-    extends HorizInterFlatB
-    implements HorizInterC {
+public class HorizInterFlatC extends HorizInterFlatB implements HorizInterC {
 
     private String stringC;
     private int intC;

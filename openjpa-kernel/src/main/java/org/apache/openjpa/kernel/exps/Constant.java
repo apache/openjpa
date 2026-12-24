@@ -30,4 +30,3 @@ public interface Constant {
      */
     Object getValue(Object[] parameters);
 }
-

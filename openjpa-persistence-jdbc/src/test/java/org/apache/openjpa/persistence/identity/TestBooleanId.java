@@ -42,9 +42,7 @@ class TestBooleanId extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(BooleanIdEntity.class,
-            CompoundBooleanIdEntity.class,
-            DROP_TABLES);
+        super.setUp(BooleanIdEntity.class, CompoundBooleanIdEntity.class, DROP_TABLES);
         assertTrue(emf != null);
     }
 
@@ -56,7 +54,7 @@ class TestBooleanId extends SQLListenerTestCase {
 
     @Test
     void simpleBooleanIdEntity() {
-        se = new BooleanIdEntity(true,"name");
+        se = new BooleanIdEntity(true, "name");
 
         em = emf.createEntityManager();
         em.getTransaction().begin();

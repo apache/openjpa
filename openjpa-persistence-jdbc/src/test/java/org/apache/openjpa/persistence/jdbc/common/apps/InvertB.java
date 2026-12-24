@@ -27,61 +27,52 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  *	Used to test invert one to ones and stuff.
  *
  *	@author		skim
  */
 @Entity
-@Table(name="INVERTB")
-public class InvertB implements Serializable
-{
+@Table(name = "INVERTB")
+public class InvertB implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-	private int id;
+    private int id;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	public InvertA invertA;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    public InvertA invertA;
 
-	@Column(length=35)
-	public String test;
+    @Column(length = 35)
+    public String test;
 
-	public InvertB()
-	{
-	}
+    public InvertB() {}
 
-	public InvertB(int id)
-	{
-		this.id = id;
-	}
+    public InvertB(int id) {
+        this.id = id;
+    }
 
-	public InvertA getInvertA ()
-	{
-		return invertA;
-	}
+    public InvertA getInvertA() {
+        return invertA;
+    }
 
-	public void setInvertA (InvertA a)
-	{
-		invertA = a;
-	}
+    public void setInvertA(InvertA a) {
+        invertA = a;
+    }
 
-	public String getTest ()
-	{
-		return test;
-	}
+    public String getTest() {
+        return test;
+    }
 
-	public void setTest (String s)
-	{
-		test = s;
-	}
+    public void setTest(String s) {
+        test = s;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

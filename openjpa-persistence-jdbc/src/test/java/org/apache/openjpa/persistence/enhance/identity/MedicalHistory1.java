@@ -25,7 +25,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MED1_MBI")
+@Table(name = "MED1_MBI")
 public class MedicalHistory1 {
     String name;
 
@@ -33,7 +33,8 @@ public class MedicalHistory1 {
     PersonId1 id;
 
     @MapsId
-    @OneToOne Person1 patient;
+    @OneToOne
+    Person1 patient;
 
     public PersonId1 getId() {
         return id;
@@ -61,15 +62,27 @@ public class MedicalHistory1 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof MedicalHistory1)) return false;
-        MedicalHistory1 m0 = (MedicalHistory1)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof MedicalHistory1)) {
+            return false;
+        }
+        MedicalHistory1 m0 = (MedicalHistory1) o;
         String name0 = m0.getName();
-        if (name != null && !name.equals(name0)) return false;
-        if (name == null && name0 != null) return false;
+        if (name != null && !name.equals(name0)) {
+            return false;
+        }
+        if (name == null && name0 != null) {
+            return false;
+        }
         Person1 p0 = m0.getPatient();
-        if (patient != null && !patient.equals(p0)) return false;
-        if (patient == null && p0 != null) return false;
+        if (patient != null && !patient.equals(p0)) {
+            return false;
+        }
+        if (patient == null && p0 != null) {
+            return false;
+        }
         return true;
     }
 
@@ -80,5 +93,4 @@ public class MedicalHistory1 {
         ret = ret * 31 + patient.id.hashCode();
         return ret;
     }
-
 }

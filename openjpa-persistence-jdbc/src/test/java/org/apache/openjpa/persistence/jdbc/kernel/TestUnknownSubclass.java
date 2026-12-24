@@ -26,10 +26,10 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
 import java.sql.Connection;
 
 import jakarta.persistence.EntityManager;
+
 import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -40,50 +40,39 @@ import org.apache.openjpa.persistence.jdbc.common.apps.UnknownSubclassParent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+class TestUnknownSubclass extends JDBCTestCase {
 
-class TestUnknownSubclass  extends JDBCTestCase {
-
-    private String parentName =
-        "openjpa.jdbc.kernel.UnknownSubclassParent";
-    private String childName =
-        "openjpa.jdbc.kernel.UnknownSubclassChild";
+    private String parentName = "openjpa.jdbc.kernel.UnknownSubclassParent";
+    private String childName = "openjpa.jdbc.kernel.UnknownSubclassChild";
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         // pcl: in the new (registration-less) system, this should not
         // matter.
-        //assertNotRegistered (parentName);
-        //assertNotRegistered (childName);
+        // assertNotRegistered (parentName);
+        // assertNotRegistered (childName);
 
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-
-        JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem)
-            .getConfiguration();
+        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem).getConfiguration();
         boolean flat = !isInheritanceStrategyVertical();
 
         DataSource ds = (DataSource) conf.getConnectionFactory();
-        Connection c = ds.getConnection(conf.getConnectionUserName(),
-            conf.getConnectionPassword());
-        if (c.getAutoCommit())
+        Connection c = ds.getConnection(conf.getConnectionUserName(), conf.getConnectionPassword());
+        if (c.getAutoCommit()) {
             c.setAutoCommit(false);
+        }
 
-        c.createStatement()
-            .executeUpdate("DELETE FROM UNKNOWNSUBCLASSPARENT");
-        if (!flat)
-            c.createStatement()
-                .executeUpdate("DELETE FROM UNKNOWNSUBCLASSCHILD");
+        c.createStatement().executeUpdate("DELETE FROM UNKNOWNSUBCLASSPARENT");
+        if (!flat) {
+            c.createStatement().executeUpdate("DELETE FROM UNKNOWNSUBCLASSCHILD");
+        }
 
-        String insert = "INSERT INTO UNKNOWNSUBCLASSPARENT"
-            + "(TYP, ID, VERSN) VALUES (";
+        String insert = "INSERT INTO UNKNOWNSUBCLASSPARENT" + "(TYP, ID, VERSN) VALUES (";
 
-        c.createStatement().executeUpdate(insert
-            + "'" + parentName + "', 1, 1)");
-        c.createStatement().executeUpdate(insert
-            + "'" + childName + "', 2, 1)");
+        c.createStatement().executeUpdate(insert + "'" + parentName + "', 1, 1)");
+        c.createStatement().executeUpdate(insert + "'" + childName + "', 2, 1)");
 
         if (!flat) {
             insert = "INSERT INTO UNKNOWNSUBCLASSCHILD (ID) VALUES (";
@@ -97,8 +86,7 @@ class TestUnknownSubclass  extends JDBCTestCase {
     }
 
     @Test
-    void unknownSubclass()
-        throws Exception {
+    void unknownSubclass() throws Exception {
         // assertNotRegistered (parentName);
         // assertNotRegistered (childName);
 
@@ -106,14 +94,13 @@ class TestUnknownSubclass  extends JDBCTestCase {
 
         // assertNotRegistered (childName);
 
-        EntityManager em= currentEntityManager();
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
-
 
         startTx(em);
         // c = UnknownSubclassChild.class;
 
-        //FIXME jthomas conversion incomplete
+        // FIXME jthomas conversion incomplete
         /*
         assertSize(1, kem.createExtent(UnknownSubclassParent.class, false));
         assertSize(1, kem.newQuery(
@@ -128,6 +115,4 @@ class TestUnknownSubclass  extends JDBCTestCase {
         em.close();
         kem.close();
     }
-
-
 }

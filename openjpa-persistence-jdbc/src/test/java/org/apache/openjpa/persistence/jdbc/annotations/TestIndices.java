@@ -42,9 +42,10 @@ import org.junit.jupiter.api.Test;
 class TestIndices extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(EntityWithIndices.class, CLEAR_TABLES
-//            ,"openjpa.Log","SQL=trace"
-        );
+        setUp(
+                EntityWithIndices.class, CLEAR_TABLES
+                //            ,"openjpa.Log","SQL=trace"
+                );
     }
 
     @Test
@@ -85,21 +86,23 @@ class TestIndices extends SingleEMFTestCase {
                 .map(c -> c.getIdentifier().getName())
                 .collect(Collectors.toList());
         for (String assertedColumnName : assertedColumnNames) {
-            assertTrue(indexColumnNames.contains(assertedColumnName), "Column " + assertedColumnName + " does not exist in index " + indexName);
+            assertTrue(
+                    indexColumnNames.contains(assertedColumnName),
+                    "Column " + assertedColumnName + " does not exist in index " + indexName);
         }
     }
 
-    private void assertHasIndexWithColumns(Table table, String...assertedColumnNames) {
-        for (Index idx: table.getIndexes()) {
+    private void assertHasIndexWithColumns(Table table, String... assertedColumnNames) {
+        for (Index idx : table.getIndexes()) {
             Column[] cols = idx.getColumns();
             if (cols.length != assertedColumnNames.length) {
                 continue;
             } else {
                 String[] colNames = Arrays.stream(cols)
-                    .map(Column::getIdentifier)
-                    .map(DBIdentifier::getName)
-                    .collect(Collectors.toList())
-                    .toArray(String[]::new);
+                        .map(Column::getIdentifier)
+                        .map(DBIdentifier::getName)
+                        .collect(Collectors.toList())
+                        .toArray(String[]::new);
                 if (Arrays.equals(colNames, assertedColumnNames)) {
                     return;
                 }
@@ -107,5 +110,4 @@ class TestIndices extends SingleEMFTestCase {
         }
         fail("Could not find an unnamed index with the given columns.");
     }
-    
 }

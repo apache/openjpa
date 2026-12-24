@@ -26,47 +26,42 @@ import jakarta.persistence.Table;
 
 @Entity
 @IdClass(CompositeId.class)
-@Table(name="COMPOSITE_ID")
+@Table(name = "COMPOSITE_ID")
 public class EntityWithCompositeId {
-	private Integer id;   // this must match the field in CompositeId
-	private String  name; // this must match the field in CompositeId
-	private String  value;
+    private Integer id; // this must match the field in CompositeId
+    private String name; // this must match the field in CompositeId
+    private String value;
 
-	public EntityWithCompositeId() {
-		super();
-	}
+    public EntityWithCompositeId() {
+        super();
+    }
 
-	@Id
-	@Column(name="ID")
-	public Integer getId ()
-	{
-		return id;
-	}
+    @Id
+    @Column(name = "ID")
+    public Integer getId() {
+        return id;
+    }
 
-	@Id
-	@Column(name="NAME")
-	public String getName () {
-		return name;
-	}
+    @Id
+    @Column(name = "NAME")
+    public String getName() {
+        return name;
+    }
 
+    @Column(name = "OJVALUE")
+    public String getValue() {
+        return value;
+    }
 
-	@Column(name="OJVALUE")
-	public String getValue ()
-	{
-		return value;
-	}
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
-	public void setId (Integer id) {
-		this.id = id;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public void setName (String name)
-	{
-		this.name = name;
-	}
-
-	public void setValue (String value)
-	{
-		this.value = value;
-	}
+    public void setValue(String value) {
+        this.value = value;
+    }
 }

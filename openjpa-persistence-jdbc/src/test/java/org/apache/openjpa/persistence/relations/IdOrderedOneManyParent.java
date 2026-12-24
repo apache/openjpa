@@ -37,15 +37,13 @@ public class IdOrderedOneManyParent {
 
     private String name;
 
-    @OneToMany(mappedBy="explicitParent")
+    @OneToMany(mappedBy = "explicitParent")
     @OrderBy("id ASC")
-    private List<IdOrderedOneManyChild> explicitChildren =
-        new ArrayList<>();
+    private List<IdOrderedOneManyChild> explicitChildren = new ArrayList<>();
 
-    @OneToMany(mappedBy="implicitParent")
+    @OneToMany(mappedBy = "implicitParent")
     @OrderBy
-    private List<IdOrderedOneManyChild> implicitChildren =
-        new ArrayList<>();
+    private List<IdOrderedOneManyChild> implicitChildren = new ArrayList<>();
 
     @Version
     private int optLock;

@@ -34,10 +34,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Catalina Wei
  */
-public class NullIfExpression
-    extends AbstractVal {
+public class NullIfExpression extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -64,13 +62,15 @@ public class NullIfExpression
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Class c1 = _val1.getType();
         Class c2 = _val2.getType();
         Class type = Filters.promote(c1, c2);
-        if (type == Raw.class)
+        if (type == Raw.class) {
             return String.class;
+        }
         return type;
     }
 
@@ -82,8 +82,7 @@ public class NullIfExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
 
         buf.append(" NULLIF("); // MySQL does not like space before bracket
@@ -96,8 +95,7 @@ public class NullIfExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.selectColumns(sel, ctx, bstate.state1, true);
         _val2.selectColumns(sel, ctx, bstate.state2, true);
@@ -117,8 +115,7 @@ public class NullIfExpression
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         BinaryOpExpState bstate = (BinaryOpExpState) state;
         _val1.calculateValue(sel, ctx, bstate.state1, _val2, bstate.state2);
         _val2.calculateValue(sel, ctx, bstate.state2, _val1, bstate.state1);
@@ -142,19 +139,17 @@ public class NullIfExpression
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return Filters.convert(res.getObject(this, getLoadTypeCode(), null), getType());
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks){
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -188,6 +183,4 @@ public class NullIfExpression
     public ExpState getOtherState() {
         return otherState;
     }
-
 }
-

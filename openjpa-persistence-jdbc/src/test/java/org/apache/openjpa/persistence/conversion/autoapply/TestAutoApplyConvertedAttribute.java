@@ -46,8 +46,10 @@ class TestAutoApplyConvertedAttribute extends AbstractAutoApplyTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUpUnit(List.of(UnenhancedAutoApplyFieldEntity.class,
-            UnenhancedAutoApplyPropertyEntity.class, UnenhancedPackaging.class));
+        setUpUnit(List.of(
+                UnenhancedAutoApplyFieldEntity.class,
+                UnenhancedAutoApplyPropertyEntity.class,
+                UnenhancedPackaging.class));
     }
 
     @Test
@@ -85,7 +87,8 @@ class TestAutoApplyConvertedAttribute extends AbstractAutoApplyTestCase {
     void embeddableRoundTrip() {
         persistSample();
         try (EntityManager em = emf.createEntityManager()) {
-            UnenhancedPackaging packaging = em.find(UnenhancedAutoApplyFieldEntity.class, 1L).getPackaging();
+            UnenhancedPackaging packaging =
+                    em.find(UnenhancedAutoApplyFieldEntity.class, 1L).getPackaging();
             assertNotNull(packaging);
             assertEquals(new Sku("BOX"), packaging.getBoxSku());
             assertEquals(new Weight(20L), packaging.getBoxWeight());
@@ -132,23 +135,29 @@ class TestAutoApplyConvertedAttribute extends AbstractAutoApplyTestCase {
         persistSample();
         try (EntityManager em = emf.createEntityManager()) {
             List<UnenhancedAutoApplyFieldEntity> bySku = em.createQuery(
-                "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.sku = :sku",
-                UnenhancedAutoApplyFieldEntity.class)
-                .setParameter("sku", new Sku("A-1")).getResultList();
+                            "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.sku = :sku",
+                            UnenhancedAutoApplyFieldEntity.class)
+                    .setParameter("sku", new Sku("A-1"))
+                    .getResultList();
             assertEquals(1, bySku.size());
             List<UnenhancedAutoApplyFieldEntity> byWeight = em.createQuery(
-                "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.weight = :weight",
-                UnenhancedAutoApplyFieldEntity.class)
-                .setParameter("weight", new Weight(1500L)).getResultList();
+                            "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.weight = :weight",
+                            UnenhancedAutoApplyFieldEntity.class)
+                    .setParameter("weight", new Weight(1500L))
+                    .getResultList();
             assertEquals(1, byWeight.size());
             assertTrue(em.createQuery(
-                "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.sku = :sku",
-                UnenhancedAutoApplyFieldEntity.class)
-                .setParameter("sku", new Sku("none")).getResultList().isEmpty());
+                            "SELECT e FROM UnenhancedAutoApplyFieldEntity e WHERE e.sku = :sku",
+                            UnenhancedAutoApplyFieldEntity.class)
+                    .setParameter("sku", new Sku("none"))
+                    .getResultList()
+                    .isEmpty());
             List<Sku> skus = em.createQuery(
-                "SELECT e.packaging.boxSku FROM UnenhancedAutoApplyFieldEntity e "
-                + "WHERE e.packaging.boxWeight = :w", Sku.class)
-                .setParameter("w", new Weight(20L)).getResultList();
+                            "SELECT e.packaging.boxSku FROM UnenhancedAutoApplyFieldEntity e "
+                                    + "WHERE e.packaging.boxWeight = :w",
+                            Sku.class)
+                    .setParameter("w", new Weight(20L))
+                    .getResultList();
             assertEquals(List.of(new Sku("BOX")), skus);
         }
     }
@@ -185,15 +194,14 @@ class TestAutoApplyConvertedAttribute extends AbstractAutoApplyTestCase {
     @Test
     void metamodelShowsBasicAttributes() {
         EntityType<UnenhancedAutoApplyFieldEntity> entity =
-            emf.getMetamodel().entity(UnenhancedAutoApplyFieldEntity.class);
+                emf.getMetamodel().entity(UnenhancedAutoApplyFieldEntity.class);
         assertBasic(entity.getSingularAttribute("sku"), Sku.class);
         assertBasic(entity.getSingularAttribute("weight"), Weight.class);
-        EmbeddableType<UnenhancedPackaging> embeddable =
-            emf.getMetamodel().embeddable(UnenhancedPackaging.class);
+        EmbeddableType<UnenhancedPackaging> embeddable = emf.getMetamodel().embeddable(UnenhancedPackaging.class);
         assertBasic(embeddable.getSingularAttribute("boxSku"), Sku.class);
         assertBasic(embeddable.getSingularAttribute("boxWeight"), Weight.class);
         EntityType<UnenhancedAutoApplyPropertyEntity> property =
-            emf.getMetamodel().entity(UnenhancedAutoApplyPropertyEntity.class);
+                emf.getMetamodel().entity(UnenhancedAutoApplyPropertyEntity.class);
         assertBasic(property.getSingularAttribute("sku"), Sku.class);
         assertBasic(property.getSingularAttribute("weight"), Weight.class);
     }

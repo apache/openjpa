@@ -78,12 +78,12 @@ class TestArithmeticResultType extends SingleEMFTestCase {
 
     @Test
     void integerOperandAndLiteral() {
-        assertResult(Integer.valueOf(12), r -> cb.sum(5, r.<Integer> get("intA")));
-        assertResult(Integer.valueOf(12), r -> cb.sum(r.<Integer> get("intA"), 5));
-        assertResult(Integer.valueOf(-2), r -> cb.diff(5, r.<Integer> get("intA")));
-        assertResult(Integer.valueOf(2), r -> cb.diff(r.<Integer> get("intA"), 5));
-        assertResult(Integer.valueOf(14), r -> cb.prod(r.<Integer> get("intA"), 2));
-        assertResult(Integer.valueOf(14), r -> cb.prod(2, r.<Integer> get("intA")));
+        assertResult(Integer.valueOf(12), r -> cb.sum(5, r.<Integer>get("intA")));
+        assertResult(Integer.valueOf(12), r -> cb.sum(r.<Integer>get("intA"), 5));
+        assertResult(Integer.valueOf(-2), r -> cb.diff(5, r.<Integer>get("intA")));
+        assertResult(Integer.valueOf(2), r -> cb.diff(r.<Integer>get("intA"), 5));
+        assertResult(Integer.valueOf(14), r -> cb.prod(r.<Integer>get("intA"), 2));
+        assertResult(Integer.valueOf(14), r -> cb.prod(2, r.<Integer>get("intA")));
     }
 
     @Test
@@ -92,36 +92,39 @@ class TestArithmeticResultType extends SingleEMFTestCase {
         assertResult(Long.valueOf(6), r -> cb.diff(r.get("longA"), r.get("longB")));
         assertResult(Long.valueOf(40), r -> cb.prod(r.get("longA"), r.get("longB")));
         assertResult(Long.valueOf(-10), r -> cb.neg(r.get("longA")));
-        assertResult(Long.valueOf(-5), r -> cb.diff(5, r.<Long> get("longA")));
-        assertResult(Long.valueOf(15), r -> cb.sum(r.<Long> get("longA"), 5L));
+        assertResult(Long.valueOf(-5), r -> cb.diff(5, r.<Long>get("longA")));
+        assertResult(Long.valueOf(15), r -> cb.sum(r.<Long>get("longA"), 5L));
     }
 
     @Test
     void mixedOperands() {
-        assertResult(Long.valueOf(17), r -> cb.sum(r.<Integer> get("intA"), r.<Long> get("longA")));
-        assertResult(Long.valueOf(17), r -> cb.sum(r.<Long> get("longA"), r.<Integer> get("intA")));
-        assertResult(Long.valueOf(3), r -> cb.diff(r.<Integer> get("intA"), r.<Long> get("longB")));
-        assertResult(Long.valueOf(28), r -> cb.prod(r.<Integer> get("intA"), r.<Long> get("longB")));
-        assertResult(Long.valueOf(12), r -> cb.sum(r.<Integer> get("intA"), 5L));
-        assertResult(Long.valueOf(-2), r -> cb.diff(5L, r.<Integer> get("intA")));
-        assertDecimal(new BigDecimal("9.5"), r -> cb.sum(r.<Integer> get("intA"), r.<BigDecimal> get("decA")));
-        assertDecimal(new BigDecimal("9.5"), r -> cb.sum(r.<BigDecimal> get("decA"), r.<Integer> get("intA")));
-        assertDecimal(new BigDecimal("-2.5"), r -> cb.neg(r.<BigDecimal> get("decA")));
-        assertDecimal(new BigDecimal("25"), r -> cb.prod(r.<Long> get("longA"), r.<BigDecimal> get("decA")));
-        assertEquals(BigDecimal.class,
-            select(r -> cb.quot(r.<Integer> get("intA"), r.<BigDecimal> get("decA"))).getClass());
-        assertResult(Double.valueOf(9.5), r -> cb.sum(r.<Integer> get("intA"), 2.5));
-        assertResult(Double.valueOf(9.5), r -> cb.sum(2.5, r.<Integer> get("intA")));
-        assertResult(Double.valueOf(3.5), r -> cb.prod(r.<Integer> get("intA"), 0.5));
+        assertResult(Long.valueOf(17), r -> cb.sum(r.<Integer>get("intA"), r.<Long>get("longA")));
+        assertResult(Long.valueOf(17), r -> cb.sum(r.<Long>get("longA"), r.<Integer>get("intA")));
+        assertResult(Long.valueOf(3), r -> cb.diff(r.<Integer>get("intA"), r.<Long>get("longB")));
+        assertResult(Long.valueOf(28), r -> cb.prod(r.<Integer>get("intA"), r.<Long>get("longB")));
+        assertResult(Long.valueOf(12), r -> cb.sum(r.<Integer>get("intA"), 5L));
+        assertResult(Long.valueOf(-2), r -> cb.diff(5L, r.<Integer>get("intA")));
+        assertDecimal(new BigDecimal("9.5"), r -> cb.sum(r.<Integer>get("intA"), r.<BigDecimal>get("decA")));
+        assertDecimal(new BigDecimal("9.5"), r -> cb.sum(r.<BigDecimal>get("decA"), r.<Integer>get("intA")));
+        assertDecimal(new BigDecimal("-2.5"), r -> cb.neg(r.<BigDecimal>get("decA")));
+        assertDecimal(new BigDecimal("25"), r -> cb.prod(r.<Long>get("longA"), r.<BigDecimal>get("decA")));
+        assertEquals(
+                BigDecimal.class,
+                select(r -> cb.quot(r.<Integer>get("intA"), r.<BigDecimal>get("decA")))
+                        .getClass());
+        assertResult(Double.valueOf(9.5), r -> cb.sum(r.<Integer>get("intA"), 2.5));
+        assertResult(Double.valueOf(9.5), r -> cb.sum(2.5, r.<Integer>get("intA")));
+        assertResult(Double.valueOf(3.5), r -> cb.prod(r.<Integer>get("intA"), 0.5));
     }
 
     @Test
     void integerDivision() {
         // MySQL returns DECIMAL for the division of two INTEGER columns
-        assertResult(Integer.valueOf(2), r -> cb.quot(r.<Integer> get("intA"), r.<Integer> get("intB")));
-        assertResult(Long.valueOf(2), r -> cb.quot(r.<Long> get("longA"), r.<Long> get("longB")));
-        Object[] row = (Object[]) em.createQuery("SELECT n.intA / n.intB, n.longA / n.longB "
-            + "FROM NumericOperands n").getSingleResult();
+        assertResult(Integer.valueOf(2), r -> cb.quot(r.<Integer>get("intA"), r.<Integer>get("intB")));
+        assertResult(Long.valueOf(2), r -> cb.quot(r.<Long>get("longA"), r.<Long>get("longB")));
+        Object[] row =
+                (Object[]) em.createQuery("SELECT n.intA / n.intB, n.longA / n.longB " + "FROM NumericOperands n")
+                        .getSingleResult();
         assertValue(Integer.valueOf(2), row[0]);
         assertValue(Long.valueOf(2), row[1]);
     }
@@ -129,8 +132,9 @@ class TestArithmeticResultType extends SingleEMFTestCase {
     @Test
     void jpqlProjection() {
         Object[] row = (Object[]) em.createQuery("SELECT n.intA + n.intB, n.intA - n.intB, "
-            + "n.intA * n.intB, n.intA + n.longA, n.longA - n.intB, n.intA - 5, n.intB + n.decA "
-            + "FROM NumericOperands n").getSingleResult();
+                        + "n.intA * n.intB, n.intA + n.longA, n.longA - n.intB, n.intA - 5, n.intB + n.decA "
+                        + "FROM NumericOperands n")
+                .getSingleResult();
         assertValue(Integer.valueOf(10), row[0]);
         assertValue(Integer.valueOf(4), row[1]);
         assertValue(Integer.valueOf(21), row[2]);
@@ -141,8 +145,8 @@ class TestArithmeticResultType extends SingleEMFTestCase {
         assertEquals(0, new BigDecimal("5.5").compareTo((BigDecimal) row[6]), "value " + row[6]);
 
         row = (Object[]) em.createQuery("SELECT n.shortA + n.shortA, n.shortA - n.shortA, "
-            + "n.shortA * n.shortA, n.shortA / n.shortA, n.shortA + n.intA FROM NumericOperands n")
-            .getSingleResult();
+                        + "n.shortA * n.shortA, n.shortA / n.shortA, n.shortA + n.intA FROM NumericOperands n")
+                .getSingleResult();
         assertValue(Integer.valueOf(4), row[0]);
         assertValue(Integer.valueOf(0), row[1]);
         assertValue(Integer.valueOf(4), row[2]);
@@ -154,15 +158,16 @@ class TestArithmeticResultType extends SingleEMFTestCase {
     void constructorWithIntParameters() {
         CriteriaQuery<IntPair> q = cb.createQuery(IntPair.class);
         Root<NumericOperands> r = q.from(NumericOperands.class);
-        q.select(cb.construct(IntPair.class, cb.diff(r.get("intA"), r.get("intB")),
-            cb.neg(r.<Integer> get("intA"))));
+        q.select(cb.construct(IntPair.class, cb.diff(r.get("intA"), r.get("intB")), cb.neg(r.<Integer>get("intA"))));
         IntPair pair = em.createQuery(q).getSingleResult();
         assertEquals(4, pair.first);
         assertEquals(-7, pair.second);
 
-        pair = em.createQuery("SELECT NEW " + IntPair.class.getName()
-            + "(n.intA - n.intB, n.intA + n.intB) FROM NumericOperands n", IntPair.class)
-            .getSingleResult();
+        pair = em.createQuery(
+                        "SELECT NEW " + IntPair.class.getName()
+                                + "(n.intA - n.intB, n.intA + n.intB) FROM NumericOperands n",
+                        IntPair.class)
+                .getSingleResult();
         assertEquals(4, pair.first);
         assertEquals(10, pair.second);
     }
@@ -171,13 +176,15 @@ class TestArithmeticResultType extends SingleEMFTestCase {
     void comparison() {
         CriteriaQuery<NumericOperands> q = cb.createQuery(NumericOperands.class);
         Root<NumericOperands> r = q.from(NumericOperands.class);
-        q.where(cb.equal(cb.neg(r.<Integer> get("intA")), -7),
-            cb.equal(cb.diff(5, r.<Integer> get("intA")), -2),
-            cb.equal(cb.sum(r.<Integer> get("intA"), r.<Long> get("longA")), 17L));
+        q.where(
+                cb.equal(cb.neg(r.<Integer>get("intA")), -7),
+                cb.equal(cb.diff(5, r.<Integer>get("intA")), -2),
+                cb.equal(cb.sum(r.<Integer>get("intA"), r.<Long>get("longA")), 17L));
         assertEquals(1, em.createQuery(q).getResultList().size());
 
-        List<?> result = em.createQuery("SELECT n FROM NumericOperands n "
-            + "WHERE n.intA - n.intB = 4 AND n.intA + n.longA > 16").getResultList();
+        List<?> result = em.createQuery(
+                        "SELECT n FROM NumericOperands n " + "WHERE n.intA - n.intB = 4 AND n.intA + n.longA > 16")
+                .getResultList();
         assertEquals(1, result.size());
     }
 

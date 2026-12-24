@@ -38,8 +38,7 @@ import org.apache.openjpa.util.StoreException;
 /**
  * Non-pooling driver data source.
  */
-public class SimpleDriverDataSource
-    implements DriverDataSource {
+public class SimpleDriverDataSource implements DriverDataSource {
 
     private String _connectionDriverName;
     private String _connectionURL;
@@ -54,24 +53,26 @@ public class SimpleDriverDataSource
     protected static Localizer _eloc = Localizer.forPackage(DelegatingDataSource.class);
 
     @Override
-    public Connection getConnection()
-        throws SQLException {
+    public Connection getConnection() throws SQLException {
         return getConnection(null);
     }
 
     @Override
-    public Connection getConnection(String username, String password)
-        throws SQLException {
+    public Connection getConnection(String username, String password) throws SQLException {
         Properties props = new Properties();
-        if (username == null)
+        if (username == null) {
             username = _connectionUserName;
-        if (username != null)
+        }
+        if (username != null) {
             props.put("user", username);
+        }
 
-        if (password == null)
+        if (password == null) {
             password = _connectionPassword;
-        if (password != null)
+        }
+        if (password != null) {
             props.put("password", password);
+        }
 
         return getConnection(props);
     }
@@ -90,8 +91,8 @@ public class SimpleDriverDataSource
         }
         Connection con = getSimpleDriver().connect(_connectionURL, conProps);
         if (con == null) {
-            throw new SQLException(_eloc.get("poolds-null",
-                    _connectionDriverName, _connectionURL).getMessage());
+            throw new SQLException(_eloc.get("poolds-null", _connectionDriverName, _connectionURL)
+                    .getMessage());
         }
         return con;
     }
@@ -102,8 +103,7 @@ public class SimpleDriverDataSource
     }
 
     @Override
-    public void setLoginTimeout(int seconds) {
-    }
+    public void setLoginTimeout(int seconds) {}
 
     @Override
     public PrintWriter getLogWriter() {
@@ -111,12 +111,10 @@ public class SimpleDriverDataSource
     }
 
     @Override
-    public void setLogWriter(PrintWriter out) {
-    }
+    public void setLogWriter(PrintWriter out) {}
 
     @Override
-    public void initDBDictionary(DBDictionary dict) {
-    }
+    public void initDBDictionary(DBDictionary dict) {}
 
     @Override
     public void setConnectionURL(String connectionURL) {
@@ -194,13 +192,15 @@ public class SimpleDriverDataSource
     }
 
     protected Driver getSimpleDriver() {
-        if (_driver != null)
+        if (_driver != null) {
             return _driver;
+        }
 
         try {
             _driver = DriverManager.getDriver(_connectionURL);
-            if (_driver != null)
+            if (_driver != null) {
                 return _driver;
+            }
         } catch (Exception e) {
         }
 
@@ -210,23 +210,23 @@ public class SimpleDriverDataSource
         }
         try {
             _driver = DriverManager.getDriver(_connectionURL);
-            if (_driver != null)
+            if (_driver != null) {
                 return _driver;
+            }
         } catch (Exception e) {
         }
 
         try {
-            Class<?> c = Class.forName(_connectionDriverName,
-                true, _classLoader);
+            Class<?> c = Class.forName(_connectionDriverName, true, _classLoader);
             _driver = (Driver) J2DoPrivHelper.newInstance(c);
             return _driver;
         } catch (Exception e) {
-            if (e instanceof RuntimeException)
+            if (e instanceof RuntimeException) {
                 throw (RuntimeException) e;
+            }
             throw new StoreException(e);
         }
     }
-
 
     // java.sql.Wrapper implementation (JDBC 4)
     @Override
@@ -237,17 +237,17 @@ public class SimpleDriverDataSource
     @Override
     @SuppressWarnings("unchecked")
     public Object unwrap(Class iface) {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return this;
-        else
+        } else {
             return null;
+        }
     }
 
     // Java 7 methods follow
 
     @Override
-    public Logger getParentLogger() throws SQLFeatureNotSupportedException{
-    	throw new SQLFeatureNotSupportedException();
+    public Logger getParentLogger() throws SQLFeatureNotSupportedException {
+        throw new SQLFeatureNotSupportedException();
     }
 }
-

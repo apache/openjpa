@@ -49,9 +49,14 @@ class TestTimestampVersionColumnPrecision extends SingleEMFTestCase {
         if (!isDerby()) {
             return;
         }
-        super.setUp(DROP_TABLES, CoarseTSVersionEntity.class, DeclaredTSVersionEntity.class,
-            SharedTSVersionEntityA.class, SharedTSVersionEntityB.class,
-            "openjpa.jdbc.DBDictionary", CoarseTimestampDerbyDictionary.class.getName());
+        super.setUp(
+                DROP_TABLES,
+                CoarseTSVersionEntity.class,
+                DeclaredTSVersionEntity.class,
+                SharedTSVersionEntityA.class,
+                SharedTSVersionEntityB.class,
+                "openjpa.jdbc.DBDictionary",
+                CoarseTimestampDerbyDictionary.class.getName());
     }
 
     private static boolean isDerby() {
@@ -80,11 +85,16 @@ class TestTimestampVersionColumnPrecision extends SingleEMFTestCase {
             CoarseTSVersionEntity e = new CoarseTSVersionEntity("1");
             em.persist(e);
             em.getTransaction().commit();
-            assertEquals(0,
-                e.getVersion().getNanos(), "the version is generated at the precision of the column: " + e.getVersion());
+            assertEquals(
+                    0,
+                    e.getVersion().getNanos(),
+                    "the version is generated at the precision of the column: " + e.getVersion());
 
-            Column col = ((JDBCConfiguration) emf.getConfiguration()).getMappingRepositoryInstance()
-                .getMapping(CoarseTSVersionEntity.class, null, true).getVersion().getColumns()[0];
+            Column col = ((JDBCConfiguration) emf.getConfiguration())
+                    .getMappingRepositoryInstance()
+                    .getMapping(CoarseTSVersionEntity.class, null, true)
+                    .getVersion()
+                    .getColumns()[0];
             assertEquals(0, col.getPrecision(), "the precision read from the database is recorded on the column");
 
             // the cached instance is updated, its version has to match the stored one
@@ -96,8 +106,10 @@ class TestTimestampVersionColumnPrecision extends SingleEMFTestCase {
                 em.getTransaction().commit();
                 assertEquals(0, found.getVersion().getNanos());
             }
-            assertEquals(1,
-                CoarseTimestampDerbyDictionary.COLUMN_LOOKUPS.get(), "the metadata is read once, not on every flush");
+            assertEquals(
+                    1,
+                    CoarseTimestampDerbyDictionary.COLUMN_LOOKUPS.get(),
+                    "the metadata is read once, not on every flush");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
@@ -132,10 +144,15 @@ class TestTimestampVersionColumnPrecision extends SingleEMFTestCase {
             DeclaredTSVersionEntity e = new DeclaredTSVersionEntity("1");
             em.persist(e);
             em.getTransaction().commit();
-            assertEquals(0,
-                e.getVersion().getNanos(), "the version is generated at the declared precision: " + e.getVersion());
-            Column col = ((JDBCConfiguration) emf.getConfiguration()).getMappingRepositoryInstance()
-                .getMapping(DeclaredTSVersionEntity.class, null, true).getVersion().getColumns()[0];
+            assertEquals(
+                    0,
+                    e.getVersion().getNanos(),
+                    "the version is generated at the declared precision: " + e.getVersion());
+            Column col = ((JDBCConfiguration) emf.getConfiguration())
+                    .getMappingRepositoryInstance()
+                    .getMapping(DeclaredTSVersionEntity.class, null, true)
+                    .getVersion()
+                    .getColumns()[0];
             assertEquals(0, col.getSecondPrecision(), "secondPrecision reaches the version column");
 
             for (int i = 0; i < 2; i++) {
@@ -152,8 +169,8 @@ class TestTimestampVersionColumnPrecision extends SingleEMFTestCase {
             }
             em.close();
         }
-        assertEquals(0,
-            CoarseTimestampDerbyDictionary.COLUMN_LOOKUPS.get(), "no metadata lookup for a declared precision");
+        assertEquals(
+                0, CoarseTimestampDerbyDictionary.COLUMN_LOOKUPS.get(), "no metadata lookup for a declared precision");
     }
 
     /**

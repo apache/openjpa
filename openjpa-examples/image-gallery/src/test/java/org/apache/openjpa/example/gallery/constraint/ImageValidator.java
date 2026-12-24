@@ -62,27 +62,24 @@ public class ImageValidator implements ConstraintValidator<ImageConstraint, Imag
 
         // Verify the GIF type is correct, has the correct extension and
         // the data header is either GIF87 or GIF89
-        if (allowedTypes.contains(ImageType.GIF) &&
-            type == ImageType.GIF &&
-            fileName.endsWith(".gif")) {
+        if (allowedTypes.contains(ImageType.GIF) && type == ImageType.GIF && fileName.endsWith(".gif")) {
             if (data != null && data.length >= 6) {
                 String gifHeader = new String(data, 0, 6);
-                if (gifHeader.equalsIgnoreCase("GIF87a") ||
-                     gifHeader.equalsIgnoreCase("GIF89a")) {
+                if (gifHeader.equalsIgnoreCase("GIF87a") || gifHeader.equalsIgnoreCase("GIF89a")) {
                     return true;
                 }
             }
         }
         // Verify the JPEG type is correct, has the correct extension and
         // the data begins with SOI & ends with EOI markers
-        if (allowedTypes.contains(ImageType.JPEG) &&
-                value.getType() == ImageType.JPEG &&
-                (fileName.endsWith(".jpg") ||
-                 fileName.endsWith(".jpeg"))) {
-            if (data.length >= 4 &&
-                    data[0] == 0xff && data[1] == 0xd8 &&
-                    data[data.length - 2] == 0xff &&
-                    data[data.length - 1] == 0xd9) {
+        if (allowedTypes.contains(ImageType.JPEG)
+                && value.getType() == ImageType.JPEG
+                && (fileName.endsWith(".jpg") || fileName.endsWith(".jpeg"))) {
+            if (data.length >= 4
+                    && data[0] == 0xff
+                    && data[1] == 0xd8
+                    && data[data.length - 2] == 0xff
+                    && data[data.length - 1] == 0xd9) {
                 return true;
             }
         }

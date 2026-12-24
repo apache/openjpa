@@ -34,10 +34,11 @@ import org.junit.jupiter.api.Test;
 class TestApplicationIdTool {
 
     @Test
-    void applicationIdToolWIdClassAnnotation() throws Exception{
-        String entityJavaFile = "./src/test/java/" + AutoIncrementPC3.class.getName().replace(".", "/") + ".java";
+    void applicationIdToolWIdClassAnnotation() throws Exception {
+        String entityJavaFile =
+                "./src/test/java/" + AutoIncrementPC3.class.getName().replace(".", "/") + ".java";
         final String outputDir = "./target/idtooltest/";
-        ApplicationIdTool.main(new String[]{"-s","Id", entityJavaFile, "-d", outputDir});
+        ApplicationIdTool.main(new String[] {"-s", "Id", entityJavaFile, "-d", outputDir});
 
         String idJavaFile = outputDir + AutoIncrementPC3.class.getName().replace(".", "/") + "Id.java";
 
@@ -45,10 +46,11 @@ class TestApplicationIdTool {
     }
 
     @Test
-    void applicationIdToolFreshClass() throws Exception{
-        String entityJavaFile = "./src/test/java/" + RecordsPerYear.class.getName().replace(".", "/") + ".java";
+    void applicationIdToolFreshClass() throws Exception {
+        String entityJavaFile =
+                "./src/test/java/" + RecordsPerYear.class.getName().replace(".", "/") + ".java";
         final String outputDir = "./target/idtooltest/";
-        ApplicationIdTool.main(new String[]{"-s","Id", entityJavaFile, "-d", outputDir});
+        ApplicationIdTool.main(new String[] {"-s", "Id", entityJavaFile, "-d", outputDir});
 
         String idJavaFile = outputDir + RecordsPerYear.class.getName().replace(".", "/") + "Id.java";
 

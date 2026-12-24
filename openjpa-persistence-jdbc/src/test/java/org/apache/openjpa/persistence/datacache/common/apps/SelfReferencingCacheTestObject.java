@@ -26,12 +26,13 @@ import jakarta.persistence.ManyToOne;
 public class SelfReferencingCacheTestObject {
 
     private String str;
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private SelfReferencingCacheTestObject o;
+
     private CacheObjectAChild1 embedded;
 
-    public SelfReferencingCacheTestObject(String str,
-        SelfReferencingCacheTestObject o) {
+    public SelfReferencingCacheTestObject(String str, SelfReferencingCacheTestObject o) {
         this.str = str;
         this.o = o;
         embedded = new CacheObjectAChild1(str, str, 0);

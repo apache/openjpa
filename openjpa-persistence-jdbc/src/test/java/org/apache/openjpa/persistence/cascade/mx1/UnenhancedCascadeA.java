@@ -37,8 +37,7 @@ public class UnenhancedCascadeA implements java.io.Serializable {
     @Basic
     protected int value;
 
-    public UnenhancedCascadeA() {
-    }
+    public UnenhancedCascadeA() {}
 
     public UnenhancedCascadeA(String id, String name, int value) {
         this.id = id;

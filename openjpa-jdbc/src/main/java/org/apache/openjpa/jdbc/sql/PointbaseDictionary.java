@@ -33,8 +33,7 @@ import org.apache.openjpa.jdbc.schema.Index;
 /**
  * Dictionary for Pointbase Embedded.
  */
-public class PointbaseDictionary
-    extends DBDictionary {
+public class PointbaseDictionary extends DBDictionary {
 
     public PointbaseDictionary() {
         platform = "Pointbase Embedded";
@@ -81,36 +80,54 @@ public class PointbaseDictionary
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, String catalog,
-        String schemaName, String tableName, String columnName, Connection conn)
-        throws SQLException {
-        return getColumns(meta, DBIdentifier.newCatalog(catalog), DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(tableName), DBIdentifier.newColumn(columnName), conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            String catalog,
+            String schemaName,
+            String tableName,
+            String columnName,
+            Connection conn)
+            throws SQLException {
+        return getColumns(
+                meta,
+                DBIdentifier.newCatalog(catalog),
+                DBIdentifier.newSchema(schemaName),
+                DBIdentifier.newTable(tableName),
+                DBIdentifier.newColumn(columnName),
+                conn);
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog,
-        DBIdentifier schemaName, DBIdentifier tableName, DBIdentifier columnName, Connection conn)
-        throws SQLException {
-        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName,
-            columnName, conn);
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
+        Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
 
         // pointbase reports the type for a CLOB field as VARCHAR: override it
-        for (int i = 0; cols != null && i < cols.length; i++)
-            if (cols[i].getTypeIdentifier().getName().toUpperCase(Locale.ENGLISH).startsWith("CLOB"))
+        for (int i = 0; cols != null && i < cols.length; i++) {
+            if (cols[i].getTypeIdentifier()
+                    .getName()
+                    .toUpperCase(Locale.ENGLISH)
+                    .startsWith("CLOB")) {
                 cols[i].setType(Types.CLOB);
+            }
+        }
         return cols;
     }
 
     @Override
     public String getFullName(Index index) {
-        return toDBName(getNamingUtil().append(DBIdentifierType.INDEX,
-            getFullIdentifier(index.getTable(), false), index.getIdentifier()));
+        return toDBName(getNamingUtil()
+                .append(DBIdentifierType.INDEX, getFullIdentifier(index.getTable(), false), index.getIdentifier()));
     }
 
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         // SUBSTRING in Pointbase is of the form:
         // SELECT SUBSTRING(SOME_COLUMN FROM 1 FOR 5)
         buf.append("SUBSTRING(");
@@ -125,15 +142,15 @@ public class PointbaseDictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("(POSITION(");
         find.appendTo(buf);
         buf.append(" IN ");
-        if (start != null)
+        if (start != null) {
             substring(buf, str, start, null);
-        else
+        } else {
             str.appendTo(buf);
+        }
         buf.append(")");
         if (start != null) {
             buf.append(" - 1 + ");

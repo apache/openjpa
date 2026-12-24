@@ -33,44 +33,42 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 @Entity
 public class TblGrandChild {
 
-	@Id
-	@Column(name = "GC_ID",nullable=false)
-	private Integer grandChildId;
+    @Id
+    @Column(name = "GC_ID", nullable = false)
+    private Integer grandChildId;
 
-	@Version
-	@Column(name = "VRS_NBR")
-	private Integer vrsNbr;
+    @Version
+    @Column(name = "VRS_NBR")
+    private Integer vrsNbr;
 
-	@ManyToOne(fetch = FetchType.LAZY,
-		cascade = {CascadeType.PERSIST,CascadeType.MERGE })
-	@JoinColumns({@JoinColumn(name =
-		"CHILD_ID",referencedColumnName="CHILD_ID")})
-	@ForeignKey
-	private TblChild tblChild;
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinColumns({@JoinColumn(name = "CHILD_ID", referencedColumnName = "CHILD_ID")})
+    @ForeignKey
+    private TblChild tblChild;
 
-	public Integer getGrandChildId() {
-		return grandChildId;
-	}
+    public Integer getGrandChildId() {
+        return grandChildId;
+    }
 
-	public void setGrandChildId(Integer grandChildId) {
-		this.grandChildId = grandChildId;
-	}
+    public void setGrandChildId(Integer grandChildId) {
+        this.grandChildId = grandChildId;
+    }
 
-	public Integer getVrsNbr() {
-		return vrsNbr;
-	}
+    public Integer getVrsNbr() {
+        return vrsNbr;
+    }
 
-	public void setVrsNbr(Integer vrsNbr) {
-		this.vrsNbr = vrsNbr;
-	}
+    public void setVrsNbr(Integer vrsNbr) {
+        this.vrsNbr = vrsNbr;
+    }
 
-	public TblChild getTblChild() {
-		return tblChild;
-	}
+    public TblChild getTblChild() {
+        return tblChild;
+    }
 
-	public void setTblChild(TblChild tblChild) {
-		this.tblChild = tblChild;
-	}
+    public void setTblChild(TblChild tblChild) {
+        this.tblChild = tblChild;
+    }
 }
-
-

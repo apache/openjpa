@@ -43,7 +43,6 @@ import org.apache.openjpa.lib.util.StringUtil;
 import org.apache.openjpa.lib.util.concurrent.AbstractConcurrentEventManager;
 import org.apache.openjpa.util.GeneralException;
 
-
 /**
  * Abstract {@link DataCache} implementation that provides various
  * statistics, logging, and timeout functionality common across cache
@@ -52,8 +51,7 @@ import org.apache.openjpa.util.GeneralException;
  * @author Patrick Linskey
  * @author Abe White
  */
-public abstract class AbstractDataCache extends AbstractConcurrentEventManager
-    implements DataCache, Configurable {
+public abstract class AbstractDataCache extends AbstractConcurrentEventManager implements DataCache, Configurable {
 
     private static final long serialVersionUID = 1L;
 
@@ -62,7 +60,6 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     private static final BitSet EMPTY_BITSET = new BitSet(0);
 
     private static final Localizer s_loc = Localizer.forPackage(AbstractDataCache.class);
-
 
     /**
      * The configuration set by the system.
@@ -90,12 +87,14 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     public void setName(String name) {
         _name = name;
     }
-    public void setEnableStatistics(boolean enable){
-        if(enable){
+
+    public void setEnableStatistics(boolean enable) {
+        if (enable) {
             _stats.enable();
         }
     }
-    public void getEnableStatistics(){
+
+    public void getEnableStatistics() {
         _stats.isEnabled();
     }
 
@@ -111,16 +110,17 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     public void initialize(DataCacheManager manager) {
         if (_schedule != null && !"".equals(_schedule)) {
             ClearableScheduler scheduler = manager.getClearableScheduler();
-            if (scheduler != null)
+            if (scheduler != null) {
                 scheduler.scheduleEviction(this, _schedule);
+            }
         }
         // Cast here rather than add to the interface because this is a hack to support an older way of configuring
-        if(manager instanceof DataCacheManagerImpl){
+        if (manager instanceof DataCacheManagerImpl) {
             List<String> invalidConfigured = new ArrayList<>();
             // assert that things are configured properly
-            if(_includedTypes!=null){
-                for(String s : _includedTypes){
-                    if(_excludedTypes.contains(s)){
+            if (_includedTypes != null) {
+                for (String s : _includedTypes) {
+                    if (_excludedTypes.contains(s)) {
                         invalidConfigured.add(s);
                     }
                 }
@@ -128,13 +128,16 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
                     throw new GeneralException(s_loc.get("invalid-types-excluded-types", invalidConfigured.toString()));
                 }
             }
-            ((DataCacheManagerImpl)manager).setTypes(_includedTypes, _excludedTypes);
+            ((DataCacheManagerImpl) manager).setTypes(_includedTypes, _excludedTypes);
         }
     }
 
     @Override
-    public void commit(Collection<DataCachePCData> additions, Collection<DataCachePCData> newUpdates,
-            Collection<DataCachePCData> existingUpdates, Collection<Object> deletes) {
+    public void commit(
+            Collection<DataCachePCData> additions,
+            Collection<DataCachePCData> newUpdates,
+            Collection<DataCachePCData> existingUpdates,
+            Collection<Object> deletes) {
         // remove all objects in deletes list
         removeAllInternal(deletes);
 
@@ -144,22 +147,26 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
 
         // possibly add the existing updates, depending on the
         // semantics of the cache, as dictated by recacheUpdates()
-        if (recacheUpdates())
+        if (recacheUpdates()) {
             putAllInternal(existingUpdates);
+        }
 
         if (log.isTraceEnabled()) {
             Collection<Object> addIds = new ArrayList<>(additions.size());
             Collection<Object> upIds = new ArrayList<>(newUpdates.size());
             Collection<Object> exIds = new ArrayList<>(existingUpdates.size());
 
-            for (DataCachePCData addition : additions)
+            for (DataCachePCData addition : additions) {
                 addIds.add(addition.getId());
-            for (DataCachePCData newUpdate : newUpdates)
+            }
+            for (DataCachePCData newUpdate : newUpdates) {
                 upIds.add(newUpdate.getId());
-            for (DataCachePCData existingUpdate : existingUpdates)
+            }
+            for (DataCachePCData existingUpdate : existingUpdates) {
                 exIds.add(existingUpdate.getId());
+            }
 
-            log.trace(s_loc.get("cache-commit", new Object[]{ addIds, upIds, exIds, deletes }));
+            log.trace(s_loc.get("cache-commit", new Object[] {addIds, upIds, exIds, deletes}));
         }
     }
 
@@ -169,22 +176,26 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
         if (o != null && o.isTimedOut()) {
             o = null;
             removeInternal(key);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("cache-timeout", key));
+            }
         }
         return o != null;
     }
 
     @Override
     public BitSet containsAll(Collection<Object> keys) {
-        if (keys.isEmpty())
+        if (keys.isEmpty()) {
             return EMPTY_BITSET;
+        }
 
         BitSet set = new BitSet(keys.size());
         int i = 0;
-        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++)
-            if (contains(iter.next()))
+        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++) {
+            if (contains(iter.next())) {
                 set.set(i);
+            }
+        }
         return set;
     }
 
@@ -194,36 +205,39 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
         if (o != null && o.isTimedOut()) {
             o = null;
             removeInternal(key);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("cache-timeout", key));
+            }
         }
         if (log.isTraceEnabled()) {
-            if (o == null)
+            if (o == null) {
                 log.trace(s_loc.get("cache-miss", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-hit", key));
+            }
         }
 
         return o;
     }
 
-
     /**
      * Returns the objects for the given key List.
      */
     @Override
-    public Map<Object,DataCachePCData> getAll(List<Object> keys) {
-        Map<Object,DataCachePCData> resultMap = new HashMap<>(keys.size());
-        for (Object key : keys)
+    public Map<Object, DataCachePCData> getAll(List<Object> keys) {
+        Map<Object, DataCachePCData> resultMap = new HashMap<>(keys.size());
+        for (Object key : keys) {
             resultMap.put(key, get(key));
+        }
         return resultMap;
     }
 
     @Override
     public DataCachePCData put(DataCachePCData data) {
         DataCachePCData o = putInternal(data.getId(), data);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(s_loc.get("cache-put", data.getId()));
+        }
         return (o == null || o.isTimedOut()) ? null : o;
     }
 
@@ -237,27 +251,32 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     @Override
     public DataCachePCData remove(Object key) {
         DataCachePCData o = removeInternal(key);
-        if (o != null && o.isTimedOut())
+        if (o != null && o.isTimedOut()) {
             o = null;
+        }
         if (log.isTraceEnabled()) {
-            if (o == null)
+            if (o == null) {
                 log.trace(s_loc.get("cache-remove-miss", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-remove-hit", key));
+            }
         }
         return o;
     }
 
     @Override
     public BitSet removeAll(Collection<Object> keys) {
-        if (keys.isEmpty())
+        if (keys.isEmpty()) {
             return EMPTY_BITSET;
+        }
 
         BitSet set = new BitSet(keys.size());
         int i = 0;
-        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++)
-            if (remove(iter.next()) != null)
+        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++) {
+            if (remove(iter.next()) != null) {
                 set.set(i);
+            }
+        }
         return set;
     }
 
@@ -273,69 +292,80 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     public boolean pin(Object key) {
         boolean bool = pinInternal(key);
         if (log.isTraceEnabled()) {
-            if (bool)
+            if (bool) {
                 log.trace(s_loc.get("cache-pin-hit", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-pin-miss", key));
+            }
         }
         return bool;
     }
 
     @Override
     public BitSet pinAll(Collection<Object> keys) {
-        if (keys.isEmpty())
+        if (keys.isEmpty()) {
             return EMPTY_BITSET;
+        }
 
         BitSet set = new BitSet(keys.size());
         int i = 0;
-        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++)
-            if (pin(iter.next()))
+        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++) {
+            if (pin(iter.next())) {
                 set.set(i);
+            }
+        }
         return set;
     }
 
     @Override
     public void pinAll(Class<?> cls, boolean subs) {
-        if (log.isWarnEnabled())
+        if (log.isWarnEnabled()) {
             log.warn(s_loc.get("cache-class-pin", getName()));
+        }
     }
 
     @Override
     public boolean unpin(Object key) {
         boolean bool = unpinInternal(key);
         if (log.isTraceEnabled()) {
-            if (bool)
+            if (bool) {
                 log.trace(s_loc.get("cache-unpin-hit", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-unpin-miss", key));
+            }
         }
         return bool;
     }
 
     @Override
     public BitSet unpinAll(Collection<Object> keys) {
-        if (keys.isEmpty())
+        if (keys.isEmpty()) {
             return EMPTY_BITSET;
+        }
 
         BitSet set = new BitSet(keys.size());
         int i = 0;
-        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++)
-            if (unpin(iter.next()))
+        for (Iterator<Object> iter = keys.iterator(); iter.hasNext(); i++) {
+            if (unpin(iter.next())) {
                 set.set(i);
+            }
+        }
         return set;
     }
 
     @Override
     public void unpinAll(Class<?> cls, boolean subs) {
-        if (log.isWarnEnabled())
+        if (log.isWarnEnabled()) {
             log.warn(s_loc.get("cache-class-unpin", getName()));
+        }
     }
 
     @Override
     public void clear() {
         clearInternal();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(s_loc.get("cache-clear", getName()));
+        }
     }
 
     @Override
@@ -345,8 +375,9 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
 
     protected void close(boolean clear) {
         if (!_closed) {
-            if (clear)
+            if (clear) {
                 clearInternal();
+            }
             _closed = true;
         }
     }
@@ -377,8 +408,9 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      * care of invalidating entries from remote commits.
      */
     public void afterCommit(RemoteCommitEvent event) {
-        if (_closed)
+        if (_closed) {
             return;
+        }
 
         if (event.getPayloadType() == RemoteCommitEvent.PAYLOAD_EXTENTS) {
             removeAllTypeNamesInternal(event.getUpdatedTypeNames());
@@ -399,11 +431,13 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      */
     protected void keyRemoved(Object key, boolean expired) {
         // Notify any expiration listeners of the expiration.
-        if (hasListeners())
+        if (hasListeners()) {
             fireEvent(new ExpirationEvent(this, key, expired));
+        }
 
-        if (expired && log.isTraceEnabled())
+        if (expired && log.isTraceEnabled()) {
             log.trace(s_loc.get("cache-expired", key));
+        }
     }
 
     /**
@@ -424,8 +458,7 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      * Add the given object to the cache, returning the old object under the
      * given oid.
      */
-    protected abstract DataCachePCData putInternal(Object oid,
-            DataCachePCData pc);
+    protected abstract DataCachePCData putInternal(Object oid, DataCachePCData pc);
 
     /**
      * Add all of the given objects to the cache.
@@ -450,8 +483,9 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      * Remove all objects under the given oids from the cache.
      */
     protected void removeAllInternal(Collection<Object> oids) {
-        for (Object oid : oids)
+        for (Object oid : oids) {
             removeInternal(oid);
+        }
     }
 
     /**
@@ -459,12 +493,14 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      */
     protected void removeAllTypeNamesInternal(Collection<String> classNames) {
         Collection<Class<?>> classes = Caches.addTypesByName(conf, classNames, null);
-        if (classes == null)
+        if (classes == null) {
             return;
+        }
 
         for (Class<?> cls : classes) {
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("cache-removeclass", cls.getName()));
+            }
             removeAllInternal(cls, false);
         }
     }
@@ -484,15 +520,14 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
      */
     protected abstract boolean unpinInternal(Object oid);
 
-    
     @Override
     public DataCache getPartition(String name, boolean create) {
-        if (Objects.equals(_name, name))
+        if (Objects.equals(_name, name)) {
             return this;
+        }
         return null;
     }
 
-    
     @Override
     public Set<String> getPartitionNames() {
         return Collections.emptySet();
@@ -503,9 +538,9 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
         return false;
     }
 
-     @Override
+    @Override
     public CacheStatistics getStatistics() {
-    	return _stats;
+        return _stats;
     }
 
     // ---------- Configurable implementation ----------
@@ -517,13 +552,13 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
-        if (_name == null)
+        if (_name == null) {
             setName(NAME_DEFAULT);
+        }
     }
 
     // ---------- AbstractEventManager implementation ----------
@@ -535,10 +570,11 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
         try {
             listen.onExpire(ev);
         } catch (Exception e) {
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(s_loc.get("exp-listener-ex"), e);
-		}
-	}
+            }
+        }
+    }
 
     public Set<String> getTypes() {
         return _includedTypes;
@@ -550,28 +586,38 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
 
     public void setTypes(Set<String> types) {
         _includedTypes = types;
-        if (log.isWarnEnabled())
-            log.warn(s_loc.get("recommend_jpa2_caching", new Object[]{"Types", DataCacheMode.ENABLE_SELECTIVE.toString()}));
+        if (log.isWarnEnabled()) {
+            log.warn(s_loc.get(
+                    "recommend_jpa2_caching", new Object[] {"Types", DataCacheMode.ENABLE_SELECTIVE.toString()}));
+        }
     }
 
     public void setTypes(String types) {
         _includedTypes =
-            StringUtil.isEmpty(types) ? null : new HashSet<>(Arrays.asList(StringUtil.split(types, ";", 0)));
-        if (log.isWarnEnabled())
-            log.warn(s_loc.get("recommend_jpa2_caching", new Object[]{"Types", DataCacheMode.ENABLE_SELECTIVE.toString()}));
+                StringUtil.isEmpty(types) ? null : new HashSet<>(Arrays.asList(StringUtil.split(types, ";", 0)));
+        if (log.isWarnEnabled()) {
+            log.warn(s_loc.get(
+                    "recommend_jpa2_caching", new Object[] {"Types", DataCacheMode.ENABLE_SELECTIVE.toString()}));
+        }
     }
 
     public void setExcludedTypes(Set<String> types) {
         _excludedTypes = types;
-        if (log.isWarnEnabled())
-            log.warn(s_loc.get("recommend_jpa2_caching", new Object[]{"ExcludeTypes", DataCacheMode.DISABLE_SELECTIVE.toString()}));
+        if (log.isWarnEnabled()) {
+            log.warn(s_loc.get(
+                    "recommend_jpa2_caching",
+                    new Object[] {"ExcludeTypes", DataCacheMode.DISABLE_SELECTIVE.toString()}));
+        }
     }
 
     public void setExcludedTypes(String types) {
         _excludedTypes =
-            StringUtil.isEmpty(types) ? null : new HashSet<>(Arrays.asList(StringUtil.split(types, ";", 0)));
-        if (log.isWarnEnabled())
-            log.warn(s_loc.get("recommend_jpa2_caching", new Object[]{"ExcludeTypes", DataCacheMode.DISABLE_SELECTIVE.toString()}));
+                StringUtil.isEmpty(types) ? null : new HashSet<>(Arrays.asList(StringUtil.split(types, ";", 0)));
+        if (log.isWarnEnabled()) {
+            log.warn(s_loc.get(
+                    "recommend_jpa2_caching",
+                    new Object[] {"ExcludeTypes", DataCacheMode.DISABLE_SELECTIVE.toString()}));
+        }
     }
 
     public DataCache selectCache(OpenJPAStateManager sm) {
@@ -579,11 +625,11 @@ public abstract class AbstractDataCache extends AbstractConcurrentEventManager
     }
 
     @Override
-    public boolean getEvictOnBulkUpdate(){
+    public boolean getEvictOnBulkUpdate() {
         return _evictOnBulkUpdate;
     }
 
-    public void setEvictOnBulkUpdate(boolean b){
+    public void setEvictOnBulkUpdate(boolean b) {
         _evictOnBulkUpdate = b;
     }
 }

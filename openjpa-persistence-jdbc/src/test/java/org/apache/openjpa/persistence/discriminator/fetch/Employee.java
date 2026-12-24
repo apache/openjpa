@@ -24,11 +24,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity(name="D_F_Employee")
-@Table(name="D_F_EMPLOYEE")
-@DiscriminatorValue(value="E")
+@Entity(name = "D_F_Employee")
+@Table(name = "D_F_EMPLOYEE")
+@DiscriminatorValue(value = "E")
 public class Employee extends Person {
-    @ManyToOne(fetch=FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     private Manager manager;
 
     public Manager getManager() {
@@ -38,5 +38,4 @@ public class Employee extends Person {
     public void setManager(Manager manager) {
         this.manager = manager;
     }
-
 }

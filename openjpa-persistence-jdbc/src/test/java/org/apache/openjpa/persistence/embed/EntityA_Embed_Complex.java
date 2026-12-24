@@ -43,23 +43,23 @@ import jakarta.persistence.TemporalType;
 import jakarta.persistence.Transient;
 
 @Entity
-@Table(name="TBL3C")
+@Table(name = "TBL3C")
 public class EntityA_Embed_Complex implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="NickNames_Tbl")
-    @Column(name="nicknames1", length=20)
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "NickNames_Tbl")
+    @Column(name = "nicknames1", length = 20)
     protected Set<String> nickNames = new HashSet<>();
 
     @ElementCollection
@@ -79,12 +79,12 @@ public class EntityA_Embed_Complex implements Serializable {
     @ElementCollection
     protected List<Embed_Embed> embeds = new ArrayList<>();
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="EMBED1ToOneS2") // use default join column name
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "EMBED1ToOneS2") // use default join column name
     @AttributeOverrides({
-        @AttributeOverride(name="name1", column=@Column(name="EMB_NAME1")),
-        @AttributeOverride(name="name2", column=@Column(name="EMB_NAME2")),
-        @AttributeOverride(name="name3", column=@Column(name="EMB_NAME3"))
+        @AttributeOverride(name = "name1", column = @Column(name = "EMB_NAME1")),
+        @AttributeOverride(name = "name2", column = @Column(name = "EMB_NAME2")),
+        @AttributeOverride(name = "name3", column = @Column(name = "EMB_NAME3"))
     })
     protected Set<Embed_ToOne> embed1s = new HashSet<>();
 
@@ -92,7 +92,6 @@ public class EntityA_Embed_Complex implements Serializable {
 
     @Transient
     private Integer transientValue;
-
 
     /*
      * Getters/Setters
@@ -153,7 +152,11 @@ public class EntityA_Embed_Complex implements Serializable {
         lobs.add(lob);
     }
 
-    public enum CreditRating { POOR, GOOD, EXCELLENT }
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 
     public Embed_Embed getEmbed() {
         return embed;

@@ -22,8 +22,7 @@ public class BasicEmbedXML {
 
     private Integer intValue;
 
-    public BasicEmbedXML() {
-    }
+    public BasicEmbedXML() {}
 
     public BasicEmbedXML(int integerValue) {
         this.intValue = integerValue;

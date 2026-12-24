@@ -28,6 +28,7 @@ public class EJBLobsInnerEntity {
 
     @Id
     private String string = null;
+
     private String clobField = null;
     private Object eblob = null;
 

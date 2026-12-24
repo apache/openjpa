@@ -63,13 +63,13 @@ public class RoundButton extends JButton {
     public RoundButton(String text, Icon icon) {
         setModel(new DefaultButtonModel());
         init(text, icon);
-        if(icon==null) {
+        if (icon == null) {
             return;
         }
         int iw = Math.max(icon.getIconWidth(), icon.getIconHeight());
         int sw = 1;
-        setBorder(BorderFactory.createEmptyBorder(sw,sw,sw,sw));
-        Dimension dim = new Dimension(iw+sw+sw, iw+sw+sw);
+        setBorder(BorderFactory.createEmptyBorder(sw, sw, sw, sw));
+        Dimension dim = new Dimension(iw + sw + sw, iw + sw + sw);
         setPreferredSize(dim);
         setMaximumSize(dim);
         setMinimumSize(dim);
@@ -81,17 +81,17 @@ public class RoundButton extends JButton {
     }
 
     protected void initShape() {
-        if(!getBounds().equals(base)) {
+        if (!getBounds().equals(base)) {
             Dimension s = getPreferredSize();
             base = getBounds();
-            shape = new Ellipse2D.Float(0, 0, s.width-1, s.height-1);
+            shape = new Ellipse2D.Float(0, 0, s.width - 1, s.height - 1);
         }
     }
 
     @Override
     protected void paintBorder(Graphics g) {
         initShape();
-        Graphics2D g2 = (Graphics2D)g;
+        Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setColor(getBackground());
         g2.draw(shape);

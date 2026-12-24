@@ -27,7 +27,6 @@ import org.osgi.framework.BundleActivator;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.ServiceRegistration;
 
-
 /**
  * Used to discover/resolve JPA providers in an OSGi environment.
  *
@@ -90,5 +89,4 @@ public class PersistenceActivator implements BundleActivator {
         }
         return cl;
     }
-
 }

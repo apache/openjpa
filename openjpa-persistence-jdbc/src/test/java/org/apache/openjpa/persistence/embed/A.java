@@ -39,7 +39,6 @@ import jakarta.persistence.TemporalType;
 @Table(name = "A_EMBED")
 public class A implements java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -52,8 +51,7 @@ public class A implements java.io.Serializable {
     @ElementCollection
     protected Set<Embed> embeds = new HashSet<>();
 
-    @CollectionTable(name = "collectionTemporalOrderColumnTable",
-            joinColumns = @JoinColumn(name = "parent_id"))
+    @CollectionTable(name = "collectionTemporalOrderColumnTable", joinColumns = @JoinColumn(name = "parent_id"))
     @ElementCollection(fetch = FetchType.EAGER)
     @Column(name = "value")
     @OrderColumn(name = "valueOrderColumn")
@@ -99,6 +97,4 @@ public class A implements java.io.Serializable {
     public void setCollectionDate(Collection<Date> collectionDate) {
         this.collectionDate = collectionDate;
     }
-
 }
-

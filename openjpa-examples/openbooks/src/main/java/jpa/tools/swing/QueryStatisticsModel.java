@@ -50,10 +50,14 @@ class QueryStatisticsModel extends AbstractTableModel {
     @Override
     public String getColumnName(int columnIndex) {
         switch (columnIndex) {
-        case 0: return "Total";
-        case 1: return "Hit";
-        case 2: return "Query";
-        default : return "null";
+            case 0:
+                return "Total";
+            case 1:
+                return "Hit";
+            case 2:
+                return "Query";
+            default:
+                return "null";
         }
     }
 
@@ -61,10 +65,14 @@ class QueryStatisticsModel extends AbstractTableModel {
     public Object getValueAt(int rowIndex, int columnIndex) {
         String query = _keys.get(rowIndex);
         switch (columnIndex) {
-        case 0: return _stats.getExecutionCount(query);
-        case 1: return _stats.getHitCount(query);
-        case 2: return query;
-        default : return null;
+            case 0:
+                return _stats.getExecutionCount(query);
+            case 1:
+                return _stats.getHitCount(query);
+            case 2:
+                return query;
+            default:
+                return null;
         }
     }
 
@@ -77,5 +85,4 @@ class QueryStatisticsModel extends AbstractTableModel {
             fireTableDataChanged();
         }
     }
-
 }

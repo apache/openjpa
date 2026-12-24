@@ -34,7 +34,6 @@ public class SimpleRef {
     @Basic
     protected String name;
 
-
     public int getId() {
         return id;
     }

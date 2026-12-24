@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.FlushModeType;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +38,12 @@ class TestInMemoryBulkFlushCompat extends AbstractInMemoryBulkFlushTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteCompositeOwner.class,
-            BulkDeleteItem.class,
-            "openjpa.Compatibility", "FlushAfterInMemoryBulkOperation=false");
+        super.setUp(
+                CLEAR_TABLES,
+                BulkDeleteCompositeOwner.class,
+                BulkDeleteItem.class,
+                "openjpa.Compatibility",
+                "FlushAfterInMemoryBulkOperation=false");
         createData();
         sql.clear();
     }

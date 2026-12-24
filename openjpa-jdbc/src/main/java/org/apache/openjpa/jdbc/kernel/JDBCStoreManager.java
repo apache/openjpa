@@ -82,7 +82,6 @@ import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.OpenJPAId;
 import org.apache.openjpa.util.StoreException;
 import org.apache.openjpa.util.UserException;
-import org.apache.openjpa.util.UuidId;
 
 /**
  * StoreManager plugin that uses JDBC to store persistent data in a
@@ -92,8 +91,7 @@ import org.apache.openjpa.util.UuidId;
  */
 public class JDBCStoreManager implements StoreManager, JDBCStore {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (JDBCStoreManager.class);
+    private static final Localizer _loc = Localizer.forPackage(JDBCStoreManager.class);
 
     private StoreContext _ctx = null;
     private JDBCConfiguration _conf = null;
@@ -134,13 +132,15 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         _log = _conf.getLog(JDBCConfiguration.LOG_DIAG);
 
         LockManager lm = ctx.getLockManager();
-        if (lm instanceof JDBCLockManager)
+        if (lm instanceof JDBCLockManager) {
             _lm = (JDBCLockManager) lm;
+        }
 
         _ds = getDataSource(ctx);
 
-        if (_conf.getUpdateManagerInstance().orderDirty())
+        if (_conf.getUpdateManagerInstance().orderDirty()) {
             ctx.setOrderDirtyObjects(true);
+        }
     }
 
     private boolean useConnectionFactory2(StoreContext ctx) {
@@ -150,10 +150,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     private DataSource getDataSource(StoreContext ctx) {
         DataSource ds;
 
-        if(useConnectionFactory2(ctx)) {
+        if (useConnectionFactory2(ctx)) {
             ds = _conf.getDataSource2(ctx);
-        }
-        else {
+        } else {
             ds = _conf.getDataSource(ctx);
         }
         return ds;
@@ -194,17 +193,16 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     }
 
     @Override
-    public void rollbackOptimistic() {
-    }
+    public void rollbackOptimistic() {}
 
     @Override
     public void begin() {
         _active = true;
         try {
             makeWritable();
-            if ((!_ctx.isManaged() || !_conf.isConnectionFactoryModeManaged())
-                && _conn.getAutoCommit())
+            if ((!_ctx.isManaged() || !_conf.isConnectionFactoryModeManaged()) && _conn.getAutoCommit()) {
                 _conn.setAutoCommit(false);
+            }
         } catch (SQLException se) {
             _active = false;
             throw SQLExceptions.getStore(se, _dict);
@@ -214,8 +212,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public void commit() {
         try {
-            if (!_ctx.isManaged() || !_conf.isConnectionFactoryModeManaged())
+            if (!_ctx.isManaged() || !_conf.isConnectionFactoryModeManaged()) {
                 _conn.commit();
+            }
         } catch (SQLException se) {
             try {
                 _conn.rollback();
@@ -230,14 +229,14 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public void rollback() {
         // already rolled back ourselves?
-        if (!_active)
+        if (!_active) {
             return;
+        }
 
         try {
-            if (_conn != null
-                && (!_ctx.isManaged() || !_conf
-                    .isConnectionFactoryModeManaged()))
+            if (_conn != null && (!_ctx.isManaged() || !_conf.isConnectionFactoryModeManaged())) {
                 _conn.rollback();
+            }
         } catch (SQLException se) {
             throw SQLExceptions.getStore(se, _dict);
         } finally {
@@ -253,8 +252,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     @Override
     public void releaseConnection() {
-        if (_conn != null)
+        if (_conn != null) {
             _conn.setRetain(false);
+        }
     }
 
     @Override
@@ -290,12 +290,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         // add where conditions on base class to avoid joins if subclass
         // doesn't use oid as identifier
         Select sel = _sql.newSelect();
-        while (mapping.getJoinablePCSuperclassMapping() != null)
+        while (mapping.getJoinablePCSuperclassMapping() != null) {
             mapping = mapping.getJoinablePCSuperclassMapping();
+        }
 
         sel.wherePrimaryKey(oid, mapping, this);
         if (_log.isTraceEnabled()) {
-            _log.trace("exists: oid="+oid+" "+mapping.getDescribedType());
+            _log.trace("exists: oid=" + oid + " " + mapping.getDescribedType());
         }
         try {
             return sel.getCount(this) != 0;
@@ -329,26 +330,24 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     }
 
     @Override
-    public boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object context) {
+    public boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object context) {
         ConnectionInfo info = (ConnectionInfo) context;
         try {
-            return initializeState(sm, state, (JDBCFetchConfiguration) fetch,
-                info);
+            return initializeState(sm, state, (JDBCFetchConfiguration) fetch, info);
         } catch (ClassNotFoundException cnfe) {
             throw new UserException(cnfe);
         } catch (SQLException se) {
-            throw SQLExceptions.getStore(se, Exceptions.toString(sm.getPersistenceCapable()),
-                    _dict, fetch.getReadLockLevel());
+            throw SQLExceptions.getStore(
+                    se, Exceptions.toString(sm.getPersistenceCapable()), _dict, fetch.getReadLockLevel());
         }
     }
 
     /**
      * Initialize a newly-loaded instance.
      */
-    protected boolean initializeState(OpenJPAStateManager sm, PCState state,
-        JDBCFetchConfiguration fetch, ConnectionInfo info)
-        throws ClassNotFoundException, SQLException {
+    protected boolean initializeState(
+            OpenJPAStateManager sm, PCState state, JDBCFetchConfiguration fetch, ConnectionInfo info)
+            throws ClassNotFoundException, SQLException {
         Object oid = sm.getObjectId();
         ClassMapping mapping = (ClassMapping) sm.getMetaData();
         Result res = null;
@@ -356,49 +355,52 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             if (info != null && info.result != null) {
                 res = info.result;
                 info.sm = sm;
-                if (info.mapping == null)
+                if (info.mapping == null) {
                     info.mapping = mapping;
+                }
                 mapping = info.mapping;
-            } else if (oid instanceof OpenJPAId
-                && !((OpenJPAId) oid).hasSubclasses()) {
+            } else if (oid instanceof OpenJPAId && !((OpenJPAId) oid).hasSubclasses()) {
                 Boolean custom = customLoad(sm, mapping, state, fetch);
-                if (custom != null)
+                if (custom != null) {
                     return custom;
-                res = getInitializeStateResult(sm, mapping, fetch,
-                    Select.SUBS_EXACT);
-                if (res == null && !selectPrimaryKey(sm, mapping, fetch))
+                }
+                res = getInitializeStateResult(sm, mapping, fetch, Select.SUBS_EXACT);
+                if (res == null && !selectPrimaryKey(sm, mapping, fetch)) {
                     return false;
-                if (isEmptyResult(res))
+                }
+                if (isEmptyResult(res)) {
                     return false;
+                }
             } else {
-                ClassMapping[] mappings = mapping.
-                    getIndependentAssignableMappings();
+                ClassMapping[] mappings = mapping.getIndependentAssignableMappings();
                 if (mappings.length == 1) {
                     mapping = mappings[0];
                     Boolean custom = customLoad(sm, mapping, state, fetch);
-                    if (custom != null)
+                    if (custom != null) {
                         return custom;
-                    res = getInitializeStateResult(sm, mapping, fetch,
-                        Select.SUBS_ANY_JOINABLE);
-                    if (res == null && !selectPrimaryKey(sm, mapping, fetch))
+                    }
+                    res = getInitializeStateResult(sm, mapping, fetch, Select.SUBS_ANY_JOINABLE);
+                    if (res == null && !selectPrimaryKey(sm, mapping, fetch)) {
                         return false;
-                } else
-                    res = getInitializeStateUnionResult(sm, mapping, mappings,
-                        fetch);
-                if (isEmptyResult(res))
+                    }
+                } else {
+                    res = getInitializeStateUnionResult(sm, mapping, mappings, fetch);
+                }
+                if (isEmptyResult(res)) {
                     return false;
+                }
             }
 
             // figure out what type of object this is; the state manager
             // only guarantees to provide a base class
             Class<?> type;
             if ((type = getType(res, mapping)) == null) {
-                if (res.getBaseMapping() != null)
+                if (res.getBaseMapping() != null) {
                     mapping = res.getBaseMapping();
+                }
                 res.startDataRequest(mapping.getDiscriminator());
                 try {
-                    type = mapping.getDiscriminator().getClass(this, mapping,
-                        res);
+                    type = mapping.getDiscriminator().getClass(this, mapping, res);
                 } finally {
                     res.endDataRequest();
                 }
@@ -410,12 +412,11 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             sm.initialize(type, state);
 
             if (info != null && info.result != null) {
-                FieldMapping mappedByFieldMapping = info.result.
-                    getMappedByFieldMapping();
+                FieldMapping mappedByFieldMapping = info.result.getMappedByFieldMapping();
                 Object mappedByObject = info.result.getMappedByValue();
-                if (mappedByFieldMapping != null && mappedByObject != null)
-                    if (mappedByObject instanceof OpenJPAId &&
-                        mapping.getExtraFieldDataIndex(mappedByFieldMapping.getIndex()) != -1) {
+                if (mappedByFieldMapping != null && mappedByObject != null) {
+                    if (mappedByObject instanceof OpenJPAId
+                            && mapping.getExtraFieldDataIndex(mappedByFieldMapping.getIndex()) != -1) {
                         // The inverse relation can not be set since
                         // we are eagerly loading this sm for
                         // a sm owner that is still in the process of
@@ -433,6 +434,7 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
                     } else {
                         setMappedBy(sm, mappedByFieldMapping, mappedByObject);
                     }
+                }
             }
             // load the selected mappings into the given state manager
             if (res != null) {
@@ -444,13 +446,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             }
             return true;
         } finally {
-            if (res != null && (info == null || res != info.result))
+            if (res != null && (info == null || res != info.result)) {
                 res.close();
+            }
         }
     }
 
-    private void setInverseRelation(OpenJPAStateManager owner,
-        ClassMapping mapping, Result res) {
+    private void setInverseRelation(OpenJPAStateManager owner, ClassMapping mapping, Result res) {
         FieldMapping[] fms = mapping.getFieldMappings();
 
         // At this point, the owner is fully initialized.
@@ -461,10 +463,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
                     continue;
                 }
                 Object coll = owner.fetchObject(fm.getIndex());
-                if (coll instanceof Map)
+                if (coll instanceof Map) {
                     coll = ((Map<?, ?>) coll).values();
-                if (coll instanceof Collection<?> &&
-                        ((Collection<?>) coll).size() > 0) {
+                }
+                if (coll instanceof Collection<?> && ((Collection<?>) coll).size() > 0) {
                     // Found eagerly loaded collection.
                     // Publisher (1) <==>  (M) Magazine
                     //    publisher has a EAGER OneToMany relation
@@ -506,8 +508,7 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         }
     }
 
-    protected void setMappedBy(OpenJPAStateManager sm,
-        FieldMapping mappedByFieldMapping, Object mappedByObject) {
+    protected void setMappedBy(OpenJPAStateManager sm, FieldMapping mappedByFieldMapping, Object mappedByObject) {
         ClassMapping mapping = (ClassMapping) sm.getMetaData();
         FieldMapping[] fms = mapping.getFieldMappings();
         for (FieldMapping fm : fms) {
@@ -522,8 +523,7 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of getting version from the result set.
      */
-    protected void getVersion(ClassMapping mapping, OpenJPAStateManager sm,
-        Result res) throws SQLException {
+    protected void getVersion(ClassMapping mapping, OpenJPAStateManager sm, Result res) throws SQLException {
         mapping.getVersion().afterLoad(sm, this);
     }
 
@@ -539,9 +539,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of getting type from the result set.
      */
-    protected Class<?> getType(Result res, ClassMapping mapping){
-        if (res == null)
+    protected Class<?> getType(Result res, ClassMapping mapping) {
+        if (res == null) {
             return mapping.getDescribedType();
+        }
         return null;
     }
 
@@ -549,12 +550,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Allow the mapping to custom load data. Return null if the mapping
      * does not use custom loading.
      */
-    private Boolean customLoad(OpenJPAStateManager sm, ClassMapping mapping,
-        PCState state, JDBCFetchConfiguration fetch)
-        throws ClassNotFoundException, SQLException {
+    private Boolean customLoad(
+            OpenJPAStateManager sm, ClassMapping mapping, PCState state, JDBCFetchConfiguration fetch)
+            throws ClassNotFoundException, SQLException {
         // check to see if the mapping takes care of initialization
-        if (!mapping.customLoad(sm, this, state, fetch))
+        if (!mapping.customLoad(sm, this, state, fetch)) {
             return null;
+        }
         if (sm.getManagedInstance() != null) {
             mapping.getVersion().afterLoad(sm, this);
             return Boolean.TRUE;
@@ -566,20 +568,20 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Select the data for the given instance and return the result. Return
      * null if there is no data in the current fetch groups to select.
      */
-    private Result getInitializeStateResult(OpenJPAStateManager sm,
-        ClassMapping mapping, JDBCFetchConfiguration fetch, int subs)
-        throws SQLException {
+    private Result getInitializeStateResult(
+            OpenJPAStateManager sm, ClassMapping mapping, JDBCFetchConfiguration fetch, int subs) throws SQLException {
         FinderQueryImpl fq = getFinder(mapping, fetch);
-        if (fq != null)
+        if (fq != null) {
             return fq.execute(sm, this, fetch);
+        }
         Select sel = _sql.newSelect();
-        if (!select(sel, mapping, subs, sm, null, fetch,
-            EagerFetchModes.EAGER_JOIN, true, false))
+        if (!select(sel, mapping, subs, sm, null, fetch, EagerFetchModes.EAGER_JOIN, true, false)) {
             return null;
+        }
         sel.wherePrimaryKey(sm.getObjectId(), mapping, this);
         sel.setExpectedResultCount(1, false);
         if (_log.isTraceEnabled()) {
-            _log.trace("getInitializeStateResult: oid="+sm.getObjectId()+" "+mapping.getDescribedType());
+            _log.trace("getInitializeStateResult: oid=" + sm.getObjectId() + " " + mapping.getDescribedType());
         }
         Result result = sel.execute(this, fetch);
         cacheFinder(mapping, sel, fetch);
@@ -590,25 +592,28 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Select a union of the data for the given instance from possible concrete
      * mappings and return the result.
      */
-    private Result getInitializeStateUnionResult(final OpenJPAStateManager sm,
-        ClassMapping mapping, final ClassMapping[] mappings,
-        final JDBCFetchConfiguration fetch) throws SQLException {
+    private Result getInitializeStateUnionResult(
+            final OpenJPAStateManager sm,
+            ClassMapping mapping,
+            final ClassMapping[] mappings,
+            final JDBCFetchConfiguration fetch)
+            throws SQLException {
         FinderQueryImpl fq = getFinder(mapping, fetch);
-        if (fq != null)
+        if (fq != null) {
             return fq.execute(sm, this, fetch);
+        }
         final JDBCStoreManager store = this;
-        final int eager = Math.min(fetch.getEagerFetchMode(),
-            EagerFetchModes.EAGER_JOIN);
+        final int eager = Math.min(fetch.getEagerFetchMode(), EagerFetchModes.EAGER_JOIN);
 
         Union union = _sql.newUnion(mappings.length);
         union.setExpectedResultCount(1, false);
-        if (fetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_JOIN)
+        if (fetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_JOIN) {
             union.abortUnion();
+        }
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int i) {
-                sel.select(mappings[i], Select.SUBS_ANY_JOINABLE, store, fetch,
-                    eager);
+                sel.select(mappings[i], Select.SUBS_ANY_JOINABLE, store, fetch, eager);
                 sel.wherePrimaryKey(sm.getObjectId(), mappings[i], store);
             }
         });
@@ -621,29 +626,31 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Select primary key data to make sure the given instance exists, locking
      * if needed.
      */
-    private boolean selectPrimaryKey(OpenJPAStateManager sm,
-        ClassMapping mapping, JDBCFetchConfiguration fetch)
-        throws SQLException {
+    private boolean selectPrimaryKey(OpenJPAStateManager sm, ClassMapping mapping, JDBCFetchConfiguration fetch)
+            throws SQLException {
         // select pks from base class record to ensure it exists and lock
         // it if needed
         ClassMapping base = mapping;
-        while (base.getJoinablePCSuperclassMapping() != null)
+        while (base.getJoinablePCSuperclassMapping() != null) {
             base = base.getJoinablePCSuperclassMapping();
+        }
 
         Select sel = _sql.newSelect();
         sel.select(base.getPrimaryKeyColumns());
         sel.wherePrimaryKey(sm.getObjectId(), base, this);
         if (_log.isTraceEnabled()) {
-            _log.trace("selectPrimaryKey: oid="+sm.getObjectId()+" "+mapping.getDescribedType());
+            _log.trace("selectPrimaryKey: oid=" + sm.getObjectId() + " " + mapping.getDescribedType());
         }
         Result exists = sel.execute(this, fetch);
         try {
-            if (isEmptyResult(exists))
+            if (isEmptyResult(exists)) {
                 return false;
+            }
 
             // record locked?
-            if (_active && _lm != null && exists.isLocking())
+            if (_active && _lm != null && exists.isLocking()) {
                 _lm.loadedForUpdate(sm);
+            }
             return true;
         } finally {
             exists.close();
@@ -651,8 +658,8 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object context) {
+    public boolean load(
+            OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object context) {
         JDBCFetchConfiguration jfetch = (JDBCFetchConfiguration) fetch;
 
         // get a connection, or reuse current one
@@ -662,8 +669,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             // if initialize() fails to load required fields, then this method
             // is called; make sure not to try to use the given result if it's
             // the same one we just failed to completely initialize() with
-            if (info.sm != sm)
+            if (info.sm != sm) {
                 res = info.result;
+            }
             info.sm = null;
         }
         try {
@@ -676,47 +684,48 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
             // if the instance is hollow and there's a customized
             // get by id method, use it
-            if (sm.getLoaded().length() == 0
-                && mapping.customLoad(sm, this, null, jfetch))
+            if (sm.getLoaded().length() == 0 && mapping.customLoad(sm, this, null, jfetch)) {
                 removeLoadedFields(sm, fields);
+            }
 
-
-            //### select is kind of a big object, and in some cases we don't
-            //### use it... would it be worth it to have a small shell select
-            //### object that only creates a real select when actually used?
-            //### Delayed proxy specific optimization: If the only fields that
-            //### need to be loaded are delayed proxies, building the select is
-            //### not necessary.
+            // ### select is kind of a big object, and in some cases we don't
+            // ### use it... would it be worth it to have a small shell select
+            // ### object that only creates a real select when actually used?
+            // ### Delayed proxy specific optimization: If the only fields that
+            // ### need to be loaded are delayed proxies, building the select is
+            // ### not necessary.
 
             if (!isDelayedLoadOnly(sm, fields, mapping)) {
-	            Select sel = _sql.newSelect();
-	            if (select(sel, mapping, Select.SUBS_EXACT, sm, fields, jfetch,
-	                EagerFetchModes.EAGER_JOIN, true, false)) {
-	                sel.wherePrimaryKey(sm.getObjectId(), mapping, this);
-	                if (_log.isTraceEnabled()) {
-	                    _log.trace("load: "+mapping.getDescribedType()+" oid: "+sm.getObjectId());
-	                }
-	                res = sel.execute(this, jfetch, lockLevel);
-	                try {
-	                    if (isEmptyResult(res))
-	                        return false;
-	                    load(mapping, sm, jfetch, res);
-	                } finally {
-	                    res.close();
-	                }
-	            }
+                Select sel = _sql.newSelect();
+                if (select(
+                        sel, mapping, Select.SUBS_EXACT, sm, fields, jfetch, EagerFetchModes.EAGER_JOIN, true, false)) {
+                    sel.wherePrimaryKey(sm.getObjectId(), mapping, this);
+                    if (_log.isTraceEnabled()) {
+                        _log.trace("load: " + mapping.getDescribedType() + " oid: " + sm.getObjectId());
+                    }
+                    res = sel.execute(this, jfetch, lockLevel);
+                    try {
+                        if (isEmptyResult(res)) {
+                            return false;
+                        }
+                        load(mapping, sm, jfetch, res);
+                    } finally {
+                        res.close();
+                    }
+                }
             }
 
             // now allow the fields to load themselves individually too
             FieldMapping[] fms = mapping.getFieldMappings();
-            for (int i = 0; i < fms.length; i++)
+            for (int i = 0; i < fms.length; i++) {
                 if (fields.get(i) && (!sm.getLoaded().get(i) || sm.isDelayed(i))) {
                     if (_log.isTraceEnabled()) {
-                        _log.trace("load field: '"+ fms[i].getName() + "' for oid="+sm.getObjectId()
-                            +" "+mapping.getDescribedType());
+                        _log.trace("load field: '" + fms[i].getName() + "' for oid=" + sm.getObjectId() + " "
+                                + mapping.getDescribedType());
                     }
                     fms[i].load(sm, this, jfetch.traverseJDBC(fms[i]));
                 }
+            }
             mapping.getVersion().afterLoad(sm, this);
             return true;
         } catch (ClassNotFoundException cnfe) {
@@ -728,7 +737,7 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     private boolean isDelayedLoadOnly(OpenJPAStateManager sm, BitSet fields, ClassMapping mapping) {
         if (!sm.getContext().getConfiguration().getProxyManagerInstance().getDelayCollectionLoading()
-            || fields.isEmpty()) {
+                || fields.isEmpty()) {
             return false;
         }
         FieldMapping[] fms = mapping.getFieldMappings();
@@ -746,27 +755,27 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Return a list formed by removing all loaded fields from the given one.
      */
     private void removeLoadedFields(OpenJPAStateManager sm, BitSet fields) {
-        for (int i = 0, len = fields.length(); i < len; i++)
-            if (fields.get(i) && sm.getLoaded().get(i))
+        for (int i = 0, len = fields.length(); i < len; i++) {
+            if (fields.get(i) && sm.getLoaded().get(i)) {
                 fields.clear(i);
+            }
+        }
     }
 
     @Override
-    public Collection loadAll(Collection sms, PCState state, int load,
-        FetchConfiguration fetch, Object context) {
+    public Collection loadAll(Collection sms, PCState state, int load, FetchConfiguration fetch, Object context) {
         return ImplHelper.loadAll(sms, this, state, load, fetch, context);
     }
 
     @Override
-    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState,
-        PCState toState) {
-    }
+    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState, PCState toState) {}
 
     @Override
     public Collection flush(Collection<OpenJPAStateManager> sms) {
         try {
-            if (_conn != null && _conn.getInnermostDelegate().isReadOnly())
+            if (_conn != null && _conn.getInnermostDelegate().isReadOnly()) {
                 _conn.setReadOnly(false);
+            }
         } catch (SQLException e) {
         }
         return _conf.getUpdateManagerInstance().flush(sms, this);
@@ -780,8 +789,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         List<Statement> stmnts;
         synchronized (_stmnts) {
-            if (_stmnts.isEmpty())
+            if (_stmnts.isEmpty()) {
                 return false;
+            }
             stmnts = new ArrayList<>(_stmnts);
         }
 
@@ -798,35 +808,38 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public boolean assignObjectId(OpenJPAStateManager sm, boolean preFlush) {
         ClassMetaData meta = sm.getMetaData();
-        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION)
+        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
             return ApplicationIds.assign(sm, this, preFlush);
+        }
 
         // datastore identity
-        Object val = ImplHelper.generateIdentityValue(_ctx, meta,
-            JavaTypes.LONG);
-        if (val == null && meta.getIdentityStrategy() != ValueStrategies.NATIVE)
+        Object val = ImplHelper.generateIdentityValue(_ctx, meta, JavaTypes.LONG);
+        if (val == null && meta.getIdentityStrategy() != ValueStrategies.NATIVE) {
             return false;
-        if (val == null)
+        }
+        if (val == null) {
             val = getDataStoreIdSequence(meta).next(_ctx, meta);
+        }
         sm.setObjectId(newDataStoreId(val, meta));
         return true;
     }
 
     @Override
-    public boolean assignField(OpenJPAStateManager sm, int field,
-        boolean preFlush) {
+    public boolean assignField(OpenJPAStateManager sm, int field, boolean preFlush) {
         FieldMetaData fmd = sm.getMetaData().getField(field);
         Object val = ImplHelper.generateFieldValue(_ctx, fmd);
-        if (val == null)
+        if (val == null) {
             return false;
+        }
         sm.store(field, val);
         return true;
     }
 
     @Override
     public Class<?> getManagedType(Object oid) {
-        if (oid instanceof Id)
+        if (oid instanceof Id) {
             return ((Id) oid).getType();
+        }
         return null;
     }
 
@@ -852,29 +865,30 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     }
 
     @Override
-    public ResultObjectProvider executeExtent(ClassMetaData meta,
-        final boolean subclasses, FetchConfiguration fetch) {
+    public ResultObjectProvider executeExtent(ClassMetaData meta, final boolean subclasses, FetchConfiguration fetch) {
         ClassMapping mapping = (ClassMapping) meta;
         final ClassMapping[] mappings;
-        if (subclasses)
+        if (subclasses) {
             mappings = mapping.getIndependentAssignableMappings();
-        else
-            mappings = new ClassMapping[] { mapping };
+        } else {
+            mappings = new ClassMapping[] {mapping};
+        }
 
         ResultObjectProvider[] rops = null;
         final JDBCFetchConfiguration jfetch = (JDBCFetchConfiguration) fetch;
-        if (jfetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_JOIN)
+        if (jfetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_JOIN) {
             rops = new ResultObjectProvider[mappings.length];
+        }
 
         try {
             // check for custom loads
             ResultObjectProvider rop;
             for (int i = 0; i < mappings.length; i++) {
-                rop = mappings[i].customLoad(this, subclasses, jfetch, 0,
-                    Long.MAX_VALUE);
+                rop = mappings[i].customLoad(this, subclasses, jfetch, 0, Long.MAX_VALUE);
                 if (rop != null) {
-                    if (rops == null)
+                    if (rops == null) {
                         rops = new ResultObjectProvider[mappings.length];
+                    }
                     rops[i] = rop;
                 }
             }
@@ -884,26 +898,26 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             rop = null;
             if (rops != null) {
                 for (int i = 0; i < mappings.length; i++) {
-                    if (rops[i] != null)
+                    if (rops[i] != null) {
                         continue;
+                    }
 
                     Select sel = _sql.newSelect();
                     sel.setLRS(true);
                     if (_log.isTraceEnabled()) {
-                        _log.trace("executeExtent: "+mappings[i].getDescribedType());
+                        _log.trace("executeExtent: " + mappings[i].getDescribedType());
                         sel.logEagerRelations();
                     }
-                    BitSet paged = selectExtent(sel, mappings[i], jfetch,
-                        subclasses);
-                    if (paged == null)
-                        rops[i] = new InstanceResultObjectProvider(sel,
-                            mappings[i], this, jfetch);
-                    else
-                        rops[i] = new PagingResultObjectProvider(sel,
-                            mappings[i], this, jfetch, paged, Long.MAX_VALUE);
+                    BitSet paged = selectExtent(sel, mappings[i], jfetch, subclasses);
+                    if (paged == null) {
+                        rops[i] = new InstanceResultObjectProvider(sel, mappings[i], this, jfetch);
+                    } else {
+                        rops[i] = new PagingResultObjectProvider(sel, mappings[i], this, jfetch, paged, Long.MAX_VALUE);
+                    }
                 }
-                if (rops.length == 1)
+                if (rops.length == 1) {
                     return rops[0];
+                }
                 return new MergedResultObjectProvider(rops);
             }
 
@@ -914,16 +928,15 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             union.select(new Union.Selector() {
                 @Override
                 public void select(Select sel, int idx) {
-                    paged[idx] = selectExtent(sel, mappings[idx], jfetch,
-                        subclasses);
+                    paged[idx] = selectExtent(sel, mappings[idx], jfetch, subclasses);
                 }
             });
 
             // using paging rop if any union element has paged fields
             for (BitSet bitSet : paged) {
                 if (bitSet != null) {
-                    return new PagingResultObjectProvider(union, mappings,
-                            JDBCStoreManager.this, jfetch, paged, Long.MAX_VALUE);
+                    return new PagingResultObjectProvider(
+                            union, mappings, JDBCStoreManager.this, jfetch, paged, Long.MAX_VALUE);
                 }
             }
             return new InstanceResultObjectProvider(union, mappings[0], this, jfetch);
@@ -935,19 +948,16 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     /**
      * Select the given mapping for use in an extent, returning paged fields.
      */
-    private BitSet selectExtent(Select sel, ClassMapping mapping,
-        JDBCFetchConfiguration fetch, boolean subclasses) {
+    private BitSet selectExtent(Select sel, ClassMapping mapping, JDBCFetchConfiguration fetch, boolean subclasses) {
         int subs = (subclasses) ? Select.SUBS_JOINABLE : Select.SUBS_NONE;
         // decide between paging and standard iteration
-        BitSet paged = PagingResultObjectProvider.getPagedFields(sel, mapping,
-            this, fetch, EagerFetchModes.EAGER_PARALLEL,
-            Long.MAX_VALUE);
-        if (paged == null)
-            sel.selectIdentifier(mapping, subs, this, fetch,
-                EagerFetchModes.EAGER_PARALLEL);
-        else
-            sel.selectIdentifier(mapping, subs, this, fetch,
-                EagerFetchModes.EAGER_JOIN);
+        BitSet paged = PagingResultObjectProvider.getPagedFields(
+                sel, mapping, this, fetch, EagerFetchModes.EAGER_PARALLEL, Long.MAX_VALUE);
+        if (paged == null) {
+            sel.selectIdentifier(mapping, subs, this, fetch, EagerFetchModes.EAGER_PARALLEL);
+        } else {
+            sel.selectIdentifier(mapping, subs, this, fetch, EagerFetchModes.EAGER_JOIN);
+        }
         return paged;
     }
 
@@ -975,7 +985,8 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             return sq;
         }
 
-        QueryCache queryCache = _ctx.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
+        QueryCache queryCache =
+                _ctx.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
         if (queryCache == null) {
             return sq;
         }
@@ -991,8 +1002,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public Seq getDataStoreIdSequence(ClassMetaData meta) {
         if (meta.getIdentityStrategy() == ValueStrategies.NATIVE
-            || meta.getIdentityStrategy() == ValueStrategies.NONE)
+                || meta.getIdentityStrategy() == ValueStrategies.NONE) {
             return _conf.getSequenceInstance();
+        }
         return null;
     }
 
@@ -1003,8 +1015,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     @Override
     public void close() {
-        if (_conn != null)
+        if (_conn != null) {
             _conn.free();
+        }
     }
 
     /////////////
@@ -1028,8 +1041,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
                     _conn.setReadOnly(true);
                 }
             }
-            if (ref)
+            if (ref) {
                 _conn.ref();
+            }
         } catch (SQLException se) {
             throw SQLExceptions.getStore(se, _dict);
         } finally {
@@ -1068,14 +1082,14 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Find the object with the given oid.
      */
     @Override
-    public Object find(Object oid, ValueMapping vm,
-        JDBCFetchConfiguration fetch) {
-        if (oid == null)
+    public Object find(Object oid, ValueMapping vm, JDBCFetchConfiguration fetch) {
+        if (oid == null) {
             return null;
+        }
         if (_log.isTraceEnabled()) {
             ClassMapping declaredTypeMapping = vm.getDeclaredTypeMapping();
             Class<?> describedType = (declaredTypeMapping != null) ? declaredTypeMapping.getDescribedType() : null;
-            _log.trace("find: oid="+oid+", describedType="+describedType);
+            _log.trace("find: oid=" + oid + ", describedType=" + describedType);
         }
         Object pc = _ctx.find(oid, fetch, null, null, 0);
         if (pc == null && vm != null) {
@@ -1088,19 +1102,21 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     /**
      * Load the object in the current row of the given result.
      */
-    public Object load(ClassMapping mapping, JDBCFetchConfiguration fetch,
-        BitSet exclude, Result result) throws SQLException {
-        if (!mapping.isMapped())
-            throw new InvalidStateException(_loc.get("virtual-mapping",
-                mapping));
+    public Object load(ClassMapping mapping, JDBCFetchConfiguration fetch, BitSet exclude, Result result)
+            throws SQLException {
+        if (!mapping.isMapped()) {
+            throw new InvalidStateException(_loc.get("virtual-mapping", mapping));
+        }
 
         // get the object id for the row; base class selects pk columns
         ClassMapping base = mapping;
-        while (base.getJoinablePCSuperclassMapping() != null)
+        while (base.getJoinablePCSuperclassMapping() != null) {
             base = base.getJoinablePCSuperclassMapping();
+        }
         Object oid = base.getObjectId(this, result, null, true, null);
-        if (oid == null)
+        if (oid == null) {
             return null;
+        }
 
         ConnectionInfo info = new ConnectionInfo();
         info.result = result;
@@ -1111,13 +1127,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         return _ctx.find(oid, fetch, exclude, info, 0);
     }
 
-    private BitSet excludeInverseRelation(ClassMapping mapping,
-        ConnectionInfo info, BitSet exclude) {
+    private BitSet excludeInverseRelation(ClassMapping mapping, ConnectionInfo info, BitSet exclude) {
         FieldMapping inverse = info.result.getMappedByFieldMapping();
         if (inverse != null) {
             FieldMapping[] fms = mapping.getDefinedFieldMappings();
-            if (exclude == null)
+            if (exclude == null) {
                 exclude = new BitSet(fms.length);
+            }
             for (FieldMapping fm : fms) {
                 if (fm == inverse) {
                     exclude.set(fm.getIndex());
@@ -1132,69 +1148,72 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Load the given state manager with data from the result set. Only
      * mappings originally selected will be loaded.
      */
-    private void load(ClassMapping mapping, OpenJPAStateManager sm,
-        JDBCFetchConfiguration fetch, Result res) throws SQLException {
+    private void load(ClassMapping mapping, OpenJPAStateManager sm, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         FieldMapping eagerToMany = load(mapping, sm, fetch, res, null);
         if (eagerToMany != null) {
             if (_log.isTraceEnabled()) {
-                _log.trace("Loading eager toMany: "+eagerToMany.getName()+" for "+mapping);
+                _log.trace("Loading eager toMany: " + eagerToMany.getName() + " for " + mapping);
             }
-            eagerToMany.loadEagerJoin(sm, this, fetch.traverseJDBC(eagerToMany),
-                res);
+            eagerToMany.loadEagerJoin(sm, this, fetch.traverseJDBC(eagerToMany), res);
         }
-        if (_active && _lm != null && res.isLocking())
+        if (_active && _lm != null && res.isLocking()) {
             _lm.loadedForUpdate(sm);
+        }
     }
 
     /**
      * Load the fields of the given mapping. Return any to-many eager field
      * without loading it.
      */
-    private FieldMapping load(ClassMapping mapping, OpenJPAStateManager sm,
-        JDBCFetchConfiguration fetch, Result res, FieldMapping eagerToMany)
-        throws SQLException {
-        if (mapping.customLoad(sm, this, fetch, res))
+    private FieldMapping load(
+            ClassMapping mapping,
+            OpenJPAStateManager sm,
+            JDBCFetchConfiguration fetch,
+            Result res,
+            FieldMapping eagerToMany)
+            throws SQLException {
+        if (mapping.customLoad(sm, this, fetch, res)) {
             return eagerToMany;
+        }
 
         // load superclass data; base class loads version
         ClassMapping parent = mapping.getJoinablePCSuperclassMapping();
-        if (parent != null)
+        if (parent != null) {
             eagerToMany = load(parent, sm, fetch, res, eagerToMany);
-        else if (sm.getVersion() == null)
+        } else if (sm.getVersion() == null) {
             mapping.getVersion().load(sm, this, res);
+        }
 
         // load unloaded fields
         FieldMapping[] fms = mapping.getDefinedFieldMappings();
         Object eres, processed;
         for (FieldMapping fm : fms) {
-            if (fm.isPrimaryKey() || sm.getLoaded().get(fm.getIndex()))
+            if (fm.isPrimaryKey() || sm.getLoaded().get(fm.getIndex())) {
                 continue;
+            }
 
             // check for eager result, and if not present do standard load
             eres = res.getEager(fm);
             res.startDataRequest(fm);
             try {
                 if (eres == res) {
-                    if (eagerToMany == null && fm.isEagerSelectToMany())
+                    if (eagerToMany == null && fm.isEagerSelectToMany()) {
                         eagerToMany = fm;
-                    else {
+                    } else {
                         res.setMappedByFieldMapping(null);
                         res.setMappedByValue(null);
-                        fm.loadEagerJoin(sm, this,
-                                fetch.traverseJDBC(fm), res);
+                        fm.loadEagerJoin(sm, this, fetch.traverseJDBC(fm), res);
                     }
-                }
-                else if (eres != null) {
-                    processed = fm.loadEagerParallel(sm, this,
-                            fetch.traverseJDBC(fm), eres);
-                    if (processed != eres)
+                } else if (eres != null) {
+                    processed = fm.loadEagerParallel(sm, this, fetch.traverseJDBC(fm), eres);
+                    if (processed != eres) {
                         res.putEager(fm, processed);
-                }
-                else {
+                    }
+                } else {
                     fm.load(sm, this, fetch.traverseJDBC(fm), res);
                 }
-            }
-            finally {
+            } finally {
                 res.endDataRequest();
             }
         }
@@ -1222,12 +1241,19 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * @param outer whether we're outer-joining to this type
      * @return true if the select is required, false otherwise
      */
-    public boolean select(Select sel, ClassMapping mapping, int subs,
-        OpenJPAStateManager sm, BitSet fields, JDBCFetchConfiguration fetch,
-        int eager, boolean ident, boolean outer) {
+    public boolean select(
+            Select sel,
+            ClassMapping mapping,
+            int subs,
+            OpenJPAStateManager sm,
+            BitSet fields,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            boolean ident,
+            boolean outer) {
         // add class conditions so that they're cloned for any batched selects
         boolean joinedSupers = false;
-        if(needClassCondition(mapping, subs, sm)) {
+        if (needClassCondition(mapping, subs, sm)) {
             joinedSupers = getJoinedSupers(sel, mapping, subs, outer);
         }
 
@@ -1235,27 +1261,28 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         // and cannot be reused during the actual eager select process,
         // preventing infinite recursion
         eager = Math.min(eager, fetch.getEagerFetchMode());
-        FieldMapping eagerToMany = createEagerSelects(sel, mapping, sm, fields,
-            fetch, eager);
+        FieldMapping eagerToMany = createEagerSelects(sel, mapping, sm, fields, fetch, eager);
 
         // select all base class mappings; do this after batching so that
         // the joins needed by these selects don't get in the WHERE clause
         // of the batched selects
-        int seld = selectBaseMappings(sel, mapping, mapping, sm, fields,
-            fetch, eager, eagerToMany, ident, joinedSupers);
+        int seld =
+                selectBaseMappings(sel, mapping, mapping, sm, fields, fetch, eager, eagerToMany, ident, joinedSupers);
 
         // select eager to-many relations last because during load they
         // advance the result set and could exhaust it, so no other mappings
         // can load afterwords
-        if (eagerToMany != null)
-            eagerToMany.selectEagerJoin(sel, sm, this,
-                fetch.traverseJDBC(eagerToMany), eager);
+        if (eagerToMany != null) {
+            eagerToMany.selectEagerJoin(sel, sm, this, fetch.traverseJDBC(eagerToMany), eager);
+        }
 
         // optionally select subclass mappings
-        if (subs == Select.SUBS_JOINABLE || subs == Select.SUBS_ANY_JOINABLE)
+        if (subs == Select.SUBS_JOINABLE || subs == Select.SUBS_ANY_JOINABLE) {
             selectSubclassMappings(sel, mapping, sm, fetch);
-        if (sm != null)
+        }
+        if (sm != null) {
             sel.setDistinct(false);
+        }
         return seld > 0;
     }
 
@@ -1266,18 +1293,18 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         return mapping.getDiscriminator().addClassConditions(sel, includeSubs, joins);
     }
 
-    private boolean needClassCondition(ClassMapping mapping, int subs,
-        OpenJPAStateManager sm) {
+    private boolean needClassCondition(ClassMapping mapping, int subs, OpenJPAStateManager sm) {
         boolean retVal = false;
-        if(sm == null || sm.getPCState() == PCState.TRANSIENT) {
-            if(subs == Select.SUBS_JOINABLE || subs == Select.SUBS_NONE) {
+        if (sm == null || sm.getPCState() == PCState.TRANSIENT) {
+            if (subs == Select.SUBS_JOINABLE || subs == Select.SUBS_NONE) {
                 retVal = true;
-            }
-            else {
+            } else {
                 if (mapping.getDiscriminator() != null
-                    && mapping.getDiscriminator().getStrategy() instanceof SuperclassDiscriminatorStrategy
-                    && mapping.getMappingRepository().getConfiguration().getCompatibilityInstance()
-                        .getSuperclassDiscriminatorStrategyByDefault()) {
+                        && mapping.getDiscriminator().getStrategy() instanceof SuperclassDiscriminatorStrategy
+                        && mapping.getMappingRepository()
+                                .getConfiguration()
+                                .getCompatibilityInstance()
+                                .getSuperclassDiscriminatorStrategyByDefault()) {
                     retVal = true;
                 }
             }
@@ -1289,14 +1316,19 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Mark the fields of this mapping as reserved so that eager fetches can't
      * get into infinite recursive situations.
      */
-    private FieldMapping createEagerSelects(Select sel, ClassMapping mapping,
-        OpenJPAStateManager sm, BitSet fields, JDBCFetchConfiguration fetch,
-        int eager) {
-        if (mapping == null || eager == EagerFetchModes.EAGER_NONE)
+    private FieldMapping createEagerSelects(
+            Select sel,
+            ClassMapping mapping,
+            OpenJPAStateManager sm,
+            BitSet fields,
+            JDBCFetchConfiguration fetch,
+            int eager) {
+        if (mapping == null || eager == EagerFetchModes.EAGER_NONE) {
             return null;
+        }
 
-        FieldMapping eagerToMany = createEagerSelects(sel,
-            mapping.getJoinablePCSuperclassMapping(), sm, fields, fetch, eager);
+        FieldMapping eagerToMany =
+                createEagerSelects(sel, mapping.getJoinablePCSuperclassMapping(), sm, fields, fetch, eager);
 
         FieldMapping[] fms = mapping.getDefinedFieldMappings();
         boolean inEagerJoin = sel.hasEagerJoin(false);
@@ -1305,18 +1337,21 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         int mode;
         for (FieldMapping fm : fms) {
             mode = fm.getEagerFetchMode();
-            if (mode == EagerFetchModes.EAGER_NONE)
+            if (mode == EagerFetchModes.EAGER_NONE) {
                 continue;
-            if (!requiresSelect(fm, sm, fields, fetch))
+            }
+            if (!requiresSelect(fm, sm, fields, fetch)) {
                 continue;
+            }
 
             // try to select with join first
-            jtype = (fm.getNullValue() == FieldMetaData.NULL_EXCEPTION)
-                    ? Select.EAGER_INNER : Select.EAGER_OUTER;
-            if (mode != EagerFetchModes.EAGER_PARALLEL && !fm.isEagerSelectToMany()
+            jtype = (fm.getNullValue() == FieldMetaData.NULL_EXCEPTION) ? Select.EAGER_INNER : Select.EAGER_OUTER;
+            if (mode != EagerFetchModes.EAGER_PARALLEL
+                    && !fm.isEagerSelectToMany()
                     && fm.supportsSelect(sel, jtype, sm, this, fetch) > 0
-                    && sel.eagerClone(fm, jtype, false, 1) != null)
+                    && sel.eagerClone(fm, jtype, false, 1) != null) {
                 continue;
+            }
 
             boolean hasJoin = fetch.hasJoin(fm.getFullName(false));
 
@@ -1325,27 +1360,25 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             // to use a to-many join also.  currently we limit eager
             // outer joins to non-LRS, non-ranged selects that don't already
             // have an eager to-many join
-            if ((hasJoin || mode == EagerFetchModes.EAGER_JOIN
-                    || (mode == FetchConfiguration.DEFAULT && sm != null))
+            if ((hasJoin || mode == EagerFetchModes.EAGER_JOIN || (mode == FetchConfiguration.DEFAULT && sm != null))
                     && fm.isEagerSelectToMany()
                     && !inEagerJoin
                     && !sel.hasEagerJoin(true)
-                    && (!sel.getAutoDistinct() || (!sel.isLRS()
-                    && sel.getStartIndex() == 0
-                    && sel.getEndIndex() == Long.MAX_VALUE))
+                    && (!sel.getAutoDistinct()
+                            || (!sel.isLRS() && sel.getStartIndex() == 0 && sel.getEndIndex() == Long.MAX_VALUE))
                     && fm.supportsSelect(sel, jtype, sm, this, fetch) > 0) {
-                if (sel.eagerClone(fm, jtype, true, 1) != null)
+                if (sel.eagerClone(fm, jtype, true, 1) != null) {
                     eagerToMany = fm;
-                else
+                } else {
                     continue;
+                }
             }
 
             // finally, try parallel
             if (eager == EagerFetchModes.EAGER_PARALLEL
-                    && (sels = fm.supportsSelect(sel, Select.EAGER_PARALLEL, sm,
-                    this, fetch)) != 0)
-                sel.eagerClone(fm, Select.EAGER_PARALLEL,
-                        fm.isEagerSelectToMany(), sels);
+                    && (sels = fm.supportsSelect(sel, Select.EAGER_PARALLEL, sm, this, fetch)) != 0) {
+                sel.eagerClone(fm, Select.EAGER_PARALLEL, fm.isEagerSelectToMany(), sels);
+            }
         }
         return eagerToMany;
     }
@@ -1353,13 +1386,14 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     /**
      * Determine if the given field needs to be selected.
      */
-    private static boolean requiresSelect(FieldMapping fm,
-        OpenJPAStateManager sm, BitSet fields, JDBCFetchConfiguration fetch) {
-        if (fields != null)
+    private static boolean requiresSelect(
+            FieldMapping fm, OpenJPAStateManager sm, BitSet fields, JDBCFetchConfiguration fetch) {
+        if (fields != null) {
             return fields.get(fm.getIndex());
-        if (sm != null && sm.getPCState() != PCState.TRANSIENT
-            && sm.getLoaded().get(fm.getIndex()))
+        }
+        if (sm != null && sm.getPCState() != PCState.TRANSIENT && sm.getLoaded().get(fm.getIndex())) {
             return false;
+        }
         return fetch.requiresFetch(fm) == FetchConfiguration.FETCH_LOAD;
     }
 
@@ -1378,14 +1412,21 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * @return &gt; 0 if the select is required, 0 if data was
      * selected but is not required, and &lt; 0 if nothing was selected
      */
-    private int selectBaseMappings(Select sel, ClassMapping mapping,
-        ClassMapping orig, OpenJPAStateManager sm, BitSet fields,
-        JDBCFetchConfiguration fetch, int eager, FieldMapping eagerToMany,
-        boolean ident, boolean joined) {
+    private int selectBaseMappings(
+            Select sel,
+            ClassMapping mapping,
+            ClassMapping orig,
+            OpenJPAStateManager sm,
+            BitSet fields,
+            JDBCFetchConfiguration fetch,
+            int eager,
+            FieldMapping eagerToMany,
+            boolean ident,
+            boolean joined) {
         ClassMapping parent = mapping.getJoinablePCSuperclassMapping();
-        if (parent == null && !mapping.isMapped())
-            throw new InvalidStateException(_loc.get("virtual-mapping", mapping.
-                getDescribedType()));
+        if (parent == null && !mapping.isMapped()) {
+            throw new InvalidStateException(_loc.get("virtual-mapping", mapping.getDescribedType()));
+        }
 
         int seld = -1;
         int pseld = -1;
@@ -1394,28 +1435,30 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         if (parent == null) {
             // if no instance, select pks
             if (sm == null) {
-                if (ident)
+                if (ident) {
                     sel.selectIdentifier(mapping.getPrimaryKeyColumns());
-                else
+                } else {
                     sel.select(mapping.getPrimaryKeyColumns());
+                }
                 seld = 1;
             }
 
             // if no instance or not initialized and not exact oid, select type
-            if ((sm == null || (sm.getPCState() == PCState.TRANSIENT
-                && (!(sm.getObjectId() instanceof OpenJPAId)
-                || ((OpenJPAId) sm.getObjectId()).hasSubclasses())))
-                && mapping.getDiscriminator().select(sel, orig))
+            if ((sm == null
+                            || (sm.getPCState() == PCState.TRANSIENT
+                                    && (!(sm.getObjectId() instanceof OpenJPAId)
+                                            || ((OpenJPAId) sm.getObjectId()).hasSubclasses())))
+                    && mapping.getDiscriminator().select(sel, orig)) {
                 seld = 1;
+            }
 
             // if no instance or no version, select version
-            if ((sm == null || sm.getVersion() == null)
-                && mapping.getVersion().select(sel, orig))
+            if ((sm == null || sm.getVersion() == null) && mapping.getVersion().select(sel, orig)) {
                 seld = 1;
+            }
         } else {
             // recurse on parent
-            pseld = selectBaseMappings(sel, parent, orig, sm, fields,
-                fetch, eager, eagerToMany, ident, joined);
+            pseld = selectBaseMappings(sel, parent, orig, sm, fields, fetch, eager, eagerToMany, ident, joined);
         }
 
         // select the mappings in the given fields set, or based on fetch
@@ -1426,40 +1469,36 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         for (FieldMapping fm : fms) {
             // skip eager to-many select; we do that separately in calling
             // method
-            if (fm == eagerToMany)
+            if (fm == eagerToMany) {
                 continue;
+            }
 
             // check for eager select
             esel = sel.getEager(fm);
             if (esel != null) {
-                if (esel == sel)
-                    fm.selectEagerJoin(sel, sm, this,
-                            fetch.traverseJDBC(fm), eager);
-                else
-                    fm.selectEagerParallel(esel, sm, this,
-                            fetch.traverseJDBC(fm), eager);
+                if (esel == sel) {
+                    fm.selectEagerJoin(sel, sm, this, fetch.traverseJDBC(fm), eager);
+                } else {
+                    fm.selectEagerParallel(esel, sm, this, fetch.traverseJDBC(fm), eager);
+                }
                 seld = Math.max(0, seld);
-            }
-            else if (requiresSelect(fm, sm, fields, fetch)) {
-                fseld = fm.select(sel, sm, this,
-                        fetch.traverseJDBC(fm), eager);
+            } else if (requiresSelect(fm, sm, fields, fetch)) {
+                fseld = fm.select(sel, sm, this, fetch.traverseJDBC(fm), eager);
                 seld = Math.max(fseld, seld);
-            }
-            else if (optSelect(fm, sel, sm, fetch)) {
-                fseld = fm.select(sel, sm, this,
-                        fetch.traverseJDBC(fm), EagerFetchModes.EAGER_NONE);
+            } else if (optSelect(fm, sel, sm, fetch)) {
+                fseld = fm.select(sel, sm, this, fetch.traverseJDBC(fm), EagerFetchModes.EAGER_NONE);
 
                 // don't upgrade seld to > 0 based on these fields, since
                 // they're not in the calculated field set
-                if (fseld >= 0 && seld < 0)
+                if (fseld >= 0 && seld < 0) {
                     seld = 0;
+                }
             }
         }
 
         // in certain circumstances force join to superclass table to avoid
         // SQL generation error.
-        if ( eagerToMany != null && pseld < 0 && !joined
-                && parent != null ) {
+        if (eagerToMany != null && pseld < 0 && !joined && parent != null) {
             FieldMapping[] pfms = parent.getDefinedFieldMappings();
             for (FieldMapping pfm : pfms) {
                 if (pfm == eagerToMany) {
@@ -1471,8 +1510,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         // join to parent table if the parent / any ancestors have selected
         // anything
-        if (!joined && pseld >= 0 && parent.getTable() != mapping.getTable())
+        if (!joined && pseld >= 0 && parent.getTable() != mapping.getTable()) {
             sel.where(mapping.joinSuperclass(sel.newJoins(), false));
+        }
 
         // return the highest value
         return Math.max(pseld, seld);
@@ -1485,11 +1525,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      */
     private boolean optSelect(FieldMapping fm, Select sel, OpenJPAStateManager sm, JDBCFetchConfiguration fetch) {
         boolean dfg =
-            fetch.getIgnoreDfgForFkSelect() ||
-                !fm.isInDefaultFetchGroup() && !fm.isDefaultFetchGroupExplicit();
+                fetch.getIgnoreDfgForFkSelect() || !fm.isInDefaultFetchGroup() && !fm.isDefaultFetchGroupExplicit();
 
-        return dfg && (sm == null || sm.getPCState() == PCState.TRANSIENT || !sm.getLoaded().get(fm.getIndex()))
-            && fm.supportsSelect(sel, Select.TYPE_TWO_PART, sm, this, fetch) > 0;
+        return dfg
+                && (sm == null
+                        || sm.getPCState() == PCState.TRANSIENT
+                        || !sm.getLoaded().get(fm.getIndex()))
+                && fm.supportsSelect(sel, Select.TYPE_TWO_PART, sm, this, fetch) > 0;
     }
 
     /**
@@ -1501,12 +1543,13 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * @param sm the instance being selected for, or null if none
      * @param fetch the fetch configuration
      */
-    private void selectSubclassMappings(Select sel, ClassMapping mapping,
-        OpenJPAStateManager sm, JDBCFetchConfiguration fetch) {
+    private void selectSubclassMappings(
+            Select sel, ClassMapping mapping, OpenJPAStateManager sm, JDBCFetchConfiguration fetch) {
         loadSubclasses(mapping);
         ClassMapping[] subMappings = mapping.getJoinablePCSubclassMappings();
-        if (subMappings.length == 0)
+        if (subMappings.length == 0) {
             return;
+        }
 
         // select all subclass mappings that match the fetch configuration
         // and whose table is in the list of those selected so far; this
@@ -1518,11 +1561,11 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         FieldMapping[] fms;
         boolean joined;
         boolean canJoin = _dict.joinSyntax != JoinSyntaxes.SYNTAX_TRADITIONAL
-            && fetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_NONE;
+                && fetch.getSubclassFetchMode(mapping) != EagerFetchModes.EAGER_NONE;
         for (ClassMapping subMapping : subMappings) {
-            if (!subMapping.supportsEagerSelect(sel, sm, this, mapping,
-                    fetch))
+            if (!subMapping.supportsEagerSelect(sel, sm, this, mapping, fetch)) {
                 continue;
+            }
 
             // initialize so that if we can't join, we pretend we already have
             joined = !canJoin;
@@ -1530,11 +1573,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             for (FieldMapping fm : fms) {
                 // ask the fetch configuration, a fetch graph can suppress the default fetch group
                 if (fetch.requiresFetch(fm) != FetchConfiguration.FETCH_LOAD
-                        && ((!fetch.isInDefaultFetchGroup(fm)
-                        && fm.isDefaultFetchGroupExplicit())
-                        || fm.supportsSelect(sel, Select.TYPE_TWO_PART, sm, this,
-                        fetch) <= 0))
+                        && ((!fetch.isInDefaultFetchGroup(fm) && fm.isDefaultFetchGroupExplicit())
+                                || fm.supportsSelect(sel, Select.TYPE_TWO_PART, sm, this, fetch) <= 0)) {
                     continue;
+                }
 
                 // if we can join to the subclass, do so; much better chance
                 // that the field will be able to select itself without joins
@@ -1546,8 +1588,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
                 }
 
                 // if can select with tables already selected, do it
-                if (fm.supportsSelect(sel, Select.TYPE_JOINLESS, sm, this, fetch) > 0)
+                if (fm.supportsSelect(sel, Select.TYPE_JOINLESS, sm, this, fetch) > 0) {
                     fm.select(sel, null, this, fetch.traverseJDBC(fm), EagerFetchModes.EAGER_NONE);
+                }
             }
         }
     }
@@ -1556,17 +1599,17 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Helper method to join from class to its subclass. Recursive to allow
      * for multiple hops, starting from the base class.
      */
-    private static Joins joinSubclass(Select sel, ClassMapping base,
-        ClassMapping sub, Joins joins) {
-        if (sub == base || sub.getTable() == base.getTable()
-            || sel.isSelected(sub.getTable()))
+    private static Joins joinSubclass(Select sel, ClassMapping base, ClassMapping sub, Joins joins) {
+        if (sub == base || sub.getTable() == base.getTable() || sel.isSelected(sub.getTable())) {
             return null;
+        }
 
         // recurse first so we go least->most derived
         ClassMapping sup = sub.getJoinablePCSuperclassMapping();
         joins = joinSubclass(sel, base, sup, joins);
-        if (joins == null)
+        if (joins == null) {
             joins = sel.newJoins();
+        }
         return sub.joinSuperclass(joins, true);
     }
 
@@ -1577,12 +1620,12 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public void loadSubclasses(ClassMapping mapping) {
         Discriminator dsc = mapping.getDiscriminator();
-        if (dsc.getSubclassesLoaded())
+        if (dsc.getSubclassesLoaded()) {
             return;
+        }
 
         // if the subclass list is set, no need to load subs
-        if (mapping.getRepository().getPersistentTypeNames(false,
-            _ctx.getClassLoader()) != null) {
+        if (mapping.getRepository().getPersistentTypeNames(false, _ctx.getClassLoader()) != null) {
             dsc.setSubclassesLoaded(true);
             return;
         }
@@ -1612,26 +1655,24 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     FinderQueryImpl getFinder(ClassMapping mapping, FetchConfiguration fetch) {
         FinderCache cache = getFinderCache();
-        return cache == null
-             ? null : (FinderQueryImpl)cache.get(mapping, fetch);
+        return cache == null ? null : (FinderQueryImpl) cache.get(mapping, fetch);
     }
 
-    boolean cacheFinder(ClassMapping mapping, SelectExecutor select,
-        FetchConfiguration fetch) {
+    boolean cacheFinder(ClassMapping mapping, SelectExecutor select, FetchConfiguration fetch) {
         FinderCache cache = getFinderCache();
         return cache != null && cache.cache(mapping, select, fetch) != null;
     }
 
     FinderCache getFinderCache() {
-        return (((BrokerImpl)getContext()).getCacheFinderQuery())
-             ? getConfiguration().getFinderCacheInstance() : null;
+        return (((BrokerImpl) getContext()).getCacheFinderQuery())
+                ? getConfiguration().getFinderCacheInstance()
+                : null;
     }
 
     /**
      * Connection returned to client code. Makes sure its wrapped connection ref count is decremented on finalize.
      */
-    public static class ClientConnection extends
-            DelegatingConnection {
+    public static class ClientConnection extends DelegatingConnection {
 
         private boolean _closed = false;
 
@@ -1647,8 +1688,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         @Override
         protected void finalize() throws SQLException {
-            if (!_closed)
+            if (!_closed) {
                 close();
+            }
         }
     }
 
@@ -1671,8 +1713,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         }
 
         public void setRetain(boolean retain) {
-            if (_retain && !retain && _refs <= 0)
+            if (_retain && !retain && _refs <= 0) {
                 free();
+            }
             _retain = retain;
         }
 
@@ -1687,8 +1730,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             _ctx.lock();
             try {
                 _refs--;
-                if (_refs <= 0 && !_retain)
+                if (_refs <= 0 && !_retain) {
                     free();
+                }
             } finally {
                 _ctx.unlock();
             }
@@ -1702,8 +1746,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
             // multiple times; this could happen if someone (e.g., an
             // Extent) holds a RefConnection, and then closes it (e.g., in
             // the finalizer) after the StoreManager has already been closed.
-            if (_freed)
+            if (_freed) {
                 return;
+            }
 
             try {
                 getDelegate().close();
@@ -1715,30 +1760,24 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         @Override
         protected Statement createStatement(boolean wrap) throws SQLException {
-            return getCancelStatement(super.createStatement(false),
-                RefCountConnection.this);
+            return getCancelStatement(super.createStatement(false), RefCountConnection.this);
         }
 
         @Override
-        protected Statement createStatement(int rsType, int rsConcur,
-            boolean wrap) throws SQLException {
-            return getCancelStatement(super.createStatement(rsType, rsConcur,
-                false), RefCountConnection.this);
-
+        protected Statement createStatement(int rsType, int rsConcur, boolean wrap) throws SQLException {
+            return getCancelStatement(super.createStatement(rsType, rsConcur, false), RefCountConnection.this);
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, boolean wrap)
-            throws SQLException {
-            return getCancelPreparedStatement(super.prepareStatement(sql,
-                false), RefCountConnection.this);
+        protected PreparedStatement prepareStatement(String sql, boolean wrap) throws SQLException {
+            return getCancelPreparedStatement(super.prepareStatement(sql, false), RefCountConnection.this);
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, int rsType,
-            int rsConcur, boolean wrap) throws SQLException {
-            return getCancelPreparedStatement(super.prepareStatement(sql,
-                rsType, rsConcur, false), RefCountConnection.this);
+        protected PreparedStatement prepareStatement(String sql, int rsType, int rsConcur, boolean wrap)
+                throws SQLException {
+            return getCancelPreparedStatement(
+                    super.prepareStatement(sql, rsType, rsConcur, false), RefCountConnection.this);
         }
     }
 
@@ -1786,8 +1825,7 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         }
 
         @Override
-        protected ResultSet executeQuery(String sql, boolean wrap)
-            throws SQLException {
+        protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
             beforeExecuteStatement(this);
             try {
                 return super.executeQuery(sql, wrap);
@@ -1868,10 +1906,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         @Override
         public void close() throws SQLException {
-        	super.close();
-    		synchronized (_cancelStatementPool) {
-    			_cancelStatementPool.add(this);
-    		}
+            super.close();
+            synchronized (_cancelStatementPool) {
+                _cancelStatementPool.add(this);
+            }
         }
     }
 
@@ -1879,11 +1917,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
      * Statement type that adds and removes itself from the set of active
      * statements so that it can be canceled.
      */
-    private class CancelPreparedStatement extends
-            DelegatingPreparedStatement {
+    private class CancelPreparedStatement extends DelegatingPreparedStatement {
 
-        public CancelPreparedStatement(PreparedStatement stmnt,
-            Connection conn) {
+        public CancelPreparedStatement(PreparedStatement stmnt, Connection conn) {
             super(stmnt, conn);
         }
 
@@ -2009,11 +2045,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
         @Override
         public void close() throws SQLException {
-        	super.close();
-    		synchronized (_cancelPreparedStatementsPool) {
-    			_cancelPreparedStatementsPool.add(this);
-    		}
+            super.close();
+            synchronized (_cancelPreparedStatementsPool) {
+                _cancelPreparedStatementsPool.add(this);
+            }
         }
     }
 }
-

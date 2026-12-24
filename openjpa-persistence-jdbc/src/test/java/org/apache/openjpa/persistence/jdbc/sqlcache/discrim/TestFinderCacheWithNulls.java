@@ -31,7 +31,6 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestFinderCacheWithNulls extends SingleEMFTestCase {
     private FetchConfiguration fetchCfg;
     private FinderCache fndrCache;
@@ -53,18 +52,18 @@ public class TestFinderCacheWithNulls extends SingleEMFTestCase {
 
         assertNull(fndrCache.get(clsMapping_UserData, fetchCfg));
 
-        UserData usrData=em.find(UserData.class, new ComposedPK(Short.valueOf("2"), null));
+        UserData usrData = em.find(UserData.class, new ComposedPK(Short.valueOf("2"), null));
         assertNull(usrData);
-        //FinderCache should be empty.  That is, since the previous find contained a NULL,
-        //the cache shouldn't not contain the finder SQL.  However, prior to OPENJPA-2557,
-        //the finder cache contain the finder SQL with the NULL value.  With this
-        //JIRA, the cache should not contain the finder.
+        // FinderCache should be empty.  That is, since the previous find contained a NULL,
+        // the cache shouldn't not contain the finder SQL.  However, prior to OPENJPA-2557,
+        // the finder cache contain the finder SQL with the NULL value.  With this
+        // JIRA, the cache should not contain the finder.
         assertNull(fndrCache.get(clsMapping_UserData, fetchCfg));
         em.clear();
 
-        usrData=em.find(UserData.class, new ComposedPK(Short.valueOf("2"), 3));
-        //Prior to OPENJPA-2557, the UserData would not have been found because the previous
-        //find with a NULL would have been cached.
+        usrData = em.find(UserData.class, new ComposedPK(Short.valueOf("2"), 3));
+        // Prior to OPENJPA-2557, the UserData would not have been found because the previous
+        // find with a NULL would have been cached.
         assertNotNull(usrData);
         assertNull(fndrCache.get(clsMapping_UserData, fetchCfg));
         em.clear();
@@ -84,15 +83,17 @@ public class TestFinderCacheWithNulls extends SingleEMFTestCase {
         em.close();
     }
 
-    public void init(){
+    public void init() {
         EntityManager em = emf.createEntityManager();
 
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
         clsMapping_UserData = conf.getMappingRepositoryInstance().getMapping(UserData.class, null, true);
-        clsMapping_AbstractExtValue = conf.getMappingRepositoryInstance().
-                                           getMapping(AbstractExtValue.class, null, true);
+        clsMapping_AbstractExtValue =
+                conf.getMappingRepositoryInstance().getMapping(AbstractExtValue.class, null, true);
 
-        fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em).getBroker().getFetchConfiguration();
+        fetchCfg = ((org.apache.openjpa.persistence.EntityManagerImpl) em)
+                .getBroker()
+                .getFetchConfiguration();
 
         fndrCache = ((JDBCConfiguration) emf.getConfiguration()).getFinderCacheInstance();
 

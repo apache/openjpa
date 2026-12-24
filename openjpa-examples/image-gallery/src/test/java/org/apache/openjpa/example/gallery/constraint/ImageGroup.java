@@ -21,6 +21,4 @@ package org.apache.openjpa.example.gallery.constraint;
 /**
  * Simple interface used to specify validation group: ImageGroup
  */
-public interface ImageGroup {
-
-}
+public interface ImageGroup {}

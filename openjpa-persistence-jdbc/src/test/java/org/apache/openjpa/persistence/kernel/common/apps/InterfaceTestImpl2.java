@@ -32,12 +32,10 @@ import jakarta.persistence.Table;
 @Table(name = "impl_2")
 public class InterfaceTestImpl2 implements InterfaceTest, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private String stringField;
 
-    protected InterfaceTestImpl2() {
-    }
+    protected InterfaceTestImpl2() {}
 
     public InterfaceTestImpl2(String str) {
         this.stringField = str;

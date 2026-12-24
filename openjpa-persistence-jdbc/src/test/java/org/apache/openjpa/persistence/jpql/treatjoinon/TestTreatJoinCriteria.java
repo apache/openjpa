@@ -25,9 +25,9 @@ import java.util.Collections;
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CollectionJoin;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
-import jakarta.persistence.criteria.CollectionJoin;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Path;
 import jakarta.persistence.criteria.Root;
@@ -46,8 +46,7 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TProduct.class, TSoftwareProduct.class, TGameProduct.class,
-            TLineItem.class, TOrder.class, DROP_TABLES);
+        setUp(TProduct.class, TSoftwareProduct.class, TGameProduct.class, TLineItem.class, TOrder.class, DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -71,7 +70,7 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             order.getProducts().addAll(List.of(hw, sw, game));
             em.persist(order);
 
-            for (TProduct p : new TProduct[] { hw, sw, game }) {
+            for (TProduct p : new TProduct[] {hw, sw, game}) {
                 TLineItem li = new TLineItem();
                 li.setQuantity(1);
                 li.setProduct(p);
@@ -271,8 +270,11 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             Collections.sort(results);
             assertEquals(List.of("Game", "Software"), results);
 
-            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
-                + "WHERE TREAT(p AS TSoftwareProduct).name <> 'None'", String.class).getResultList();
+            List<String> jpql = em.createQuery(
+                            "SELECT p.name FROM TLineItem li JOIN li.product p "
+                                    + "WHERE TREAT(p AS TSoftwareProduct).name <> 'None'",
+                            String.class)
+                    .getResultList();
             Collections.sort(jpql);
             assertEquals(jpql, results);
         }
@@ -290,16 +292,18 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             Root<TLineItem> li = cq.from(TLineItem.class);
             Path<TProduct> product = li.get("product");
             Path<TGameProduct> game = cb.treat(product, TGameProduct.class);
-            cq.select(product.<String>get("name")).where(cb.or(
-                cb.equal(game.get("genre"), "FPS"), cb.equal(product.get("name"), "Hardware")));
+            cq.select(product.<String>get("name"))
+                    .where(cb.or(cb.equal(game.get("genre"), "FPS"), cb.equal(product.get("name"), "Hardware")));
 
             List<String> results = em.createQuery(cq).getResultList();
             Collections.sort(results);
             assertEquals(List.of("Game", "Hardware"), results);
 
-            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
-                + "WHERE TREAT(p AS TGameProduct).genre = 'FPS' OR p.name = 'Hardware'", String.class)
-                .getResultList();
+            List<String> jpql = em.createQuery(
+                            "SELECT p.name FROM TLineItem li JOIN li.product p "
+                                    + "WHERE TREAT(p AS TGameProduct).genre = 'FPS' OR p.name = 'Hardware'",
+                            String.class)
+                    .getResultList();
             Collections.sort(jpql);
             assertEquals(jpql, results);
         }
@@ -323,8 +327,11 @@ class TestTreatJoinCriteria extends SingleEMFTestCase {
             Collections.sort(results);
             assertEquals(List.of("Hardware", "Software"), results);
 
-            List<String> jpql = em.createQuery("SELECT p.name FROM TLineItem li JOIN li.product p "
-                + "WHERE NOT (TREAT(p AS TGameProduct).genre = 'FPS')", String.class).getResultList();
+            List<String> jpql = em.createQuery(
+                            "SELECT p.name FROM TLineItem li JOIN li.product p "
+                                    + "WHERE NOT (TREAT(p AS TGameProduct).genre = 'FPS')",
+                            String.class)
+                    .getResultList();
             Collections.sort(jpql);
             assertEquals(jpql, results);
 

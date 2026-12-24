@@ -37,8 +37,7 @@ public class CascadeMx1A implements java.io.Serializable {
     @Basic
     protected int value;
 
-    public CascadeMx1A() {
-    }
+    public CascadeMx1A() {}
 
     public CascadeMx1A(String id, String name, int value) {
         this.id = id;

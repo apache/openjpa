@@ -36,15 +36,13 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestMany2ManyMapEx9 extends SQLListenerTestCase {
 
     public int numEmployees = 2;
     public int numPhoneNumbers = numEmployees + 1;
     public int numEmployeesPerPhoneNumber = 2;
     public int numPhoneNumbersPerEmployee = 2;
-    public Map<Integer, PhoneNumber> phones =
-        new HashMap<>();
+    public Map<Integer, PhoneNumber> phones = new HashMap<>();
     public List<String> namedQueries = new ArrayList<>();
 
     public int empId = 1;
@@ -53,20 +51,14 @@ public class TestMany2ManyMapEx9 extends SQLListenerTestCase {
     public int deptId = 1;
 
     public Map<Integer, Employee> empMap = new HashMap<>();
-    public Map<Integer, PhoneNumber> phoneMap =
-        new HashMap<>();
+    public Map<Integer, PhoneNumber> phoneMap = new HashMap<>();
 
     public List rsAllPhones = null;
     public List rsAllEmps = null;
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            Employee.class,
-            FullName.class,
-            PhoneNumber.class,
-            FullPhoneName.class
-        );
+        super.setUp(CLEAR_TABLES, Employee.class, FullName.class, PhoneNumber.class, FullPhoneName.class);
         createObj();
         rsAllPhones = getAll(PhoneNumber.class);
         rsAllEmps = getAll(Employee.class);
@@ -83,42 +75,41 @@ public class TestMany2ManyMapEx9 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == PhoneNumber.class)
+        if (clz == PhoneNumber.class) {
             qi.setCandidateCollection(rsAllPhones);
-        else if (clz == Employee.class)
+        } else if (clz == Employee.class) {
             qi.setCandidateCollection(rsAllEmps);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
-        String query = "select KEY(e) from PhoneNumber p, " +
-            " in (p.emps) e order by p.number, e.empId";
+        String query = "select KEY(e) from PhoneNumber p, " + " in (p.emps) e order by p.number, e.empId";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         List rs = q.getResultList();
         FullName d = (FullName) rs.get(0);
 
-        query = "select KEY(p) from Employee e, " +
-            " in (e.phones) p order by p.number, e.empId";
+        query = "select KEY(p) from Employee e, " + " in (e.phones) p order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Employee.class);
+        }
         rs = q.getResultList();
         FullPhoneName k = (FullPhoneName) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from PhoneNumber p, " +
-            " in (p.emps) e order by p.number, e.empId";
+        query = "select ENTRY(e) from PhoneNumber p, " + " in (p.emps) e order by p.number, e.empId";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, PhoneNumber.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
@@ -150,12 +141,10 @@ public class TestMany2ManyMapEx9 extends SQLListenerTestCase {
         Employee e = new Employee();
         e.setEmpId(id);
         for (int i = 0; i < numPhoneNumbersPerEmployee; i++) {
-            FullPhoneName name1 = new FullPhoneName("f1" + id + i,
-                    "l1" + id + i);
+            FullPhoneName name1 = new FullPhoneName("f1" + id + i, "l1" + id + i);
             PhoneNumber phoneNumber = new PhoneNumber();
             phoneNumber.setNumber(phoneId++);
-            FullName name2 = new FullName("f2" + phoneNumber.getNumber() + i,
-                    "l2" + phoneNumber.getNumber() + i);
+            FullName name2 = new FullName("f2" + phoneNumber.getNumber() + i, "l2" + phoneNumber.getNumber() + i);
             phoneNumber.addEmployees(name2, e);
             e.addPhoneNumber(name1, phoneNumber);
             em.persist(phoneNumber);
@@ -224,28 +213,28 @@ public class TestMany2ManyMapEx9 extends SQLListenerTestCase {
         checkEmpMap(es0, es);
     }
 
-    public void checkPhoneMap(Map<FullPhoneName, PhoneNumber> es0,
-        Map<FullPhoneName, PhoneNumber> es) throws Exception {
-        Collection<Map.Entry<FullPhoneName, PhoneNumber>> entrySets0 =
-            es0.entrySet();
+    public void checkPhoneMap(Map<FullPhoneName, PhoneNumber> es0, Map<FullPhoneName, PhoneNumber> es)
+            throws Exception {
+        Collection<Map.Entry<FullPhoneName, PhoneNumber>> entrySets0 = es0.entrySet();
         for (Map.Entry<FullPhoneName, PhoneNumber> entry0 : entrySets0) {
             FullPhoneName key0 = entry0.getKey();
             PhoneNumber p0 = entry0.getValue();
             PhoneNumber p = es.get(key0);
-            if (!p0.equals(p))
+            if (!p0.equals(p)) {
                 throw new Exception("Assertion Failure");
+            }
         }
     }
 
-    public void checkEmpMap(Map<FullName, Employee> es0,
-        Map<FullName, Employee> es) throws Exception {
+    public void checkEmpMap(Map<FullName, Employee> es0, Map<FullName, Employee> es) throws Exception {
         Collection<Map.Entry<FullName, Employee>> entrySets0 = es0.entrySet();
         for (Map.Entry<FullName, Employee> entry0 : entrySets0) {
             FullName key0 = entry0.getKey();
             Employee e0 = entry0.getValue();
             Employee e = es.get(key0);
-            if (!e0.equals(e))
+            if (!e0.equals(e)) {
                 throw new Exception("Assertion failure");
+            }
         }
     }
 }

@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 class TestConnectionProperties extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(new Object[] { "openjpa.ConnectionProperties",
-            "autoReconnect=true,MaxActive=10,MaxWait=6000,TestOnBorrow=true"
+        super.setUp(new Object[] {
+            "openjpa.ConnectionProperties", "autoReconnect=true,MaxActive=10,MaxWait=6000,TestOnBorrow=true"
         });
         emf.createEntityManager().close();
     }

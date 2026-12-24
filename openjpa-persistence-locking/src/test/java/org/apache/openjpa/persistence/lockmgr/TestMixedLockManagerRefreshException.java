@@ -20,6 +20,7 @@ package org.apache.openjpa.persistence.lockmgr;
 
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TransactionRequiredException;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,9 +31,7 @@ import org.junit.jupiter.api.Test;
 class TestMixedLockManagerRefreshException extends SequencedActionsTest {
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-        );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
     }
 
@@ -46,34 +45,25 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.Find},
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
-
-            {Act.Refresh, 1, LockModeType.NONE },
-            {Act.TestException, 0, null },
-
-            {Act.Refresh, 1, LockModeType.READ },
-            {Act.TestException, 0, null },
-
-            {Act.Refresh, 1, LockModeType.WRITE },
-            {Act.TestException, 0, null },
-
-            {Act.Refresh, 1, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, null },
-
-            {Act.Refresh, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, null },
-
+            {Act.Refresh, 1, LockModeType.NONE},
+            {Act.TestException, 0, null},
+            {Act.Refresh, 1, LockModeType.READ},
+            {Act.TestException, 0, null},
+            {Act.Refresh, 1, LockModeType.WRITE},
+            {Act.TestException, 0, null},
+            {Act.Refresh, 1, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, null},
+            {Act.Refresh, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, null},
             {Act.Refresh, 1, LockModeType.PESSIMISTIC_READ},
-            {Act.TestException, 0, null },
-
+            {Act.TestException, 0, null},
             {Act.Refresh, 1, LockModeType.PESSIMISTIC_WRITE},
-            {Act.TestException, 0, null },
-
-            {Act.Refresh, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, null },
+            {Act.TestException, 0, null},
+            {Act.Refresh, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, null},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockTxReqExceptions()",
-            null, threadMainTxReqTest);
+        launchActionSequence("testLockTxReqExceptions()", null, threadMainTxReqTest);
     }
 
     /**
@@ -86,34 +76,25 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.Find},
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
-
-            {Act.RefreshWithLock, 1, LockModeType.NONE },
-            {Act.TestException, 0, null },
-
-            {Act.RefreshWithLock, 1, LockModeType.READ },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.RefreshWithLock, 1, LockModeType.WRITE },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.RefreshWithLock, 1, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.RefreshWithLock, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, TransactionRequiredException.class },
-
+            {Act.RefreshWithLock, 1, LockModeType.NONE},
+            {Act.TestException, 0, null},
+            {Act.RefreshWithLock, 1, LockModeType.READ},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.RefreshWithLock, 1, LockModeType.WRITE},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.RefreshWithLock, 1, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.RefreshWithLock, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.RefreshWithLock, 1, LockModeType.PESSIMISTIC_READ},
-            {Act.TestException, 0, TransactionRequiredException.class },
-
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.RefreshWithLock, 1, LockModeType.PESSIMISTIC_WRITE},
-            {Act.TestException, 0, TransactionRequiredException.class },
-
-            {Act.RefreshWithLock, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, TransactionRequiredException.class },
+            {Act.TestException, 0, TransactionRequiredException.class},
+            {Act.RefreshWithLock, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, TransactionRequiredException.class},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockTxReqExceptions()",
-            null, threadMainTxReqTest);
+        launchActionSequence("testLockTxReqExceptions()", null, threadMainTxReqTest);
     }
 
     /*
@@ -129,54 +110,42 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.StartTx},
-
-            {Act.RefreshObject, null, LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null, LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null, LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null,
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null",
-                LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null, LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null, LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null", LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.RefreshObject, null,
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-            {Act.RefreshObject, "null",
-                LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
+            {Act.RefreshObject, null, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, null, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.RefreshObject, "null", LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockIllegalArgrumentExceptions()",
-            "Test invalid entity.", threadMainInvEntityIllegalArgTest);
+        launchActionSequence(
+                "testLockIllegalArgrumentExceptions()", "Test invalid entity.", threadMainInvEntityIllegalArgTest);
 
         // Test detached entity argument throws IllegalArgumentException.
         Object[][] threadMainDetachEntityIllegalArgTest = {
@@ -186,37 +155,28 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.StartTx},
             {Act.Detach, 1, 2},
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
             {Act.CloseEm}
         };
-        launchActionSequence("testLockIllegalArgrumentExceptions()",
-            "Test detached entity.", threadMainDetachEntityIllegalArgTest);
+        launchActionSequence(
+                "testLockIllegalArgrumentExceptions()", "Test detached entity.", threadMainDetachEntityIllegalArgTest);
 
         // Test detached argument from serialized entity throws
         //  IllegalArgumentException.
@@ -227,35 +187,28 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.StartTx},
             {Act.DetachSerialize, 1, 2},
-
-            {Act.Refresh, 2, LockModeType.NONE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.OPTIMISTIC },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 0, IllegalArgumentException.class },
-
-            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 0, IllegalArgumentException.class },
+            {Act.Refresh, 2, LockModeType.NONE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.OPTIMISTIC},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 0, IllegalArgumentException.class},
+            {Act.Refresh, 2, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 0, IllegalArgumentException.class},
             {Act.CloseEm}
-       };
-        launchActionSequence("testLockIllegalArgrumentExceptions()",
-            "Test detached entity using serialization.",
-            threadMainDetachSerializeIllegalArgTest);
+        };
+        launchActionSequence(
+                "testLockIllegalArgrumentExceptions()",
+                "Test detached entity using serialization.",
+                threadMainDetachSerializeIllegalArgTest);
 
         Object[][] threadMainRemoveIllegalArgTest = {
             {Act.CreateEm},
@@ -264,38 +217,28 @@ class TestMixedLockManagerRefreshException extends SequencedActionsTest {
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.StartTx},
             {Act.Remove},
-
-            {Act.Refresh, 1, LockModeType.NONE },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.READ },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.WRITE },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.OPTIMISTIC },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.PESSIMISTIC_READ },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.PESSIMISTIC_WRITE },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
-            {Act.Refresh, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT },
-            {Act.TestException, 1, IllegalArgumentException.class },
-
+            {Act.Refresh, 1, LockModeType.NONE},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.READ},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.WRITE},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.OPTIMISTIC},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.OPTIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.PESSIMISTIC_READ},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.PESSIMISTIC_WRITE},
+            {Act.TestException, 1, IllegalArgumentException.class},
+            {Act.Refresh, 1, LockModeType.PESSIMISTIC_FORCE_INCREMENT},
+            {Act.TestException, 1, IllegalArgumentException.class},
             {Act.RollbackTx},
             {Act.CloseEm}
         };
         launchActionSequence(
-            "testLockIllegalArgrumentExceptions()",
-            "Test removed entity - no exception since it is still "
-                + "in the context.",
-            threadMainRemoveIllegalArgTest);
+                "testLockIllegalArgrumentExceptions()",
+                "Test removed entity - no exception since it is still " + "in the context.",
+                threadMainRemoveIllegalArgTest);
     }
 }

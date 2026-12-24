@@ -40,12 +40,10 @@ import jakarta.persistence.TemporalType;
  * Used in testing; should be enhanced.
  */
 @Entity
-@Table(name="DATART1")
+@Table(name = "DATART1")
 @DiscriminatorValue("dataRt1")
-public class RuntimeTest1
-    implements Serializable {
+public class RuntimeTest1 implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String someStaticField = "someField";
@@ -61,8 +59,10 @@ public class RuntimeTest1
     private String stringField;
     private BigInteger bigIntegerField;
     private BigDecimal bigDecimalField;
+
     @Temporal(TemporalType.DATE)
     private Date dateField;
+
     private Locale localeField;
     private Byte byteObjfield;
     private Boolean booleanObjField;
@@ -74,22 +74,25 @@ public class RuntimeTest1
     private Short shortObjField;
 
     // transactional only
-    @OneToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private TransactionalClassPC transField;
+
     public String transString;
 
     // relations
-    @OneToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private RuntimeTest1 selfOneOne;
 
-    @OneToMany(mappedBy = "selfOneOne",
-        cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToMany(
+            mappedBy = "selfOneOne",
+            cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private Set<RuntimeTest1> selfOneMany = new HashSet<>();
 
-    public RuntimeTest1() {
-    }
+    public RuntimeTest1() {}
 
     public RuntimeTest1(String str, int i) {
         stringField = str;

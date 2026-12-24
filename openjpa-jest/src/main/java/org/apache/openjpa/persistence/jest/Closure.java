@@ -52,35 +52,42 @@ public class Closure implements Iterable<OpenJPAStateManager> {
     }
 
     private void visit(OpenJPAStateManager sm) {
-        if (sm == null)
+        if (sm == null) {
             return;
+        }
         boolean isVisited = !_visited.add(sm);
-        if (isVisited) return;
+        if (isVisited) {
+            return;
+        }
         BitSet loaded = sm.getLoaded();
         FieldMetaData[] fmds = sm.getMetaData().getFields();
         for (FieldMetaData fmd : fmds) {
             int idx = fmd.getIndex();
-            if (!loaded.get(idx))
+            if (!loaded.get(idx)) {
                 continue;
-            if (fmd.getElement().getTypeMetaData() == null && fmd.getValue().getTypeMetaData() == null)
+            }
+            if (fmd.getElement().getTypeMetaData() == null && fmd.getValue().getTypeMetaData() == null) {
                 continue;
+            }
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.PC:
                     visit(toStateManager(sm.fetch(idx)));
                     break;
                 case JavaTypes.ARRAY:
-                    Object[] values = (Object[])sm.fetch(idx);
-                    for (Object o : values)
+                    Object[] values = (Object[]) sm.fetch(idx);
+                    for (Object o : values) {
                         visit(toStateManager(o));
+                    }
                     break;
                 case JavaTypes.COLLECTION:
-                    Collection<?> members = (Collection<?>)sm.fetch(idx);
-                    for (Object o : members)
+                    Collection<?> members = (Collection<?>) sm.fetch(idx);
+                    for (Object o : members) {
                         visit(toStateManager(o));
+                    }
                     break;
                 case JavaTypes.MAP:
-                    Map<?,?> map = (Map<?,?>)sm.fetch(idx);
-                    for (Map.Entry<?,?> entry : map.entrySet()) {
+                    Map<?, ?> map = (Map<?, ?>) sm.fetch(idx);
+                    for (Map.Entry<?, ?> entry : map.entrySet()) {
                         visit(toStateManager(entry.getKey()));
                         visit(toStateManager(entry.getValue()));
                     }
@@ -92,7 +99,7 @@ public class Closure implements Iterable<OpenJPAStateManager> {
 
     OpenJPAStateManager toStateManager(Object o) {
         if (o instanceof PersistenceCapable) {
-            return (OpenJPAStateManager)((PersistenceCapable)o).pcGetStateManager();
+            return (OpenJPAStateManager) ((PersistenceCapable) o).pcGetStateManager();
         }
         return null;
     }
@@ -103,6 +110,6 @@ public class Closure implements Iterable<OpenJPAStateManager> {
     }
 
     String ior(OpenJPAStateManager sm) {
-        return sm.getMetaData().getDescribedType().getSimpleName()+'-'+sm.getObjectId();
+        return sm.getMetaData().getDescribedType().getSimpleName() + '-' + sm.getObjectId();
     }
 }

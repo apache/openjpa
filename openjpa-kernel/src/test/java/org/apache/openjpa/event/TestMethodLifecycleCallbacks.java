@@ -18,10 +18,10 @@
  */
 package org.apache.openjpa.event;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Tests that MethodLifecycleCallbacks and BeanLifecycleCallbacks
@@ -42,6 +42,7 @@ class TestMethodLifecycleCallbacks {
         public void prePersist(SomeInterface entity) {
             // callback takes interface type
         }
+
         public void postPersist(Object entity) {
             // callback takes Object type
         }
@@ -62,8 +63,8 @@ class TestMethodLifecycleCallbacks {
     @Test
     void findMethodWithInterfaceParamWhenSearchingForObject() {
         // BeanLifecycleCallbacks passes type=Object.class for default listeners
-        BeanLifecycleCallbacks cb = new BeanLifecycleCallbacks(
-            ListenerWithInterfaceParam.class, "prePersist", false, Object.class);
+        BeanLifecycleCallbacks cb =
+                new BeanLifecycleCallbacks(ListenerWithInterfaceParam.class, "prePersist", false, Object.class);
         assertNotNull(cb.getCallbackMethod());
         assertEquals("prePersist", cb.getCallbackMethod().getName());
     }
@@ -73,8 +74,8 @@ class TestMethodLifecycleCallbacks {
      */
     @Test
     void findMethodWithObjectParam() {
-        BeanLifecycleCallbacks cb = new BeanLifecycleCallbacks(
-            ListenerWithInterfaceParam.class, "postPersist", false, Object.class);
+        BeanLifecycleCallbacks cb =
+                new BeanLifecycleCallbacks(ListenerWithInterfaceParam.class, "postPersist", false, Object.class);
         assertNotNull(cb.getCallbackMethod());
         assertEquals("postPersist", cb.getCallbackMethod().getName());
     }
@@ -85,8 +86,8 @@ class TestMethodLifecycleCallbacks {
      */
     @Test
     void findMethodWithObjectParamWhenSearchingForSpecificType() {
-        BeanLifecycleCallbacks cb = new BeanLifecycleCallbacks(
-            ListenerWithInterfaceParam.class, "postPersist", false, String.class);
+        BeanLifecycleCallbacks cb =
+                new BeanLifecycleCallbacks(ListenerWithInterfaceParam.class, "postPersist", false, String.class);
         assertNotNull(cb.getCallbackMethod());
         assertEquals("postPersist", cb.getCallbackMethod().getName());
     }
@@ -96,8 +97,8 @@ class TestMethodLifecycleCallbacks {
      */
     @Test
     void methodLifecycleCallbacksWithObjectArg() {
-        MethodLifecycleCallbacks cb = new MethodLifecycleCallbacks(
-            ListenerWithInterfaceParam.class, "postPersist", true);
+        MethodLifecycleCallbacks cb =
+                new MethodLifecycleCallbacks(ListenerWithInterfaceParam.class, "postPersist", true);
         assertNotNull(cb.getCallbackMethod());
         assertEquals("postPersist", cb.getCallbackMethod().getName());
     }

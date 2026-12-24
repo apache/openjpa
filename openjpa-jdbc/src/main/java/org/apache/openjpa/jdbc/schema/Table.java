@@ -39,10 +39,7 @@ import org.apache.openjpa.lib.meta.SourceTracker;
  * @author Abe White
  * @author Stephen Kim
  */
-
-public class Table
-    extends NameSet
-    implements Comparable<Object>, SourceTracker {
+public class Table extends NameSet implements Comparable<Object>, SourceTracker {
 
     private static final long serialVersionUID = 1L;
     private DBIdentifier _name = DBIdentifier.NULL;
@@ -77,8 +74,7 @@ public class Table
     /**
      * Default constructor.
      */
-    public Table() {
-    }
+    public Table() {}
 
     /**
      * Constructor.
@@ -95,8 +91,9 @@ public class Table
     public Table(DBIdentifier name, Schema schema) {
         setIdentifier(name);
         addName(name, true);
-        if (schema != null)
+        if (schema != null) {
             setSchemaIdentifier(schema.getIdentifier());
+        }
         _schema = schema;
     }
 
@@ -166,8 +163,9 @@ public class Table
     }
 
     public void setSchemaIdentifier(DBIdentifier name) {
-        if (getSchema() != null)
+        if (getSchema() != null) {
             throw new IllegalStateException();
+        }
         _schemaName = name;
         _fullPath = null;
     }
@@ -201,8 +199,9 @@ public class Table
      * @throws IllegalStateException if {@link #getSchema()} does not return null.
      */
     public void setIdentifier(DBIdentifier name) {
-        if (getSchema() != null)
+        if (getSchema() != null) {
             throw new IllegalStateException();
+        }
         _name = name;
         _fullPath = null;
     }
@@ -218,8 +217,8 @@ public class Table
     }
 
     public QualifiedDBIdentifier getQualifiedPath() {
-        if (_fullPath  == null) {
-            _fullPath = QualifiedDBIdentifier.newPath(_schemaName, _name );
+        if (_fullPath == null) {
+            _fullPath = QualifiedDBIdentifier.newPath(_schemaName, _name);
         }
         return _fullPath;
     }
@@ -258,9 +257,9 @@ public class Table
      */
     public Column[] getColumns() {
         if (_cols == null) {
-            if (_colMap == null)
+            if (_colMap == null) {
                 _cols = Schemas.EMPTY_COLUMNS;
-            else {
+            } else {
                 Column[] cols = new Column[_colMap.size()];
                 Iterator<Column> itr = _colMap.values().iterator();
                 for (int i = 0; itr.hasNext(); i++) {
@@ -278,20 +277,21 @@ public class Table
      */
     public Column[] getAutoAssignedColumns() {
         if (_autoAssign == null) {
-            if (_colMap == null)
+            if (_colMap == null) {
                 _autoAssign = Schemas.EMPTY_COLUMNS;
-            else {
+            } else {
                 Collection<Column> autos = null;
                 Column[] cols = getColumns();
                 for (Column col : cols) {
                     if (col.isAutoAssigned()) {
-                        if (autos == null)
+                        if (autos == null) {
                             autos = new ArrayList<>(3);
+                        }
                         autos.add(col);
                     }
                 }
-                _autoAssign = (autos == null) ? Schemas.EMPTY_COLUMNS
-                    : (Column[]) autos.toArray(new Column[autos.size()]);
+                _autoAssign =
+                        (autos == null) ? Schemas.EMPTY_COLUMNS : (Column[]) autos.toArray(new Column[autos.size()]);
             }
         }
         return _autoAssign;
@@ -302,20 +302,20 @@ public class Table
      */
     public Column[] getRelationIdColumns() {
         if (_rels == null) {
-            if (_colMap == null)
+            if (_colMap == null) {
                 _rels = Schemas.EMPTY_COLUMNS;
-            else {
+            } else {
                 Collection<Column> rels = null;
                 Column[] cols = getColumns();
                 for (Column col : cols) {
                     if (col.isRelationId()) {
-                        if (rels == null)
+                        if (rels == null) {
                             rels = new ArrayList<>(3);
+                        }
                         rels.add(col);
                     }
                 }
-                _rels = (rels == null) ? Schemas.EMPTY_COLUMNS
-                    : (Column[]) rels.toArray(new Column[rels.size()]);
+                _rels = (rels == null) ? Schemas.EMPTY_COLUMNS : (Column[]) rels.toArray(new Column[rels.size()]);
             }
         }
         return _rels;
@@ -329,9 +329,7 @@ public class Table
         if (_colMap == null) {
             return new String[0];
         }
-        return _colMap
-                .values()
-                .stream()
+        return _colMap.values().stream()
                 .map(Column::getIdentifier)
                 .map(DBIdentifier::getName)
                 .toArray(String[]::new);
@@ -347,8 +345,9 @@ public class Table
     }
 
     private Column internalGetColumn(DBIdentifier name) {
-        if (DBIdentifier.isNull(name) || _colMap == null)
+        if (DBIdentifier.isNull(name) || _colMap == null) {
             return null;
+        }
         DBIdentifier key = normalizeColumnKey(name);
         return _colMap.get(key);
     }
@@ -412,8 +411,9 @@ public class Table
         DBIdentifier sName = DBIdentifier.toUpper(colName);
         Collection<Column> coll = _colMap.values();
         for (Column column : coll) {
-            if (column.getIdentifier().equals(sName))
+            if (column.getIdentifier().equals(sName)) {
                 return true;
+            }
         }
 
         return false;
@@ -437,13 +437,13 @@ public class Table
         } else {
             col = new Column(name, this);
         }
-        if (_colMap == null)
+        if (_colMap == null) {
             _colMap = new LinkedHashMap<>();
+        }
         _colMap.put(normalizeColumnKey(name), col);
         _cols = null;
         return col;
     }
-
 
     /**
      * Add a column with a shortened (i.e., validated) name to the table
@@ -458,12 +458,14 @@ public class Table
         addName(name, true);
         Schema schema = getSchema();
         Column col;
-        if (schema != null && schema.getSchemaGroup() != null)
+        if (schema != null && schema.getSchemaGroup() != null) {
             col = schema.getSchemaGroup().newColumn(validName, this);
-        else
+        } else {
             col = new Column(validName, this);
-        if (_colMap == null)
+        }
+        if (_colMap == null) {
             _colMap = new LinkedHashMap<>();
+        }
         _colMap.put(normalizeColumnKey(name), col);
         _cols = null;
         return col;
@@ -482,28 +484,31 @@ public class Table
         addName(name, validate);
     }
 
-
     /**
      * Remove the given column from the table.
      *
      * @return true if the column was removed, false if not in the table
      */
     public boolean removeColumn(Column col) {
-        if (col == null || _colMap == null)
+        if (col == null || _colMap == null) {
             return false;
+        }
 
         DBIdentifier sName = normalizeColumnKey(col.getIdentifier());
         Column cur = _colMap.get(sName);
-        if (!col.equals(cur))
+        if (!col.equals(cur)) {
             return false;
+        }
 
         removeName(sName);
         _colMap.remove(sName);
         _cols = null;
-        if (col.isAutoAssigned())
+        if (col.isAutoAssigned()) {
             _autoAssign = null;
-        if (col.isRelationId())
+        }
+        if (col.isRelationId()) {
             _rels = null;
+        }
         col.remove();
         return true;
     }
@@ -512,8 +517,9 @@ public class Table
      * Import a column from another table.
      */
     public Column importColumn(Column col) {
-        if (col == null)
+        if (col == null) {
             return null;
+        }
 
         Column copy = addColumn(col.getIdentifier());
         copy.setType(col.getType());
@@ -556,8 +562,9 @@ public class Table
         if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().addName(name, false);
             _pk = schema.getSchemaGroup().newPrimaryKey(name, this);
-        } else
+        } else {
             _pk = new PrimaryKey(name, this);
+        }
         return _pk;
     }
 
@@ -570,8 +577,9 @@ public class Table
         boolean rem = _pk != null;
         if (rem) {
             Schema schema = getSchema();
-            if (schema != null && schema.getSchemaGroup() != null)
+            if (schema != null && schema.getSchemaGroup() != null) {
                 schema.getSchemaGroup().removeName(_pk.getIdentifier());
+            }
             _pk.remove();
         }
         _pk = null;
@@ -582,8 +590,9 @@ public class Table
      * Import a primary key; column names must match columns of this table.
      */
     public PrimaryKey importPrimaryKey(PrimaryKey pk) {
-        if (pk == null)
+        if (pk == null) {
             return null;
+        }
 
         PrimaryKey copy = addPrimaryKey(pk.getIdentifier());
         copy.setLogical(pk.isLogical());
@@ -619,9 +628,9 @@ public class Table
      */
     public ForeignKey[] getForeignKeys() {
         if (_fks == null) {
-            if (_fkList == null)
+            if (_fkList == null) {
                 _fks = Schemas.EMPTY_FOREIGN_KEYS;
-            else {
+            } else {
                 ForeignKey[] fks = new ForeignKey[_fkList.size()];
                 Iterator<ForeignKey> itr = _fkList.iterator();
                 for (int i = 0; itr.hasNext(); i++) {
@@ -656,10 +665,12 @@ public class Table
         if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().addName(name, false);
             fk = schema.getSchemaGroup().newForeignKey(name, this);
-        } else
+        } else {
             fk = new ForeignKey(name, this);
-        if (_fkList == null)
+        }
+        if (_fkList == null) {
             _fkList = new ArrayList<>(3);
+        }
         _fkList.add(fk);
         _fks = null;
         return fk;
@@ -671,15 +682,18 @@ public class Table
      * @return true if the key was removed, false if not in the table
      */
     public boolean removeForeignKey(ForeignKey fk) {
-        if (fk == null || _fkList == null)
+        if (fk == null || _fkList == null) {
             return false;
+        }
 
-        if (!_fkList.remove(fk))
+        if (!_fkList.remove(fk)) {
             return false;
+        }
 
         Schema schema = getSchema();
-        if (schema != null && schema.getSchemaGroup() != null)
+        if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().removeName(fk.getIdentifier());
+        }
         _fks = null;
         fk.remove();
         return true;
@@ -689,8 +703,9 @@ public class Table
      * Import a foreign key; column names must match columns of this table.
      */
     public ForeignKey importForeignKey(ForeignKey fk) {
-        if (fk == null)
+        if (fk == null) {
             return null;
+        }
 
         ForeignKey copy = addForeignKey(fk.getIdentifier());
         copy.setDeleteAction(fk.getDeleteAction());
@@ -701,25 +716,27 @@ public class Table
         if (schema != null && schema.getSchemaGroup() != null) {
             Column[] pks = fk.getPrimaryKeyColumns();
             Table joined = null;
-            if (pks.length > 0)
+            if (pks.length > 0) {
                 joined = schema.getSchemaGroup().findTable(pks[0].getTable());
+            }
 
             Column[] cols = fk.getColumns();
-            for (int i = 0; i < cols.length; i++)
-                copy.join(getColumn(cols[i].getIdentifier()),
-                    joined.getColumn(pks[i].getIdentifier()));
+            for (int i = 0; i < cols.length; i++) {
+                copy.join(getColumn(cols[i].getIdentifier()), joined.getColumn(pks[i].getIdentifier()));
+            }
 
             cols = fk.getConstantColumns();
-            for (Column col : cols)
-                copy.joinConstant(getColumn(col.getIdentifier()),
-                        fk.getPrimaryKeyConstant(col));
+            for (Column col : cols) {
+                copy.joinConstant(getColumn(col.getIdentifier()), fk.getPrimaryKeyConstant(col));
+            }
 
             pks = fk.getConstantPrimaryKeyColumns();
-            if (joined == null && pks.length > 0)
+            if (joined == null && pks.length > 0) {
                 joined = schema.getSchemaGroup().findTable(pks[0].getTable());
-            for (Column pk : pks)
-                copy.joinConstant(fk.getConstant(pk),
-                        joined.getColumn(pk.getIdentifier()));
+            }
+            for (Column pk : pks) {
+                copy.joinConstant(fk.getConstant(pk), joined.getColumn(pk.getIdentifier()));
+            }
         }
         return copy;
     }
@@ -728,9 +745,11 @@ public class Table
      * Return the table's indexes.
      */
     public Index[] getIndexes() {
-        if (_idxs == null || _idxs.length == 0)
-            _idxs = (_idxMap == null) ? Schemas.EMPTY_INDEXES : (Index[])
-                _idxMap.values().toArray(new Index[_idxMap.size()]);
+        if (_idxs == null || _idxs.length == 0) {
+            _idxs = (_idxMap == null)
+                    ? Schemas.EMPTY_INDEXES
+                    : (Index[]) _idxMap.values().toArray(new Index[_idxMap.size()]);
+        }
         return _idxs;
     }
 
@@ -740,14 +759,16 @@ public class Table
      */
     @Deprecated
     public Index getIndex(String name) {
-        if (name == null || _idxMap == null)
+        if (name == null || _idxMap == null) {
             return null;
+        }
         return getIndex(DBIdentifier.newIdentifier(name, DBIdentifierType.INDEX, true));
     }
 
     public Index getIndex(DBIdentifier name) {
-        if (name == null || _idxMap == null)
+        if (name == null || _idxMap == null) {
             return null;
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(name);
         return _idxMap.get(sName);
@@ -768,10 +789,12 @@ public class Table
         if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().addName(name, true);
             idx = schema.getSchemaGroup().newIndex(name, this);
-        } else
+        } else {
             idx = new Index(name, this);
-        if (_idxMap == null)
+        }
+        if (_idxMap == null) {
             _idxMap = new TreeMap<>();
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         _idxMap.put(sName, idx);
         _idxs = null;
@@ -784,18 +807,21 @@ public class Table
      * @return true if the index was removed, false if not in the table
      */
     public boolean removeIndex(Index idx) {
-        if (idx == null || _idxMap == null)
+        if (idx == null || _idxMap == null) {
             return false;
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(idx.getIdentifier());
         Index cur = _idxMap.get(sName);
-        if (!idx.equals(cur))
+        if (!idx.equals(cur)) {
             return false;
+        }
 
         _idxMap.remove(sName);
         Schema schema = getSchema();
-        if (schema != null && schema.getSchemaGroup() != null)
+        if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().removeName(idx.getIdentifier());
+        }
         idx.remove();
         _idxs = null;
         return true;
@@ -805,8 +831,9 @@ public class Table
      * Import an index; column names must match columns of this table.
      */
     public Index importIndex(Index idx) {
-        if (idx == null)
+        if (idx == null) {
             return null;
+        }
 
         Index copy = addIndex(idx.getIdentifier());
         copy.setUnique(idx.isUnique());
@@ -826,9 +853,11 @@ public class Table
      * Return the table's unique constraints.
      */
     public Unique[] getUniques() {
-        if (_unqs == null)
-            _unqs = (_unqList == null) ? Schemas.EMPTY_UNIQUES : (Unique[])
-                _unqList.toArray(new Unique[_unqList.size()]);
+        if (_unqs == null) {
+            _unqs = (_unqList == null)
+                    ? Schemas.EMPTY_UNIQUES
+                    : (Unique[]) _unqList.toArray(new Unique[_unqList.size()]);
+        }
         return _unqs;
     }
 
@@ -843,9 +872,11 @@ public class Table
 
     public Unique getUnique(DBIdentifier name) {
         Unique[] unqs = getUniques();
-        for (Unique unq : unqs)
-            if (DBIdentifier.equal(name, unq.getIdentifier()))
+        for (Unique unq : unqs) {
+            if (DBIdentifier.equal(name, unq.getIdentifier())) {
                 return unq;
+            }
+        }
         return null;
     }
 
@@ -864,10 +895,12 @@ public class Table
         if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().addName(name, false);
             unq = schema.getSchemaGroup().newUnique(name, this);
-        } else
+        } else {
             unq = new Unique(name, this);
-        if (_unqList == null)
+        }
+        if (_unqList == null) {
             _unqList = new ArrayList<>(3);
+        }
         _unqList.add(unq);
         _unqs = null;
         return unq;
@@ -879,15 +912,18 @@ public class Table
      * @return true if the constraint was removed, false if not in the table
      */
     public boolean removeUnique(Unique unq) {
-        if (unq == null || _unqList == null)
+        if (unq == null || _unqList == null) {
             return false;
+        }
 
-        if (!_unqList.remove(unq))
+        if (!_unqList.remove(unq)) {
             return false;
+        }
 
         Schema schema = getSchema();
-        if (schema != null && schema.getSchemaGroup() != null)
+        if (schema != null && schema.getSchemaGroup() != null) {
             schema.getSchemaGroup().removeName(unq.getIdentifier());
+        }
         _unqs = null;
         unq.remove();
         return true;
@@ -897,8 +933,9 @@ public class Table
      * Import a constraint; column names must match columns of this table.
      */
     public Unique importUnique(Unique unq) {
-        if (unq == null)
+        if (unq == null) {
             return null;
+        }
 
         Unique copy = addUnique(unq.getIdentifier());
         copy.setDeferred(unq.isDeferred());
@@ -945,12 +982,15 @@ public class Table
     public int compareTo(Object other) {
         DBIdentifier name = getFullIdentifier();
         DBIdentifier otherName = ((Table) other).getFullIdentifier();
-        if (DBIdentifier.isNull(name) && DBIdentifier.isNull(otherName))
+        if (DBIdentifier.isNull(name) && DBIdentifier.isNull(otherName)) {
             return 0;
-        if (DBIdentifier.isNull(name))
+        }
+        if (DBIdentifier.isNull(name)) {
             return 1;
-        if (DBIdentifier.isNull(otherName))
+        }
+        if (DBIdentifier.isNull(otherName)) {
             return -1;
+        }
         return name.compareTo(otherName);
     }
 

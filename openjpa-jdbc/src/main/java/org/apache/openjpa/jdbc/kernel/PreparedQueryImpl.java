@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.openjpa.jdbc.kernel.exps.Math;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
 import org.apache.openjpa.jdbc.meta.FieldMapping;
 import org.apache.openjpa.jdbc.meta.MappingRepository;
@@ -49,7 +50,6 @@ import org.apache.openjpa.kernel.StoreQuery;
 import org.apache.openjpa.kernel.exps.AbstractExpressionVisitor;
 import org.apache.openjpa.kernel.exps.Expression;
 import org.apache.openjpa.kernel.exps.Literal;
-import org.apache.openjpa.jdbc.kernel.exps.Math;
 import org.apache.openjpa.kernel.exps.Parameter;
 import org.apache.openjpa.kernel.exps.QueryExpressions;
 import org.apache.openjpa.kernel.exps.Value;
@@ -71,8 +71,7 @@ import org.apache.openjpa.util.UserException;
  *
  */
 public class PreparedQueryImpl implements PreparedQuery {
-    private static Localizer _loc =
-        Localizer.forPackage(PreparedQueryImpl.class);
+    private static Localizer _loc = Localizer.forPackage(PreparedQueryImpl.class);
 
     private final String _id;
     private String _sql;
@@ -87,7 +86,7 @@ public class PreparedQueryImpl implements PreparedQuery {
     private Class<?>[] _projTypes;
 
     // Position of the user defined parameters in the _params list
-    private Map<Object, Integer[]>    _userParamPositions;
+    private Map<Object, Integer[]> _userParamPositions;
     private Map<Integer, Object> _template;
     private SelectImpl select;
 
@@ -112,8 +111,8 @@ public class PreparedQueryImpl implements PreparedQuery {
         this._id = id;
         this._sql = sql;
         if (compiled != null) {
-            _candidate    = compiled.getCandidateType();
-            _subclasses   = compiled.hasSubclasses();
+            _candidate = compiled.getCandidateType();
+            _subclasses = compiled.hasSubclasses();
         }
     }
 
@@ -164,7 +163,7 @@ public class PreparedQueryImpl implements PreparedQuery {
      */
     @Override
     public void setInto(Query q) {
-    	q.setQuery(_id);
+        q.setQuery(_id);
         q.setCandidateType(_candidate, _subclasses);
     }
 
@@ -179,33 +178,43 @@ public class PreparedQueryImpl implements PreparedQuery {
      */
     @Override
     public Exclusion initialize(Object result) {
-        if (isInitialized())
+        if (isInitialized()) {
             return null;
+        }
         Object[] extract = extractSelectExecutor(result);
-        SelectExecutor selector = (SelectExecutor)extract[0];
-        if (selector == null)
-            return new PreparedQueryCacheImpl.StrongExclusion(_id, ((Localizer.Message)extract[1]).getMessage());
-        if (selector == null || selector.hasMultipleSelects()
-            || ((selector instanceof Union)
-            && (((Union)selector).getSelects().length != 1)))
-            return new PreparedQueryCacheImpl.StrongExclusion(_id, _loc.get("exclude-multi-select", _id).getMessage());
+        SelectExecutor selector = (SelectExecutor) extract[0];
+        if (selector == null) {
+            return new PreparedQueryCacheImpl.StrongExclusion(_id, ((Localizer.Message) extract[1]).getMessage());
+        }
+        if (selector == null
+                || selector.hasMultipleSelects()
+                || ((selector instanceof Union) && (((Union) selector).getSelects().length != 1))) {
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-multi-select", _id).getMessage());
+        }
         select = extractImplementation(selector);
-        if (select == null)
-            return new PreparedQueryCacheImpl.StrongExclusion(_id, _loc.get("exclude-no-select", _id).getMessage());
+        if (select == null) {
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-no-select", _id).getMessage());
+        }
         SQLBuffer buffer = selector.getSQL();
-        if (buffer == null)
-            return new PreparedQueryCacheImpl.StrongExclusion(_id, _loc.get("exclude-no-sql", _id).getMessage());
-        if (isUsingFieldStrategy())
-            return new PreparedQueryCacheImpl.StrongExclusion(_id,
-                _loc.get("exclude-user-strategy", _id).getMessage());
+        if (buffer == null) {
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-no-sql", _id).getMessage());
+        }
+        if (isUsingFieldStrategy()) {
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-user-strategy", _id).getMessage());
+        }
 
-        if (isPaginated())
-            return new PreparedQueryCacheImpl.StrongExclusion(_id,
-                _loc.get("exclude-pagination", _id).getMessage());
+        if (isPaginated()) {
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-pagination", _id).getMessage());
+        }
 
         if (select.getDictionary().requiresCastForComparisons && isComparingUntypedParameters()) {
-            return new PreparedQueryCacheImpl.StrongExclusion(_id,
-                _loc.get("exclude-untyped-param-comparison", _id).getMessage());
+            return new PreparedQueryCacheImpl.StrongExclusion(
+                    _id, _loc.get("exclude-untyped-param-comparison", _id).getMessage());
         }
 
         setTargetQuery(buffer.getSQL());
@@ -224,26 +233,31 @@ public class PreparedQueryImpl implements PreparedQuery {
      * not be extracted.
      */
     private Object[] extractSelectExecutor(Object result) {
-        if (!(result instanceof ResultList))
-            return new Object[]{null, _loc.get("exclude-not-result", _id)};
-        Object userObject = ((ResultList<?>)result).getUserObject();
-        if (userObject == null || !userObject.getClass().isArray() || ((Object[])userObject).length != 2)
-            return new Object[]{null, _loc.get("exclude-no-user-object", _id)};
-        Object provider = ((Object[])userObject)[0];
-        Object executor = ((Object[])userObject)[1];
-        if (!(executor instanceof StoreQuery.Executor))
-            return new Object[]{null, _loc.get("exclude-not-executor", _id)};
-        _exps = ((StoreQuery.Executor)executor).getQueryExpressions();
+        if (!(result instanceof ResultList)) {
+            return new Object[] {null, _loc.get("exclude-not-result", _id)};
+        }
+        Object userObject = ((ResultList<?>) result).getUserObject();
+        if (userObject == null || !userObject.getClass().isArray() || ((Object[]) userObject).length != 2) {
+            return new Object[] {null, _loc.get("exclude-no-user-object", _id)};
+        }
+        Object provider = ((Object[]) userObject)[0];
+        Object executor = ((Object[]) userObject)[1];
+        if (!(executor instanceof StoreQuery.Executor)) {
+            return new Object[] {null, _loc.get("exclude-not-executor", _id)};
+        }
+        _exps = ((StoreQuery.Executor) executor).getQueryExpressions();
         for (QueryExpressions exp : _exps) {
-            if (exp.setOperationType != QueryExpressions.SET_OP_NONE)
-                return new Object[]{null, _loc.get("exclude-set-operation", _id)};
-            if (exp.hasInExpression)
-                return new Object[]{null, _loc.get("exclude-in-expression", _id)};
+            if (exp.setOperationType != QueryExpressions.SET_OP_NONE) {
+                return new Object[] {null, _loc.get("exclude-set-operation", _id)};
+            }
+            if (exp.hasInExpression) {
+                return new Object[] {null, _loc.get("exclude-in-expression", _id)};
+            }
             if (isUsingExternalizedParameter(exp)) {
-                return new Object[]{null, _loc.get("exclude-externalized-param", _id)};
+                return new Object[] {null, _loc.get("exclude-externalized-param", _id)};
             }
             if (UntypedMathParameterVisitor.isUsingUntypedMathParameter(exp)) {
-                return new Object[]{null, _loc.get("exclude-untyped-math-param", _id)};
+                return new Object[] {null, _loc.get("exclude-untyped-math-param", _id)};
             }
         }
         if (_exps[0].projections.length == 0) {
@@ -255,39 +269,48 @@ public class PreparedQueryImpl implements PreparedQuery {
             }
         }
         if (provider instanceof QueryImpl.PackingResultObjectProvider) {
-            provider = ((QueryImpl.PackingResultObjectProvider)provider).getDelegate();
+            provider = ((QueryImpl.PackingResultObjectProvider) provider).getDelegate();
         }
         if (provider instanceof RangeResultObjectProvider) {
-            provider = ((RangeResultObjectProvider)provider).getDelegate();
+            provider = ((RangeResultObjectProvider) provider).getDelegate();
         }
         if (provider instanceof SelectResultObjectProvider) {
-            return new Object[]{((SelectResultObjectProvider)provider).getSelect(), null};
+            return new Object[] {((SelectResultObjectProvider) provider).getSelect(), null};
         }
-        return new Object[]{null, _loc.get("exclude-not-select-rop", _id, provider.getClass().getName())};
+        return new Object[] {
+            null, _loc.get("exclude-not-select-rop", _id, provider.getClass().getName())
+        };
     }
 
     private SelectImpl extractImplementation(SelectExecutor selector) {
-        if (selector == null)
+        if (selector == null) {
             return null;
-        if (selector instanceof SelectImpl)
-            return (SelectImpl)selector;
-        if (selector instanceof LogicalUnion.UnionSelect)
-            return ((LogicalUnion.UnionSelect)selector).getDelegate();
-        if (selector instanceof Union)
-            return extractImplementation(((Union)selector).getSelects()[0]);
+        }
+        if (selector instanceof SelectImpl) {
+            return (SelectImpl) selector;
+        }
+        if (selector instanceof LogicalUnion.UnionSelect) {
+            return ((LogicalUnion.UnionSelect) selector).getDelegate();
+        }
+        if (selector instanceof Union) {
+            return extractImplementation(((Union) selector).getSelects()[0]);
+        }
 
         return null;
     }
 
     private boolean isUsingExternalizedParameter(QueryExpressions exp) {
-        if (exp == null)
+        if (exp == null) {
             return false;
+        }
         List<FieldMetaData> fmds = exp.getParameterizedFields();
-        if (fmds == null || fmds.isEmpty())
+        if (fmds == null || fmds.isEmpty()) {
             return false;
+        }
         for (FieldMetaData fmd : fmds) {
-            if (fmd.isExternalized())
+            if (fmd.isExternalized()) {
                 return true;
+            }
         }
         return false;
     }
@@ -340,9 +363,9 @@ public class PreparedQueryImpl implements PreparedQuery {
 
     private boolean isPaginated() {
         if (select instanceof SelectImpl) {
-            if (((SelectImpl)select).getStartIndex() != 0 ||
-                ((SelectImpl)select).getEndIndex() != Long.MAX_VALUE)
+            if (((SelectImpl) select).getStartIndex() != 0 || ((SelectImpl) select).getEndIndex() != Long.MAX_VALUE) {
                 return true;
+            }
         }
         return false;
     }
@@ -386,14 +409,17 @@ public class PreparedQueryImpl implements PreparedQuery {
     }
 
     private boolean isUsingFieldStrategy(QueryExpressions exp) {
-        if (exp == null)
+        if (exp == null) {
             return false;
+        }
         List<FieldMetaData> fmds = exp.getParameterizedFields();
-        if (fmds == null || fmds.isEmpty())
+        if (fmds == null || fmds.isEmpty()) {
             return false;
+        }
         for (FieldMetaData fmd : fmds) {
-            if (((FieldMapping)fmd).getMappingInfo().getStrategy() != null)
+            if (((FieldMapping) fmd).getMappingInfo().getStrategy() != null) {
                 return true;
+            }
         }
         return false;
     }
@@ -408,41 +434,40 @@ public class PreparedQueryImpl implements PreparedQuery {
      */
     @Override
     public Map<Integer, Object> reparametrize(Map user, Broker broker) {
-        if (!isInitialized())
+        if (!isInitialized()) {
             throw new InternalException("reparameterize() on uninitialized.");
+        }
         if (user == null || user.isEmpty()) {
             if (!_userParamPositions.isEmpty()) {
-                throw new UserException(_loc.get("uparam-null",
-                    _userParamPositions.keySet(), this));
+                throw new UserException(_loc.get("uparam-null", _userParamPositions.keySet(), this));
             } else {
                 return _template;
             }
         }
         if (!_userParamPositions.keySet().equals(user.keySet())) {
-            throw new UserException(_loc.get("uparam-mismatch",
-                _userParamPositions.keySet(), user.keySet(), this));
+            throw new UserException(_loc.get("uparam-mismatch", _userParamPositions.keySet(), user.keySet(), this));
         }
         Map<Integer, Object> result = new HashMap<>(_template);
 
-        Set<Map.Entry<Object,Object>> userSet = user.entrySet();
-        for (Map.Entry<Object,Object> userEntry : userSet) {
+        Set<Map.Entry<Object, Object>> userSet = user.entrySet();
+        for (Map.Entry<Object, Object> userEntry : userSet) {
             Object key = userEntry.getKey();
             Integer[] indices = _userParamPositions.get(key);
-            if (indices == null || indices.length == 0)
+            if (indices == null || indices.length == 0) {
                 throw new UserException(_loc.get("uparam-no-pos", key, this));
+            }
             Object val = userEntry.getValue();
             if (ImplHelper.isManageable(val)) {
                 setPersistenceCapableParameter(result, val, indices, broker);
             } else if (val instanceof Collection) {
-                setCollectionValuedParameter(result, (Collection)val, indices,
-                    key, broker);
+                setCollectionValuedParameter(result, (Collection) val, indices, key, broker);
             } else {
                 for (int j : indices) {
                     if (val instanceof Enum) {
                         if (_template.get(j) instanceof Integer) {
-                            val = ((Enum)val).ordinal();
+                            val = ((Enum) val).ordinal();
                         } else {
-                            val = ((Enum)val).name();
+                            val = ((Enum) val).name();
                         }
                     } else if (val instanceof Character && _template.get(j) instanceof String) {
                         // a char bound as a string, such as an escape or trim character
@@ -464,25 +489,22 @@ public class PreparedQueryImpl implements PreparedQuery {
      * @param indices the indices of the column values
      * @param broker used to obtain the primary key values
      */
-    private void setPersistenceCapableParameter(Map<Integer,Object> result,
-        Object pc, Integer[] indices, Broker broker) {
-        JDBCStore store = (JDBCStore)broker.getStoreManager()
-            .getInnermostDelegate();
-        MappingRepository repos = store.getConfiguration()
-            .getMappingRepositoryInstance();
-        ClassMapping mapping = repos.getMapping(pc.getClass(),
-            broker.getClassLoader(), true);
+    private void setPersistenceCapableParameter(
+            Map<Integer, Object> result, Object pc, Integer[] indices, Broker broker) {
+        JDBCStore store = (JDBCStore) broker.getStoreManager().getInnermostDelegate();
+        MappingRepository repos = store.getConfiguration().getMappingRepositoryInstance();
+        ClassMapping mapping = repos.getMapping(pc.getClass(), broker.getClassLoader(), true);
         Column[] pks = mapping.getPrimaryKeyColumns();
         Object cols = mapping.toDataStoreValue(pc, pks, store);
         if (cols instanceof Object[]) {
-            Object[] array = (Object[])cols;
+            Object[] array = (Object[]) cols;
             int n = array.length;
-            if (n > indices.length || indices.length%n != 0)
-                throw new UserException(_loc.get("uparam-pc-key",
-                    pc.getClass(), n, Arrays.toString(indices)));
+            if (n > indices.length || indices.length % n != 0) {
+                throw new UserException(_loc.get("uparam-pc-key", pc.getClass(), n, Arrays.toString(indices)));
+            }
             int k = 0;
             for (int j : indices) {
-                result.put(j, array[k%n]);
+                result.put(j, array[k % n]);
                 k++;
             }
         } else {
@@ -492,24 +514,23 @@ public class PreparedQueryImpl implements PreparedQuery {
         }
     }
 
-    private void setCollectionValuedParameter(Map<Integer,Object> result,
-        Collection values, Integer[] indices, Object param, Broker broker) {
+    private void setCollectionValuedParameter(
+            Map<Integer, Object> result, Collection values, Integer[] indices, Object param, Broker broker) {
         int n = values.size();
         Object[] array = values.toArray();
-        if (n == 0 || n > indices.length || indices.length%n != 0) {
-            throw new UserException(_loc.get("uparam-coll-size", param, values,
-                Arrays.toString(indices)));
+        if (n == 0 || n > indices.length || indices.length % n != 0) {
+            throw new UserException(_loc.get("uparam-coll-size", param, values, Arrays.toString(indices)));
         }
         int k = 0;
         for (int j : indices) {
-            Object val = array[k%n];
-            if (ImplHelper.isManageable(val))
+            Object val = array[k % n];
+            if (ImplHelper.isManageable(val)) {
                 setPersistenceCapableParameter(result, val, indices, broker);
-            else
+            } else {
                 result.put(j, val);
+            }
             k++;
         }
-
     }
     /**
      * Marks the positions and keys of user parameters.
@@ -522,12 +543,13 @@ public class PreparedQueryImpl implements PreparedQuery {
         _userParamPositions = new HashMap<>();
         List<Integer> positions = new ArrayList<>();
         for (int i = 1; list != null && i < list.size(); i += 2) {
-            Object key = ((Parameter)list.get(i)).getParameterKey();
+            Object key = ((Parameter) list.get(i)).getParameterKey();
             positions.clear();
             for (int j = 1; j < list.size(); j += 2) {
-                Object other = ((Parameter)list.get(j)).getParameterKey();
-                if (key.equals(other))
-                    positions.add((Integer)list.get(j-1));
+                Object other = ((Parameter) list.get(j)).getParameterKey();
+                if (key.equals(other)) {
+                    positions.add((Integer) list.get(j - 1));
+                }
             }
             _userParamPositions.put(key, positions.toArray(new Integer[positions.size()]));
         }
@@ -547,8 +569,7 @@ public class PreparedQueryImpl implements PreparedQuery {
 
     @Override
     public String toString() {
-        return "PreparedQuery: [" + getOriginalQuery() + "] --> [" +
-               getTargetQuery() + "]";
+        return "PreparedQuery: [" + getOriginalQuery() + "] --> [" + getTargetQuery() + "]";
     }
 
     /**

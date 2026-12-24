@@ -18,20 +18,19 @@
  */
 package org.apache.openjpa.jdbc.kernel;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 /**
  * <p>
  * Tests SQLStoreQuery.substituteParams() behavior.
  * </p>
  */
-
 class TestSQLStoreParamsSubstitution {
 
     /**
@@ -42,49 +41,37 @@ class TestSQLStoreParamsSubstitution {
     void paramSubstitute() {
 
         String sqlNrtns[][] = {
-                {
-                    "like '5@%' escape '@'",
-                    "[]"
-                },
-//                {
-//                    "like '%#####_#%%' escape '#' WHERE ? = 'ab",
-//                    "[1]"
-//                },
-                {
-                    "SELECT 'TRUE' AS VAL FROM DUAL WHERE '\\' = ? AND 'Y' = 'Y'",
-                    "[1]"
-                },
-                {
-                    "like '*_n' escape '*' WHERE x = ? and y = ?",
-                    "[1, 2]"
-                },
-                {
-                    "like '%80@%%' escape '@' WHERE x = ? and y = ? or z=?" ,
-                    "[1, 2, 3]"
-                },
-                {
-                    "like '*_sql**%' escape '*" ,
-                    "[]"
-                },
-                {   "SELECT 'TRUE' AS VAL FROM DUAL WHERE '\\' = ?",
-                    "[1]",
-                },
-                {  "SELECT * FROM ("
-                     + "SELECT FOLDER_ID, SYS_CONNECT_BY_PATH(NAME,'\\') AS PATH FROM PROJECT_FOLDER "
-                     + "START WITH PARENT_ID IS NULL CONNECT BY PRIOR FOLDER_ID = PARENT_ID"
-                     + ") WHERE PATH LIKE ?",
-                   "[1]"
-                }
-            };
-        Assertions.assertDoesNotThrow(() -> {
-            List<Integer> paramOrder = new ArrayList<>();
-
-            for (String sqlNrtn[] : sqlNrtns) {
-                paramOrder.clear();
-                String rtnSql = SQLStoreQuery.substituteParams(sqlNrtn[0], paramOrder);
-                assertEquals(sqlNrtn[0], rtnSql);
-                assertEquals(sqlNrtn[1], paramOrder.toString());
+            {"like '5@%' escape '@'", "[]"},
+            //                {
+            //                    "like '%#####_#%%' escape '#' WHERE ? = 'ab",
+            //                    "[1]"
+            //                },
+            {"SELECT 'TRUE' AS VAL FROM DUAL WHERE '\\' = ? AND 'Y' = 'Y'", "[1]"},
+            {"like '*_n' escape '*' WHERE x = ? and y = ?", "[1, 2]"},
+            {"like '%80@%%' escape '@' WHERE x = ? and y = ? or z=?", "[1, 2, 3]"},
+            {"like '*_sql**%' escape '*", "[]"},
+            {
+                "SELECT 'TRUE' AS VAL FROM DUAL WHERE '\\' = ?", "[1]",
+            },
+            {
+                "SELECT * FROM ("
+                        + "SELECT FOLDER_ID, SYS_CONNECT_BY_PATH(NAME,'\\') AS PATH FROM PROJECT_FOLDER "
+                        + "START WITH PARENT_ID IS NULL CONNECT BY PRIOR FOLDER_ID = PARENT_ID"
+                        + ") WHERE PATH LIKE ?",
+                "[1]"
             }
-        }, "Unexpected Exception:");
+        };
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    List<Integer> paramOrder = new ArrayList<>();
+
+                    for (String sqlNrtn[] : sqlNrtns) {
+                        paramOrder.clear();
+                        String rtnSql = SQLStoreQuery.substituteParams(sqlNrtn[0], paramOrder);
+                        assertEquals(sqlNrtn[0], rtnSql);
+                        assertEquals(sqlNrtn[1], paramOrder.toString());
+                    }
+                },
+                "Unexpected Exception:");
     }
 }

@@ -60,8 +60,8 @@ public class TestEJBManagedInverses extends AbstractTestCase {
         pm.persist(a);
         pm.persist(a3);
 
-//		assertEquals (a, a2.getOneOne ());
-//		assertEquals (a, a2.getOneOneOwner ());
+        //		assertEquals (a, a2.getOneOne ());
+        //		assertEquals (a, a2.getOneOneOwner ());
         assertEquals(a2, a.getOneOne(), "a.getOneOne is not a2");
         assertEquals(a2, a.getOneOneOwner(), "a.getOneOneOwner is not a2");
         endTx(pm);
@@ -70,15 +70,15 @@ public class TestEJBManagedInverses extends AbstractTestCase {
         a2.setOneOne(a3);
         a2.setOneOneOwner(a3);
 
-//		assertEquals (a2, a3.getOneOne ());
-//		assertEquals (a2, a3.getOneOneOwner ());
+        //		assertEquals (a2, a3.getOneOne ());
+        //		assertEquals (a2, a3.getOneOneOwner ());
         assertEquals(a3, a2.getOneOne());
         assertEquals(a3, a2.getOneOneOwner());
         endTx(pm);
 
         // make sure commit doesn't retrigger changes
-//		assertEquals (a2, a3.getOneOne ());
-//		assertEquals (a2, a3.getOneOneOwner ());
+        //		assertEquals (a2, a3.getOneOne ());
+        //		assertEquals (a2, a3.getOneOneOwner ());
         assertEquals(a3, a2.getOneOne());
         assertEquals(a3, a2.getOneOneOwner());
 
@@ -86,12 +86,12 @@ public class TestEJBManagedInverses extends AbstractTestCase {
         startTx(pm);
         a2.setOneOne(null);
         a2.setOneOneOwner(null);
-//		if (flush)
-//			pm.flush ();
-//		else
-//			pm.setFlushMode(FlushModeType.AUTO);
-//		assertNull (a3.getOneOne ());
-//		assertNull (a3.getOneOneOwner ());
+        //		if (flush)
+        //			pm.flush ();
+        //		else
+        //			pm.setFlushMode(FlushModeType.AUTO);
+        //		assertNull (a3.getOneOne ());
+        //		assertNull (a3.getOneOneOwner ());
         endTx(pm);
         endEm(pm);
     }

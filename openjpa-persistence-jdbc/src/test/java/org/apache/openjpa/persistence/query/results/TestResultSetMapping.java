@@ -33,7 +33,7 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestResultSetMapping extends SQLListenerTestCase{
+class TestResultSetMapping extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -43,8 +43,7 @@ class TestResultSetMapping extends SQLListenerTestCase{
     @Test
     void query() {
         EntityManager em = emf.createEntityManager();
-        try
-        {
+        try {
             EntityTransaction tx = em.getTransaction();
             tx.begin();
             ShipRate rate = new ShipRate(1000, new BigDecimal(20.5));
@@ -53,19 +52,15 @@ class TestResultSetMapping extends SQLListenerTestCase{
             em.close();
 
             em = emf.createEntityManager();
-            //Query query = em.createNativeQuery(sqlStatement, "ShipRateMapping");
+            // Query query = em.createNativeQuery(sqlStatement, "ShipRateMapping");
             Query query = em.createNamedQuery("selectShipRateQuery");
 
-            List<ShipRate> results = (List<ShipRate>)query.getResultList();
+            List<ShipRate> results = (List<ShipRate>) query.getResultList();
             assertEquals(1, results.size());
-        }
-        catch(RuntimeException x)
-        {
+        } catch (RuntimeException x) {
             x.printStackTrace();
             throw x;
-        }
-        finally
-        {
+        } finally {
             em.close();
         }
     }

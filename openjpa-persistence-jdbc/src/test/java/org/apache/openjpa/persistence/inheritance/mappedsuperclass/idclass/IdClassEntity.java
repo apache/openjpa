@@ -25,28 +25,28 @@ import jakarta.persistence.IdClass;
 @Entity
 @IdClass(TIdClass.class)
 public class IdClassEntity extends IdClassTestMSC {
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	private String someData;
+    private String someData;
 
-	public IdClassEntity() {
-		someData = "";
-	}
+    public IdClassEntity() {
+        someData = "";
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public String getSomeData() {
-		return someData;
-	}
+    public String getSomeData() {
+        return someData;
+    }
 
-	public void setSomeData(String someData) {
-		this.someData = someData;
-	}
+    public void setSomeData(String someData) {
+        this.someData = someData;
+    }
 }

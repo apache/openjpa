@@ -28,6 +28,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.datacache.AbstractQueryCache;
 import org.apache.openjpa.datacache.QueryCache;
 import org.apache.openjpa.datacache.TypesChangedListener;
@@ -37,8 +39,6 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import jakarta.persistence.EntityManager;
 
 /**
  * Without a list of persistent types, a remote commit event can name a
@@ -68,18 +68,22 @@ class TestRemoteCommitUnloadedSubclass extends SingleEMFTestCase {
         }
 
         // no persistent types are listed, so types are found when used
-        OpenJPAEntityManagerFactorySPI unlisted = createEMF(FRESH_EMF,
-            "openjpa.DataCache", "true",
-            "openjpa.QueryCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        OpenJPAEntityManagerFactorySPI unlisted = createEMF(
+                FRESH_EMF,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
         try {
-            assertNull(unlisted.getConfiguration().getMetaDataRepositoryInstance()
-                .getPersistentTypeNames(false, null));
+            assertNull(
+                    unlisted.getConfiguration().getMetaDataRepositoryInstance().getPersistentTypeNames(false, null));
             AbstractQueryCache cache = getQueryCache(unlisted);
             try (EntityManager em = unlisted.createEntityManager()) {
                 assertNull(em.find(RemoteCommitAnimal.class, 1));
                 em.createQuery("select a from RemoteCommitAnimal a", RemoteCommitAnimal.class)
-                    .getResultList();
+                        .getResultList();
             }
             assertEquals(1, cache.count());
 
@@ -89,8 +93,8 @@ class TestRemoteCommitUnloadedSubclass extends SingleEMFTestCase {
             TypesChangedListener listener = event -> changes.add(event.getTypes());
             cache.addTypesChangedListener(listener);
             try {
-                cache.afterCommit(new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_EXTENTS, null, null,
-                    Arrays.asList(DOG), null));
+                cache.afterCommit(
+                        new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_EXTENTS, null, null, Arrays.asList(DOG), null));
             } finally {
                 cache.removeTypesChangedListener(listener);
             }
@@ -107,7 +111,8 @@ class TestRemoteCommitUnloadedSubclass extends SingleEMFTestCase {
     }
 
     private static AbstractQueryCache getQueryCache(OpenJPAEntityManagerFactorySPI factory) {
-        QueryCache cache = factory.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
+        QueryCache cache =
+                factory.getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
         if (cache instanceof AbstractQueryCache abstractCache) {
             return abstractCache;
         }

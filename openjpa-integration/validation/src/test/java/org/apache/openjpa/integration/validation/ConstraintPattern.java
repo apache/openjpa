@@ -28,7 +28,6 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Pattern;
 
-
 @Entity(name = "VPATTERN")
 @Table(name = "PATTERN_ENTITY")
 public class ConstraintPattern implements Serializable {
@@ -41,13 +40,14 @@ public class ConstraintPattern implements Serializable {
     private long id;
 
     @Basic
-    @Pattern(regexp = "^[A-Z0-9-]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-             message = "can only contain alphanumeric characters")
+    @Pattern(
+            regexp = "^[A-Z0-9-]+$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain alphanumeric characters")
     private String myString;
 
     @Basic
-    private String zipcode;     // @Pattern([0-9]) constraint is on the getter
-
+    private String zipcode; // @Pattern([0-9]) constraint is on the getter
 
     /*
      * Some helper methods to create the entities to test with
@@ -73,12 +73,10 @@ public class ConstraintPattern implements Serializable {
         return c;
     }
 
-
     /*
      * Main entity code
      */
-    public ConstraintPattern() {
-    }
+    public ConstraintPattern() {}
 
     public long getId() {
         return id;
@@ -92,8 +90,10 @@ public class ConstraintPattern implements Serializable {
         myString = s;
     }
 
-    @Pattern(regexp = "^[0-9]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain numeric characters")
+    @Pattern(
+            regexp = "^[0-9]+$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain numeric characters")
     public String getZipcode() {
         return zipcode;
     }

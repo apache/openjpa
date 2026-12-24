@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.apache.openjpa.kernel.OpenJPAStateManager;

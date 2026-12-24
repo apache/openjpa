@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class NotExpression
-    implements Exp {
+class NotExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Exp _exp;
 
@@ -53,8 +51,7 @@ class NotExpression
     /**
      * Expression state.
      */
-    private static class NotExpState
-        extends ExpState {
+    private static class NotExpState extends ExpState {
 
         public final ExpState state;
 
@@ -65,16 +62,14 @@ class NotExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         buf.append("NOT (");
         _exp.appendTo(sel, ctx, ((NotExpState) state).state, buf);
         buf.append(")");
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _exp.selectColumns(sel, ctx, ((NotExpState) state).state, pks);
     }
 

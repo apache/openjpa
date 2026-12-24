@@ -37,7 +37,7 @@ import org.apache.openjpa.persistence.test.AbstractPersistenceTestCase;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-class TestAssocOverridesXML  extends AbstractPersistenceTestCase{
+class TestAssocOverridesXML extends AbstractPersistenceTestCase {
 
     protected List<String> _sql = new ArrayList<>();
 
@@ -50,13 +50,10 @@ class TestAssocOverridesXML  extends AbstractPersistenceTestCase{
 
         _sql.clear();
         HashMap<String, Object> props = new HashMap<>();
-        props.put("openjpa.jdbc.JDBCListeners",
-            new JDBCListener[] { new SQLListener() });
+        props.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] {new SQLListener()});
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("AssocOverPU",
-            "org/apache/openjpa/persistence/embed/" +
-            "embed-persistence.xml", props);
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "AssocOverPU", "org/apache/openjpa/persistence/embed/" + "embed-persistence.xml", props);
 
         EntityManager em = emf1.createEntityManager();
 
@@ -84,34 +81,36 @@ class TestAssocOverridesXML  extends AbstractPersistenceTestCase{
         em.getTransaction().commit();
         em.close();
         try {
-            assertSQLFragnments(_sql, "CREATE TABLE XML_EMBALIST .*" +
-                " .*emba_entb.*emba_mentb");
+            assertSQLFragnments(_sql, "CREATE TABLE XML_EMBALIST .*" + " .*emba_entb.*emba_mentb");
 
-            assertSQLFragnments(_sql, "CREATE TABLE XML_EMBAMAP_3 .*" +
-                " .*key_emba_entb.*key_emba_mentb" +
-                " .*value_emba_entb.*value_emba_mentb");
-        }
-        finally {
+            assertSQLFragnments(
+                    _sql,
+                    "CREATE TABLE XML_EMBAMAP_3 .*" + " .*key_emba_entb.*key_emba_mentb"
+                            + " .*value_emba_entb.*value_emba_mentb");
+        } finally {
             Assertions.assertDoesNotThrow(() -> {
-                if (emf1 != null)
+                if (emf1 != null) {
                     cleanupEMF(emf1);
+                }
                 _sql.clear();
             });
         }
     }
 
     void assertSQLFragnments(List<String> list, String... keys) {
-        if (SQLSniffer.matches(list, keys))
+        if (SQLSniffer.matches(list, keys)) {
             return;
-        fail("None of the following " + list.size() + " SQL \r\n" +
-                toString(list) + "\r\n contains all keys \r\n"
+        }
+        fail("None of the following " + list.size() + " SQL \r\n" + toString(list)
+                + "\r\n contains all keys \r\n"
                 + toString(Arrays.asList(keys)));
     }
 
     private static String toString(List<String> list) {
         StringBuilder buf = new StringBuilder();
-        for (String s : list)
+        for (String s : list) {
             buf.append(s).append("\r\n");
+        }
         return buf.toString();
     }
 
@@ -119,11 +118,11 @@ class TestAssocOverridesXML  extends AbstractPersistenceTestCase{
      * Closes a specific entity manager factory and cleans up
      * associated tables.
      */
-    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1)
-      throws Exception {
+    private void cleanupEMF(OpenJPAEntityManagerFactorySPI emf1) throws Exception {
 
-        if (emf1 == null)
+        if (emf1 == null) {
             return;
+        }
 
         try {
             clear(emf1);
@@ -132,14 +131,13 @@ class TestAssocOverridesXML  extends AbstractPersistenceTestCase{
         }
     }
 
-    public class SQLListener
-        extends AbstractJDBCListener {
+    public class SQLListener extends AbstractJDBCListener {
 
         @Override
         public void beforeExecuteStatement(JDBCEvent event) {
             if (event.getSQL() != null && _sql != null) {
                 _sql.add(event.getSQL());
+            }
         }
     }
-}
 }

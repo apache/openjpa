@@ -47,47 +47,47 @@ import org.apache.openjpa.persistence.datacache.TestDataCacheBehavesIdentical;
  */
 @Entity
 public class UnidirectionalOne2OneOwner {
-	@Id
-	private long id;
+    @Id
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToOne
-	private UnidirectionalOne2OneOwned owned;
+    @OneToOne
+    private UnidirectionalOne2OneOwned owned;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public UnidirectionalOne2OneOwned getOwned() {
-		return owned;
-	}
+    public UnidirectionalOne2OneOwned getOwned() {
+        return owned;
+    }
 
-	public void setOwned(UnidirectionalOne2OneOwned owned) {
-		this.owned = owned;
-	}
+    public void setOwned(UnidirectionalOne2OneOwned owned) {
+        this.owned = owned;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return this.getClass().getSimpleName() + ":" + id + ":" + name;
-	}
+        return this.getClass().getSimpleName() + ":" + id + ":" + name;
+    }
 }

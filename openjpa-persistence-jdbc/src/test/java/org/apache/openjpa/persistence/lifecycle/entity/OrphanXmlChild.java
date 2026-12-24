@@ -29,8 +29,7 @@ public class OrphanXmlChild {
 
     private OrphanXmlParent parent;
 
-    public OrphanXmlChild() {
-    }
+    public OrphanXmlChild() {}
 
     public OrphanXmlChild(int id, String name, OrphanXmlParent parent) {
         this.id = id;

@@ -32,6 +32,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.w3c.dom.Document;
@@ -62,7 +63,7 @@ import com.meterware.servletunit.ServletUnitClient;
 class TestJEST {
     private static ServletRunner container;
     private static String baseURI;
-    private static String DEFAULT_WEB_XML  = "WEB-INF/web.xml";
+    private static String DEFAULT_WEB_XML = "WEB-INF/web.xml";
     private static String DEFAULT_BASE_URI = "http://localhost/jest";
     private static DocumentBuilder _xmlParser;
     private static XPathFactory _xpathFactory;
@@ -74,14 +75,18 @@ class TestJEST {
     void setUp() throws Exception {
         if (container == null) {
             String resource = System.getProperty("jest.web.xml", DEFAULT_WEB_XML);
+            // spotless:off
             System.err.println("Starting Servlet Container from " + resource);
+            // spotless:on
             InputStream wdesc = Thread.currentThread().getContextClassLoader().getResourceAsStream(resource);
             assertNotNull(wdesc, resource + " not loadable at thread context classpath");
             container = new ServletRunner(wdesc);
             assertNotNull(container, "Servlet engine could not be started");
 
             baseURI = System.getProperty("jest.base.uri", DEFAULT_BASE_URI);
+            // spotless:off
             System.err.println("Base URI  " + baseURI);
+            // spotless:on
 
             _xmlParser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             _xpathFactory = XPathFactory.newInstance();
@@ -100,14 +105,13 @@ class TestJEST {
     void domain() throws Exception {
         WebResponse response = getResponse(uri("domain"));
         assertNotNull(response);
-        System.err.println(response.getText());
         assertEquals("text/xml", response.getContentType());
         Document doc = _xmlParser.parse(response.getInputStream());
         assertNotNull(doc);
         Node metamodel = getNode(doc, "/metamodel");
         assertNotNull(metamodel);
         NodeList entities = getNodes(doc, "/metamodel/entity");
-        assertEquals(2, ((NodeList)entities).getLength());
+        assertEquals(2, ((NodeList) entities).getLength());
     }
 
     /**
@@ -150,13 +154,13 @@ class TestJEST {
         XPath xpath = _xpathFactory.newXPath();
         Object nodes = xpath.compile(path).evaluate(doc, XPathConstants.NODESET);
         assertInstanceOf(NodeList.class, nodes);
-        return (NodeList)nodes;
+        return (NodeList) nodes;
     }
 
     Node getNode(Document doc, String path) throws Exception {
         XPath xpath = _xpathFactory.newXPath();
         Object node = xpath.compile(path).evaluate(doc, XPathConstants.NODE);
         assertInstanceOf(Node.class, node);
-        return (Node)node;
+        return (Node) node;
     }
 }

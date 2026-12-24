@@ -30,11 +30,11 @@ import java.util.Set;
  */
 public interface CriteriaExpressionVisitor {
     // Enumerates order of traversal of nodes
-    public static enum TraversalStyle {
-        INFIX,    // operand1 operator operand2   e.g. a + b
-        POSTFIX,  // operand1 operand2 operator   e.g. a b +
-        PREFIX,   // operator operand1 operand2   e.g. + a b
-        FUNCTION  // operator(operand1, operand2) e.g. f(a,b)
+    enum TraversalStyle {
+        INFIX, // operand1 operator operand2   e.g. a + b
+        POSTFIX, // operand1 operand2 operator   e.g. a b +
+        PREFIX, // operator operand1 operand2   e.g. + a b
+        FUNCTION // operator(operand1, operand2) e.g. f(a,b)
     }
 
     /**
@@ -61,7 +61,7 @@ public interface CriteriaExpressionVisitor {
      * An abstract implementation that can detect cycles during traversal.
      *
      */
-    public static abstract class AbstractVisitor implements CriteriaExpressionVisitor {
+    abstract class AbstractVisitor implements CriteriaExpressionVisitor {
         protected final Set<CriteriaExpression> _visited = new HashSet<>();
 
         /**
@@ -93,7 +93,7 @@ public interface CriteriaExpressionVisitor {
      * A visitor to register Parameter expression of a query.
      *
      */
-    public static class ParameterVisitor extends AbstractVisitor {
+    class ParameterVisitor extends AbstractVisitor {
         private final CriteriaQueryImpl<?> query;
 
         public ParameterVisitor(CriteriaQueryImpl<?> q) {
@@ -103,7 +103,7 @@ public interface CriteriaExpressionVisitor {
         @Override
         public void enter(CriteriaExpression expr) {
             if (expr instanceof ParameterExpressionImpl) {
-                query.registerParameter((ParameterExpressionImpl<?>)expr);
+                query.registerParameter((ParameterExpressionImpl<?>) expr);
             }
         }
     }

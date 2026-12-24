@@ -46,4 +46,3 @@ public class Country1 {
         this.name = name;
     }
 }
-

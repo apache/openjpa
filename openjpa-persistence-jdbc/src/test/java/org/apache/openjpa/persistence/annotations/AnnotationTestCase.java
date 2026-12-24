@@ -28,13 +28,14 @@ public abstract class AnnotationTestCase extends AbstractTestCase {
 
     @Override
     protected String computePersistenceXmlResource(String s) {
-        if (s.startsWith("annotation"))
-            return "org/apache/openjpa/persistence/annotations/common/apps/" +
-                "annotApp/annotype/META-INF/persistence.xml";
-        else if (s.startsWith("dd"))
-            return "org/apache/openjpa/persistence/annotations/common/apps/" +
-                "annotApp/ddtype/META-INF/persistence.xml";
-        else
+        if (s.startsWith("annotation")) {
+            return "org/apache/openjpa/persistence/annotations/common/apps/"
+                    + "annotApp/annotype/META-INF/persistence.xml";
+        } else if (s.startsWith("dd")) {
+            return "org/apache/openjpa/persistence/annotations/common/apps/"
+                    + "annotApp/ddtype/META-INF/persistence.xml";
+        } else {
             return super.computePersistenceXmlResource(s);
+        }
     }
 }

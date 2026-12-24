@@ -40,22 +40,21 @@ public class TestMergedResultObjectProvider extends ResultListTest {
         // 2. neither rop empty
         // 3. both rops empty
         ResultObjectProvider[] merges = new ResultObjectProvider[3];
-        merges[0] = new MergedResultObjectProvider(new ResultObjectProvider[]{
-            new ListResultObjectProvider(Collections.EMPTY_LIST),
-            new ListResultObjectProvider(list), });
+        merges[0] = new MergedResultObjectProvider(new ResultObjectProvider[] {
+            new ListResultObjectProvider(Collections.EMPTY_LIST), new ListResultObjectProvider(list),
+        });
 
         int mid = list.size() / 2;
         List list1 = list.subList(0, mid);
         List list2 = list.subList(mid, list.size());
-        merges[1] = new MergedResultObjectProvider(new ResultObjectProvider[]{
-            new ListResultObjectProvider(list1),
-            new ListResultObjectProvider(list2), });
+        merges[1] = new MergedResultObjectProvider(new ResultObjectProvider[] {
+            new ListResultObjectProvider(list1), new ListResultObjectProvider(list2),
+        });
 
-        merges[2] = new MergedResultObjectProvider(new ResultObjectProvider[]{
-            new ListResultObjectProvider(list),
-            new ListResultObjectProvider(Collections.EMPTY_LIST), });
+        merges[2] = new MergedResultObjectProvider(new ResultObjectProvider[] {
+            new ListResultObjectProvider(list), new ListResultObjectProvider(Collections.EMPTY_LIST),
+        });
 
         return merges;
     }
-
 }

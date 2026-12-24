@@ -69,13 +69,13 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 @Target({TYPE, METHOD})
 @Retention(RUNTIME)
 @ExtendWith(DisabledBasedOnTest.class)
-@interface DisabledBasedOnTestCondition {
-}
+@interface DisabledBasedOnTestCondition {}
 
 class DisabledBasedOnTest implements ExecutionCondition {
     @Override
     public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-        AbstractPersistenceTestCase test = (AbstractPersistenceTestCase)context.getTestInstance().orElse(null);
+        AbstractPersistenceTestCase test =
+                (AbstractPersistenceTestCase) context.getTestInstance().orElse(null);
         if (test != null && test.skipTest()) {
             return ConditionEvaluationResult.disabled("Skipping test: test skipped due to skipTest == true");
         }
@@ -116,9 +116,9 @@ public abstract class AbstractPersistenceTestCase {
 
     protected String getTestName() {
         return Optional.ofNullable(info)
-            .flatMap(TestInfo::getTestMethod)
-            .map(Member::getName)
-            .orElse("Unknown Test");
+                .flatMap(TestInfo::getTestMethod)
+                .map(Member::getName)
+                .orElse("Unknown Test");
     }
     /**
      * Create an entity manager factory. Put {@link #CLEAR_TABLES} in this list to tell the test framework to delete all
@@ -155,10 +155,10 @@ public abstract class AbstractPersistenceTestCase {
         config.putAll(map);
         EntityManagerFactory oemf = Persistence.createEntityManagerFactory(pu, config);
         if (oemf == null) {
-            throw new NullPointerException("Expected an entity manager factory for the persistence unit named: \""
-                + pu + "\"");
+            throw new NullPointerException(
+                    "Expected an entity manager factory for the persistence unit named: \"" + pu + "\"");
         }
-        return (OpenJPAEntityManagerFactorySPI)oemf;
+        return (OpenJPAEntityManagerFactorySPI) oemf;
     }
 
     /**
@@ -170,16 +170,17 @@ public abstract class AbstractPersistenceTestCase {
      *            list of persistent types used in testing and/or configuration values in the form
      *            key,value,key,value...
      */
-    protected OpenJPAEntityManagerFactorySPI createNamedOpenJPAEMF(final String pu,
-            String res, Map<String,Object> props) {
+    protected OpenJPAEntityManagerFactorySPI createNamedOpenJPAEMF(
+            final String pu, String res, Map<String, Object> props) {
         OpenJPAEntityManagerFactorySPI oemf = null;
         Map<Object, Object> config = new HashMap<>(System.getProperties());
-        if (props != null)
+        if (props != null) {
             config.putAll(props);
+        }
         oemf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(pu, res, props);
         if (oemf == null) {
-            throw new NullPointerException("Expected an OpenJPA entity manager factory " +
-                "for the persistence unit named: \"" + pu + "\"");
+            throw new NullPointerException(
+                    "Expected an OpenJPA entity manager factory " + "for the persistence unit named: \"" + pu + "\"");
         }
         return oemf;
     }
@@ -203,20 +204,20 @@ public abstract class AbstractPersistenceTestCase {
                 map.put((String) props[i - 1], props[i]);
                 prop = false;
             } else if (props[i] == CLEAR_TABLES) {
-                map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true,"
-                    + "SchemaAction='add,deleteTableContents')");
+                map.put(
+                        "openjpa.jdbc.SynchronizeMappings",
+                        "buildSchema(ForeignKeys=true," + "SchemaAction='add,deleteTableContents')");
             } else if (props[i] == DROP_TABLES) {
-                map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true,"
-                    + "SchemaAction='drop,add')");
+                map.put(
+                        "openjpa.jdbc.SynchronizeMappings",
+                        "buildSchema(ForeignKeys=true," + "SchemaAction='drop,add')");
             } else if (props[i] instanceof Class<?>) {
                 types.add((Class<?>) props[i]);
-            }
-            else if (props[i] instanceof Class<?>[]) {
-                for(Class<?> clss : (Class<?>[]) props[i]) {
+            } else if (props[i] instanceof Class<?>[]) {
+                for (Class<?> clss : (Class<?>[]) props[i]) {
                     types.add(clss);
                 }
-            }
-            else if (props[i] != null) {
+            } else if (props[i] != null) {
                 prop = true;
             }
         }
@@ -229,8 +230,9 @@ public abstract class AbstractPersistenceTestCase {
                 }
                 buf.append(c.getName());
             }
-            String oldValue =
-                map.containsKey("openjpa.MetaDataFactory") ? "," + map.get("openjpa.MetaDataFactory").toString() : "";
+            String oldValue = map.containsKey("openjpa.MetaDataFactory")
+                    ? "," + map.get("openjpa.MetaDataFactory").toString()
+                    : "";
             map.put("openjpa.MetaDataFactory", "jpa(Types=" + buf.toString() + oldValue + ")");
         } else {
             map.put("openjpa.MetaDataFactory", "jpa");
@@ -244,8 +246,7 @@ public abstract class AbstractPersistenceTestCase {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
-    }
+    public void tearDown() throws Exception {}
 
     /**
      * Safely close the given factory.
@@ -357,8 +358,13 @@ public abstract class AbstractPersistenceTestCase {
         if (emf == null) {
             return;
         }
-        clear(emf, true, ((OpenJPAEntityManagerFactorySPI) emf).getConfiguration().getMetaDataRepositoryInstance()
-            .getMetaDatas());
+        clear(
+                emf,
+                true,
+                ((OpenJPAEntityManagerFactorySPI) emf)
+                        .getConfiguration()
+                        .getMetaDataRepositoryInstance()
+                        .getMetaDatas());
     }
 
     /**
@@ -390,9 +396,10 @@ public abstract class AbstractPersistenceTestCase {
         try {
             em.getTransaction().begin();
             for (ClassMetaData meta : types) {
-                if (!meta.isMapped() || meta.isEmbeddedOnly()
-                    || Modifier.isAbstract(meta.getDescribedType().getModifiers())
-                    && !isBaseManagedInterface(meta, types)) {
+                if (!meta.isMapped()
+                        || meta.isEmbeddedOnly()
+                        || Modifier.isAbstract(meta.getDescribedType().getModifiers())
+                                && !isBaseManagedInterface(meta, types)) {
                     continue;
                 }
                 em.createQuery("DELETE FROM " + meta.getTypeAlias() + " o").executeUpdate();
@@ -406,9 +413,8 @@ public abstract class AbstractPersistenceTestCase {
     }
 
     protected DBDictionary getDbDictionary(EntityManagerFactory emf) {
-        return ((JDBCConfiguration)((OpenJPAEntityManagerFactory) emf).getConfiguration()).getDBDictionaryInstance();
+        return ((JDBCConfiguration) ((OpenJPAEntityManagerFactory) emf).getConfiguration()).getDBDictionaryInstance();
     }
-
 
     /**
      * Return the entity name for the given type.
@@ -563,7 +569,7 @@ public abstract class AbstractPersistenceTestCase {
         }
         if (anno != null) {
             String value = anno.value();
-            if (value == null || value.trim().length() == 0) {
+            if (value == null || value.trim().isEmpty()) {
                 return true;
             }
             String[] drivers = value.split("\\,");
@@ -628,16 +634,12 @@ public abstract class AbstractPersistenceTestCase {
         return false;
     }
 
-    protected Class<?> resolveEntityClass(JPAEntityClassEnum enumerationRef)
-        throws ClassNotFoundException
-    {
-        if (enumerationRef == null)
-        {
+    protected Class<?> resolveEntityClass(JPAEntityClassEnum enumerationRef) throws ClassNotFoundException {
+        if (enumerationRef == null) {
             throw new IllegalArgumentException("Null value passed into the constructNewEntityObject method.");
         }
         String className = enumerationRef.getEntityClassName();
-        if (className == null)
-        {
+        if (className == null) {
             throw new IllegalArgumentException("Enumeration toString() method implementation returned a null value.");
         }
 
@@ -645,10 +647,8 @@ public abstract class AbstractPersistenceTestCase {
     }
 
     protected Object constructNewEntityObject(JPAEntityClassEnum enumerationRef)
-        throws ClassNotFoundException, SecurityException, NoSuchMethodException,
-        IllegalArgumentException, InstantiationException,
-        IllegalAccessException, InvocationTargetException
-    {
+            throws ClassNotFoundException, SecurityException, NoSuchMethodException, IllegalArgumentException,
+                    InstantiationException, IllegalAccessException, InvocationTargetException {
         Class<?> classType = resolveEntityClass(enumerationRef);
         Class<?> constructorArgSig[] = new Class[] {};
         Object constructorArgs[] = new Object[] {};
@@ -660,10 +660,8 @@ public abstract class AbstractPersistenceTestCase {
     }
 
     protected Object constructNewEntityObject(Class<?> entityClass)
-        throws SecurityException, NoSuchMethodException,
-        IllegalArgumentException, InstantiationException,
-        IllegalAccessException, InvocationTargetException
-    {
+            throws SecurityException, NoSuchMethodException, IllegalArgumentException, InstantiationException,
+                    IllegalAccessException, InvocationTargetException {
         Class<?> constructorArgSig[] = new Class[] {};
         Object constructorArgs[] = new Object[] {};
 
@@ -672,5 +670,4 @@ public abstract class AbstractPersistenceTestCase {
 
         return newEntity;
     }
-
 }

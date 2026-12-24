@@ -36,8 +36,7 @@ import org.apache.openjpa.lib.util.StringUtil;
  *
  * @author Abe White
  */
-public abstract class AbstractMetaDataFactory
-    implements MetaDataFactory {
+public abstract class AbstractMetaDataFactory implements MetaDataFactory {
 
     protected MetaDataRepository repos = null;
     protected transient Log log = null;
@@ -45,7 +44,6 @@ public abstract class AbstractMetaDataFactory
     protected int store = STORE_DEFAULT;
     protected boolean strict = false;
     protected Set types = null;
-
 
     /**
      * Set of persistent type names supplied by user.
@@ -59,16 +57,15 @@ public abstract class AbstractMetaDataFactory
      * auto-configuration.
      */
     public void setTypes(String types) {
-        this.types = (StringUtil.isEmpty(types)) ? null
-            : new HashSet(Arrays.asList(StringUtil.split(types, ";", 0)));
+        this.types = (StringUtil.isEmpty(types)) ? null : new HashSet(Arrays.asList(StringUtil.split(types, ";", 0)));
     }
 
     @Override
     public void setRepository(MetaDataRepository repos) {
         this.repos = repos;
-        if (repos != null)
-            log = repos.getConfiguration().getLog
-                (OpenJPAConfiguration.LOG_METADATA);
+        if (repos != null) {
+            log = repos.getConfiguration().getLog(OpenJPAConfiguration.LOG_METADATA);
+        }
     }
 
     @Override
@@ -87,8 +84,12 @@ public abstract class AbstractMetaDataFactory
     }
 
     @Override
-    public boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map<File, String> output) {
+    public boolean store(
+            ClassMetaData[] metas,
+            QueryMetaData[] queries,
+            SequenceMetaData[] seqs,
+            int mode,
+            Map<File, String> output) {
         return false;
     }
 
@@ -108,8 +109,7 @@ public abstract class AbstractMetaDataFactory
     }
 
     @Override
-    public Class getResultSetMappingScope(String resultSetMappingName,
-        ClassLoader loader) {
+    public Class getResultSetMappingScope(String resultSetMappingName, ClassLoader loader) {
         return null;
     }
 
@@ -119,14 +119,11 @@ public abstract class AbstractMetaDataFactory
     }
 
     @Override
-    public void clear() {
-    }
+    public void clear() {}
 
     @Override
-    public void addClassExtensionKeys(Collection exts) {
-    }
+    public void addClassExtensionKeys(Collection exts) {}
 
     @Override
-    public void addFieldExtensionKeys(Collection exts) {
-    }
+    public void addFieldExtensionKeys(Collection exts) {}
 }

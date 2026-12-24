@@ -40,8 +40,7 @@ public abstract class MixedAccessBase implements Serializable {
 
     private String firstName;
 
-    protected MixedAccessBase() {
-    }
+    protected MixedAccessBase() {}
 
     public String getId() {
         return id;

@@ -33,7 +33,7 @@ public class Member implements IMember {
 
     private String name;
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="userIdent", targetEntity=Account.class)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "userIdent", targetEntity = Account.class)
     private Queue<IAccount> accounts;
 
     @Override
@@ -48,7 +48,7 @@ public class Member implements IMember {
 
     @Override
     public void setAccounts(Collection<IAccount> accounts) {
-        this.accounts = (Queue<IAccount>)accounts;
+        this.accounts = (Queue<IAccount>) accounts;
     }
 
     @Override

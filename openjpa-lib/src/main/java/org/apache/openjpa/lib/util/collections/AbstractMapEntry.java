@@ -39,7 +39,7 @@ public abstract class AbstractMapEntry<K, V> extends AbstractKeyValue<K, V> impl
     }
 
     // Map.Entry interface
-    //-------------------------------------------------------------------------
+    // -------------------------------------------------------------------------
     /**
      * Sets the value stored in this <code>Map.Entry</code>.
      * <p>
@@ -71,9 +71,8 @@ public abstract class AbstractMapEntry<K, V> extends AbstractKeyValue<K, V> impl
             return false;
         }
         final Map.Entry<?, ?> other = (Map.Entry<?, ?>) obj;
-        return
-            (getKey() == null ? other.getKey() == null : getKey().equals(other.getKey())) &&
-            (getValue() == null ? other.getValue() == null : getValue().equals(other.getValue()));
+        return (getKey() == null ? other.getKey() == null : getKey().equals(other.getKey()))
+                && (getValue() == null ? other.getValue() == null : getValue().equals(other.getValue()));
     }
 
     /**
@@ -85,8 +84,7 @@ public abstract class AbstractMapEntry<K, V> extends AbstractKeyValue<K, V> impl
      */
     @Override
     public int hashCode() {
-        return (getKey() == null ? 0 : getKey().hashCode()) ^
-               (getValue() == null ? 0 : getValue().hashCode());
+        return (getKey() == null ? 0 : getKey().hashCode())
+                ^ (getValue() == null ? 0 : getValue().hashCode());
     }
-
 }

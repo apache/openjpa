@@ -18,17 +18,16 @@
  */
 package org.apache.openjpa.persistence.generationtype;
 
-import jakarta.persistence.EntityManager;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.UUID;
+
+import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
@@ -40,13 +39,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestUuidGeneratedEntity extends SingleEMFTestCase {
-    
+
     DBDictionary _dict;
 
     @BeforeEach
     public void setUp() {
         setUp(UuidGeneratedEntity.class, CLEAR_TABLES);
-        _dict = ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+        _dict = ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
     }
 
     @Test
@@ -158,18 +157,17 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UuidGeneratedEntity gv = new UuidGeneratedEntity();
 
         em.getTransaction().begin();
-        em.persist(gv);        
+        em.persist(gv);
         em.getTransaction().commit();
 
         UUID nid = gv.getNativeUuid();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.nativeUuid = :nid";
 
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("nid", nid)
-            .getResultList();
-        
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("nid", nid)
+                .getResultList();
+
         assertEquals(1, list.size());
         assertEquals(nid, list.get(0).getNativeUuid());
 
@@ -183,17 +181,16 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UuidGeneratedEntity gv = new UuidGeneratedEntity();
 
         em.getTransaction().begin();
-        em.persist(gv);        
+        em.persist(gv);
         em.getTransaction().commit();
 
         UUID nid = gv.getNativeUuid();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.nativeUuid = :nid";
 
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("nid", nid)
-            .getResultList();
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("nid", nid)
+                .getResultList();
         assertEquals(1, list.size());
         UUID changed = UUID.randomUUID();
 
@@ -212,7 +209,6 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         assertEquals(1, list.size());
 
         closeEM(em);
-
     }
 
     @Test
@@ -222,23 +218,21 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UuidGeneratedEntity gv = new UuidGeneratedEntity();
 
         em.getTransaction().begin();
-        em.persist(gv);        
+        em.persist(gv);
         em.getTransaction().commit();
 
         String sid = gv.getStringUUID();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.stringUUID = :sid";
 
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("sid", sid)
-            .getResultList();
-        
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("sid", sid)
+                .getResultList();
+
         assertEquals(1, list.size());
         assertEquals(sid, list.get(0).getStringUUID());
 
         closeEM(em);
-
     }
 
     @Test
@@ -248,13 +242,13 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UuidGeneratedEntity gv = new UuidGeneratedEntity();
 
         em.getTransaction().begin();
-        em.persist(gv);        
+        em.persist(gv);
         em.getTransaction().commit();
 
         UUID id = gv.getId();
 
         UuidGeneratedEntity fv = em.find(UuidGeneratedEntity.class, id);
-        
+
         assertNotNull(fv);
         assertEquals(gv.getId(), fv.getId());
         assertEquals(gv.getStringUUID(), fv.getStringUUID());
@@ -270,13 +264,13 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UuidGeneratedEntity gv = new UuidGeneratedEntity();
 
         em.getTransaction().begin();
-        em.persist(gv);        
+        em.persist(gv);
         em.getTransaction().commit();
 
         UUID id = gv.getId();
 
         UuidGeneratedEntity fv = em.find(UuidGeneratedEntity.class, id);
-        
+
         em.getTransaction().begin();
         em.remove(fv);
         em.getTransaction().commit();
@@ -297,7 +291,7 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         em.getTransaction().begin();
         em.persist(parent);
         child.setParent(parent);
-        em.persist(child);        
+        em.persist(child);
         em.getTransaction().commit();
 
         assertEquals(parent, child.getParent());
@@ -307,11 +301,10 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         UUID childId = child.getId();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.parent.id = :pid";
-        
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("pid", parentId)
-            .getResultList();
+
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("pid", parentId)
+                .getResultList();
         assertEquals(1, list.size());
         assertEquals(childId, list.get(0).getId());
 
@@ -328,17 +321,16 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         em.getTransaction().begin();
         em.persist(parent);
         child.setParent(parent);
-        em.persist(child);        
+        em.persist(child);
         em.getTransaction().commit();
 
         UUID childId = child.getId();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.parent = :parent";
-        
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("parent", parent)
-            .getResultList();
+
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("parent", parent)
+                .getResultList();
         assertEquals(1, list.size());
         assertEquals(childId, list.get(0).getId());
 
@@ -355,7 +347,7 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         em.getTransaction().begin();
         em.persist(parent);
         child.setParent(parent);
-        em.persist(child);        
+        em.persist(child);
         em.getTransaction().commit();
 
         em.getTransaction().begin();
@@ -364,13 +356,11 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
         em.getTransaction().commit();
 
         String query = "SELECT u FROM UuidGeneratedEntity AS u WHERE u.parent = :parent";
-        
-        List<UuidGeneratedEntity> list = em
-            .createQuery(query, UuidGeneratedEntity.class)
-            .setParameter("parent", parent)
-            .getResultList();
-        assertNotNull(child.getBasicUuid());
 
+        List<UuidGeneratedEntity> list = em.createQuery(query, UuidGeneratedEntity.class)
+                .setParameter("parent", parent)
+                .getResultList();
+        assertNotNull(child.getBasicUuid());
 
         closeEM(em);
     }
@@ -380,28 +370,30 @@ class TestUuidGeneratedEntity extends SingleEMFTestCase {
      * of hex digits and is the correct version.
      */
     private boolean isCanonicalHexUUID(String value, int type) {
-        if (value.length() != 36)
+        if (value.length() != 36) {
             return false;
+        }
         char[] chArr = value.toCharArray();
-        for (int i = 0; i < 36; i++)
-        {
+        for (int i = 0; i < 36; i++) {
             char ch = chArr[i];
-            if ((i == 8 || i == 13 || i == 18|| i == 23) && ch == '-')
+            if ((i == 8 || i == 13 || i == 18 || i == 23) && ch == '-') {
                 continue;
-            if (!(Character.isDigit(ch) ||
-                (ch >= 'a' && ch <= 'f') ||
-                (ch >= 'A' && ch <= 'F')))
+            }
+            if (!(Character.isDigit(ch) || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F'))) {
                 return false;
+            }
             if (i == 14) {
-                if (type == 1 && ch != '1')
+                if (type == 1 && ch != '1') {
                     return false;
-                if (type == 4 && ch != '4')
+                }
+                if (type == 4 && ch != '4') {
                     return false;
-                if (type == 7 && ch != '7')
+                }
+                if (type == 7 && ch != '7') {
                     return false;
+                }
             }
         }
         return true;
     }
-
 }

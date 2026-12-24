@@ -31,11 +31,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class TestTableGeneratorMultithreadedInitialization extends AbstractPersistenceTestCase {
-    Object[] props = new Object[] { Dog.class, CLEAR_TABLES };
+    Object[] props = new Object[] {Dog.class, CLEAR_TABLES};
 
     @BeforeEach
-    void setUp() throws Exception {
-    }
+    void setUp() throws Exception {}
 
     @Test
     void test() throws Exception {

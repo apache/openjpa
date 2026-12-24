@@ -23,5 +23,9 @@ package org.apache.openjpa.persistence.mapkey;
  * Mirrors TCK Offices enum.
  */
 public enum UnenhancedMKEOffices {
-    OFF000, OFF001, OFF002, OFF003, OFF004
+    OFF000,
+    OFF001,
+    OFF002,
+    OFF003,
+    OFF004
 }

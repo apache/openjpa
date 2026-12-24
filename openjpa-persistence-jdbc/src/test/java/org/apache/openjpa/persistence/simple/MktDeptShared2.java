@@ -41,11 +41,11 @@ public class MktDeptShared2 implements java.io.Serializable {
 
     private int id;
     private String name;
+
     @SuppressWarnings("rawtypes")
     private Map lastNameEmployees;
 
-    public MktDeptShared2() {
-    }
+    public MktDeptShared2() {}
 
     public MktDeptShared2(int id, String name) {
         this.id = id;

@@ -33,65 +33,56 @@ import jakarta.persistence.Table;
  *	@author		Abe White
  */
 @Entity
-@Table(name="HELPERPC")
-public class HelperPC implements Serializable
-{
+@Table(name = "HELPERPC")
+public class HelperPC implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    @Column(length=50, name="strngfld")
-	private String 		stringField;
+    @Column(length = 50, name = "strngfld")
+    private String stringField;
 
-	private HelperPC 	helper;
+    private HelperPC helper;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private EagerPC		eager;
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private EagerPC eager;
 
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	public HelperPC()
-	{}
+    public HelperPC() {}
 
-	public HelperPC(int id)
-	{
-		this.id = id;
-	}
+    public HelperPC(int id) {
+        this.id = id;
+    }
 
-	public String getStringField ()
-	{
-		return this.stringField;
-	}
+    public String getStringField() {
+        return this.stringField;
+    }
 
-	public void setStringField (String stringField)
-	{
-		this.stringField = stringField;
-	}
+    public void setStringField(String stringField) {
+        this.stringField = stringField;
+    }
 
-	public HelperPC getHelper ()
-	{
-		return this.helper;
-	}
+    public HelperPC getHelper() {
+        return this.helper;
+    }
 
-	public void setHelper (HelperPC helper)
-	{
-		this.helper = helper;
-	}
+    public void setHelper(HelperPC helper) {
+        this.helper = helper;
+    }
 
-	public EagerPC getEager ()
-	{
-		return this.eager;
-	}
+    public EagerPC getEager() {
+        return this.eager;
+    }
 
-	public void setEager (EagerPC eager)
-	{
-		this.eager = eager;
-	}
+    public void setEager(EagerPC eager) {
+        this.eager = eager;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

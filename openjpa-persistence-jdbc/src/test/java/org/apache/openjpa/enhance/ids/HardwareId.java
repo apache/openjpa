@@ -26,8 +26,7 @@ public class HardwareId {
 
     private String model;
 
-    public HardwareId() {
-    }
+    public HardwareId() {}
 
     // Parms out of order
     public HardwareId(String model, String serial) {
@@ -36,7 +35,7 @@ public class HardwareId {
         this.model = model;
     }
 
-    public HardwareId(String model,int serial) {
+    public HardwareId(String model, int serial) {
         usedConstructor[1] = true;
         this.model = model;
         this.serial = Integer.toString(serial);
@@ -53,9 +52,8 @@ public class HardwareId {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof HardwareId) {
-            HardwareId hid = (HardwareId)obj;
-            return hid.getModel().equals(getModel()) &&
-                hid.getSerial().equals(getSerial());
+            HardwareId hid = (HardwareId) obj;
+            return hid.getModel().equals(getModel()) && hid.getSerial().equals(getSerial());
         }
         return false;
     }

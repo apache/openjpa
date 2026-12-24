@@ -20,9 +20,8 @@ package org.apache.openjpa.event;
 
 public record CachedBeanWrapper<T>(T instance) implements BeanWrapper<T> {
 
-	@Override
-	public boolean cacheable() {
-		return true;
-	}
-	
+    @Override
+    public boolean cacheable() {
+        return true;
+    }
 }

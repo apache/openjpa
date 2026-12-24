@@ -50,8 +50,7 @@ public class ResourceMetaDataIterator implements MetaDataIterator {
     /**
      * Constructor; supply the resource to parse.
      */
-    public ResourceMetaDataIterator(String rsrc, ClassLoader loader)
-        throws IOException {
+    public ResourceMetaDataIterator(String rsrc, ClassLoader loader) throws IOException {
         if (loader == null) {
             MultiClassLoader multi = new MultiClassLoader();
             multi.addClassLoader(MultiClassLoader.SYSTEM_LOADER);
@@ -62,8 +61,9 @@ public class ResourceMetaDataIterator implements MetaDataIterator {
 
         Enumeration<URL> e = loader.getResources(rsrc);
         while (e.hasMoreElements()) {
-            if (_urls == null)
+            if (_urls == null) {
                 _urls = new ArrayList<>(3);
+            }
             _urls.add(e.nextElement());
         }
     }
@@ -75,28 +75,29 @@ public class ResourceMetaDataIterator implements MetaDataIterator {
 
     @Override
     public URL next() {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         return _urls.get(++_url);
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_url == -1 || _url >= _urls.size())
+        if (_url == -1 || _url >= _urls.size()) {
             throw new IllegalStateException();
+        }
         return _urls.get(_url).openStream();
     }
 
     @Override
     public File getFile() throws IOException {
-        if (_url == -1 || _url >= _urls.size())
+        if (_url == -1 || _url >= _urls.size()) {
             throw new IllegalStateException();
+        }
         File file = new File(URLDecoder.decode((_urls.get(_url)).getFile()));
-        return file.exists() ? file :null;
+        return file.exists() ? file : null;
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 }
-

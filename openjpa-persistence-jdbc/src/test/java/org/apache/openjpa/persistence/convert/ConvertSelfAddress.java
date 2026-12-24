@@ -36,8 +36,7 @@ public class ConvertSelfAddress implements java.io.Serializable {
     @Column(name = "SELF_STREET")
     protected String street;
 
-    public ConvertSelfAddress() {
-    }
+    public ConvertSelfAddress() {}
 
     public ConvertSelfAddress(String street) {
         this.street = street;

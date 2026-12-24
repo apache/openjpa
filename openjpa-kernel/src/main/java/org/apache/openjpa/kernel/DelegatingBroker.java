@@ -47,8 +47,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  * @since 0.4.0
  * @author Abe White
  */
-public class DelegatingBroker
-    implements Broker {
+public class DelegatingBroker implements Broker {
 
     private final Broker _broker;
     private final DelegatingBroker _del;
@@ -66,10 +65,11 @@ public class DelegatingBroker
      */
     public DelegatingBroker(Broker broker, RuntimeExceptionTranslator trans) {
         _broker = broker;
-        if (broker instanceof DelegatingBroker)
+        if (broker instanceof DelegatingBroker) {
             _del = (DelegatingBroker) broker;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -94,10 +94,12 @@ public class DelegatingBroker
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingBroker)
+        }
+        if (other instanceof DelegatingBroker) {
             other = ((DelegatingBroker) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -223,7 +225,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Map<String,Object> getProperties() {
+    public Map<String, Object> getProperties() {
         try {
             return _broker.getProperties();
         } catch (RuntimeException re) {
@@ -250,8 +252,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Object[] findAll(Collection oids, boolean validate,
-        FindCallbacks call) {
+    public Object[] findAll(Collection oids, boolean validate, FindCallbacks call) {
         try {
             return _broker.findAll(oids, validate, call);
         } catch (RuntimeException re) {
@@ -269,8 +270,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Object find(Object oid, FetchConfiguration fetch, BitSet exclude,
-        Object edata, int flags) {
+    public Object find(Object oid, FetchConfiguration fetch, BitSet exclude, Object edata, int flags) {
         try {
             return _broker.find(oid, fetch, exclude, edata, flags);
         } catch (RuntimeException re) {
@@ -279,8 +279,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Object[] findAll(Collection oids, FetchConfiguration fetch,
-        BitSet exclude, Object edata, int flags) {
+    public Object[] findAll(Collection oids, FetchConfiguration fetch, BitSet exclude, Object edata, int flags) {
         try {
             return _broker.findAll(oids, fetch, exclude, edata, flags);
         } catch (RuntimeException re) {
@@ -289,8 +288,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Iterator extentIterator(Class cls, boolean subs,
-        FetchConfiguration fetch, boolean ignoreChanges) {
+    public Iterator extentIterator(Class cls, boolean subs, FetchConfiguration fetch, boolean ignoreChanges) {
         try {
             return _broker.extentIterator(cls, subs, fetch, ignoreChanges);
         } catch (RuntimeException re) {
@@ -317,8 +315,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public OpenJPAStateManager embed(Object obj, Object id,
-        OpenJPAStateManager owner, ValueMetaData ownerMeta) {
+    public OpenJPAStateManager embed(Object obj, Object id, OpenJPAStateManager owner, ValueMetaData ownerMeta) {
         try {
             return _broker.embed(obj, id, owner, ownerMeta);
         } catch (RuntimeException re) {
@@ -588,8 +585,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public void setImplicitBehavior(OpCallbacks call,
-        RuntimeExceptionTranslator ex) {
+    public void setImplicitBehavior(OpCallbacks call, RuntimeExceptionTranslator ex) {
         try {
             _broker.setImplicitBehavior(call, ex);
         } catch (RuntimeException re) {
@@ -1219,8 +1215,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public OpenJPAStateManager persist(Object obj, Object id,
-        OpCallbacks call) {
+    public OpenJPAStateManager persist(Object obj, Object id, OpCallbacks call) {
         try {
             return _broker.persist(obj, id, call);
         } catch (RuntimeException re) {
@@ -1364,8 +1359,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public Object[] attachAll(Collection objs, boolean copyNew,
-        OpCallbacks call) {
+    public Object[] attachAll(Collection objs, boolean copyNew, OpCallbacks call) {
         try {
             return _broker.attachAll(objs, copyNew, call);
         } catch (RuntimeException re) {
@@ -1374,8 +1368,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public void transactional(Object pc, boolean updateVersion, OpCallbacks
-        call) {
+    public void transactional(Object pc, boolean updateVersion, OpCallbacks call) {
         try {
             _broker.transactional(pc, updateVersion, call);
         } catch (RuntimeException re) {
@@ -1384,8 +1377,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public void transactionalAll(Collection objs, boolean updateVersion,
-        OpCallbacks call) {
+    public void transactionalAll(Collection objs, boolean updateVersion, OpCallbacks call) {
         try {
             _broker.transactionalAll(objs, updateVersion, call);
         } catch (RuntimeException re) {
@@ -1475,8 +1467,7 @@ public class DelegatingBroker
     }
 
     @Override
-    public void lockAll(Collection objs, int level, int timeout,
-        OpCallbacks call) {
+    public void lockAll(Collection objs, int level, int timeout, OpCallbacks call) {
         try {
             _broker.lockAll(objs, level, timeout, call);
         } catch (RuntimeException re) {
@@ -1678,6 +1669,4 @@ public class DelegatingBroker
     public void setPostLoadOnMerge(boolean allow) {
         _broker.setPostLoadOnMerge(allow);
     }
-
-
 }

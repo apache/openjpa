@@ -56,11 +56,9 @@ import org.xml.sax.helpers.DefaultHandler;
  *
  * @author Abe White
  */
-public abstract class XMLMetaDataParser extends DefaultHandler
-    implements LexicalHandler, MetaDataParser {
+public abstract class XMLMetaDataParser extends DefaultHandler implements LexicalHandler, MetaDataParser {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (XMLMetaDataParser.class);
+    private static final Localizer _loc = Localizer.forPackage(XMLMetaDataParser.class);
     private static boolean _schemaBug;
 
     private static final String OPENJPA_NAMESPACE = "http://openjpa.apache.org/ns/orm";
@@ -72,9 +70,10 @@ public abstract class XMLMetaDataParser extends DefaultHandler
             // check for Xerces version 2.0.2 to see if we need to disable
             // schema validation, which works around the bug reported at:
             // http://bugs.sun.com/bugdatabase/view_bug.do?bug_id=4708859
-            _schemaBug = "Xerces-J 2.0.2".equals(Class.forName
-                ("org.apache.xerces.impl.Version").getField("fVersion").
-                get(null));
+            _schemaBug = "Xerces-J 2.0.2"
+                    .equals(Class.forName("org.apache.xerces.impl.Version")
+                            .getField("fVersion")
+                            .get(null));
         } catch (Throwable t) {
             // Xerces might not be available
             _schemaBug = false;
@@ -247,8 +246,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      */
     public void setCaching(boolean caching) {
         _caching = caching;
-        if (!caching)
+        if (!caching) {
             clear();
+        }
     }
 
     /**
@@ -282,33 +282,36 @@ public abstract class XMLMetaDataParser extends DefaultHandler
 
     @Override
     public List getResults() {
-        if (_results == null)
+        if (_results == null) {
             return Collections.emptyList();
+        }
         return _results;
     }
 
     @Override
     public void parse(String rsrc) throws IOException {
-        if (rsrc != null)
+        if (rsrc != null) {
             parse(new ResourceMetaDataIterator(rsrc, _loader));
+        }
     }
 
     @Override
     public void parse(URL url) throws IOException {
-        if (url != null)
+        if (url != null) {
             parse(new URLMetaDataIterator(url));
+        }
     }
 
     @Override
     public void parse(File file) throws IOException {
-        if (file == null)
+        if (file == null) {
             return;
-        if (!file.isDirectory())
+        }
+        if (!file.isDirectory()) {
             parse(new FileMetaDataIterator(file));
-        else {
+        } else {
             String suff = (_suffix == null) ? "" : _suffix;
-            parse(new FileMetaDataIterator(file,
-                new SuffixMetaDataFilter(suff)));
+            parse(new FileMetaDataIterator(file, new SuffixMetaDataFilter(suff)));
         }
     }
 
@@ -320,8 +323,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
 
     @Override
     public void parse(Reader xml, String sourceName) throws IOException {
-        if (xml != null && (sourceName == null || !parsed(sourceName)))
+        if (xml != null && (sourceName == null || !parsed(sourceName))) {
             parseNewResource(xml, sourceName);
+        }
     }
 
     @Override
@@ -333,29 +337,29 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * Parse the resources returned by the given iterator, optionally stopping
      * when the first valid resource is found.
      */
-    private void parse(MetaDataIterator itr, boolean stopFirst)
-        throws IOException {
-        if (itr == null)
+    private void parse(MetaDataIterator itr, boolean stopFirst) throws IOException {
+        if (itr == null) {
             return;
+        }
         try {
             String sourceName;
             while (itr.hasNext()) {
                 sourceName = itr.next().toString();
                 if (parsed(sourceName)) {
-                    if (stopFirst)
+                    if (stopFirst) {
                         break;
+                    }
                     continue;
                 }
 
                 // individual files of the resource might already be parsed
                 _sourceFile = itr.getFile();
-                parseNewResource(new InputStreamReader(itr.getInputStream()),
-                    sourceName);
-                if (stopFirst)
+                parseNewResource(new InputStreamReader(itr.getInputStream()), sourceName);
+                if (stopFirst) {
                     break;
+                }
             }
-        }
-        finally {
+        } finally {
             itr.close();
         }
     }
@@ -364,21 +368,21 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * Parse a previously-unseen source. All parsing methods delegate
      * to this one.
      */
-    protected void parseNewResource(Reader xml, String sourceName)
-        throws IOException {
-        if (_log != null && _log.isTraceEnabled())
+    protected void parseNewResource(Reader xml, String sourceName) throws IOException {
+        if (_log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("start-parse", sourceName));
+        }
 
         // even if we want to validate, specify that it won't happen
         // if we have neither a DocType not a Schema
         Object schemaSource = getSchemaSource();
         if (schemaSource != null && _schemaBug) {
-            if (_log != null && _log.isTraceEnabled())
+            if (_log != null && _log.isTraceEnabled()) {
                 _log.trace(_loc.get("parser-schema-bug"));
+            }
             schemaSource = null;
         }
-        boolean validating = _validating && (getDocType() != null
-            || schemaSource != null);
+        boolean validating = _validating && (getDocType() != null || schemaSource != null);
 
         // parse the metadata with a SAX parser
         try {
@@ -405,26 +409,26 @@ public abstract class XMLMetaDataParser extends DefaultHandler
                 Object schema = null;
                 if (validating) {
                     schema = schemaSource;
-                    if (schema == null && getDocType() != null)
+                    if (schema == null && getDocType() != null) {
                         xml = new DocTypeReader(xml, getDocType());
+                    }
                 }
 
-                if (_parseComments || _lh != null)
-                    parser.setProperty
-                        ("http://xml.org/sax/properties/lexical-handler", this);
+                if (_parseComments || _lh != null) {
+                    parser.setProperty("http://xml.org/sax/properties/lexical-handler", this);
+                }
 
                 if (schema != null) {
-                    parser.setProperty
-                        ("http://java.sun.com/xml/jaxp/properties/schemaLanguage",
+                    parser.setProperty(
+                            "http://java.sun.com/xml/jaxp/properties/schemaLanguage",
                             "http://www.w3.org/2001/XMLSchema");
-                    parser.setProperty
-                        ("http://java.sun.com/xml/jaxp/properties/schemaSource",
-                            schema);
+                    parser.setProperty("http://java.sun.com/xml/jaxp/properties/schemaSource", schema);
                 }
 
                 InputSource is = new InputSource(xml);
-                if (_systemId && sourceName != null)
+                if (_systemId && sourceName != null) {
                     is.setSystemId(sourceName);
+                }
                 parser.parse(is, this);
                 finish();
             } catch (SAXException se) {
@@ -455,25 +459,30 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * it will be parsed.
      */
     protected boolean parsed(String src) {
-        if (!_caching)
+        if (!_caching) {
             return false;
-        if (_parsed == null)
+        }
+        if (_parsed == null) {
             _parsed = new HashMap<>();
+        }
 
         ClassLoader loader = currentClassLoader();
         Set<String> set = _parsed.computeIfAbsent(loader, k -> new HashSet<>());
         boolean added = set.add(src);
-        if (!added && _log != null && _log.isTraceEnabled())
+        if (!added && _log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("already-parsed", src));
+        }
         return !added;
     }
 
     @Override
     public void clear() {
-        if (_log != null && _log.isTraceEnabled())
+        if (_log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("clear-parser", this));
-        if (_parsed != null)
+        }
+        if (_parsed != null) {
             _parsed.clear();
+        }
     }
 
     @Override
@@ -492,45 +501,46 @@ public abstract class XMLMetaDataParser extends DefaultHandler
     }
 
     @Override
-    public void startElement(String uri, String name, String qName,
-        Attributes attrs) throws SAXException {
+    public void startElement(String uri, String name, String qName, Attributes attrs) throws SAXException {
         _depth++;
-        if (_depth <= _ignore){
+        if (_depth <= _ignore) {
             if (uri.equals(OPENJPA_NAMESPACE)) {
                 _extendedNamespace++;
                 _openjpaNamespace++;
             }
-            if (!startElement(qName, attrs))
+            if (!startElement(qName, attrs)) {
                 ignoreContent(true);
+            }
         }
     }
 
     @Override
-    public void endElement(String uri, String name, String qName)
-        throws SAXException {
+    public void endElement(String uri, String name, String qName) throws SAXException {
         if (_depth < _ignore) {
             endElement(qName);
             _extendedNamespace = (_extendedNamespace > 0) ? _extendedNamespace - 1 : 0;
             _openjpaNamespace = (_openjpaNamespace > 0) ? _openjpaNamespace - 1 : 0;
-        }
-        else if (_depth ==_ignore) {
+        } else if (_depth == _ignore) {
             _extendedNamespace = (_extendedNamespace > 0) ? _extendedNamespace - 1 : 0;
             _openjpaNamespace = (_openjpaNamespace > 0) ? _openjpaNamespace - 1 : 0;
         }
 
         _text = null;
-        if (_comments != null)
+        if (_comments != null) {
             _comments.clear();
-        if (_depth == _ignore)
+        }
+        if (_depth == _ignore) {
             _ignore = Integer.MAX_VALUE;
+        }
         _depth--;
     }
 
     @Override
     public void characters(char[] ch, int start, int length) {
         if (_parseText && _depth <= _ignore) {
-            if (_text == null)
+            if (_text == null) {
                 _text = new StringBuffer();
+            }
             _text.append(ch, start, length);
         }
     }
@@ -538,49 +548,56 @@ public abstract class XMLMetaDataParser extends DefaultHandler
     @Override
     public void comment(char[] ch, int start, int length) throws SAXException {
         if (_parseComments && _depth <= _ignore) {
-            if (_comments == null)
+            if (_comments == null) {
                 _comments = new ArrayList<>(3);
+            }
             _comments.add(String.valueOf(ch, start, length));
         }
-        if (_lh != null)
+        if (_lh != null) {
             _lh.comment(ch, start, length);
+        }
     }
 
     @Override
     public void startCDATA() throws SAXException {
-        if (_lh != null)
+        if (_lh != null) {
             _lh.startCDATA();
+        }
     }
 
     @Override
     public void endCDATA() throws SAXException {
-        if (_lh != null)
+        if (_lh != null) {
             _lh.endCDATA();
+        }
     }
 
     @Override
-    public void startDTD(String name, String publicId, String systemId)
-        throws SAXException {
-        if (_lh != null)
+    public void startDTD(String name, String publicId, String systemId) throws SAXException {
+        if (_lh != null) {
             _lh.startDTD(name, publicId, systemId);
+        }
     }
 
     @Override
     public void endDTD() throws SAXException {
-        if (_lh != null)
+        if (_lh != null) {
             _lh.endDTD();
+        }
     }
 
     @Override
     public void startEntity(String name) throws SAXException {
-        if (_lh != null)
+        if (_lh != null) {
             _lh.startEntity(name);
+        }
     }
 
     @Override
     public void endEntity(String name) throws SAXException {
-        if (_lh != null)
+        if (_lh != null) {
             _lh.endEntity(name);
+        }
     }
 
     /**
@@ -588,8 +605,7 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * returns false, the content of the element and the end element event will
      * be ignored.
      */
-    protected abstract boolean startElement(String name, Attributes attrs)
-        throws SAXException;
+    protected abstract boolean startElement(String name, Attributes attrs) throws SAXException;
 
     /**
      * Override this method marking the end of some element.
@@ -600,8 +616,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * Add a result to be returned from the current parse.
      */
     protected void addResult(Object result) {
-        if (_log != null && _log.isTraceEnabled())
+        if (_log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("add-result", result));
+        }
         _curResults.add(result);
     }
 
@@ -611,8 +628,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * call <code>super.finish()</code> to resolve superclass state.
      */
     protected void finish() {
-        if (_log != null && _log.isTraceEnabled())
+        if (_log != null && _log.isTraceEnabled()) {
             _log.trace(_loc.get("end-parse", getSourceName()));
+        }
         _results = new ArrayList(_curResults);
     }
 
@@ -628,8 +646,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
         _sourceFile = null;
         _depth = -1;
         _ignore = Integer.MAX_VALUE;
-        if (_comments != null)
+        if (_comments != null) {
             _comments.clear();
+        }
         clearDeferredMetaData();
         setParsing(false);
     }
@@ -678,16 +697,18 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      */
     protected void addComments(Object obj) {
         String[] comments = currentComments();
-        if (comments.length > 0 && obj instanceof Commentable)
+        if (comments.length > 0 && obj instanceof Commentable) {
             ((Commentable) obj).setComments(comments);
+        }
     }
 
     /**
      * Array of comments for the current node, or empty array if none.
      */
     protected String[] currentComments() {
-        if (_comments == null || _comments.isEmpty())
+        if (_comments == null || _comments.isEmpty()) {
             return Commentable.EMPTY_COMMENTS;
+        }
         return _comments.toArray(new String[_comments.size()]);
     }
 
@@ -695,8 +716,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * Return the text value within the current node.
      */
     protected String currentText() {
-        if (_text == null)
+        if (_text == null) {
             return "";
+        }
         return _text.toString().trim();
     }
 
@@ -720,10 +742,12 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * classes.
      */
     protected ClassLoader currentClassLoader() {
-        if (_loader != null)
+        if (_loader != null) {
             return _loader;
-        if (_curLoader == null)
+        }
+        if (_curLoader == null) {
             _curLoader = Thread.currentThread().getContextClassLoader();
+        }
         return _curLoader;
     }
 
@@ -734,8 +758,9 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      */
     protected void ignoreContent(boolean ignoreEnd) {
         _ignore = _depth;
-        if (!ignoreEnd)
+        if (!ignoreEnd) {
             _ignore++;
+        }
     }
 
     /**
@@ -743,8 +768,7 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * message.
      */
     protected SAXException getException(String msg) {
-        return new SAXException(getSourceName() + currentLocation() +
-            ": " + msg);
+        return new SAXException(getSourceName() + currentLocation() + ": " + msg);
     }
 
     /**
@@ -752,8 +776,7 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * message.
      */
     protected SAXException getException(Message msg) {
-        return new SAXException(getSourceName() + currentLocation() +
-            ": " + msg.getMessage());
+        return new SAXException(getSourceName() + currentLocation() + ": " + msg.getMessage());
     }
 
     /**
@@ -761,15 +784,13 @@ public abstract class XMLMetaDataParser extends DefaultHandler
      * message.
      */
     protected SAXException getException(Message msg, Throwable cause) {
-        if (cause != null && _log != null && _log.isTraceEnabled())
-            _log.trace(_loc.get("sax-exception",
-                getSourceName(), _location.getLocation()), cause);
-        SAXException e = new SAXException(getSourceName() + currentLocation() +
-            ": " + msg + " [" + cause + "]");
+        if (cause != null && _log != null && _log.isTraceEnabled()) {
+            _log.trace(_loc.get("sax-exception", getSourceName(), _location.getLocation()), cause);
+        }
+        SAXException e = new SAXException(getSourceName() + currentLocation() + ": " + msg + " [" + cause + "]");
         e.initCause(cause);
         return e;
     }
 
-    protected void clearDeferredMetaData() {
-    }
+    protected void clearDeferredMetaData() {}
 }

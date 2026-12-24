@@ -38,8 +38,7 @@ class TestReadOnlyNullity extends AbstractNullityTestCase {
     @BeforeEach
     public void setUp() {
         OpenJPAEntityManagerFactorySPI emf = createEMF(new Object[] {});
-        if (((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance() instanceof AbstractDB2Dictionary) {
+        if (((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance() instanceof AbstractDB2Dictionary) {
 
             setUp(CLEAR_TABLES, TimestampedEntity.class);
         } else {

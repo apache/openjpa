@@ -31,10 +31,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  * @author Catalina Wei
  * @since 2.0.0
  */
-public class MapKey
-    extends AbstractVal {
+public class MapKey extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _key;
     private ClassMetaData _meta = null;
@@ -52,8 +50,7 @@ public class MapKey
     /**
      * Expression state.
      */
-    public static class KeyExpState
-        extends ExpState {
+    public static class KeyExpState extends ExpState {
         public ExpState key;
         public ExpState val;
 
@@ -63,15 +60,13 @@ public class MapKey
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         KeyExpState estate = (KeyExpState) state;
         _key.appendTo(sel, ctx, estate.key, sql, index);
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         KeyExpState estate = (KeyExpState) state;
         _key.calculateValue(sel, ctx, estate.key, other, otherState);
     }
@@ -83,22 +78,19 @@ public class MapKey
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         KeyExpState estate = (KeyExpState) state;
         _key.orderBy(sel, ctx, estate.key, asc);
     }
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         KeyExpState estate = (KeyExpState) state;
         _key.appendIsNull(sel, ctx, estate.key, sql);
     }
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         KeyExpState estate = (KeyExpState) state;
         _key.appendIsNotNull(sel, ctx, estate.key, sql);
     }
@@ -115,22 +107,19 @@ public class MapKey
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         KeyExpState estate = (KeyExpState) state;
         Object key = _key.load(ctx, estate.key, res);
         return key;
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks)
-    {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         selectColumns(sel, ctx, state, pks);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         KeyExpState estate = (KeyExpState) state;
         _key.selectColumns(sel, ctx, estate.key, pks);
     }
@@ -146,8 +135,7 @@ public class MapKey
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public void setMetaData(ClassMetaData meta) {
@@ -155,10 +143,8 @@ public class MapKey
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
         KeyExpState estate = (KeyExpState) state;
-        return _key.toDataStoreValue(sel, ctx,
-            estate.key, val);
+        return _key.toDataStoreValue(sel, ctx, estate.key, val);
     }
 }

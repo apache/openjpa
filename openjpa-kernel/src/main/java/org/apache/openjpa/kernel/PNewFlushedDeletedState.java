@@ -75,8 +75,7 @@ class PNewFlushedDeletedState extends PCState {
     }
 
     @Override
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return error("deleted", context);
     }
 

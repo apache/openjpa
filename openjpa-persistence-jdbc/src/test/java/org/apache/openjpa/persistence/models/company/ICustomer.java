@@ -23,11 +23,14 @@ import java.util.Collection;
 public interface ICustomer extends IPerson {
 
     void setOrders(Collection<? extends IProductOrder> orders);
+
     Collection<? extends IProductOrder> getOrders();
 
     void setShippingAddress(IAddress shippingAddress);
+
     IAddress getShippingAddress();
 
     void setBillingAddress(IAddress billingAddress);
+
     IAddress getBillingAddress();
 }

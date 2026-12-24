@@ -54,12 +54,14 @@ public class Schemas {
     }
 
     public static DBIdentifier getNewTableSchemaIdentifier(JDBCConfiguration conf) {
-        if (conf.getSchema() != null)
+        if (conf.getSchema() != null) {
             return normalize(conf, DBIdentifier.newSchema(conf.getSchema()));
+        }
 
         String[] schemas = conf.getSchemasList();
-        if (schemas.length == 0)
+        if (schemas.length == 0) {
             return DBIdentifier.NULL;
+        }
         String[] names = Normalizer.splitName(schemas[0]);
         if (names.length == 0 || StringUtil.isEmpty(names[0])) {
             return DBIdentifier.NULL;
@@ -150,68 +152,99 @@ public class Schemas {
      * Return the {@link Types} constant for the given SQL type name.
      */
     public static int getJDBCType(String name) {
-        if ("array".equalsIgnoreCase(name))
+        if ("array".equalsIgnoreCase(name)) {
             return Types.ARRAY;
-        if ("bigint".equalsIgnoreCase(name))
+        }
+        if ("bigint".equalsIgnoreCase(name)) {
             return Types.BIGINT;
-        if ("binary".equalsIgnoreCase(name))
+        }
+        if ("binary".equalsIgnoreCase(name)) {
             return Types.BINARY;
-        if ("bit".equalsIgnoreCase(name))
+        }
+        if ("bit".equalsIgnoreCase(name)) {
             return Types.BIT;
-        if ("blob".equalsIgnoreCase(name))
+        }
+        if ("blob".equalsIgnoreCase(name)) {
             return Types.BLOB;
-        if ("char".equalsIgnoreCase(name))
+        }
+        if ("char".equalsIgnoreCase(name)) {
             return Types.CHAR;
-        if ("clob".equalsIgnoreCase(name))
+        }
+        if ("clob".equalsIgnoreCase(name)) {
             return Types.CLOB;
-        if ("date".equalsIgnoreCase(name))
+        }
+        if ("date".equalsIgnoreCase(name)) {
             return Types.DATE;
-        if ("decimal".equalsIgnoreCase(name))
+        }
+        if ("decimal".equalsIgnoreCase(name)) {
             return Types.DECIMAL;
-        if ("distinct".equalsIgnoreCase(name))
+        }
+        if ("distinct".equalsIgnoreCase(name)) {
             return Types.DISTINCT;
-        if ("double".equalsIgnoreCase(name))
+        }
+        if ("double".equalsIgnoreCase(name)) {
             return Types.DOUBLE;
-        if ("float".equalsIgnoreCase(name))
+        }
+        if ("float".equalsIgnoreCase(name)) {
             return Types.FLOAT;
-        if ("integer".equalsIgnoreCase(name))
+        }
+        if ("integer".equalsIgnoreCase(name)) {
             return Types.INTEGER;
-        if ("java_object".equalsIgnoreCase(name))
+        }
+        if ("java_object".equalsIgnoreCase(name)) {
             return Types.JAVA_OBJECT;
-        if ("longvarbinary".equalsIgnoreCase(name))
+        }
+        if ("longvarbinary".equalsIgnoreCase(name)) {
             return Types.LONGVARBINARY;
-        if ("longvarchar".equalsIgnoreCase(name))
+        }
+        if ("longvarchar".equalsIgnoreCase(name)) {
             return Types.LONGVARCHAR;
-        if ("null".equalsIgnoreCase(name))
+        }
+        if ("null".equalsIgnoreCase(name)) {
             return Types.NULL;
-        if ("numeric".equalsIgnoreCase(name))
+        }
+        if ("numeric".equalsIgnoreCase(name)) {
             return Types.NUMERIC;
-        if ("other".equalsIgnoreCase(name))
+        }
+        if ("other".equalsIgnoreCase(name)) {
             return Types.OTHER;
-        if ("real".equalsIgnoreCase(name))
+        }
+        if ("real".equalsIgnoreCase(name)) {
             return Types.REAL;
-        if ("ref".equalsIgnoreCase(name))
+        }
+        if ("ref".equalsIgnoreCase(name)) {
             return Types.REF;
-        if ("smallint".equalsIgnoreCase(name))
+        }
+        if ("smallint".equalsIgnoreCase(name)) {
             return Types.SMALLINT;
-        if ("struct".equalsIgnoreCase(name))
+        }
+        if ("struct".equalsIgnoreCase(name)) {
             return Types.STRUCT;
-        if ("time".equalsIgnoreCase(name))
+        }
+        if ("time".equalsIgnoreCase(name)) {
             return Types.TIME;
-        if ("timestamp".equalsIgnoreCase(name))
+        }
+        if ("timestamp".equalsIgnoreCase(name)) {
             return Types.TIMESTAMP;
-        if ("timestamp_with_timezone".equalsIgnoreCase(name))
+        }
+        if ("timestamp_with_timezone".equalsIgnoreCase(name)) {
             return Types.TIMESTAMP_WITH_TIMEZONE;
-        if ("time_with_timezone".equalsIgnoreCase(name))
+        }
+        if ("time_with_timezone".equalsIgnoreCase(name)) {
             return Types.TIME_WITH_TIMEZONE;
-        if ("tinyint".equalsIgnoreCase(name))
+        }
+        if ("tinyint".equalsIgnoreCase(name)) {
             return Types.TINYINT;
-        if ("varbinary".equalsIgnoreCase(name))
+        }
+        if ("varbinary".equalsIgnoreCase(name)) {
             return Types.VARBINARY;
-        if ("varchar".equalsIgnoreCase(name))
+        }
+        if ("varchar".equalsIgnoreCase(name)) {
             return Types.VARCHAR;
-        if (name == null || name.toLowerCase(Locale.ENGLISH).startsWith("unknown"))
+        }
+        if (name == null || name.toLowerCase(Locale.ENGLISH).startsWith("unknown")) {
             return Types.OTHER;
+        }
         throw new IllegalArgumentException("name = " + name);
     }
 
@@ -221,9 +254,10 @@ public class Schemas {
     public static Class<?> getJavaType(int type, int size, int decimals) {
         switch (type) {
             case Types.CHAR:
-                if (size == 1)
+                if (size == 1) {
                     return char.class;
-                // no break
+                }
+            // no break
             case Types.VARCHAR:
             case Types.LONGVARCHAR:
             case Types.CLOB:
@@ -246,12 +280,13 @@ public class Schemas {
                 return double.class;
             case Types.DECIMAL:
                 // oracle uses this for everything, so look at size and decimals
-                if (decimals == 0 && size < 10)
+                if (decimals == 0 && size < 10) {
                     return int.class;
-                else if (decimals == 0)
+                } else if (decimals == 0) {
                     return long.class;
+                }
                 return double.class;
-                // ### return a BigDecimal if the size if out of double range?
+            // ### return a BigDecimal if the size if out of double range?
             case Types.DATE:
             case Types.TIME:
             case Types.TIMESTAMP:

@@ -43,8 +43,8 @@ public class Department1 {
         this.deptId = deptId;
     }
 
-    @OneToMany(mappedBy="department", fetch=FetchType.EAGER)
-    @MapKey(name="empId")
+    @OneToMany(mappedBy = "department", fetch = FetchType.EAGER)
+    @MapKey(name = "empId")
     public Map<Integer, Employee1> getEmpMap() {
         return empMap;
     }

@@ -48,10 +48,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            Company.class,
-            Division.class,
-            VicePresident.class);
+        super.setUp(CLEAR_TABLES, Company.class, Division.class, VicePresident.class);
         createObj(emf);
         rsAllCompany = getAll(Company.class);
     }
@@ -72,53 +69,52 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == Company.class)
+        if (clz == Company.class) {
             qi.setCandidateCollection(rsAllCompany);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
 
-        String query = "select KEY(e) from Company c, " +
-            " in (c.organization) e order by c.id, e.id";
+        String query = "select KEY(e) from Company c, " + " in (c.organization) e order by c.id, e.id";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Company.class);
+        }
         List rs = q.getResultList();
         Division d = (Division) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from Company c, " +
-            " in (c.organization) e order by c.id, e.id";
+        query = "select ENTRY(e) from Company c, " + " in (c.organization) e order by c.id, e.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Company.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
         assertEquals(d.getId(), ((Division) me.getKey()).getId());
         assertEquals(d.getName(), ((Division) me.getKey()).getName());
 
         em.clear();
-        query = "select KEY(e) from Company c " +
-            " left join c.organization e order by c.id, e.id";
+        query = "select KEY(e) from Company c " + " left join c.organization e order by c.id, e.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Company.class);
+        }
         rs = q.getResultList();
         d = (Division) rs.get(0);
 
         em.clear();
-        query = "select ENTRY(e) from Company c " +
-            " left join c.organization e order by c.id, e.id";
+        query = "select ENTRY(e) from Company c " + " left join c.organization e order by c.id, e.id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Company.class);
+        }
         rs = q.getResultList();
         me = (Map.Entry) rs.get(0);
         assertEquals(d, me.getKey());
@@ -129,8 +125,9 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
     public void createObj(EntityManagerFactory emf) {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numCompany; i++)
+        for (int i = 0; i < numCompany; i++) {
             createCompany(em, compId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -157,8 +154,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         return d;
     }
 
-    public VicePresident createVicePresident(EntityManager em, int id,
-    	Division div) {
+    public VicePresident createVicePresident(EntityManager em, int id, Division div) {
         VicePresident vp = new VicePresident();
         vp.setId(id);
         vp.setDivision(div);
@@ -194,7 +190,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         Map orgs = c.getOrganization();
         Set keys = orgs.keySet();
         for (Object key : keys) {
-            Division d = (Division)key;
+            Division d = (Division) key;
             VicePresident vp = c.getOrganization(d);
             vp.setCompany(null);
             em.persist(vp);
@@ -225,7 +221,6 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         em.persist(c);
         em.flush();
         tran.commit();
-
     }
 
     public void deleteObj(EntityManager em, Company c) {
@@ -238,7 +233,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
     public void assertCompany(Company c) {
         int id = c.getId();
         Map organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertDivision(Division d) {
@@ -250,7 +245,6 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         int id = vp.getId();
         String name = vp.getName();
     }
-
 
     public void queryObj(EntityManagerFactory emf) {
         queryCompany(emf);
@@ -264,7 +258,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select c from Company c");
         List<Company> cs = q.getResultList();
-        for (Company c : cs){
+        for (Company c : cs) {
             assertCompany(c);
         }
         tran.commit();
@@ -277,7 +271,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select d from Division d");
         List<Division> ds = q.getResultList();
-        for (Division d : ds){
+        for (Division d : ds) {
             assertDivision(d);
         }
         tran.commit();
@@ -290,7 +284,7 @@ public class TestSpec10_1_27_Ex6 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select vp from VicePresident vp");
         List<VicePresident> vps = q.getResultList();
-        for (VicePresident vp : vps){
+        for (VicePresident vp : vps) {
             assertVicePresident(vp);
         }
         tran.commit();

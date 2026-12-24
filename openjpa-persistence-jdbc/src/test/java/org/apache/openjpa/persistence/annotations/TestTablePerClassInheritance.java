@@ -27,7 +27,6 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.TablePerClass2;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * <p>Test that InheritanceType.TABLE_PER_CLASS JPA mapping is translated
  * correctly.  See the <code>kodo.jdbc.meta.tableperclass</code> test package
@@ -36,45 +35,42 @@ import org.junit.jupiter.api.Test;
  * @author Abe White
  */
 @DynamicEnhancementTest
-public class TestTablePerClassInheritance extends AnnotationTestCase
-{
+public class TestTablePerClassInheritance extends AnnotationTestCase {
 
-	public TestTablePerClassInheritance()
-	{
-		super("annotationcactusapp");
-	}
+    public TestTablePerClassInheritance() {
+        super("annotationcactusapp");
+    }
 
     /**
-            @Test
-            void mapping() {
-                  ClassMapping mapping = ((JDBCConfiguration) getConfiguration()).
-                      getMappingRepositoryInstance().getMapping(TablePerClass2.class,
-                      null, true);
-                  assertTrue(mapping.getStrategy() instanceof FullClassStrategy);
-                  assertTrue(mapping.getDiscriminator().getStrategy()
-                      instanceof NoneDiscriminatorStrategy);
-                  assertNull(mapping.getJoinForeignKey());
-                  assertNull(mapping.getJoinablePCSuperclassMapping());
-                  assertEquals("TPC_BASIC", mapping.getFieldMapping("basic").
-                      getColumns()[0].getName());
-                  ClassMapping embed = mapping.getFieldMapping("embed").
-                      currentEntityManager()beddedMapping();
-                  assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
-                      getColumns()[0].getName());
-
-                  ClassMapping sup = mapping.getPCSuperclassMapping();
-                  assertEquals(TablePerClass1.class, sup.getDescribedType());
-                  assertTrue(sup.getStrategy() instanceof FullClassStrategy);
-                  assertTrue(sup.getDiscriminator().getStrategy()
-                      instanceof NoneDiscriminatorStrategy);
-                  assertEquals("TPC_BASIC", sup.getFieldMapping("basic").
-                      getColumns()[0].getName());
-                  embed = sup.getFieldMapping("embed")
-                      .currentEntityManager()beddedMapping();
-                  assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
-                      getColumns()[0].getName());
-              }**/
-
+     * @Test
+     * void mapping() {
+     * ClassMapping mapping = ((JDBCConfiguration) getConfiguration()).
+     * getMappingRepositoryInstance().getMapping(TablePerClass2.class,
+     * null, true);
+     * assertTrue(mapping.getStrategy() instanceof FullClassStrategy);
+     * assertTrue(mapping.getDiscriminator().getStrategy()
+     * instanceof NoneDiscriminatorStrategy);
+     * assertNull(mapping.getJoinForeignKey());
+     * assertNull(mapping.getJoinablePCSuperclassMapping());
+     * assertEquals("TPC_BASIC", mapping.getFieldMapping("basic").
+     * getColumns()[0].getName());
+     * ClassMapping embed = mapping.getFieldMapping("embed").
+     * currentEntityManager()beddedMapping();
+     * assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
+     * getColumns()[0].getName());
+     *
+     * ClassMapping sup = mapping.getPCSuperclassMapping();
+     * assertEquals(TablePerClass1.class, sup.getDescribedType());
+     * assertTrue(sup.getStrategy() instanceof FullClassStrategy);
+     * assertTrue(sup.getDiscriminator().getStrategy()
+     * instanceof NoneDiscriminatorStrategy);
+     * assertEquals("TPC_BASIC", sup.getFieldMapping("basic").
+     * getColumns()[0].getName());
+     * embed = sup.getFieldMapping("embed")
+     * .currentEntityManager()beddedMapping();
+     * assertEquals("TPC_EMB_BASIC", embed.getFieldMapping("basic").
+     * getColumns()[0].getName());
+     * }**/
     @Test
     void insertAndRetrieve() {
         deleteAll(TablePerClass1.class);

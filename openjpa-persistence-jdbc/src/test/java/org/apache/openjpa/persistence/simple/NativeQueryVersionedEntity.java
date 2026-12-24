@@ -30,18 +30,13 @@ import jakarta.persistence.Version;
  * lock mode is optimistic.
  */
 @NamedNativeQuery(
-    name = "NativeQueryVersionedEntity.findAll",
-    query = "SELECT id, name, revision FROM NativeQueryVersionedEntity",
-    entities = @EntityResult(entityClass = NativeQueryVersionedEntity.class)
-)
+        name = "NativeQueryVersionedEntity.findAll",
+        query = "SELECT id, name, revision FROM NativeQueryVersionedEntity",
+        entities = @EntityResult(entityClass = NativeQueryVersionedEntity.class))
 @NamedNativeQuery(
-    name = "NativeQueryVersionedEntity.findOptimistic",
-    query = "SELECT id, name, revision FROM NativeQueryVersionedEntity",
-    entities = @EntityResult(
-        entityClass = NativeQueryVersionedEntity.class,
-        lockMode = LockModeType.OPTIMISTIC
-    )
-)
+        name = "NativeQueryVersionedEntity.findOptimistic",
+        query = "SELECT id, name, revision FROM NativeQueryVersionedEntity",
+        entities = @EntityResult(entityClass = NativeQueryVersionedEntity.class, lockMode = LockModeType.OPTIMISTIC))
 @Entity
 public class NativeQueryVersionedEntity {
 

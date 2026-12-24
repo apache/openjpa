@@ -35,10 +35,10 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestUniteratedQueryResult extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestUniteratedQueryResult.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestUniteratedQueryResult.class.getCanonicalName());
 
     public TestUniteratedQueryResult() {
         super("datacachecactusapp");
@@ -48,8 +48,7 @@ public class TestUniteratedQueryResult extends AbstractTestCase {
 
     @BeforeEach
     void setUp() {
-        logger.fine("****Deleted Records "
-            + deleteAll(CacheObjectA.class));
+        logger.fine("****Deleted Records " + deleteAll(CacheObjectA.class));
         Map propsMap = new HashMap();
         propsMap.put("openjpa.DataCache", "true");
         propsMap.put("openjpa.QueryCache", "true");
@@ -65,8 +64,7 @@ public class TestUniteratedQueryResult extends AbstractTestCase {
         pc1.setName("pc1");
         CacheObjectA pc2 = new CacheObjectA();
         pc2.setName("pc2");
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) _pmf.createEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) _pmf.createEntityManager();
         startTx(pm);
         pm.persist(pc1);
         pm.persist(pc2);
@@ -77,13 +75,11 @@ public class TestUniteratedQueryResult extends AbstractTestCase {
 
         pm = (OpenJPAEntityManager) _pmf.createEntityManager();
 
-        OpenJPAQuery q = pm.createQuery(
-            "select a FROM " + CacheObjectA.class.getSimpleName() +
-                " a where a.name = 'pc1'");
+        OpenJPAQuery q =
+                pm.createQuery("select a FROM " + CacheObjectA.class.getSimpleName() + " a where a.name = 'pc1'");
         List res = (List) q.getResultList();
 
-        OpenJPAEntityManager pm2 =
-            (OpenJPAEntityManager) _pmf.createEntityManager();
+        OpenJPAEntityManager pm2 = (OpenJPAEntityManager) _pmf.createEntityManager();
         startTx(pm2);
         pc1 = (CacheObjectA) pm2.find(CacheObjectA.class, oid1);
         pc2 = (CacheObjectA) pm2.find(CacheObjectA.class, oid2);
@@ -92,15 +88,15 @@ public class TestUniteratedQueryResult extends AbstractTestCase {
         endTx(pm2);
 
         assertEquals(1, res.size());
-        for (Object re : res) assertEquals(oid1, pm2.getObjectId(re));
+        for (Object re : res) {
+            assertEquals(oid1, pm2.getObjectId(re));
+        }
         endEm(pm2);
         endEm(pm);
 
         pm = (OpenJPAEntityManager) _pmf.createEntityManager();
 
-        q = pm.createQuery(
-            "select a FROM " + CacheObjectA.class.getSimpleName() +
-                " a where a.name = 'pc1'");
+        q = pm.createQuery("select a FROM " + CacheObjectA.class.getSimpleName() + " a where a.name = 'pc1'");
         res = (List) q.getResultList();
 
         assertEquals(oid2, pm.getObjectId(res.iterator().next()));

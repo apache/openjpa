@@ -18,9 +18,10 @@
  */
 package org.apache.openjpa.ee;
 
+import jakarta.transaction.TransactionManager;
+
 import javax.naming.Context;
 import javax.naming.InitialContext;
-import jakarta.transaction.TransactionManager;
 
 /**
  * Implementation of the {@link ManagedRuntime} interface that uses JNDI to
@@ -28,8 +29,7 @@ import jakarta.transaction.TransactionManager;
  *
  * @author Abe White
  */
-public class JNDIManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime {
+public class JNDIManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime {
 
     private String _tmLoc = "java:/TransactionManager";
     private TransactionManager _tm = null;
@@ -46,7 +46,7 @@ public class JNDIManagedRuntime extends AbstractManagedRuntime
      */
     public void setTransactionManagerName(String name) {
         _tmLoc = name;
-        _tm = null;  // reset the cached TM
+        _tm = null; // reset the cached TM
     }
 
     /**
@@ -67,15 +67,13 @@ public class JNDIManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // there is no generic support for setting the rollback cause
         getTransactionManager().getTransaction().setRollbackOnly();
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // there is no generic support for setting the rollback cause
         return null;
     }

@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
 /*
  * When shared-cache-mode is UNSPECIFIED and dataCache is true, caching will be on.
  */
-public class TestCacheModeUnspecifiedDataCacheTrue extends AbstractCacheModeTestCase{
+public class TestCacheModeUnspecifiedDataCacheTrue extends AbstractCacheModeTestCase {
     private static Cache cache = null;
     private static List<String> sql = new ArrayList<>();
     private static JDBCListener listener;
@@ -46,10 +46,10 @@ public class TestCacheModeUnspecifiedDataCacheTrue extends AbstractCacheModeTest
 
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
-    	Map<String,Object> props = new HashMap<>();
-    	props.put("openjpa.DataCache", "true");
-    	props.put("openjpa.RemoteCommitProvider", "sjvm");
-    	if (emf == null) {
+        Map<String, Object> props = new HashMap<>();
+        props.put("openjpa.DataCache", "true");
+        props.put("openjpa.RemoteCommitProvider", "sjvm");
+        if (emf == null) {
             emf = createEntityManagerFactory("cache-mode-unspecified", props);
             assertNotNull(emf);
             cache = emf.getCache();

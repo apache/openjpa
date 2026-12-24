@@ -39,10 +39,7 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(
-                M2MBiDepartment.class,
-                M2MBiEmployee.class,
-                CLEAR_TABLES);
+        setUp(M2MBiDepartment.class, M2MBiEmployee.class, CLEAR_TABLES);
 
         createEntities();
     }
@@ -79,7 +76,6 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
         em.flush();
         em.getTransaction().commit();
         em.close();
-
     }
 
     @Test
@@ -112,7 +108,6 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
         assertEquals(salesVersionPost, salesVersionPre + 1);
         assertEquals(e1VersionPost, e1VersionPre);
         assertEquals(e2VersionPost, e2VersionPre);
-
     }
 
     @Test
@@ -150,7 +145,6 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
         assertEquals(e2VersionPost, e2VersionPre + 1);
     }
 
-
     @Test
     void relationalFieldBothSidesVersionUpdate() {
         // Move Employee from old Department to new Department.
@@ -175,8 +169,7 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
         em.getTransaction().begin();
         // Remove sales from e1
         Collection<M2MBiDepartment> e1Departments = e1.getDepartments();
-        for (Iterator<M2MBiDepartment> dIterator = e1Departments.iterator();
-                dIterator.hasNext();) {
+        for (Iterator<M2MBiDepartment> dIterator = e1Departments.iterator(); dIterator.hasNext(); ) {
             M2MBiDepartment d = dIterator.next();
             if (SALESID.equals(d.getDeptid())) {
                 dIterator.remove();
@@ -185,8 +178,7 @@ public class TestM2MBiVersion extends SingleEMFTestCase {
         }
         // remove e1 from sales
         Collection<M2MBiEmployee> salesEmployees = sales.getEmployees();
-        for (Iterator<M2MBiEmployee> eIterator = salesEmployees.iterator();
-                eIterator.hasNext();) {
+        for (Iterator<M2MBiEmployee> eIterator = salesEmployees.iterator(); eIterator.hasNext(); ) {
             M2MBiEmployee e = eIterator.next();
             if (EMPLOYEE1ID.equals(e.getEmpid())) {
                 eIterator.remove();

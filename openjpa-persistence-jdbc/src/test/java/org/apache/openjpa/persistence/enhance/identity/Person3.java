@@ -25,7 +25,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PER3_MBI")
+@Table(name = "PER3_MBI")
 @IdClass(PersonId3.class)
 public class Person3 {
     @Id
@@ -34,7 +34,7 @@ public class Person3 {
     @Id
     String lastName;
 
-    @OneToOne(mappedBy="patient")
+    @OneToOne(mappedBy = "patient")
     MedicalHistory3 medical;
 
     public String getFirstName() {
@@ -63,18 +63,31 @@ public class Person3 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Person3)) return false;
-        Person3 p0 = (Person3)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Person3)) {
+            return false;
+        }
+        Person3 p0 = (Person3) o;
         String firstName0 = p0.getFirstName();
         String lastName0 = p0.getLastName();
         MedicalHistory3 medical0 = p0.getMedical();
-        if (!firstName.equals(firstName0)) return false;
-        if (!lastName.equals(lastName0)) return false;
-        if (medical != null && medical0 != null &&
-            !medical.name.equals(medical0.name)) return false;
-        if (medical == null && medical0 != null) return false;
-        if (medical != null && medical0 == null) return false;
+        if (!firstName.equals(firstName0)) {
+            return false;
+        }
+        if (!lastName.equals(lastName0)) {
+            return false;
+        }
+        if (medical != null && medical0 != null && !medical.name.equals(medical0.name)) {
+            return false;
+        }
+        if (medical == null && medical0 != null) {
+            return false;
+        }
+        if (medical != null && medical0 == null) {
+            return false;
+        }
         return true;
     }
 
@@ -83,8 +96,9 @@ public class Person3 {
         int ret = 0;
         ret = ret * 31 + firstName.hashCode();
         ret = ret * 31 + lastName.hashCode();
-        if (medical != null)
-        	ret = ret * 31 + medical.hashCode();
+        if (medical != null) {
+            ret = ret * 31 + medical.hashCode();
+        }
         return ret;
     }
 }

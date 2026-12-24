@@ -29,13 +29,10 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class RefreshStrategyInstaller
-    extends StrategyInstaller {
+public class RefreshStrategyInstaller extends StrategyInstaller {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RefreshStrategyInstaller.class);
+    private static final Localizer _loc = Localizer.forPackage(RefreshStrategyInstaller.class);
 
     /**
      * Constructor; supply configuration.
@@ -52,17 +49,18 @@ public class RefreshStrategyInstaller
     @Override
     public void installStrategy(ClassMapping cls) {
         ClassStrategy strat = repos.namedStrategy(cls);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(cls, true);
+        }
         try {
             cls.setStrategy(strat, Boolean.TRUE);
         } catch (MetaDataException mde) {
             // if this is a custom strategy, don't attempt to override
-            if (isCustomStrategy(strat))
+            if (isCustomStrategy(strat)) {
                 throw mde;
+            }
 
-            repos.getLog().warn(_loc.get("fatal-change", cls,
-                mde.getMessage()));
+            repos.getLog().warn(_loc.get("fatal-change", cls, mde.getMessage()));
             cls.clearMapping();
             cls.setStrategy(repos.defaultStrategy(cls, true), Boolean.TRUE);
         }
@@ -72,67 +70,67 @@ public class RefreshStrategyInstaller
     @Override
     public void installStrategy(FieldMapping field) {
         FieldStrategy strategy = repos.namedStrategy(field, true);
-        if (strategy == null)
+        if (strategy == null) {
             strategy = repos.defaultStrategy(field, true, true);
+        }
         try {
             field.setStrategy(strategy, Boolean.TRUE);
         } catch (MetaDataException mde) {
             // if this is a custom strategy, don't override
-            if (isCustomStrategy(strategy))
+            if (isCustomStrategy(strategy)) {
                 throw mde;
+            }
 
-            repos.getLog().warn(_loc.get("fatal-change", field,
-                mde.getMessage()));
+            repos.getLog().warn(_loc.get("fatal-change", field, mde.getMessage()));
             field.clearMapping();
             field.setHandler(null);
             field.getKeyMapping().setHandler(null);
             field.getElementMapping().setHandler(null);
-            field.setStrategy(repos.defaultStrategy(field, true, true),
-                Boolean.TRUE);
+            field.setStrategy(repos.defaultStrategy(field, true, true), Boolean.TRUE);
         }
     }
 
     @Override
     public void installStrategy(Version version) {
         VersionStrategy strat = repos.namedStrategy(version);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(version, true);
+        }
         try {
             version.setStrategy(strat, Boolean.TRUE);
         } catch (MetaDataException mde) {
             // if this is a custom strategy, don't attempt to override
-            if (isCustomStrategy(strat))
+            if (isCustomStrategy(strat)) {
                 throw mde;
+            }
 
-            repos.getLog().warn(_loc.get("fatal-change", version,
-                mde.getMessage()));
+            repos.getLog().warn(_loc.get("fatal-change", version, mde.getMessage()));
             version.clearMapping();
-            version.setStrategy(repos.defaultStrategy(version, true),
-                Boolean.TRUE);
+            version.setStrategy(repos.defaultStrategy(version, true), Boolean.TRUE);
         }
     }
 
     @Override
     public void installStrategy(Discriminator discrim) {
         DiscriminatorStrategy strat = repos.namedStrategy(discrim);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(discrim, true);
+        }
         try {
             discrim.setStrategy(strat, Boolean.TRUE);
         } catch (MetaDataException mde) {
             // if this is a custom strategy, don't attempt to override
-            if (isCustomStrategy(strat))
+            if (isCustomStrategy(strat)) {
                 throw mde;
+            }
 
-            repos.getLog().warn(_loc.get("fatal-change", discrim,
-                mde.getMessage()));
+            repos.getLog().warn(_loc.get("fatal-change", discrim, mde.getMessage()));
 
             // retain old discriminator version, if any
             String val = discrim.getMappingInfo().getValue();
             discrim.clearMapping();
             discrim.getMappingInfo().setValue(val);
-            discrim.setStrategy(repos.defaultStrategy(discrim, true),
-                Boolean.TRUE);
+            discrim.setStrategy(repos.defaultStrategy(discrim, true), Boolean.TRUE);
         }
     }
 

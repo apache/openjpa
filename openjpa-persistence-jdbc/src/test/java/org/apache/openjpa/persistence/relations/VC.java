@@ -35,95 +35,92 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 import org.apache.openjpa.persistence.relations.VCS.VCSId;
 
 @Entity
-@Table(name="VC4_REL")
+@Table(name = "VC4_REL")
 @IdClass(VC.VCId.class)
-
 public class VC {
 
-	@Id
-	@Column(length = 64)
-	private String vcId;
+    @Id
+    @Column(length = 64)
+    private String vcId;
 
-	// @ManyToOne
-	// @ForeignKey
-	// private I i;
+    // @ManyToOne
+    // @ForeignKey
+    // private I i;
 
-	@ManyToOne
-	@ForeignKey
-	@Id
-	private VCS vcs;
+    @ManyToOne
+    @ForeignKey
+    @Id
+    private VCS vcs;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY,
-            mappedBy = "vc")
-	private Set<D> ds = new HashSet<>();
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "vc")
+    private Set<D> ds = new HashSet<>();
 
-	public VC() {
-	}
+    public VC() {}
 
-	public String getVcId() {
-		return vcId;
-	}
+    public String getVcId() {
+        return vcId;
+    }
 
-	public void setVcId(String vcId) {
-		this.vcId = vcId;
-	}
+    public void setVcId(String vcId) {
+        this.vcId = vcId;
+    }
 
-	public Set<D> getDs() {
-		return ds;
-	}
+    public Set<D> getDs() {
+        return ds;
+    }
 
-	public void setDs(Set<D> ds) {
-		this.ds = ds;
-	}
+    public void setDs(Set<D> ds) {
+        this.ds = ds;
+    }
 
-	public VCS getVcs() {
-		return vcs;
-	}
+    public VCS getVcs() {
+        return vcs;
+    }
 
-	public void setVcs(VCS vcs) {
-		this.vcs = vcs;
-	}
+    public void setVcs(VCS vcs) {
+        this.vcs = vcs;
+    }
 
-	public static class VCId {
-		private String vcId;
+    public static class VCId {
+        private String vcId;
 
-		private VCSId vcs;
+        private VCSId vcs;
 
-		public String getVcId() {
-			return vcId;
-		}
+        public String getVcId() {
+            return vcId;
+        }
 
-		public void setVcId(String vcId) {
-			this.vcId = vcId;
-		}
+        public void setVcId(String vcId) {
+            this.vcId = vcId;
+        }
 
-		public VCSId getVcs() {
-			return vcs;
-		}
+        public VCSId getVcs() {
+            return vcs;
+        }
 
-		public void setVcs(VCSId vcs) {
-			this.vcs = vcs;
-		}
+        public void setVcs(VCSId vcs) {
+            this.vcs = vcs;
+        }
 
-		@Override
-		public boolean equals(Object obj) {
-			if (this == obj)
-				return true;
-			if (obj == null || !(obj instanceof VCId))
-				return false;
-			VCId id = (VCId) obj;
-			return (this.getVcId() == id.getVcId() ||
-                (this.getVcId() == null &&
-                this.getVcId().equals(id.getVcId()))) &&
-			    (this.getVcs() == id.getVcs() ||
-                (this.getVcs() == null && this
-				.getVcs().equals(id.getVcs())));
-		}
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (obj == null || !(obj instanceof VCId)) {
+                return false;
+            }
+            VCId id = (VCId) obj;
+            return (this.getVcId() == id.getVcId()
+                            || (this.getVcId() == null && this.getVcId().equals(id.getVcId())))
+                    && (this.getVcs() == id.getVcs()
+                            || (this.getVcs() == null && this.getVcs().equals(id.getVcs())));
+        }
 
-		@Override
-		public int hashCode() {
+        @Override
+        public int hashCode() {
             return (this.getVcId() != null ? this.getVcId().hashCode() : 0)
                     ^ (this.getVcs() != null ? this.getVcs().hashCode() : 0);
-		}
-	}
+        }
+    }
 }

@@ -86,13 +86,15 @@ class TestQueryTimeoutClear extends SingleEMFTestCase {
             Query q = em.createQuery(JPQL);
             q.setTimeout(5000);
             q.setTimeout(null);
-            assertNull(q.getTimeout(),
-                "A cleared timeout must not report the previous value");
-            assertEquals(0, ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
-                "A cleared query must use what it inherits");
-            assertEquals(em.getFetchPlan().getQueryTimeout(),
-                ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
-                "The query must fall back to what it inherits");
+            assertNull(q.getTimeout(), "A cleared timeout must not report the previous value");
+            assertEquals(
+                    0,
+                    ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
+                    "A cleared query must use what it inherits");
+            assertEquals(
+                    em.getFetchPlan().getQueryTimeout(),
+                    ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
+                    "The query must fall back to what it inherits");
         } finally {
             em.close();
         }
@@ -108,11 +110,11 @@ class TestQueryTimeoutClear extends SingleEMFTestCase {
             assertEquals(Integer.valueOf(5000), q.getTimeout());
 
             q.setTimeout(null);
-            assertNull(q.getTimeout(),
-                "Nothing is set on the query after a clear");
-            assertEquals(9000, ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
-                "Clearing must restore the entity manager's timeout, "
-                + "not the configuration default");
+            assertNull(q.getTimeout(), "Nothing is set on the query after a clear");
+            assertEquals(
+                    9000,
+                    ((OpenJPAQuery<?>) q).getFetchPlan().getQueryTimeout(),
+                    "Clearing must restore the entity manager's timeout, " + "not the configuration default");
         } finally {
             em.close();
         }

@@ -39,7 +39,10 @@ public class AllFieldTypes implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static enum EnumType {Value1, Value2}
+    public enum EnumType {
+        Value1,
+        Value2
+    }
 
     // @Basic types
     private short shortField;
@@ -83,6 +86,7 @@ public class AllFieldTypes implements Serializable {
     // one-to-one and one-to-many relations to self
     @OneToOne
     private AllFieldTypes selfOneOne;
+
     @OneToMany
     private List<AllFieldTypes> selfOneMany = new ArrayList<>();
 
@@ -366,4 +370,3 @@ public class AllFieldTypes implements Serializable {
         this.selfOneMany = selfOneMany;
     }
 }
-

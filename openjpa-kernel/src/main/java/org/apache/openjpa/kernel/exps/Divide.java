@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Divide
-    extends MathVal {
+class Divide extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,4 +41,3 @@ class Divide
         return Filters.divide(o1, c1, o2, c2);
     }
 }
-

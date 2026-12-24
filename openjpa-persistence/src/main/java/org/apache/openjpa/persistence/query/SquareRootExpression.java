@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class SquareRootExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public SquareRootExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.SQRT);
-	}
+        super(op, UnaryFunctionalOperator.SQRT);
+    }
 }

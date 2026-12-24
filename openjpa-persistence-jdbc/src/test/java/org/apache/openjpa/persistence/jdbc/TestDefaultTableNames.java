@@ -44,8 +44,7 @@ class TestDefaultTableNames {
      * The described type of the mapping, whose type alias is set to the entity
      * name under test.
      */
-    public static class Holder {
-    }
+    public static class Holder {}
 
     private PersistenceMappingDefaults defaults;
     private ClassMapping cls;
@@ -113,8 +112,7 @@ class TestDefaultTableNames {
 
     @Test
     void otherDictionaries() {
-        for (String dictionary : List.of("db2", "h2", "hsql", "mariadb", "mysql", "oracle", "postgres",
-                "sqlserver")) {
+        for (String dictionary : List.of("db2", "h2", "hsql", "mariadb", "mysql", "oracle", "postgres", "sqlserver")) {
             setUp(dictionary);
             for (String name : List.of("Window", "Order", "User", "Session", "Person")) {
                 assertEquals(name, getTableNames(name).get(0), dictionary);

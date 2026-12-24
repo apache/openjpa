@@ -38,8 +38,7 @@ class TestSerialization extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(Person.class, Employee.class, DROP_TABLES, "openjpa.DetachState",
-                "fgs(DetachedStateField=true)");
+        setUp(Person.class, Employee.class, DROP_TABLES, "openjpa.DetachState", "fgs(DetachedStateField=true)");
     }
 
     /**
@@ -96,8 +95,7 @@ class TestSerialization extends SingleEMFTestCase {
             oos = new ObjectOutputStream(baos);
             oos.writeObject(orig);
 
-            ByteArrayInputStream bais = new ByteArrayInputStream(baos
-                    .toByteArray());
+            ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
             ois = new ObjectInputStream(bais);
 
             deserialized = ois.readObject();

@@ -66,8 +66,8 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
     public void encode(Object obj, JPAServletContext ctx) {
         if (obj instanceof OpenJPAStateManager) {
             try {
-                JSON result = encodeManagedInstance((OpenJPAStateManager)obj,
-                    ctx.getPersistenceContext().getMetamodel());
+                JSON result = encodeManagedInstance(
+                        (OpenJPAStateManager) obj, ctx.getPersistenceContext().getMetamodel());
                 PrintWriter writer = ctx.getResponse().getWriter();
                 writer.println(result.toString());
             } catch (Exception e) {
@@ -80,9 +80,15 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
     }
 
     @Override
-    public JSON writeOut(Collection<OpenJPAStateManager> sms, Metamodel model, String title, String desc,
-        String uri, OutputStream out) throws IOException {
-        JSON json = encode(sms,model);
+    public JSON writeOut(
+            Collection<OpenJPAStateManager> sms,
+            Metamodel model,
+            String title,
+            String desc,
+            String uri,
+            OutputStream out)
+            throws IOException {
+        JSON json = encode(sms, model);
         out.write(json.toString().getBytes());
         return json;
     }
@@ -110,7 +116,6 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
         return result;
     }
 
-
     /**
      * Encodes the closure of a persistent instance into a XML element.
      *
@@ -121,8 +126,12 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
      *
      * @return the new element. The element has been appended as a child to the given parent in this method.
      */
-    private JSONObject encodeManagedInstance(final OpenJPAStateManager sm, final Set<OpenJPAStateManager> visited,
-        int indent, boolean indentPara, Metamodel model) {
+    private JSONObject encodeManagedInstance(
+            final OpenJPAStateManager sm,
+            final Set<OpenJPAStateManager> visited,
+            int indent,
+            boolean indentPara,
+            Metamodel model) {
         if (visited == null) {
             throw new IllegalArgumentException("null closure for encoder");
         }
@@ -131,19 +140,20 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
         }
 
         boolean ref = !visited.add(sm);
-        JSONObject root =  new JSONObject(typeOf(sm), sm.getObjectId(), ref);
+        JSONObject root = new JSONObject(typeOf(sm), sm.getObjectId(), ref);
         if (ref) {
             return root;
         }
 
         BitSet loaded = sm.getLoaded();
-        StoreContext ctx = (StoreContext)sm.getGenericContext();
+        StoreContext ctx = (StoreContext) sm.getGenericContext();
         List<Attribute<?, ?>> attrs = MetamodelHelper.getAttributesInOrder(sm.getMetaData(), model);
 
         for (Attribute<?, ?> attr : attrs) {
             FieldMetaData fmd = ((Members.Member<?, ?>) attr).fmd;
-            if (!loaded.get(fmd.getIndex()))
+            if (!loaded.get(fmd.getIndex())) {
                 continue;
+            }
             Object value = sm.fetch(fmd.getIndex());
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.BOOLEAN:
@@ -179,17 +189,17 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
                 case JavaTypes.PC:
                     if (value == null) {
                         root.set(fmd.getName(), null);
-                    }
-                    else {
-                        root.set(fmd.getName(), encodeManagedInstance(ctx.getStateManager(value), visited,
-                                indent + 1, false, model));
+                    } else {
+                        root.set(
+                                fmd.getName(),
+                                encodeManagedInstance(ctx.getStateManager(value), visited, indent + 1, false, model));
                     }
                     break;
 
                 case JavaTypes.ARRAY:
                     Object[] values = (Object[]) value;
                     value = Arrays.asList(values);
-                    // no break;
+                // no break;
                 case JavaTypes.COLLECTION:
                     if (value == null) {
                         root.set(fmd.getName(), null);
@@ -205,14 +215,12 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
                     for (Object o : members) {
                         if (o == null) {
                             array.add(null);
-                        }
-                        else {
+                        } else {
                             if (basic) {
                                 array.add(o);
-                            }
-                            else {
-                                array.add(encodeManagedInstance(ctx.getStateManager(o), visited, indent + 1, true,
-                                        model));
+                            } else {
+                                array.add(encodeManagedInstance(
+                                        ctx.getStateManager(o), visited, indent + 1, true, model));
                             }
                         }
                     }
@@ -238,8 +246,8 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
                             k = encodeManagedInstance(ctx.getStateManager(k), visited, indent + 1, true, model);
                         }
                         if (!basicValue) {
-                            v = encodeManagedInstance(ctx.getStateManager(e.getValue()), visited,
-                                    indent + 1, false, model);
+                            v = encodeManagedInstance(
+                                    ctx.getStateManager(e.getValue()), visited, indent + 1, false, model);
                         }
                         map.put(k, v);
                     }
@@ -259,11 +267,9 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
         return root;
     }
 
-
     String typeOf(OpenJPAStateManager sm) {
         return sm.getMetaData().getDescribedType().getSimpleName();
     }
-
 
     /**
      * Convert the given stream (either an InutStream or a Reader) to a String
@@ -274,15 +280,15 @@ public class JSONObjectFormatter implements ObjectFormatter<JSON> {
     String streamToString(Object value) {
         Reader reader = null;
         if (value instanceof InputStream) {
-            reader = new BufferedReader(new InputStreamReader((InputStream)value));
+            reader = new BufferedReader(new InputStreamReader((InputStream) value));
         } else if (value instanceof Reader) {
-            reader = (Reader)value;
+            reader = (Reader) value;
         } else {
             throw new RuntimeException();
         }
         CharArrayWriter writer = new CharArrayWriter();
         try {
-            for (int c; (c = reader.read()) != -1;) {
+            for (int c; (c = reader.read()) != -1; ) {
                 writer.write(c);
             }
         } catch (IOException ex) {

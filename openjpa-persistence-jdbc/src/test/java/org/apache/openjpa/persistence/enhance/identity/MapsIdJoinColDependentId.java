@@ -32,8 +32,7 @@ public class MapsIdJoinColDependentId {
 
     private long empPK;
 
-    public MapsIdJoinColDependentId() {
-    }
+    public MapsIdJoinColDependentId() {}
 
     public MapsIdJoinColDependentId(String name, long empPK) {
         this.name = name;

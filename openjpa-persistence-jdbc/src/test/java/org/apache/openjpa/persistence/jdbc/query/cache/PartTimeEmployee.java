@@ -25,14 +25,14 @@ import jakarta.persistence.Entity;
 @Entity
 @DiscriminatorValue("P")
 public class PartTimeEmployee extends Employee {
-	@Column(name = "wage")
-	private double hourlyWage;
+    @Column(name = "wage")
+    private double hourlyWage;
 
-	public double getHourlyWage() {
-		return hourlyWage;
-	}
+    public double getHourlyWage() {
+        return hourlyWage;
+    }
 
-	public void setHourlyWage(double hourlyWage) {
-		this.hourlyWage = hourlyWage;
-	}
+    public void setHourlyWage(double hourlyWage) {
+        this.hourlyWage = hourlyWage;
+    }
 }

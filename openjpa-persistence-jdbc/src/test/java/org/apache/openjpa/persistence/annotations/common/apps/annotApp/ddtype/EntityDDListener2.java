@@ -18,17 +18,14 @@
  */
 package org.apache.openjpa.persistence.annotations.common.apps.annotApp.ddtype;
 
-public class EntityDDListener2
-{
-	public void verifyPreUpdate(Object lcd)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def2-verifypru");
-	}
+public class EntityDDListener2 {
+    public void verifyPreUpdate(Object lcd) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def2-verifypru");
+    }
 
-	public void verifyPostLoad(Object lcd)
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("def2-verifypol");
-	}
+    public void verifyPostLoad(Object lcd) {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("def2-verifypol");
+    }
 }

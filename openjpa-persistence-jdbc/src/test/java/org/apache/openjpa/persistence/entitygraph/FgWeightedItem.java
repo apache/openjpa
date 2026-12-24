@@ -57,6 +57,11 @@ public class FgWeightedItem extends FgItem {
         this.approver = approver;
     }
 
-    public String getNote() { return note; }
-    public FgCustomer getApprover() { return approver; }
+    public String getNote() {
+        return note;
+    }
+
+    public FgCustomer getApprover() {
+        return approver;
+    }
 }

@@ -101,5 +101,4 @@ public class BlobColumnEntity {
     public void setDefinedLob(byte[] definedLob) {
         this.definedLob = definedLob;
     }
-
 }

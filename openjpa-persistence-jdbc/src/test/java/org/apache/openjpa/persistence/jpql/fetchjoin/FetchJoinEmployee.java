@@ -32,8 +32,7 @@ public class FetchJoinEmployee {
     @ManyToOne
     private FetchJoinDepartment department;
 
-    public FetchJoinEmployee() {
-    }
+    public FetchJoinEmployee() {}
 
     public FetchJoinEmployee(int id, String lastName, FetchJoinDepartment department) {
         this.id = id;

@@ -28,8 +28,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_PSN")
-
+@Table(name = "CR_PSN")
 public class Person {
     @Id
     @GeneratedValue
@@ -37,17 +36,17 @@ public class Person {
 
     private String name;
 
-	@ElementCollection
-	@CollectionTable(name="CR_PSN_NICKNAMES")
-	private Set<String> nickNames;
+    @ElementCollection
+    @CollectionTable(name = "CR_PSN_NICKNAMES")
+    private Set<String> nickNames;
 
-	protected Person() {
-	    this("?");
-	}
+    protected Person() {
+        this("?");
+    }
 
-	public Person(String name) {
-	    setName(name);
-	}
+    public Person(String name) {
+        setName(name);
+    }
 
     public int getId() {
         return id;

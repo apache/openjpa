@@ -28,8 +28,7 @@ import org.apache.openjpa.meta.Order;
  *
  * @author Abe White
  */
-interface JDBCOrder
-    extends Order {
+interface JDBCOrder extends Order {
 
     /**
      * Whether the value is a member of the field's related type, rather than
@@ -46,5 +45,4 @@ interface JDBCOrder
     void order(Select sel, ClassMapping elem, Joins joins);
 
     DBIdentifier getIdentifier();
-
 }

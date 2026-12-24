@@ -29,8 +29,7 @@ import org.apache.openjpa.kernel.DelegatingExtent;
  * @author Abe White
  * @since 0.4.1
  */
-public class ExtentImpl<T>
-    implements Extent<T> {
+public class ExtentImpl<T> implements Extent<T> {
 
     private final EntityManagerImpl _em;
     private final DelegatingExtent _extent;
@@ -41,8 +40,7 @@ public class ExtentImpl<T>
      */
     public ExtentImpl(EntityManagerImpl em, org.apache.openjpa.kernel.Extent<T> extent) {
         _em = em;
-        _extent = new DelegatingExtent(extent,
-            PersistenceExceptions.getRollbackTranslator(em));
+        _extent = new DelegatingExtent(extent, PersistenceExceptions.getRollbackTranslator(em));
     }
 
     /**
@@ -73,10 +71,10 @@ public class ExtentImpl<T>
         _em.assertNotCloseInvoked();
         _extent.lock();
         try {
-            if (_fetch == null)
-                _fetch = ((EntityManagerFactoryImpl) _em.
-                    getEntityManagerFactory()).toFetchPlan(_extent.getBroker(),
-                    _extent.getFetchConfiguration());
+            if (_fetch == null) {
+                _fetch = ((EntityManagerFactoryImpl) _em.getEntityManagerFactory())
+                        .toFetchPlan(_extent.getBroker(), _extent.getFetchConfiguration());
+            }
             return _fetch;
         } finally {
             _extent.unlock();
@@ -113,18 +111,21 @@ public class ExtentImpl<T>
 
     @Override
     public int hashCode() {
-        return ((_extent == null) ? 0  : _extent.hashCode());
+        return ((_extent == null) ? 0 : _extent.hashCode());
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_extent == null)
-        	return false;
+        }
+        if (_extent == null) {
+            return false;
+        }
 
         return _extent.equals(((ExtentImpl) other)._extent);
-	}
+    }
 }

@@ -39,17 +39,12 @@ public class CalendarFields {
 
     private Calendar unassigned;
     private Calendar gmt = Calendar.getInstance(TimeZone.getTimeZone("GMT"));
-    private Calendar pacific =
-        Calendar.getInstance(TimeZone.getTimeZone("US/Pacific"));
-    private Calendar newYork =
-        Calendar.getInstance(TimeZone.getTimeZone("America/New_York"));
-    private Calendar berlin =
-        Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
-    private Calendar singapore =
-        Calendar.getInstance(TimeZone.getTimeZone("Asia/Singapore"));
+    private Calendar pacific = Calendar.getInstance(TimeZone.getTimeZone("US/Pacific"));
+    private Calendar newYork = Calendar.getInstance(TimeZone.getTimeZone("America/New_York"));
+    private Calendar berlin = Calendar.getInstance(TimeZone.getTimeZone("Europe/Berlin"));
+    private Calendar singapore = Calendar.getInstance(TimeZone.getTimeZone("Asia/Singapore"));
 
-    public CalendarFields() {
-    }
+    public CalendarFields() {}
 
     public void setGmt(Calendar gmt) {
         this.gmt = gmt;
@@ -100,13 +95,10 @@ public class CalendarFields {
     }
 
     public List getCalendars() {
-        return Arrays.asList(new Calendar[]{
-            unassigned, gmt, pacific, newYork, berlin, singapore
-        });
+        return Arrays.asList(new Calendar[] {unassigned, gmt, pacific, newYork, berlin, singapore});
     }
 
     public int getId() {
         return id;
     }
 }
-

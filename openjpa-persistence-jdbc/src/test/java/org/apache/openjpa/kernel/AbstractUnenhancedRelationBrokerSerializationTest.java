@@ -27,8 +27,7 @@ import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.util.ImplHelper;
 import org.junit.jupiter.api.Test;
 
-public abstract class AbstractUnenhancedRelationBrokerSerializationTest<T>
-    extends AbstractBrokerSerializationTest<T> {
+public abstract class AbstractUnenhancedRelationBrokerSerializationTest<T> extends AbstractBrokerSerializationTest<T> {
 
     @Test
     void newUnenhancedSMsRegisteredGlobally() {
@@ -42,12 +41,11 @@ public abstract class AbstractUnenhancedRelationBrokerSerializationTest<T>
 
             for (Object o : em2.getManagedObjects()) {
                 assertFalse(o instanceof PersistenceCapable);
-                assertNotNull(ImplHelper.toPersistenceCapable(o,
-                    emf.getConfiguration()));
-                if (o instanceof UnenhancedSubtype)
+                assertNotNull(ImplHelper.toPersistenceCapable(o, emf.getConfiguration()));
+                if (o instanceof UnenhancedSubtype) {
                     assertNotNull(ImplHelper.toPersistenceCapable(
-                        ((UnenhancedSubtype) o).getRelated(),
-                            emf.getConfiguration()));
+                            ((UnenhancedSubtype) o).getRelated(), emf.getConfiguration()));
+                }
             }
         } finally {
             close(em);

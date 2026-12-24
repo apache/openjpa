@@ -83,7 +83,6 @@ public interface Graph<E> extends Set<E> {
      */
     Set<E> getTargets(E source);
 
-
     /**
      * Gets the source nodes that are directly connected to the given target node.
      *
@@ -96,12 +95,12 @@ public interface Graph<E> extends Set<E> {
      * @param <V>
      * @param source
      */
-    <V extends E> Set<Relation<V,E>> getRelationsFrom(V source);
+    <V extends E> Set<Relation<V, E>> getRelationsFrom(V source);
 
     /**
      * Gets all the relations terminating on the given target.
      * @param <V>
      * @param target
      */
-    <V extends E> Set<Relation<E,V>> getRelationsTo(V target);
+    <V extends E> Set<Relation<E, V>> getRelationsTo(V target);
 }

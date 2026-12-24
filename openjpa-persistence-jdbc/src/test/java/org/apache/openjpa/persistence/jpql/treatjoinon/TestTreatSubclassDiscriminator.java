@@ -37,8 +37,7 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TProduct.class, TSoftwareProduct.class, TGameProduct.class,
-            TLineItem.class, TOrder.class, DROP_TABLES);
+        setUp(TProduct.class, TSoftwareProduct.class, TGameProduct.class, TLineItem.class, TOrder.class, DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -61,7 +60,7 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
             TOrder order = new TOrder();
             em.persist(order);
 
-            for (TProduct p : new TProduct[] { hw, sw, game }) {
+            for (TProduct p : new TProduct[] {hw, sw, game}) {
                 TLineItem li = new TLineItem();
                 li.setQuantity(1);
                 li.setProduct(p);
@@ -77,8 +76,8 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatJoinIncludesSubclasses() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s",
-                String.class).getResultList();
+                            "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s", String.class)
+                    .getResultList();
             Collections.sort(results);
             assertEquals(List.of("Game", "Software"), results);
         }
@@ -88,8 +87,8 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatJoinLeafClass() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TGameProduct) s",
-                String.class).getResultList();
+                            "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TGameProduct) s", String.class)
+                    .getResultList();
             assertEquals(List.of("Game"), results);
         }
     }
@@ -98,8 +97,8 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatInWhereExclusiveProperty() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT p.name FROM TProduct p WHERE TREAT(p AS TGameProduct).genre = 'FPS'",
-                String.class).getResultList();
+                            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TGameProduct).genre = 'FPS'", String.class)
+                    .getResultList();
             assertEquals(List.of("Game"), results);
         }
     }
@@ -108,8 +107,9 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatInWhereCommonProperty() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT p.name FROM TProduct p WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0",
-                String.class).getResultList();
+                            "SELECT p.name FROM TProduct p WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("Game"), results);
         }
     }
@@ -118,9 +118,10 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatInWhereRestrictsOnlyItsPredicate() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT p.name FROM TProduct p "
-                    + "WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0 OR p.name = 'Hardware'",
-                String.class).getResultList();
+                            "SELECT p.name FROM TProduct p "
+                                    + "WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0 OR p.name = 'Hardware'",
+                            String.class)
+                    .getResultList();
             Collections.sort(results);
             assertEquals(List.of("Game", "Hardware"), results);
         }
@@ -130,9 +131,10 @@ class TestTreatSubclassDiscriminator extends SQLListenerTestCase {
     void treatInWhereOnJoinVariable() {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> results = em.createQuery(
-                "SELECT p.name FROM TLineItem l JOIN l.product p "
-                    + "WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0",
-                String.class).getResultList();
+                            "SELECT p.name FROM TLineItem l JOIN l.product p "
+                                    + "WHERE TREAT(p AS TGameProduct).revisionNumber = 2.0",
+                            String.class)
+                    .getResultList();
             assertEquals(List.of("Game"), results);
         }
     }

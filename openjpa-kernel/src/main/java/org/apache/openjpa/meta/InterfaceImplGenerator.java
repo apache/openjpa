@@ -52,9 +52,8 @@ class InterfaceImplGenerator {
     private static final String POSTFIX = "openjpaimpl";
 
     private final MetaDataRepository _repos;
-    private final Map<Class<?>,Class<?>> _impls = new WeakHashMap<>();
+    private final Map<Class<?>, Class<?>> _impls = new WeakHashMap<>();
     private final EnhancementProject _project = new EnhancementProject();
-
 
     /**
      * Constructor.  Supply repository.
@@ -72,8 +71,9 @@ class InterfaceImplGenerator {
 
         // check cache.
         Class<?> impl = _impls.get(iface);
-        if (impl != null)
+        if (impl != null) {
             return impl;
+        }
 
         // distinct temp project / loader for enhancing
         EnhancementProject _enhProject = new EnhancementProject();
@@ -109,9 +109,9 @@ class InterfaceImplGenerator {
         PCEnhancer enhancer = new PCEnhancer(_repos, bcEnh, meta);
 
         int result = enhancer.run();
-        if (result != PCEnhancer.ENHANCE_PC)
-            throw new InternalException(_loc.get("interface-badenhance",
-                iface)).setFatal(true);
+        if (result != PCEnhancer.ENHANCE_PC) {
+            throw new InternalException(_loc.get("interface-badenhance", iface)).setFatal(true);
+        }
         try {
             // load the Class<?> for real.
             EnhancementProject finalProject = new EnhancementProject();
@@ -125,7 +125,7 @@ class InterfaceImplGenerator {
             impl = Class.forName(pcClassName, true, finalLoader);
 
         } catch (Throwable t) {
-            //X throw new InternalException(_loc.get("interface-load2", iface, enhLoader), t).setFatal(true);
+            // X throw new InternalException(_loc.get("interface-load2", iface, enhLoader), t).setFatal(true);
             throw new InternalException(_loc.get("interface-load2", iface, loader), t).setFatal(true);
         }
         // cache the generated impl.
@@ -137,7 +137,7 @@ class InterfaceImplGenerator {
      * Add bean getters and setters, also recording seen methods
      * into the given set.
      */
-    private void addField (ClassNodeTracker cnt, Class<?> iface, FieldMetaData fmd, Set<Method> methods) {
+    private void addField(ClassNodeTracker cnt, Class<?> iface, FieldMetaData fmd, Set<Method> methods) {
         final ClassNode classNode = cnt.getClassNode();
         String fieldName = fmd.getName();
         Class<?> type = fmd.getDeclaredType();
@@ -146,10 +146,8 @@ class InterfaceImplGenerator {
 
         // getter
         String getterName = (isGetter(iface, fmd) ? "get" : "is") + StringUtil.capitalize(fieldName);
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         getterName,
-                                         Type.getMethodDescriptor(Type.getType(type)),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC, getterName, Type.getMethodDescriptor(Type.getType(type)), null, null);
         classNode.methods.add(meth);
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         meth.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, fieldName, Type.getDescriptor(type)));
@@ -158,10 +156,12 @@ class InterfaceImplGenerator {
 
         // setter
         String setterName = "set" + StringUtil.capitalize(fieldName);
-        meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                              setterName,
-                              Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(type)),
-                              null, null);
+        meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                setterName,
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(type)),
+                null,
+                null);
         classNode.methods.add(meth);
         meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         meth.instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(type), 1)); // 1st parameter
@@ -176,17 +176,15 @@ class InterfaceImplGenerator {
     private void invalidateNonBeanMethods(ClassNodeTracker cnt, Class<?> iface, Set<Method> methods) {
         Method[] meths = iface.getDeclaredMethods();
 
-
-        Class<?> unimplementedExceptionType = _repos.getMetaDataFactory().getDefaults().getUnimplementedExceptionType();
+        Class<?> unimplementedExceptionType =
+                _repos.getMetaDataFactory().getDefaults().getUnimplementedExceptionType();
 
         for (Method method : meths) {
             if (methods.contains(method)) {
                 continue;
             }
-            MethodNode methodNode = new MethodNode(Opcodes.ACC_PUBLIC,
-                                                   method.getName(),
-                                                   Type.getMethodDescriptor(method),
-                                                   null, null);
+            MethodNode methodNode =
+                    new MethodNode(Opcodes.ACC_PUBLIC, method.getName(), Type.getMethodDescriptor(method), null, null);
             methodNode.instructions.add(AsmHelper.throwException(unimplementedExceptionType));
             cnt.getClassNode().methods.add(methodNode);
         }
@@ -205,32 +203,34 @@ class InterfaceImplGenerator {
      */
     private static Method getMethodSafe(Class<?> iface, String name, Class<?> arg) {
         try {
-        	return iface.getDeclaredMethod(name, arg == null ? null : new Class[] {arg});
+            return iface.getDeclaredMethod(name, arg == null ? null : new Class[] {arg});
         } catch (NoSuchMethodException e) {
-            throw new InternalException (_loc.get ("interface-mismatch", name));
+            throw new InternalException(_loc.get("interface-mismatch", name));
         }
     }
 
     private static boolean isGetter(Class<?> iface, FieldMetaData fmd) {
-        if (fmd.getType() != boolean.class && fmd.getType() != Boolean.class)
+        if (fmd.getType() != boolean.class && fmd.getType() != Boolean.class) {
             return true;
+        }
         try {
-        	Method meth = iface.getDeclaredMethod("is" + StringUtil.capitalize(fmd.getName()), (Class[]) null);
+            Method meth = iface.getDeclaredMethod("is" + StringUtil.capitalize(fmd.getName()), (Class[]) null);
             return meth == null;
-        } catch (NoSuchMethodException e) {}
+        } catch (NoSuchMethodException e) {
+        }
         return true;
     }
 
     boolean isImplType(Class<?> cls) {
-        return (cls.getName().endsWith(POSTFIX)
-            && cls.getName().indexOf('$') != -1);
+        return (cls.getName().endsWith(POSTFIX) && cls.getName().indexOf('$') != -1);
     }
 
     public Class<?> toManagedInterface(Class<?> cls) {
         Class<?>[] ifaces = cls.getInterfaces();
         for (Class<?> iface : ifaces) {
-            if (_impls.get(iface) == cls)
+            if (_impls.get(iface) == cls) {
                 return iface;
+            }
         }
         throw new IllegalArgumentException(cls.getName());
     }

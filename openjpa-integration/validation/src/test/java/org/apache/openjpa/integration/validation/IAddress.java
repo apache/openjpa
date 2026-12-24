@@ -22,18 +22,27 @@ import jakarta.validation.constraints.NotNull;
 
 public interface IAddress {
 
-    @NotNull String getStreetAddress();
+    @NotNull
+    String getStreetAddress();
+
     void setStreetAddress(String streetAddress);
 
-    @NotNull String getCity();
+    @NotNull
+    String getCity();
+
     void setCity(String city);
 
-    @NotNull String getState();
+    @NotNull
+    String getState();
+
     void setState(String state);
 
-    @NotNull String getPostalCode();
+    @NotNull
+    String getPostalCode();
+
     void setPostalCode(String postalCode);
 
     String getPhoneNumber();
+
     void setPhoneNumber(String phoneNumber);
 }

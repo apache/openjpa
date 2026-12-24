@@ -76,8 +76,7 @@ public class ApplicationIdTool {
     private static final String TOKENIZER_CUSTOM = "Tokenizer";
     private static final String TOKENIZER_STD = "StringTokenizer";
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ApplicationIdTool.class);
+    private static final Localizer _loc = Localizer.forPackage(ApplicationIdTool.class);
 
     private final Log _log;
     private final Class _type;
@@ -105,8 +104,7 @@ public class ApplicationIdTool {
         loadObjectIds(repos, true);
         _meta = repos.getMetaData(type, null, false);
         if (_meta != null) {
-            _abstract = Modifier.isAbstract(_meta.getDescribedType().
-                getModifiers());
+            _abstract = Modifier.isAbstract(_meta.getDescribedType().getModifiers());
             _fields = getDeclaredPrimaryKeyFields(_meta);
         }
     }
@@ -121,8 +119,7 @@ public class ApplicationIdTool {
         _type = type;
         _meta = meta;
         if (_meta != null) {
-            _abstract = Modifier.isAbstract(_meta.getDescribedType().
-                getModifiers());
+            _abstract = Modifier.isAbstract(_meta.getDescribedType().getModifiers());
             _fields = getDeclaredPrimaryKeyFields(_meta);
         }
     }
@@ -130,18 +127,20 @@ public class ApplicationIdTool {
     /**
      * Return metadata for primary key fields declared in the given class.
      */
-    private static FieldMetaData[] getDeclaredPrimaryKeyFields
-        (ClassMetaData meta) {
-        if (meta.getPCSuperclass() == null)
+    private static FieldMetaData[] getDeclaredPrimaryKeyFields(ClassMetaData meta) {
+        if (meta.getPCSuperclass() == null) {
             return meta.getPrimaryKeyFields();
+        }
 
         // remove the primary key fields that are not declared
         // in the current class
         FieldMetaData[] fields = meta.getPrimaryKeyFields();
         List decs = new ArrayList(fields.length);
-        for (FieldMetaData field : fields)
-            if (field.getDeclaringType() == meta.getDescribedType())
+        for (FieldMetaData field : fields) {
+            if (field.getDeclaringType() == meta.getDescribedType()) {
                 decs.add(field);
+            }
+        }
         return (FieldMetaData[]) decs.toArray(new FieldMetaData[decs.size()]);
     }
 
@@ -259,13 +258,15 @@ public class ApplicationIdTool {
      * Returns the short class name for the object id class.
      */
     private String getClassName() {
-        if (_meta.isOpenJPAIdentity())
+        if (_meta.isOpenJPAIdentity()) {
             return null;
+        }
 
         // convert from SomeClass$ID to ID
         String className = ClassUtil.getClassName(_meta.getObjectIdType());
-        if (isInnerClass())
+        if (isInnerClass()) {
             className = className.substring(className.lastIndexOf('$') + 1);
+        }
         return className;
     }
 
@@ -274,19 +275,20 @@ public class ApplicationIdTool {
      * false if the class is invalid.
      */
     public boolean run() {
-        if (_log.isInfoEnabled())
+        if (_log.isInfoEnabled()) {
             _log.info(_loc.get("appid-start", _type));
+        }
 
         // ensure that this type is a candidate for application identity
-        if (_meta == null
-            || _meta.getIdentityType() != ClassMetaData.ID_APPLICATION
-            || _meta.isOpenJPAIdentity()) {
-            if (!_ignore)
+        if (_meta == null || _meta.getIdentityType() != ClassMetaData.ID_APPLICATION || _meta.isOpenJPAIdentity()) {
+            if (!_ignore) {
                 throw new UserException(_loc.get("appid-invalid", _type));
+            }
 
             // else just warn
-            if (_log.isWarnEnabled())
+            if (_log.isWarnEnabled()) {
                 _log.warn(_loc.get("appid-warn", _type));
+            }
             return false;
         }
 
@@ -298,29 +300,32 @@ public class ApplicationIdTool {
             superOidClass = _meta.getPCSuperclassMetaData().getObjectIdType();
             if (oidClass == null || oidClass.equals(superOidClass)) {
                 // just warn
-                if (_log.isWarnEnabled())
+                if (_log.isWarnEnabled()) {
                     _log.warn(_loc.get("appid-warn", _type));
+                }
                 return false;
             }
         }
 
         // ensure that an id class is declared
-        if (oidClass == null)
-            throw new UserException(_loc.get("no-id-class", _type)).
-                setFatal(true);
+        if (oidClass == null) {
+            throw new UserException(_loc.get("no-id-class", _type)).setFatal(true);
+        }
 
         // ensure there is at least one pk field if we are
         // non-absract, and see if we have any byte[]
         boolean bytes = false;
-        for (int i = 0; !bytes && i < _fields.length; i++)
+        for (int i = 0; !bytes && i < _fields.length; i++) {
             bytes = _fields[i].getDeclaredType() == byte[].class;
+        }
 
         // collect info on id type
         String className = getClassName();
         String packageName = ClassUtil.getPackageName(oidClass);
         String packageDec = "";
-        if (packageName.length() > 0)
+        if (packageName.length() > 0) {
             packageDec = "package " + packageName + ";";
+        }
 
         String imports = getImports();
         String fieldDecs = getFieldDeclarations();
@@ -333,85 +338,120 @@ public class ApplicationIdTool {
 
         // build the java code
         CodeFormat code = newCodeFormat();
-        if (!isInnerClass() && packageDec.length() > 0)
+        if (!isInnerClass() && packageDec.length() > 0) {
             code.append(packageDec).afterSection();
+        }
 
-        if (!isInnerClass() && imports.length() > 0)
+        if (!isInnerClass() && imports.length() > 0) {
             code.append(imports).afterSection();
+        }
 
-        code.append("/**").endl().
-            append(" * ").
-            append(_loc.get("appid-comment-for", _type.getName())).
-            endl().
-            append(" *").endl().
-            append(" * ").append(_loc.get("appid-comment-gen")).endl().
-            append(" * ").append(getClass().getName()).endl().
-            append(" */").endl();
+        code.append("/**")
+                .endl()
+                .append(" * ")
+                .append(_loc.get("appid-comment-for", _type.getName()))
+                .endl()
+                .append(" *")
+                .endl()
+                .append(" * ")
+                .append(_loc.get("appid-comment-gen"))
+                .endl()
+                .append(" * ")
+                .append(getClass().getName())
+                .endl()
+                .append(" */")
+                .endl();
         code.append("public ");
-        if (isInnerClass())
+        if (isInnerClass()) {
             code.append("static ");
+        }
         code.append("class ").append(className);
-        if (code.getBraceOnSameLine())
+        if (code.getBraceOnSameLine()) {
             code.append(" ");
-        else
+        } else {
             code.endl().tab();
+        }
 
         if (superOidClass != null) {
             code.append("extends " + ClassUtil.getClassName(superOidClass));
-            if (code.getBraceOnSameLine())
+            if (code.getBraceOnSameLine()) {
                 code.append(" ");
-            else
+            } else {
                 code.endl().tab();
+            }
         }
         code.append("implements Serializable").openBrace(1).endl();
 
         // if we use a byte array we need a static array for encoding to string
         if (bytes) {
-            code.tab().append("private static final char[] HEX = ").
-                append("new char[] {").endl();
-            code.tab(2).append("'0', '1', '2', '3', '4', '5', '6', '7',").
-                endl();
-            code.tab(2).append("'8', '9', 'A', 'B', 'C', 'D', 'E', 'F'").
-                endl();
+            code.tab()
+                    .append("private static final char[] HEX = ")
+                    .append("new char[] {")
+                    .endl();
+            code.tab(2).append("'0', '1', '2', '3', '4', '5', '6', '7',").endl();
+            code.tab(2).append("'8', '9', 'A', 'B', 'C', 'D', 'E', 'F'").endl();
             code.tab().append("};").endl(2);
         }
 
         // static block to register class
         code.tab().append("static").openBrace(2).endl();
         code.tab(2).append("// register persistent class in JVM").endl();
-        code.tab(2).append("try { Class.forName").openParen(true).
-                append("\"").append(_type.getName()).append("\"").
-                closeParen().append(";").append(" }").endl();
-        code.tab(2).append("catch").openParen(true).
-                append("Exception e").closeParen().append(" {}").endl();
+        code.tab(2)
+                .append("try { Class.forName")
+                .openParen(true)
+                .append("\"")
+                .append(_type.getName())
+                .append("\"")
+                .closeParen()
+                .append(";")
+                .append(" }")
+                .endl();
+        code.tab(2)
+                .append("catch")
+                .openParen(true)
+                .append("Exception e")
+                .closeParen()
+                .append(" {}")
+                .endl();
 
         code.closeBrace(2);
 
         // field declarations
-        if (fieldDecs.length() > 0)
+        if (fieldDecs.length() > 0) {
             code.endl(2).append(fieldDecs);
+        }
 
         // default constructor
-        code.afterSection().tab().append("public ").append(className).
-            parens().openBrace(2).endl();
+        code.afterSection()
+                .tab()
+                .append("public ")
+                .append(className)
+                .parens()
+                .openBrace(2)
+                .endl();
         code.closeBrace(2);
 
         // string constructor
         code.afterSection().append(constructor);
 
         // properties
-        if (properties.length() > 0)
+        if (properties.length() > 0) {
             code.afterSection().append(properties);
+        }
 
         // toString, equals, hashCode methods
-        if (toStringCode.length() > 0)
+        if (toStringCode.length() > 0) {
             code.afterSection().append(toStringCode);
-        if (hashCodeCode.length() > 0)
+        }
+        if (hashCodeCode.length() > 0) {
             code.afterSection().append(hashCodeCode);
-        if (equalsCode.length() > 0)
+        }
+        if (equalsCode.length() > 0) {
             code.afterSection().append(equalsCode);
-        if (fromStringCode.length() > 0)
+        }
+        if (fromStringCode.length() > 0) {
             code.afterSection().append(fromStringCode);
+        }
 
         // if we have any byte array fields, we have to add the extra
         // methods for handling byte arrays
@@ -423,8 +463,9 @@ public class ApplicationIdTool {
         }
 
         // base classes might need to define a custom tokenizer
-        if (superOidClass == null && getTokenizer(false) == TOKENIZER_CUSTOM)
+        if (superOidClass == null && getTokenizer(false) == TOKENIZER_CUSTOM) {
             code.afterSection().append(getCustomTokenizerClass());
+        }
 
         code.endl();
         code.closeBrace(1);
@@ -436,10 +477,11 @@ public class ApplicationIdTool {
         if (isInnerClass()) {
             // indent the entire code block one level to make it
             // a propertly indented innder class
-            _code = code.getTab() +
-                    StringUtil.replace(_code,
-                                       J2DoPrivHelper.getLineSeparator(),
-                                       J2DoPrivHelper.getLineSeparator() + code.getTab());
+            _code = code.getTab()
+                    + StringUtil.replace(
+                            _code,
+                            J2DoPrivHelper.getLineSeparator(),
+                            J2DoPrivHelper.getLineSeparator() + code.getTab());
         }
 
         return true;
@@ -448,10 +490,10 @@ public class ApplicationIdTool {
     /**
      * Writes the generated code to the proper file.
      */
-    public void record()
-        throws IOException {
-        if (_code == null)
+    public void record() throws IOException {
+        if (_code == null) {
             return;
+        }
 
         Writer writer = _writer;
         if (writer == null) {
@@ -464,8 +506,9 @@ public class ApplicationIdTool {
         printer.print(_code);
         printer.flush();
 
-        if (_writer == null)
+        if (_writer == null) {
             writer.close();
+        }
     }
 
     /**
@@ -479,10 +522,10 @@ public class ApplicationIdTool {
         String pkg;
         for (Object o : pkgs) {
             pkg = (String) o;
-            if (pkg.length() > 0 && !"java.lang".equals(pkg)
-                    && !base.equals(pkg)) {
-                if (imports.length() > 0)
+            if (pkg.length() > 0 && !"java.lang".equals(pkg) && !base.equals(pkg)) {
+                if (imports.length() > 0) {
                     imports.endl();
+                }
                 imports.append("import ").append(pkg).append(".*;");
             }
         }
@@ -497,18 +540,19 @@ public class ApplicationIdTool {
         pkgs.add(ClassUtil.getPackageName(_type));
 
         Class superOidClass = null;
-        if (_meta != null && _meta.getPCSuperclassMetaData() != null)
+        if (_meta != null && _meta.getPCSuperclassMetaData() != null) {
             superOidClass = _meta.getPCSuperclassMetaData().getObjectIdType();
-        if (superOidClass != null)
+        }
+        if (superOidClass != null) {
             pkgs.add(ClassUtil.getPackageName(superOidClass));
+        }
 
         pkgs.add("java.io");
         pkgs.add("java.util");
         Class type;
         for (FieldMetaData field : _fields) {
             type = field.getObjectIdFieldType();
-            if (type != byte[].class && type != char[].class
-                    && !type.getName().startsWith("java.sql.")) {
+            if (type != byte[].class && type != char[].class && !type.getName().startsWith("java.sql.")) {
                 pkgs.add(ClassUtil.getPackageName(type));
             }
         }
@@ -521,10 +565,15 @@ public class ApplicationIdTool {
     private String getFieldDeclarations() {
         CodeFormat code = newCodeFormat();
         for (int i = 0; i < _fields.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 code.endl();
-            code.tab().append("public ").append(getTypeName(_fields[i])).
-                append(" ").append(_fields[i].getName()).append(";");
+            }
+            code.tab()
+                    .append("public ")
+                    .append(getTypeName(_fields[i]))
+                    .append(" ")
+                    .append(_fields[i].getName())
+                    .append(";");
         }
         return code.toString();
     }
@@ -534,12 +583,15 @@ public class ApplicationIdTool {
      */
     private String getTypeName(FieldMetaData fmd) {
         Class type = fmd.getObjectIdFieldType();
-        if (type == byte[].class)
+        if (type == byte[].class) {
             return "byte[]";
-        if (type == char[].class)
+        }
+        if (type == char[].class) {
             return "char[]";
-        if (type.getName().startsWith("java.sql."))
+        }
+        if (type.getName().startsWith("java.sql.")) {
             return type.getName();
+        }
         return ClassUtil.getClassName(type);
     }
 
@@ -547,38 +599,50 @@ public class ApplicationIdTool {
      * Return the getters and setters for all primary key fields.
      */
     private String getProperties() {
-        if (AccessCode.isExplicit(_meta.getAccessType())
-         && AccessCode.isField(_meta.getAccessType()))
+        if (AccessCode.isExplicit(_meta.getAccessType()) && AccessCode.isField(_meta.getAccessType())) {
             return "";
+        }
 
         CodeFormat code = newCodeFormat();
         String propName;
         String typeName;
         for (int i = 0; i < _fields.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 code.afterSection();
+            }
             typeName = getTypeName(_fields[i]);
             propName = StringUtil.capitalize(_fields[i].getName());
 
             code.tab().append("public ").append(typeName).append(" ");
             if (_fields[i].getDeclaredTypeCode() == JavaTypes.BOOLEAN
-                || _fields[i].getDeclaredTypeCode() == JavaTypes.BOOLEAN_OBJ)
+                    || _fields[i].getDeclaredTypeCode() == JavaTypes.BOOLEAN_OBJ) {
                 code.append("is");
-            else
+            } else {
                 code.append("get");
+            }
             code.append(propName).parens().openBrace(2).endl();
-            code.tab(2).append("return ").append(_fields[i].getName()).
-                append(";").endl();
+            code.tab(2)
+                    .append("return ")
+                    .append(_fields[i].getName())
+                    .append(";")
+                    .endl();
             code.closeBrace(2);
             code.afterSection();
 
             code.tab().append("public void set").append(propName);
-            code.openParen(true).append(typeName).append(" ").
-                append(_fields[i].getName()).closeParen();
+            code.openParen(true)
+                    .append(typeName)
+                    .append(" ")
+                    .append(_fields[i].getName())
+                    .closeParen();
             code.openBrace(2).endl();
-            code.tab(2).append("this.").append(_fields[i].getName()).
-                append(" = ").append(_fields[i].getName()).append(";").
-                endl();
+            code.tab(2)
+                    .append("this.")
+                    .append(_fields[i].getName())
+                    .append(" = ")
+                    .append(_fields[i].getName())
+                    .append(";")
+                    .endl();
             code.closeBrace(2);
         }
         return code.toString();
@@ -594,10 +658,14 @@ public class ApplicationIdTool {
         code.openParen(true).append("String str").closeParen();
         code.openBrace(2).endl();
 
-        if (_fields.length != 0 || (hasSuperclass
-            && _meta.getPrimaryKeyFields().length > 0)) {
-            code.tab(2).append("fromString").openParen(true).
-                append("str").closeParen().append(";").endl();
+        if (_fields.length != 0 || (hasSuperclass && _meta.getPrimaryKeyFields().length > 0)) {
+            code.tab(2)
+                    .append("fromString")
+                    .openParen(true)
+                    .append("str")
+                    .closeParen()
+                    .append(";")
+                    .endl();
         }
 
         code.closeBrace(2);
@@ -612,29 +680,34 @@ public class ApplicationIdTool {
     private String getFromStringCode(boolean hasSuperclass) {
         // if we are below a concrete class then we cannot declare any
         // more primary key fields; thus, just use the parent invocation
-        if (hasConcreteSuperclass())
+        if (hasConcreteSuperclass()) {
             return "";
-        if (_fields.length == 0)
+        }
+        if (_fields.length == 0) {
             return "";
-        hasSuperclass = hasSuperclass && getDeclaredPrimaryKeyFields
-            (_meta.getPCSuperclassMetaData()).length > 0;
+        }
+        hasSuperclass = hasSuperclass && getDeclaredPrimaryKeyFields(_meta.getPCSuperclassMetaData()).length > 0;
 
         String toke = getTokenizer(hasSuperclass);
         CodeFormat code = newCodeFormat();
-        if (_abstract || hasSuperclass)
-            code.tab().append("protected ").append(toke).
-                append(" fromString");
-        else
+        if (_abstract || hasSuperclass) {
+            code.tab().append("protected ").append(toke).append(" fromString");
+        } else {
             code.tab().append("private void fromString");
+        }
         code.openParen(true).append("String str").closeParen();
         code.openBrace(2).endl();
 
         // if we have any Object-type fields, die immediately
         for (FieldMetaData fieldMetaData : _fields) {
-            if (fieldMetaData.getObjectIdFieldType() != Object.class)
+            if (fieldMetaData.getObjectIdFieldType() != Object.class) {
                 continue;
-            code.tab(2).append("throw new UnsupportedOperationException").
-                    parens().append(";").endl();
+            }
+            code.tab(2)
+                    .append("throw new UnsupportedOperationException")
+                    .parens()
+                    .append(";")
+                    .endl();
             code.closeBrace(2);
             return code.toString();
         }
@@ -644,14 +717,13 @@ public class ApplicationIdTool {
             if (hasSuperclass) {
                 // call super.fromString(str) to get the tokenizer that was
                 // used to parse the superclass
-                code.append("super.fromString").openParen(true).
-                    append("str").closeParen();
+                code.append("super.fromString").openParen(true).append("str").closeParen();
             } else {
                 // otherwise construct a new tokenizer with the string
-                code.append("new ").append(toke).openParen(true).
-                    append("str");
-                if (toke == TOKENIZER_STD)
+                code.append("new ").append(toke).openParen(true).append("str");
+                if (toke == TOKENIZER_STD) {
                     code.append(", \"").append(_token).append("\"");
+                }
                 code.closeParen();
             }
             code.append(";").endl();
@@ -659,13 +731,13 @@ public class ApplicationIdTool {
 
         for (FieldMetaData field : _fields) {
             if (toke != null) {
-                code.tab(2).append("str = toke.nextToken").parens().
-                        append(";").endl();
+                code.tab(2).append("str = toke.nextToken").parens().append(";").endl();
             }
             code.tab(2).append(getConversionCode(field, "str")).endl();
         }
-        if (_abstract || hasSuperclass)
+        if (_abstract || hasSuperclass) {
             code.tab(2).append("return toke;").endl();
+        }
         code.closeBrace(2);
         return code.toString();
     }
@@ -674,10 +746,12 @@ public class ApplicationIdTool {
      * Returns the type of tokenizer to use, or null if none.
      */
     private String getTokenizer(boolean hasSuperclass) {
-        if (!_abstract && !hasSuperclass && _fields.length == 1)
+        if (!_abstract && !hasSuperclass && _fields.length == 1) {
             return null;
-        if (_token.length() == 1)
+        }
+        if (_token.length() == 1) {
             return TOKENIZER_STD;
+        }
         return TOKENIZER_CUSTOM;
     }
 
@@ -686,78 +760,105 @@ public class ApplicationIdTool {
      */
     private String getConversionCode(FieldMetaData field, String var) {
         CodeFormat parse = newCodeFormat();
-        if (field.getName().equals(var))
+        if (field.getName().equals(var)) {
             parse.append("this.");
+        }
         parse.append(field.getName()).append(" = ");
 
         Class type = field.getObjectIdFieldType();
         if (type == Date.class) {
-            parse.append("new Date").openParen(true).
-                append("Long.parseLong").openParen(true).
-                append(var).closeParen().closeParen();
-        } else if (type == java.sql.Date.class
-            || type == java.sql.Timestamp.class
-            || type == java.sql.Time.class) {
-            parse.append(type.getName()).append(".valueOf").openParen(true).
-                append(var).closeParen();
-        } else if (type == String.class)
+            parse.append("new Date")
+                    .openParen(true)
+                    .append("Long.parseLong")
+                    .openParen(true)
+                    .append(var)
+                    .closeParen()
+                    .closeParen();
+        } else if (type == java.sql.Date.class || type == java.sql.Timestamp.class || type == java.sql.Time.class) {
+            parse.append(type.getName())
+                    .append(".valueOf")
+                    .openParen(true)
+                    .append(var)
+                    .closeParen();
+        } else if (type == String.class) {
             parse.append(var);
-        else if (type == Character.class) {
-            parse.append("new Character").openParen(true).append(var).
-                append(".charAt").openParen(true).append(0).
-                closeParen().closeParen();
-        } else if (type == byte[].class)
+        } else if (type == Character.class) {
+            parse.append("new Character")
+                    .openParen(true)
+                    .append(var)
+                    .append(".charAt")
+                    .openParen(true)
+                    .append(0)
+                    .closeParen()
+                    .closeParen();
+        } else if (type == byte[].class) {
             parse.append("toBytes").openParen(true).append(var).closeParen();
-        else if (type == char[].class)
+        } else if (type == char[].class) {
             parse.append(var).append(".toCharArray").parens();
-        else if (!type.isPrimitive()) {
-            parse.append("new ").append(ClassUtil.getClassName(type)).
-                openParen(true).append(var).closeParen();
+        } else if (!type.isPrimitive()) {
+            parse.append("new ")
+                    .append(ClassUtil.getClassName(type))
+                    .openParen(true)
+                    .append(var)
+                    .closeParen();
         } else // primitive
         {
             switch (type.getName().charAt(0)) {
                 case 'b':
-                    if (type == boolean.class)
-                        parse.append("\"true\".equals").openParen(true).
-                            append(var).closeParen();
-                    else
-                        parse.append("Byte.parseByte").openParen(true).
-                            append(var).closeParen();
+                    if (type == boolean.class) {
+                        parse.append("\"true\".equals")
+                                .openParen(true)
+                                .append(var)
+                                .closeParen();
+                    } else {
+                        parse.append("Byte.parseByte")
+                                .openParen(true)
+                                .append(var)
+                                .closeParen();
+                    }
                     break;
                 case 'c':
-                    parse.append(var).append(".charAt").openParen(true).
-                        append(0).closeParen();
+                    parse.append(var)
+                            .append(".charAt")
+                            .openParen(true)
+                            .append(0)
+                            .closeParen();
                     break;
                 case 'd':
-                    parse.append("Double.parseDouble").openParen(true).
-                        append(var).closeParen();
+                    parse.append("Double.parseDouble")
+                            .openParen(true)
+                            .append(var)
+                            .closeParen();
                     break;
                 case 'f':
-                    parse.append("Float.parseFloat").openParen(true).
-                        append(var).closeParen();
+                    parse.append("Float.parseFloat").openParen(true).append(var).closeParen();
                     break;
                 case 'i':
-                    parse.append("Integer.parseInt").openParen(true).
-                        append(var).closeParen();
+                    parse.append("Integer.parseInt").openParen(true).append(var).closeParen();
                     break;
                 case 'l':
-                    parse.append("Long.parseLong").openParen(true).
-                        append(var).closeParen();
+                    parse.append("Long.parseLong").openParen(true).append(var).closeParen();
                     break;
                 case 's':
-                    parse.append("Short.parseShort").openParen(true).
-                        append(var).closeParen();
+                    parse.append("Short.parseShort").openParen(true).append(var).closeParen();
                     break;
             }
         }
 
         if (!type.isPrimitive() && type != byte[].class) {
             CodeFormat isNull = newCodeFormat();
-            isNull.append("if").openParen(true).append("\"null\".equals").
-                openParen(true).append(var).closeParen().closeParen().
-                endl().tab(3);
-            if (field.getName().equals(var))
+            isNull.append("if")
+                    .openParen(true)
+                    .append("\"null\".equals")
+                    .openParen(true)
+                    .append(var)
+                    .closeParen()
+                    .closeParen()
+                    .endl()
+                    .tab(3);
+            if (field.getName().equals(var)) {
                 isNull.append("this.");
+            }
             isNull.append(field.getName()).append(" = null;").endl();
             isNull.tab(2).append("else").endl();
             isNull.tab(3).append(parse);
@@ -774,29 +875,51 @@ public class ApplicationIdTool {
     private String getEqualsCode(boolean hasSuperclass) {
         // if we are below a concrete class then we cannot declare any
         // more primary key fields; thus, just use the parent invocation
-        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0))
+        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0)) {
             return "";
+        }
 
         CodeFormat code = newCodeFormat();
-        code.tab().append("public boolean equals").openParen(true).
-            append("Object obj").closeParen().openBrace(2).endl();
+        code.tab()
+                .append("public boolean equals")
+                .openParen(true)
+                .append("Object obj")
+                .closeParen()
+                .openBrace(2)
+                .endl();
 
-        code.tab(2).append("if").openParen(true).
-            append("this == obj").closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("this == obj")
+                .closeParen()
+                .endl();
         code.tab(3).append("return true;").endl();
 
         // call super.equals() if we have a superclass
         String className = getClassName();
         if (hasSuperclass) {
-            code.tab(2).append("if").openParen(true).
-                append("!super.equals").openParen(true).
-                append("obj").closeParen().closeParen().endl();
+            code.tab(2)
+                    .append("if")
+                    .openParen(true)
+                    .append("!super.equals")
+                    .openParen(true)
+                    .append("obj")
+                    .closeParen()
+                    .closeParen()
+                    .endl();
             code.tab(3).append("return false;").endl();
         } else {
-            code.tab(2).append("if").openParen(true).
-                append("obj == null || obj.getClass").parens().
-                append(" != ").append("getClass").parens().
-                closeParen().endl();
+            code.tab(2)
+                    .append("if")
+                    .openParen(true)
+                    .append("obj == null || obj.getClass")
+                    .parens()
+                    .append(" != ")
+                    .append("getClass")
+                    .parens()
+                    .closeParen()
+                    .endl();
             code.tab(3).append("return false;").endl();
         }
 
@@ -804,60 +927,109 @@ public class ApplicationIdTool {
         Class type;
         for (int i = 0; i < _fields.length; i++) {
             if (i == 0) {
-                code.endl().tab(2).append(className).append(" other = ").
-                    openParen(false).append(className).closeParen().
-                    append(" obj;").endl();
+                code.endl()
+                        .tab(2)
+                        .append(className)
+                        .append(" other = ")
+                        .openParen(false)
+                        .append(className)
+                        .closeParen()
+                        .append(" obj;")
+                        .endl();
             }
 
             // if this is not the first field, add an &&
-            if (i == 0)
+            if (i == 0) {
                 code.tab(2).append("return ");
-            else
+            } else {
                 code.endl().tab(3).append("&& ");
+            }
 
             name = _fields[i].getName();
             type = _fields[i].getObjectIdFieldType();
             if (type.isPrimitive()) {
-                code.openParen(false).append(name).append(" == ").
-                    append("other.").append(name).closeParen();
+                code.openParen(false)
+                        .append(name)
+                        .append(" == ")
+                        .append("other.")
+                        .append(name)
+                        .closeParen();
             } else if (type == byte[].class) {
-                code.openParen(false).append("equals").openParen(true).
-                    append(name).append(", ").append("other.").
-                    append(name).closeParen().closeParen();
+                code.openParen(false)
+                        .append("equals")
+                        .openParen(true)
+                        .append(name)
+                        .append(", ")
+                        .append("other.")
+                        .append(name)
+                        .closeParen()
+                        .closeParen();
             } else if (type == char[].class) {
                 // ((name == null && other.name == null)
                 //    || (name != null && String.valueOf (name).
                 //    equals (String.valueOf (other.name))))
-                code.append("(").openParen(false).append(name).
-                    append(" == null && other.").append(name).
-                    append(" == null").closeParen().endl();
+                code.append("(")
+                        .openParen(false)
+                        .append(name)
+                        .append(" == null && other.")
+                        .append(name)
+                        .append(" == null")
+                        .closeParen()
+                        .endl();
                 code.tab(3).append("|| ");
-                code.openParen(false).append(name).append(" != null ").
-                    append("&& String.valueOf").openParen(true).append(name).
-                    closeParen().append(".").endl();
-                code.tab(3).append("equals").openParen(true).
-                    append("String.valueOf").openParen(true).
-                    append("other.").append(name).closeParen().closeParen().
-                    closeParen().append(")");
+                code.openParen(false)
+                        .append(name)
+                        .append(" != null ")
+                        .append("&& String.valueOf")
+                        .openParen(true)
+                        .append(name)
+                        .closeParen()
+                        .append(".")
+                        .endl();
+                code.tab(3)
+                        .append("equals")
+                        .openParen(true)
+                        .append("String.valueOf")
+                        .openParen(true)
+                        .append("other.")
+                        .append(name)
+                        .closeParen()
+                        .closeParen()
+                        .closeParen()
+                        .append(")");
             } else {
                 // ((name == null && other.name == null)
                 //    || (name != null && name.equals (other.name)))
-                code.append("(").openParen(false).append(name).
-                    append(" == null && other.").append(name).
-                    append(" == null").closeParen().endl();
+                code.append("(")
+                        .openParen(false)
+                        .append(name)
+                        .append(" == null && other.")
+                        .append(name)
+                        .append(" == null")
+                        .closeParen()
+                        .endl();
                 code.tab(3).append("|| ");
-                code.openParen(false).append(name).append(" != null ").
-                    append("&& ").append(name).append(".equals").
-                    openParen(true).append("other.").append(name).
-                    closeParen().closeParen().append(")");
+                code.openParen(false)
+                        .append(name)
+                        .append(" != null ")
+                        .append("&& ")
+                        .append(name)
+                        .append(".equals")
+                        .openParen(true)
+                        .append("other.")
+                        .append(name)
+                        .closeParen()
+                        .closeParen()
+                        .append(")");
             }
         }
 
         // no _fields: just return true after checking instanceof
-        if (_fields.length == 0)
+        if (_fields.length == 0) {
             code.tab(2).append("return true;").endl();
-        else
+        } else {
             code.append(";").endl();
+        }
 
         code.closeBrace(2);
         return code.toString();
@@ -870,16 +1042,16 @@ public class ApplicationIdTool {
     private String getHashCodeCode(boolean hasSuperclass) {
         // if we are below a concrete class then we cannot declare any
         // more primary key fields; thus, just use the parent invocation
-        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0))
+        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0)) {
             return "";
+        }
 
         CodeFormat code = newCodeFormat();
-        code.tab().append("public int hashCode").parens().
-            openBrace(2).endl();
+        code.tab().append("public int hashCode").parens().openBrace(2).endl();
 
-        if (_fields.length == 0)
+        if (_fields.length == 0) {
             code.tab(2).append("return 17;").endl();
-        else if (_fields.length == 1 && !hasSuperclass) {
+        } else if (_fields.length == 1 && !hasSuperclass) {
             code.tab(2).append("return ");
             appendHashCodeCode(_fields[0], code);
             code.append(";").endl();
@@ -887,10 +1059,10 @@ public class ApplicationIdTool {
             code.tab(2).append("int rs = ");
             if (hasSuperclass) {
                 // call super.hashCode() if we have a superclass
-                code.append("super.hashCode").openParen(true).
-                    closeParen().append(";");
-            } else
+                code.append("super.hashCode").openParen(true).closeParen().append(";");
+            } else {
                 code.append("17;");
+            }
             code.endl();
 
             for (FieldMetaData field : _fields) {
@@ -908,10 +1080,10 @@ public class ApplicationIdTool {
      * Return true if this class has a concrete superclass.
      */
     private boolean hasConcreteSuperclass() {
-        for (ClassMetaData sup = _meta.getPCSuperclassMetaData();
-            sup != null; sup = sup.getPCSuperclassMetaData()) {
-            if (!Modifier.isAbstract(sup.getDescribedType().getModifiers()))
+        for (ClassMetaData sup = _meta.getPCSuperclassMetaData(); sup != null; sup = sup.getPCSuperclassMetaData()) {
+            if (!Modifier.isAbstract(sup.getDescribedType().getModifiers())) {
                 return true;
+            }
         }
         return false;
     }
@@ -921,57 +1093,95 @@ public class ApplicationIdTool {
      */
     private void appendHashCodeCode(FieldMetaData field, CodeFormat code) {
         String name = field.getName();
-        if ("rs".equals(name))
+        if ("rs".equals(name)) {
             name = "this." + name;
+        }
         Class type = field.getObjectIdFieldType();
         if (type.isPrimitive()) {
             if (type == boolean.class) {
                 // ((name) ? 1 : 0)
-                code.append("(").openParen(false).append(name).closeParen().
-                    append(" ? 1 : 0").append(")");
+                code.append("(")
+                        .openParen(false)
+                        .append(name)
+                        .closeParen()
+                        .append(" ? 1 : 0")
+                        .append(")");
             } else if (type == long.class) {
                 // (int) (name ^ (name >>> 32))
-                code.openParen(false).append("int").closeParen().
-                    append(" ").openParen(false).append(name).
-                    append(" ^ ").openParen(false).append(name).
-                    append(" >>> 32").closeParen().closeParen();
+                code.openParen(false)
+                        .append("int")
+                        .closeParen()
+                        .append(" ")
+                        .openParen(false)
+                        .append(name)
+                        .append(" ^ ")
+                        .openParen(false)
+                        .append(name)
+                        .append(" >>> 32")
+                        .closeParen()
+                        .closeParen();
             } else if (type == double.class) {
                 // (int) (Double.doubleToLongBits (name)
                 //     ^ (Double.doubleToLongBits (name) >>> 32))
-                code.openParen(false).append("int").closeParen().
-                    append(" ").openParen(false).
-                    append("Double.doubleToLongBits").openParen(true).
-                    append(name).closeParen().endl();
-                code.tab(3).append("^ ").openParen(false).
-                    append("Double.doubleToLongBits").openParen(true).
-                    append(name).closeParen().append(" >>> 32").
-                    closeParen().closeParen();
+                code.openParen(false)
+                        .append("int")
+                        .closeParen()
+                        .append(" ")
+                        .openParen(false)
+                        .append("Double.doubleToLongBits")
+                        .openParen(true)
+                        .append(name)
+                        .closeParen()
+                        .endl();
+                code.tab(3)
+                        .append("^ ")
+                        .openParen(false)
+                        .append("Double.doubleToLongBits")
+                        .openParen(true)
+                        .append(name)
+                        .closeParen()
+                        .append(" >>> 32")
+                        .closeParen()
+                        .closeParen();
             } else if (type == float.class) {
                 // Float.floatToIntBits (name)
-                code.append("Float.floatToIntBits").openParen(true).
-                    append(name).closeParen();
-            } else if (type == int.class)
+                code.append("Float.floatToIntBits").openParen(true).append(name).closeParen();
+            } else if (type == int.class) {
                 code.append(name);
-            else {
+            } else {
                 // (int) name
-                code.openParen(false).append("int").closeParen().
-                    append(" ").append(name);
+                code.openParen(false).append("int").closeParen().append(" ").append(name);
             }
         } else if (type == byte[].class) {
             // hashCode (name);
-            code.append("hashCode").openParen(true).append(name).
-                closeParen();
+            code.append("hashCode").openParen(true).append(name).closeParen();
         } else if (type == char[].class) {
             // ((name == null) ? 0 : String.valueOf (name).hashCode ())
-            code.append("(").openParen(false).append(name).
-                append(" == null").closeParen().append(" ? 0 : ").
-                append("String.valueOf").openParen(true).append(name).
-                closeParen().append(".hashCode").parens().append(")");
+            code.append("(")
+                    .openParen(false)
+                    .append(name)
+                    .append(" == null")
+                    .closeParen()
+                    .append(" ? 0 : ")
+                    .append("String.valueOf")
+                    .openParen(true)
+                    .append(name)
+                    .closeParen()
+                    .append(".hashCode")
+                    .parens()
+                    .append(")");
         } else {
             // ((name == null) ? 0 : name.hashCode ())
-            code.append("(").openParen(false).append(name).
-                append(" == null").closeParen().append(" ? 0 : ").
-                append(name).append(".hashCode").parens().append(")");
+            code.append("(")
+                    .openParen(false)
+                    .append(name)
+                    .append(" == null")
+                    .closeParen()
+                    .append(" ? 0 : ")
+                    .append(name)
+                    .append(".hashCode")
+                    .parens()
+                    .append(")");
         }
     }
 
@@ -982,12 +1192,12 @@ public class ApplicationIdTool {
     private String getToStringCode(boolean hasSuperclass) {
         // if we are below a concrete class then we cannot declare any
         // more primary key fields; thus, just use the parent invocation
-        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0))
+        if (hasConcreteSuperclass() || (hasSuperclass && _fields.length == 0)) {
             return "";
+        }
 
         CodeFormat code = newCodeFormat();
-        code.tab().append("public String toString").parens().
-            openBrace(2).endl();
+        code.tab().append("public String toString").parens().openBrace(2).endl();
 
         String name;
         Class type;
@@ -998,40 +1208,57 @@ public class ApplicationIdTool {
                 code.tab(2).append("return ");
 
                 // add in the super.toString() if we have a parent
-                if (hasSuperclass && getDeclaredPrimaryKeyFields
-                    (_meta.getPCSuperclassMetaData()).length > 0) {
+                if (hasSuperclass && getDeclaredPrimaryKeyFields(_meta.getPCSuperclassMetaData()).length > 0) {
                     code.append("super.toString").parens();
                     code.endl().tab(3).append(appendDelimiter);
                 }
-            } else
+            } else {
                 code.endl().tab(3).append(appendDelimiter);
+            }
 
             name = _fields[i].getName();
             type = _fields[i].getObjectIdFieldType();
-            if (type == String.class)
+            if (type == String.class) {
                 code.append(name);
-            else if (type == byte[].class)
-                code.append("toString").openParen(true).
-                    append(name).closeParen();
-            else if (type == char[].class)
-                code.openParen(true).openParen(true).append(name).
-                    append(" == null").closeParen().append(" ? \"null\"").
-                    append(": String.valueOf").openParen(true).
-                    append(name).closeParen().closeParen();
-            else if (type == Date.class)
-                code.openParen(true).openParen(true).append(name).
-                    append(" == null").closeParen().append(" ? \"null\"").
-                    endl().tab(4).append(": String.valueOf").
-                    openParen(true).append(name).append(".getTime").
-                    parens().closeParen().closeParen();
-            else
-                code.append("String.valueOf").openParen(true).
-                    append(name).closeParen();
+            } else if (type == byte[].class) {
+                code.append("toString").openParen(true).append(name).closeParen();
+            } else if (type == char[].class) {
+                code.openParen(true)
+                        .openParen(true)
+                        .append(name)
+                        .append(" == null")
+                        .closeParen()
+                        .append(" ? \"null\"")
+                        .append(": String.valueOf")
+                        .openParen(true)
+                        .append(name)
+                        .closeParen()
+                        .closeParen();
+            } else if (type == Date.class) {
+                code.openParen(true)
+                        .openParen(true)
+                        .append(name)
+                        .append(" == null")
+                        .closeParen()
+                        .append(" ? \"null\"")
+                        .endl()
+                        .tab(4)
+                        .append(": String.valueOf")
+                        .openParen(true)
+                        .append(name)
+                        .append(".getTime")
+                        .parens()
+                        .closeParen()
+                        .closeParen();
+            } else {
+                code.append("String.valueOf").openParen(true).append(name).closeParen();
+            }
         }
 
         // no fields; just use ""
-        if (_fields.length == 0)
+        if (_fields.length == 0) {
             code.tab(2).append("return \"\"");
+        }
         code.append(";").endl();
         code.closeBrace(2);
         return code.toString();
@@ -1044,38 +1271,84 @@ public class ApplicationIdTool {
      */
     private String getToBytesByteArrayCode() {
         CodeFormat code = newCodeFormat();
-        code.tab().append("private static byte[] toBytes").openParen(true).
-            append("String s").closeParen().openBrace(2).endl();
+        code.tab()
+                .append("private static byte[] toBytes")
+                .openParen(true)
+                .append("String s")
+                .closeParen()
+                .openBrace(2)
+                .endl();
 
-        code.tab(2).append("if").openParen(true).append("\"null\".equals").
-            openParen(true).append("s").closeParen().closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("\"null\".equals")
+                .openParen(true)
+                .append("s")
+                .closeParen()
+                .closeParen()
+                .endl();
         code.tab(3).append("return null;").endl(2);
 
-        code.tab(2).append("int len = s.length").parens().
-            append(";").endl();
+        code.tab(2).append("int len = s.length").parens().append(";").endl();
         code.tab(2).append("byte[] r = new byte[len / 2];").endl();
-        code.tab(2).append("for").openParen(true).
-            append("int i = 0; i < r.length; i++").closeParen().
-            openBrace(3).endl();
-        code.tab(3).append("int digit1 = s.charAt").openParen(true).
-            append("i * 2").closeParen().append(", ").
-            append("digit2 = s.charAt").openParen(true).
-            append("i * 2 + 1").closeParen().append(";").endl();
-        code.tab(3).append("if").openParen(true).
-            append("digit1 >= '0' && digit1 <= '9'").closeParen().endl();
+        code.tab(2)
+                .append("for")
+                .openParen(true)
+                .append("int i = 0; i < r.length; i++")
+                .closeParen()
+                .openBrace(3)
+                .endl();
+        code.tab(3)
+                .append("int digit1 = s.charAt")
+                .openParen(true)
+                .append("i * 2")
+                .closeParen()
+                .append(", ")
+                .append("digit2 = s.charAt")
+                .openParen(true)
+                .append("i * 2 + 1")
+                .closeParen()
+                .append(";")
+                .endl();
+        code.tab(3)
+                .append("if")
+                .openParen(true)
+                .append("digit1 >= '0' && digit1 <= '9'")
+                .closeParen()
+                .endl();
         code.tab(4).append("digit1 -= '0';").endl();
-        code.tab(3).append("else if").openParen(true).
-            append("digit1 >= 'A' && digit1 <= 'F'").closeParen().endl();
+        code.tab(3)
+                .append("else if")
+                .openParen(true)
+                .append("digit1 >= 'A' && digit1 <= 'F'")
+                .closeParen()
+                .endl();
         code.tab(4).append("digit1 -= 'A' - 10;").endl();
-        code.tab(3).append("if").openParen(true).
-            append("digit2 >= '0' && digit2 <= '9'").closeParen().endl();
+        code.tab(3)
+                .append("if")
+                .openParen(true)
+                .append("digit2 >= '0' && digit2 <= '9'")
+                .closeParen()
+                .endl();
         code.tab(4).append("digit2 -= '0';").endl();
-        code.tab(3).append("else if").openParen(true).
-            append("digit2 >= 'A' && digit2 <= 'F'").closeParen().endl();
+        code.tab(3)
+                .append("else if")
+                .openParen(true)
+                .append("digit2 >= 'A' && digit2 <= 'F'")
+                .closeParen()
+                .endl();
         code.tab(4).append("digit2 -= 'A' - 10;").endl(2);
-        code.tab(3).append("r[i] = (byte) ").openParen(false).
-            openParen(false).append("digit1 << 4").closeParen().
-            append(" + digit2").closeParen().append(";").endl();
+        code.tab(3)
+                .append("r[i] = (byte) ")
+                .openParen(false)
+                .openParen(false)
+                .append("digit1 << 4")
+                .closeParen()
+                .append(" + digit2")
+                .closeParen()
+                .append(";")
+                .endl();
         code.closeBrace(3).endl();
         code.tab(2).append("return r;").endl();
 
@@ -1090,26 +1363,56 @@ public class ApplicationIdTool {
      */
     private String getToStringByteArrayCode() {
         CodeFormat code = newCodeFormat();
-        code.tab().append("private static String toString").openParen(true).
-            append("byte[] b").closeParen().openBrace(2).endl();
+        code.tab()
+                .append("private static String toString")
+                .openParen(true)
+                .append("byte[] b")
+                .closeParen()
+                .openBrace(2)
+                .endl();
 
-        code.tab(2).append("if").openParen(true).
-            append("b == null").closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("b == null")
+                .closeParen()
+                .endl();
         code.tab(3).append("return \"null\";").endl(2);
 
-        code.tab(2).append("StringBuilder r = new StringBuilder").
-            openParen(true).append("b.length * 2").closeParen().
-            append(";").endl();
-        code.tab(2).append("for").openParen(true).
-            append("int i = 0; i < b.length; i++").closeParen().endl();
-        code.tab(3).append("for").openParen(true).
-            append("int j = 1; j >= 0; j--").closeParen().endl();
-        code.tab(4).append("r.append").openParen(true).
-            append("HEX[").openParen(false).append("b[i] >> ").
-            openParen(false).append("j * 4").closeParen().closeParen().
-            append(" & 0xF]").closeParen().append(";").endl();
-        code.tab(2).append("return r.toString").parens().
-            append(";").endl();
+        code.tab(2)
+                .append("StringBuilder r = new StringBuilder")
+                .openParen(true)
+                .append("b.length * 2")
+                .closeParen()
+                .append(";")
+                .endl();
+        code.tab(2)
+                .append("for")
+                .openParen(true)
+                .append("int i = 0; i < b.length; i++")
+                .closeParen()
+                .endl();
+        code.tab(3)
+                .append("for")
+                .openParen(true)
+                .append("int j = 1; j >= 0; j--")
+                .closeParen()
+                .endl();
+        code.tab(4)
+                .append("r.append")
+                .openParen(true)
+                .append("HEX[")
+                .openParen(false)
+                .append("b[i] >> ")
+                .openParen(false)
+                .append("j * 4")
+                .closeParen()
+                .closeParen()
+                .append(" & 0xF]")
+                .closeParen()
+                .append(";")
+                .endl();
+        code.tab(2).append("return r.toString").parens().append(";").endl();
 
         code.closeBrace(2);
         return code.toString();
@@ -1120,22 +1423,47 @@ public class ApplicationIdTool {
      */
     private String getEqualsByteArrayCode() {
         CodeFormat code = newCodeFormat();
-        code.tab().append("private static boolean equals").openParen(true).
-            append("byte[] b1, byte[] b2").closeParen().openBrace(2).endl();
+        code.tab()
+                .append("private static boolean equals")
+                .openParen(true)
+                .append("byte[] b1, byte[] b2")
+                .closeParen()
+                .openBrace(2)
+                .endl();
 
-        code.tab(2).append("if").openParen(true).
-            append("b1 == null && b2 == null").closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("b1 == null && b2 == null")
+                .closeParen()
+                .endl();
         code.tab(3).append("return true;").endl();
-        code.tab(2).append("if").openParen(true).
-            append("b1 == null || b2 == null").closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("b1 == null || b2 == null")
+                .closeParen()
+                .endl();
         code.tab(3).append("return false;").endl();
-        code.tab(2).append("if").openParen(true).
-            append("b1.length != b2.length").closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("b1.length != b2.length")
+                .closeParen()
+                .endl();
         code.tab(3).append("return false;").endl();
-        code.tab(2).append("for").openParen(true).
-            append("int i = 0; i < b1.length; i++").closeParen().endl();
-        code.tab(3).append("if").openParen(true).
-            append("b1[i] != b2[i]").closeParen().endl();
+        code.tab(2)
+                .append("for")
+                .openParen(true)
+                .append("int i = 0; i < b1.length; i++")
+                .closeParen()
+                .endl();
+        code.tab(3)
+                .append("if")
+                .openParen(true)
+                .append("b1[i] != b2[i]")
+                .closeParen()
+                .endl();
         code.tab(4).append("return false;").endl();
         code.tab(2).append("return true;").endl();
 
@@ -1145,15 +1473,28 @@ public class ApplicationIdTool {
 
     private String getHashCodeByteArrayCode() {
         CodeFormat code = newCodeFormat();
-        code.tab().append("private static int hashCode").openParen(true).
-            append("byte[] b").closeParen().openBrace(2).endl();
+        code.tab()
+                .append("private static int hashCode")
+                .openParen(true)
+                .append("byte[] b")
+                .closeParen()
+                .openBrace(2)
+                .endl();
 
-        code.tab(2).append("if").openParen(true).append("b == null").
-            closeParen().endl();
+        code.tab(2)
+                .append("if")
+                .openParen(true)
+                .append("b == null")
+                .closeParen()
+                .endl();
         code.tab(3).append("return 0;").endl();
         code.tab(2).append("int sum = 0;").endl();
-        code.tab(2).append("for").openParen(true).
-            append("int i = 0; i < b.length; i++").closeParen().endl();
+        code.tab(2)
+                .append("for")
+                .openParen(true)
+                .append("int i = 0; i < b.length; i++")
+                .closeParen()
+                .endl();
         code.tab(3).append("sum += b[i];").endl();
         code.tab(2).append("return sum;").endl();
 
@@ -1166,38 +1507,65 @@ public class ApplicationIdTool {
      */
     private String getCustomTokenizerClass() {
         CodeFormat code = newCodeFormat();
-        code.tab().append("protected static class ").
-            append(TOKENIZER_CUSTOM).openBrace(2).endl();
+        code.tab()
+                .append("protected static class ")
+                .append(TOKENIZER_CUSTOM)
+                .openBrace(2)
+                .endl();
 
         code.tab(2).append("private final String str;").endl();
         code.tab(2).append("private int last;").afterSection();
 
-        code.tab(2).append("public Tokenizer (String str)").
-            openBrace(3).endl();
+        code.tab(2).append("public Tokenizer (String str)").openBrace(3).endl();
         code.tab(3).append("this.str = str;").endl();
         code.closeBrace(3).afterSection();
 
-        code.tab(2).append("public String nextToken ()").
-            openBrace(3).endl();
-        code.tab(3).append("int next = str.indexOf").openParen(true).
-            append("\"").append(_token).append("\", last").closeParen().
-            append(";").endl();
+        code.tab(2).append("public String nextToken ()").openBrace(3).endl();
+        code.tab(3)
+                .append("int next = str.indexOf")
+                .openParen(true)
+                .append("\"")
+                .append(_token)
+                .append("\", last")
+                .closeParen()
+                .append(";")
+                .endl();
         code.tab(3).append("String part;").endl();
-        code.tab(3).append("if").openParen(true).append("next == -1").
-            closeParen().openBrace(4).endl();
-        code.tab(4).append("part = str.substring").openParen(true).
-            append("last").closeParen().append(";").endl();
-        code.tab(4).append("last = str.length").parens().append(";").
-            endl().closeBrace(4);
-        if (!code.getBraceOnSameLine())
+        code.tab(3)
+                .append("if")
+                .openParen(true)
+                .append("next == -1")
+                .closeParen()
+                .openBrace(4)
+                .endl();
+        code.tab(4)
+                .append("part = str.substring")
+                .openParen(true)
+                .append("last")
+                .closeParen()
+                .append(";")
+                .endl();
+        code.tab(4).append("last = str.length").parens().append(";").endl().closeBrace(4);
+        if (!code.getBraceOnSameLine()) {
             code.endl().tab(3);
-        else
+        } else {
             code.append(" ");
+        }
         code.append("else").openBrace(4).endl();
-        code.tab(4).append("part = str.substring").openParen(true).
-            append("last, next").closeParen().append(";").endl();
-        code.tab(4).append("last = next + ").append(_token.length()).
-            append(";").endl().closeBrace(4).endl();
+        code.tab(4)
+                .append("part = str.substring")
+                .openParen(true)
+                .append("last, next")
+                .closeParen()
+                .append(";")
+                .endl();
+        code.tab(4)
+                .append("last = next + ")
+                .append(_token.length())
+                .append(";")
+                .endl()
+                .closeBrace(4)
+                .endl();
 
         code.tab(3).append("return part;").endl();
         code.closeBrace(3);
@@ -1209,22 +1577,24 @@ public class ApplicationIdTool {
      * Return the file that this tool should output to.
      */
     private File getFile() {
-        if (_meta == null)
+        if (_meta == null) {
             return null;
+        }
 
         String packageName = ClassUtil.getPackageName(_meta.getObjectIdType());
-        String fileName = ClassUtil.getClassName(_meta.getObjectIdType())
-            + ".java";
+        String fileName = ClassUtil.getClassName(_meta.getObjectIdType()) + ".java";
 
         // if pc class in same package as oid class, try to find pc .java file
         File dir = null;
         if (_dir == null && ClassUtil.getPackageName(_type).equals(packageName)) {
             dir = Files.getSourceFile(_type);
-            if (dir != null)
+            if (dir != null) {
                 dir = dir.getParentFile();
+            }
         }
-        if (dir == null)
+        if (dir == null) {
             dir = Files.getPackageFile(_dir, packageName, true);
+        }
         return new File(dir, fileName);
     }
 
@@ -1232,8 +1602,7 @@ public class ApplicationIdTool {
      * Return a copy of the correct code format.
      */
     private CodeFormat newCodeFormat() {
-        return (_format == null) ? new CodeFormat()
-            : (CodeFormat) _format.clone();
+        return (_format == null) ? new CodeFormat() : (CodeFormat) _format.clone();
     }
 
     /**
@@ -1278,15 +1647,12 @@ public class ApplicationIdTool {
      * application id, it will be backed up to a file named
      * &lt;orig file name&gt;~.
      */
-    public static void main(String[] args)
-        throws IOException, ClassNotFoundException {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
-            public boolean run(Options opts)
-                throws ClassNotFoundException, IOException {
+            public boolean run(Options opts) throws ClassNotFoundException, IOException {
                 OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
                 try {
                     return ApplicationIdTool.run(conf, arguments, opts);
@@ -1295,24 +1661,22 @@ public class ApplicationIdTool {
                 }
             }
         });
-        // START - ALLOW PRINT STATEMENTS
-        if (!ret)
+        if (!ret) {
+            // spotless:off
             System.err.println(_loc.get("appid-usage"));
-        // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
+        }
     }
 
     /**
      * Run the application id tool with the given command-line and
      * given configuration. Returns false if invalid options were given.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-        Options opts)
-        throws IOException, ClassNotFoundException {
+    public static boolean run(OpenJPAConfiguration conf, String[] args, Options opts)
+            throws IOException, ClassNotFoundException {
         Flags flags = new Flags();
-        flags.ignoreErrors = opts.removeBooleanProperty
-            ("ignoreErrors", "i", flags.ignoreErrors);
-        flags.directory = Files.getFile(opts.removeProperty("directory", "d",
-            null), null);
+        flags.ignoreErrors = opts.removeBooleanProperty("ignoreErrors", "i", flags.ignoreErrors);
+        flags.directory = Files.getFile(opts.removeProperty("directory", "d", null), null);
         flags.token = opts.removeProperty("token", "t", flags.token);
         flags.name = opts.removeProperty("name", "n", flags.name);
         flags.suffix = opts.removeProperty("suffix", "s", flags.suffix);
@@ -1321,7 +1685,7 @@ public class ApplicationIdTool {
         Options formatOpts = new Options();
         Map.Entry entry;
         String key;
-        for (Iterator itr = opts.entrySet().iterator(); itr.hasNext();) {
+        for (Iterator itr = opts.entrySet().iterator(); itr.hasNext(); ) {
             entry = (Map.Entry) itr.next();
             key = (String) entry.getKey();
             if (key.startsWith("codeFormat.")) {
@@ -1338,17 +1702,15 @@ public class ApplicationIdTool {
         }
 
         Configurations.populateConfiguration(conf, opts);
-        ClassLoader loader = conf.getClassResolverInstance().
-            getClassLoader(ApplicationIdTool.class, null);
+        ClassLoader loader = conf.getClassResolverInstance().getClassLoader(ApplicationIdTool.class, null);
         return run(conf, args, flags, loader);
     }
 
     /**
      * Run the tool. Returns false if invalid options were given.
      */
-    public static boolean run(OpenJPAConfiguration conf, String[] args,
-        Flags flags, ClassLoader loader)
-        throws IOException, ClassNotFoundException {
+    public static boolean run(OpenJPAConfiguration conf, String[] args, Flags flags, ClassLoader loader)
+            throws IOException, ClassNotFoundException {
         MetaDataRepository repos = conf.newMetaDataRepositoryInstance();
         repos.setValidate(MetaDataRepository.VALIDATE_NONE, true);
         loadObjectIds(repos, flags.name == null && flags.suffix == null);
@@ -1359,16 +1721,17 @@ public class ApplicationIdTool {
             log.info(_loc.get("running-all-classes"));
             classes = repos.loadPersistentTypes(true, loader);
         } else {
-            ClassArgParser cap = conf.getMetaDataRepositoryInstance().
-                getMetaDataFactory().newClassArgParser();
+            ClassArgParser cap =
+                    conf.getMetaDataRepositoryInstance().getMetaDataFactory().newClassArgParser();
             cap.setClassLoader(loader);
             classes = new HashSet();
             for (String arg : args) {
                 classes.addAll(Arrays.asList(cap.parseTypes(arg)));
             }
         }
-        if (flags.name != null && classes.size() > 1)
+        if (flags.name != null && classes.size() > 1) {
             throw new UserException(_loc.get("name-mult-args", classes));
+        }
 
         ApplicationIdTool tool;
         Class cls;
@@ -1388,9 +1751,9 @@ public class ApplicationIdTool {
             if (tool.run()) {
                 log.info(_loc.get("appid-output", tool.getFile()));
                 tool.record();
-            }
-            else
+            } else {
                 log.info(_loc.get("appid-norun"));
+            }
         }
         return true;
     }
@@ -1398,19 +1761,18 @@ public class ApplicationIdTool {
     /**
      * Set the object id type of the given metadata.
      */
-    private static void setObjectIdType(ClassMetaData meta, Flags flags)
-        throws ClassNotFoundException {
-        if (meta == null || (meta.getObjectIdType() != null
-            && (!meta.isOpenJPAIdentity() || flags.name == null))
-            || getDeclaredPrimaryKeyFields(meta).length == 0)
+    private static void setObjectIdType(ClassMetaData meta, Flags flags) throws ClassNotFoundException {
+        if (meta == null
+                || (meta.getObjectIdType() != null && (!meta.isOpenJPAIdentity() || flags.name == null))
+                || getDeclaredPrimaryKeyFields(meta).length == 0) {
             return;
+        }
 
         Class desc = meta.getDescribedType();
         Class cls = null;
         if (flags.name != null) {
             cls = loadClass(desc, flags.name);
-        }
-        else if (flags.suffix != null) {
+        } else if (flags.suffix != null) {
             cls = loadClass(desc, desc.getName() + flags.suffix);
         }
         meta.setObjectIdType(cls, false);
@@ -1419,15 +1781,16 @@ public class ApplicationIdTool {
     /**
      * Load the given class name even if it does not exist.
      */
-    private static Class loadClass(Class context, String name)
-        throws ClassNotFoundException {
-        if (name.indexOf('.') == -1 && context.getName().indexOf('.') != -1)
+    private static Class loadClass(Class context, String name) throws ClassNotFoundException {
+        if (name.indexOf('.') == -1 && context.getName().indexOf('.') != -1) {
             name = ClassUtil.getPackageName(context) + "." + name;
+        }
 
         // first try with regular class loader
         ClassLoader loader = context.getClassLoader();
-        if (loader == null)
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         try {
             return Class.forName(name, false, loader);
         } catch (Throwable t) {
@@ -1435,8 +1798,13 @@ public class ApplicationIdTool {
 
         // create class
         ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
-        cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER, name.replace(".", "/"),
-                null, Type.getInternalName(Object.class), null);
+        cw.visit(
+                Opcodes.V11,
+                Opcodes.ACC_PUBLIC + Opcodes.ACC_SUPER,
+                name.replace(".", "/"),
+                null,
+                Type.getInternalName(Object.class),
+                null);
 
         return GeneratedClasses.loadAsmClass(name, cw.toByteArray(), context, context.getClassLoader());
     }
@@ -1447,13 +1815,14 @@ public class ApplicationIdTool {
      */
     private static void loadObjectIds(MetaDataRepository repos, boolean fatal) {
         MetaDataFactory mdf = repos.getMetaDataFactory();
-        if (mdf instanceof DelegatingMetaDataFactory)
+        if (mdf instanceof DelegatingMetaDataFactory) {
             mdf = ((DelegatingMetaDataFactory) mdf).getInnermostDelegate();
-        if (mdf instanceof ObjectIdLoader)
+        }
+        if (mdf instanceof ObjectIdLoader) {
             ((ObjectIdLoader) mdf).setLoadObjectIds();
-        else if (fatal)
-            throw new InvalidStateException(_loc.get("factory-not-oidloader")).
-                setFatal(true);
+        } else if (fatal) {
+            throw new InvalidStateException(_loc.get("factory-not-oidloader")).setFatal(true);
+        }
     }
 
     /**
@@ -1473,12 +1842,11 @@ public class ApplicationIdTool {
      * Interface implemented by metadata factories that can load non-existant
      * object id classes.
      */
-    public interface ObjectIdLoader
-    {
+    public interface ObjectIdLoader {
         /**
          * Turn on the loading of all identity classes, even if they don't
          * exist.
-          */
-        void setLoadObjectIds ();
+         */
+        void setLoadObjectIds();
     }
 }

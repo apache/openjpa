@@ -18,23 +18,12 @@
  */
 package org.apache.openjpa.persistence.simple;
 
-import org.apache.openjpa.jdbc.sql.DBDictionary;
-import org.apache.openjpa.jdbc.sql.H2Dictionary;
-import org.apache.openjpa.jdbc.sql.MariaDBDictionary;
-import org.apache.openjpa.jdbc.sql.MySQLDictionary;
-import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.TypedQuery;
-
-import java.time.Instant;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -45,6 +34,17 @@ import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+
+import org.apache.openjpa.jdbc.sql.DBDictionary;
+import org.apache.openjpa.jdbc.sql.H2Dictionary;
+import org.apache.openjpa.jdbc.sql.MariaDBDictionary;
+import org.apache.openjpa.jdbc.sql.MySQLDictionary;
+import org.apache.openjpa.persistence.test.SingleEMFTestCase;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test for JPA-2.2 java.time.* functionality
@@ -60,9 +60,10 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, Java8TimeTypes.class
-            //, "openjpa.Log", "SQL=TRACE,Tests=TRACE"
-        );
+        setUp(
+                CLEAR_TABLES, Java8TimeTypes.class
+                // , "openjpa.Log", "SQL=TRACE,Tests=TRACE"
+                );
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -83,11 +84,16 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
         entity2.setId(2);
         entity2.setOldDateField(new Date());
         final LocalTime lt = LocalTime.now().minusMinutes(GAP_MINUTES);
-        System.err.println(lt);
         entity2.setLocalTimeField(
-            lt.isAfter(LocalTime.now()) // we are ~ at 00:01:00 and subtructing 2 minutes
-            || LocalTime.now().plusMinutes(GAP_MINUTES).isBefore(LocalTime.now()) // we are ~ at 23:59:59 and can pass midnight while test is running
-                ? LocalTime.of(0, 0, 0) : lt);
+                lt.isAfter(LocalTime.now()) // we are ~ at 00:01:00 and subtructing 2 minutes
+                                || LocalTime.now()
+                                        .plusMinutes(GAP_MINUTES)
+                                        .isBefore(
+                                                LocalTime
+                                                        .now()) // we are ~ at 23:59:59 and can pass midnight while test
+                        // is running
+                        ? LocalTime.of(0, 0, 0)
+                        : lt);
         entity2.setLocalDateField(LocalDate.parse(VAL_LOCAL_DATE));
         entity2.setLocalDateTimeField(LocalDateTime.parse(VAL_LOCAL_DATETIME));
         entity2.setOffsetTimeField(entity2.getLocalTimeField().atOffset(ZoneOffset.ofHours(-9)));
@@ -111,13 +117,13 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
         assertEquals(LocalDate.parse(VAL_LOCAL_DATE), eRead.getLocalDateField());
         assertEquals(LocalDateTime.parse(VAL_LOCAL_DATETIME), eRead.getLocalDateTimeField());
 
-
         // Many databases do not support WITH TIMEZONE syntax.
         // Thus we can only portably ensure tha the same instant is used at least.
-        assertEquals(Instant.from(entity1.getOffsetDateTimeField()),
-                Instant.from(eRead.getOffsetDateTimeField()));
+        assertEquals(Instant.from(entity1.getOffsetDateTimeField()), Instant.from(eRead.getOffsetDateTimeField()));
 
-        assertEquals(entity1.getOffsetTimeField().withOffsetSameInstant(eRead.getOffsetTimeField().getOffset()),
+        assertEquals(
+                entity1.getOffsetTimeField()
+                        .withOffsetSameInstant(eRead.getOffsetTimeField().getOffset()),
                 eRead.getOffsetTimeField());
         em.close();
     }
@@ -126,7 +132,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void readLocalDate() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalDate> qry = em.createQuery("select t.localDateField from Java8TimeTypes AS t", LocalDate.class);
+        final TypedQuery<LocalDate> qry =
+                em.createQuery("select t.localDateField from Java8TimeTypes AS t", LocalDate.class);
         final List<LocalDate> date = qry.getResultList();
         assertEquals(2, date.size());
         em.close();
@@ -136,7 +143,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxLocalDate() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalDate> qry = em.createQuery("select max(t.localDateField) from Java8TimeTypes AS t", LocalDate.class);
+        final TypedQuery<LocalDate> qry =
+                em.createQuery("select max(t.localDateField) from Java8TimeTypes AS t", LocalDate.class);
         final LocalDate max = qry.getSingleResult();
         assertEquals(LocalDate.parse(VAL_LOCAL_DATE), max);
         em.close();
@@ -145,7 +153,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxLocalDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalDateTime> qry = em.createQuery("select max(t.localDateTimeField) from Java8TimeTypes AS t", LocalDateTime.class);
+        final TypedQuery<LocalDateTime> qry =
+                em.createQuery("select max(t.localDateTimeField) from Java8TimeTypes AS t", LocalDateTime.class);
         final LocalDateTime max = qry.getSingleResult();
         assertEquals(LocalDateTime.parse(VAL_LOCAL_DATETIME), max);
         em.close();
@@ -154,10 +163,13 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxLocalTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalTime> qry = em.createQuery("select max(t.localTimeField) from Java8TimeTypes AS t", LocalTime.class);
+        final TypedQuery<LocalTime> qry =
+                em.createQuery("select max(t.localTimeField) from Java8TimeTypes AS t", LocalTime.class);
         final LocalTime max = qry.getSingleResult().withNano(0);
         final LocalTime etalon = (entity1.getLocalTimeField().compareTo(entity2.getLocalTimeField()) > 0
-                ? entity1.getLocalTimeField() : entity2.getLocalTimeField()).withNano(0);
+                        ? entity1.getLocalTimeField()
+                        : entity2.getLocalTimeField())
+                .withNano(0);
         assertEquals(etalon, max.truncatedTo(ChronoUnit.SECONDS));
         em.close();
     }
@@ -165,7 +177,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxOffsetTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<OffsetTime> qry = em.createQuery("select max(t.offsetTimeField) from Java8TimeTypes AS t", OffsetTime.class);
+        final TypedQuery<OffsetTime> qry =
+                em.createQuery("select max(t.offsetTimeField) from Java8TimeTypes AS t", OffsetTime.class);
         final OffsetTime max = qry.getSingleResult();
 
         //  ---from DBDictionary
@@ -184,10 +197,10 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxOffsetDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<OffsetDateTime> qry = em.createQuery("select max(t.offsetDateTimeField) from Java8TimeTypes AS t", OffsetDateTime.class);
+        final TypedQuery<OffsetDateTime> qry =
+                em.createQuery("select max(t.offsetDateTimeField) from Java8TimeTypes AS t", OffsetDateTime.class);
         final OffsetDateTime max = qry.getSingleResult();
-        assertEquals(Instant.from(entity1.getOffsetDateTimeField()),
-                Instant.from(max));
+        assertEquals(Instant.from(entity1.getOffsetDateTimeField()), Instant.from(max));
         em.close();
     }
 
@@ -195,7 +208,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minLocalDate() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalDate> qry = em.createQuery("select min(t.localDateField) from Java8TimeTypes AS t", LocalDate.class);
+        final TypedQuery<LocalDate> qry =
+                em.createQuery("select min(t.localDateField) from Java8TimeTypes AS t", LocalDate.class);
         final LocalDate min = qry.getSingleResult();
         assertEquals(LocalDate.parse(VAL_LOCAL_DATE), min);
     }
@@ -203,7 +217,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minLocalDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalDateTime> qry = em.createQuery("select min(t.localDateTimeField) from Java8TimeTypes AS t", LocalDateTime.class);
+        final TypedQuery<LocalDateTime> qry =
+                em.createQuery("select min(t.localDateTimeField) from Java8TimeTypes AS t", LocalDateTime.class);
         final LocalDateTime min = qry.getSingleResult();
         assertEquals(LocalDateTime.parse(VAL_LOCAL_DATETIME), min);
         em.close();
@@ -212,10 +227,12 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minLocalTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<LocalTime> qry = em.createQuery("select min(t.localTimeField) from Java8TimeTypes AS t", LocalTime.class);
+        final TypedQuery<LocalTime> qry =
+                em.createQuery("select min(t.localTimeField) from Java8TimeTypes AS t", LocalTime.class);
         final LocalTime min = qry.getSingleResult();
         final LocalTime etalon = entity1.getLocalTimeField().compareTo(entity2.getLocalTimeField()) < 0
-                ? entity1.getLocalTimeField() : entity2.getLocalTimeField();
+                ? entity1.getLocalTimeField()
+                : entity2.getLocalTimeField();
         assertEquals(etalon.withNano(0), min.withNano(0));
         em.close();
     }
@@ -223,7 +240,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minOffsetTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<OffsetTime> qry = em.createQuery("select min(t.offsetTimeField) from Java8TimeTypes AS t", OffsetTime.class);
+        final TypedQuery<OffsetTime> qry =
+                em.createQuery("select min(t.offsetTimeField) from Java8TimeTypes AS t", OffsetTime.class);
         final OffsetTime min = qry.getSingleResult();
 
         //  ---from DBDictionary
@@ -242,19 +260,18 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minOffsetDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<OffsetDateTime> qry
-                = em.createQuery("select min(t.offsetDateTimeField) from Java8TimeTypes AS t", OffsetDateTime.class);
+        final TypedQuery<OffsetDateTime> qry =
+                em.createQuery("select min(t.offsetDateTimeField) from Java8TimeTypes AS t", OffsetDateTime.class);
         final OffsetDateTime min = qry.getSingleResult();
-        assertEquals(Instant.from(entity1.getOffsetDateTimeField()),
-                Instant.from(min));
+        assertEquals(Instant.from(entity1.getOffsetDateTimeField()), Instant.from(min));
         em.close();
     }
 
     @Test
     void currentDateLocalDate() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Java8TimeTypes> qry
-                = em.createQuery("select j from Java8TimeTypes AS j where j.localDateField < CURRENT_DATE", Java8TimeTypes.class);
+        final TypedQuery<Java8TimeTypes> qry = em.createQuery(
+                "select j from Java8TimeTypes AS j where j.localDateField < CURRENT_DATE", Java8TimeTypes.class);
         final List<Java8TimeTypes> times = qry.getResultList();
         assertNotNull(times);
         assertFalse(times.isEmpty());
@@ -264,8 +281,9 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void currentDateLocalDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Java8TimeTypes> qry
-                = em.createQuery("select j from Java8TimeTypes AS j where j.localDateTimeField < CURRENT_TIMESTAMP", Java8TimeTypes.class);
+        final TypedQuery<Java8TimeTypes> qry = em.createQuery(
+                "select j from Java8TimeTypes AS j where j.localDateTimeField < CURRENT_TIMESTAMP",
+                Java8TimeTypes.class);
         final List<Java8TimeTypes> times = qry.getResultList();
         assertNotNull(times);
         assertFalse(times.isEmpty());
@@ -275,8 +293,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void getCurrentLocalDate() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Java8TimeTypes> qry
-                = em.createQuery("select j from Java8TimeTypes AS j where j.localDateField < LOCAL DATE", Java8TimeTypes.class);
+        final TypedQuery<Java8TimeTypes> qry = em.createQuery(
+                "select j from Java8TimeTypes AS j where j.localDateField < LOCAL DATE", Java8TimeTypes.class);
         final List<Java8TimeTypes> times = qry.getResultList();
         assertNotNull(times);
         assertFalse(times.isEmpty());
@@ -300,11 +318,11 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
             em.getTransaction().commit();
 
             final List<Integer> current = em.createQuery(
-                "select j.id from Java8TimeTypes AS j where j.localDateField = CURRENT_DATE", Integer.class)
-                .getResultList();
+                            "select j.id from Java8TimeTypes AS j where j.localDateField = CURRENT_DATE", Integer.class)
+                    .getResultList();
             final List<Integer> local = em.createQuery(
-                "select j.id from Java8TimeTypes AS j where j.localDateField = LOCAL DATE", Integer.class)
-                .getResultList();
+                            "select j.id from Java8TimeTypes AS j where j.localDateField = LOCAL DATE", Integer.class)
+                    .getResultList();
             if (!before.equals(em.createQuery(today, LocalDate.class).getSingleResult())) {
                 // the database passed midnight while the test was running
                 return;
@@ -317,8 +335,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void getCurrentLocalDateTime() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Java8TimeTypes> qry
-                = em.createQuery("select j from Java8TimeTypes AS j where j.localDateTimeField < LOCAL DATETIME", Java8TimeTypes.class);
+        final TypedQuery<Java8TimeTypes> qry = em.createQuery(
+                "select j from Java8TimeTypes AS j where j.localDateTimeField < LOCAL DATETIME", Java8TimeTypes.class);
         final List<Java8TimeTypes> times = qry.getResultList();
         assertNotNull(times);
         assertFalse(times.isEmpty());
@@ -333,8 +351,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
             final String now = "select LOCAL TIME from Java8TimeTypes AS j where j.id = 1";
             final LocalTime before = em.createQuery(now, LocalTime.class).getSingleResult();
             final List<Integer> ids = em.createQuery(
-                "select j.id from Java8TimeTypes AS j where j.localTimeField <= LOCAL TIME", Integer.class)
-                .getResultList();
+                            "select j.id from Java8TimeTypes AS j where j.localTimeField <= LOCAL TIME", Integer.class)
+                    .getResultList();
             final LocalTime after = em.createQuery(now, LocalTime.class).getSingleResult();
             if (after.isBefore(before)) {
                 // the database passed midnight while the test was running
@@ -354,8 +372,7 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void extractSecondKeepsFractionFromColumns() {
         DBDictionary dict = getDbDictionary(emf);
-        if (!(dict instanceof H2Dictionary || dict instanceof MySQLDictionary
-            || dict instanceof MariaDBDictionary)) {
+        if (!(dict instanceof H2Dictionary || dict instanceof MySQLDictionary || dict instanceof MariaDBDictionary)) {
             // the default column types of other databases may drop the fraction of a second
             return;
         }
@@ -370,20 +387,24 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
             em.clear();
 
             Object[] row = (Object[]) em.createQuery("select EXTRACT(SECOND FROM t.localDateTimeField), "
-                + "EXTRACT(SECOND FROM t.localTimeField) from Java8TimeTypes AS t where t.id = 3")
-                .getSingleResult();
+                            + "EXTRACT(SECOND FROM t.localTimeField) from Java8TimeTypes AS t where t.id = 3")
+                    .getSingleResult();
             assertEquals(23.5f, (float) row[0]);
             assertEquals(42.75f, (float) row[1]);
 
-            List<Integer> ids = em.createQuery("select t.id from Java8TimeTypes AS t "
-                + "where EXTRACT(SECOND FROM t.localDateTimeField) > 23 "
-                + "and EXTRACT(SECOND FROM t.localTimeField) = 42.75", Integer.class)
-                .getResultList();
+            List<Integer> ids = em.createQuery(
+                            "select t.id from Java8TimeTypes AS t "
+                                    + "where EXTRACT(SECOND FROM t.localDateTimeField) > 23 "
+                                    + "and EXTRACT(SECOND FROM t.localTimeField) = 42.75",
+                            Integer.class)
+                    .getResultList();
             assertEquals(List.of(3), ids);
 
-            List<Object[]> ordered = em.createQuery("select t.id, EXTRACT(SECOND FROM t.localDateTimeField) AS s "
-                + "from Java8TimeTypes AS t order by s desc", Object[].class)
-                .getResultList();
+            List<Object[]> ordered = em.createQuery(
+                            "select t.id, EXTRACT(SECOND FROM t.localDateTimeField) AS s "
+                                    + "from Java8TimeTypes AS t order by s desc",
+                            Object[].class)
+                    .getResultList();
             assertEquals(3, ordered.get(0)[0]);
             assertEquals(23.5f, (float) ordered.get(0)[1]);
         }
@@ -408,8 +429,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void selectInstant() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Instant> qry = em.createQuery(
-                "select t.instantField from Java8TimeTypes AS t order by t.id", Instant.class);
+        final TypedQuery<Instant> qry =
+                em.createQuery("select t.instantField from Java8TimeTypes AS t order by t.id", Instant.class);
         final List<Instant> results = qry.getResultList();
         assertEquals(2, results.size());
         assertEquals(Instant.parse("2019-01-01T10:00:00Z"), results.get(0));
@@ -419,8 +440,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void selectYear() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Year> qry = em.createQuery(
-                "select t.yearField from Java8TimeTypes AS t order by t.id", Year.class);
+        final TypedQuery<Year> qry =
+                em.createQuery("select t.yearField from Java8TimeTypes AS t order by t.id", Year.class);
         final List<Year> results = qry.getResultList();
         assertEquals(2, results.size());
         assertEquals(Year.of(2019), results.get(0));
@@ -430,8 +451,8 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void maxInstant() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Instant> qry = em.createQuery(
-                "select max(t.instantField) from Java8TimeTypes AS t", Instant.class);
+        final TypedQuery<Instant> qry =
+                em.createQuery("select max(t.instantField) from Java8TimeTypes AS t", Instant.class);
         final Instant max = qry.getSingleResult();
         assertEquals(Instant.parse("2020-06-15T14:30:00Z"), max);
         em.close();
@@ -440,8 +461,7 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
     @Test
     void minYear() {
         EntityManager em = emf.createEntityManager();
-        final TypedQuery<Year> qry = em.createQuery(
-                "select min(t.yearField) from Java8TimeTypes AS t", Year.class);
+        final TypedQuery<Year> qry = em.createQuery("select min(t.yearField) from Java8TimeTypes AS t", Year.class);
         final Year min = qry.getSingleResult();
         assertEquals(Year.of(2019), min);
         em.close();

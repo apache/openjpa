@@ -57,32 +57,34 @@ import org.junit.jupiter.api.Test;
  */
 class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
     private static Calendar PARAM_CALENDAR = Calendar.getInstance();
-    private  static long T1 = PARAM_CALENDAR.getTimeInMillis();
-    private  static long T2 = T1 + 2000;
-    private  static long T3 = T1 + 3000;
+    private static long T1 = PARAM_CALENDAR.getTimeInMillis();
+    private static long T2 = T1 + 2000;
+    private static long T3 = T1 + 3000;
 
     // Use java.sql.Date so the date column stores date-only values,
     // matching the behavior of TemporalType.DATE parameter binding (JPA 3.2).
     private static java.sql.Date VALUE_DATE = new java.sql.Date(T1);
-    private static Time     VALUE_TIME     = new Time(T2);
-    private static Timestamp VALUE_TSTAMP   = new Timestamp(T3);
+    private static Time VALUE_TIME = new Time(T2);
+    private static Timestamp VALUE_TSTAMP = new Timestamp(T3);
 
+    private static String JPQL_NAMED = "SELECT p FROM TimeKeeper p WHERE p.date=:d AND p.time=:t AND p.tstamp=:ts";
 
-    private static String JPQL_NAMED  =
-        "SELECT p FROM TimeKeeper p WHERE p.date=:d AND p.time=:t AND p.tstamp=:ts";
-    
-    private static String JPQL_POSITIONAL  =
-        "SELECT p FROM TimeKeeper p WHERE p.date=?1 AND p.time=?2 AND p.tstamp=?3";
+    private static String JPQL_POSITIONAL = "SELECT p FROM TimeKeeper p WHERE p.date=?1 AND p.time=?2 AND p.tstamp=?3";
 
     private EntityManager em;
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
-                "openjpa.Log", BufferedLogFactory.class.getName() + "(DefaultLevel=WARN, SQL=TRACE)",
-                "openjpa.ConnectionFactoryProperties", "PrintParameters=true",
-                TimeKeeper.class, TimeEntity.class);
+        super.setUp(
+                CLEAR_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
+                "openjpa.Log",
+                BufferedLogFactory.class.getName() + "(DefaultLevel=WARN, SQL=TRACE)",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true",
+                TimeKeeper.class,
+                TimeEntity.class);
         em = emf.createEntityManager();
         em.getTransaction().begin();
 
@@ -116,8 +118,8 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         c3.setTimeInMillis(T3);
 
         Query q = em.createQuery(JPQL_NAMED);
-        q.setParameter("d",  c1, TemporalType.DATE);
-        q.setParameter("t",  c2, TemporalType.TIME);
+        q.setParameter("d", c1, TemporalType.DATE);
+        q.setParameter("t", c2, TemporalType.TIME);
         q.setParameter("ts", c3, TemporalType.TIMESTAMP);
 
         assertEquals(1, q.getResultList().size());
@@ -133,9 +135,9 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         c3.setTimeInMillis(T3);
 
         Query q = em.createQuery(JPQL_POSITIONAL);
-        q.setParameter(1,  c1, TemporalType.DATE);
-        q.setParameter(2,  c2, TemporalType.TIME);
-        q.setParameter(3,  c3, TemporalType.TIMESTAMP);
+        q.setParameter(1, c1, TemporalType.DATE);
+        q.setParameter(2, c2, TemporalType.TIME);
+        q.setParameter(3, c3, TemporalType.TIMESTAMP);
 
         assertEquals(1, q.getResultList().size());
     }
@@ -148,8 +150,8 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
      */
     @Test
     void parameterObjectConvertedFromCalendarValue() {
-        BufferedLogFactory log = (BufferedLogFactory) ((OpenJPAEntityManagerFactorySPI) emf).getConfiguration()
-            .getLogFactory();
+        BufferedLogFactory log = (BufferedLogFactory)
+                ((OpenJPAEntityManagerFactorySPI) emf).getConfiguration().getLogFactory();
         for (int i = 0; i < 2; i++) {
             Calendar c1 = Calendar.getInstance();
             Calendar c2 = Calendar.getInstance();
@@ -212,8 +214,8 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         q.setParameter(ts, c3, TemporalType.DATE);
         q.setParameter(ts, c3);
 
-        BufferedLogFactory log = (BufferedLogFactory) ((OpenJPAEntityManagerFactorySPI) emf).getConfiguration()
-            .getLogFactory();
+        BufferedLogFactory log = (BufferedLogFactory)
+                ((OpenJPAEntityManagerFactorySPI) emf).getConfiguration().getLogFactory();
         log.clear();
         q.getResultList();
         // ts is bound as the plain Calendar, which DBDictionary binds as a Timestamp, not as a Date
@@ -233,8 +235,9 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
             String[] bound = line.substring(params + "[params=".length()).split(", ");
             assertEquals(types.length, bound.length, message + ": " + line);
             for (int i = 0; i < types.length; i++) {
-                assertTrue(bound[i].startsWith(types[i] + " "),
-                    message + ": parameter " + (i + 1) + " should be bound as " + types[i] + " in " + line);
+                assertTrue(
+                        bound[i].startsWith(types[i] + " "),
+                        message + ": parameter " + (i + 1) + " should be bound as " + types[i] + " in " + line);
             }
             return;
         }
@@ -248,8 +251,8 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Date d3 = new Date(T3);
 
         Query q = em.createQuery(JPQL_NAMED);
-        q.setParameter("d",  d1, TemporalType.DATE);
-        q.setParameter("t",  d2, TemporalType.TIME);
+        q.setParameter("d", d1, TemporalType.DATE);
+        q.setParameter("t", d2, TemporalType.TIME);
         q.setParameter("ts", d3, TemporalType.TIMESTAMP);
 
         assertEquals(1, q.getResultList().size());
@@ -260,7 +263,7 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Date d2 = new Date(T2);
 
         Query q = em.createQuery("SELECT p FROM TimeKeeper p WHERE p.time=:t");
-        q.setParameter("t",  d2, TemporalType.TIME);
+        q.setParameter("t", d2, TemporalType.TIME);
 
         assertEquals(1, q.getResultList().size());
     }
@@ -272,13 +275,12 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Date d3 = new Date(T3);
 
         Query q = em.createQuery(JPQL_POSITIONAL);
-        q.setParameter(1,  d1, TemporalType.DATE);
-        q.setParameter(2,  d2, TemporalType.TIME);
-        q.setParameter(3,  d3, TemporalType.TIMESTAMP);
+        q.setParameter(1, d1, TemporalType.DATE);
+        q.setParameter(2, d2, TemporalType.TIME);
+        q.setParameter(3, d3, TemporalType.TIMESTAMP);
 
         assertEquals(1, q.getResultList().size());
     }
-
 
     @Test
     void namedParameterWithMismatchedValue() {
@@ -287,11 +289,11 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Date d3 = new Date(T3);
 
         Query q = em.createQuery(JPQL_NAMED);
-        q.setParameter("d",  d1, TemporalType.TIME);
-        q.setParameter("ts",  d2, TemporalType.TIMESTAMP);
+        q.setParameter("d", d1, TemporalType.TIME);
+        q.setParameter("ts", d2, TemporalType.TIMESTAMP);
 
         try {
-            q.setParameter("t",  d3, TemporalType.DATE);
+            q.setParameter("t", d3, TemporalType.DATE);
             fail("Expeceted " + ArgumentException.class.getName());
         } catch (IllegalArgumentException ex) {
             // good
@@ -305,16 +307,16 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Date d3 = new Date(T3);
 
         Query q = em.createQuery(JPQL_POSITIONAL);
-        q.setParameter(1,  d1, TemporalType.TIME);
+        q.setParameter(1, d1, TemporalType.TIME);
 
         try {
-            q.setParameter(2,  d2, TemporalType.TIMESTAMP);
+            q.setParameter(2, d2, TemporalType.TIMESTAMP);
             fail("Expeceted " + ArgumentException.class.getName());
         } catch (IllegalArgumentException ex) {
             // expected.
         }
         try {
-            q.setParameter(3,  d3, TemporalType.DATE);
+            q.setParameter(3, d3, TemporalType.DATE);
             fail("Expeceted " + ArgumentException.class.getName());
         } catch (IllegalArgumentException ex) {
             // expected.
@@ -328,21 +330,21 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         Calendar startTime = PARAM_CALENDAR;
         startTime.add(14, -4);
 
-        //(1) Calendar to Timestamp
+        // (1) Calendar to Timestamp
         String jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.cal2Timestamp BETWEEN ?1 AND ?2";
         Query q = em.createQuery(jpql);
         assertSetTemporalParameter(q, 1, startTime, TemporalType.TIMESTAMP);
         assertSetTemporalParameter(q, 2, endTime, TemporalType.TIMESTAMP);
         assertEquals(1, q.getResultList().size());
 
-        //(2) Calendar to Time
+        // (2) Calendar to Time
         jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.cal2Time BETWEEN ?1 AND ?2";
         q = em.createQuery(jpql);
         assertSetTemporalParameter(q, 1, startTime, TemporalType.TIME);
         assertSetTemporalParameter(q, 2, endTime, TemporalType.TIME);
         assertEquals(1, q.getResultList().size());
 
-        //(3)Calendar to Date
+        // (3)Calendar to Date
         jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.cal2Date BETWEEN ?1 AND ?2";
         q = em.createQuery(jpql);
         assertSetTemporalParameter(q, 1, startTime, TemporalType.DATE);
@@ -351,7 +353,7 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         q.setParameter(2, endTime, TemporalType.DATE);
         assertEquals(1, q.getResultList().size());
 
-        //(4)Date to Timestamp
+        // (4)Date to Timestamp
         java.util.Date endDate = VALUE_DATE;
         java.util.Date startDate = new Date(T1 - 1000);
         jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.udate2Timestamp BETWEEN ?1 AND ?2";
@@ -360,22 +362,20 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
         assertSetTemporalParameter(q, 2, endDate, TemporalType.TIMESTAMP);
         assertEquals(1, q.getResultList().size());
 
-        //(5) Date to Time
+        // (5) Date to Time
         jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.udate2Time BETWEEN ?1 AND ?2";
         q = em.createQuery(jpql);
         assertSetTemporalParameter(q, 1, startDate, TemporalType.TIME);
         assertSetTemporalParameter(q, 2, endDate, TemporalType.TIME);
         assertEquals(1, q.getResultList().size());
 
-        //(6) Date to Date
+        // (6) Date to Date
         jpql = "SELECT COUNT(a) FROM TimeEntity a WHERE a.udate2SDate BETWEEN ?1 AND ?2";
         q = em.createQuery(jpql);
         assertSetTemporalParameter(q, 1, startDate, TemporalType.DATE);
         assertSetTemporalParameter(q, 2, endDate, TemporalType.DATE);
         assertEquals(1, q.getResultList().size());
     }
-
-
 
     void assertSetTemporalParameter(Query q, int pos, Date v, TemporalType temporalType) {
         try {
@@ -392,6 +392,4 @@ class TestTemporalTypeQueryParameterBinding extends SingleEMFTestCase {
             fail("Fail in setting positional parameter [" + pos + "] to a value of " + v);
         }
     }
-
-
 }

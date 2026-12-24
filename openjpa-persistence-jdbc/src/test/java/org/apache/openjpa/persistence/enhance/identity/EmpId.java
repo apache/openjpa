@@ -45,15 +45,17 @@ public class EmpId {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EmpId)) return false;
-        if (((EmpId)o).empId == empId &&
-            ((EmpId)o).empType == empType) return true;
+        if (!(o instanceof EmpId)) {
+            return false;
+        }
+        if (((EmpId) o).empId == empId && ((EmpId) o).empType == empType) {
+            return true;
+        }
         return false;
     }
 
     @Override
     public int hashCode() {
-        return empId *31 + empType.hashCode();
+        return empId * 31 + empType.hashCode();
     }
-
 }

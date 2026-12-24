@@ -38,10 +38,11 @@ public class QueryResult extends ArrayList<Object> {
     public QueryResult(QueryKey key, Collection<Object> data) {
         super(data);
 
-        if (key.getTimeout() == -1)
+        if (key.getTimeout() == -1) {
             _ex = -1;
-        else
+        } else {
             _ex = System.currentTimeMillis() + key.getTimeout();
+        }
     }
 
     /**
@@ -64,7 +65,7 @@ public class QueryResult extends ArrayList<Object> {
      */
     public boolean isTimedOut() {
         return _ex != -1 && _ex < System.currentTimeMillis();
-	}
+    }
 
     /**
      * Sets the timestamp of the query result.

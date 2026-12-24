@@ -39,10 +39,15 @@ class TestRefresh extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, Item.class,
-             "openjpa.AutoDetach", "commit",
-             "openjpa.DataCache", "true",
-             "openjpa.RemoteCommitProvider", "sjvm");
+        super.setUp(
+                CLEAR_TABLES,
+                Item.class,
+                "openjpa.AutoDetach",
+                "commit",
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
     }
 
     @Test
@@ -78,9 +83,9 @@ class TestRefresh extends SingleEMTestCase {
         String sql = "UPDATE I_ITEM SET I_DATA=?1 WHERE I_ID=?2";
         em.getTransaction().begin();
         int updateCount = em.createNativeQuery(sql)
-            .setParameter(1, sneakUpdate)
-            .setParameter(2, item.getItemId())
-            .executeUpdate();
+                .setParameter(1, sneakUpdate)
+                .setParameter(2, item.getItemId())
+                .executeUpdate();
         assertEquals(1, updateCount);
         em.getTransaction().commit();
 
@@ -105,7 +110,6 @@ class TestRefresh extends SingleEMTestCase {
         em.setProperty(JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.USE);
         Map<String, Object> properties = em.getProperties();
         if (!properties.containsKey(JPAProperties.CACHE_RETRIEVE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_RETRIEVE_MODE + " properties be returned");
         }
         Object mode = properties.get(JPAProperties.CACHE_RETRIEVE_MODE);
@@ -118,7 +122,6 @@ class TestRefresh extends SingleEMTestCase {
         em.setProperty(JPAProperties.CACHE_STORE_MODE, CacheStoreMode.USE);
         Map<String, Object> properties = em.getProperties();
         if (!properties.containsKey(JPAProperties.CACHE_STORE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_STORE_MODE + " properties be returned");
         }
         Object mode = properties.get(JPAProperties.CACHE_STORE_MODE);
@@ -163,11 +166,9 @@ class TestRefresh extends SingleEMTestCase {
         em.setProperty(JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.USE);
         Map<String, Object> properties = em.getProperties();
         if (!properties.containsKey(JPAProperties.CACHE_STORE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_STORE_MODE + " properties be returned");
         }
         if (!properties.containsKey(JPAProperties.CACHE_RETRIEVE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_RETRIEVE_MODE + " properties be returned");
         }
         Map<String, Object> paramProperties = new HashMap<>();
@@ -205,11 +206,9 @@ class TestRefresh extends SingleEMTestCase {
         em.setProperty(JPAProperties.CACHE_RETRIEVE_MODE, CacheRetrieveMode.USE);
         Map<String, Object> properties = em.getProperties();
         if (!properties.containsKey(JPAProperties.CACHE_STORE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_STORE_MODE + " properties be returned");
         }
         if (!properties.containsKey(JPAProperties.CACHE_RETRIEVE_MODE)) {
-            // System.err.println(properties);
             fail("Expected " + JPAProperties.CACHE_RETRIEVE_MODE + " properties be returned");
         }
         Map<String, Object> paramProperties = new HashMap<>();
@@ -268,5 +267,4 @@ class TestRefresh extends SingleEMTestCase {
     void assertNotCached(Class<?> cls, Object oid) {
         assertFalse(emf.getCache().contains(cls, oid), cls + ":" + oid + " should not be in L2 cache, but is");
     }
-
 }

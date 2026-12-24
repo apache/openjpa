@@ -23,7 +23,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="AUTO_DRIVER")
+@Table(name = "AUTO_DRIVER")
 public class Driver {
 
     private long id;

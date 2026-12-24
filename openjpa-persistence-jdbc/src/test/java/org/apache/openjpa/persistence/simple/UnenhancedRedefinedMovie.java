@@ -38,8 +38,7 @@ public class UnenhancedRedefinedMovie {
 
     private int year;
 
-    public UnenhancedRedefinedMovie() {
-    }
+    public UnenhancedRedefinedMovie() {}
 
     public UnenhancedRedefinedMovie(long id, String title, int year) {
         this.id = id;

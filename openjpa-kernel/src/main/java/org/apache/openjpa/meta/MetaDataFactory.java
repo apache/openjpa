@@ -33,8 +33,7 @@ import org.apache.openjpa.lib.meta.ClassArgParser;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public interface MetaDataFactory
-    extends MetaDataModes {
+public interface MetaDataFactory extends MetaDataModes {
 
     int STORE_DEFAULT = 0;
     int STORE_PER_CLASS = 1;
@@ -87,8 +86,12 @@ public interface MetaDataFactory
      * destination in string form
      * @return false if this factory is unable to store metadata
      */
-    boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map<File, String> output);
+    boolean store(
+            ClassMetaData[] metas,
+            QueryMetaData[] queries,
+            SequenceMetaData[] seqs,
+            int mode,
+            Map<File, String> output);
 
     /**
      * Drop the metadata for the given classes in the given mode(s).
@@ -112,8 +115,7 @@ public interface MetaDataFactory
      * @see MetaDataRepository#getPersistentTypeNames
      * @see MetaDataRepository#loadPersistentTypes
      */
-    Set<String> getPersistentTypeNames(boolean devpath,
-    		ClassLoader envLoader);
+    Set<String> getPersistentTypeNames(boolean devpath, ClassLoader envLoader);
 
     /**
      * Return the type defining the given query name, if any.
@@ -123,8 +125,7 @@ public interface MetaDataFactory
     /**
      * Return the type defining the given result set mapping name, if any.
      */
-    Class<?> getResultSetMappingScope(String resultSetMappingName,
-        ClassLoader loader);
+    Class<?> getResultSetMappingScope(String resultSetMappingName, ClassLoader loader);
 
     /**
      * Return a properly-configured class arg parser for our expected
@@ -145,7 +146,7 @@ public interface MetaDataFactory
     /**
      * Add any extension keys used by this instance to the given set.
      */
-    void addFieldExtensionKeys (Collection<?> exts);
+    void addFieldExtensionKeys(Collection<?> exts);
 
     /**
      * Load XMLClassMetadata for the given class. Loaded
@@ -184,5 +185,4 @@ public interface MetaDataFactory
      * @since 2.0.0
      */
     Class<?> getManagedClass(Class<?> c);
-
 }

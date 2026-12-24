@@ -59,7 +59,7 @@ class TestDynamicEnhancementAgent {
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         assertTrue(p.waitFor(120, TimeUnit.SECONDS), "child JVM did not finish");
         String out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertEquals( 0, p.exitValue(), out);
+        assertEquals(0, p.exitValue(), out);
         assertTrue(out.contains(AgentMain.SUCCESS), out);
     }
 
@@ -75,15 +75,21 @@ class TestDynamicEnhancementAgent {
         public static void main(String[] args) throws Exception {
             CapturingLog log = new CapturingLog();
             if (!PCEnhancerAgent.loadDynamicAgent(log)) {
+                // spotless:off
                 System.out.println("agent not loaded: " + log.messages);
+                // spotless:on
                 System.exit(1);
             }
             Class<?> cls = Class.forName(AgentMain.class.getPackage().getName() + ".DynamicAgentEntity");
             if (!PersistenceCapable.class.isAssignableFrom(cls)) {
+                // spotless:off
                 System.out.println("entity not enhanced: " + log.messages);
+                // spotless:on
                 System.exit(2);
             }
+            // spotless:off
             System.out.println(SUCCESS);
+            // spotless:on
         }
     }
 

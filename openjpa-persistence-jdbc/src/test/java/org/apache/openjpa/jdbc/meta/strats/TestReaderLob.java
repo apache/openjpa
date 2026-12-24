@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.io.Reader;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -35,7 +36,6 @@ import org.junit.jupiter.api.Test;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 class TestReaderLob extends AbstractLobTest {
 
     @Override
@@ -79,7 +79,7 @@ class TestReaderLob extends AbstractLobTest {
             if (read == -1) {
                 return content;
             }
-            content = content + (new String(cs)).substring(0, read);
+            content += (new String(cs)).substring(0, read);
         } while (true);
     }
 

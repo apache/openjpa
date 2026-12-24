@@ -31,6 +31,6 @@ public class A {
 
     private String name;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private B b;
 }

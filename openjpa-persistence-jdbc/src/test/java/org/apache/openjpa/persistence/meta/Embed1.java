@@ -35,23 +35,23 @@ import jakarta.persistence.OneToOne;
 @Embeddable
 @Access(AccessType.PROPERTY)
 public class Embed1 {
-	private String f1;
-	private ImplicitFieldAccessBase entity0;
+    private String f1;
+    private ImplicitFieldAccessBase entity0;
 
+    public String getF1() {
+        return f1;
+    }
 
-	public String getF1() {
-		return f1;
-	}
-	public void setF1(String f1) {
-		this.f1 = f1;
-	}
+    public void setF1(String f1) {
+        this.f1 = f1;
+    }
 
-	@OneToOne
-	public ImplicitFieldAccessBase getEntity0() {
-		return entity0;
-	}
+    @OneToOne
+    public ImplicitFieldAccessBase getEntity0() {
+        return entity0;
+    }
 
-	public void setEntity0(ImplicitFieldAccessBase entity0) {
-		this.entity0 = entity0;
-	}
+    public void setEntity0(ImplicitFieldAccessBase entity0) {
+        this.entity0 = entity0;
+    }
 }

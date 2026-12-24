@@ -26,7 +26,7 @@ import jakarta.persistence.OneToOne;
 import org.apache.openjpa.persistence.models.company.ILineItem;
 import org.apache.openjpa.persistence.models.company.IProduct;
 
-@Entity(name="JI_LineItem")
+@Entity(name = "JI_LineItem")
 public class LineItem implements ILineItem {
     private static long idCounter = System.currentTimeMillis();
 
@@ -49,7 +49,6 @@ public class LineItem implements ILineItem {
         return this.quantity;
     }
 
-
     @Override
     public void setProduct(IProduct product) {
         this.product = (Product) product;
@@ -60,7 +59,6 @@ public class LineItem implements ILineItem {
         return this.product;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -68,5 +66,4 @@ public class LineItem implements ILineItem {
     public long getId() {
         return this.id;
     }
-
 }

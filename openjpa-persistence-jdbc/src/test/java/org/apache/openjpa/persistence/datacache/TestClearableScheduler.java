@@ -36,8 +36,9 @@ class TestClearableScheduler extends SingleEMFTestCase {
     private static String getMinutesString() {
         StringBuilder buf = new StringBuilder();
         for (int i = 0; i < 60; i++) {
-            if (i % 2 == 0)
+            if (i % 2 == 0) {
                 buf.append(i).append(',');
+            }
         }
         return buf.toString();
     }
@@ -45,11 +46,14 @@ class TestClearableScheduler extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         setUp(
-            "openjpa.DataCache", "true(EvictionSchedule=+1)"
-            , "openjpa.QueryCache", "true"
-            ,"openjpa.RemoteCommitProvider", "sjvm"
-            ,CachedPerson.class, CLEAR_TABLES
-            );
+                "openjpa.DataCache",
+                "true(EvictionSchedule=+1)",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                CachedPerson.class,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -65,62 +69,62 @@ class TestClearableScheduler extends SingleEMFTestCase {
         Calendar cal = Calendar.getInstance();
         cal.setTime(new Date());
         int currMin = cal.get(Calendar.MINUTE);
-        int plusOne = currMin+1;
-        int plusTwo = plusOne+1;
-        if(plusOne>=60){
-            plusOne-=60;
+        int plusOne = currMin + 1;
+        int plusTwo = plusOne + 1;
+        if (plusOne >= 60) {
+            plusOne -= 60;
         }
-        if(plusTwo>=60){
-            plusTwo-=60;
+        if (plusTwo >= 60) {
+            plusTwo -= 60;
         }
         // Schedule eviction to happen the next two minutes
-        scheduler.scheduleEviction(cache2, plusOne+","+plusTwo+" * * * *");
+        scheduler.scheduleEviction(cache2, plusOne + "," + plusTwo + " * * * *");
 
         // Schedule eviction to happen every mintue on cache 1
         scheduler.scheduleEviction(cache1, ("+1"));
 
         Thread.currentThread();
         Thread.sleep(61000);
-        assertEquals(1,cache1.getClearCount());
-        assertEquals(1,cache2.getClearCount());
+        assertEquals(1, cache1.getClearCount());
+        assertEquals(1, cache2.getClearCount());
 
         Thread.currentThread();
         Thread.sleep(60000);
-        assertEquals(2,cache1.getClearCount());
-        assertEquals(2,cache2.getClearCount());
+        assertEquals(2, cache1.getClearCount());
+        assertEquals(2, cache2.getClearCount());
 
         Thread.currentThread();
         Thread.sleep(60000);
-        assertEquals(3,cache1.getClearCount());
-        assertEquals(2,cache2.getClearCount());
+        assertEquals(3, cache1.getClearCount());
+        assertEquals(2, cache2.getClearCount());
     }
 
-// Comment this test out while investigating OPENJPA-1692
-//    @Test void multithreadedInitialization() throws Exception {
-//        final OpenJPAConfiguration conf =  emf.getConfiguration();
-//        final List<DataCacheManager> dcms = new Vector<DataCacheManager>();
-//        Runnable r = new Runnable(){
-//            public void run() {
-//                dcms.add(conf.getDataCacheManagerInstance());
-//            }
-//        };
-//        List<Thread> workers = new ArrayList<Thread>();
-//        for(int i = 0;i<20;i++){
-//            workers.add(new Thread(r));
-//        }
-//        for(Thread t : workers){
-//            t.start();
-//        }
-//        for(Thread t : workers){
-//            t.join();
-//        }
-//        DataCacheManager prev = dcms.get(0);
-//        for(DataCacheManager dcm : dcms){
-//            assertTrue(prev == dcm);
-//            prev = dcm;
-//        }
-//
-//    }
+    // Comment this test out while investigating OPENJPA-1692
+    //    @Test void multithreadedInitialization() throws Exception {
+    //        final OpenJPAConfiguration conf =  emf.getConfiguration();
+    //        final List<DataCacheManager> dcms = new Vector<DataCacheManager>();
+    //        Runnable r = new Runnable(){
+    //            public void run() {
+    //                dcms.add(conf.getDataCacheManagerInstance());
+    //            }
+    //        };
+    //        List<Thread> workers = new ArrayList<Thread>();
+    //        for(int i = 0;i<20;i++){
+    //            workers.add(new Thread(r));
+    //        }
+    //        for(Thread t : workers){
+    //            t.start();
+    //        }
+    //        for(Thread t : workers){
+    //            t.join();
+    //        }
+    //        DataCacheManager prev = dcms.get(0);
+    //        for(DataCacheManager dcm : dcms){
+    //            assertTrue(prev == dcm);
+    //            prev = dcm;
+    //        }
+    //
+    //    }
 
     /**
      * Pass in 4 out of 5 tokens.
@@ -154,13 +158,13 @@ class TestClearableScheduler extends SingleEMFTestCase {
     // }
     private class DummyCache extends ConcurrentDataCache {
 
-
         private static final long serialVersionUID = 1L;
         int clearCount = 0;
 
-        public synchronized int getClearCount(){
+        public synchronized int getClearCount() {
             return clearCount;
         }
+
         @Override
         public synchronized void clear() {
             clearCount++;

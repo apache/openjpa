@@ -61,8 +61,7 @@ public abstract class AbstractCachedEMFTestCase extends AbstractPersistenceTestC
     }
 
     @Override
-    protected OpenJPAEntityManagerFactorySPI createNamedOpenJPAEMF(String pu,
-            String res, Map<String,Object> props) {
+    protected OpenJPAEntityManagerFactorySPI createNamedOpenJPAEMF(String pu, String res, Map<String, Object> props) {
         EMFKey key = new EMFKey(pu, props);
         OpenJPAEntityManagerFactorySPI oemf = _emfs.get(key);
         if (_fresh || oemf == null || !oemf.isOpen()) {
@@ -88,14 +87,15 @@ public abstract class AbstractCachedEMFTestCase extends AbstractPersistenceTestC
         private static final long serialVersionUID = -3153852097468390779L;
 
         @Override
-        protected boolean removeEldestEntry(Map.Entry<K,V> entry) {
-            OpenJPAEntityManagerFactorySPI oemf = (OpenJPAEntityManagerFactorySPI)entry.getValue();
+        protected boolean removeEldestEntry(Map.Entry<K, V> entry) {
+            OpenJPAEntityManagerFactorySPI oemf = (OpenJPAEntityManagerFactorySPI) entry.getValue();
             if (this.size() > 2) {
                 // if the eldest should be removed, then try to close it first
                 if (oemf != null && oemf.isOpen()) {
                     try {
                         // same code as AbstractPersistenceTestCase.closeAllOpenEMs()
-                        for (Broker b:((AbstractBrokerFactory)JPAFacadeHelper.toBrokerFactory(oemf)).getOpenBrokers()) {
+                        for (Broker b :
+                                ((AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(oemf)).getOpenBrokers()) {
                             if (b != null && !b.isClosed()) {
                                 EntityManager em = JPAFacadeHelper.toEntityManager(b);
                                 if (em == null || !em.isOpen()) {
@@ -138,5 +138,4 @@ public abstract class AbstractCachedEMFTestCase extends AbstractPersistenceTestC
             return (unit != null ? unit.equals(that.unit) : that.unit == null) && config.equals(that.config);
         }
     }
-
 }

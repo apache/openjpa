@@ -39,8 +39,8 @@ import org.junit.jupiter.api.Test;
  */
 class TestSchemaGenDrop extends SingleEMFTestCase {
 
-    private static final String SCHEMA_DIR = System.getProperty("java.io.tmpdir")
-        + File.separator + "openjpa_schemagen_test";
+    private static final String SCHEMA_DIR =
+            System.getProperty("java.io.tmpdir") + File.separator + "openjpa_schemagen_test";
 
     @BeforeEach
     public void setUp() {
@@ -59,13 +59,14 @@ class TestSchemaGenDrop extends SingleEMFTestCase {
 
         // Step 1: Generate create and drop scripts using our EMF
         Map<String, Object> props = getPropertiesMap(
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "drop-and-create",
-            "jakarta.persistence.schema-generation.scripts.create-target",
+                "jakarta.persistence.schema-generation.database.action",
+                "none",
+                "jakarta.persistence.schema-generation.scripts.action",
+                "drop-and-create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
                 new File(createFile).toURI().toString(),
-            "jakarta.persistence.schema-generation.scripts.drop-target",
-                new File(dropFile).toURI().toString()
-        );
+                "jakarta.persistence.schema-generation.scripts.drop-target",
+                new File(dropFile).toURI().toString());
 
         Persistence.generateSchema("test", props);
 
@@ -84,11 +85,10 @@ class TestSchemaGenDrop extends SingleEMFTestCase {
 
         // Step 3: Execute drop via generateSchema
         props = getPropertiesMap(
-            "jakarta.persistence.schema-generation.database.action", "drop",
-            "jakarta.persistence.schema-generation.scripts.action", "none",
-            "jakarta.persistence.schema-generation.drop-script-source",
-                new File(dropFile).toURI().toString()
-        );
+                "jakarta.persistence.schema-generation.database.action", "drop",
+                "jakarta.persistence.schema-generation.scripts.action", "none",
+                "jakarta.persistence.schema-generation.drop-script-source",
+                        new File(dropFile).toURI().toString());
 
         Persistence.generateSchema("test", props);
 
@@ -97,8 +97,7 @@ class TestSchemaGenDrop extends SingleEMFTestCase {
         // The new EMF has buildSchema which must NOT recreate the table.
         Map<String, Object> persistProps = new HashMap<>(emf.getProperties());
         persistProps.put("openjpa.jdbc.SynchronizeMappings", "buildSchema");
-        jakarta.persistence.EntityManagerFactory emf2 =
-            Persistence.createEntityManagerFactory("test", persistProps);
+        jakarta.persistence.EntityManagerFactory emf2 = Persistence.createEntityManagerFactory("test", persistProps);
         EntityManager em2 = emf2.createEntityManager();
         try {
             em2.getTransaction().begin();

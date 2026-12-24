@@ -52,25 +52,25 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyEnumeratedOneToMany() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            DROP_TABLES,
-            UnenhancedMKEDept.class, UnenhancedMKEEmp.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                DROP_TABLES,
+                UnenhancedMKEDept.class,
+                UnenhancedMKEEmp.class);
 
         // Inspect metadata
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, UnenhancedMKEDept.class);
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, UnenhancedMKEDept.class);
         FieldMapping fm = cm.getFieldMapping("lastNameEmployees");
         assertNotNull(fm, "FieldMapping for lastNameEmployees should exist");
-        String keyStrategy = fm.getKeyMapping().getValueInfo()
-            .getStrategy();
-        assertNotNull(keyStrategy,
-            "Key strategy should be set (EnumValueHandler)");
-        assertTrue(keyStrategy.contains("EnumValueHandler"),
-            "Key strategy should contain EnumValueHandler: "
-            + keyStrategy);
-        assertTrue(keyStrategy.contains("StoreOrdinal=false"),
-            "Key strategy should have StoreOrdinal=false for STRING: "
-            + keyStrategy);
+        String keyStrategy = fm.getKeyMapping().getValueInfo().getStrategy();
+        assertNotNull(keyStrategy, "Key strategy should be set (EnumValueHandler)");
+        assertTrue(
+                keyStrategy.contains("EnumValueHandler"),
+                "Key strategy should contain EnumValueHandler: " + keyStrategy);
+        assertTrue(
+                keyStrategy.contains("StoreOrdinal=false"),
+                "Key strategy should have StoreOrdinal=false for STRING: " + keyStrategy);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -108,8 +108,7 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         UnenhancedMKEDept foundDept = foundEmp.getDepartment();
         assertNotNull(foundDept, "Department should be found");
 
-        Map<UnenhancedMKEOffices, UnenhancedMKEEmp> emps =
-            foundDept.getLastNameEmployees();
+        Map<UnenhancedMKEOffices, UnenhancedMKEEmp> emps = foundDept.getLastNameEmployees();
         assertNotNull(emps, "Map should not be null");
         assertEquals(3, emps.size(), "Map should have 3 entries");
 
@@ -119,9 +118,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         expectedKeys.add(UnenhancedMKEOffices.OFF004);
 
         Set<UnenhancedMKEOffices> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -134,15 +133,16 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyEnumeratedElementCollection() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            CLEAR_TABLES,
-            UnenhancedMKEDept4.class, UnenhancedMKEmbedEmp.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                CLEAR_TABLES,
+                UnenhancedMKEDept4.class,
+                UnenhancedMKEmbedEmp.class);
 
         // Check identity type
-        ClassMapping cm = (ClassMapping) JPAFacadeHelper
-            .getMetaData(emf, UnenhancedMKEDept4.class);
-        assertEquals(ClassMetaData.ID_APPLICATION,
-            cm.getIdentityType(), "Should be APPLICATION identity");
+        ClassMapping cm = (ClassMapping) JPAFacadeHelper.getMetaData(emf, UnenhancedMKEDept4.class);
+        assertEquals(ClassMetaData.ID_APPLICATION, cm.getIdentityType(), "Should be APPLICATION identity");
         FieldMetaData[] pks = cm.getPrimaryKeyFields();
         assertEquals(1, pks.length, "Should have 1 PK field");
         assertEquals("id", pks[0].getName(), "PK field should be 'id'");
@@ -153,12 +153,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         UnenhancedMKEDept4 dept = new UnenhancedMKEDept4(7, "Accounts");
         em.persist(dept);
 
-        Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> link =
-            new HashMap<>();
-        link.put(UnenhancedMKENumbers.one,
-            new UnenhancedMKEmbedEmp(8, "Grace"));
-        link.put(UnenhancedMKENumbers.two,
-            new UnenhancedMKEmbedEmp(9, "Bender"));
+        Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> link = new HashMap<>();
+        link.put(UnenhancedMKENumbers.one, new UnenhancedMKEmbedEmp(8, "Grace"));
+        link.put(UnenhancedMKENumbers.two, new UnenhancedMKEmbedEmp(9, "Bender"));
         dept.setLastNameEmployees(link);
 
         em.merge(dept);
@@ -169,11 +166,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedMKEDept4 foundDept =
-            em.find(UnenhancedMKEDept4.class, 7);
+        UnenhancedMKEDept4 foundDept = em.find(UnenhancedMKEDept4.class, 7);
         assertNotNull(foundDept, "Department should be found");
-        Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> emps =
-            foundDept.getLastNameEmployees();
+        Map<UnenhancedMKENumbers, UnenhancedMKEmbedEmp> emps = foundDept.getLastNameEmployees();
         assertNotNull(emps, "Map should not be null");
         assertEquals(2, emps.size(), "Map should have 2 entries");
 
@@ -182,9 +177,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         expectedKeys.add(UnenhancedMKENumbers.two);
 
         Set<UnenhancedMKENumbers> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -196,9 +191,12 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyTemporalOneToMany() throws Exception {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            DROP_TABLES,
-            UnenhancedMKTDept.class, UnenhancedMKTEmp.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                DROP_TABLES,
+                UnenhancedMKTDept.class,
+                UnenhancedMKTEmp.class);
 
         Date d1 = new SimpleDateFormat("yyyy-MM-dd").parse("2000-02-14");
         Date d2 = new SimpleDateFormat("yyyy-MM-dd").parse("2001-06-27");
@@ -240,8 +238,7 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         UnenhancedMKTDept foundDept = foundEmp.getDepartment();
         assertNotNull(foundDept, "Department should be found");
 
-        Map<Date, UnenhancedMKTEmp> emps =
-            foundDept.getLastNameEmployees();
+        Map<Date, UnenhancedMKTEmp> emps = foundDept.getLastNameEmployees();
         assertNotNull(emps, "Map should not be null");
         assertEquals(3, emps.size(), "Map should have 3 entries");
 
@@ -251,9 +248,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         expectedKeys.add(d3);
 
         Set<Date> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();
@@ -266,9 +263,12 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyTemporalElementCollection() throws Exception {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            CLEAR_TABLES,
-            UnenhancedMKTDept4.class, UnenhancedMKEmbedEmp.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                CLEAR_TABLES,
+                UnenhancedMKTDept4.class,
+                UnenhancedMKEmbedEmp.class);
 
         Date d6 = new SimpleDateFormat("yyyy-MM-dd").parse("2000-10-14");
         Date d7 = new SimpleDateFormat("yyyy-MM-dd").parse("2001-11-27");
@@ -292,12 +292,10 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         em = emf.createEntityManager();
         em.getTransaction().begin();
 
-        UnenhancedMKTDept4 foundDept =
-            em.find(UnenhancedMKTDept4.class, 5);
+        UnenhancedMKTDept4 foundDept = em.find(UnenhancedMKTDept4.class, 5);
         assertNotNull(foundDept, "Department should be found");
 
-        Map<Date, UnenhancedMKEmbedEmp> emps =
-            foundDept.getLastNameEmployees();
+        Map<Date, UnenhancedMKEmbedEmp> emps = foundDept.getLastNameEmployees();
         assertNotNull(emps, "Map should not be null");
         assertEquals(2, emps.size(), "Map should have 2 entries");
 
@@ -306,9 +304,9 @@ class TestUnenhancedMapKeyEnumTemporal extends SingleEMFTestCase {
         expectedKeys.add(d7);
 
         Set<Date> actualKeys = emps.keySet();
-        assertTrue(expectedKeys.containsAll(actualKeys)
-            && actualKeys.containsAll(expectedKeys),
-            "Keys should match expected");
+        assertTrue(
+                expectedKeys.containsAll(actualKeys) && actualKeys.containsAll(expectedKeys),
+                "Keys should match expected");
 
         em.getTransaction().commit();
         em.close();

@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class JoinSubclassBaseSubVert
-    extends JoinSubclassBase {
+public class JoinSubclassBaseSubVert extends JoinSubclassBase {
 
     private int baseSubVertField;
 

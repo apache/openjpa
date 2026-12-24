@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.enhance;
 
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -27,7 +26,6 @@ import java.io.ObjectOutputStream;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.Test;
-
 
 /**
  * This unit test checks the enhancement of a superclass/subclass
@@ -57,11 +55,9 @@ class TestClassHierarchyEnhancement extends SingleEMFTestCase {
         return baos.toByteArray();
     }
 
-    private Object deSerializeObject(byte[] serial)
-            throws IOException, ClassNotFoundException {
+    private Object deSerializeObject(byte[] serial) throws IOException, ClassNotFoundException {
         ByteArrayInputStream bais = new ByteArrayInputStream(serial);
         ObjectInputStream ois = new ObjectInputStream(bais);
         return ois.readObject();
     }
-
 }

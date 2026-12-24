@@ -40,27 +40,20 @@ public class ConvertDoubleEmbedEntity {
     private String id;
 
     @Embedded
-    @Converts(value = {
-        @Convert(attributeName = "street", converter = DotConverter.class)
-    })
+    @Converts(value = {@Convert(attributeName = "street", converter = DotConverter.class)})
     private ConvertAddress converted;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(name = "street",
-            column = @Column(name = "PLAIN_STREET")),
-        @AttributeOverride(name = "city",
-            column = @Column(name = "PLAIN_CITY")),
-        @AttributeOverride(name = "state",
-            column = @Column(name = "PLAIN_STATE"))
+        @AttributeOverride(name = "street", column = @Column(name = "PLAIN_STREET")),
+        @AttributeOverride(name = "city", column = @Column(name = "PLAIN_CITY")),
+        @AttributeOverride(name = "state", column = @Column(name = "PLAIN_STATE"))
     })
     private ConvertAddress plain;
 
-    public ConvertDoubleEmbedEntity() {
-    }
+    public ConvertDoubleEmbedEntity() {}
 
-    public ConvertDoubleEmbedEntity(String id, ConvertAddress converted,
-            ConvertAddress plain) {
+    public ConvertDoubleEmbedEntity(String id, ConvertAddress converted, ConvertAddress plain) {
         this.id = id;
         this.converted = converted;
         this.plain = plain;

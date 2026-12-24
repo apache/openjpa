@@ -42,8 +42,7 @@ public class RemoveOrderLine {
 
     private int quantity;
 
-    public RemoveOrderLine() {
-    }
+    public RemoveOrderLine() {}
 
     public RemoveOrderLine(long id, RemoveProduct product, int quantity) {
         this.id = id;

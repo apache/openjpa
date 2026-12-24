@@ -28,10 +28,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class BoundVariable
-    extends Val {
+class BoundVariable extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private Class _type = null;
     private Object _val = null;
@@ -50,8 +48,9 @@ class BoundVariable
      * declared type
      */
     public boolean setValue(Object value) {
-        if (value != null && !_type.isAssignableFrom(value.getClass()))
+        if (value != null && !_type.isAssignableFrom(value.getClass())) {
             return false;
+        }
         _val = value;
         return true;
     }
@@ -76,16 +75,14 @@ class BoundVariable
      */
     public void castTo(Class type) {
         // incompatible types?
-        if (!_type.isAssignableFrom(type)
-            && !type.isAssignableFrom(_type))
+        if (!_type.isAssignableFrom(type) && !type.isAssignableFrom(_type)) {
             throw new ClassCastException(_type.getName());
+        }
         _type = type;
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return _val;
-	}
+    }
 }
-

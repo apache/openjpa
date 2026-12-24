@@ -87,4 +87,3 @@ public interface JDBCListener {
      */
     void beforeClose(JDBCEvent event);
 }
-

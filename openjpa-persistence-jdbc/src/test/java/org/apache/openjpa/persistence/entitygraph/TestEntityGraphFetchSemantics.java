@@ -115,8 +115,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertNotNull(order);
             assertEquals(ORDER_ID, order.getId());
             assertTrue(isLoaded(order, "reference"), "named by the graph, so fetched");
@@ -135,8 +134,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertEquals(ORDER_ID, order.getId(), "primary key must be available without another round trip");
         }
     }
@@ -150,8 +148,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.loadgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.loadgraph", graph));
             assertNotNull(order);
             assertTrue(isLoaded(order, "reference"), "named by the graph, so fetched");
             assertTrue(isLoaded(order, "comment"), "a load graph must not force an eager attribute lazy");
@@ -190,8 +187,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("primary");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertNotNull(order.getPrimary());
             assertTrue(isLoaded(order, "primary"), "named by the graph, so fetched");
             FgCustomer customer = order.getPrimary();
@@ -209,8 +205,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addSubgraph("primary", FgCustomer.class).addAttributeNodes("name");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertNotNull(order.getPrimary());
             FgCustomer customer = order.getPrimary();
             assertTrue(isLoaded(customer, "name"), "named by the subgraph, so fetched");
@@ -230,20 +225,22 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             graph.addSubgraph("primary", FgCustomer.class).addAttributeNodes("name");
             graph.addAttributeNodes("secondary");
 
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertNotNull(order.getPrimary());
             assertNotNull(order.getSecondary());
             assertEquals(PRIMARY_CUSTOMER_ID, order.getPrimary().getId());
-            assertEquals(SECONDARY_CUSTOMER_ID, order.getSecondary().getId(),
+            assertEquals(
+                    SECONDARY_CUSTOMER_ID,
+                    order.getSecondary().getId(),
                     "precondition: the two paths must land on different instances");
 
             assertTrue(isLoaded(order.getPrimary(), "name"));
-            assertFalse(isLoaded(order.getPrimary(), "tier"),
-                    "reached through a subgraph, so the subgraph constrains it");
+            assertFalse(
+                    isLoaded(order.getPrimary(), "tier"), "reached through a subgraph, so the subgraph constrains it");
 
             assertTrue(isLoaded(order.getSecondary(), "name"));
-            assertTrue(isLoaded(order.getSecondary(), "tier"),
+            assertTrue(
+                    isLoaded(order.getSecondary(), "tier"),
                     "reached without a subgraph, so the default fetch group still applies");
         }
     }
@@ -257,14 +254,13 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("items");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertTrue(isLoaded(order, "items"), "named by the graph, so the collection is fetched");
             assertEquals(2, order.getItems().size());
             for (FgItem item : order.getItems()) {
                 assertTrue(isLoaded(item, "sku"), "no subgraph, so the default fetch group of the element applies");
-                assertTrue(isLoaded(item, "quantity"),
-                        "no subgraph, so the default fetch group of the element applies");
+                assertTrue(
+                        isLoaded(item, "quantity"), "no subgraph, so the default fetch group of the element applies");
             }
         }
     }
@@ -278,8 +274,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             Subgraph<FgItem> items = graph.addSubgraph("items", FgItem.class);
             items.addAttributeNodes("sku");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertEquals(2, order.getItems().size());
             for (FgItem item : order.getItems()) {
                 assertTrue(isLoaded(item, "sku"), "named by the subgraph, so fetched");
@@ -313,10 +308,10 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addSubgraph("primary", FgCustomer.class).addAttributeNodes("name");
             graph.addAttributeNodes("secondary");
-            OpenJPAQuery<FgOrder> query = OpenJPAPersistence.cast(
-                    em.createQuery("SELECT o FROM FgOrder o WHERE o.id = :id", FgOrder.class)
-                      .setParameter("id", ORDER_ID)
-                      .setHint("jakarta.persistence.fetchgraph", graph));
+            OpenJPAQuery<FgOrder> query =
+                    OpenJPAPersistence.cast(em.createQuery("SELECT o FROM FgOrder o WHERE o.id = :id", FgOrder.class)
+                            .setParameter("id", ORDER_ID)
+                            .setHint("jakarta.persistence.fetchgraph", graph));
             List<FgOrder> orders = query.getResultList();
             assertEquals(1, orders.size());
             FgOrder order = orders.get(0);
@@ -335,10 +330,10 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addSubgraph("primary", FgCustomer.class).addAttributeNodes("name");
             graph.addAttributeNodes("secondary");
-            OpenJPAQuery<FgOrder> query = OpenJPAPersistence.cast(
-                    em.createQuery("SELECT o FROM FgOrder o WHERE o.id = :id", FgOrder.class)
-                      .setParameter("id", ORDER_ID)
-                      .setHint("jakarta.persistence.loadgraph", graph));
+            OpenJPAQuery<FgOrder> query =
+                    OpenJPAPersistence.cast(em.createQuery("SELECT o FROM FgOrder o WHERE o.id = :id", FgOrder.class)
+                            .setParameter("id", ORDER_ID)
+                            .setHint("jakarta.persistence.loadgraph", graph));
             List<FgOrder> orders = query.getResultList();
             assertEquals(1, orders.size());
             FgOrder order = orders.get(0);
@@ -359,18 +354,19 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             graph.addAttributeNodes("reference");
             OpenJPAQuery<Object[]> query = OpenJPAPersistence.cast(
                     em.createQuery("SELECT o, c FROM FgOrder o, FgCustomer c WHERE o.id = :id", Object[].class)
-                      .setParameter("id", ORDER_ID)
-                      .setHint("jakarta.persistence.fetchgraph", graph));
+                            .setParameter("id", ORDER_ID)
+                            .setHint("jakarta.persistence.fetchgraph", graph));
             List<Object[]> rows = query.getResultList();
             assertEquals(2, rows.size(), "the one order paired with each of the two customers");
             for (Object[] row : rows) {
                 FgOrder order = (FgOrder) row[0];
                 FgCustomer customer = (FgCustomer) row[1];
-                assertFalse(isLoaded(order, "comment"),
-                        "the type the graph is rooted at is constrained");
-                assertTrue(isLoaded(customer, "name"),
+                assertFalse(isLoaded(order, "comment"), "the type the graph is rooted at is constrained");
+                assertTrue(
+                        isLoaded(customer, "name"),
                         "a type the graph says nothing about must keep its default fetch group");
-                assertTrue(isLoaded(customer, "tier"),
+                assertTrue(
+                        isLoaded(customer, "tier"),
                         "a type the graph says nothing about must keep its default fetch group");
             }
         }
@@ -390,21 +386,21 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgCustomer> graph = em.createEntityGraph(FgCustomer.class);
             graph.addAttributeNodes("name");
-            OpenJPAQuery<Object[]> query = OpenJPAPersistence.cast(
-                    em.createQuery("SELECT c, i FROM FgCustomer c, FgItem i", Object[].class)
-                      .setHint("jakarta.persistence.fetchgraph", graph));
+            OpenJPAQuery<Object[]> query =
+                    OpenJPAPersistence.cast(em.createQuery("SELECT c, i FROM FgCustomer c, FgItem i", Object[].class)
+                            .setHint("jakarta.persistence.fetchgraph", graph));
             List<Object[]> rows = query.getResultList();
             assertEquals(4, rows.size(), "each of the two customers paired with each of the two items");
             for (Object[] row : rows) {
                 FgCustomer customer = (FgCustomer) row[0];
                 FgItem item = (FgItem) row[1];
                 assertTrue(isLoaded(customer, "name"), "named by the graph, so fetched");
-                assertFalse(isLoaded(customer, "tier"),
+                assertFalse(
+                        isLoaded(customer, "tier"),
                         "the type the graph is rooted at is constrained, wherever the query selects it");
-                assertTrue(isLoaded(item, "sku"),
-                        "the other selected type is untouched by a graph rooted elsewhere");
-                assertTrue(isLoaded(item, "quantity"),
-                        "the other selected type is untouched by a graph rooted elsewhere");
+                assertTrue(isLoaded(item, "sku"), "the other selected type is untouched by a graph rooted elsewhere");
+                assertTrue(
+                        isLoaded(item, "quantity"), "the other selected type is untouched by a graph rooted elsewhere");
             }
         }
     }
@@ -421,15 +417,17 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            OpenJPAQuery<FgCustomer> query = OpenJPAPersistence.cast(
-                    em.createQuery("SELECT c FROM FgCustomer c ORDER BY c.id", FgCustomer.class)
-                      .setHint("jakarta.persistence.fetchgraph", graph));
+            OpenJPAQuery<FgCustomer> query =
+                    OpenJPAPersistence.cast(em.createQuery("SELECT c FROM FgCustomer c ORDER BY c.id", FgCustomer.class)
+                            .setHint("jakarta.persistence.fetchgraph", graph));
             List<FgCustomer> customers = query.getResultList();
             assertEquals(2, customers.size());
             for (FgCustomer customer : customers) {
-                assertTrue(isLoaded(customer, "name"),
+                assertTrue(
+                        isLoaded(customer, "name"),
                         "a graph rooted at a type the query does not fetch leaves this type alone");
-                assertTrue(isLoaded(customer, "tier"),
+                assertTrue(
+                        isLoaded(customer, "tier"),
                         "a graph rooted at a type the query does not fetch leaves this type alone");
             }
         }
@@ -444,11 +442,11 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertFalse(isLoaded(order, "comment"), "the root type is constrained");
             // reaching the customer through a path the graph does not name must leave it untouched
-            assertTrue(isLoaded(order.getSecondary(), "tier"),
+            assertTrue(
+                    isLoaded(order.getSecondary(), "tier"),
                     "the target of an un-named relation keeps its default fetch group");
         }
     }
@@ -474,8 +472,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             assertEquals(2, customers.size());
             for (FgCustomer customer : customers) {
                 assertTrue(isLoaded(customer, "tier"), "named by the graph that applies");
-                assertFalse(isLoaded(customer, "name"),
-                        "named only by the graph the second one replaced");
+                assertFalse(isLoaded(customer, "name"), "named only by the graph the second one replaced");
             }
         }
     }
@@ -498,7 +495,8 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             List<FgCustomer> customers = query.getResultList();
             assertEquals(2, customers.size());
             for (FgCustomer customer : customers) {
-                assertTrue(isLoaded(customer, "name"),
+                assertTrue(
+                        isLoaded(customer, "name"),
                         "the fetch graph is gone, so the default fetch group applies to this type again");
                 assertTrue(isLoaded(customer, "tier"), "and so it does to this one");
             }
@@ -515,8 +513,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             graph.addAttributeNodes("reference");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertFalse(isLoaded(order, "comment"), "the graph must be applied");
 
             em.clear();
@@ -561,17 +558,17 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             Subgraph<FgItem> items = graph.addSubgraph("items", FgItem.class);
             items.addAttributeNodes("sku");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertEquals(3, order.getItems().size());
             for (FgItem item : order.getItems()) {
                 assertTrue(isLoaded(item, "sku"), "named by the subgraph, so fetched");
-                assertFalse(isLoaded(item, "quantity"),
-                        "the subgraph constrains this type, so un-named is lazy");
+                assertFalse(isLoaded(item, "quantity"), "the subgraph constrains this type, so un-named is lazy");
                 if (item instanceof FgWeightedItem weighted) {
-                    assertFalse(isLoaded(weighted, "note"),
+                    assertFalse(
+                            isLoaded(weighted, "note"),
                             "an un-named attribute of the subclass table must not leak in through the join");
-                    assertFalse(isLoaded(weighted, "approver"),
+                    assertFalse(
+                            isLoaded(weighted, "approver"),
                             "an eagerly declared relation on the subclass table must not leak in either");
                 }
             }
@@ -589,8 +586,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
             EntityGraph<FgOrder> graph = em.createEntityGraph(FgOrder.class);
             Subgraph<FgItem> items = graph.addSubgraph("items", FgItem.class);
             items.addAttributeNodes("sku");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.loadgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.loadgraph", graph));
             assertEquals(3, order.getItems().size());
             for (FgItem item : order.getItems()) {
                 assertTrue(isLoaded(item, "quantity"), "a load graph does not suppress the default fetch group");
@@ -625,8 +621,7 @@ class TestEntityGraphFetchSemantics extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             EntityGraph<?> graph = em.getEntityGraph("fgOrderReferenceOnly");
             assertNotNull(graph, "named graph must be registered");
-            FgOrder order = em.find(FgOrder.class, ORDER_ID,
-                    Map.of("jakarta.persistence.fetchgraph", graph));
+            FgOrder order = em.find(FgOrder.class, ORDER_ID, Map.of("jakarta.persistence.fetchgraph", graph));
             assertTrue(isLoaded(order, "reference"));
             assertFalse(isLoaded(order, "comment"), "the named graph constrains the root just the same");
         }

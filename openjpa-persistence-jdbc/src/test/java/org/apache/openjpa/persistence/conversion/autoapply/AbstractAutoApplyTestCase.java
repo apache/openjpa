@@ -47,15 +47,14 @@ public abstract class AbstractAutoApplyTestCase extends SingleEMFTestCase {
     /**
      * JDBC types of a column that holds the strings of {@link SkuConverter}.
      */
-    protected static final Set<Integer> STRING_TYPES = Set.of(Types.VARCHAR,
-        Types.NVARCHAR, Types.LONGVARCHAR, Types.LONGNVARCHAR, Types.CHAR,
-        Types.NCHAR, Types.CLOB);
+    protected static final Set<Integer> STRING_TYPES = Set.of(
+            Types.VARCHAR, Types.NVARCHAR, Types.LONGVARCHAR, Types.LONGNVARCHAR, Types.CHAR, Types.NCHAR, Types.CLOB);
 
     /**
      * JDBC types of a column that holds the numbers of {@link WeightConverter}.
      */
-    protected static final Set<Integer> NUMBER_TYPES = Set.of(Types.BIGINT,
-        Types.NUMERIC, Types.DECIMAL, Types.INTEGER);
+    protected static final Set<Integer> NUMBER_TYPES =
+            Set.of(Types.BIGINT, Types.NUMERIC, Types.DECIMAL, Types.INTEGER);
 
     /**
      * Set up the persistence unit with the given entities and embeddables,
@@ -103,10 +102,9 @@ public abstract class AbstractAutoApplyTestCase extends SingleEMFTestCase {
      */
     protected Integer columnType(String table, String column) throws SQLException {
         try (EntityManager em = emf.createEntityManager();
-             Connection conn = (Connection) OpenJPAPersistence.cast(em).getConnection()) {
+                Connection conn = (Connection) OpenJPAPersistence.cast(em).getConnection()) {
             DatabaseMetaData md = conn.getMetaData();
-            for (String t : new String[] { table.toUpperCase(Locale.ROOT),
-                table.toLowerCase(Locale.ROOT) }) {
+            for (String t : new String[] {table.toUpperCase(Locale.ROOT), table.toLowerCase(Locale.ROOT)}) {
                 try (ResultSet rs = md.getColumns(null, null, t, null)) {
                     while (rs.next()) {
                         if (column.equalsIgnoreCase(rs.getString("COLUMN_NAME"))) {
@@ -122,8 +120,7 @@ public abstract class AbstractAutoApplyTestCase extends SingleEMFTestCase {
     /**
      * Assert that the given column exists and has one of the given JDBC types.
      */
-    protected void assertColumnType(Set<Integer> expected, String table, String column)
-        throws SQLException {
+    protected void assertColumnType(Set<Integer> expected, String table, String column) throws SQLException {
         Integer type = columnType(table, column);
         assertNotNull(type, table + "." + column + " must exist");
         assertTrue(expected.contains(type), table + "." + column + " has JDBC type " + type);

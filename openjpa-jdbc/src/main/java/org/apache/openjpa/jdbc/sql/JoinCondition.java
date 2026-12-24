@@ -36,8 +36,7 @@ public class JoinCondition {
     private final boolean _joinTable;
     private SQLBuffer _sql = null;
 
-    JoinCondition(BitSet aliases, BitSet varAliases, int varAlias,
-        boolean joinTable) {
+    JoinCondition(BitSet aliases, BitSet varAliases, int varAlias, boolean joinTable) {
         _aliases = aliases;
         _varAliases = varAliases;
         _varAlias = varAlias;
@@ -94,8 +93,7 @@ public class JoinCondition {
      * Return a copy of this condition with its own SQL buffer.
      */
     JoinCondition copy() {
-        JoinCondition copy = new JoinCondition(_aliases, _varAliases,
-            _varAlias, _joinTable);
+        JoinCondition copy = new JoinCondition(_aliases, _varAliases, _varAlias, _joinTable);
         if (_sql != null) {
             copy._sql = new SQLBuffer(_sql);
         }

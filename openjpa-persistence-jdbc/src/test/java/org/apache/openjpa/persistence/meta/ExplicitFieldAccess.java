@@ -37,35 +37,47 @@ import jakarta.persistence.Transient;
 @Access(AccessType.FIELD)
 public class ExplicitFieldAccess {
     private long f1;
-    private int  f2;
-    @Transient private short f3;
+    private int f2;
+
+    @Transient
+    private short f3;
+
     @OneToOne
     private ImplicitFieldAccessBase f4;
+
     @OneToOne
     private ImplicitFieldAccessBase f5;
+
     private transient ImplicitFieldAccessBase f6;
 
     public long getF1() {
         return f1;
     }
+
     public void setF1(long f1) {
         this.f1 = f1;
     }
+
     public int getF2() {
         return f2;
     }
+
     public void setF2(int f2) {
         this.f2 = f2;
     }
+
     public short getF3() {
         return f3;
     }
+
     public void setF3(short f3) {
         this.f3 = f3;
     }
+
     public ImplicitFieldAccessBase getF4() {
         return f4;
     }
+
     public void setF4(ImplicitFieldAccessBase f4) {
         this.f4 = f4;
     }
@@ -73,6 +85,7 @@ public class ExplicitFieldAccess {
     public ImplicitFieldAccessBase getF5() {
         return f5;
     }
+
     public void setF5(ImplicitFieldAccessBase f5) {
         this.f5 = f5;
     }
@@ -80,6 +93,7 @@ public class ExplicitFieldAccess {
     public ImplicitFieldAccessBase getF6() {
         return f6;
     }
+
     public void setF6(ImplicitFieldAccessBase f6) {
         this.f6 = f6;
     }

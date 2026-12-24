@@ -36,8 +36,8 @@ public class CascadingOneManyChild {
 
     private String name;
 
-    @ManyToOne(optional=false)
-    @JoinColumn(name="PARENT_ID", nullable=false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "PARENT_ID", nullable = false)
     @ForeignKey
     private CascadingOneManyParent parent;
 

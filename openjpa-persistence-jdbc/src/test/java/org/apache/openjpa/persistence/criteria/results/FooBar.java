@@ -27,14 +27,17 @@ package org.apache.openjpa.persistence.criteria.results;
 public class FooBar {
     private final long fid;
     private final long bid;
+
     public FooBar(long fid, long bid) {
         super();
         this.fid = fid;
         this.bid = bid;
     }
+
     public long getFid() {
         return fid;
     }
+
     public long getBid() {
         return bid;
     }

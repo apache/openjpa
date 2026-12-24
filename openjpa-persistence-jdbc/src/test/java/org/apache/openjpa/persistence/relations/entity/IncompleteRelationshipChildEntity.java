@@ -39,11 +39,11 @@ public class IncompleteRelationshipChildEntity implements Serializable {
 
         @Column(name = "DISCOUNT", nullable = false, length = 120)
         protected String discount;
+
         @Column(name = "CLIENT_ID", nullable = false, length = 35)
         protected String clientId;
 
-        public IncompleteRelationshipChildEntityPk() {
-        }
+        public IncompleteRelationshipChildEntityPk() {}
 
         public IncompleteRelationshipChildEntityPk(String discount, String clientId) {
             this.discount = discount;
@@ -94,16 +94,14 @@ public class IncompleteRelationshipChildEntity implements Serializable {
 
         @Override
         public String toString() {
-            return "IncompleteRelationshipChildEntityPk[discount="+discount+","+
-                    "clientId="+clientId+"]";
+            return "IncompleteRelationshipChildEntityPk[discount=" + discount + "," + "clientId=" + clientId + "]";
         }
     }
 
     @EmbeddedId
     protected IncompleteRelationshipChildEntityPk pk;
 
-    public IncompleteRelationshipChildEntity() {
-    }
+    public IncompleteRelationshipChildEntity() {}
 
     public IncompleteRelationshipChildEntity(IncompleteRelationshipChildEntityPk pk) {
         this.pk = pk;

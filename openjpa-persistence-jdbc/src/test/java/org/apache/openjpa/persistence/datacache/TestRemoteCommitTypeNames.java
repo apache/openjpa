@@ -55,17 +55,21 @@ class TestRemoteCommitTypeNames extends SingleEMFTestCase {
      */
     static volatile boolean initialized;
 
-    private static final String NOT_PERSISTENT =
-        TestRemoteCommitTypeNames.class.getName() + "$NotPersistent";
+    private static final String NOT_PERSISTENT = TestRemoteCommitTypeNames.class.getName() + "$NotPersistent";
     private static final String UNKNOWN = "org.apache.openjpa.example.DoesNotExist";
 
     @BeforeEach
     @Override
     public void setUp() throws Exception {
-        super.setUp(CLEAR_TABLES, CachedPerson.class,
-            "openjpa.DataCache", "true",
-            "openjpa.QueryCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm");
+        super.setUp(
+                CLEAR_TABLES,
+                CachedPerson.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm");
         initialized = false;
     }
 
@@ -109,8 +113,7 @@ class TestRemoteCommitTypeNames extends SingleEMFTestCase {
     }
 
     private static RemoteCommitEvent newEvent(Collection<String> updatedTypeNames) {
-        return new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_EXTENTS, null, null,
-            updatedTypeNames, null);
+        return new RemoteCommitEvent(RemoteCommitEvent.PAYLOAD_EXTENTS, null, null, updatedTypeNames, null);
     }
 
     private CachedPerson persist(int id) {

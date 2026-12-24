@@ -63,7 +63,7 @@ class TestValidatingLEM extends SingleEMFTestCase {
             assertNotNull(em);
             getLog().trace("setup() - creating 1 SimpleEntity");
             em.getTransaction().begin();
-            SimpleEntity se = new SimpleEntity("entity","1");
+            SimpleEntity se = new SimpleEntity("entity", "1");
             em.persist(se);
             em.getTransaction().commit();
         } catch (Exception e) {
@@ -79,10 +79,9 @@ class TestValidatingLEM extends SingleEMFTestCase {
     void validatingLEM1() {
         getLog().trace("testValidatingLEM1() - NONE");
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-none-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-none-mode", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         OpenJPAEntityManager em = null;
         try {
@@ -92,12 +91,12 @@ class TestValidatingLEM extends SingleEMFTestCase {
             // verify created LifecycleEventManager type
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("NONE"), "ValidationMode");
             Class<?> lem = conf.getLifecycleEventManagerInstance().getClass();
             assertNotNull(lem);
-            assertFalse(ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
-                "Expected a LifecycleEventManager instance");
+            assertFalse(
+                    ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
+                    "Expected a LifecycleEventManager instance");
         } catch (Exception e) {
             fail("Unexpected testValidatingLEM1() exception = " + e);
         } finally {
@@ -116,10 +115,9 @@ class TestValidatingLEM extends SingleEMFTestCase {
     void validatingLEM2() {
         getLog().trace("testValidatingLEM2() - AUTO");
         // create our EMF
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-auto-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml");
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-auto-mode", "org/apache/openjpa/integration/validation/persistence.xml");
         assertNotNull(emf);
         OpenJPAEntityManager em = null;
         try {
@@ -129,12 +127,12 @@ class TestValidatingLEM extends SingleEMFTestCase {
             // verify created LifecycleEventManager type
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             Class<?> lem = conf.getLifecycleEventManagerInstance().getClass();
             assertNotNull(lem);
-            assertTrue(ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
-                "Expected a ValidatingLifecycleEventManager instance");
+            assertTrue(
+                    ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
+                    "Expected a ValidatingLifecycleEventManager instance");
         } catch (Exception e) {
             fail("Unexpected testValidatingLEM2() exception = " + e);
         } finally {
@@ -154,15 +152,12 @@ class TestValidatingLEM extends SingleEMFTestCase {
         getLog().trace("testValidatingLEM3() - CALLBACK");
         // create the Map to test overrides
         //   Just use current class object, as we have no provider to test with
-        Map<String,Object> props = new HashMap<>();
-        props.put("jakarta.persistence.validation.mode",
-            String.valueOf(ValidationMode.CALLBACK));
+        Map<String, Object> props = new HashMap<>();
+        props.put("jakarta.persistence.validation.mode", String.valueOf(ValidationMode.CALLBACK));
         // create our EMF w/ props
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-none-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml",
-                props);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-none-mode", "org/apache/openjpa/integration/validation/persistence.xml", props);
         assertNotNull(emf);
         OpenJPAEntityManager em = null;
         try {
@@ -172,12 +167,12 @@ class TestValidatingLEM extends SingleEMFTestCase {
             // verify created LifecycleEventManager type
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("CALLBACK"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("CALLBACK"), "ValidationMode");
             Class<?> lem = conf.getLifecycleEventManagerInstance().getClass();
             assertNotNull(lem);
-            assertTrue(ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
-                "Expected a ValidatingLifecycleEventManager instance");
+            assertTrue(
+                    ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
+                    "Expected a ValidatingLifecycleEventManager instance");
         } catch (Exception e) {
             fail("Unexpected testValidatingLEM3() exception = " + e);
         } finally {
@@ -204,14 +199,12 @@ class TestValidatingLEM extends SingleEMFTestCase {
         }
         assertNotNull(factory);
         // create the Map to test overrides
-        Map<String,Object> props = new HashMap<>();
+        Map<String, Object> props = new HashMap<>();
         props.put("jakarta.persistence.validation.factory", factory);
         // create our EMF w/ props
-        OpenJPAEntityManagerFactorySPI emf = (OpenJPAEntityManagerFactorySPI)
-            OpenJPAPersistence.createEntityManagerFactory(
-                "simple-auto-mode",
-                "org/apache/openjpa/integration/validation/persistence.xml",
-                props);
+        OpenJPAEntityManagerFactorySPI emf =
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "simple-auto-mode", "org/apache/openjpa/integration/validation/persistence.xml", props);
         assertNotNull(emf);
         OpenJPAEntityManager em = null;
         try {
@@ -221,15 +214,14 @@ class TestValidatingLEM extends SingleEMFTestCase {
             // verify expected validation config items
             OpenJPAConfiguration conf = em.getConfiguration();
             assertNotNull(conf);
-            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"),
-                "ValidationMode");
+            assertTrue(conf.getValidationMode().equalsIgnoreCase("AUTO"), "ValidationMode");
             Class<?> lem = conf.getLifecycleEventManagerInstance().getClass();
             assertNotNull(lem);
-            assertTrue(ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
-                "Expected a ValidatingLifecycleEventManager instance");
+            assertTrue(
+                    ValidatingLifecycleEventManager.class.isAssignableFrom(lem),
+                    "Expected a ValidatingLifecycleEventManager instance");
             // verify factory matches
-            assertEquals(factory,
-                conf.getValidationFactoryInstance(), "Expected same ValidatorFactory instance");
+            assertEquals(factory, conf.getValidationFactoryInstance(), "Expected same ValidatorFactory instance");
         } catch (Exception e) {
             fail("Unexpected testValidatingLEM4() exception = " + e);
         } finally {
@@ -240,7 +232,6 @@ class TestValidatingLEM extends SingleEMFTestCase {
         }
     }
 
-
     /**
      * Helper method to remove entities and close the emf an any open em's.
      * @param emf
@@ -249,5 +240,4 @@ class TestValidatingLEM extends SingleEMFTestCase {
         clear(emf);
         closeEMF(emf);
     }
-
 }

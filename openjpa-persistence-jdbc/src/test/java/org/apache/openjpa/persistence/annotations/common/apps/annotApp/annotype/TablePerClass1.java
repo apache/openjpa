@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -42,11 +41,10 @@ public class TablePerClass1 {
 
     @Embedded
     @AttributeOverrides({
-    @AttributeOverride(name = "basic",
-        column = @Column(name = "TPC_EMB_BASIC")),
-    @AttributeOverride(name = "clob", column = @Column(name = "TPC_EMB_CLOB")),
-    @AttributeOverride(name = "blob", column = @Column(name = "TPC_EMB_BLOB"))
-        })
+        @AttributeOverride(name = "basic", column = @Column(name = "TPC_EMB_BASIC")),
+        @AttributeOverride(name = "clob", column = @Column(name = "TPC_EMB_CLOB")),
+        @AttributeOverride(name = "blob", column = @Column(name = "TPC_EMB_BLOB"))
+    })
     protected EmbedValue embed;
 
     public int getPk() {
@@ -69,4 +67,3 @@ public class TablePerClass1 {
         embed = ev;
     }
 }
-

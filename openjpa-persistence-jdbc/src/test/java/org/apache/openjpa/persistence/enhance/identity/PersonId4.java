@@ -50,26 +50,39 @@ public class PersonId4 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof PersonId4)) return false;
-        PersonId4 eid = (PersonId4)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof PersonId4)) {
+            return false;
+        }
+        PersonId4 eid = (PersonId4) o;
         String firstName0 = eid.getFirstName();
         String lastName0 = eid.getLastName();
-        if (firstName != null && !firstName.equals(firstName0)) return false;
-        if (firstName == null && firstName0 != null) return false;
-        if (lastName != null && !lastName.equals(lastName0)) return false;
-        if (lastName == null && lastName0 != null) return false;
+        if (firstName != null && !firstName.equals(firstName0)) {
+            return false;
+        }
+        if (firstName == null && firstName0 != null) {
+            return false;
+        }
+        if (lastName != null && !lastName.equals(lastName0)) {
+            return false;
+        }
+        if (lastName == null && lastName0 != null) {
+            return false;
+        }
         return true;
     }
 
     @Override
     public int hashCode() {
         int ret = 0;
-        if (firstName != null)
+        if (firstName != null) {
             ret = ret * 31 + firstName.hashCode();
-        if (lastName != null)
+        }
+        if (lastName != null) {
             ret = ret * 31 + lastName.hashCode();
+        }
         return ret;
     }
-
 }

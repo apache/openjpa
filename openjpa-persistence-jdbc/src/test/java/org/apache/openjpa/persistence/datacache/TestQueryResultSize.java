@@ -40,7 +40,7 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 public class TestQueryResultSize extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestQueryResultSize.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestQueryResultSize.class.getCanonicalName());
 
     public TestQueryResultSize() {
         super("datacachecactusapp");
@@ -73,9 +73,8 @@ public class TestQueryResultSize extends AbstractTestCase {
         endTx(pm);
 
         pm.getFetchPlan().setQueryResultCacheEnabled(false);
-        OpenJPAQuery q = pm.createQuery(
-            "select a FROM " + CacheObjectE.class.getSimpleName() +
-                " a where a.str = 'pc1'");
+        OpenJPAQuery q =
+                pm.createQuery("select a FROM " + CacheObjectE.class.getSimpleName() + " a where a.str = 'pc1'");
         List res = (List) q.getResultList();
         assertEquals(0, getQueryCacheSize());
         endEm(pm);
@@ -84,9 +83,11 @@ public class TestQueryResultSize extends AbstractTestCase {
     }
 
     private int getQueryCacheSize() {
-        return ( ((ConcurrentQueryCache)(OpenJPAPersistence.cast(
-            pm.getEntityManagerFactory()).getQueryResultCache().getDelegate())).
-            getCacheMap().size());
+        return (((ConcurrentQueryCache) (OpenJPAPersistence.cast(pm.getEntityManagerFactory())
+                        .getQueryResultCache()
+                        .getDelegate()))
+                .getCacheMap()
+                .size());
     }
 
     @Test
@@ -119,6 +120,4 @@ public class TestQueryResultSize extends AbstractTestCase {
         assertEquals(0, result2.size());
         endEm(pm);
     }
-
-
 }

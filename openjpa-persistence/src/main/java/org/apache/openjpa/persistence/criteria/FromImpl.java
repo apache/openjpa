@@ -32,7 +32,6 @@ import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.ListJoin;
 import jakarta.persistence.criteria.MapJoin;
-import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.SetJoin;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.CollectionAttribute;
@@ -62,8 +61,7 @@ import org.apache.openjpa.persistence.meta.Types;
  * @param <Z> the parent type of this receiver
  * @param <X> the type represented by this receiver
  */
-
-class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
+class FromImpl<Z, X> extends PathImpl<Z, X> implements From<Z, X> {
     private static final Localizer _loc = Localizer.forPackage(FromImpl.class);
 
     private java.util.Set<Join<X, ?>> _joins;
@@ -79,9 +77,9 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         this.type = type;
     }
 
-    protected FromImpl(PathImpl<?,Z> parent, Members.Member<? super Z, ?> m, Class<X> x) {
+    protected FromImpl(PathImpl<?, Z> parent, Members.Member<? super Z, ?> m, Class<X> x) {
         super(parent, m, x);
-        this.type = (Type<X>)m.getType();
+        this.type = (Type<X>) m.getType();
     }
 
     @Override
@@ -130,8 +128,7 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      */
     @Override
     public <Y> Join<X, Y> join(SingularAttribute<? super X, Y> attribute, JoinType jt) {
-        Join<X, Y> join = new Joins.SingularJoin<>(this,
-                (Members.SingularAttributeImpl<? super X, Y>) attribute, jt);
+        Join<X, Y> join = new Joins.SingularJoin<>(this, (Members.SingularAttributeImpl<? super X, Y>) attribute, jt);
         addJoin(join);
 
         return join;
@@ -150,20 +147,19 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  join type.
      */
     @Override
-    public <Y> CollectionJoin<X, Y> join(CollectionAttribute<? super X, Y> collection,
-        JoinType jt) {
-        CollectionJoin<X, Y> join = new Joins.Collection<>(this,
-             (Members.CollectionAttributeImpl<? super X, Y>)collection, jt);
+    public <Y> CollectionJoin<X, Y> join(CollectionAttribute<? super X, Y> collection, JoinType jt) {
+        CollectionJoin<X, Y> join =
+                new Joins.Collection<>(this, (Members.CollectionAttributeImpl<? super X, Y>) collection, jt);
         addJoin(join);
 
-         return join;
+        return join;
     }
 
     /**
      *  Join to the given Set-valued attribute using an inner join.
      */
     @Override
-    public <Y> SetJoin<X,Y> join(SetAttribute<? super X, Y> set) {
+    public <Y> SetJoin<X, Y> join(SetAttribute<? super X, Y> set) {
         return join(set, JoinType.INNER);
     }
 
@@ -171,8 +167,8 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  Join to the given Set-valued attribute using the given join type.
      */
     @Override
-    public <Y> SetJoin<X,Y> join(SetAttribute<? super X, Y> set, JoinType jt) {
-        SetJoin<X, Y> join = new Joins.Set<>(this, (Members.SetAttributeImpl<? super X, Y>)set, jt);
+    public <Y> SetJoin<X, Y> join(SetAttribute<? super X, Y> set, JoinType jt) {
+        SetJoin<X, Y> join = new Joins.Set<>(this, (Members.SetAttributeImpl<? super X, Y>) set, jt);
         addJoin(join);
         return join;
     }
@@ -181,7 +177,7 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  Join to the given List-valued attribute using an inner join.
      */
     @Override
-    public <Y> ListJoin<X,Y> join(ListAttribute<? super X, Y> list) {
+    public <Y> ListJoin<X, Y> join(ListAttribute<? super X, Y> list) {
         return join(list, JoinType.INNER);
     }
 
@@ -189,8 +185,8 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  Join to the given List-valued attribute using the given join type.
      */
     @Override
-    public <Y> ListJoin<X,Y> join(ListAttribute<? super X, Y> list, JoinType jt) {
-        ListJoin<X, Y> join = new Joins.List<>(this, (Members.ListAttributeImpl<? super X, Y>)list, jt);
+    public <Y> ListJoin<X, Y> join(ListAttribute<? super X, Y> list, JoinType jt) {
+        ListJoin<X, Y> join = new Joins.List<>(this, (Members.ListAttributeImpl<? super X, Y>) list, jt);
         addJoin(join);
         return join;
     }
@@ -199,7 +195,7 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  Join to the given Map-valued attribute using an inner join.
      */
     @Override
-    public <K,V> MapJoin<X,K,V> join(MapAttribute<? super X,K,V> map) {
+    public <K, V> MapJoin<X, K, V> join(MapAttribute<? super X, K, V> map) {
         return join(map, JoinType.INNER);
     }
 
@@ -207,8 +203,8 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      *  Join to the given Map-valued attribute using the given join type.
      */
     @Override
-    public <K,V> MapJoin<X,K,V> join(MapAttribute<? super X,K,V> map, JoinType jt) {
-        MapJoin<X,K,V> join = new Joins.Map<>(this, (Members.MapAttributeImpl<? super X,K,V>)map, jt);
+    public <K, V> MapJoin<X, K, V> join(MapAttribute<? super X, K, V> map, JoinType jt) {
+        MapJoin<X, K, V> join = new Joins.Map<>(this, (Members.MapAttributeImpl<? super X, K, V>) map, jt);
         addJoin(join);
         return join;
     }
@@ -216,78 +212,77 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
     // String based counterparts
 
     @Override
-    public <W,Y> Join<W,Y> join(String attr) {
+    public <W, Y> Join<W, Y> join(String attr) {
         return join(attr, JoinType.INNER);
     }
 
     @Override
-    public <W,Y> Join<W,Y> join(String name, JoinType jt) {
+    public <W, Y> Join<W, Y> join(String name, JoinType jt) {
         assertJoinable(getType());
-        ManagedType<X> mType = (ManagedType<X>)getType();
+        ManagedType<X> mType = (ManagedType<X>) getType();
         Attribute<?, ?> attr = mType.getAttribute(name);
         assertJoinable(attr.getDeclaringType());
         if (attr instanceof SingularAttribute) {
-            return join((SingularAttribute)attr, jt);
+            return join((SingularAttribute) attr, jt);
         } else if (attr instanceof ListAttribute) {
-            return join((ListAttribute)attr, jt);
+            return join((ListAttribute) attr, jt);
         } else if (attr instanceof SetAttribute) {
-            return join((SetAttribute)attr, jt);
+            return join((SetAttribute) attr, jt);
         } else if (attr instanceof CollectionAttribute) {
-            return join((CollectionAttribute)attr, jt);
+            return join((CollectionAttribute) attr, jt);
         } else if (attr instanceof MapAttribute) {
-            return join((MapAttribute)attr, jt);
+            return join((MapAttribute) attr, jt);
         } else {
             throw new IllegalArgumentException(name);
         }
     }
 
-
     @Override
-    public <W,Y> CollectionJoin<W, Y> joinCollection(String attr) {
+    public <W, Y> CollectionJoin<W, Y> joinCollection(String attr) {
         assertJoinable(getType());
-        return (CollectionJoin<W,Y>)join(((ManagedType<X>)getType()).getCollection(attr), JoinType.INNER);
+        return (CollectionJoin<W, Y>) join(((ManagedType<X>) getType()).getCollection(attr), JoinType.INNER);
     }
 
     @Override
-    public <W,Y> CollectionJoin<W, Y> joinCollection(String attr, JoinType jt) {
+    public <W, Y> CollectionJoin<W, Y> joinCollection(String attr, JoinType jt) {
         assertJoinable(getType());
-        return (CollectionJoin<W,Y>)join(((ManagedType<X>)getType()).getCollection(attr), jt);
+        return (CollectionJoin<W, Y>) join(((ManagedType<X>) getType()).getCollection(attr), jt);
     }
 
     @Override
-    public <W,Y> ListJoin<W, Y> joinList(String attr) {
+    public <W, Y> ListJoin<W, Y> joinList(String attr) {
         assertJoinable(getType());
-        return (ListJoin<W,Y>)join(((ManagedType<X>)getType()).getList(attr), JoinType.INNER);
+        return (ListJoin<W, Y>) join(((ManagedType<X>) getType()).getList(attr), JoinType.INNER);
     }
 
     @Override
-    public <W,Y> ListJoin<W,Y> joinList(String attr, JoinType jt) {
+    public <W, Y> ListJoin<W, Y> joinList(String attr, JoinType jt) {
         assertJoinable(getType());
-        return (ListJoin<W,Y>)join(((ManagedType<X>)getType()).getList(attr), jt);
+        return (ListJoin<W, Y>) join(((ManagedType<X>) getType()).getList(attr), jt);
     }
 
     @Override
-    public <W,K,V> MapJoin<W,K,V> joinMap(String attr) {
+    public <W, K, V> MapJoin<W, K, V> joinMap(String attr) {
         assertJoinable(getType());
-        return (MapJoin<W,K,V>)join(((ManagedType<X>)getType()).getMap(attr));
+        return (MapJoin<W, K, V>) join(((ManagedType<X>) getType()).getMap(attr));
     }
 
     @Override
-    public <W,K,V> MapJoin<W,K,V>  joinMap(String attr, JoinType jt) {
+    public <W, K, V> MapJoin<W, K, V> joinMap(String attr, JoinType jt) {
         assertJoinable(getType());
-        return (MapJoin<W,K,V>)join(((ManagedType<X>)getType()).getMap(attr), jt);
+        return (MapJoin<W, K, V>) join(((ManagedType<X>) getType()).getMap(attr), jt);
     }
 
     @Override
-    public <W,Y> SetJoin<W, Y>  joinSet(String attr) {
+    public <W, Y> SetJoin<W, Y> joinSet(String attr) {
         assertJoinable(getType());
-        return (SetJoin<W, Y>)join(((ManagedType<X>)getType()).getSet(attr));
+        return (SetJoin<W, Y>) join(((ManagedType<X>) getType()).getSet(attr));
     }
 
     @Override
-    public <W,Y> SetJoin<W, Y>  joinSet(String attr, JoinType jt) {
+    public <W, Y> SetJoin<W, Y> joinSet(String attr, JoinType jt) {
         assertJoinable(getType());
-        return (SetJoin<W, Y>)join(((ManagedType<X>)getType()).getSet(attr), jt);
+        return (SetJoin<W, Y>) join(((ManagedType<X>) getType()).getSet(attr), jt);
     }
 
     void assertJoinable(Type<?> type) {
@@ -296,51 +291,50 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         }
     }
 
-    private void addJoin(Join<X,?> join) {
+    private void addJoin(Join<X, ?> join) {
         // keep the order of the joins, so that an ON condition can use a
         // join created before
-        if (_joins == null)
+        if (_joins == null) {
             _joins = new LinkedHashSet<>();
-         _joins.add(join);
+        }
+        _joins.add(join);
     }
-
 
     @Override
     public <Y> Fetch<X, Y> fetch(SingularAttribute<? super X, Y> assoc, JoinType jt) {
-        return addFetch((Members.Member<? super X, Y>)assoc, jt);
+        return addFetch((Members.Member<? super X, Y>) assoc, jt);
     }
 
     @Override
-    public <Y> Fetch<X,Y> fetch(SingularAttribute<? super X, Y> assoc) {
+    public <Y> Fetch<X, Y> fetch(SingularAttribute<? super X, Y> assoc) {
         return fetch(assoc, JoinType.INNER);
     }
 
     @Override
-    public <Y> Fetch<X, Y> fetch(PluralAttribute<? super X, ?, Y> assoc,
-        JoinType jt) {
-        return addFetch((Members.Member<? super X, Y>)assoc, jt);
+    public <Y> Fetch<X, Y> fetch(PluralAttribute<? super X, ?, Y> assoc, JoinType jt) {
+        return addFetch((Members.Member<? super X, Y>) assoc, jt);
     }
 
     @Override
-    public <Y> Fetch<X,Y> fetch(PluralAttribute<? super X, ?, Y> assoc) {
+    public <Y> Fetch<X, Y> fetch(PluralAttribute<? super X, ?, Y> assoc) {
         return fetch(assoc, JoinType.INNER);
     }
 
-    //String-based:
+    // String-based:
 
     @Override
-    public <X,Y> Fetch<X, Y> fetch(String assocName) {
+    public <X, Y> Fetch<X, Y> fetch(String assocName) {
         return fetch(assocName, JoinType.INNER);
     }
 
     @Override
-    public <X,Y> Fetch<X, Y> fetch(String name, JoinType jt) {
+    public <X, Y> Fetch<X, Y> fetch(String name, JoinType jt) {
         assertJoinable(getType());
-        Attribute<? super X,?> attr = ((ManagedType<X>)getType()).getAttribute(name);
+        Attribute<? super X, ?> attr = ((ManagedType<X>) getType()).getAttribute(name);
         if (attr.isCollection()) {
-            return fetch((PluralAttribute)attr, jt);
+            return fetch((PluralAttribute) attr, jt);
         } else {
-            return fetch(((SingularAttribute)attr), jt);
+            return fetch(((SingularAttribute) attr), jt);
         }
     }
 
@@ -349,11 +343,11 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         return Expressions.returnCopy(_fetches);
     }
 
-    private <Y> Fetch<X,Y> addFetch(Members.Member<? super X, Y> member,
-            JoinType jt) {
-        Fetch<X,Y> fetch = new FetchPathImpl(this, member, jt);
-        if (_fetches == null)
+    private <Y> Fetch<X, Y> addFetch(Members.Member<? super X, Y> member, JoinType jt) {
+        Fetch<X, Y> fetch = new FetchPathImpl(this, member, jt);
+        if (_fetches == null) {
             _fetches = new HashSet<>();
+        }
         _fetches.add(fetch);
         return fetch;
     }
@@ -369,7 +363,7 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
             return;
         }
         List<Expression<?>> children = new ArrayList<>();
-        if (this instanceof Join<?,?> join && join.getOn() != null) {
+        if (this instanceof Join<?, ?> join && join.getOn() != null) {
             children.add(join.getOn());
         }
         if (_joins != null) {
@@ -379,12 +373,12 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
     }
 
     @Override
-    public From<Z,X> getCorrelationParent() {
+    public From<Z, X> getCorrelationParent() {
         if (!isCorrelated()) {
             throw new IllegalStateException(
-                "This From node is not a correlated reference. Cannot call getCorrelationParent().");
+                    "This From node is not a correlated reference. Cannot call getCorrelationParent().");
         }
-        return (From<Z,X>)getCorrelatedPath();
+        return (From<Z, X>) getCorrelatedPath();
     }
 
     /**
@@ -402,8 +396,8 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
     public <Y> Join<X, Y> join(Class<Y> entityClass, JoinType joinType) {
         EntityType<Y> entity = getMetamodel().entityImpl(entityClass);
         if (entity == null) {
-            throw new IllegalArgumentException(_loc.get("join-non-entity",
-                entityClass).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("join-non-entity", entityClass).getMessage());
         }
         return join(entity, joinType);
     }
@@ -424,18 +418,21 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         if (!(entity instanceof Types.Entity<Y> type)) {
             return join(entity.getJavaType(), joinType);
         }
-        if (getMetamodel().getRepository().getConfiguration()
-            .getCompatibilityInstance().getJoinClassAsAttribute()) {
+        if (getMetamodel()
+                .getRepository()
+                .getConfiguration()
+                .getCompatibilityInstance()
+                .getJoinClassAsAttribute()) {
             return joinAttributeOfType(entity.getJavaType(), joinType);
         }
         // the metamodel keeps embeddables as entity types too
         if (type.meta.isEmbeddedOnly()) {
-            throw new IllegalArgumentException(_loc.get("join-non-entity",
-                entity.getJavaType()).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("join-non-entity", entity.getJavaType()).getMessage());
         }
         if (joinType == JoinType.RIGHT) {
-            throw new UnsupportedOperationException(_loc.get(
-                "join-right-unsupported", entity.getName()).getMessage());
+            throw new UnsupportedOperationException(
+                    _loc.get("join-right-unsupported", entity.getName()).getMessage());
         }
         Join<X, Y> join = new Joins.EntityJoin<>(this, type, joinType);
         addJoin(join);
@@ -449,8 +446,8 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
         if (getType() instanceof AbstractManagedType<?> type) {
             return type.model;
         }
-        throw new IllegalArgumentException(_loc.get("join-from-basic",
-            getJavaType().getName()).getMessage());
+        throw new IllegalArgumentException(
+                _loc.get("join-from-basic", getJavaType().getName()).getMessage());
     }
 
     /**
@@ -460,17 +457,18 @@ class FromImpl<Z,X> extends PathImpl<Z,X> implements From<Z,X> {
      * @see org.apache.openjpa.conf.Compatibility#getJoinClassAsAttribute()
      */
     @SuppressWarnings("unchecked")
-    private <Y> Join<X, Y> joinAttributeOfType(Class<Y> entityClass,
-        JoinType joinType) {
+    private <Y> Join<X, Y> joinAttributeOfType(Class<Y> entityClass, JoinType joinType) {
         ManagedType<X> type = (ManagedType<X>) getType();
         for (Attribute<? super X, ?> attr : type.getAttributes()) {
             if (entityClass.isAssignableFrom(attr.getJavaType())
-                && attr instanceof SingularAttribute<? super X, ?> singular) {
-                return join((SingularAttribute<? super X, Y>) singular,
-                    joinType);
+                    && attr instanceof SingularAttribute<? super X, ?> singular) {
+                return join((SingularAttribute<? super X, Y>) singular, joinType);
             }
         }
-        throw new IllegalArgumentException(_loc.get("join-no-attribute",
-            entityClass.getName(), type.getJavaType().getName()).getMessage());
+        throw new IllegalArgumentException(_loc.get(
+                        "join-no-attribute",
+                        entityClass.getName(),
+                        type.getJavaType().getName())
+                .getMessage());
     }
 }

@@ -33,8 +33,7 @@ public class ReplicatedEntity {
 
     private String name;
 
-    public ReplicatedEntity() {
-    }
+    public ReplicatedEntity() {}
 
     public ReplicatedEntity(String name) {
         this.name = name;

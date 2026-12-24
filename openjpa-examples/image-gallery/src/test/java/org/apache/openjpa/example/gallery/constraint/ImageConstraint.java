@@ -38,11 +38,14 @@ import org.apache.openjpa.example.gallery.ImageType;
  */
 @Documented
 @Constraint(validatedBy = ImageValidator.class)
-@Target({ TYPE })
+@Target({TYPE})
 @Retention(RUNTIME)
 public @interface ImageConstraint {
     String message() default "Image data is not a supported format.";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
-    ImageType[] value() default { GIF, JPEG };
+
+    ImageType[] value() default {GIF, JPEG};
 }

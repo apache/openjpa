@@ -44,8 +44,7 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, CompUser.class, CompVerUser.class, Address.class,
-            SurrogateVersionEntity.class);
+        setUp(CLEAR_TABLES, CompUser.class, CompVerUser.class, Address.class, SurrogateVersionEntity.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -62,7 +61,8 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         resetSQL();
 
-        em.createQuery("SELECT VERSION(u) FROM CompVerUser u ORDER BY VERSION(u)").getResultList();
+        em.createQuery("SELECT VERSION(u) FROM CompVerUser u ORDER BY VERSION(u)")
+                .getResultList();
 
         assertContainsSQL("ORDER BY t0.version ASC");
         assertNotSQL(".* ORDER BY t0.userid .*");
@@ -87,7 +87,7 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         resetSQL();
 
         em.createQuery("SELECT u.name, VERSION(u) FROM CompVerUser u ORDER BY VERSION(u), u.name")
-            .getResultList();
+                .getResultList();
 
         assertContainsSQL("ORDER BY t0.version ASC, t0.name ASC");
         em.close();
@@ -98,9 +98,10 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         resetSQL();
 
-        List<?> result = em.createQuery(
-            "SELECT u FROM CompVerUser u WHERE u.name = :name AND VERSION(u) = :v")
-            .setParameter("name", "Bob").setParameter("v", 1).getResultList();
+        List<?> result = em.createQuery("SELECT u FROM CompVerUser u WHERE u.name = :name AND VERSION(u) = :v")
+                .setParameter("name", "Bob")
+                .setParameter("v", 1)
+                .getResultList();
 
         assertEquals(1, result.size());
         assertContainsSQL("t0.version = ?");
@@ -116,14 +117,10 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         } catch (RuntimeException e) {
             // must be a meaningful message, not a NullPointerException
             String msg = getNestedMessages(e);
-            assertTrue(msg.contains("does not") && msg.contains("version"),
-                "Unexpected failure: " + msg);
-            assertTrue(msg.contains(CompUser.class.getName()),
-                "Message should name the offending type: " + msg);
-            assertFalse(hasNPE(e),
-                "Should not fail with a NullPointerException: " + msg);
-            assertFalse(msg.contains("object id"),
-                "VERSION() must not report an object-id failure: " + msg);
+            assertTrue(msg.contains("does not") && msg.contains("version"), "Unexpected failure: " + msg);
+            assertTrue(msg.contains(CompUser.class.getName()), "Message should name the offending type: " + msg);
+            assertFalse(hasNPE(e), "Should not fail with a NullPointerException: " + msg);
+            assertFalse(msg.contains("object id"), "VERSION() must not report an object-id failure: " + msg);
         } finally {
             em.close();
         }
@@ -134,8 +131,8 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         resetSQL();
 
-        List<?> result = em.createQuery(
-            "SELECT VERSION(e) FROM SurrogateVersionEntity e").getResultList();
+        List<?> result = em.createQuery("SELECT VERSION(e) FROM SurrogateVersionEntity e")
+                .getResultList();
 
         assertEquals(1, result.size());
         assertNotNull(result.get(0));
@@ -148,9 +145,9 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         resetSQL();
 
-        List<?> result = em.createQuery(
-            "SELECT e FROM SurrogateVersionEntity e WHERE VERSION(e) = :v")
-            .setParameter("v", 1).getResultList();
+        List<?> result = em.createQuery("SELECT e FROM SurrogateVersionEntity e WHERE VERSION(e) = :v")
+                .setParameter("v", 1)
+                .getResultList();
 
         assertEquals(1, result.size());
         assertContainsSQL("versn = ?");
@@ -162,8 +159,8 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         resetSQL();
 
-        List<?> result = em.createQuery(
-            "SELECT e FROM SurrogateVersionEntity e ORDER BY VERSION(e)").getResultList();
+        List<?> result = em.createQuery("SELECT e FROM SurrogateVersionEntity e ORDER BY VERSION(e)")
+                .getResultList();
 
         // the version column is selected with the entity anyway, so assert on
         // the ORDER BY clause itself rather than on the column name alone
@@ -181,10 +178,8 @@ class TestVersionFunctionOrderBy extends SQLListenerTestCase {
             fail("VERSION() on an unversioned type should be rejected");
         } catch (RuntimeException e) {
             String msg = getNestedMessages(e);
-            assertTrue(msg.contains("does not") && msg.contains("version"),
-                "Unexpected failure: " + msg);
-            assertFalse(hasNPE(e),
-                "Should not fail with a NullPointerException: " + msg);
+            assertTrue(msg.contains("does not") && msg.contains("version"), "Unexpected failure: " + msg);
+            assertFalse(hasNPE(e), "Should not fail with a NullPointerException: " + msg);
         } finally {
             em.close();
         }

@@ -21,11 +21,16 @@ package org.apache.openjpa.persistence.proxy.entities;
 import java.io.Serializable;
 import java.util.Map;
 
-public interface Parameterizable <K,V> extends Serializable{
-	void addParameter(K key, V value);
-	void removeParameter(K key);
-	void clearAllParameters();
-	Map<K, V> getParameters();
-	V getParameterValue(K key);
-	void addAllParams(Map<K,V> newParams);
+public interface Parameterizable<K, V> extends Serializable {
+    void addParameter(K key, V value);
+
+    void removeParameter(K key);
+
+    void clearAllParameters();
+
+    Map<K, V> getParameters();
+
+    V getParameterValue(K key);
+
+    void addAllParams(Map<K, V> newParams);
 }

@@ -48,14 +48,14 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         startTx(em);
 
-        Address[] add =
-            new Address[]{ new Address("43 Sansome", "SF", "USA", "94104"),
-                new Address("24 Mink", "ANTIOCH", "USA", "94513"),
-                new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
-                new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
-                new Address("23 Bellflower", "Ogui", "NIGERIA", "02000"),
-                new Address("24 Bellflower", "Ogui", "NIGERIA", "02000")};
-
+        Address[] add = new Address[] {
+            new Address("43 Sansome", "SF", "USA", "94104"),
+            new Address("24 Mink", "ANTIOCH", "USA", "94513"),
+            new Address("23 Ogbete", "CoalCamp", "NIGERIA", "00000"),
+            new Address("10 Wilshire", "Worcester", "CANADA", "80080"),
+            new Address("23 Bellflower", "Ogui", "NIGERIA", "02000"),
+            new Address("24 Bellflower", "Ogui", "NIGERIA", "02000")
+        };
 
         CompUser user1 = createUser("Seetha", "MAC", add[0], 40, true);
         CompUser user2 = createUser("Shannon", "PC", add[1], 36, false);
@@ -96,8 +96,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     @Test
     void betweenExpr() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT o.name FROM CompUser o WHERE" +
-            " o.age BETWEEN 19 AND 40 AND o.computerName = 'PC'";
+        String query = "SELECT o.name FROM CompUser o WHERE" + " o.age BETWEEN 19 AND 40 AND o.computerName = 'PC'";
 
         List result = em.createQuery(query).getResultList();
 
@@ -112,8 +111,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     @Test
     void notBetweenExpr() {
         EntityManager em = currentEntityManager();
-        String query = "SELECT o.name FROM CompUser o " +
-            "WHERE o.age NOT BETWEEN 19 AND 40 AND o.computerName= 'PC'";
+        String query = "SELECT o.name FROM CompUser o " + "WHERE o.age NOT BETWEEN 19 AND 40 AND o.computerName= 'PC'";
 
         List result = em.createQuery(query).getResultList();
 
@@ -126,8 +124,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     @Test
     void inExpr() {
         EntityManager em = currentEntityManager();
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.age IN (29, 40, 10)";
+        String query = "SELECT o.name FROM CompUser o WHERE o.age IN (29, 40, 10)";
 
         List result = em.createQuery(query).getResultList();
 
@@ -143,8 +140,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     @Test
     void notInExpr() {
         EntityManager em = currentEntityManager();
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.age NOT IN (29, 40, 10)";
+        String query = "SELECT o.name FROM CompUser o WHERE o.age NOT IN (29, 40, 10)";
 
         List result = em.createQuery(query).getResultList();
 
@@ -160,24 +156,23 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void likeExpr() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT o.computerName FROM CompUser o WHERE o.name " +
-            "LIKE 'Sha%' AND o.computerName NOT IN ('PC')";
+        String query =
+                "SELECT o.computerName FROM CompUser o WHERE o.name " + "LIKE 'Sha%' AND o.computerName NOT IN ('PC')";
 
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
         assertEquals(0, result.size());
 
-        query = "SELECT o.computerName FROM CompUser o WHERE o.name " +
-            "LIKE 'Sha%o_' AND o.computerName NOT IN ('UNIX')";
+        query = "SELECT o.computerName FROM CompUser o WHERE o.name "
+                + "LIKE 'Sha%o_' AND o.computerName NOT IN ('UNIX')";
 
         result = em.createQuery(query).getResultList();
 
         assertNotNull(result);
         assertEquals(1, result.size());
 
-        query = "SELECT o.computerName FROM CompUser o WHERE o.name " +
-                "LIKE 'tes\\%'";
+        query = "SELECT o.computerName FROM CompUser o WHERE o.name " + "LIKE 'tes\\%'";
 
         result = em.createQuery(query).getResultList();
 
@@ -233,8 +228,9 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
             assertEquals(1, result.size(), "single wildcard, run " + i);
 
             // an empty ESCAPE clause names no escape character either
-            result = em.createQuery(param + " ESCAPE ''").
-                setParameter(1, "tes\\%").getResultList();
+            result = em.createQuery(param + " ESCAPE ''")
+                    .setParameter(1, "tes\\%")
+                    .getResultList();
             assertEquals(1, result.size(), "empty escape clause, run " + i);
             assertEquals("tes\\ter", result.get(0));
         }
@@ -246,16 +242,14 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void nullExpr() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT o.name FROM CompUser o WHERE o.age IS NOT NULL" +
-            " AND o.computerName = 'PC' ";
+        String query = "SELECT o.name FROM CompUser o WHERE o.age IS NOT NULL" + " AND o.computerName = 'PC' ";
 
         List result = em.createQuery(query).getResultList();
 
         assertNotNull(result, "the list is null");
         assertEquals(2, result.size(), "the list size is not 2");
         assertTrue(result.contains("Ugo"), "the result doesnt contain ugo");
-        assertTrue(result.contains("Shannon"),
-            "the result doesnt contain shannon");
+        assertTrue(result.contains("Shannon"), "the result doesnt contain shannon");
 
         endEm(em);
     }
@@ -264,8 +258,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void nullExpr2() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.address.country IS NULL";
+        String query = "SELECT o.name FROM CompUser o WHERE o.address.country IS NULL";
 
         List result = em.createQuery(query).getResultList();
 
@@ -279,8 +272,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void isEmptyExpr() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.nicknames IS NOT EMPTY";
+        String query = "SELECT o.name FROM CompUser o WHERE o.nicknames IS NOT EMPTY";
 
         List result = em.createQuery(query).getResultList();
 
@@ -294,8 +286,7 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void isEmptyExpr2() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.nicknames IS EMPTY";
+        String query = "SELECT o.name FROM CompUser o WHERE o.nicknames IS EMPTY";
 
         List result = em.createQuery(query).getResultList();
 
@@ -309,8 +300,8 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void existExpr() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT DISTINCT o.name FROM CompUser o WHERE EXISTS" +
-            " (SELECT c FROM Address c WHERE c = o.address )";
+        String query = "SELECT DISTINCT o.name FROM CompUser o WHERE EXISTS"
+                + " (SELECT c FROM Address c WHERE c = o.address )";
 
         List result = em.createQuery(query).getResultList();
 
@@ -328,10 +319,8 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void notExistExpr() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT DISTINCT o.name FROM CompUser o WHERE NOT EXISTS" +
-                " (SELECT s FROM CompUser s " +
-                "WHERE s.address.country = o.address.country)";
+        String query = "SELECT DISTINCT o.name FROM CompUser o WHERE NOT EXISTS" + " (SELECT s FROM CompUser s "
+                + "WHERE s.address.country = o.address.country)";
 
         List result = em.createQuery(query).getResultList();
 
@@ -345,10 +334,9 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void anyExpr() {
         EntityManager em = currentEntityManager();
 
-        String query =
-            "SELECT o.name FROM CompUser o WHERE o.address.zipcode = ANY (" +
-                " SELECT s.computerName FROM CompUser s " +
-                "WHERE s.address.country IS NOT NULL )";
+        String query = "SELECT o.name FROM CompUser o WHERE o.address.zipcode = ANY ("
+                + " SELECT s.computerName FROM CompUser s "
+                + "WHERE s.address.country IS NOT NULL )";
 
         List result = em.createQuery(query).getResultList();
 
@@ -362,23 +350,21 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
     void constructorExpr() {
         EntityManager em = currentEntityManager();
 
-        String query = "SELECT NEW org.apache.openjpa.persistence.common.apps" +
-               ".MaleUser(c.name, c.computerName, c.address, c.age, c.userid)" +
-               " FROM CompUser c WHERE c.name = 'Seetha'";
+        String query = "SELECT NEW org.apache.openjpa.persistence.common.apps"
+                + ".MaleUser(c.name, c.computerName, c.address, c.age, c.userid)"
+                + " FROM CompUser c WHERE c.name = 'Seetha'";
 
         MaleUser male = (MaleUser) em.createQuery(query).getSingleResult();
 
         assertNotNull(male, "the list is null");
         assertEquals("Seetha", male.getName(), "the names dont match");
-        assertEquals("MAC", male.getComputerName(),
-            "computer names dont match");
+        assertEquals("MAC", male.getComputerName(), "computer names dont match");
         assertEquals(40, male.getAge(), "the ages dont match");
 
         endEm(em);
     }
 
-    public CompUser createUser(String name, String cName, Address add, int age,
-        boolean isMale) {
+    public CompUser createUser(String name, String cName, Address add, int age, boolean isMale) {
         CompUser user = null;
         if (isMale) {
             user = new MaleUser();
@@ -396,5 +382,5 @@ public class TestEJBQLCondExpression extends AbstractTestCase {
             user.setNameAsLob(name);
         }
         return user;
-	}
+    }
 }

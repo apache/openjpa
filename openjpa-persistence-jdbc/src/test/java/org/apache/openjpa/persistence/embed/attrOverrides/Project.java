@@ -23,24 +23,26 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PROJ_ATTROVER")
+@Table(name = "PROJ_ATTROVER")
 public class Project {
-	@Id int id;
-	String description;
+    @Id
+    int id;
 
-	public int getId() {
-		return id;
-	}
+    String description;
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public String getDescription() {
-		return description;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public void setDescription(String description) {
-		this.description = description;
-	}
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
 }

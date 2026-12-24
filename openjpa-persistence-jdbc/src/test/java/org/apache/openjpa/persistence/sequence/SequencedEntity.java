@@ -27,25 +27,25 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="SEQENTITY_TBL")
-@SequenceGenerator(name="SeqEntity", sequenceName="SEQENTITY_ntv_seq", allocationSize = 1)
+@Table(name = "SEQENTITY_TBL")
+@SequenceGenerator(name = "SeqEntity", sequenceName = "SEQENTITY_ntv_seq", allocationSize = 1)
 public class SequencedEntity {
 
     @Id
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqEntity")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqEntity")
     private int id;
 
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqEntity2")
-    @SequenceGenerator(name="SeqEntity2", sequenceName="SEQENTITY_TBL_gval1_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqEntity2")
+    @SequenceGenerator(name = "SeqEntity2", sequenceName = "SEQENTITY_TBL_gval1_seq", allocationSize = 1)
     private int gval1;
 
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqEntity3")
-    @SequenceGenerator(name="SeqEntity3", sequenceName="SEQENTITY_TBL_g_val2_seq", allocationSize = 1)
-    @Column(name="g_val2")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqEntity3")
+    @SequenceGenerator(name = "SeqEntity3", sequenceName = "SEQENTITY_TBL_g_val2_seq", allocationSize = 1)
+    @Column(name = "g_val2")
     private int gval2;
 
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqEntity4")
-    @SequenceGenerator(name="SeqEntity4", sequenceName="SEQENTITY_gval3_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqEntity4")
+    @SequenceGenerator(name = "SeqEntity4", sequenceName = "SEQENTITY_gval3_seq", allocationSize = 1)
     private int gval3;
 
     public void setId(int id) {

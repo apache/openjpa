@@ -21,9 +21,8 @@ package org.apache.openjpa.meta;
 import java.util.HashMap;
 import java.util.Objects;
 
-public class XMLClassMetaData implements XMLMetaData
-{
-    
+public class XMLClassMetaData implements XMLMetaData {
+
     private static final long serialVersionUID = 1L;
     private Class _type;
     private int _code = JavaTypes.OBJECT;
@@ -77,8 +76,9 @@ public class XMLClassMetaData implements XMLMetaData
     @Override
     public void setXmlnamespace(String name) {
         // avoid JAXB XML bind default name
-        if (!Objects.equals(defaultName, name))
+        if (!Objects.equals(defaultName, name)) {
             _xmlnamespace = name;
+        }
     }
 
     @Override

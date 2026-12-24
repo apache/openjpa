@@ -23,13 +23,11 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class EmployeeId5 implements java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     String firstName;
     String lastName;
 
-    public EmployeeId5() {
-    }
+    public EmployeeId5() {}
 
     public EmployeeId5(String firstName, String lastName) {
         this.firstName = firstName;
@@ -54,12 +52,13 @@ public class EmployeeId5 implements java.io.Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EmployeeId5))
+        if (!(o instanceof EmployeeId5)) {
             return false;
+        }
         EmployeeId5 other = (EmployeeId5) o;
-        if (firstName.equals(other.firstName) &&
-                lastName.equals(other.lastName))
+        if (firstName.equals(other.firstName) && lastName.equals(other.lastName)) {
             return true;
+        }
         return false;
     }
 
@@ -71,4 +70,3 @@ public class EmployeeId5 implements java.io.Serializable {
         return ret;
     }
 }
-

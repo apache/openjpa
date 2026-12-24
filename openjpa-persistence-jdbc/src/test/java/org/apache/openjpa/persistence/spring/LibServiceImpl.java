@@ -49,16 +49,16 @@ public class LibServiceImpl implements LibService {
 
     private void commit(EntityTransaction tx) {
         if (tx != null && tx.isActive()) {
-            if (tx.getRollbackOnly())
+            if (tx.getRollbackOnly()) {
                 tx.rollback();
-            else
+            } else {
                 tx.commit();
+            }
         }
     }
 
     @Override
-    public void setTransactionalEntityManagerFactory(
-            TransactionalEntityManagerFactory txEMF) {
+    public void setTransactionalEntityManagerFactory(TransactionalEntityManagerFactory txEMF) {
         this.txEMF = txEMF;
     }
 
@@ -70,16 +70,16 @@ public class LibServiceImpl implements LibService {
             em = openEM();
 
             // check the name passed in
-            if (title != null)
+            if (title != null) {
                 title = title.trim();
+            }
 
-            if (title == null || title.length() <= 0)
-                throw new IllegalArgumentException(
-                        "the title cannot be null or empty");
+            if (title == null || title.length() <= 0) {
+                throw new IllegalArgumentException("the title cannot be null or empty");
+            }
 
             // set up the query
-            Query query = em.createQuery(
-               "select b from Book b join fetch b.subjects where b.title = :x");
+            Query query = em.createQuery("select b from Book b join fetch b.subjects where b.title = :x");
             query.setParameter("x", title);
 
             // execute the query and return the books
@@ -98,16 +98,16 @@ public class LibServiceImpl implements LibService {
             em = openEM();
 
             // check the name passed in
-            if (name != null)
+            if (name != null) {
                 name = name.trim();
+            }
 
-            if (name == null || name.length() <= 0)
-                throw new IllegalArgumentException(
-                        "the name cannot be null or empty");
+            if (name == null || name.length() <= 0) {
+                throw new IllegalArgumentException("the name cannot be null or empty");
+            }
 
             // set up the query
-            Query query = em
-                    .createQuery("select b from Borrower b where b.name = :x");
+            Query query = em.createQuery("select b from Borrower b where b.name = :x");
             query.setParameter("x", name);
 
             // execute the query and return the books
@@ -129,8 +129,9 @@ public class LibServiceImpl implements LibService {
             tx.begin();
 
             // do nothing if one of the parameters is null
-            if (borrower == null || book == null)
+            if (borrower == null || book == null) {
                 return;
+            }
 
             borrower.borrowBook(book);
 
@@ -156,8 +157,9 @@ public class LibServiceImpl implements LibService {
             tx.begin();
 
             // do nothing if the parameter is null
-            if (book == null)
+            if (book == null) {
                 return;
+            }
 
             Borrower borrower = book.getBorrower();
             if (borrower != null) {

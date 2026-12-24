@@ -33,7 +33,7 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 class TestPrecisionMapping extends SingleEMFTestCase {
 
-    private static final String[] _DOUBLE_FIELDS = { "primDbl", "dbl" };
+    private static final String[] _DOUBLE_FIELDS = {"primDbl", "dbl"};
     private static final String _BIG_DECIMAL_FIELD = "bigDecimal";
 
     @BeforeEach
@@ -43,7 +43,7 @@ class TestPrecisionMapping extends SingleEMFTestCase {
 
     @Test
     void unspecified() {
-        doubleMapping("", Types.DOUBLE,0,0);
+        doubleMapping("", Types.DOUBLE, 0, 0);
         bigDecimalMapping("", Types.NUMERIC, 0, 0);
     }
 
@@ -61,16 +61,14 @@ class TestPrecisionMapping extends SingleEMFTestCase {
 
     @Test
     void precisionAndScale() {
-        doubleMapping("PrecisScale", Types.NUMERIC,10,10);
+        doubleMapping("PrecisScale", Types.NUMERIC, 10, 10);
         bigDecimalMapping("PrecisScale", Types.NUMERIC, 10, 10);
     }
 
     @Test
-    private void bigDecimalMapping(String fieldSuffix, int expectedType,
-            int expectedPrecision, int expectedScale) {
+    private void bigDecimalMapping(String fieldSuffix, int expectedType, int expectedPrecision, int expectedScale) {
         ClassMapping mapping = getMapping(PrecisionTestEntity.class);
-        FieldMapping fm =
-                mapping.getFieldMapping(_BIG_DECIMAL_FIELD + fieldSuffix);
+        FieldMapping fm = mapping.getFieldMapping(_BIG_DECIMAL_FIELD + fieldSuffix);
 
         Column[] cols = fm.getColumns();
         assertEquals(1, cols.length);
@@ -80,17 +78,16 @@ class TestPrecisionMapping extends SingleEMFTestCase {
     }
 
     @Test
-    private void doubleMapping(String fieldSuffix, int expectedType,
-            int expectedPrecision, int expectedScale) {
+    private void doubleMapping(String fieldSuffix, int expectedType, int expectedPrecision, int expectedScale) {
         ClassMapping mapping = getMapping(PrecisionTestEntity.class);
         FieldMapping fm;
 
-        for(String s : _DOUBLE_FIELDS) {
+        for (String s : _DOUBLE_FIELDS) {
             fm = mapping.getFieldMapping(s + fieldSuffix);
 
             Column[] cols = fm.getColumns();
             assertEquals(1, cols.length);
-            assertEquals(expectedType ,cols[0].getType());
+            assertEquals(expectedType, cols[0].getType());
             assertEquals(expectedPrecision, cols[0].getSize());
             assertEquals(expectedScale, cols[0].getDecimalDigits());
         }

@@ -26,8 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -54,11 +52,11 @@ class TestSequence extends BaseKernelTest {
         AImplB aib = new AImplB("x", val.intValue(), "y");
         pm.persist(aib);
 
-        for (int i = 0; i < 100; i++)
-            assertEquals(((Number) pm.getIdGenerator(AImplB.class).
-                next()).longValue() + 1,
-                ((Number) pm.getIdGenerator(AImplB.class).
-                    next()).longValue());
+        for (int i = 0; i < 100; i++) {
+            assertEquals(
+                    ((Number) pm.getIdGenerator(AImplB.class).next()).longValue() + 1,
+                    ((Number) pm.getIdGenerator(AImplB.class).next()).longValue());
+        }
 
         endTx(pm);
     }

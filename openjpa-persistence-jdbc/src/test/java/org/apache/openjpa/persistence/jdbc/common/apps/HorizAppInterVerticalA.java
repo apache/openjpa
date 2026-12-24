@@ -26,8 +26,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class HorizAppInterVerticalA
-    implements HorizInterA {
+public class HorizAppInterVerticalA implements HorizInterA {
 
     private int pk;
     private String stringA;
@@ -55,12 +54,10 @@ public class HorizAppInterVerticalA
 
     public static class Id implements java.io.Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public int pk;
 
-        public Id() {
-        }
+        public Id() {}
 
         public Id(String str) {
             pk = Integer.parseInt(str);
@@ -78,8 +75,7 @@ public class HorizAppInterVerticalA
 
         @Override
         public boolean equals(Object other) {
-            return other instanceof Id
-                && ((Id) other).pk == pk;
+            return other instanceof Id && ((Id) other).pk == pk;
         }
     }
 }

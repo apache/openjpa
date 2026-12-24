@@ -56,8 +56,9 @@ class TestNamedEntityGraphImmutability extends SingleEMFTestCase {
             assertThrows(IllegalStateException.class, () -> named.addSubgraph("dept", EGNamedDept.class));
             assertThrows(IllegalStateException.class, () -> typed(named).addTreatedSubgraph(EGNamedEmp.class));
             assertThrows(IllegalStateException.class, () -> named.removeAttributeNode("dept"));
-            assertThrows(IllegalStateException.class,
-                () -> named.removeAttributeNodes(Attribute.PersistentAttributeType.MANY_TO_ONE));
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> named.removeAttributeNodes(Attribute.PersistentAttributeType.MANY_TO_ONE));
             assertEquals(List.of("dept"), names(named.getAttributeNodes()));
         }
     }
@@ -74,7 +75,8 @@ class TestNamedEntityGraphImmutability extends SingleEMFTestCase {
 
     @Test
     void namedGraphOfFactoryRejectsModification() {
-        EntityGraph<? extends EGNamedEmp> named = emf.getNamedEntityGraphs(EGNamedEmp.class).get(GRAPH);
+        EntityGraph<? extends EGNamedEmp> named =
+                emf.getNamedEntityGraphs(EGNamedEmp.class).get(GRAPH);
         assertThrows(IllegalStateException.class, () -> named.addAttributeNode("name"));
     }
 
@@ -91,7 +93,9 @@ class TestNamedEntityGraphImmutability extends SingleEMFTestCase {
             assertNotSame(namedSub, copySub);
             assertEquals(List.of("dept"), names(named.getAttributeNodes()));
             assertEquals(List.of("id"), names(namedSub.getAttributeNodes()));
-            assertEquals(List.of("id"), names(deptSubgraph(em.createEntityGraph(GRAPH)).getAttributeNodes()));
+            assertEquals(
+                    List.of("id"),
+                    names(deptSubgraph(em.createEntityGraph(GRAPH)).getAttributeNodes()));
         }
     }
 

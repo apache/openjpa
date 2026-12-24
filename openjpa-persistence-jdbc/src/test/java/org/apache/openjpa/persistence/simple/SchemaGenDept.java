@@ -47,8 +47,19 @@ public class SchemaGenDept implements java.io.Serializable {
         this.deptId = id;
     }
 
-    public int getDeptId() { return deptId; }
-    public void setDeptId(int id) { this.deptId = id; }
-    public List<SchemaGenEmp> getEmployees() { return employees; }
-    public void setEmployees(List<SchemaGenEmp> employees) { this.employees = employees; }
+    public int getDeptId() {
+        return deptId;
+    }
+
+    public void setDeptId(int id) {
+        this.deptId = id;
+    }
+
+    public List<SchemaGenEmp> getEmployees() {
+        return employees;
+    }
+
+    public void setEmployees(List<SchemaGenEmp> employees) {
+        this.employees = employees;
+    }
 }

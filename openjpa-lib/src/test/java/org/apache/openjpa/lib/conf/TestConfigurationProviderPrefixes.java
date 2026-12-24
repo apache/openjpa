@@ -30,11 +30,9 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestConfigurationProviderPrefixes {
 
-    private static final String CUSTOM_PREFIX =
-        TestConfigurationProviderPrefixes.class.getName();
+    private static final String CUSTOM_PREFIX = TestConfigurationProviderPrefixes.class.getName();
 
     private String[] _origPrefixes;
 
@@ -43,8 +41,7 @@ class TestConfigurationProviderPrefixes {
         _origPrefixes = ProductDerivations.getConfigurationPrefixes();
         List l = new ArrayList(Arrays.asList(_origPrefixes));
         l.add(CUSTOM_PREFIX);
-        ProductDerivations.setConfigurationPrefixes(
-            (String[]) l.toArray(new String[0]));
+        ProductDerivations.setConfigurationPrefixes((String[]) l.toArray(new String[0]));
     }
 
     @AfterEach
@@ -90,8 +87,7 @@ class TestConfigurationProviderPrefixes {
 
     @Test
     void partialKeyDuplicateFullKeys() {
-        Map<String, String> map = Map.of(CUSTOM_PREFIX + ".Foo", "value",
-            "openjpa.Foo", "value");
+        Map<String, String> map = Map.of(CUSTOM_PREFIX + ".Foo", "value", "openjpa.Foo", "value");
         try {
             ProductDerivations.getConfigurationKey("Foo", map);
             fail("duplicate keys should result in an IllegalStateException");

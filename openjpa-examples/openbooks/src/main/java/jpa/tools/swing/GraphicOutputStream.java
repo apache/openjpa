@@ -38,8 +38,8 @@ public class GraphicOutputStream extends OutputStream {
     private char[] buffer = new char[1024];
     private int count;
     private Map<String, AttributeSet> _styles = new HashMap<>();
-    private static AttributeSet _defaultStyle = StyleContext.getDefaultStyleContext()
-                                                            .getStyle(StyleContext.DEFAULT_STYLE);
+    private static AttributeSet _defaultStyle =
+            StyleContext.getDefaultStyleContext().getStyle(StyleContext.DEFAULT_STYLE);
 
     public GraphicOutputStream(ScrollingTextPane delegate) {
         _sink = delegate;
@@ -51,7 +51,7 @@ public class GraphicOutputStream extends OutputStream {
 
     @Override
     public void write(int b) throws IOException {
-        buffer[count++] = (char)b;
+        buffer[count++] = (char) b;
         if (count > buffer.length || b == '\r' || b == '\n') {
             flushBuffer();
         }
@@ -66,13 +66,14 @@ public class GraphicOutputStream extends OutputStream {
     }
 
     AttributeSet getStyle(String txt) {
-        if (txt == null || txt.isEmpty())
+        if (txt == null || txt.isEmpty()) {
             return _defaultStyle;
+        }
         for (String pattern : _styles.keySet()) {
-            if (txt.startsWith(pattern))
+            if (txt.startsWith(pattern)) {
                 return _styles.get(pattern);
+            }
         }
         return _defaultStyle;
     }
-
 }

@@ -39,7 +39,7 @@ public class TestEJBTransactionalClass extends AbstractTestCase {
 
         EntityManager pm = currentEntityManager();
         startTx(pm);
-        //pm.makeTransactional (pc);
+        // pm.makeTransactional (pc);
         pc.setIntField(2);
         endTx(pm);
 

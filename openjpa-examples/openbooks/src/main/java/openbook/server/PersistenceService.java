@@ -47,8 +47,7 @@ abstract class PersistenceService implements Serializable {
     private ThreadLocal<EntityManager> thread = new ThreadLocal<>();
     private ReentrantLock lock = new ReentrantLock();
 
-    protected PersistenceService(String unit, EntityManagerFactory emf, boolean managed,
-            PersistenceContextType scope) {
+    protected PersistenceService(String unit, EntityManagerFactory emf, boolean managed, PersistenceContextType scope) {
         this.unitName = unit;
         this.emf = emf;
         this.isManaged = managed;
@@ -177,14 +176,17 @@ abstract class PersistenceService implements Serializable {
         assertTrue("No persistent context is associated with " + thread, em != null);
         assertTrue("Persistent context " + em + " associated with " + thread + " has been closed", em.isOpen());
         if (!isManaged) {
-            assertTrue("Persistent context " + em + " associated with " + thread + " has no active transaction",
+            assertTrue(
+                    "Persistent context " + em + " associated with " + thread + " has no active transaction",
                     em.getTransaction().isActive());
         }
     }
 
     protected void assertTrue(String s, boolean p) {
         if (!p) {
+            // spotless:off
             System.err.println(s);
+            // spotless:on
             throw new RuntimeException(s);
         }
     }

@@ -28,7 +28,7 @@ package org.apache.openjpa.kernel;
  * @since 2.0.0
  *
  */
-public interface FinderQuery<K,V,R>  {
+public interface FinderQuery<K, V, R> {
 
     /**
      * Gets the identifier of this receiver.
@@ -53,8 +53,7 @@ public interface FinderQuery<K,V,R>  {
      * @return the result of execution.
      *
      */
-    R execute(OpenJPAStateManager sm, StoreManager store,
-        FetchConfiguration fetch);
+    R execute(OpenJPAStateManager sm, StoreManager store, FetchConfiguration fetch);
 
     /**
      * Gets the query string.

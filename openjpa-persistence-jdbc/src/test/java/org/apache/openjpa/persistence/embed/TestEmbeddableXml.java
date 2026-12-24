@@ -35,12 +35,11 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message=
-	"Multi-level embedding" +
-	"JPA 2.0 Access Style " +
-    "XML Metadata "         +
-    "Attribute Override "   +
-    " is not yet supported")
+@AllowFailure(
+        message = "Multi-level embedding" + "JPA 2.0 Access Style "
+                + "XML Metadata "
+                + "Attribute Override "
+                + " is not yet supported")
 public class TestEmbeddableXml extends SingleEMFTestCase {
 
     public int numEmbeddables = 1;
@@ -156,8 +155,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         a.setId(id);
         a.setName("a" + id);
         a.setAge(id);
-        for (int i = 0; i < numBasicTypes; i++)
+        for (int i = 0; i < numBasicTypes; i++) {
             a.addNickName("nickName_" + id + i);
+        }
         em.persist(a);
     }
 
@@ -186,8 +186,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         em.persist(a);
     }
 
-    public Embed_EmbedXml createEmbed_EmbedXml(EntityManager em, int id,
-            int idx) {
+    public Embed_EmbedXml createEmbed_EmbedXml(EntityManager em, int id, int idx) {
         Embed_EmbedXml embed = new Embed_EmbedXml();
         embed.setIntVal1(id * 100 + idx * 10 + 1);
         embed.setIntVal2(id * 100 + idx * 10 + 2);
@@ -218,8 +217,6 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         // ensure that multiple rows are inserted into the table (the column is not serialized)
         assertEquals(numBasicTypes, obj);
 
-
-
         em.close();
     }
 
@@ -228,8 +225,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
      */
     public void findEntityA_Coll_Embed_EmbedXml() {
         EntityManager em = emf.createEntityManager();
-        EntityA_Coll_Embed_EmbedXml a =
-            em.find(EntityA_Coll_Embed_EmbedXml.class, ID);
+        EntityA_Coll_Embed_EmbedXml a = em.find(EntityA_Coll_Embed_EmbedXml.class, ID);
         checkEntityA_Coll_Embed_EmbedXml(a);
         em.close();
     }
@@ -242,27 +238,28 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         Set<String> nickNames = a.getNickNames();
-        for (String nickName : nickNames)
+        for (String nickName : nickNames) {
             assertEquals("nickName_" + id + "0", nickName);
+        }
     }
 
     /*
      * check EntityA_Coll_Embed_EmbedXml
      */
-    public void checkEntityA_Coll_Embed_EmbedXml(
-            EntityA_Coll_Embed_EmbedXml a) {
+    public void checkEntityA_Coll_Embed_EmbedXml(EntityA_Coll_Embed_EmbedXml a) {
         int id = a.getId();
         String name = a.getName();
         int age = a.getAge();
         assertEquals(1, id);
-        assertEquals("a" + id ,name);
+        assertEquals("a" + id, name);
         assertEquals(1, age);
         List<Embed_EmbedXml> embeds = a.getEmbeds();
-        for (Embed_EmbedXml embed : embeds)
+        for (Embed_EmbedXml embed : embeds) {
             checkEmbed_EmbedXml(embed);
+        }
     }
 
     public void checkEmbed_EmbedXml(Embed_EmbedXml embed) {
@@ -317,9 +314,8 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         em.close();
     }
 
-
     @Test
-    void mapKeyAnnotations(){
+    void mapKeyAnnotations() {
         createObj();
         queryObj();
         findObj();
@@ -340,8 +336,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
     public void createDepartments() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numDepartments; i++)
+        for (int i = 0; i < numDepartments; i++) {
             createDepartment(em, deptId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -351,8 +348,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
     public void createCompanies() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numCompany; i++)
+        for (int i = 0; i < numCompany; i++) {
             createCompany(em, compId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -362,8 +360,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
     public void createItems() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numItems; i++)
+        for (int i = 0; i < numItems; i++) {
             createItem(em, itemId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -490,7 +489,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         // modify an element
         tran.begin();
         String fileName = item.getImage(key);
-        fileName = fileName + "newAgain";
+        fileName += "newAgain";
         item.addImage(key, fileName);
         em.persist(item);
         em.flush();
@@ -553,8 +552,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
 
         // add an element
         tran.begin();
-        EmployeeXml e =
-            createEmployee(em, numDepartments * numEmployeesPerDept + 1);
+        EmployeeXml e = createEmployee(em, numDepartments * numEmployeesPerDept + 1);
         d.addEmployee(e);
         e.setDepartment(d);
         em.persist(d);
@@ -620,7 +618,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         tran.begin();
         Query q = em.createQuery("select c from CompanyXml c");
         List<CompanyXml> cs = q.getResultList();
-        for (CompanyXml c : cs){
+        for (CompanyXml c : cs) {
             assertCompany(c);
         }
         tran.commit();
@@ -633,7 +631,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         tran.begin();
         Query q = em.createQuery("select d from DivisionXml d");
         List<DivisionXml> ds = q.getResultList();
-        for (DivisionXml d : ds){
+        for (DivisionXml d : ds) {
             assertDivision(d);
         }
         tran.commit();
@@ -646,7 +644,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         tran.begin();
         Query q = em.createQuery("select vp from VicePresidentXml vp");
         List<VicePresidentXml> vps = q.getResultList();
-        for (VicePresidentXml vp : vps){
+        for (VicePresidentXml vp : vps) {
             assertVicePresident(vp);
         }
         tran.commit();
@@ -659,7 +657,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
         tran.begin();
         Query q = em.createQuery("select i from ItemXml i");
         List<ItemXml> is = q.getResultList();
-        for (ItemXml item : is){
+        for (ItemXml item : is) {
             assertItem(item);
         }
         tran.commit();
@@ -693,7 +691,7 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
     public void assertCompany(CompanyXml c) {
         int id = c.getId();
         Map organization = c.getOrganization();
-        assertEquals(2,organization.size());
+        assertEquals(2, organization.size());
     }
 
     public void assertDivision(DivisionXml d) {
@@ -709,8 +707,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
     public void createOrphanRemoval() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numCustomers; i++)
+        for (int i = 0; i < numCustomers; i++) {
             createCustomer(em, cId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -785,8 +784,9 @@ public class TestEmbeddableXml extends SingleEMFTestCase {
 
         c = em.find(CustomerXml.class, 1);
         Set<OrderXml> orders = c.getOrders();
-        if (orders != null)
+        if (orders != null) {
             assertEquals(0, orders.size());
+        }
         em.close();
     }
 

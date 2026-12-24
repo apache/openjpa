@@ -25,12 +25,11 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-abstract class QueryExpression extends UnaryOperatorExpression
-    implements Subquery {
-    
+abstract class QueryExpression extends UnaryOperatorExpression implements Subquery {
+
     private static final long serialVersionUID = 1L;
 
     public QueryExpression(QueryDefinitionImpl q, UnaryFunctionalOperator op) {
-		super(q, op);
-	}
+        super(q, op);
+    }
 }

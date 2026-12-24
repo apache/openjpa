@@ -38,10 +38,8 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  *
  * @author Abe White
  */
-public class DelegatingFetchConfiguration
-    implements FetchConfiguration {
+public class DelegatingFetchConfiguration implements FetchConfiguration {
 
-    
     private static final long serialVersionUID = 1L;
     private final FetchConfiguration _fetch;
     private final DelegatingFetchConfiguration _del;
@@ -57,13 +55,13 @@ public class DelegatingFetchConfiguration
     /**
      * Constructor; supply delegate and exception translator.
      */
-    public DelegatingFetchConfiguration(FetchConfiguration fetch,
-        RuntimeExceptionTranslator trans) {
+    public DelegatingFetchConfiguration(FetchConfiguration fetch, RuntimeExceptionTranslator trans) {
         _fetch = fetch;
-        if (fetch instanceof DelegatingFetchConfiguration)
+        if (fetch instanceof DelegatingFetchConfiguration) {
             _del = (DelegatingFetchConfiguration) fetch;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -88,11 +86,12 @@ public class DelegatingFetchConfiguration
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingFetchConfiguration)
-            other = ((DelegatingFetchConfiguration) other).
-                getInnermostDelegate();
+        }
+        if (other instanceof DelegatingFetchConfiguration) {
+            other = ((DelegatingFetchConfiguration) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -253,7 +252,6 @@ public class DelegatingFetchConfiguration
             throw translate(re);
         }
     }
-
 
     @Override
     public Set getFetchGroups() {
@@ -628,8 +626,8 @@ public class DelegatingFetchConfiguration
             _fetch.lock();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 
     @Override
     public void unlock() {
@@ -637,8 +635,8 @@ public class DelegatingFetchConfiguration
             _fetch.unlock();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 
     @Override
     public DataCacheRetrieveMode getCacheRetrieveMode() {

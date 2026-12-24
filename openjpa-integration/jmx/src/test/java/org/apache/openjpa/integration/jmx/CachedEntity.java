@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="INT_CACHED_ENT")
+@Table(name = "INT_CACHED_ENT")
 public class CachedEntity {
 
     @Id

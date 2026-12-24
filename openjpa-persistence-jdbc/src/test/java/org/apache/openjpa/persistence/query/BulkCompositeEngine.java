@@ -33,15 +33,15 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "BCK_ENGINE")
 @PrimaryKeyJoinColumns({
-    @PrimaryKeyJoinColumn(name = "ENGINE_REGION",
-        referencedColumnName = "REGION"),
-    @PrimaryKeyJoinColumn(name = "ENGINE_NUMBER",
-        referencedColumnName = "PART_NUMBER") })
-@SecondaryTable(name = "BCK_ENGINE_INFO", pkJoinColumns = {
-    @PrimaryKeyJoinColumn(name = "INFO_REGION",
-        referencedColumnName = "ENGINE_REGION"),
-    @PrimaryKeyJoinColumn(name = "INFO_NUMBER",
-        referencedColumnName = "ENGINE_NUMBER") })
+    @PrimaryKeyJoinColumn(name = "ENGINE_REGION", referencedColumnName = "REGION"),
+    @PrimaryKeyJoinColumn(name = "ENGINE_NUMBER", referencedColumnName = "PART_NUMBER")
+})
+@SecondaryTable(
+        name = "BCK_ENGINE_INFO",
+        pkJoinColumns = {
+            @PrimaryKeyJoinColumn(name = "INFO_REGION", referencedColumnName = "ENGINE_REGION"),
+            @PrimaryKeyJoinColumn(name = "INFO_NUMBER", referencedColumnName = "ENGINE_NUMBER")
+        })
 public class BulkCompositeEngine extends BulkCompositePart {
 
     private int power;
@@ -49,11 +49,9 @@ public class BulkCompositeEngine extends BulkCompositePart {
     @Column(table = "BCK_ENGINE_INFO")
     private String label;
 
-    public BulkCompositeEngine() {
-    }
+    public BulkCompositeEngine() {}
 
-    public BulkCompositeEngine(long region, long number, int quantity,
-        int power) {
+    public BulkCompositeEngine(long region, long number, int quantity, int power) {
         super(region, number, quantity);
         this.power = power;
         this.label = "label " + region + "-" + number;

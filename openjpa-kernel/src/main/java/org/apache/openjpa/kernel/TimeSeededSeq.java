@@ -32,15 +32,13 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Greg Campbell
  */
-public class TimeSeededSeq
-    implements Seq {
+public class TimeSeededSeq implements Seq {
 
     private long _id = System.currentTimeMillis();
     private int _increment = 1;
 
     @Override
-    public void setType(int type) {
-    }
+    public void setType(int type) {}
 
     public int getIncrement() {
         return _increment;
@@ -62,10 +60,8 @@ public class TimeSeededSeq
     }
 
     @Override
-    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {
-    }
+    public void allocate(int additional, StoreContext ctx, ClassMetaData meta) {}
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 }

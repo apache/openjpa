@@ -36,8 +36,7 @@ public class ClassNodeTracker {
         this.classNode = classNode;
         if (hasEnhancementCl(cl)) {
             this.cl = cl;
-        }
-        else {
+        } else {
             this.cl = new EnhancementClassLoader(project, cl);
         }
         project.putClass(classNode.name.replace("/", "."), this);
@@ -75,8 +74,7 @@ public class ClassNodeTracker {
     public Class<?> getType() {
         try {
             return Class.forName(classNode.name.replace("/", "."), false, cl);
-        }
-        catch (ClassNotFoundException e) {
+        } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
     }

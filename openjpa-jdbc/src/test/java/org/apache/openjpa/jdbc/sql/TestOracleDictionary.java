@@ -39,7 +39,8 @@ class TestOracleDictionary {
     @Test
     void extractQuarterAndIsoWeek() {
         DBDictionary dict = new OracleDictionary();
-        assertEquals("TO_NUMBER(TO_CHAR({1}, 'Q'))", dict.getExtractDateTimeFieldFunction(DateTimeExtractField.QUARTER));
+        assertEquals(
+                "TO_NUMBER(TO_CHAR({1}, 'Q'))", dict.getExtractDateTimeFieldFunction(DateTimeExtractField.QUARTER));
         assertEquals("TO_NUMBER(TO_CHAR({1}, 'IW'))", dict.getExtractDateTimeFieldFunction(DateTimeExtractField.WEEK));
     }
 
@@ -49,12 +50,15 @@ class TestOracleDictionary {
     @Test
     void extractTimeFieldsFromTimestamp() {
         DBDictionary dict = new OracleDictionary();
-        assertEquals("EXTRACT(HOUR FROM CAST({1} AS TIMESTAMP))",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.HOUR));
-        assertEquals("EXTRACT(MINUTE FROM CAST({1} AS TIMESTAMP))",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.MINUTE));
-        assertEquals("EXTRACT(SECOND FROM CAST({1} AS TIMESTAMP))",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
+        assertEquals(
+                "EXTRACT(HOUR FROM CAST({1} AS TIMESTAMP))",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.HOUR));
+        assertEquals(
+                "EXTRACT(MINUTE FROM CAST({1} AS TIMESTAMP))",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.MINUTE));
+        assertEquals(
+                "EXTRACT(SECOND FROM CAST({1} AS TIMESTAMP))",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
         assertEquals("EXTRACT(DAY FROM {1})", dict.getExtractDateTimeFieldFunction(DateTimeExtractField.DAY));
         assertEquals("EXTRACT(YEAR FROM {1})", dict.getExtractDateTimeFieldFunction(DateTimeExtractField.YEAR));
     }
@@ -64,7 +68,9 @@ class TestOracleDictionary {
      */
     @Test
     void currentTime() {
-        assertEquals("(DATE '1970-01-01' + (CURRENT_DATE - TRUNC(CURRENT_DATE)))", new OracleDictionary().currentTimeFunction);
+        assertEquals(
+                "(DATE '1970-01-01' + (CURRENT_DATE - TRUNC(CURRENT_DATE)))",
+                new OracleDictionary().currentTimeFunction);
     }
 
     /**
@@ -83,8 +89,9 @@ class TestOracleDictionary {
     void extractDateAndTimePart() {
         DBDictionary dict = new OracleDictionary();
         assertEquals("TRUNC({1})", dict.getExtractDateTimePartFunction(DateTimeExtractPart.DATE));
-        assertEquals("(DATE '1970-01-01' + (CAST({1} AS DATE) - TRUNC({1})))",
-            dict.getExtractDateTimePartFunction(DateTimeExtractPart.TIME));
+        assertEquals(
+                "(DATE '1970-01-01' + (CAST({1} AS DATE) - TRUNC({1})))",
+                dict.getExtractDateTimePartFunction(DateTimeExtractPart.TIME));
 
         DBDictionary standard = new DBDictionary();
         assertEquals("CAST({1} AS DATE)", standard.getExtractDateTimePartFunction(DateTimeExtractPart.DATE));
@@ -123,17 +130,13 @@ class TestOracleDictionary {
         OracleDictionary dict = newConfiguredDictionary(null);
         dict.connectedConfiguration(connection(23));
         assertEquals(JoinSyntaxes.SYNTAX_DATABASE, dict.joinSyntax);
-        assertEquals(JoinSyntaxes.SYNTAX_SQL92,
-            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
-        assertEquals(JoinSyntaxes.SYNTAX_SQL92,
-            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_SQL92));
-        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL,
-            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_TRADITIONAL));
+        assertEquals(JoinSyntaxes.SYNTAX_SQL92, dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
+        assertEquals(JoinSyntaxes.SYNTAX_SQL92, dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_SQL92));
+        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL, dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_TRADITIONAL));
 
         dict = newConfiguredDictionary("JoinSyntax=traditional");
         dict.connectedConfiguration(connection(23));
-        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL,
-            dict.getJoinConditionSyntax(dict.joinSyntax));
+        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL, dict.getJoinConditionSyntax(dict.joinSyntax));
     }
 
     /**
@@ -145,14 +148,12 @@ class TestOracleDictionary {
         OracleDictionary dict = newConfiguredDictionary(null);
         dict.connectedConfiguration(connection(8));
         assertEquals(JoinSyntaxes.SYNTAX_DATABASE, dict.joinSyntax);
-        assertEquals(JoinSyntaxes.SYNTAX_DATABASE,
-            dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
+        assertEquals(JoinSyntaxes.SYNTAX_DATABASE, dict.getJoinConditionSyntax(JoinSyntaxes.SYNTAX_DATABASE));
     }
 
     private static OracleDictionary newConfiguredDictionary(String props) {
         OracleDictionary dict = new OracleDictionary();
-        Configurations.configureInstance(dict, new JDBCConfigurationImpl(),
-            props, "DBDictionary");
+        Configurations.configureInstance(dict, new JDBCConfigurationImpl(), props, "DBDictionary");
         return dict;
     }
 
@@ -162,33 +163,33 @@ class TestOracleDictionary {
      */
     private static Connection connection(int release) {
         DatabaseMetaData meta = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestOracleDictionary.class.getClassLoader(),
-            new Class<?>[] { DatabaseMetaData.class },
-            (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getDatabaseProductName":
-                        return "Oracle";
-                    case "getDatabaseProductVersion":
-                        return "Oracle Database Release " + release + ".1.0.0.0";
-                    case "getDatabaseMajorVersion":
-                        return release;
-                    case "getDriverName":
-                        return "Oracle JDBC driver";
-                    case "getDriverMajorVersion":
-                        return 23;
-                    case "getURL":
-                        return "jdbc:oracle:thin:@localhost:1521/FREEPDB1";
-                    case "getIdentifierQuoteString":
-                        return "\"";
-                    default:
-                        return defaultValue(method.getReturnType());
-                }
-            });
+                TestOracleDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getDatabaseProductName":
+                            return "Oracle";
+                        case "getDatabaseProductVersion":
+                            return "Oracle Database Release " + release + ".1.0.0.0";
+                        case "getDatabaseMajorVersion":
+                            return release;
+                        case "getDriverName":
+                            return "Oracle JDBC driver";
+                        case "getDriverMajorVersion":
+                            return 23;
+                        case "getURL":
+                            return "jdbc:oracle:thin:@localhost:1521/FREEPDB1";
+                        case "getIdentifierQuoteString":
+                            return "\"";
+                        default:
+                            return defaultValue(method.getReturnType());
+                    }
+                });
         return (Connection) Proxy.newProxyInstance(
-            TestOracleDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class },
-            (proxy, method, args) -> "getMetaData".equals(method.getName())
-                ? meta : defaultValue(method.getReturnType()));
+                TestOracleDictionary.class.getClassLoader(),
+                new Class<?>[] {Connection.class},
+                (proxy, method, args) ->
+                        "getMetaData".equals(method.getName()) ? meta : defaultValue(method.getReturnType()));
     }
 
     private static Object defaultValue(Class<?> type) {
@@ -211,19 +212,19 @@ class TestOracleDictionary {
      * A query value with the given constant value, appending the given SQL.
      */
     private static FilterValue value(Object constant, String sql) {
-        return (FilterValue) Proxy.newProxyInstance(FilterValue.class.getClassLoader(), new Class<?>[] { FilterValue.class },
-            (proxy, method, args) -> {
-                switch (method.getName()) {
-                    case "getValue":
-                        return constant;
-                    case "appendTo":
-                        if (args[0] instanceof SQLBuffer buf) {
-                            buf.append(sql);
-                        }
-                        return null;
-                    default:
-                        throw new UnsupportedOperationException(method.getName());
-                }
-            });
+        return (FilterValue) Proxy.newProxyInstance(
+                FilterValue.class.getClassLoader(), new Class<?>[] {FilterValue.class}, (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "getValue":
+                            return constant;
+                        case "appendTo":
+                            if (args[0] instanceof SQLBuffer buf) {
+                                buf.append(sql);
+                            }
+                            return null;
+                        default:
+                            throw new UnsupportedOperationException(method.getName());
+                    }
+                });
     }
 }

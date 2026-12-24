@@ -28,7 +28,7 @@ import jpa.tools.swing.ErrorDialog;
  * @author Pinaki Poddar
  *
  */
-public class ErrorHandler implements Thread.UncaughtExceptionHandler{
+public class ErrorHandler implements Thread.UncaughtExceptionHandler {
 
     static {
         System.setProperty("sun.awt.exception.handler", ErrorHandler.class.getName());

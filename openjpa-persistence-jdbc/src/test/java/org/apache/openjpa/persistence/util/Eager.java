@@ -22,32 +22,31 @@ import java.util.List;
 
 public interface Eager {
 
-	void setId(int id);
+    void setId(int id);
 
-	int getId();
+    int getId();
 
-	void setName(String name);
+    void setName(String name);
 
-	String getName();
+    String getName();
 
-	void setEagerEmbed(EagerEmbed eagerEmbed);
+    void setEagerEmbed(EagerEmbed eagerEmbed);
 
-	EagerEmbed getEagerEmbed();
+    EagerEmbed getEagerEmbed();
 
-	void setTransField(String transField);
+    void setTransField(String transField);
 
-	String getTransField();
+    String getTransField();
 
-	void setEagerEmbedColl(List<EagerEmbed> eagerEmbedColl);
+    void setEagerEmbedColl(List<EagerEmbed> eagerEmbedColl);
 
-	List<EagerEmbed> getEagerEmbedColl();
+    List<EagerEmbed> getEagerEmbedColl();
 
-	void setEagerEmbedRel(EagerEmbedRel eagerEmbedRel);
+    void setEagerEmbedRel(EagerEmbedRel eagerEmbedRel);
 
-	EagerEmbedRel getEagerEmbedRel();
+    EagerEmbedRel getEagerEmbedRel();
 
-	Integer getVersion();
+    Integer getVersion();
 
-	void setVersion(Integer version);
-
+    void setVersion(Integer version);
 }

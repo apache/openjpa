@@ -29,8 +29,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @author Abe White
  */
-class ROPStoreManager
-    extends DelegatingStoreManager {
+class ROPStoreManager extends DelegatingStoreManager {
 
     public ROPStoreManager(StoreManager delegate) {
         super(delegate);
@@ -38,14 +37,14 @@ class ROPStoreManager
 
     @Override
     public boolean exists(OpenJPAStateManager sm, Object context) {
-        if (context instanceof PCResultObjectProvider)
+        if (context instanceof PCResultObjectProvider) {
             context = null;
+        }
         return super.exists(sm, context);
     }
 
     @Override
-    public boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object context) {
+    public boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object context) {
         if (context instanceof PCResultObjectProvider) {
             try {
                 ((PCResultObjectProvider) context).initialize(sm, state, fetch);
@@ -65,20 +64,22 @@ class ROPStoreManager
         // rop didn't load any version info on initialize, so just null
         // it out so we don't get unexpected results when our delegate
         // expectes a different context type
-        if (context instanceof PCResultObjectProvider)
+        if (context instanceof PCResultObjectProvider) {
             context = null;
+        }
         return super.syncVersion(sm, context);
     }
 
     @Override
-    public boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object context) {
+    public boolean load(
+            OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object context) {
         // the only way this gets called with a rop context is if the
         // rop didn't load the field on initialize, so just null
         // it out so we don't get unexpected results when our delegate
         // expectes a different context type
-        if (context instanceof PCResultObjectProvider)
+        if (context instanceof PCResultObjectProvider) {
             context = null;
+        }
         return super.load(sm, fields, fetch, lockLevel, context);
     }
 }

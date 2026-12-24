@@ -28,71 +28,59 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreRemove;
 
 @Entity
-public class LifeCycleDDEntity2
-{
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int id;
+public class LifeCycleDDEntity2 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	@Basic
-	private String surname;
+    @Basic
+    private String surname;
 
-	public LifeCycleDDEntity2()
-	{
-	}
+    public LifeCycleDDEntity2() {}
 
-	public LifeCycleDDEntity2(String name, String surname)
-	{
-		this.name = name;
-		this.surname = surname;
-	}
-
-	@PrePersist
-	public void verifyPrePersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifyprp");
-	}
-
-	@PostPersist
-	public void verifyPostPersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifypop");
-	}
-
-	@PreRemove
-    public void verifyPreRemove()
-    {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("verifyprr");
+    public LifeCycleDDEntity2(String name, String surname) {
+        this.name = name;
+        this.surname = surname;
     }
 
-    public int getId()
-    {
-    	return id;
+    @PrePersist
+    public void verifyPrePersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifyprp");
     }
 
-    public void setName(String name)
-    {
-    	this.name = name;
+    @PostPersist
+    public void verifyPostPersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifypop");
     }
 
-    public String getName()
-    {
-    	return name;
+    @PreRemove
+    public void verifyPreRemove() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("verifyprr");
     }
 
-    public void setSurName(String name)
-    {
-    	this.surname = name;
+    public int getId() {
+        return id;
     }
 
-    public String getSurName()
-    {
-    	return surname;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setSurName(String name) {
+        this.surname = name;
+    }
+
+    public String getSurName() {
+        return surname;
     }
 }

@@ -38,10 +38,27 @@ public class SchemaGenStudent {
     @ManyToMany(mappedBy = "students", cascade = CascadeType.ALL)
     private List<SchemaGenCourse> courses;
 
-    public int getStudentId() { return studentId; }
-    public void setStudentId(int id) { this.studentId = id; }
-    public String getStudentName() { return studentName; }
-    public void setStudentName(String name) { this.studentName = name; }
-    public List<SchemaGenCourse> getCourses() { return courses; }
-    public void setCourses(List<SchemaGenCourse> courses) { this.courses = courses; }
+    public int getStudentId() {
+        return studentId;
+    }
+
+    public void setStudentId(int id) {
+        this.studentId = id;
+    }
+
+    public String getStudentName() {
+        return studentName;
+    }
+
+    public void setStudentName(String name) {
+        this.studentName = name;
+    }
+
+    public List<SchemaGenCourse> getCourses() {
+        return courses;
+    }
+
+    public void setCourses(List<SchemaGenCourse> courses) {
+        this.courses = courses;
+    }
 }

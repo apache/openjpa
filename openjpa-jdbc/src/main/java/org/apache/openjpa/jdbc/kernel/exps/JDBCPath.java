@@ -25,8 +25,7 @@ import org.apache.openjpa.kernel.exps.Path;
  *
  * @author Abe White
  */
-interface JDBCPath
-    extends Path, Val {
+interface JDBCPath extends Path, Val {
 
     void getKey();
 }

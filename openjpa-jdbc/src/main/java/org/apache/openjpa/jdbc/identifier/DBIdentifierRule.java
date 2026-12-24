@@ -35,7 +35,7 @@ public class DBIdentifierRule extends IdentifierRule {
     public DBIdentifierRule() {
         setName(DEFAULT_SQL_92);
         // SQL92 Identifier rule 1) Can be up to 128 characters long
-//        setMaxLength(128);
+        //        setMaxLength(128);
         // OpenJPA allows names with a length of 255 by default
         setMaxLength(255);
         // SQL92 Identifier rule 2) Must begin with a letter

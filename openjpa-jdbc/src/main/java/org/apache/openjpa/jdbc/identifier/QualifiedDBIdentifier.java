@@ -32,12 +32,10 @@ import org.apache.openjpa.lib.identifier.Identifier;
  */
 public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, Cloneable, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
-    private DBIdentifier _schemaName = DBIdentifier.NULL;  // The schema name
+    private DBIdentifier _schemaName = DBIdentifier.NULL; // The schema name
     // The table name if the object (column, constraint) is qualified by a table name
     private DBIdentifier _objectTableName = DBIdentifier.NULL;
-
 
     protected QualifiedDBIdentifier(DBIdentifier... sNames) {
         setPath(sNames);
@@ -48,7 +46,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
      * must be specified in order.
      * @param names
      */
-    public static QualifiedDBIdentifier newPath(DBIdentifier...names) {
+    public static QualifiedDBIdentifier newPath(DBIdentifier... names) {
         return new QualifiedDBIdentifier(names);
     }
 
@@ -57,7 +55,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
      * in path order.  (ex. [ table, column ] )
      * @param sNames
      */
-    public void setPath(DBIdentifier...sNames) {
+    public void setPath(DBIdentifier... sNames) {
         resetNames();
         if (sNames == null || sNames.length == 0) {
             return;
@@ -83,8 +81,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
             } else {
                 if (sName.getType() == DBIdentifierType.SCHEMA) {
                     setSchemaName(sName.clone());
-                }
-                else if (sName.getType() == DBIdentifierType.TABLE) {
+                } else if (sName.getType() == DBIdentifierType.TABLE) {
                     setObjectTableName(sName.clone());
                 }
             }
@@ -103,7 +100,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
      */
     public static DBIdentifier[] splitPath(DBIdentifier sName) {
         if (sName instanceof QualifiedDBIdentifier && sName.getType() != DBIdentifierType.SCHEMA) {
-            QualifiedDBIdentifier path = (QualifiedDBIdentifier)sName;
+            QualifiedDBIdentifier path = (QualifiedDBIdentifier) sName;
             List<DBIdentifier> names = new ArrayList<>();
 
             if (!DBIdentifier.isNull(path.getSchemaName())) {
@@ -113,12 +110,12 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
                 names.add(path.getObjectTableName().clone());
             }
             if (!DBIdentifier.isNull(path.getIdentifier())) {
-                names.add(((DBIdentifier)path).clone());
+                names.add(((DBIdentifier) path).clone());
             }
             return names.toArray(new DBIdentifier[names.size()]);
         }
         if (sName instanceof DBIdentifier) {
-            return new DBIdentifier[] { sName.clone() };
+            return new DBIdentifier[] {sName.clone()};
         }
         return new DBIdentifier[] {};
     }
@@ -129,7 +126,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
      */
     public static QualifiedDBIdentifier getPath(DBIdentifier sName) {
         if (sName instanceof QualifiedDBIdentifier) {
-            return (QualifiedDBIdentifier)sName.clone();
+            return (QualifiedDBIdentifier) sName.clone();
         }
         return QualifiedDBIdentifier.newPath(sName);
     }
@@ -155,7 +152,6 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
     public void setObjectTableName(DBIdentifier objectName) {
         _objectTableName = objectName;
     }
-
 
     /**
      * Gets the object table name component of the path, if the path
@@ -189,19 +185,19 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
             return false;
         }
         if (obj instanceof QualifiedDBIdentifier) {
-            QualifiedDBIdentifier sPath = (QualifiedDBIdentifier)obj;
-            return DBIdentifier.equal(sPath.getSchemaName(), getSchemaName()) &&
-                DBIdentifier.equal(sPath.getObjectTableName(), getObjectTableName()) &&
-                DBIdentifier.equal(sPath, this);
+            QualifiedDBIdentifier sPath = (QualifiedDBIdentifier) obj;
+            return DBIdentifier.equal(sPath.getSchemaName(), getSchemaName())
+                    && DBIdentifier.equal(sPath.getObjectTableName(), getObjectTableName())
+                    && DBIdentifier.equal(sPath, this);
 
-        }
-        else if (obj instanceof DBIdentifier) {
-            DBIdentifier sName = (DBIdentifier)obj;
+        } else if (obj instanceof DBIdentifier) {
+            DBIdentifier sName = (DBIdentifier) obj;
             return DBIdentifier.equal(sName, this);
         } else if (obj instanceof String) {
             return obj.equals(this.getName());
         }
-        throw new IllegalArgumentException("Cannot compare to type: " + obj.getClass().getName());
+        throw new IllegalArgumentException(
+                "Cannot compare to type: " + obj.getClass().getName());
     }
 
     /**
@@ -303,8 +299,9 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
     @Override
     public int compareTo(Identifier o) {
         if (o instanceof DBIdentifier) {
-            if (o == null || o == DBIdentifier.NULL)
+            if (o == null || o == DBIdentifier.NULL) {
                 return -1;
+            }
             return super.compareTo(o);
         }
         return getName().compareTo(o.getName());
@@ -337,7 +334,7 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
      */
     @Override
     public DBIdentifier getUnqualifiedName() {
-        QualifiedDBIdentifier newName = (QualifiedDBIdentifier)clone();
+        QualifiedDBIdentifier newName = (QualifiedDBIdentifier) clone();
         newName.setObjectTableName(DBIdentifier.NULL);
         newName.setSchemaName(DBIdentifier.NULL);
         return newName;
@@ -356,5 +353,4 @@ public class QualifiedDBIdentifier extends DBIdentifier implements Identifier, C
         sPath.setIgnoreCase(getIgnoreCase());
         return sPath;
     }
-
 }

@@ -35,8 +35,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "BSQ_PRODUCT")
-@SecondaryTable(name = "BSQ_PRODUCT_DETAILS",
-    pkJoinColumns = @PrimaryKeyJoinColumn(name = "ID"))
+@SecondaryTable(name = "BSQ_PRODUCT_DETAILS", pkJoinColumns = @PrimaryKeyJoinColumn(name = "ID"))
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "PRODUCT_TYPE")
 public class BulkSubqueryProduct {
@@ -50,8 +49,7 @@ public class BulkSubqueryProduct {
     @Column(table = "BSQ_PRODUCT_DETAILS")
     private String detail;
 
-    public BulkSubqueryProduct() {
-    }
+    public BulkSubqueryProduct() {}
 
     public BulkSubqueryProduct(long id, int quantity) {
         this.id = id;

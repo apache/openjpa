@@ -24,8 +24,7 @@ package org.apache.openjpa.kernel;
  * @author Steve Kim
  * @since 0.3.4
  */
-public class InMemorySavepointManager
-    implements SavepointManager {
+public class InMemorySavepointManager implements SavepointManager {
 
     private boolean _preFlush = true;
 
@@ -54,8 +53,9 @@ public class InMemorySavepointManager
         // pre-flush after creating savepoint b/c pre-flush may add/change
         // states
         OpenJPASavepoint save = new OpenJPASavepoint(broker, name, true);
-        if (_preFlush)
+        if (_preFlush) {
             broker.preFlush();
+        }
         return save;
     }
 
@@ -63,5 +63,5 @@ public class InMemorySavepointManager
     public boolean supportsIncrementalFlush() {
         // cannot incrementally flush as saved fields may become out of synch.
         return false;
-	}
+    }
 }

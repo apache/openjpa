@@ -41,8 +41,9 @@ public class ScrollingTextPane extends JTextPane {
     private static final long serialVersionUID = 1L;
 
     public void appendText(String text) {
-        if (text == null)
+        if (text == null) {
             return;
+        }
         try {
             Document doc = getDocument();
             setCaretPosition(doc.getLength());
@@ -64,11 +65,12 @@ public class ScrollingTextPane extends JTextPane {
         final ScrollingTextPane test = new ScrollingTextPane();
         f.getContentPane().add(new JScrollPane(test));
         f.pack();
-        f.setSize(600,450);
+        f.setSize(600, 450);
         f.setVisible(true);
 
         Timer timer = new Timer(1000, new ActionListener() {
             SimpleDateFormat fmt = new SimpleDateFormat("HH:mm:ss");
+
             @Override
             public void actionPerformed(ActionEvent e) {
                 test.appendText(fmt.format(new Date()) + "\r\n");
@@ -76,5 +78,4 @@ public class ScrollingTextPane extends JTextPane {
         });
         timer.start();
     }
-
 }

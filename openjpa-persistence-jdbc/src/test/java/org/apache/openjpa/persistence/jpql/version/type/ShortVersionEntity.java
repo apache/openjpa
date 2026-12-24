@@ -26,7 +26,7 @@ import jakarta.persistence.Version;
 
 @Entity
 public class ShortVersionEntity implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -35,8 +35,15 @@ public class ShortVersionEntity implements Serializable {
     @Version
     protected Short version;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public Short getVersion() { return version; }
-}
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Short getVersion() {
+        return version;
+    }
+}

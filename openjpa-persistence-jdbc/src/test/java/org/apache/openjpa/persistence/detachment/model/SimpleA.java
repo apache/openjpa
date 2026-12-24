@@ -43,7 +43,7 @@ public class SimpleA {
     @OneToOne
     protected SimpleRef ref;
 
-    @OneToMany(cascade=CascadeType.ALL, mappedBy="parent")
+    @OneToMany(cascade = CascadeType.ALL, mappedBy = "parent")
     protected Set<SimpleB> b_set = new LinkedHashSet<>();
 
     public int getId() {
@@ -72,6 +72,6 @@ public class SimpleA {
     }
 
     public Set<SimpleB> getBs() {
-       return b_set;
+        return b_set;
     }
 }

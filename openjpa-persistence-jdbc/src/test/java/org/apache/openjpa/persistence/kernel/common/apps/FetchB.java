@@ -30,7 +30,5 @@ import jakarta.persistence.InheritanceType;
  *
  */
 @Entity
-@Inheritance(strategy=InheritanceType.TABLE_PER_CLASS)
-public class FetchB extends FetchBase {
-
-}
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+public class FetchB extends FetchBase {}

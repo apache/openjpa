@@ -38,17 +38,16 @@ import org.apache.openjpa.persistence.meta.Members;
  * @param <Z> type of parent
  * @param <X> type of this
  */
-class FetchPathImpl<Z,X> extends PathImpl<Z,X> implements Fetch<Z, X> {
-    protected Set<Fetch<?,?>> _fetches;
+class FetchPathImpl<Z, X> extends PathImpl<Z, X> implements Fetch<Z, X> {
+    protected Set<Fetch<?, ?>> _fetches;
     protected JoinType joinType;
 
-
-    FetchPathImpl(FetchParent<?,Z> parent, Members.Member<? super Z,X> member) {
+    FetchPathImpl(FetchParent<?, Z> parent, Members.Member<? super Z, X> member) {
         this(parent, member, JoinType.INNER);
     }
 
-    FetchPathImpl(FetchParent<?,Z> parent, Members.Member<? super Z,X> member, JoinType type) {
-        super((PathImpl<?,Z>)parent, member, member.getJavaType());
+    FetchPathImpl(FetchParent<?, Z> parent, Members.Member<? super Z, X> member, JoinType type) {
+        super((PathImpl<?, Z>) parent, member, member.getJavaType());
         this.joinType = type;
     }
 
@@ -63,58 +62,59 @@ class FetchPathImpl<Z,X> extends PathImpl<Z,X> implements Fetch<Z, X> {
      */
     @Override
     public Attribute<Z, X> getAttribute() {
-        return (Attribute<Z, X>)_member;
+        return (Attribute<Z, X>) _member;
     }
 
     @Override
     public FetchParent<?, Z> getParent() {
-        return (FetchParent<?, Z>)_parent;
+        return (FetchParent<?, Z>) _parent;
     }
 
     @Override
     public <Y> Fetch<X, Y> fetch(SingularAttribute<? super X, Y> assoc) {
-        return addFetch((Members.Member<? super X,Y>)assoc, JoinType.INNER);
+        return addFetch((Members.Member<? super X, Y>) assoc, JoinType.INNER);
     }
 
     @Override
     public <Y> Fetch<X, Y> fetch(PluralAttribute<? super X, ?, Y> assoc) {
-        return addFetch((Members.Member<? super X,Y>)assoc, JoinType.INNER);
+        return addFetch((Members.Member<? super X, Y>) assoc, JoinType.INNER);
     }
 
     @Override
-    public <X,Y> Fetch<X, Y> fetch(String assocName) {
+    public <X, Y> Fetch<X, Y> fetch(String assocName) {
         return fetch(assocName, JoinType.INNER);
     }
 
     @Override
     public <Y> Fetch<X, Y> fetch(SingularAttribute<? super X, Y> assoc, JoinType jt) {
-        return addFetch((Members.Member<? super X,Y>)assoc, jt);
+        return addFetch((Members.Member<? super X, Y>) assoc, jt);
     }
 
     @Override
     public <Y> Fetch<X, Y> fetch(PluralAttribute<? super X, ?, Y> assoc, JoinType jt) {
-        return addFetch((Members.Member<? super X,Y>)assoc, jt);
+        return addFetch((Members.Member<? super X, Y>) assoc, jt);
     }
 
     @Override
-    public <X,Y> Fetch<X, Y> fetch(String assocName, JoinType jt) {
-        Attribute<? super X, ?> assoc = ((ManagedType<X>)_member.getType()).getAttribute(assocName);
-        return addFetch((Members.Member<? super X,Y>)assoc, jt);
+    public <X, Y> Fetch<X, Y> fetch(String assocName, JoinType jt) {
+        Attribute<? super X, ?> assoc = ((ManagedType<X>) _member.getType()).getAttribute(assocName);
+        return addFetch((Members.Member<? super X, Y>) assoc, jt);
     }
 
     @Override
     public Set<Fetch<X, ?>> getFetches() {
-        Set<Fetch<X,?>> result = new HashSet<>();
+        Set<Fetch<X, ?>> result = new HashSet<>();
         for (Fetch f : _fetches) {
             result.add(f);
         }
         return result;
     }
 
-    private <X,Y> Fetch<X,Y> addFetch(Members.Member<? super X, Y> member, JoinType jt) {
-        Fetch<X,Y> fetch = new FetchPathImpl(this, member, jt);
-        if (_fetches == null)
+    private <X, Y> Fetch<X, Y> addFetch(Members.Member<? super X, Y> member, JoinType jt) {
+        Fetch<X, Y> fetch = new FetchPathImpl(this, member, jt);
+        if (_fetches == null) {
             _fetches = new HashSet<>();
+        }
         _fetches.add(fetch);
         return fetch;
     }

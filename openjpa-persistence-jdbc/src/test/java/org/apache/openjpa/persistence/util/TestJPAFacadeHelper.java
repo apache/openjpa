@@ -75,12 +75,35 @@ class TestJPAFacadeHelper extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, EmbeddedIdEntity.class, EmbeddedIdClass.class, EBigDecimalID.class, EDBigDecimalID.class,
-            EBigIntegerID.class, EDBigIntegerID.class, EDateID.class, EDDateID.class, ESQLDateID.class,
-            EDSQLDateID.class, EntityWithCompositeId.class, AllFieldTypes.class, BasicEntity.class, Book.class,
-            Library.class, Page.class, Person.class, DoubleObjIdEntity.class, FloatIdEntity.class,
-            BooleanIdEntity.class, StringIdEntity.class, SQLBigIntegerIdEntity.class, SQLDateIdEntity.class,
-            SQLBigDecimalIdEntity.class, MedicalHistory4.class, Person4.class, PersonId4.class);
+        setUp(
+                CLEAR_TABLES,
+                EmbeddedIdEntity.class,
+                EmbeddedIdClass.class,
+                EBigDecimalID.class,
+                EDBigDecimalID.class,
+                EBigIntegerID.class,
+                EDBigIntegerID.class,
+                EDateID.class,
+                EDDateID.class,
+                ESQLDateID.class,
+                EDSQLDateID.class,
+                EntityWithCompositeId.class,
+                AllFieldTypes.class,
+                BasicEntity.class,
+                Book.class,
+                Library.class,
+                Page.class,
+                Person.class,
+                DoubleObjIdEntity.class,
+                FloatIdEntity.class,
+                BooleanIdEntity.class,
+                StringIdEntity.class,
+                SQLBigIntegerIdEntity.class,
+                SQLDateIdEntity.class,
+                SQLBigDecimalIdEntity.class,
+                MedicalHistory4.class,
+                Person4.class,
+                PersonId4.class);
 
         repo = emf.getConfiguration().getMetaDataRepositoryInstance();
     }

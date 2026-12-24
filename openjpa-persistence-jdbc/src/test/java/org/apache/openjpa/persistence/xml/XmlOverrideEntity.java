@@ -32,13 +32,13 @@ public class XmlOverrideEntity {
     @GeneratedValue
     int id;
 
-    @Basic(optional=false)
+    @Basic(optional = false)
     String name;
 
-    @Basic(optional=true)
+    @Basic(optional = true)
     String description;
 
-    @Column(name="PICTURE")
+    @Column(name = "PICTURE")
     @Lob
     private Byte[] picture;
 
@@ -74,4 +74,3 @@ public class XmlOverrideEntity {
         this.picture = picture;
     }
 }
-

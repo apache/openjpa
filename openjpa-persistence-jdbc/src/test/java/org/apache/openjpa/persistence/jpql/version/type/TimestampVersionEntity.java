@@ -35,8 +35,15 @@ public class TimestampVersionEntity implements Serializable {
     @Version
     protected Timestamp version;
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
-    public Timestamp getVersion() { return version; }
-}
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public Timestamp getVersion() {
+        return version;
+    }
+}

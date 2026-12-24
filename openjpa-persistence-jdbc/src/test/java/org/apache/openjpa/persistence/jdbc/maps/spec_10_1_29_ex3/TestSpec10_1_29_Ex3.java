@@ -45,10 +45,7 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-            Course.class,
-            Semester.class,
-            Student.class);
+        super.setUp(CLEAR_TABLES, Course.class, Semester.class, Student.class);
         createObj(emf);
         rsAllStudents = getAll(Student.class);
     }
@@ -69,34 +66,33 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
         queryQualifiedId(false);
     }
 
-    public void setCandidate(Query q, Class clz)
-        throws Exception {
-        org.apache.openjpa.persistence.QueryImpl q1 =
-            (org.apache.openjpa.persistence.QueryImpl) q;
+    public void setCandidate(Query q, Class clz) throws Exception {
+        org.apache.openjpa.persistence.QueryImpl q1 = (org.apache.openjpa.persistence.QueryImpl) q;
         org.apache.openjpa.kernel.Query q2 = q1.getDelegate();
         org.apache.openjpa.kernel.QueryImpl qi = (QueryImpl) q2;
-        if (clz == Student.class)
+        if (clz == Student.class) {
             qi.setCandidateCollection(rsAllStudents);
+        }
     }
 
     public void queryQualifiedId(boolean inMemory) throws Exception {
         EntityManager em = emf.createEntityManager();
 
-        String query = "select KEY(e), e from Student s, " +
-            " in (s.enrollment) e order by s.id, KEY(e).id";
+        String query = "select KEY(e), e from Student s, " + " in (s.enrollment) e order by s.id, KEY(e).id";
         Query q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Student.class);
+        }
         List rs = q.getResultList();
         Course c = (Course) ((Object[]) rs.get(0))[0];
         Semester s = (Semester) ((Object[]) rs.get(0))[1];
 
         em.clear();
-        query = "select ENTRY(e) from Student s, " +
-            " in (s.enrollment) e order by s.id, KEY(e).id";
+        query = "select ENTRY(e) from Student s, " + " in (s.enrollment) e order by s.id, KEY(e).id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Student.class);
+        }
         rs = q.getResultList();
         Map.Entry me = (Map.Entry) rs.get(0);
 
@@ -104,32 +100,32 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
         assertEquals(s.getId(), ((Semester) me.getValue()).getId());
 
         em.clear();
-        query = "select KEY(e), e from Student s " +
-            " left join s.enrollment e order by s.id, KEY(e).id";
+        query = "select KEY(e), e from Student s " + " left join s.enrollment e order by s.id, KEY(e).id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Student.class);
+        }
         rs = q.getResultList();
         c = (Course) ((Object[]) rs.get(0))[0];
         s = (Semester) ((Object[]) rs.get(0))[1];
 
         em.clear();
-        query = "select ENTRY(e) from Student s " +
-            " left join s.enrollment e order by s.id, KEY(e).id";
+        query = "select ENTRY(e) from Student s " + " left join s.enrollment e order by s.id, KEY(e).id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Student.class);
+        }
         rs = q.getResultList();
         me = (Map.Entry) rs.get(0);
 
         assertEquals(c, me.getKey());
         assertEquals(s.getId(), ((Semester) me.getValue()).getId());
 
-        query = "select KEY(e) from Student s " +
-            " join s.enrollment e WHERE KEY(e).id = 1 order by s.id, KEY(e).id";
+        query = "select KEY(e) from Student s " + " join s.enrollment e WHERE KEY(e).id = 1 order by s.id, KEY(e).id";
         q = em.createQuery(query);
-        if (inMemory)
+        if (inMemory) {
             setCandidate(q, Student.class);
+        }
         rs = q.getResultList();
         assertEquals(1, ((Course) rs.get(0)).getId());
 
@@ -139,8 +135,9 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
     public void createObj(EntityManagerFactory emf) {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numStudents; i++)
+        for (int i = 0; i < numStudents; i++) {
             createStudent(em, studentId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -216,7 +213,7 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select s from Student s");
         List<Student> ss = q.getResultList();
-        for (Student s : ss){
+        for (Student s : ss) {
             assertStudent(s);
         }
         tran.commit();
@@ -229,7 +226,7 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select c from Course c");
         List<Course> cs = q.getResultList();
-        for (Course c : cs){
+        for (Course c : cs) {
             assertCourse(c);
         }
         tran.commit();
@@ -242,11 +239,10 @@ public class TestSpec10_1_29_Ex3 extends SQLListenerTestCase {
         tran.begin();
         Query q = em.createQuery("select s from Semester s");
         List<Semester> ss = q.getResultList();
-        for (Semester s : ss){
+        for (Semester s : ss) {
             assertSemester(s);
         }
         tran.commit();
         em.close();
     }
 }
-

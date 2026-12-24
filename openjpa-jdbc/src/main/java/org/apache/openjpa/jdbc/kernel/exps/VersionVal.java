@@ -40,10 +40,8 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @author Paulo Cristovão Filho
  */
-class VersionVal
-    extends AbstractVal {
+class VersionVal extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Localizer _loc = Localizer.forPackage(VersionVal.class);
@@ -96,8 +94,7 @@ class VersionVal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
@@ -154,16 +151,14 @@ class VersionVal
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         selectColumns(sel, ctx, state, true);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    	sel.setSchemaAlias(_path.getSchemaAlias());
-    	sel.select(getColumns(state), ((PathExpState) state).joins);
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
+        sel.setSchemaAlias(_path.getSchemaAlias());
+        sel.select(getColumns(state), ((PathExpState) state).joins);
     }
 
     @Override
@@ -173,21 +168,18 @@ class VersionVal
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.setSchemaAlias(_path.getSchemaAlias());
         sel.orderBy(getColumns(state), asc, sel.outer(((PathExpState) state).joins), false);
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return res.getObject(getColumns(state)[0], null, ((PathExpState) state).joins);
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         _path.calculateValue(sel, ctx, state, null, null);
     }
 
@@ -197,8 +189,7 @@ class VersionVal
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         _path.appendTo(sel, state, sql, getColumns(state)[index]);
     }
 
@@ -209,4 +200,3 @@ class VersionVal
         visitor.exit(this);
     }
 }
-

@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.kernel.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class ConcreteMappedAppIdSub
-    extends AbstractMappedAppIdSuper {
+public class ConcreteMappedAppIdSub extends AbstractMappedAppIdSuper {
 
     private String name;
 

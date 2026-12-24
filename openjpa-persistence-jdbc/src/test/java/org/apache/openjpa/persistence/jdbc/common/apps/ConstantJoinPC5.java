@@ -24,43 +24,37 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CONJOINPC5")
-public class ConstantJoinPC5
-{
-	@Id
-	private int id;
+@Table(name = "CONJOINPC5")
+public class ConstantJoinPC5 {
+    @Id
+    private int id;
 
-	@Basic
-	private String name;
+    @Basic
+    private String name;
 
-	public ConstantJoinPC5()
-	{}
+    public ConstantJoinPC5() {}
 
-	public ConstantJoinPC5(int id)
-	{
-		this.id = id;
-	}
+    public ConstantJoinPC5(int id) {
+        this.id = id;
+    }
 
-	public ConstantJoinPC5 (String name)
-	{
-		this.name = name;
-	}
+    public ConstantJoinPC5(String name) {
+        this.name = name;
+    }
 
+    public String getName() {
+        return name;
+    }
 
-	public String getName ()
-	{
-		return name;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

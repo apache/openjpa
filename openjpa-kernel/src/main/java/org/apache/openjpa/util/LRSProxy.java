@@ -24,7 +24,4 @@ package org.apache.openjpa.util;
  * @author Abe White
  * @since 0.3.0.3
  */
-public interface LRSProxy
-    extends Proxy {
-
-}
+public interface LRSProxy extends Proxy {}

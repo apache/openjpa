@@ -38,8 +38,7 @@ import org.apache.openjpa.lib.conf.ConfigurationProvider;
 import org.apache.openjpa.lib.conf.Configurations;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 
-public abstract class BaseQueryTest
-    extends org.apache.openjpa.persistence.common.utils.AbstractTestCase {
+public abstract class BaseQueryTest extends org.apache.openjpa.persistence.common.utils.AbstractTestCase {
 
     private static Map _sysprops = new HashMap();
 
@@ -54,10 +53,8 @@ public abstract class BaseQueryTest
         return (OpenJPAEntityManager) currentEntityManager();
     }
 
-    protected OpenJPAEntityManager getEM(boolean optimistic,
-        boolean retainValues) {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+    protected OpenJPAEntityManager getEM(boolean optimistic, boolean retainValues) {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         em.setNontransactionalRead(true);
         em.setRetainState(retainValues);
         em.setOptimistic(optimistic);
@@ -67,18 +64,15 @@ public abstract class BaseQueryTest
     /**
      * Delete all instances of the given class.
      */
-    protected int deleteAll(Broker broker, Class clazz,
-        boolean subclasses) {
+    protected int deleteAll(Broker broker, Class clazz, boolean subclasses) {
         final boolean useDeleteByQuery = false;
 
         if (useDeleteByQuery) {
-            org.apache.openjpa.kernel.Query query = broker.newQuery(
-                JPQLParser.LANG_JPQL, clazz, "");
+            org.apache.openjpa.kernel.Query query = broker.newQuery(JPQLParser.LANG_JPQL, clazz, "");
             query.setCandidateType(clazz, subclasses);
             return (int) query.deleteAll();
         } else {
-            org.apache.openjpa.kernel.Extent extent =
-                broker.newExtent(clazz, subclasses);
+            org.apache.openjpa.kernel.Extent extent = broker.newExtent(clazz, subclasses);
             List list = extent.list();
             int size = list.size();
             broker.deleteAll(list, null);
@@ -113,11 +107,10 @@ public abstract class BaseQueryTest
             Properties loaded = (Properties) _sysprops.get(str);
             if (loaded == null) {
                 loaded = new Properties();
-                ConfigurationProvider cp =
-                    (ConfigurationProvider) Configurations
-                        .getProperty(str, null);
-                if (cp != null)
+                ConfigurationProvider cp = (ConfigurationProvider) Configurations.getProperty(str, null);
+                if (cp != null) {
                     loaded.putAll(cp.getProperties());
+                }
                 _sysprops.put(str, loaded);
             }
             p.putAll(loaded);
@@ -126,10 +119,11 @@ public abstract class BaseQueryTest
         for (int i = 0; props != null && i < props.length; i += 2) {
             if (props[i + 1] != null) {
                 // remove any duplicate kodo/openjpa property so we don't clash
-                if (props[i].startsWith("openjpa."))
+                if (props[i].startsWith("openjpa.")) {
                     p.remove("openjpa." + props[i].substring(5));
-                else if (props[i].startsWith("openjpa."))
+                } else if (props[i].startsWith("openjpa.")) {
                     p.remove("openjpa." + props[i].substring(8));
+                }
 
                 p.setProperty(props[i], props[i + 1]);
             } else {

@@ -79,8 +79,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
      */
     Map<Object, Object> getParameterValues() {
         Map<Object, Object> result = new HashMap<>();
-        if (_boundParams == null)
+        if (_boundParams == null) {
             return result;
+        }
         for (Map.Entry<Object, Parameter<?>> entry : getDeclaredParameters().entrySet()) {
             Object paramKey = entry.getKey();
             Parameter<?> param = entry.getValue();
@@ -108,9 +109,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
 
     protected abstract void unlock();
 
-   /**
-    * @return a map of parameter name to type for this query.
-    */
+    /**
+     * @return a map of parameter name to type for this query.
+     */
     protected abstract OrderedMap<Object, Class<?>> getParamTypes();
 
     // =================================================================================
@@ -145,7 +146,8 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
         lock();
         try {
             if (pos < 1) {
-                throw new IllegalArgumentException(_loc.get("illegal-index", pos).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get("illegal-index", pos).getMessage());
             }
             Parameter<?> param;
             if (isProcedure()) {
@@ -157,8 +159,8 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
                 if (param == null) {
                     if (!declared.isEmpty()) {
                         throw new IllegalArgumentException(
-                            _loc.get("param-missing-pos", pos, getQueryString(),
-                                getDeclaredParameterKeys()).getMessage());
+                                _loc.get("param-missing-pos", pos, getQueryString(), getDeclaredParameterKeys())
+                                        .getMessage());
                     }
                     // No params declared yet — auto-declare
                     param = new ParameterImpl<>(pos, Object.class);
@@ -202,14 +204,14 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
      */
     Object convertTemporalType(Date value, TemporalType type) {
         switch (type) {
-        case DATE:
-            return Filters.toSqlDate(value);
-        case TIME:
-            return new Time(value.getTime());
-        case TIMESTAMP:
-            return new Timestamp(value.getTime());
-        default:
-            return null;
+            case DATE:
+                return Filters.toSqlDate(value);
+            case TIME:
+                return new Time(value.getTime());
+            case TIMESTAMP:
+                return new Timestamp(value.getTime());
+            default:
+                return null;
         }
     }
 
@@ -251,11 +253,13 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
      * Calculate the maximum value of the given set.
      */
     int calculateMaxKey(Set<Integer> p) {
-        if (p == null)
+        if (p == null) {
             return 0;
+        }
         int max = Integer.MIN_VALUE;
-        for (Integer i : p)
+        for (Integer i : p) {
             max = Math.max(max, i);
+        }
         return max;
     }
 
@@ -280,8 +284,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
     }
 
     void clearBinding() {
-        if (_boundParams != null)
+        if (_boundParams != null) {
             _boundParams.clear();
+        }
         _calendarTemporalTypes.clear();
     }
 
@@ -340,8 +345,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
     @Override
     public <T> Parameter<T> getParameter(String name, Class<T> type) {
         Parameter<?> param = getParameter(name);
-        if (!type.isAssignableFrom(param.getParameterType()))
+        if (!type.isAssignableFrom(param.getParameterType())) {
             throw new IllegalArgumentException(param + " does not match the requested type " + type);
+        }
         return (Parameter<T>) param;
     }
 
@@ -359,8 +365,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
             return getParameter("_" + pos, type);
         }
         Parameter<?> param = getParameter(pos);
-        if (!param.getParameterType().isAssignableFrom(type))
+        if (!param.getParameterType().isAssignableFrom(type)) {
             throw new IllegalArgumentException(param + " does not match the requested type " + type);
+        }
         return (Parameter<T>) param;
     }
 
@@ -381,7 +388,7 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
         assertParameterBelongsToQuery(p);
         if (!isBound(p)) {
             throw new IllegalStateException(_loc.get("param-missing", p, getQueryString(), getBoundParameterKeys())
-                .getMessage());
+                    .getMessage());
         }
         return (T) _boundParams.get(p);
     }
@@ -441,17 +448,20 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
     public Parameter<?> getParameter(String name) {
         _em.assertNotCloseInvoked();
         if (isNative()) {
-            throw new IllegalStateException(_loc.get("param-named-non-native", name).getMessage());
+            throw new IllegalStateException(
+                    _loc.get("param-named-non-native", name).getMessage());
         }
         Parameter<?> param = getDeclaredParameters().get(name);
         if (param == null) {
             Set<ParameterExpression> exps = getDeclaredParameterKeys(ParameterExpression.class);
             for (ParameterExpression<?> e : exps) {
-                if (name.equals(e.getName()))
+                if (name.equals(e.getName())) {
                     return e;
+                }
             }
-            throw new IllegalArgumentException(_loc.get("param-missing-name", name, getQueryString(),
-                getDeclaredParameterKeys()).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("param-missing-name", name, getQueryString(), getDeclaredParameterKeys())
+                            .getMessage());
         }
         return param;
     }
@@ -473,9 +483,11 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
             return getParameter("_" + pos);
         }
         Parameter<?> param = getDeclaredParameters().get(pos);
-        if (param == null)
-            throw new IllegalArgumentException(_loc.get("param-missing-pos", pos, getQueryString(),
-                getDeclaredParameterKeys()).getMessage());
+        if (param == null) {
+            throw new IllegalArgumentException(
+                    _loc.get("param-missing-pos", pos, getQueryString(), getDeclaredParameterKeys())
+                            .getMessage());
+        }
         return param;
     }
 
@@ -520,8 +532,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
      * itself but all parameters keys of a particular query are of the same type.
      */
     public Set<?> getBoundParameterKeys() {
-        if (_boundParams == null)
+        if (_boundParams == null) {
             return Collections.EMPTY_SET;
+        }
         getDeclaredParameters();
         Set<Object> result = new HashSet<>();
         for (Map.Entry<Object, Parameter<?>> entry : _declaredParams.entrySet()) {
@@ -545,8 +558,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
     public <T> Set<T> getDeclaredParameterKeys(Class<T> keyType) {
         Set<T> result = new HashSet<>();
         for (Object key : getDeclaredParameterKeys()) {
-            if (keyType.isInstance(key))
+            if (keyType.isInstance(key)) {
                 result.add((T) key);
+            }
         }
         return result;
     }
@@ -629,8 +643,9 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
 
     void assertBound(Parameter<?> param) {
         if (!isBound(param)) {
-            throw new IllegalStateException(_loc.get("param-not-bound", param, getQueryString(),
-                getBoundParameterKeys()).getMessage());
+            throw new IllegalStateException(
+                    _loc.get("param-not-bound", param, getQueryString(), getBoundParameterKeys())
+                            .getMessage());
         }
     }
 
@@ -658,7 +673,8 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
                 }
             }
             throw new IllegalArgumentException(
-                _loc.get("param-missing", param, getQueryString(), getDeclaredParameterKeys()).getMessage());
+                    _loc.get("param-missing", param, getQueryString(), getDeclaredParameterKeys())
+                            .getMessage());
         }
     }
 
@@ -692,7 +708,8 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
         try {
             // native queries can not have named parameters
             if (isNative()) {
-                throw new IllegalArgumentException(_loc.get("no-named-params", name, getQueryString()).toString());
+                throw new IllegalArgumentException(
+                        _loc.get("no-named-params", name, getQueryString()).toString());
             } else {
                 bindValue(getParameter(name), value);
             }
@@ -714,23 +731,27 @@ public abstract class AbstractQuery<X> implements OpenJPAQuerySPI<X> {
     Object assertValueAssignable(Parameter<?> param, Object v) {
         Class<?> expectedType = param.getParameterType();
         if (v == null) {
-            if (expectedType.isPrimitive())
-                throw new IllegalArgumentException(_loc.get("param-null-primitive", param).getMessage());
+            if (expectedType.isPrimitive()) {
+                throw new IllegalArgumentException(
+                        _loc.get("param-null-primitive", param).getMessage());
+            }
             return v;
         }
         if (getRelaxBindParameterTypeChecking()) {
             try {
                 return Filters.convert(v, expectedType);
             } catch (Exception e) {
-                throw new IllegalArgumentException(_loc.get("param-type-mismatch",
-                    new Object[] { param, getQueryString(), v, v.getClass().getName(), expectedType.getName() })
-                    .getMessage());
+                throw new IllegalArgumentException(_loc.get("param-type-mismatch", new Object[] {
+                            param, getQueryString(), v, v.getClass().getName(), expectedType.getName()
+                        })
+                        .getMessage());
             }
         } else {
             if (!Filters.canConvert(v.getClass(), expectedType, true)) {
-                throw new IllegalArgumentException(_loc.get("param-type-mismatch",
-                    new Object[] { param, getQueryString(), v, v.getClass().getName(), expectedType.getName() })
-                    .getMessage());
+                throw new IllegalArgumentException(_loc.get("param-type-mismatch", new Object[] {
+                            param, getQueryString(), v, v.getClass().getName(), expectedType.getName()
+                        })
+                        .getMessage());
             } else {
                 return v;
             }

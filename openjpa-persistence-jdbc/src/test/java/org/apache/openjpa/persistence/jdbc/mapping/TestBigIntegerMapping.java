@@ -65,8 +65,7 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
         // databases other than H2 that store a BigInteger in a BIGINT column
         // are limited to its range
         DBDictionary dict = getDictionary();
-        if (!(dict instanceof H2Dictionary)
-            && dict.getJDBCType(JavaTypes.BIGINTEGER, false, 0, 0) == Types.BIGINT) {
+        if (!(dict instanceof H2Dictionary) && dict.getJDBCType(JavaTypes.BIGINTEGER, false, 0, 0) == Types.BIGINT) {
             id = BigInteger.valueOf(Long.MAX_VALUE);
             amount = BigInteger.valueOf(Long.MIN_VALUE);
         } else {
@@ -110,16 +109,16 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
     @Test
     void valueIsComparedInQuery() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<BigInteger> ids = em.createQuery("SELECT e.id FROM BigIntegerEntity e "
-                + "WHERE e.amount = :amount", BigInteger.class)
-                .setParameter("amount", amount)
-                .getResultList();
+            List<BigInteger> ids = em.createQuery(
+                            "SELECT e.id FROM BigIntegerEntity e " + "WHERE e.amount = :amount", BigInteger.class)
+                    .setParameter("amount", amount)
+                    .getResultList();
             assertEquals(List.of(id), ids);
 
-            List<BigInteger> amounts = em.createQuery("SELECT e.amount FROM BigIntegerEntity e "
-                + "WHERE e.id = :id", BigInteger.class)
-                .setParameter("id", id)
-                .getResultList();
+            List<BigInteger> amounts = em.createQuery(
+                            "SELECT e.amount FROM BigIntegerEntity e " + "WHERE e.id = :id", BigInteger.class)
+                    .setParameter("id", id)
+                    .getResultList();
             assertEquals(List.of(amount), amounts);
         }
     }
@@ -132,10 +131,10 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
             assertEquals(id, ref.getTarget().getId());
             assertEquals(amount, ref.getTarget().getAmount());
 
-            List<Long> refs = em.createQuery("SELECT r.id FROM BigIntegerRefEntity r "
-                + "WHERE r.target.id = :id", Long.class)
-                .setParameter("id", id)
-                .getResultList();
+            List<Long> refs = em.createQuery(
+                            "SELECT r.id FROM BigIntegerRefEntity r " + "WHERE r.target.id = :id", Long.class)
+                    .setParameter("id", id)
+                    .getResultList();
             assertEquals(List.of(1L), refs);
         }
     }
@@ -146,13 +145,16 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
             return;
         }
         Map<String, Integer> cols = new HashMap<>();
-        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration()).getDataSource2(null).getConnection()) {
+        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration())
+                .getDataSource2(null)
+                .getConnection()) {
             DatabaseMetaData meta = conn.getMetaData();
-            for (String table : new String[] { "MAP_BIGINT", "MAP_BIGINT_REF" }) {
+            for (String table : new String[] {"MAP_BIGINT", "MAP_BIGINT_REF"}) {
                 try (ResultSet rs = meta.getColumns(null, null, table, null)) {
                     while (rs.next()) {
-                        cols.put(table + "." + rs.getString("COLUMN_NAME").toUpperCase(Locale.ENGLISH),
-                            rs.getInt("DATA_TYPE"));
+                        cols.put(
+                                table + "." + rs.getString("COLUMN_NAME").toUpperCase(Locale.ENGLISH),
+                                rs.getInt("DATA_TYPE"));
                     }
                 }
             }
@@ -171,8 +173,10 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
         if (!(getDictionary() instanceof H2Dictionary)) {
             return;
         }
-        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration()).getDataSource2(null).getConnection();
-            Statement stmnt = conn.createStatement()) {
+        try (Connection conn = ((JDBCConfiguration) emf.getConfiguration())
+                        .getDataSource2(null)
+                        .getConnection();
+                Statement stmnt = conn.createStatement()) {
             stmnt.execute("DROP TABLE MAP_BIGINT_REF");
             stmnt.execute("DROP TABLE MAP_BIGINT");
             stmnt.execute("CREATE TABLE MAP_BIGINT (ID BIGINT NOT NULL, AMOUNT BIGINT, PRIMARY KEY (ID))");
@@ -181,8 +185,12 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
 
         BigInteger oldId = BigInteger.valueOf(Long.MAX_VALUE);
         BigInteger oldAmount = BigInteger.valueOf(Long.MIN_VALUE);
-        EntityManagerFactory oldEmf = createEMF(FRESH_EMF, BigIntegerEntity.class, BigIntegerRefEntity.class,
-            "openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true)");
+        EntityManagerFactory oldEmf = createEMF(
+                FRESH_EMF,
+                BigIntegerEntity.class,
+                BigIntegerRefEntity.class,
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema(ForeignKeys=true)");
         try {
             try (EntityManager em = oldEmf.createEntityManager()) {
                 em.getTransaction().begin();
@@ -195,13 +203,18 @@ class TestBigIntegerMapping extends SingleEMFTestCase {
                 BigIntegerRefEntity ref = em.find(BigIntegerRefEntity.class, 2L);
                 assertEquals(oldId, ref.getTarget().getId());
                 assertEquals(oldAmount, ref.getTarget().getAmount());
-                assertEquals(List.of(oldId), em.createQuery("SELECT e.id FROM BigIntegerEntity e "
-                    + "WHERE e.amount = :amount", BigInteger.class)
-                    .setParameter("amount", oldAmount)
-                    .getResultList());
+                assertEquals(
+                        List.of(oldId),
+                        em.createQuery(
+                                        "SELECT e.id FROM BigIntegerEntity e " + "WHERE e.amount = :amount",
+                                        BigInteger.class)
+                                .setParameter("amount", oldAmount)
+                                .getResultList());
             }
-            try (Connection conn = ((JDBCConfiguration) emf.getConfiguration()).getDataSource2(null).getConnection();
-                ResultSet rs = conn.getMetaData().getColumns(null, null, "MAP_BIGINT", "AMOUNT")) {
+            try (Connection conn = ((JDBCConfiguration) emf.getConfiguration())
+                            .getDataSource2(null)
+                            .getConnection();
+                    ResultSet rs = conn.getMetaData().getColumns(null, null, "MAP_BIGINT", "AMOUNT")) {
                 assertTrue(rs.next());
                 assertEquals(Types.BIGINT, rs.getInt("DATA_TYPE"));
             }

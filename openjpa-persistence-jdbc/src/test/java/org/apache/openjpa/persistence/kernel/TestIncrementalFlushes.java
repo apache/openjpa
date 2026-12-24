@@ -26,8 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -38,8 +36,7 @@ import org.apache.openjpa.event.TransactionEvent;
 import org.apache.openjpa.kernel.PCState;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
-import org.apache.openjpa.persistence.kernel.common.apps.
-        ModInstanceCallbackTests;
+import org.apache.openjpa.persistence.kernel.common.apps.ModInstanceCallbackTests;
 import org.apache.openjpa.persistence.kernel.common.apps.ModRuntimeTest1;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +46,7 @@ public class TestIncrementalFlushes extends BaseKernelTest {
     @BeforeEach
     void setUp() {
         deleteAll(ModRuntimeTest1.class);
-//        deleteAll(ModInstanceCallbackTests.class);
+        //        deleteAll(ModInstanceCallbackTests.class);
     }
 
     @Test
@@ -89,8 +86,7 @@ public class TestIncrementalFlushes extends BaseKernelTest {
      * Helper method for some common test cases. See utilizations of
      * this below.
      */
-    private void basicHelper(boolean update, boolean multi, boolean dfg,
-        boolean nonDFG) {
+    private void basicHelper(boolean update, boolean multi, boolean dfg, boolean nonDFG) {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -102,45 +98,50 @@ public class TestIncrementalFlushes extends BaseKernelTest {
             endEm(pm);
             pm = getPM(true, false);
             startTx(pm);
-            a = (ModInstanceCallbackTests) pm
-                .find(ModInstanceCallbackTests.class, oid);
+            a = (ModInstanceCallbackTests) pm.find(ModInstanceCallbackTests.class, oid);
         } else {
             pm.flush();
         }
 
-        if (dfg)
+        if (dfg) {
             a.setIntField(11);
-        if (nonDFG)
+        }
+        if (nonDFG) {
             a.setNonDFGField(11);
+        }
 
         if (multi) {
             pm.flush();
 
-            if (dfg)
+            if (dfg) {
                 a.setIntField(12);
-            if (nonDFG)
+            }
+            if (nonDFG) {
                 a.setNonDFGField(12);
+            }
         }
 
         endTx(pm);
 
         // if no changes were made and we're in update mode, then this
         // object won't have had jdoPreStore() called.
-//        if (!(update && (!dfg && !nonDFG)))
-//            assertTrue("a.prestoreCalled is false", a.preStoreCalled);
+        //        if (!(update && (!dfg && !nonDFG)))
+        //            assertTrue("a.prestoreCalled is false", a.preStoreCalled);
 
         if (multi) {
-            if (dfg)
+            if (dfg) {
                 assertEquals(12, a.getIntField(), "a.getIntField is not 12");
-            if (nonDFG)
-                assertEquals(12, a.getNonDFGField(),
-                    "a.getNonDFGField is not 12");
+            }
+            if (nonDFG) {
+                assertEquals(12, a.getNonDFGField(), "a.getNonDFGField is not 12");
+            }
         } else {
-            if (dfg)
+            if (dfg) {
                 assertEquals(11, a.getIntField(), "a.getIntField is not 12");
-            if (nonDFG)
-                assertEquals(11, a.getNonDFGField(),
-                    "a.getNonDFGField is not 12");
+            }
+            if (nonDFG) {
+                assertEquals(11, a.getNonDFGField(), "a.getNonDFGField is not 12");
+            }
         }
     }
 
@@ -209,7 +210,8 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         endTx(pm);
         assertTrue(a.preStoreCalled, "a.preStoreCalled is false");
         assertNotNull(a.getOneOne(), "a.getOneOne is null");
-        assertEquals("jdoPreStore", a.getOneOne().getStringField(), "getOneOne().getstrngfld.equals(jdoPrestore) is false");
+        assertEquals(
+                "jdoPreStore", a.getOneOne().getStringField(), "getOneOne().getstrngfld.equals(jdoPrestore) is false");
     }
 
     @Test
@@ -228,8 +230,7 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         totoHelper(false, false, true);
     }
 
-    private void totoHelper(boolean before, boolean persist,
-        boolean multi) {
+    private void totoHelper(boolean before, boolean persist, boolean multi) {
         // set retainvalues to false so that we can ensure that the
         // data in the database is correct, and that we're not just
         // testing that the JVM data is correct.
@@ -239,46 +240,55 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         pm.persist(a);
 
         ModRuntimeTest1 parent = new ModRuntimeTest1("baz", 11);
-        if (!before)
+        if (!before) {
             pm.flush();
+        }
 
-        if (persist)
+        if (persist) {
             pm.persist(parent);
+        }
 
         a.setOneOne(parent);
 
-        if (before)
+        if (before) {
             pm.flush();
+        }
 
         ModRuntimeTest1 oldParent = null;
         if (multi) {
             oldParent = parent;
             parent = new ModRuntimeTest1("newParent", 12);
 
-            if (!before)
+            if (!before) {
                 pm.flush();
+            }
 
-            if (persist)
+            if (persist) {
                 pm.persist(parent);
+            }
 
             a.setOneOne(parent);
 
-            if (before)
+            if (before) {
                 pm.flush();
+            }
         }
 
         endTx(pm);
         assertTrue(a.preStoreCalled, "a.preStoreCalled is false");
         assertNotNull(a.getOneOne(), "a.getOneOne is null");
-        if (!multi)
+        if (!multi) {
             assertEquals("baz", a.getOneOne().getStringField(), "a.getOneOne().getStringField().equals(baz) is false");
-        else {
-            assertEquals("newParent", a.getOneOne().getStringField(), "a.getOneOne().getStringField().equals(newParent) is false");
+        } else {
+            assertEquals(
+                    "newParent",
+                    a.getOneOne().getStringField(),
+                    "a.getOneOne().getStringField().equals(newParent) is false");
 
             // if multi, then we really should delete the baz
             // parent. This isn't happening right now.
             // ### should be a bug
-            //assertTrue (JDOHelper.isDeleted (oldParent));
+            // assertTrue (JDOHelper.isDeleted (oldParent));
         }
     }
 
@@ -319,8 +329,7 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         pm1.persist(a1);
         endTx(pm1);
 
-        ModRuntimeTest1 a2 = (ModRuntimeTest1)
-            pm2.find(ModRuntimeTest1.class, pm2.getObjectId(a1));
+        ModRuntimeTest1 a2 = (ModRuntimeTest1) pm2.find(ModRuntimeTest1.class, pm2.getObjectId(a1));
         startTx(pm2);
         a2.setStringField("foobar");
         endTx(pm2);
@@ -357,30 +366,24 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         OpenJPAEntityManager readPM = getPM(true, false);
         startTx(readPM);
 
-        assertSize(0, flushPM.createNativeQuery("stringField == '" + name + "'",
-            ModRuntimeTest1.class));
-        assertSize(0, readPM.createNativeQuery("stringField == '" + name + "'",
-            ModRuntimeTest1.class));
+        assertSize(0, flushPM.createNativeQuery("stringField == '" + name + "'", ModRuntimeTest1.class));
+        assertSize(0, readPM.createNativeQuery("stringField == '" + name + "'", ModRuntimeTest1.class));
 
         ModRuntimeTest1 a = new ModRuntimeTest1(name, randomInt());
 
         flushPM.persist(a);
 
-        assertSize(0, readPM.createNativeQuery("name == '" + name + "'",
-            ModRuntimeTest1.class));
+        assertSize(0, readPM.createNativeQuery("name == '" + name + "'", ModRuntimeTest1.class));
 
         flushPM.flush();
 
         // make sure the other pm doesn't see the flushed object
-        assertSize(0, readPM.createNativeQuery("name == '" + name + "'",
-            ModRuntimeTest1.class));
+        assertSize(0, readPM.createNativeQuery("name == '" + name + "'", ModRuntimeTest1.class));
 
         flushPM.remove(a);
 
-        assertSize(0, flushPM.createNativeQuery("name == '" + name + "'",
-            ModRuntimeTest1.class));
-        assertSize(0, readPM.createNativeQuery("name == '" + name + "'",
-            ModRuntimeTest1.class));
+        assertSize(0, flushPM.createNativeQuery("name == '" + name + "'", ModRuntimeTest1.class));
+        assertSize(0, readPM.createNativeQuery("name == '" + name + "'", ModRuntimeTest1.class));
 
         endTx(flushPM);
         endEm(flushPM);
@@ -442,18 +445,18 @@ public class TestIncrementalFlushes extends BaseKernelTest {
         endEm(pm);
     }
 
-    private static class TListener
-        extends AbstractTransactionListener {
+    private static class TListener extends AbstractTransactionListener {
 
         public int flushes = 0;
         public int commits = 0;
 
         @Override
         protected void eventOccurred(TransactionEvent event) {
-            if (event.getType() == TransactionEvent.BEFORE_FLUSH)
+            if (event.getType() == TransactionEvent.BEFORE_FLUSH) {
                 flushes++;
-            else if (event.getType() == TransactionEvent.BEFORE_COMMIT)
+            } else if (event.getType() == TransactionEvent.BEFORE_COMMIT) {
                 commits++;
+            }
         }
     }
 }

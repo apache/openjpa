@@ -43,8 +43,7 @@ public class DeclaredTSVersionEntity {
 
     private String name;
 
-    public DeclaredTSVersionEntity() {
-    }
+    public DeclaredTSVersionEntity() {}
 
     public DeclaredTSVersionEntity(String id) {
         this.id = id;

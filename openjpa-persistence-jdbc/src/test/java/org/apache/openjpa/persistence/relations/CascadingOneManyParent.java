@@ -38,10 +38,9 @@ public class CascadingOneManyParent {
 
     private String name;
 
-    @OneToMany(mappedBy="parent", cascade=CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     @OrderBy("name ASC")
-    private List<CascadingOneManyChild> children =
-        new ArrayList<>();
+    private List<CascadingOneManyChild> children = new ArrayList<>();
 
     @Version
     private Integer optLock;

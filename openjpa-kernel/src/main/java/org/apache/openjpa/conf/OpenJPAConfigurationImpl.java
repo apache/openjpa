@@ -90,9 +90,7 @@ import org.apache.openjpa.validation.ValidatingLifecycleEventManager;
  * @author Marc Prud'hommeaux
  * @author Abe White
  */
-public class OpenJPAConfigurationImpl
-    extends ConfigurationImpl
-    implements OpenJPAConfiguration {
+public class OpenJPAConfigurationImpl extends ConfigurationImpl implements OpenJPAConfiguration {
 
     // private static final Localizer _loc = Localizer.forPackage(OpenJPAConfigurationImpl.class);
 
@@ -198,9 +196,9 @@ public class OpenJPAConfigurationImpl
     public StringValue dropScriptTarget;
     public StringValue loadScriptSource;
     public BooleanValue specCompliantSchemaGeneration;
-    
+
     public ObjectValue beanManager;
-    public BeanWrapperFactoryValue beanWrapperFactoryPlugin;    
+    public BeanWrapperFactoryValue beanWrapperFactoryPlugin;
 
     // custom values
     public BrokerFactoryValue brokerFactoryPlugin;
@@ -210,7 +208,7 @@ public class OpenJPAConfigurationImpl
     private final Collection<String> supportedOptions = new HashSet<>(33);
     private final StoreFacadeTypeRegistry _storeFacadeRegistry = new StoreFacadeTypeRegistry();
     private final BrokerFactoryEventManager _brokerFactoryEventManager = new BrokerFactoryEventManager(this);
-    private Map<String, Object> _peMap; //contains persistence environment-specific info
+    private Map<String, Object> _peMap; // contains persistence environment-specific info
 
     // JPA schema generation object-typed properties (Writer/Reader)
     // These are stored separately because the StringValue config system
@@ -249,9 +247,10 @@ public class OpenJPAConfigurationImpl
 
         classResolverPlugin = addPlugin("ClassResolver", true);
         aliases = new String[] {
-                "default", "org.apache.openjpa.util.ClassResolverImpl",
-                // deprecated alias
-                "spec", "org.apache.openjpa.util.ClassResolverImpl", };
+            "default", "org.apache.openjpa.util.ClassResolverImpl",
+            // deprecated alias
+            "spec", "org.apache.openjpa.util.ClassResolverImpl",
+        };
         classResolverPlugin.setAliases(aliases);
         classResolverPlugin.setDefault(aliases[0]);
         classResolverPlugin.setString(aliases[0]);
@@ -264,8 +263,9 @@ public class OpenJPAConfigurationImpl
         addValue(brokerPlugin);
 
         dataCacheManagerPlugin = addPlugin("DataCacheManager", true);
-        aliases =
-            new String[] { "default", DataCacheManagerImpl.class.getName(), };
+        aliases = new String[] {
+            "default", DataCacheManagerImpl.class.getName(),
+        };
         dataCacheManagerPlugin.setAliases(aliases);
         dataCacheManagerPlugin.setDefault(aliases[0]);
         dataCacheManagerPlugin.setString(aliases[0]);
@@ -273,8 +273,9 @@ public class OpenJPAConfigurationImpl
 
         cacheDistributionPolicyPlugin = addPlugin("CacheDistributionPolicy", true);
         aliases = new String[] {
-                "default",    "org.apache.openjpa.datacache.DefaultCacheDistributionPolicy",
-                "type-based", "org.apache.openjpa.datacache.TypeBasedCacheDistributionPolicy"};
+            "default", "org.apache.openjpa.datacache.DefaultCacheDistributionPolicy",
+            "type-based", "org.apache.openjpa.datacache.TypeBasedCacheDistributionPolicy"
+        };
         cacheDistributionPolicyPlugin.setAliases(aliases);
         cacheDistributionPolicyPlugin.setDefault(aliases[0]);
         cacheDistributionPolicyPlugin.setString(aliases[0]);
@@ -316,25 +317,26 @@ public class OpenJPAConfigurationImpl
         dynamicDataStructs.set(false);
 
         lockManagerPlugin = addPlugin("LockManager", false);
-        aliases =
-            new String[] {
-                "none", "org.apache.openjpa.kernel.NoneLockManager",
-                "version", "org.apache.openjpa.kernel.VersionLockManager", };
+        aliases = new String[] {
+            "none", "org.apache.openjpa.kernel.NoneLockManager",
+            "version", "org.apache.openjpa.kernel.VersionLockManager",
+        };
         lockManagerPlugin.setAliases(aliases);
         lockManagerPlugin.setDefault(aliases[0]);
         lockManagerPlugin.setString(aliases[0]);
 
         inverseManagerPlugin = addPlugin("InverseManager", false);
         aliases = new String[] {
-                "false", null,
-                "true",  "org.apache.openjpa.kernel.InverseManager", };
+            "false", null, "true", "org.apache.openjpa.kernel.InverseManager",
+        };
         inverseManagerPlugin.setAliases(aliases);
         inverseManagerPlugin.setDefault(aliases[0]);
         inverseManagerPlugin.setString(aliases[0]);
 
         savepointManagerPlugin = addPlugin("SavepointManager", true);
         aliases = new String[] {
-                "in-mem", "org.apache.openjpa.kernel.InMemorySavepointManager", };
+            "in-mem", "org.apache.openjpa.kernel.InMemorySavepointManager",
+        };
         savepointManagerPlugin.setAliases(aliases);
         savepointManagerPlugin.setDefault(aliases[0]);
         savepointManagerPlugin.setString(aliases[0]);
@@ -342,9 +344,10 @@ public class OpenJPAConfigurationImpl
 
         orphanedKeyPlugin = addPlugin("OrphanedKeyAction", true);
         aliases = new String[] {
-                "log",       "org.apache.openjpa.event.LogOrphanedKeyAction",
-                "exception", "org.apache.openjpa.event.ExceptionOrphanedKeyAction",
-                "none",      "org.apache.openjpa.event.NoneOrphanedKeyAction", };
+            "log", "org.apache.openjpa.event.LogOrphanedKeyAction",
+            "exception", "org.apache.openjpa.event.ExceptionOrphanedKeyAction",
+            "none", "org.apache.openjpa.event.NoneOrphanedKeyAction",
+        };
         orphanedKeyPlugin.setAliases(aliases);
         orphanedKeyPlugin.setDefault(aliases[0]);
         orphanedKeyPlugin.setString(aliases[0]);
@@ -354,24 +357,25 @@ public class OpenJPAConfigurationImpl
         addValue(remoteProviderPlugin);
 
         transactionMode = addBoolean("TransactionMode");
-        aliases = new String[] { "local", "false", "managed", "true", };
+        aliases = new String[] {
+            "local", "false", "managed", "true",
+        };
         transactionMode.setAliases(aliases);
         transactionMode.setDefault(aliases[0]);
 
         managedRuntimePlugin = addPlugin("ManagedRuntime", true);
         aliases = new String[] {
-                "auto",       "org.apache.openjpa.ee.AutomaticManagedRuntime",
-                "jndi",       "org.apache.openjpa.ee.JNDIManagedRuntime",
-                "invocation", "org.apache.openjpa.ee.InvocationManagedRuntime", };
+            "auto", "org.apache.openjpa.ee.AutomaticManagedRuntime",
+            "jndi", "org.apache.openjpa.ee.JNDIManagedRuntime",
+            "invocation", "org.apache.openjpa.ee.InvocationManagedRuntime",
+        };
         managedRuntimePlugin.setAliases(aliases);
         managedRuntimePlugin.setDefault(aliases[0]);
         managedRuntimePlugin.setString(aliases[0]);
-        managedRuntimePlugin
-            .setInstantiatingGetter("getManagedRuntimeInstance");
+        managedRuntimePlugin.setInstantiatingGetter("getManagedRuntimeInstance");
 
         proxyManagerPlugin = addPlugin("ProxyManager", true);
-        aliases = new String[] {
-                "default", "org.apache.openjpa.util.ProxyManagerImpl" };
+        aliases = new String[] {"default", "org.apache.openjpa.util.ProxyManagerImpl"};
         proxyManagerPlugin.setAliases(aliases);
         proxyManagerPlugin.setDefault(aliases[0]);
         proxyManagerPlugin.setString(aliases[0]);
@@ -381,7 +385,7 @@ public class OpenJPAConfigurationImpl
         metaFactoryPlugin = addPlugin("MetaDataFactory", false);
 
         metaRepositoryPlugin = addValue(new MetaDataRepositoryValue());
-        
+
         connectionFactory = addObject("ConnectionFactory");
         connectionFactory.setInstantiatingGetter("getConnectionFactory");
 
@@ -393,7 +397,6 @@ public class OpenJPAConfigurationImpl
         connectionFactory.setDynamic(true);
         connectionFactory2.setDynamic(true);
 
-
         connectionUserName = addString("ConnectionUserName");
         connectionUserName.addEquivalentKey("jakarta.persistence.jdbc.user");
 
@@ -401,7 +404,7 @@ public class OpenJPAConfigurationImpl
         connectionPassword.addEquivalentKey("jakarta.persistence.jdbc.password");
         connectionPassword.hide();
 
-        encryptionProvider = addPlugin("EncryptionProvider",true);
+        encryptionProvider = addPlugin("EncryptionProvider", true);
 
         connectionURL = addString("ConnectionURL");
         connectionURL.addEquivalentKey("jakarta.persistence.jdbc.url");
@@ -423,7 +426,9 @@ public class OpenJPAConfigurationImpl
         connectionFactory2Name = addString("ConnectionFactory2Name");
 
         connectionFactoryMode = addBoolean("ConnectionFactoryMode");
-        aliases = new String[] { "local", "false", "managed", "true", };
+        aliases = new String[] {
+            "local", "false", "managed", "true",
+        };
         connectionFactoryMode.setAliases(aliases);
         connectionFactoryMode.setDefault(aliases[0]);
 
@@ -441,11 +446,11 @@ public class OpenJPAConfigurationImpl
 
         databaseAction = addInt("jakarta.persistence.schema-generation.database.action");
         aliases = new String[] {
-                "none", String.valueOf(SchemaGenerationAction.NONE),
-                "create", String.valueOf(SchemaGenerationAction.CREATE),
-                "drop-and-create", String.valueOf(SchemaGenerationAction.DROP_AND_CREATE),
-                "drop", String.valueOf(SchemaGenerationAction.DROP),
-                "validate", String.valueOf(SchemaGenerationAction.VALIDATE)
+            "none", String.valueOf(SchemaGenerationAction.NONE),
+            "create", String.valueOf(SchemaGenerationAction.CREATE),
+            "drop-and-create", String.valueOf(SchemaGenerationAction.DROP_AND_CREATE),
+            "drop", String.valueOf(SchemaGenerationAction.DROP),
+            "validate", String.valueOf(SchemaGenerationAction.VALIDATE)
         };
         databaseAction.setAliases(aliases);
         databaseAction.setDefault(aliases[0]);
@@ -453,10 +458,10 @@ public class OpenJPAConfigurationImpl
 
         scriptsAction = addInt("jakarta.persistence.schema-generation.scripts.action");
         aliases = new String[] {
-                "none", String.valueOf(SchemaGenerationAction.NONE),
-                "create", String.valueOf(SchemaGenerationAction.CREATE),
-                "drop-and-create", String.valueOf(SchemaGenerationAction.DROP_AND_CREATE),
-                "drop", String.valueOf(SchemaGenerationAction.DROP)
+            "none", String.valueOf(SchemaGenerationAction.NONE),
+            "create", String.valueOf(SchemaGenerationAction.CREATE),
+            "drop-and-create", String.valueOf(SchemaGenerationAction.DROP_AND_CREATE),
+            "drop", String.valueOf(SchemaGenerationAction.DROP)
         };
         scriptsAction.setAliases(aliases);
         scriptsAction.setDefault(aliases[0]);
@@ -464,11 +469,11 @@ public class OpenJPAConfigurationImpl
 
         createSource = addInt("jakarta.persistence.schema-generation.create-source");
         aliases = new String[] {
-                "none", String.valueOf(SchemaGenerationSource.NONE),
-                "metadata", String.valueOf(SchemaGenerationSource.METADATA),
-                "script", String.valueOf(SchemaGenerationSource.SCRIPT),
-                "metadata-then-script", String.valueOf(SchemaGenerationSource.METADATA_THEN_SCRIPT),
-                "script-then-metadata", String.valueOf(SchemaGenerationSource.SCRIPT_THEN_METADATA)
+            "none", String.valueOf(SchemaGenerationSource.NONE),
+            "metadata", String.valueOf(SchemaGenerationSource.METADATA),
+            "script", String.valueOf(SchemaGenerationSource.SCRIPT),
+            "metadata-then-script", String.valueOf(SchemaGenerationSource.METADATA_THEN_SCRIPT),
+            "script-then-metadata", String.valueOf(SchemaGenerationSource.SCRIPT_THEN_METADATA)
         };
         createSource.setAliases(aliases);
         createSource.setDefault(aliases[0]);
@@ -476,10 +481,10 @@ public class OpenJPAConfigurationImpl
 
         dropSource = addInt("jakarta.persistence.schema-generation.drop-source");
         aliases = new String[] {
-                "metadata", String.valueOf(SchemaGenerationSource.METADATA),
-                "script", String.valueOf(SchemaGenerationSource.SCRIPT),
-                "metadata-then-script", String.valueOf(SchemaGenerationSource.METADATA_THEN_SCRIPT),
-                "script-then-metadata", String.valueOf(SchemaGenerationSource.SCRIPT_THEN_METADATA)
+            "metadata", String.valueOf(SchemaGenerationSource.METADATA),
+            "script", String.valueOf(SchemaGenerationSource.SCRIPT),
+            "metadata-then-script", String.valueOf(SchemaGenerationSource.METADATA_THEN_SCRIPT),
+            "script-then-metadata", String.valueOf(SchemaGenerationSource.SCRIPT_THEN_METADATA)
         };
         dropSource.setAliases(aliases);
         dropSource.setDefault(aliases[0]);
@@ -494,10 +499,9 @@ public class OpenJPAConfigurationImpl
         specCompliantSchemaGeneration = addBoolean("SpecCompliantSchemaGeneration");
 
         autoClear = addInt("AutoClear");
-        aliases =
-            new String[] { "datastore",
-                String.valueOf(AutoClear.CLEAR_DATASTORE), "all",
-                String.valueOf(AutoClear.CLEAR_ALL), };
+        aliases = new String[] {
+            "datastore", String.valueOf(AutoClear.CLEAR_DATASTORE), "all", String.valueOf(AutoClear.CLEAR_ALL),
+        };
         autoClear.setAliases(aliases);
         autoClear.setDefault(aliases[0]);
         autoClear.set(AutoClear.CLEAR_DATASTORE);
@@ -509,12 +513,13 @@ public class OpenJPAConfigurationImpl
 
         restoreState = addInt("RestoreState");
         aliases = new String[] {
-                "none",      String.valueOf(RestoreState.RESTORE_NONE),
-                "false",     String.valueOf(RestoreState.RESTORE_NONE),
-                "immutable", String.valueOf(RestoreState.RESTORE_IMMUTABLE),
-                // "true" for compat with jdo RestoreValues
-                "true",      String.valueOf(RestoreState.RESTORE_IMMUTABLE),
-                "all",       String.valueOf(RestoreState.RESTORE_ALL), };
+            "none", String.valueOf(RestoreState.RESTORE_NONE),
+            "false", String.valueOf(RestoreState.RESTORE_NONE),
+            "immutable", String.valueOf(RestoreState.RESTORE_IMMUTABLE),
+            // "true" for compat with jdo RestoreValues
+            "true", String.valueOf(RestoreState.RESTORE_IMMUTABLE),
+            "all", String.valueOf(RestoreState.RESTORE_ALL),
+        };
         restoreState.setAliases(aliases);
         restoreState.setDefault(aliases[0]);
         restoreState.set(RestoreState.RESTORE_IMMUTABLE);
@@ -525,10 +530,10 @@ public class OpenJPAConfigurationImpl
 
         detachStatePlugin = addPlugin("DetachState", true);
         aliases = new String[] {
-            "loaded",       DetachOptions.Loaded.class.getName(),
-            "fgs",          DetachOptions.FetchGroups.class.getName(),
+            "loaded", DetachOptions.Loaded.class.getName(),
+            "fgs", DetachOptions.FetchGroups.class.getName(),
             "fetch-groups", DetachOptions.FetchGroups.class.getName(),
-            "all",          DetachOptions.All.class.getName(),
+            "all", DetachOptions.All.class.getName(),
         };
         detachStatePlugin.setAliases(aliases);
         detachStatePlugin.setDefault(aliases[0]);
@@ -555,13 +560,13 @@ public class OpenJPAConfigurationImpl
 
         fetchGroups = addStringList("FetchGroups");
         fetchGroups.setDefault("default");
-        fetchGroups.set(new String[] { "default" });
+        fetchGroups.set(new String[] {"default"});
 
         flushBeforeQueries = addInt("FlushBeforeQueries");
         aliases = new String[] {
-                "true",            String.valueOf(QueryFlushModes.FLUSH_TRUE),
-                "false",           String.valueOf(QueryFlushModes.FLUSH_FALSE),
-                "with-connection", String.valueOf(QueryFlushModes.FLUSH_WITH_CONNECTION),
+            "true", String.valueOf(QueryFlushModes.FLUSH_TRUE),
+            "false", String.valueOf(QueryFlushModes.FLUSH_FALSE),
+            "with-connection", String.valueOf(QueryFlushModes.FLUSH_WITH_CONNECTION),
         };
         flushBeforeQueries.setAliases(aliases);
         flushBeforeQueries.setDefault(aliases[0]);
@@ -575,10 +580,10 @@ public class OpenJPAConfigurationImpl
 
         readLockLevel = addInt("ReadLockLevel");
         aliases = new String[] {
-                "read", String.valueOf(LockLevels.LOCK_READ),
-                "write", String.valueOf(LockLevels.LOCK_WRITE),
-                "none", String.valueOf(LockLevels.LOCK_NONE),
-            };
+            "read", String.valueOf(LockLevels.LOCK_READ),
+            "write", String.valueOf(LockLevels.LOCK_WRITE),
+            "none", String.valueOf(LockLevels.LOCK_NONE),
+        };
         readLockLevel.setAliases(aliases);
         readLockLevel.setDefault(aliases[0]);
         readLockLevel.set(LockLevels.LOCK_READ);
@@ -586,10 +591,10 @@ public class OpenJPAConfigurationImpl
 
         writeLockLevel = addInt("WriteLockLevel");
         aliases = new String[] {
-                "read", String.valueOf(LockLevels.LOCK_READ),
-                "write", String.valueOf(LockLevels.LOCK_WRITE),
-                "none", String.valueOf(LockLevels.LOCK_NONE),
-            };
+            "read", String.valueOf(LockLevels.LOCK_READ),
+            "write", String.valueOf(LockLevels.LOCK_WRITE),
+            "none", String.valueOf(LockLevels.LOCK_NONE),
+        };
         writeLockLevel.setAliases(aliases);
         writeLockLevel.setDefault(aliases[1]);
         writeLockLevel.set(LockLevels.LOCK_WRITE);
@@ -601,12 +606,12 @@ public class OpenJPAConfigurationImpl
 
         connectionRetainMode = addInt("ConnectionRetainMode");
         aliases = new String[] {
-                "on-demand",   String.valueOf(ConnectionRetainModes.CONN_RETAIN_DEMAND),
-                "transaction", String.valueOf(ConnectionRetainModes.CONN_RETAIN_TRANS),
-                "always",      String.valueOf(ConnectionRetainModes.CONN_RETAIN_ALWAYS),
-                // deprecated
-                "persistence-manager", String.valueOf(ConnectionRetainModes.CONN_RETAIN_ALWAYS),
-            };
+            "on-demand", String.valueOf(ConnectionRetainModes.CONN_RETAIN_DEMAND),
+            "transaction", String.valueOf(ConnectionRetainModes.CONN_RETAIN_TRANS),
+            "always", String.valueOf(ConnectionRetainModes.CONN_RETAIN_ALWAYS),
+            // deprecated
+            "persistence-manager", String.valueOf(ConnectionRetainModes.CONN_RETAIN_ALWAYS),
+        };
         connectionRetainMode.setAliases(aliases);
         connectionRetainMode.setDefault(aliases[0]);
         connectionRetainMode.setAliasListComprehensive(true);
@@ -621,14 +626,14 @@ public class OpenJPAConfigurationImpl
         retryClassRegistration = addBoolean("RetryClassRegistration");
 
         compatibilityPlugin = addPlugin("Compatibility", true);
-        aliases = new String[] { "default", Compatibility.class.getName() };
+        aliases = new String[] {"default", Compatibility.class.getName()};
         compatibilityPlugin.setAliases(aliases);
         compatibilityPlugin.setDefault(aliases[0]);
         compatibilityPlugin.setString(aliases[0]);
         compatibilityPlugin.setInstantiatingGetter("getCompatibilityInstance");
 
         callbackPlugin = addPlugin("Callbacks", true);
-        aliases = new String[] { "default", CallbackOptions.class.getName() };
+        aliases = new String[] {"default", CallbackOptions.class.getName()};
         callbackPlugin.setAliases(aliases);
         callbackPlugin.setDefault(aliases[0]);
         callbackPlugin.setString(aliases[0]);
@@ -640,9 +645,9 @@ public class OpenJPAConfigurationImpl
 
         runtimeUnenhancedClasses = addInt("RuntimeUnenhancedClasses");
         runtimeUnenhancedClasses.setAliases(new String[] {
-            "supported",   String.valueOf(RuntimeUnenhancedClassesModes.SUPPORTED),
+            "supported", String.valueOf(RuntimeUnenhancedClassesModes.SUPPORTED),
             "unsupported", String.valueOf(RuntimeUnenhancedClassesModes.UNSUPPORTED),
-            "warn",        String.valueOf(RuntimeUnenhancedClassesModes.WARN),
+            "warn", String.valueOf(RuntimeUnenhancedClassesModes.WARN),
         });
         runtimeUnenhancedClasses.setDefault("unsupported");
         runtimeUnenhancedClasses.setString("unsupported");
@@ -670,32 +675,35 @@ public class OpenJPAConfigurationImpl
         lifecycleEventManager.setString(aliases[0]);
         lifecycleEventManager.setInstantiatingGetter("getLifecycleEventManagerInstance");
 
-        dynamicEnhancementAgent  = addBoolean("DynamicEnhancementAgent");
+        dynamicEnhancementAgent = addBoolean("DynamicEnhancementAgent");
         dynamicEnhancementAgent.setDefault("true");
         dynamicEnhancementAgent.set(true);
 
         instrumentationManager = addPlugin("InstrumentationManager", true);
-        aliases =
-            new String[] { "default", InstrumentationManagerImpl.class.getName(), };
+        aliases = new String[] {
+            "default", InstrumentationManagerImpl.class.getName(),
+        };
         instrumentationManager.setAliases(aliases);
         instrumentationManager.setDefault(aliases[0]);
         instrumentationManager.setString(aliases[0]);
         instrumentationManager.setInstantiatingGetter("getInstrumentationManager");
 
         instrumentationProviders = addPluginList("Instrumentation");
-        aliases = new String[] { "jmx", "org.apache.openjpa.instrumentation.jmx.JMXProvider" };
+        aliases = new String[] {"jmx", "org.apache.openjpa.instrumentation.jmx.JMXProvider"};
         instrumentationProviders.setAliases(aliases);
         instrumentationProviders.setInstantiatingGetter("getInstrumentationInstances");
 
         auditorPlugin = addPlugin("Auditor", true);
-        aliases = new String[] { "default", AuditLogger.class.getName(), };
+        aliases = new String[] {
+            "default", AuditLogger.class.getName(),
+        };
         auditorPlugin.setAliases(aliases);
         auditorPlugin.setInstantiatingGetter("getAuditorInstance");
 
         useTcclForSelectNew = addBoolean("UseTCCLinSelectNew");
         useTcclForSelectNew.setDefault("false");
         useTcclForSelectNew.set(false);
-        
+
         addPlugin("CDISupport", true);
         beanWrapperFactoryPlugin = new BeanWrapperFactoryValue();
 
@@ -720,10 +728,12 @@ public class OpenJPAConfigurationImpl
         supportedOptions.add(OPTION_POSTLOAD_ON_MERGE);
         supportedOptions.add(OPTION_USE_TCCL_IN_SELECT_NEW);
 
-        if (derivations)
+        if (derivations) {
             ProductDerivations.beforeConfigurationLoad(this);
-        if (loadGlobals)
+        }
+        if (loadGlobals) {
             loadGlobals();
+        }
     }
 
     @Override
@@ -733,9 +743,7 @@ public class OpenJPAConfigurationImpl
             // provided. When set, JPA schema gen takes priority over
             // OpenJPA's SynchronizeMappings.
             for (Object key : map.keySet()) {
-                if (key instanceof String
-                        && ((String) key).startsWith(
-                            "jakarta.persistence.schema-generation.")) {
+                if (key instanceof String && ((String) key).startsWith("jakarta.persistence.schema-generation.")) {
                     _schemaGenerationExplicit = true;
                     break;
                 }
@@ -745,18 +753,30 @@ public class OpenJPAConfigurationImpl
             // not be stripped from the given map: it belongs to the caller,
             // may be unmodifiable and may be used again afterwards.
             Set<String> extracted = new HashSet<>();
-            extractSchemaGenObjects(map,
-                "jakarta.persistence.schema-generation.scripts.create-target",
-                java.io.Writer.class, true, extracted);
-            extractSchemaGenObjects(map,
-                "jakarta.persistence.schema-generation.scripts.drop-target",
-                java.io.Writer.class, false, extracted);
-            extractSchemaGenObjects(map,
-                "jakarta.persistence.schema-generation.create-script-source",
-                java.io.Reader.class, true, extracted);
-            extractSchemaGenObjects(map,
-                "jakarta.persistence.schema-generation.drop-script-source",
-                java.io.Reader.class, false, extracted);
+            extractSchemaGenObjects(
+                    map,
+                    "jakarta.persistence.schema-generation.scripts.create-target",
+                    java.io.Writer.class,
+                    true,
+                    extracted);
+            extractSchemaGenObjects(
+                    map,
+                    "jakarta.persistence.schema-generation.scripts.drop-target",
+                    java.io.Writer.class,
+                    false,
+                    extracted);
+            extractSchemaGenObjects(
+                    map,
+                    "jakarta.persistence.schema-generation.create-script-source",
+                    java.io.Reader.class,
+                    true,
+                    extracted);
+            extractSchemaGenObjects(
+                    map,
+                    "jakarta.persistence.schema-generation.drop-script-source",
+                    java.io.Reader.class,
+                    false,
+                    extracted);
             if (!extracted.isEmpty()) {
                 Map copy = new HashMap(map);
                 copy.keySet().removeAll(extracted);
@@ -766,8 +786,8 @@ public class OpenJPAConfigurationImpl
         super.fromProperties(map);
     }
 
-    private void extractSchemaGenObjects(Map map, String key,
-            Class<?> expectedType, boolean isCreate, Set<String> extracted) {
+    private void extractSchemaGenObjects(
+            Map map, String key, Class<?> expectedType, boolean isCreate, Set<String> extracted) {
         Object val = map.get(key);
         if (expectedType.isInstance(val)) {
             // Store the object and have the caller drop the key from a copy
@@ -807,7 +827,7 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Specification getSpecificationInstance() {
-        return (Specification)specification.get();
+        return (Specification) specification.get();
     }
 
     /**
@@ -843,8 +863,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public ClassResolver getClassResolverInstance() {
-        if (classResolverPlugin.get() == null)
+        if (classResolverPlugin.get() == null) {
             classResolverPlugin.instantiate(ClassResolver.class, this);
+        }
         return (ClassResolver) classResolverPlugin.get();
     }
 
@@ -871,8 +892,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public BrokerImpl newBrokerInstance(String user, String pass) {
         BrokerImpl broker = (BrokerImpl) brokerPlugin.instantiate(BrokerImpl.class, this);
-        if (broker != null)
+        if (broker != null) {
             broker.setAuthentication(user, pass);
+        }
         return broker;
     }
 
@@ -888,8 +910,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setDataCacheManager(DataCacheManager dcm) {
-        if (dcm != null)
+        if (dcm != null) {
             dcm.initialize(this, dataCachePlugin, queryCachePlugin);
+        }
         dataCacheManagerPlugin.set(dcm);
     }
 
@@ -922,8 +945,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setDataCacheTimeout(Integer dataCacheTimeout) {
-        if (dataCacheTimeout != null)
+        if (dataCacheTimeout != null) {
             setDataCacheTimeout(dataCacheTimeout.intValue());
+        }
     }
 
     @Override
@@ -943,19 +967,19 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public boolean getRefreshFromDataCache() {
-    	return refreshFromDataCache.get();
+        return refreshFromDataCache.get();
     }
 
     @Override
     public void setRefreshFromDataCache(boolean flag) {
-    	refreshFromDataCache.set(flag);
+        refreshFromDataCache.set(flag);
     }
 
     @Override
     public void setRefreshFromDataCache(Boolean flag) {
-    	if (flag != null) {
-    		refreshFromDataCache.set(flag);
-    	}
+        if (flag != null) {
+            refreshFromDataCache.set(flag);
+        }
     }
 
     @Override
@@ -988,8 +1012,7 @@ public class OpenJPAConfigurationImpl
         // don't validate plugin properties on instantiation because it
         // is likely that back ends will override defaults with their
         // own subclasses with new properties
-        return (LockManager) lockManagerPlugin.instantiate(LockManager.class,
-            this, false);
+        return (LockManager) lockManagerPlugin.instantiate(LockManager.class, this, false);
     }
 
     @Override
@@ -1019,8 +1042,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public SavepointManager getSavepointManagerInstance() {
-        if (savepointManagerPlugin.get() == null)
+        if (savepointManagerPlugin.get() == null) {
             savepointManagerPlugin.instantiate(SavepointManager.class, this);
+        }
         return (SavepointManager) savepointManagerPlugin.get();
     }
 
@@ -1036,8 +1060,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public OrphanedKeyAction getOrphanedKeyActionInstance() {
-        if (orphanedKeyPlugin.get() == null)
+        if (orphanedKeyPlugin.get() == null) {
             orphanedKeyPlugin.instantiate(OrphanedKeyAction.class, this);
+        }
         return (OrphanedKeyAction) orphanedKeyPlugin.get();
     }
 
@@ -1062,8 +1087,7 @@ public class OpenJPAConfigurationImpl
     }
 
     @Override
-    public void setRemoteCommitEventManager(
-        RemoteCommitEventManager remoteEventManager) {
+    public void setRemoteCommitEventManager(RemoteCommitEventManager remoteEventManager) {
         this.remoteEventManager = remoteEventManager;
         remoteProviderPlugin.configureEventManager(remoteEventManager);
     }
@@ -1114,8 +1138,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public ManagedRuntime getManagedRuntimeInstance() {
-        if (managedRuntimePlugin.get() == null)
+        if (managedRuntimePlugin.get() == null) {
             managedRuntimePlugin.instantiate(ManagedRuntime.class, this);
+        }
         return (ManagedRuntime) managedRuntimePlugin.get();
     }
 
@@ -1136,8 +1161,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public ProxyManager getProxyManagerInstance() {
-        if (proxyManagerPlugin.get() == null)
+        if (proxyManagerPlugin.get() == null) {
             proxyManagerPlugin.instantiate(ProxyManager.class, this);
+        }
         return (ProxyManager) proxyManagerPlugin.get();
     }
 
@@ -1163,8 +1189,7 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public MetaDataFactory newMetaDataFactoryInstance() {
-        return (MetaDataFactory) metaFactoryPlugin.instantiate(
-            MetaDataFactory.class, this);
+        return (MetaDataFactory) metaFactoryPlugin.instantiate(MetaDataFactory.class, this);
     }
 
     @Override
@@ -1184,22 +1209,22 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public MetaDataRepository getMetaDataRepositoryInstance() {
-        if (metaRepository == null)
+        if (metaRepository == null) {
             metaRepository = newMetaDataRepositoryInstance();
+        }
         return metaRepository;
     }
 
     @Override
-    public boolean metaDataRepositoryAvailable(){
+    public boolean metaDataRepositoryAvailable() {
         return metaRepository != null;
     }
 
     @Override
     public MetaDataRepository newMetaDataRepositoryInstance() {
-        return (MetaDataRepository) metaRepositoryPlugin.instantiate(
-            MetaDataRepository.class, this);
+        return (MetaDataRepository) metaRepositoryPlugin.instantiate(MetaDataRepository.class, this);
     }
-    
+
     @Override
     public void setConnectionUserName(String connectionUserName) {
         this.connectionUserName.setString(connectionUserName);
@@ -1217,10 +1242,10 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public String getConnectionPassword() {
-    	EncryptionProvider p = getEncryptionProvider();
-    	if(p != null) {
-    		return p.decrypt(connectionPassword.getString());
-    	}
+        EncryptionProvider p = getEncryptionProvider();
+        if (p != null) {
+            return p.decrypt(connectionPassword.getString());
+        }
         return connectionPassword.getString();
     }
 
@@ -1255,8 +1280,7 @@ public class OpenJPAConfigurationImpl
     }
 
     @Override
-    public void setConnectionFactoryProperties(
-        String connectionFactoryProperties) {
+    public void setConnectionFactoryProperties(String connectionFactoryProperties) {
         this.connectionFactoryProperties.setString(connectionFactoryProperties);
     }
 
@@ -1302,10 +1326,10 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Object getConnectionFactory() {
-        if (connectionFactory.get() == null)
+        if (connectionFactory.get() == null) {
             connectionFactory.set(
-                lookupConnectionFactory(getConnectionFactoryName(),
-                		connectionFactory.getProperty()), true);
+                    lookupConnectionFactory(getConnectionFactoryName(), connectionFactory.getProperty()), true);
+        }
         return connectionFactory.get();
     }
 
@@ -1314,13 +1338,13 @@ public class OpenJPAConfigurationImpl
      */
     private Object lookupConnectionFactory(String name, String userKey) {
         name = StringUtil.trimToNull(name);
-        if (name == null)
+        if (name == null) {
             return null;
+        }
         try {
-        	return Configurations.lookup(name, userKey,
-        			getLog(OpenJPAConfiguration.LOG_RUNTIME));
+            return Configurations.lookup(name, userKey, getLog(OpenJPAConfiguration.LOG_RUNTIME));
         } catch (Exception ex) {
-        	return null;
+            return null;
         }
     }
 
@@ -1341,10 +1365,10 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public String getConnection2Password() {
-    	EncryptionProvider p = getEncryptionProvider();
-    	if(p != null){
-    		return p.decrypt(connection2Password.getString());
-    	}
+        EncryptionProvider p = getEncryptionProvider();
+        if (p != null) {
+            return p.decrypt(connection2Password.getString());
+        }
         return connection2Password.getString();
     }
 
@@ -1379,10 +1403,8 @@ public class OpenJPAConfigurationImpl
     }
 
     @Override
-    public void setConnectionFactory2Properties(
-        String connectionFactory2Properties) {
-        this.connectionFactory2Properties
-            .setString(connectionFactory2Properties);
+    public void setConnectionFactory2Properties(String connectionFactory2Properties) {
+        this.connectionFactory2Properties.setString(connectionFactory2Properties);
     }
 
     @Override
@@ -1407,10 +1429,10 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Object getConnectionFactory2() {
-        if (connectionFactory2.get() == null)
+        if (connectionFactory2.get() == null) {
             connectionFactory2.set(
-                lookupConnectionFactory(getConnectionFactory2Name(),
-                		connectionFactory2.getProperty()), false);
+                    lookupConnectionFactory(getConnectionFactory2Name(), connectionFactory2.getProperty()), false);
+        }
         return connectionFactory2.get();
     }
 
@@ -1421,8 +1443,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setOptimistic(Boolean optimistic) {
-        if (optimistic != null)
+        if (optimistic != null) {
             setOptimistic(optimistic.booleanValue());
+        }
     }
 
     @Override
@@ -1457,8 +1480,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setRetainState(Boolean retainState) {
-        if (retainState != null)
+        if (retainState != null) {
             setRetainState(retainState.booleanValue());
+        }
     }
 
     @Override
@@ -1522,8 +1546,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public DetachOptions getDetachStateInstance() {
-        if (detachStatePlugin.get() == null)
+        if (detachStatePlugin.get() == null) {
             detachStatePlugin.instantiate(DetachOptions.class, this);
+        }
         return (DetachOptions) detachStatePlugin.get();
     }
 
@@ -1534,8 +1559,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setIgnoreChanges(Boolean ignoreChanges) {
-        if (ignoreChanges != null)
+        if (ignoreChanges != null) {
             setIgnoreChanges(ignoreChanges.booleanValue());
+        }
     }
 
     @Override
@@ -1550,8 +1576,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setNontransactionalRead(Boolean nontransactionalRead) {
-        if (nontransactionalRead != null)
+        if (nontransactionalRead != null) {
             setNontransactionalRead(nontransactionalRead.booleanValue());
+        }
     }
 
     @Override
@@ -1566,8 +1593,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setNontransactionalWrite(Boolean nontransactionalWrite) {
-        if (nontransactionalWrite != null)
+        if (nontransactionalWrite != null) {
             setNontransactionalWrite(nontransactionalWrite.booleanValue());
+        }
     }
 
     @Override
@@ -1582,8 +1610,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setMultithreaded(Boolean multithreaded) {
-        if (multithreaded != null)
+        if (multithreaded != null) {
             setMultithreaded(multithreaded.booleanValue());
+        }
     }
 
     @Override
@@ -1598,8 +1627,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setFetchBatchSize(Integer fetchBatchSize) {
-        if (fetchBatchSize != null)
+        if (fetchBatchSize != null) {
             setFetchBatchSize(fetchBatchSize.intValue());
+        }
     }
 
     @Override
@@ -1614,8 +1644,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setMaxFetchDepth(Integer maxFetchDepth) {
-        if (maxFetchDepth != null)
+        if (maxFetchDepth != null) {
             setMaxFetchDepth(maxFetchDepth.intValue());
+        }
     }
 
     @Override
@@ -1670,8 +1701,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setLockTimeout(Integer timeout) {
-        if (timeout != null)
+        if (timeout != null) {
             setLockTimeout(timeout.intValue());
+        }
     }
 
     @Override
@@ -1686,7 +1718,7 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setQueryTimeout(int timeout) {
-         queryTimeout.set(timeout);
+        queryTimeout.set(timeout);
     }
 
     @Override
@@ -1746,8 +1778,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Seq getSequenceInstance() {
-        if (seqPlugin.get() == null)
+        if (seqPlugin.get() == null) {
             seqPlugin.instantiate(Seq.class, this);
+        }
         return (Seq) seqPlugin.get();
     }
 
@@ -1788,8 +1821,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public FilterListener[] getFilterListenerInstances() {
-        if (filterListenerPlugins.get() == null)
+        if (filterListenerPlugins.get() == null) {
             filterListenerPlugins.instantiate(FilterListener.class, this);
+        }
         return (FilterListener[]) filterListenerPlugins.get();
     }
 
@@ -1810,8 +1844,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public AggregateListener[] getAggregateListenerInstances() {
-        if (aggregateListenerPlugins.get() == null)
+        if (aggregateListenerPlugins.get() == null) {
             aggregateListenerPlugins.instantiate(AggregateListener.class, this);
+        }
         return (AggregateListener[]) aggregateListenerPlugins.get();
     }
 
@@ -1822,8 +1857,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setRetryClassRegistration(Boolean retry) {
-        if (retry != null)
+        if (retry != null) {
             setRetryClassRegistration(retry.booleanValue());
+        }
     }
 
     @Override
@@ -1852,10 +1888,11 @@ public class OpenJPAConfigurationImpl
         if (compatibilityPlugin.get() == null) {
             Specification spec = getSpecificationInstance();
             Compatibility comp = spec != null ? spec.getCompatibility() : null;
-            if (comp == null)
+            if (comp == null) {
                 compatibilityPlugin.instantiate(Compatibility.class, this);
-            else
+            } else {
                 compatibilityPlugin.configure(comp, this);
+            }
         }
         return (Compatibility) compatibilityPlugin.get();
     }
@@ -1872,8 +1909,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public CallbackOptions getCallbackOptionsInstance() {
-        if (callbackPlugin.get() == null)
+        if (callbackPlugin.get() == null) {
             callbackPlugin.instantiate(CallbackOptions.class, this);
+        }
         return (CallbackOptions) callbackPlugin.get();
     }
 
@@ -1889,8 +1927,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Map getQueryCompilationCacheInstance() {
-        if (queryCompilationCachePlugin.get() == null)
+        if (queryCompilationCachePlugin.get() == null) {
             queryCompilationCachePlugin.instantiate(Map.class, this);
+        }
         return (Map) queryCompilationCachePlugin.get();
     }
 
@@ -1957,8 +1996,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public String getValidationMode() {
         String mode = validationMode.getString();
-        if (mode == null)
+        if (mode == null) {
             mode = validationMode.getDefault();
+        }
         return mode;
     }
 
@@ -1970,8 +2010,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public String getValidationGroupPrePersist() {
         String vgPrePersist = validationGroupPrePersist.getString();
-        if (vgPrePersist == null)
+        if (vgPrePersist == null) {
             vgPrePersist = validationGroupPrePersist.getDefault();
+        }
         return vgPrePersist;
     }
 
@@ -1983,8 +2024,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public String getValidationGroupPreUpdate() {
         String vgPreUpdate = validationGroupPreUpdate.getString();
-        if (vgPreUpdate == null)
+        if (vgPreUpdate == null) {
             vgPreUpdate = validationGroupPreUpdate.getDefault();
+        }
         return vgPreUpdate;
     }
 
@@ -1996,8 +2038,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public String getValidationGroupPreRemove() {
         String vgPreRemove = validationGroupPreRemove.getString();
-        if (vgPreRemove == null)
+        if (vgPreRemove == null) {
             vgPreRemove = validationGroupPreRemove.getDefault();
+        }
         return vgPreRemove;
     }
 
@@ -2012,8 +2055,9 @@ public class OpenJPAConfigurationImpl
     }
 
     public InstrumentationProvider[] getInstrumentationInstances() {
-        if (instrumentationProviders.get() == null)
+        if (instrumentationProviders.get() == null) {
             instrumentationProviders.instantiate(InstrumentationProvider.class, this);
+        }
         return (InstrumentationProvider[]) instrumentationProviders.get();
     }
 
@@ -2026,8 +2070,9 @@ public class OpenJPAConfigurationImpl
     }
 
     public void setInstrumentationManager(InstrumentationManager im) {
-        if (im != null)
+        if (im != null) {
             im.initialize(this, instrumentationProviders);
+        }
         instrumentationManager.set(im);
     }
 
@@ -2087,14 +2132,14 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public PreparedQueryCache getQuerySQLCacheInstance() {
-        if (preparedQueryCachePlugin == null)
+        if (preparedQueryCachePlugin == null) {
             return null;
+        }
 
         if (preparedQueryCachePlugin.get() == null) {
-            preparedQueryCachePlugin.instantiate(PreparedQueryCache.class,
-                    this);
+            preparedQueryCachePlugin.instantiate(PreparedQueryCache.class, this);
         }
-        return (PreparedQueryCache)preparedQueryCachePlugin.get();
+        return (PreparedQueryCache) preparedQueryCachePlugin.get();
     }
 
     @Override
@@ -2115,7 +2160,7 @@ public class OpenJPAConfigurationImpl
         if (finderCachePlugin.get() == null) {
             finderCachePlugin.instantiate(FinderCache.class, this);
         }
-        return (FinderCache)finderCachePlugin.get();
+        return (FinderCache) finderCachePlugin.get();
     }
 
     @Override
@@ -2146,10 +2191,9 @@ public class OpenJPAConfigurationImpl
     @Override
     public LifecycleEventManager getLifecycleEventManagerInstance() {
         LifecycleEventManager lem = null;
-        if (!getCompatibilityInstance().isSingletonLifecycleEventManager() ||
-                (lem = (LifecycleEventManager)lifecycleEventManager.get()) == null) {
-            lem = (LifecycleEventManager)lifecycleEventManager
-                .instantiate(LifecycleEventManager.class, this);
+        if (!getCompatibilityInstance().isSingletonLifecycleEventManager()
+                || (lem = (LifecycleEventManager) lifecycleEventManager.get()) == null) {
+            lem = (LifecycleEventManager) lifecycleEventManager.instantiate(LifecycleEventManager.class, this);
         }
         return lem;
     }
@@ -2186,8 +2230,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public EncryptionProvider getEncryptionProvider() {
-        if (encryptionProvider.get() == null)
+        if (encryptionProvider.get() == null) {
             encryptionProvider.instantiate(EncryptionProvider.class, this);
+        }
         return (EncryptionProvider) encryptionProvider.get();
     }
 
@@ -2201,7 +2246,6 @@ public class OpenJPAConfigurationImpl
         return dataCacheMode.getString();
     }
 
-
     @Override
     public String getCacheDistributionPolicy() {
         return cacheDistributionPolicyPlugin.getString();
@@ -2211,8 +2255,8 @@ public class OpenJPAConfigurationImpl
     public CacheDistributionPolicy getCacheDistributionPolicyInstance() {
         CacheDistributionPolicy policy = (CacheDistributionPolicy) cacheDistributionPolicyPlugin.get();
         if (policy == null) {
-            policy =  (CacheDistributionPolicy)
-                cacheDistributionPolicyPlugin.instantiate(CacheDistributionPolicy.class, this);
+            policy = (CacheDistributionPolicy)
+                    cacheDistributionPolicyPlugin.instantiate(CacheDistributionPolicy.class, this);
         }
         return policy;
     }
@@ -2237,43 +2281,43 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public Auditor getAuditorInstance() {
-    	Auditor auditor = (Auditor) auditorPlugin.get();
+        Auditor auditor = (Auditor) auditorPlugin.get();
         if (auditor == null) {
             auditor = (Auditor) auditorPlugin.instantiate(Auditor.class, this);
-       }
-       return auditor;
+        }
+        return auditor;
     }
 
     @Override
     public void setAuditorInstance(Auditor auditor) {
-    	auditorPlugin.set(auditor);
+        auditorPlugin.set(auditor);
     }
 
     @Override
     public String getAuditor() {
-    	return auditorPlugin.getString();
+        return auditorPlugin.getString();
     }
 
     @Override
     public void setAuditor(String auditor) {
-    	auditorPlugin.setString(auditor);
+        auditorPlugin.setString(auditor);
     }
-    
+
     @Override
     public boolean isBeanWrapperFactoryAvailable() {
-    	return beanWrapperFactoryPlugin.get() != null;
+        return beanWrapperFactoryPlugin.get() != null;
     }
-    
+
     @Override
     public BeanWrapperFactory getBeanWrapperFactory() {
-    	BeanWrapperFactory fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.get();
-    	if (fac == null) {
-    		beanWrapperFactoryPlugin.setConfiguration(this);
-    		fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.instantiate(BeanWrapperFactory.class, this);
-    	}
-    	return fac;
+        BeanWrapperFactory fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.get();
+        if (fac == null) {
+            beanWrapperFactoryPlugin.setConfiguration(this);
+            fac = (BeanWrapperFactory) beanWrapperFactoryPlugin.instantiate(BeanWrapperFactory.class, this);
+        }
+        return fac;
     }
-    
+
     @Override
     public boolean getPostLoadOnMerge() {
         return postLoadOnMerge.get();
@@ -2286,8 +2330,9 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public void setPostLoadOnMerge(Boolean postLoadOnMerge) {
-        if (postLoadOnMerge != null)
+        if (postLoadOnMerge != null) {
             setPostLoadOnMerge(postLoadOnMerge.booleanValue());
+        }
     }
 
     @Override
@@ -2399,8 +2444,7 @@ public class OpenJPAConfigurationImpl
 
     @Override
     public boolean isSpecCompliantSchemaGeneration() {
-        return specCompliantSchemaGeneration.get()
-            || getCompatibilityInstance().getSpecCompliantSchemaGeneration();
+        return specCompliantSchemaGeneration.get() || getCompatibilityInstance().getSpecCompliantSchemaGeneration();
     }
 
     @Override
@@ -2429,18 +2473,16 @@ public class OpenJPAConfigurationImpl
     public void setTypesWithoutEnhancement(Collection<Class<?>> value) {
         typesWithoutEnhancement.set(value.toArray(new Class[value.size()]));
     }
-    
+
     @Override
     public Object getBeanManagerInstance() {
         return beanManager == null ? null : beanManager.get();
     }
-    
-	@Override
-	public void setBeanManager(Object beanManager) {
-		if (this.beanManager != null) {
-			this.beanManager.set(beanManager);
-		}
-	}
 
+    @Override
+    public void setBeanManager(Object beanManager) {
+        if (this.beanManager != null) {
+            this.beanManager.set(beanManager);
+        }
+    }
 }
-

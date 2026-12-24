@@ -21,10 +21,8 @@ package org.apache.openjpa.persistence.kernel.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class LockGroupPCKnownSubclass
-    extends LockGroupPC {
+public class LockGroupPCKnownSubclass extends LockGroupPC {
 
-    
     private static final long serialVersionUID = 1L;
     private String knownSubclassStringField;
 

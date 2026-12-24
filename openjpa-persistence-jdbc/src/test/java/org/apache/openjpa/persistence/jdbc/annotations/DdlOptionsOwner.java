@@ -51,25 +51,39 @@ import jakarta.persistence.UniqueConstraint;
  * database.
  */
 @Entity
-@Table(name = "DOPT_OWNER", options = "/* DOPT_TABLE_OPT */",
-    indexes = @Index(name = "DOPT_IDX", columnList = "DOPT_NAME", options = "/* DOPT_INDEX_OPT */"),
-    uniqueConstraints = @UniqueConstraint(name = "DOPT_UQ", columnNames = "DOPT_CODE",
-        options = "/* DOPT_UNIQUE_OPT */"))
-@SecondaryTable(name = "DOPT_OWNER_SEC", options = "/* DOPT_SECTABLE_OPT */",
-    pkJoinColumns = @PrimaryKeyJoinColumn(name = "DOPT_SEC_ID", options = "/* DOPT_SEC_PKJOIN_OPT */"),
-    foreignKey = @ForeignKey(name = "DOPT_SEC_FK", options = "/* DOPT_SEC_FK_OPT */"),
-    uniqueConstraints = @UniqueConstraint(name = "DOPT_SEC_UQ", columnNames = "DOPT_SEC_CODE",
-        options = "/* DOPT_SEC_UQ_OPT */"),
-    indexes = @Index(name = "DOPT_SEC_IDX", columnList = "DOPT_EXTRA", options = "/* DOPT_SEC_IDX_OPT */"))
+@Table(
+        name = "DOPT_OWNER",
+        options = "/* DOPT_TABLE_OPT */",
+        indexes = @Index(name = "DOPT_IDX", columnList = "DOPT_NAME", options = "/* DOPT_INDEX_OPT */"),
+        uniqueConstraints =
+                @UniqueConstraint(name = "DOPT_UQ", columnNames = "DOPT_CODE", options = "/* DOPT_UNIQUE_OPT */"))
+@SecondaryTable(
+        name = "DOPT_OWNER_SEC",
+        options = "/* DOPT_SECTABLE_OPT */",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "DOPT_SEC_ID", options = "/* DOPT_SEC_PKJOIN_OPT */"),
+        foreignKey = @ForeignKey(name = "DOPT_SEC_FK", options = "/* DOPT_SEC_FK_OPT */"),
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "DOPT_SEC_UQ",
+                        columnNames = "DOPT_SEC_CODE",
+                        options = "/* DOPT_SEC_UQ_OPT */"),
+        indexes = @Index(name = "DOPT_SEC_IDX", columnList = "DOPT_EXTRA", options = "/* DOPT_SEC_IDX_OPT */"))
 @SecondaryTable(name = "DOPT_OWNER_PLAIN")
 public class DdlOptionsOwner {
 
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "DOPT_TABGEN")
-    @TableGenerator(name = "DOPT_TABGEN", table = "DOPT_GEN", pkColumnName = "DOPT_GEN_KEY",
-        valueColumnName = "DOPT_GEN_VAL", options = "/* DOPT_TABGEN_OPT */",
-        uniqueConstraints = @UniqueConstraint(name = "DOPT_GEN_UQ", columnNames = "DOPT_GEN_VAL",
-            options = "/* DOPT_GEN_UQ_OPT */"))
+    @TableGenerator(
+            name = "DOPT_TABGEN",
+            table = "DOPT_GEN",
+            pkColumnName = "DOPT_GEN_KEY",
+            valueColumnName = "DOPT_GEN_VAL",
+            options = "/* DOPT_TABGEN_OPT */",
+            uniqueConstraints =
+                    @UniqueConstraint(
+                            name = "DOPT_GEN_UQ",
+                            columnNames = "DOPT_GEN_VAL",
+                            options = "/* DOPT_GEN_UQ_OPT */"))
     private long id;
 
     @Column(name = "DOPT_NAME")
@@ -88,29 +102,42 @@ public class DdlOptionsOwner {
     private String plain;
 
     @ManyToOne
-    @JoinColumn(name = "DOPT_TARGET_ID", options = "/* DOPT_JOINCOL_OPT */",
-        foreignKey = @ForeignKey(name = "DOPT_FK", options = "/* DOPT_FK_OPT */"))
+    @JoinColumn(
+            name = "DOPT_TARGET_ID",
+            options = "/* DOPT_JOINCOL_OPT */",
+            foreignKey = @ForeignKey(name = "DOPT_FK", options = "/* DOPT_FK_OPT */"))
     private DdlOptionsTarget target;
 
     @ManyToMany
-    @JoinTable(name = "DOPT_JT", options = "/* DOPT_JOINTABLE_OPT */",
-        joinColumns = @JoinColumn(name = "DOPT_JT_OWNER", nullable = false,
-            options = "/* DOPT_JT_JOINCOL_OPT */"),
-        inverseJoinColumns = @JoinColumn(name = "DOPT_JT_TARGET", nullable = false),
-        foreignKey = @ForeignKey(name = "DOPT_JT_FK", options = "/* DOPT_JT_FK_OPT */"),
-        uniqueConstraints = @UniqueConstraint(name = "DOPT_JT_UQ",
-            columnNames = { "DOPT_JT_OWNER", "DOPT_JT_TARGET" }, options = "/* DOPT_JT_UQ_OPT */"),
-        indexes = @Index(name = "DOPT_JT_IDX", columnList = "DOPT_JT_TARGET, DOPT_JT_OWNER",
-            options = "/* DOPT_JT_IDX_OPT */"))
+    @JoinTable(
+            name = "DOPT_JT",
+            options = "/* DOPT_JOINTABLE_OPT */",
+            joinColumns = @JoinColumn(name = "DOPT_JT_OWNER", nullable = false, options = "/* DOPT_JT_JOINCOL_OPT */"),
+            inverseJoinColumns = @JoinColumn(name = "DOPT_JT_TARGET", nullable = false),
+            foreignKey = @ForeignKey(name = "DOPT_JT_FK", options = "/* DOPT_JT_FK_OPT */"),
+            uniqueConstraints =
+                    @UniqueConstraint(
+                            name = "DOPT_JT_UQ",
+                            columnNames = {"DOPT_JT_OWNER", "DOPT_JT_TARGET"},
+                            options = "/* DOPT_JT_UQ_OPT */"),
+            indexes =
+                    @Index(
+                            name = "DOPT_JT_IDX",
+                            columnList = "DOPT_JT_TARGET, DOPT_JT_OWNER",
+                            options = "/* DOPT_JT_IDX_OPT */"))
     private List<DdlOptionsTarget> targets = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "DOPT_CT", options = "/* DOPT_COLLTABLE_OPT */",
-        joinColumns = @JoinColumn(name = "DOPT_CT_OWNER", nullable = false,
-            options = "/* DOPT_CT_JOINCOL_OPT */"),
-        uniqueConstraints = @UniqueConstraint(name = "DOPT_CT_UQ",
-            columnNames = { "DOPT_CT_OWNER", "DOPT_ORD" }, options = "/* DOPT_CT_UQ_OPT */"),
-        indexes = @Index(name = "DOPT_CT_IDX", columnList = "DOPT_TAG", options = "/* DOPT_CT_IDX_OPT */"))
+    @CollectionTable(
+            name = "DOPT_CT",
+            options = "/* DOPT_COLLTABLE_OPT */",
+            joinColumns = @JoinColumn(name = "DOPT_CT_OWNER", nullable = false, options = "/* DOPT_CT_JOINCOL_OPT */"),
+            uniqueConstraints =
+                    @UniqueConstraint(
+                            name = "DOPT_CT_UQ",
+                            columnNames = {"DOPT_CT_OWNER", "DOPT_ORD"},
+                            options = "/* DOPT_CT_UQ_OPT */"),
+            indexes = @Index(name = "DOPT_CT_IDX", columnList = "DOPT_TAG", options = "/* DOPT_CT_IDX_OPT */"))
     @OrderColumn(name = "DOPT_ORD", nullable = false, options = "/* DOPT_ORDERCOL_OPT */")
     @Column(name = "DOPT_TAG")
     private List<String> tags = new ArrayList<>();

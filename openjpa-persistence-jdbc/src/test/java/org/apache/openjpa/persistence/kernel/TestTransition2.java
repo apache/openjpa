@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -51,8 +49,7 @@ public class TestTransition2 extends BaseKernelTest {
             OpenJPAEntityManager pm = getPM(false, false);
             supportsPessimistic = !pm.getOptimistic();
             pm.close();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             supportsPessimistic = false;
         }
 
@@ -72,10 +69,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional and back to transient after rollback.
      */
     @Test
-    void flagTransitions1()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions1() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
         assertTransient(b);
@@ -99,10 +96,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional to persistent-nontransactional after commit.
      */
     @Test
-    void flagTransitions2()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions2() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
         assertTransient(b);
@@ -127,8 +124,9 @@ public class TestTransition2 extends BaseKernelTest {
      */
     @Test
     void flagTransitions3() throws Exception {
-        if (!supportsPessimistic)
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -149,10 +147,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void flagTransitions4()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions4() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -162,7 +160,7 @@ public class TestTransition2 extends BaseKernelTest {
         assertPersistent(b.getSelfOneOne(), true, false, false, false);
 
         rollbackTx(pm);
-        //pm.getTransaction().rollback();
+        // pm.getTransaction().rollback();
 
         assertPersistent(b, false, false, false, false);
         assertPersistent(b.getSelfOneOne(), false, false, false, false);
@@ -174,10 +172,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id.
      */
     @Test
-    void flagTransitions5()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions5() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         ModRuntimeTest2 b = pm.find(ModRuntimeTest2.class, _id);
@@ -193,10 +191,10 @@ public class TestTransition2 extends BaseKernelTest {
      * to transient after delete and commit.
      */
     @Test
-    void flagTransitions6()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions6() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -219,10 +217,10 @@ public class TestTransition2 extends BaseKernelTest {
      * to persistent-nontransactional after delete and rollback.
      */
     @Test
-    void flagTransitions7()
-        throws Exception {
-        if (!supportsPessimistic)
+    void flagTransitions7() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -245,10 +243,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional and back to transient after rollback.
      */
     @Test
-    void stateTransitions1()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions1() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -271,10 +269,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional to persistent-nontransactional after commit.
      */
     @Test
-    void stateTransitions2()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions2() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -296,10 +294,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then committing.
      */
     @Test
-    void stateTransitions3()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions3() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -318,10 +316,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then committing.
      */
     @Test
-    void stateTransitions3a()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions3a() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -340,10 +338,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void stateTransitions4()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions4() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -363,10 +361,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void stateTransitions4a()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions4a() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -386,10 +384,10 @@ public class TestTransition2 extends BaseKernelTest {
      * to transient after delete and commit.
      */
     @Test
-    void stateTransitions5()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions5() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -415,10 +413,10 @@ public class TestTransition2 extends BaseKernelTest {
      * to persistent-nontransactional after delete and rollback.
      */
     @Test
-    void stateTransitions6()
-        throws Exception {
-        if (!supportsPessimistic)
+    void stateTransitions6() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, false);
         startTx(pm);
@@ -438,8 +436,7 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional and back to transient after rollback.
      */
     @Test
-    void optStateTransitions1()
-        throws Exception {
+    void optStateTransitions1() throws Exception {
         ModRuntimeTest2 b = createTest2();
 
         OpenJPAEntityManager pm = getPM(true, false);
@@ -461,8 +458,7 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional to persistent-nontransactional after commit.
      */
     @Test
-    void optStateTransitions2()
-        throws Exception {
+    void optStateTransitions2() throws Exception {
         ModRuntimeTest2 b = createTest2();
 
         OpenJPAEntityManager pm = getPM(true, false);
@@ -483,8 +479,7 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then committing.
      */
     @Test
-    void optStateTransitions3()
-        throws Exception {
+    void optStateTransitions3() throws Exception {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -503,8 +498,7 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void optStateTransitions4()
-        throws Exception {
+    void optStateTransitions4() throws Exception {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -523,8 +517,7 @@ public class TestTransition2 extends BaseKernelTest {
      * to transient after delete and commit.
      */
     @Test
-    void optStateTransitions5()
-        throws Exception {
+    void optStateTransitions5() throws Exception {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -549,8 +542,7 @@ public class TestTransition2 extends BaseKernelTest {
      * to persistent-nontransactional after delete and rollback.
      */
     @Test
-    void optStateTransitions6()
-        throws Exception {
+    void optStateTransitions6() throws Exception {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -568,8 +560,7 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional and back to transient after rollback.
      */
     @Test
-    void optRetainStateTransitions1()
-        throws Exception {
+    void optRetainStateTransitions1() throws Exception {
         ModRuntimeTest2 b = createTest2();
 
         OpenJPAEntityManager pm = getPM(true, true);
@@ -591,8 +582,7 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional to persistent-nontransactional after commit.
      */
     @Test
-    void optRetainStateTransitions2()
-        throws Exception {
+    void optRetainStateTransitions2() throws Exception {
         ModRuntimeTest2 b = createTest2();
 
         OpenJPAEntityManager pm = getPM(true, true);
@@ -613,8 +603,7 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then committing.
      */
     @Test
-    void optRetainStateTransitions3()
-        throws Exception {
+    void optRetainStateTransitions3() throws Exception {
         OpenJPAEntityManager pm = getPM(true, true);
         startTx(pm);
 
@@ -633,8 +622,7 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void optRetainStateTransitions4()
-        throws Exception {
+    void optRetainStateTransitions4() throws Exception {
         OpenJPAEntityManager pm = getPM(true, true);
         startTx(pm);
 
@@ -653,8 +641,7 @@ public class TestTransition2 extends BaseKernelTest {
      * to transient after delete and commit.
      */
     @Test
-    void optRetainStateTransitions5()
-        throws Exception {
+    void optRetainStateTransitions5() throws Exception {
         OpenJPAEntityManager pm = getPM(true, true);
         startTx(pm);
 
@@ -680,8 +667,7 @@ public class TestTransition2 extends BaseKernelTest {
      * to persistent-nontransactional after delete and rollback.
      */
     @Test
-    void optRetainStateTransitions6()
-        throws Exception {
+    void optRetainStateTransitions6() throws Exception {
         OpenJPAEntityManager pm = getPM(true, true);
         startTx(pm);
 
@@ -690,10 +676,11 @@ public class TestTransition2 extends BaseKernelTest {
 
         rollbackTx(pm);
 
-        if (pm.getRestoreState() != RestoreStateType.NONE)
+        if (pm.getRestoreState() != RestoreStateType.NONE) {
             assertTest2Orig(b);
-        else
+        } else {
             assertNull(b.getStringField());
+        }
         endEm(pm);
     }
 
@@ -702,10 +689,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional and back to transient after rollback.
      */
     @Test
-    void retainStateTransitions1()
-        throws Exception {
-        if (!supportsPessimistic)
+    void retainStateTransitions1() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -728,10 +715,10 @@ public class TestTransition2 extends BaseKernelTest {
      * persistent-transactional to persistent-nontransactional after commit.
      */
     @Test
-    void retainStateTransitions2()
-        throws Exception {
-        if (!supportsPessimistic)
+    void retainStateTransitions2() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -753,10 +740,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then committing.
      */
     @Test
-    void retainStateTransitions3()
-        throws Exception {
-        if (!supportsPessimistic)
+    void retainStateTransitions3() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, true);
         startTx(pm);
@@ -776,10 +763,10 @@ public class TestTransition2 extends BaseKernelTest {
      * instance by id, then rolling back.
      */
     @Test
-    void retainStateTransitions4()
-        throws Exception {
-        if (!supportsPessimistic)
+    void retainStateTransitions4() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, true);
         startTx(pm);
@@ -800,8 +787,9 @@ public class TestTransition2 extends BaseKernelTest {
      */
     @Test
     void retainStateTransitions5() throws Exception {
-        if (!supportsPessimistic)
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, true);
         startTx(pm);
@@ -827,10 +815,10 @@ public class TestTransition2 extends BaseKernelTest {
      * to persistent-nontransactional after delete and rollback.
      */
     @Test
-    void retainStateTransitions6()
-        throws Exception {
-        if (!supportsPessimistic)
+    void retainStateTransitions6() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         OpenJPAEntityManager pm = getPM(false, true);
         startTx(pm);
@@ -849,10 +837,10 @@ public class TestTransition2 extends BaseKernelTest {
      * transient-dirty and back to transient after rollback.
      */
     @Test
-    void transientStateTransitions1()
-        throws Exception {
-        if (!supportsPessimistic)
+    void transientStateTransitions1() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -874,10 +862,10 @@ public class TestTransition2 extends BaseKernelTest {
      * transient-transactional and stick on commit.
      */
     @Test
-    void transientStateTransitions2()
-        throws Exception {
-        if (!supportsPessimistic)
+    void transientStateTransitions2() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -898,10 +886,10 @@ public class TestTransition2 extends BaseKernelTest {
      * Tests state transitions from PClean to transient.
      */
     @Test
-    void transientStateTransitions3()
-        throws Exception {
-        if (!supportsPessimistic)
+    void transientStateTransitions3() throws Exception {
+        if (!supportsPessimistic) {
             return;
+        }
 
         ModRuntimeTest2 b = createTest2();
 
@@ -913,10 +901,10 @@ public class TestTransition2 extends BaseKernelTest {
         endEm(pm);
 
         pm = getPM(false, false);
-        //FIXME jthomas
+        // FIXME jthomas
         b = pm.find(ModRuntimeTest2.class, oid);
         pm.retrieve(b);
-        //FIXME jthomas
+        // FIXME jthomas
         endEm(pm);
 
         // note that at this point, parent is not transient, just retrieved.
@@ -946,8 +934,9 @@ public class TestTransition2 extends BaseKernelTest {
     }
 
     private void assertTest2Changed(ModRuntimeTest2 b, boolean retainValues) {
-        if (retainValues)
+        if (retainValues) {
             assertEquals("999", PersistenceAware.getModTransString(b));
+        }
         assertEquals("CHANGED", b.getStringField());
         assertEquals(1000, b.getIntField());
         assertNull(b.getSelfOneOne());
@@ -959,13 +948,13 @@ public class TestTransition2 extends BaseKernelTest {
         assertNotNull(b.getSelfOneOne());
         assertEquals("PARENT", b.getSelfOneOne().getStringField());
 
-        assertNull(PersistenceAware.getModTransString(b),
-            "transactional field 'transString' was not the "
-                + "same as it was originally. Ensure that "
-                + "openjpa.kernel.PersistenceAware is enhanced. "
-                +
-                "It is persistence-aware, so will not be enhanced by commands "
-                + "like jdoc $(find test -name '*.jdo').");
+        assertNull(
+                PersistenceAware.getModTransString(b),
+                "transactional field 'transString' was not the "
+                        + "same as it was originally. Ensure that "
+                        + "openjpa.kernel.PersistenceAware is enhanced. "
+                        + "It is persistence-aware, so will not be enhanced by commands "
+                        + "like jdoc $(find test -name '*.jdo').");
     }
 
     /**
@@ -986,21 +975,19 @@ public class TestTransition2 extends BaseKernelTest {
     /**
      * Assert that the given object is persistent and is in the given state.
      */
-    public void assertPersistent(Object a, boolean isTrans, boolean isNew,
-        boolean isDeleted, boolean isDirty) {
+    public void assertPersistent(Object a, boolean isTrans, boolean isNew, boolean isDeleted, boolean isDirty) {
         OpenJPAEntityManager pm = currentEntityManager();
         assertTrue(pm.isPersistent(a));
 
         assertInstanceOf(PersistenceCapable.class, a);
 
         assertEquals(isTrans, pm.isTransactional(a));
-		assertEquals(isNew, pm.isNewlyPersistent(a));
-		assertEquals(isDeleted, pm.isRemoved(a));
-		assertEquals(isDirty || isNew || isDeleted, pm.isDirty(a));
-		assertNotNull(pm.getObjectId(a));
-		assertNotNull(OpenJPAPersistence.getEntityManager(a));
+        assertEquals(isNew, pm.isNewlyPersistent(a));
+        assertEquals(isDeleted, pm.isRemoved(a));
+        assertEquals(isDirty || isNew || isDeleted, pm.isDirty(a));
+        assertNotNull(pm.getObjectId(a));
+        assertNotNull(OpenJPAPersistence.getEntityManager(a));
 
-		endEm(pm);
-	}
-
+        endEm(pm);
+    }
 }

@@ -41,13 +41,21 @@ import jakarta.persistence.Transient;
 
 @Entity(name = "holdingejb")
 @Table(name = "holdingejb")
-@NamedQueries( {
-        @NamedQuery(name = "holdingejb.findByPurchaseprice", query = "SELECT h FROM holdingejb h WHERE h.purchasePrice = :purchaseprice"),
-        @NamedQuery(name = "holdingejb.findByHoldingid", query = "SELECT h FROM holdingejb h WHERE h.holdingID = :holdingid"),
-        @NamedQuery(name = "holdingejb.findByQuantity", query = "SELECT h FROM holdingejb h WHERE h.quantity = :quantity"),
-        @NamedQuery(name = "holdingejb.findByPurchasedate", query = "SELECT h FROM holdingejb h WHERE h.purchaseDate = :purchasedate"),
-        @NamedQuery(name = "holdingejb.holdingsByUserID", query = "SELECT h FROM holdingejb h where h.account.profile.userID = :userID")
-    })
+@NamedQueries({
+    @NamedQuery(
+            name = "holdingejb.findByPurchaseprice",
+            query = "SELECT h FROM holdingejb h WHERE h.purchasePrice = :purchaseprice"),
+    @NamedQuery(
+            name = "holdingejb.findByHoldingid",
+            query = "SELECT h FROM holdingejb h WHERE h.holdingID = :holdingid"),
+    @NamedQuery(name = "holdingejb.findByQuantity", query = "SELECT h FROM holdingejb h WHERE h.quantity = :quantity"),
+    @NamedQuery(
+            name = "holdingejb.findByPurchasedate",
+            query = "SELECT h FROM holdingejb h WHERE h.purchaseDate = :purchasedate"),
+    @NamedQuery(
+            name = "holdingejb.holdingsByUserID",
+            query = "SELECT h FROM holdingejb h where h.account.profile.userID = :userID")
+})
 public class HoldingDataBean implements Serializable {
 
     private static final long serialVersionUID = 4779293652434823280L;
@@ -55,49 +63,45 @@ public class HoldingDataBean implements Serializable {
     /* persistent/relationship fields */
 
     @TableGenerator(
-            name="holdingIdGen",
-            table="KEYGENEJB",
-            pkColumnName="KEYNAME",
-            valueColumnName="KEYVAL",
-            pkColumnValue="holding",
-            allocationSize=1000)
+            name = "holdingIdGen",
+            table = "KEYGENEJB",
+            pkColumnName = "KEYNAME",
+            valueColumnName = "KEYVAL",
+            pkColumnValue = "holding",
+            allocationSize = 1000)
     @Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="holdingIdGen")
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "holdingIdGen")
     @Column(name = "HOLDINGID", nullable = false)
-    private Integer holdingID;              /* holdingID */
+    private Integer holdingID; /* holdingID */
 
     @Column(name = "QUANTITY", nullable = false)
-    private double quantity;                /* quantity */
+    private double quantity; /* quantity */
 
     @Column(name = "PURCHASEPRICE")
-    private BigDecimal purchasePrice;       /* purchasePrice */
+    private BigDecimal purchasePrice; /* purchasePrice */
 
     @Column(name = "PURCHASEDATE")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date purchaseDate;              /* purchaseDate */
+    private Date purchaseDate; /* purchaseDate */
 
     @Transient
-    private String quoteID;                 /* Holding(*)  ---> Quote(1) */
+    private String quoteID; /* Holding(*)  ---> Quote(1) */
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="ACCOUNT_ACCOUNTID")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ACCOUNT_ACCOUNTID")
     private AccountDataBean account;
 
-    @ManyToOne(fetch=FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "QUOTE_SYMBOL")
     private QuoteDataBean quote;
 
-//    @Version
-//    private Integer optLock;
+    //    @Version
+    //    private Integer optLock;
 
-    public HoldingDataBean() {
-    }
+    public HoldingDataBean() {}
 
-    public HoldingDataBean(Integer holdingID,
-            double quantity,
-            BigDecimal purchasePrice,
-            Date purchaseDate,
-            String quoteID) {
+    public HoldingDataBean(
+            Integer holdingID, double quantity, BigDecimal purchasePrice, Date purchaseDate, String quoteID) {
         setHoldingID(holdingID);
         setQuantity(quantity);
         setPurchasePrice(purchasePrice);
@@ -105,7 +109,8 @@ public class HoldingDataBean implements Serializable {
         setQuoteID(quoteID);
     }
 
-    public HoldingDataBean(double quantity,
+    public HoldingDataBean(
+            double quantity,
             BigDecimal purchasePrice,
             Date purchaseDate,
             AccountDataBean account,
@@ -119,12 +124,12 @@ public class HoldingDataBean implements Serializable {
 
     public static HoldingDataBean getRandomInstance() {
         return new HoldingDataBean(
-                TradeConfig.rndInt(100000),     //holdingID
-                TradeConfig.rndQuantity(),                     //quantity
-                TradeConfig.rndBigDecimal(1000.0f),             //purchasePrice
-                new java.util.Date(TradeConfig.rndInt(Integer.MAX_VALUE)), //purchaseDate
-                TradeConfig.rndSymbol()                        // symbol
-        );
+                TradeConfig.rndInt(100000), // holdingID
+                TradeConfig.rndQuantity(), // quantity
+                TradeConfig.rndBigDecimal(1000.0f), // purchasePrice
+                new java.util.Date(TradeConfig.rndInt(Integer.MAX_VALUE)), // purchaseDate
+                TradeConfig.rndSymbol() // symbol
+                );
     }
 
     @Override
@@ -133,8 +138,7 @@ public class HoldingDataBean implements Serializable {
                 + "\n\t\t      quantity:" + getQuantity()
                 + "\n\t\t purchasePrice:" + getPurchasePrice()
                 + "\n\t\t  purchaseDate:" + getPurchaseDate()
-                + "\n\t\t       quoteID:" + getQuoteID()
-                ;
+                + "\n\t\t       quoteID:" + getQuoteID();
     }
 
     public String toHTML() {
@@ -142,8 +146,7 @@ public class HoldingDataBean implements Serializable {
                 + "<LI>      quantity:" + getQuantity() + "</LI>"
                 + "<LI> purchasePrice:" + getPurchasePrice() + "</LI>"
                 + "<LI>  purchaseDate:" + getPurchaseDate() + "</LI>"
-                + "<LI>       quoteID:" + getQuoteID() + "</LI>"
-                ;
+                + "<LI>       quoteID:" + getQuoteID() + "</LI>";
     }
 
     public void print() {
@@ -202,10 +205,10 @@ public class HoldingDataBean implements Serializable {
     }
 
     /* Disabled for D185273
-     public String getSymbol() {
-         return getQuoteID();
-     }
-     */
+    public String getSymbol() {
+        return getQuoteID();
+    }
+    */
 
     public QuoteDataBean getQuote() {
         return quote;
@@ -229,7 +232,9 @@ public class HoldingDataBean implements Serializable {
             return false;
         }
         HoldingDataBean other = (HoldingDataBean) object;
-        if (this.holdingID != other.holdingID && (this.holdingID == null || !this.holdingID.equals(other.holdingID))) return false;
+        if (this.holdingID != other.holdingID && (this.holdingID == null || !this.holdingID.equals(other.holdingID))) {
+            return false;
+        }
         return true;
     }
 }

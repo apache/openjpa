@@ -33,8 +33,10 @@ class TestSimpleXmlEntity extends SingleEMTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-                "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
+        setUp(
+                CLEAR_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
                 org.apache.openjpa.persistence.embed.attrOverrides.AnnoOverEmbed.class);
     }
 
@@ -68,8 +70,8 @@ class TestSimpleXmlEntity extends SingleEMTestCase {
     void namedQueryInXmlUsingShortClassName() {
         try {
             em.createNamedQuery("SimpleXmlEntity.findAll").getResultList();
-            fail("should not be able to execute query using short class name " +
-                "for entity that has an entity name specified");
+            fail("should not be able to execute query using short class name "
+                    + "for entity that has an entity name specified");
         } catch (ArgumentException ae) {
             assertMarkerInErrorMessage(ae, "The name \"SimpleXmlEntity\" is not a recognized entity");
         }
@@ -84,8 +86,8 @@ class TestSimpleXmlEntity extends SingleEMTestCase {
     void shortClassNameInDynamicQuery() {
         try {
             em.createQuery("select o from SimpleXmlEntity o").getResultList();
-            fail("should not be able to execute query using short class name " +
-                "for entity that has an entity name specified");
+            fail("should not be able to execute query using short class name "
+                    + "for entity that has an entity name specified");
         } catch (ArgumentException ae) {
             assertMarkerInErrorMessage(ae, "The name \"SimpleXmlEntity\" is not a recognized entity");
         }

@@ -34,8 +34,7 @@ import java.lang.annotation.Target;
  * @author Pinaki Poddar
  *
  */
-
-@Target({TYPE,METHOD})
+@Target({TYPE, METHOD})
 @Retention(RUNTIME)
 public @interface DatabasePlatform {
     String value();

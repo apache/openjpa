@@ -18,13 +18,9 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.List;
 
-
-
 public interface OpOrder {
-
 
     long getId();
 

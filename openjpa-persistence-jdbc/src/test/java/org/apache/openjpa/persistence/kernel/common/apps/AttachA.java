@@ -39,15 +39,16 @@ import org.apache.openjpa.persistence.FetchGroups;
 @Entity
 @DiscriminatorValue("ATTACH_A")
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "stringArray", recursionDepth = 0),
-@FetchAttribute(name = "attachEArray", recursionDepth = 0)
-    })
-    })
-@Table(name="K_ATTACHA")
+    @FetchGroup(
+            name = "all",
+            attributes = {
+                @FetchAttribute(name = "stringArray", recursionDepth = 0),
+                @FetchAttribute(name = "attachEArray", recursionDepth = 0)
+            })
+})
+@Table(name = "K_ATTACHA")
 public class AttachA implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -109,13 +110,11 @@ public class AttachA implements Serializable {
         return this.attachEArray;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
     }
 }

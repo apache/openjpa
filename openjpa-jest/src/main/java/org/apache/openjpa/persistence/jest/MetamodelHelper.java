@@ -53,16 +53,25 @@ public class MetamodelHelper {
      * b) names are used by XML serialization with underscores replaced by dash and decapitalized
      *
      */
-    public static enum AttributeCategory {
-        ID, VERSION, BASIC, ENUM, EMBEDDED, LOB,
-        ONE_TO_ONE, MANY_TO_ONE, ONE_TO_MANY, ELEMENT_COLLECTION, MANY_TO_MANY
+    public enum AttributeCategory {
+        ID,
+        VERSION,
+        BASIC,
+        ENUM,
+        EMBEDDED,
+        LOB,
+        ONE_TO_ONE,
+        MANY_TO_ONE,
+        ONE_TO_MANY,
+        ELEMENT_COLLECTION,
+        MANY_TO_MANY
     }
 
-    public static List<Attribute<?,?>> getAttributesInOrder(Class<?> cls, Metamodel model) {
+    public static List<Attribute<?, ?>> getAttributesInOrder(Class<?> cls, Metamodel model) {
         return getAttributesInOrder(model.managedType(cls));
     }
 
-    public static List<Attribute<?,?>> getAttributesInOrder(ClassMetaData meta, Metamodel model) {
+    public static List<Attribute<?, ?>> getAttributesInOrder(ClassMetaData meta, Metamodel model) {
         return getAttributesInOrder(meta.getDescribedType(), model);
     }
 
@@ -70,35 +79,37 @@ public class MetamodelHelper {
      * Gets the attributes of the given type in defined order.
      * @param type
      */
-    public static List<Attribute<?,?>> getAttributesInOrder(ManagedType<?> type) {
-        List<Attribute<?,?>> list = new ArrayList<>(type.getAttributes());
+    public static List<Attribute<?, ?>> getAttributesInOrder(ManagedType<?> type) {
+        List<Attribute<?, ?>> list = new ArrayList<>(type.getAttributes());
         Collections.sort(list, new AttributeComparator());
         return list;
     }
 
-    public static boolean isId(Attribute<?,?> a) {
-        if (a instanceof SingularAttribute)
-            return ((SingularAttribute<?,?>)a).isId();
+    public static boolean isId(Attribute<?, ?> a) {
+        if (a instanceof SingularAttribute) {
+            return ((SingularAttribute<?, ?>) a).isId();
+        }
         return false;
     }
 
-    public static boolean isVersion(Attribute<?,?> a) {
-        if (a instanceof SingularAttribute)
-            return ((SingularAttribute<?,?>)a).isVersion();
+    public static boolean isVersion(Attribute<?, ?> a) {
+        if (a instanceof SingularAttribute) {
+            return ((SingularAttribute<?, ?>) a).isVersion();
+        }
         return false;
     }
 
-    public static boolean isEnum(Attribute<?,?> a) {
+    public static boolean isEnum(Attribute<?, ?> a) {
         if (a instanceof Members.Member) {
-            int type = ((Members.Member<?,?>)a).fmd.getDeclaredTypeCode();
+            int type = ((Members.Member<?, ?>) a).fmd.getDeclaredTypeCode();
             return type == JavaTypes.ENUM;
         }
         return false;
     }
 
-    public static boolean isLob(Attribute<?,?> a) {
+    public static boolean isLob(Attribute<?, ?> a) {
         if (a instanceof Members.Member) {
-            int type = ((Members.Member<?,?>)a).fmd.getDeclaredTypeCode();
+            int type = ((Members.Member<?, ?>) a).fmd.getDeclaredTypeCode();
             return type == JavaTypes.INPUT_READER || type == JavaTypes.INPUT_STREAM;
         }
         return false;
@@ -109,31 +120,35 @@ public class MetamodelHelper {
      *
      * @param attr
      */
-    public static AttributeCategory getAttributeCategory(Attribute<?,?> attr) {
-        if (isId(attr))
+    public static AttributeCategory getAttributeCategory(Attribute<?, ?> attr) {
+        if (isId(attr)) {
             return AttributeCategory.ID;
-        if (isVersion(attr))
+        }
+        if (isVersion(attr)) {
             return AttributeCategory.VERSION;
-        if (isLob(attr))
+        }
+        if (isLob(attr)) {
             return AttributeCategory.LOB;
-        if (isEnum(attr))
+        }
+        if (isEnum(attr)) {
             return AttributeCategory.ENUM;
-       switch (attr.getPersistentAttributeType()) {
-           case BASIC :
-               return AttributeCategory.BASIC;
-           case EMBEDDED:
-               return AttributeCategory.EMBEDDED;
-           case ONE_TO_ONE:
-               return AttributeCategory.ONE_TO_ONE;
-           case MANY_TO_ONE:
-               return AttributeCategory.MANY_TO_ONE;
-           case ONE_TO_MANY:
-           case ELEMENT_COLLECTION:
-               return AttributeCategory.ONE_TO_MANY;
-           case MANY_TO_MANY:
-               return AttributeCategory.MANY_TO_MANY;
-      }
-       throw new RuntimeException(attr.toString());
+        }
+        switch (attr.getPersistentAttributeType()) {
+            case BASIC:
+                return AttributeCategory.BASIC;
+            case EMBEDDED:
+                return AttributeCategory.EMBEDDED;
+            case ONE_TO_ONE:
+                return AttributeCategory.ONE_TO_ONE;
+            case MANY_TO_ONE:
+                return AttributeCategory.MANY_TO_ONE;
+            case ONE_TO_MANY:
+            case ELEMENT_COLLECTION:
+                return AttributeCategory.ONE_TO_MANY;
+            case MANY_TO_MANY:
+                return AttributeCategory.MANY_TO_MANY;
+        }
+        throw new RuntimeException(attr.toString());
     }
 
     public static String getTagByAttributeType(Attribute<?, ?> attr) {
@@ -151,16 +166,20 @@ public class MetamodelHelper {
             case ONE_TO_MANY:
             case ELEMENT_COLLECTION:
                 name.append("&lt;")
-                    .append(((PluralAttribute<?,?,?>)attr).getBindableJavaType().getSimpleName())
-                    .append("&gt;");
+                        .append(((PluralAttribute<?, ?, ?>) attr)
+                                .getBindableJavaType()
+                                .getSimpleName())
+                        .append("&gt;");
                 break;
             case MANY_TO_MANY:
                 name.append("&lt;")
-                .append(((MapAttribute<?,?,?>)attr).getKeyJavaType().getSimpleName())
-                .append(',')
-                .append(((MapAttribute<?,?,?>)attr).getBindableJavaType().getSimpleName())
-                .append("&gt;");
-            break;
+                        .append(((MapAttribute<?, ?, ?>) attr).getKeyJavaType().getSimpleName())
+                        .append(',')
+                        .append(((MapAttribute<?, ?, ?>) attr)
+                                .getBindableJavaType()
+                                .getSimpleName())
+                        .append("&gt;");
+                break;
             default:
         }
         return name.toString();
@@ -170,7 +189,7 @@ public class MetamodelHelper {
      * Compares attribute by their category and within the same category by name.
      *
      */
-    public static class AttributeComparator implements Comparator<Attribute<?,?>> {
+    public static class AttributeComparator implements Comparator<Attribute<?, ?>> {
         @Override
         public int compare(Attribute<?, ?> a1, Attribute<?, ?> a2) {
             AttributeCategory t1 = getAttributeCategory(a1);

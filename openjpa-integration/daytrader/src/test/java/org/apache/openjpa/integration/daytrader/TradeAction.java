@@ -38,8 +38,8 @@ import org.apache.openjpa.lib.log.Log;
  *
  */
 public class TradeAction extends TradeJPADirect {
-	
-	private static final Logger logger = Logger.getLogger(TradeAction.class.getCanonicalName());
+
+    private static final Logger logger = Logger.getLogger(TradeAction.class.getCanonicalName());
 
     public TradeAction(Log log, EntityManagerFactory emf, boolean poolEm) {
         super(log, emf, poolEm);
@@ -50,14 +50,12 @@ public class TradeAction extends TradeJPADirect {
      * given Trader Dispatch to the Trade Account JSP for display
      *
      */
-    void doAccount(StringBuilder sb, String userID, String results)
-            throws RuntimeException, java.io.IOException {
+    void doAccount(StringBuilder sb, String userID, String results) throws RuntimeException, java.io.IOException {
         setAttribute(sb, "Page", "Account");
         try {
             AccountDataBean accountData = getAccountData(userID);
             AccountProfileDataBean accountProfileData = getAccountProfileData(userID);
-            ArrayList orderDataBeans = (TradeConfig.getLongRun() ?
-                new ArrayList() : (ArrayList)getOrders(userID));
+            ArrayList orderDataBeans = (TradeConfig.getLongRun() ? new ArrayList() : (ArrayList) getOrders(userID));
             setAttribute(sb, "accountData", accountData);
             setAttribute(sb, "accountProfileData", accountProfileData);
             setAttribute(sb, "orderDataBeans", orderDataBeans);
@@ -84,9 +82,15 @@ public class TradeAction extends TradeJPADirect {
      * is incorrect revert back to the account page w/ an appropriate message
      *
      */
-    void doAccountUpdate(StringBuilder sb, String userID, String password,
-            String cpassword, String fullName, String address,
-            String creditcard, String email)
+    void doAccountUpdate(
+            StringBuilder sb,
+            String userID,
+            String password,
+            String cpassword,
+            String fullName,
+            String address,
+            String creditcard,
+            String email)
             throws RuntimeException, java.io.IOException {
         String results = "";
         setAttribute(sb, "Page", "Account Update");
@@ -95,14 +99,16 @@ public class TradeAction extends TradeJPADirect {
         if (!password.equals(cpassword)) {
             results = "Update profile error: passwords do not match";
             doUpdate = false;
-        } else if (password.length() <= 0 || fullName.length() <= 0
-                || address.length() <= 0 || creditcard.length() <= 0
+        } else if (password.length() <= 0
+                || fullName.length() <= 0
+                || address.length() <= 0
+                || creditcard.length() <= 0
                 || email.length() <= 0) {
             results = "Update profile error: please fill in all profile information fields";
             doUpdate = false;
         }
-        AccountProfileDataBean accountProfileData = new AccountProfileDataBean(
-                userID, password, fullName, address, email, creditcard);
+        AccountProfileDataBean accountProfileData =
+                new AccountProfileDataBean(userID, password, fullName, address, email, creditcard);
         try {
             if (doUpdate) {
                 accountProfileData = updateAccountProfile(accountProfileData);
@@ -111,8 +117,10 @@ public class TradeAction extends TradeJPADirect {
         } catch (java.lang.IllegalArgumentException e) {
             // this is a user error so I will
             // forward them to another page rather than throw a 500
-            setAttribute(sb, "results",
-                results + "invalid argument, check userID is correct, and the database is populated" + userID);
+            setAttribute(
+                    sb,
+                    "results",
+                    results + "invalid argument, check userID is correct, and the database is populated" + userID);
             setAttribute(sb, "Exception", e);
         } catch (Exception e) {
             // log the exception with error page
@@ -130,13 +138,11 @@ public class TradeAction extends TradeJPADirect {
      * Portfolio JSP for display
      *
      */
-    void doBuy(StringBuilder sb, String userID, String symbol,
-            String quantity) throws RuntimeException, IOException {
+    void doBuy(StringBuilder sb, String userID, String symbol, String quantity) throws RuntimeException, IOException {
         String results = "";
         setAttribute(sb, "Page", "Buy");
         try {
-            OrderDataBean orderData = buy(userID, symbol, new Double(
-                    quantity), TradeConfig.orderProcessingMode);
+            OrderDataBean orderData = buy(userID, symbol, new Double(quantity), TradeConfig.orderProcessingMode);
             setAttribute(sb, "orderData", orderData);
             setAttribute(sb, "results", results);
         } catch (java.lang.IllegalArgumentException e) {
@@ -150,9 +156,8 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.buy(...)"
-                    + " exception buying stock " + symbol + " for user "
-                    + userID, e);
+            throw new RuntimeException(
+                    "TradeServletAction.buy(...)" + " exception buying stock " + symbol + " for user " + userID, e);
         }
         // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.ORDER_PAGE));
     }
@@ -162,8 +167,7 @@ public class TradeAction extends TradeJPADirect {
      * traders account balance Dispatch to the Trade Home JSP for display
      *
      */
-    void doHome(StringBuilder sb, String userID, String results)
-            throws RuntimeException, java.io.IOException {
+    void doHome(StringBuilder sb, String userID, String results) throws RuntimeException, java.io.IOException {
         BigDecimal balance;
         String result = "";
         setAttribute(sb, "Page", "Home");
@@ -186,8 +190,7 @@ public class TradeAction extends TradeJPADirect {
         } catch (java.lang.IllegalArgumentException e) {
             // this is a user error so I will
             // forward them to another page rather than throw a 500
-            setAttribute(sb, "results", results + "check userID = " + userID
-                    + " and that the database is populated");
+            setAttribute(sb, "results", results + "check userID = " + userID + " and that the database is populated");
             // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.HOME_PAGE));
             // log the exception with an error level of 3 which means, handled
             // exception but would invalidate a automation run
@@ -212,8 +215,7 @@ public class TradeAction extends TradeJPADirect {
      * Login a Trade User. Dispatch to the Trade Home JSP for display
      *
      */
-    boolean doLogin(StringBuilder sb, String userID, String passwd)
-            throws RuntimeException, java.io.IOException {
+    boolean doLogin(StringBuilder sb, String userID, String passwd) throws RuntimeException, java.io.IOException {
         String results = "";
         setAttribute(sb, "Page", "Login");
         try {
@@ -241,9 +243,11 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doLogin(...)"
-                    + "Exception logging in user " + userID + "with password"
-                    + passwd, e);
+            throw new RuntimeException(
+                    "TradeServletAction.doLogin(...)"
+                            + "Exception logging in user " + userID + "with password"
+                            + passwd,
+                    e);
         }
         // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.WELCOME_PAGE));
         return false;
@@ -253,8 +257,7 @@ public class TradeAction extends TradeJPADirect {
      * Logout a Trade User Dispatch to the Trade Welcome JSP for display
      *
      */
-    void doLogout(StringBuilder sb, String userID) throws RuntimeException,
-            IOException {
+    void doLogout(StringBuilder sb, String userID) throws RuntimeException, IOException {
         String results = "";
         setAttribute(sb, "Page", "Logout");
         try {
@@ -269,8 +272,7 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception and foward to a error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doLogout(...)"
-                    + "exception logging out user " + userID, e);
+            throw new RuntimeException("TradeServletAction.doLogout(...)" + "exception logging out user " + userID, e);
         }
         // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.WELCOME_PAGE));
     }
@@ -280,8 +282,7 @@ public class TradeAction extends TradeJPADirect {
      * Dispatch to the Trade Portfolio JSP for display
      *
      */
-    void doPortfolio(StringBuilder sb, String userID, String results)
-            throws RuntimeException, IOException {
+    void doPortfolio(StringBuilder sb, String userID, String results) throws RuntimeException, IOException {
         setAttribute(sb, "Page", "Portfolio");
         try {
             // Get the holdiings for this user
@@ -297,7 +298,7 @@ public class TradeAction extends TradeJPADirect {
                     quoteDataBeans.add(quoteData);
                 }
             } else {
-                results = results + ".  Your portfolio is empty.";
+                results += ".  Your portfolio is empty.";
             }
             setAttribute(sb, "results", results);
             setAttribute(sb, "holdingDataBeans", holdingDataBeans);
@@ -314,8 +315,7 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doPortfolio(...)"
-                    + " exception user =" + userID, e);
+            throw new RuntimeException("TradeServletAction.doPortfolio(...)" + " exception user =" + userID, e);
         }
     }
 
@@ -324,8 +324,7 @@ public class TradeAction extends TradeJPADirect {
      * Trade Quote JSP for display
      *
      */
-    void doQuotes(StringBuilder sb, String userID, String symbols)
-            throws RuntimeException, IOException {
+    void doQuotes(StringBuilder sb, String userID, String symbols) throws RuntimeException, IOException {
         String results = "";
         setAttribute(sb, "Page", "Quotes");
         // Edge Caching:
@@ -341,7 +340,7 @@ public class TradeAction extends TradeJPADirect {
             if (closedOrders.size() > 0) {
                 setAttribute(sb, "closedOrders", closedOrders);
             } else {
-                results = results + ".  You have no closed orders.";
+                results += ".  You have no closed orders.";
             }
             // quote.jsp displays quotes for the given symbol(s)
             setAttribute(sb, "symbols", symbols);
@@ -350,8 +349,8 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doQuotes(...)"
-                    + " exception user =" + userID + ", symbols=" + symbols, e);
+            throw new RuntimeException(
+                    "TradeServletAction.doQuotes(...)" + " exception user =" + userID + ", symbols=" + symbols, e);
         }
     }
 
@@ -360,26 +359,32 @@ public class TradeAction extends TradeJPADirect {
      * address, email, etc. Dispatch to the Trade Home JSP for display
      *
      */
-    void doRegister(StringBuilder sb, String userID, String passwd,
-            String cpasswd, String fullname, String ccn,
-            String openBalanceString, String email, String address)
+    void doRegister(
+            StringBuilder sb,
+            String userID,
+            String passwd,
+            String cpasswd,
+            String fullname,
+            String ccn,
+            String openBalanceString,
+            String email,
+            String address)
             throws RuntimeException, IOException {
         String results = "";
         setAttribute(sb, "Page", "Register");
         try {
             // Validate user passwords match and are at least 1 char in length
             if ((passwd.equals(cpasswd)) && (passwd.length() >= 1)) {
-                AccountDataBean accountData = register(userID, passwd,
-                        fullname, address, email, ccn, new BigDecimal(
-                                openBalanceString));
+                AccountDataBean accountData =
+                        register(userID, passwd, fullname, address, email, ccn, new BigDecimal(openBalanceString));
                 if (accountData == null) {
                     results = "Registration operation failed;";
                     setAttribute(sb, "results", results);
                     // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.REGISTER_PAGE));
                 } else {
                     doLogin(sb, userID, passwd);
-                    results = "Registration operation succeeded;  Account "
-                            + accountData.getAccountID() + " has been created.";
+                    results = "Registration operation succeeded;  Account " + accountData.getAccountID()
+                            + " has been created.";
                     setAttribute(sb, "results", results);
                 }
             } else {
@@ -393,8 +398,7 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doRegister(...)"
-                    + " exception user =" + userID, e);
+            throw new RuntimeException("TradeServletAction.doRegister(...)" + " exception user =" + userID, e);
         }
     }
 
@@ -403,8 +407,7 @@ public class TradeAction extends TradeJPADirect {
      * the Trade Portfolio JSP for display
      *
      */
-    void doSell(StringBuilder sb, String userID, Integer holdingID)
-            throws RuntimeException, IOException {
+    void doSell(StringBuilder sb, String userID, Integer holdingID) throws RuntimeException, IOException {
         String results = "";
         setAttribute(sb, "Page", "Sell");
         try {
@@ -413,7 +416,7 @@ public class TradeAction extends TradeJPADirect {
             setAttribute(sb, "orderData", orderData);
             setAttribute(sb, "results", results);
         } catch (java.lang.IllegalArgumentException e) { // this is a user
-                                                            // error so I will
+            // error so I will
             // just log the exception and then later on I will redisplay the
             // portfolio page
             // because this is just a user exception
@@ -421,15 +424,16 @@ public class TradeAction extends TradeJPADirect {
         } catch (Exception e) {
             // log the exception with error page
             setAttribute(sb, "Exception", e);
-            throw new RuntimeException("TradeServletAction.doSell(...)"
-                    + " exception selling holding " + holdingID + " for user ="
-                    + userID, e);
+            throw new RuntimeException(
+                    "TradeServletAction.doSell(...)"
+                            + " exception selling holding " + holdingID + " for user ="
+                            + userID,
+                    e);
         }
         // requestDispatch(ctx, req, resp, userID, TradeConfig.getPage(TradeConfig.ORDER_PAGE));
     }
 
-    void doWelcome(StringBuilder sb, String status) throws RuntimeException,
-            IOException {
+    void doWelcome(StringBuilder sb, String status) throws RuntimeException, IOException {
         setAttribute(sb, "Page", "Welcome");
         setAttribute(sb, "results", status);
         // requestDispatch(ctx, req, resp, null, TradeConfig.getPage(TradeConfig.WELCOME_PAGE));
@@ -460,4 +464,3 @@ public class TradeAction extends TradeJPADirect {
         }
     }
 }
-

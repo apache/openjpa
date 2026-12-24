@@ -28,20 +28,24 @@ import org.apache.openjpa.lib.conf.IntValue;
  *
  * @author Abe White
  */
-public class FetchModeValue
-    extends IntValue {
+public class FetchModeValue extends IntValue {
 
     public static final String EAGER_NONE = "none";
     public static final String EAGER_JOIN = "join";
     public static final String EAGER_PARALLEL = "parallel";
 
-    private static String[] ALIASES = new String[]{
-        EAGER_PARALLEL, String.valueOf(EagerFetchModes.EAGER_PARALLEL),
-        EAGER_JOIN, String.valueOf(EagerFetchModes.EAGER_JOIN),
-        EAGER_NONE, String.valueOf(EagerFetchModes.EAGER_NONE),
+    private static String[] ALIASES = new String[] {
+        EAGER_PARALLEL,
+        String.valueOf(EagerFetchModes.EAGER_PARALLEL),
+        EAGER_JOIN,
+        String.valueOf(EagerFetchModes.EAGER_JOIN),
+        EAGER_NONE,
+        String.valueOf(EagerFetchModes.EAGER_NONE),
         // deprecated
-        "multiple", String.valueOf(EagerFetchModes.EAGER_PARALLEL),
-        "single", String.valueOf(EagerFetchModes.EAGER_JOIN),
+        "multiple",
+        String.valueOf(EagerFetchModes.EAGER_PARALLEL),
+        "single",
+        String.valueOf(EagerFetchModes.EAGER_JOIN),
     };
 
     public FetchModeValue(String prop) {

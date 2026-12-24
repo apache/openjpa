@@ -85,7 +85,7 @@ class TestNumericLiterals extends SingleEMFTestCase {
     @Test
     void arithmeticTypes() {
         Object[] row = single("SELECT n.intA * 1.5, n.intA - 1.5BD, n.intA + 1BI, n.decA * 2.0, "
-            + "n.decA * 2BD, n.intA * 0.5F, n.longA + 1BI FROM SignedOperands n WHERE n.id = 1");
+                + "n.decA * 2BD, n.intA * 0.5F, n.longA + 1BI FROM SignedOperands n WHERE n.id = 1");
         assertValue(10.5d, row[0]);
         assertDecimal(new BigDecimal("5.5"), row[1]);
         assertValue(BigInteger.valueOf(8), row[2]);
@@ -108,40 +108,52 @@ class TestNumericLiterals extends SingleEMFTestCase {
     @Test
     void inMemory() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<?> candidates = em.createQuery("SELECT n FROM SignedOperands n").getResultList();
-            Object[] row = (Object[]) query(em, candidates, "SELECT n.intA * 1.5, n.intA - 1.5BD, "
-                + "n.intA + 1BI, n.decA * 2.0 FROM SignedOperands n WHERE n.id = 1").getSingleResult();
+            List<?> candidates =
+                    em.createQuery("SELECT n FROM SignedOperands n").getResultList();
+            Object[] row = (Object[]) query(
+                            em,
+                            candidates,
+                            "SELECT n.intA * 1.5, n.intA - 1.5BD, "
+                                    + "n.intA + 1BI, n.decA * 2.0 FROM SignedOperands n WHERE n.id = 1")
+                    .getSingleResult();
             assertValue(10.5d, row[0]);
             assertDecimal(new BigDecimal("5.5"), row[1]);
             assertValue(BigInteger.valueOf(8), row[2]);
             assertDecimal(new BigDecimal("51"), row[3]);
-            assertEquals(List.of(1L), query(em, candidates,
-                "SELECT n.id FROM SignedOperands n WHERE n.intA < 10BI AND n.decA > 20.5BD").getResultList());
+            assertEquals(
+                    List.of(1L),
+                    query(em, candidates, "SELECT n.id FROM SignedOperands n WHERE n.intA < 10BI AND n.decA > 20.5BD")
+                            .getResultList());
         }
     }
 
     @Test
     void invalidSuffixes() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(ArgumentException.class, () -> em.createQuery(
-                "SELECT n.id FROM SignedOperands n WHERE n.intA < 1.5BI").getResultList());
-            assertThrows(ArgumentException.class, () -> em.createQuery(
-                "SELECT n.id FROM SignedOperands n WHERE n.intA < ?1BI").getResultList());
+            assertThrows(
+                    ArgumentException.class,
+                    () -> em.createQuery("SELECT n.id FROM SignedOperands n WHERE n.intA < 1.5BI")
+                            .getResultList());
+            assertThrows(
+                    ArgumentException.class,
+                    () -> em.createQuery("SELECT n.id FROM SignedOperands n WHERE n.intA < ?1BI")
+                            .getResultList());
         }
     }
 
     @Test
     void decimalLiteralsAsBigDecimalWithCompatibilityOption() {
-        try (OpenJPAEntityManagerFactorySPI other = createEMF(SignedOperands.class,
-            "openjpa.Compatibility", "DecimalLiteralsAsBigDecimal=true");
-            EntityManager em = other.createEntityManager()) {
+        try (OpenJPAEntityManagerFactorySPI other =
+                        createEMF(SignedOperands.class, "openjpa.Compatibility", "DecimalLiteralsAsBigDecimal=true");
+                EntityManager em = other.createEntityManager()) {
             assertValue(new BigDecimal("1.5"), literal(em, "1.5"));
             assertValue(new BigDecimal("-1.5"), literal(em, "-1.5D"));
             assertValue(new BigDecimal("1.5"), literal(em, "1.5F"));
             assertValue(new BigDecimal("1.5"), literal(em, "1.5BD"));
             assertValue(10, literal(em, "10"));
-            Object[] row = (Object[]) em.createQuery("SELECT n.intA * 1.5, n.intA + 1BI FROM SignedOperands n "
-                + "WHERE n.id = 1").getSingleResult();
+            Object[] row = (Object[])
+                    em.createQuery("SELECT n.intA * 1.5, n.intA + 1BI FROM SignedOperands n " + "WHERE n.id = 1")
+                            .getSingleResult();
             assertDecimal(new BigDecimal("10.5"), row[0]);
             assertValue(BigInteger.valueOf(8), row[1]);
         }
@@ -163,14 +175,16 @@ class TestNumericLiterals extends SingleEMFTestCase {
      * Return the value of the given literal, evaluated in memory.
      */
     private static Object literal(EntityManager em, String literal) {
-        List<?> candidates = em.createQuery("SELECT n FROM SignedOperands n WHERE n.id = 1").getResultList();
-        return query(em, candidates, "SELECT " + literal + " FROM SignedOperands n").getSingleResult();
+        List<?> candidates =
+                em.createQuery("SELECT n FROM SignedOperands n WHERE n.id = 1").getResultList();
+        return query(em, candidates, "SELECT " + literal + " FROM SignedOperands n")
+                .getSingleResult();
     }
 
-    private static org.apache.openjpa.persistence.QueryImpl<?> query(EntityManager em,
-        List<?> candidates, String jpql) {
+    private static org.apache.openjpa.persistence.QueryImpl<?> query(
+            EntityManager em, List<?> candidates, String jpql) {
         org.apache.openjpa.persistence.QueryImpl<?> q =
-            (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
+                (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
         ((QueryImpl) q.getDelegate()).setCandidateCollection(candidates);
         return q;
     }

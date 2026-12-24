@@ -24,64 +24,63 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-class BinaryExpressionPredicate extends AbstractVisitable
-    implements Predicate, Visitable {
-	
+class BinaryExpressionPredicate extends AbstractVisitable implements Predicate, Visitable {
+
     private static final long serialVersionUID = 1L;
     protected final Expression _e1;
-	protected final Expression _e2;
-	protected final BinaryConditionalOperator   _op;
-	private final BinaryConditionalOperator   _nop;
-	private static final StringBuffer SPACE = new StringBuffer(" ");
+    protected final Expression _e2;
+    protected final BinaryConditionalOperator _op;
+    private final BinaryConditionalOperator _nop;
+    private static final StringBuffer SPACE = new StringBuffer(" ");
 
-	BinaryExpressionPredicate(Expression e1, BinaryConditionalOperator op,
-		BinaryConditionalOperator nop, Expression e2) {
-		_e1 = e1;
-		_e2 = e2;
-		_op = op;
-		_nop = nop;
-	}
+    BinaryExpressionPredicate(
+            Expression e1, BinaryConditionalOperator op, BinaryConditionalOperator nop, Expression e2) {
+        _e1 = e1;
+        _e2 = e2;
+        _op = op;
+        _nop = nop;
+    }
 
-	public final Expression getOperand() {
-		return _e1;
-	}
+    public final Expression getOperand() {
+        return _e1;
+    }
 
-	public final Expression getOperand2() {
-		return _e2;
-	}
+    public final Expression getOperand2() {
+        return _e2;
+    }
 
-	public final BinaryConditionalOperator getOperator() {
-		return _op;
-	}
+    public final BinaryConditionalOperator getOperator() {
+        return _op;
+    }
 
-	@Override
+    @Override
     public Predicate and(Predicate predicate) {
-		return new AndPredicate(this, predicate);
-	}
+        return new AndPredicate(this, predicate);
+    }
 
-	@Override
+    @Override
     public Predicate or(Predicate predicate) {
-		return new OrPredicate(this, predicate);
-	}
+        return new OrPredicate(this, predicate);
+    }
 
-	@Override
+    @Override
     public Predicate not() {
-		if (  _nop == null)
+        if (_nop == null) {
             throw new UnsupportedOperationException(this.toString());
-		return new BinaryExpressionPredicate(_e1, _nop, _op, _e2);
-	}
+        }
+        return new BinaryExpressionPredicate(_e1, _nop, _op, _e2);
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		return asExpression((Visitable)_e1, ctx)
-		     + SPACE + _op + SPACE
-		     + asExpression((Visitable)_e2, ctx);
-	}
+        return asExpression((Visitable) _e1, ctx) + SPACE + _op + SPACE + asExpression((Visitable) _e2, ctx);
+    }
 
-	String asExpression(Visitable v, AliasContext ctx) {
-		String result = v.asExpression(ctx);
-		if (v instanceof QueryDefinitionImpl)
-		    return "(" + result + ")";
-		return result;
-	}
+    String asExpression(Visitable v, AliasContext ctx) {
+        String result = v.asExpression(ctx);
+        if (v instanceof QueryDefinitionImpl) {
+            return "(" + result + ")";
+        }
+        return result;
+    }
 }

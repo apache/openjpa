@@ -28,9 +28,9 @@ import jakarta.persistence.TemporalType;
 
 @Entity
 public class TimeEntity {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
     String name;
 
@@ -54,8 +54,7 @@ public class TimeEntity {
     @Temporal(TemporalType.DATE)
     private java.util.Date udate2SDate;
 
-    public TimeEntity() {
-    }
+    public TimeEntity() {}
 
     public TimeEntity(int id, String name, int value) {
         this.id = id;

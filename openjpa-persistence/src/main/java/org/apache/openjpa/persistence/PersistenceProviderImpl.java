@@ -18,6 +18,24 @@
  */
 package org.apache.openjpa.persistence;
 
+import java.lang.instrument.ClassFileTransformer;
+import java.lang.instrument.IllegalClassFormatException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.security.ProtectionDomain;
+import java.util.HashMap;
+import java.util.Map;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.PersistenceConfiguration;
+import jakarta.persistence.spi.ClassTransformer;
+import jakarta.persistence.spi.LoadState;
+import jakarta.persistence.spi.PersistenceProvider;
+import jakarta.persistence.spi.PersistenceUnitInfo;
+import jakarta.persistence.spi.ProviderUtil;
+import jakarta.persistence.spi.TransformerException;
+
 import org.apache.openjpa.conf.BrokerValue;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.conf.OpenJPAConfigurationImpl;
@@ -40,25 +58,6 @@ import org.apache.openjpa.persistence.osgi.BundleUtils;
 import org.apache.openjpa.persistence.validation.ValidationUtils;
 import org.apache.openjpa.util.ClassResolver;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
-import jakarta.persistence.PersistenceConfiguration;
-import jakarta.persistence.spi.ClassTransformer;
-import jakarta.persistence.spi.LoadState;
-import jakarta.persistence.spi.PersistenceProvider;
-import jakarta.persistence.spi.PersistenceUnitInfo;
-import jakarta.persistence.spi.ProviderUtil;
-import jakarta.persistence.spi.TransformerException;
-
-import java.lang.instrument.ClassFileTransformer;
-import java.lang.instrument.IllegalClassFormatException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.security.ProtectionDomain;
-import java.util.HashMap;
-import java.util.Map;
-
-
 /**
  * Bootstrapping class that allows the creation of a stand-alone
  * {@link EntityManager}.
@@ -66,8 +65,7 @@ import java.util.Map;
  * @see jakarta.persistence.Persistence#createEntityManagerFactory(String,Map)
  * @published
  */
-public class PersistenceProviderImpl
-    implements PersistenceProvider, ProviderUtil {
+public class PersistenceProviderImpl implements PersistenceProvider, ProviderUtil {
 
     static final String CLASS_TRANSFORMER_OPTIONS = "ClassTransformerOptions";
     private static final String EMF_POOL = "EntityManagerFactoryPool";
@@ -99,7 +97,7 @@ public class PersistenceProviderImpl
             OpenJPAConfiguration conf = factory.getConfiguration();
             conf.setUserClassLoader(BundleUtils.getBundleClassLoader());
             _log = conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-            pd.checkPuNameCollisions(_log,name);
+            pd.checkPuNameCollisions(_log, name);
 
             // add enhancer
             loadAgent(factory);
@@ -138,23 +136,23 @@ public class PersistenceProviderImpl
         }
     }
 
-    private BrokerFactory getBrokerFactory(ConfigurationProvider cp,
-        Object poolValue, ClassLoader loader) {
+    private BrokerFactory getBrokerFactory(ConfigurationProvider cp, Object poolValue, ClassLoader loader) {
         // handle "true" and "false"
         if (poolValue instanceof String
-            && ("true".equalsIgnoreCase((String) poolValue)
-                || "false".equalsIgnoreCase((String) poolValue)))
+                && ("true".equalsIgnoreCase((String) poolValue) || "false".equalsIgnoreCase((String) poolValue))) {
             poolValue = Boolean.valueOf((String) poolValue);
+        }
 
         if (poolValue != null && !(poolValue instanceof Boolean)) {
             // we only support boolean settings for this option currently.
             throw new IllegalArgumentException(poolValue.toString());
         }
 
-        if (poolValue == null || !(Boolean) poolValue)
+        if (poolValue == null || !(Boolean) poolValue) {
             return Bootstrap.newBrokerFactory(cp, loader);
-        else
+        } else {
             return Bootstrap.getBrokerFactory(cp, loader);
+        }
     }
 
     @Override
@@ -162,30 +160,31 @@ public class PersistenceProviderImpl
         return createEntityManagerFactory(name, null, m);
     }
 
-	/**
-	 * @since 4.2.0
-	 */
-	@Override
-	public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration config) {
-		return createContainerEntityManagerFactory(PersistenceUnitInfoImpl.convert(config),
-				PersistenceUnitInfoImpl.toProperties(config));
-	}
+    /**
+     * @since 4.2.0
+     */
+    @Override
+    public EntityManagerFactory createEntityManagerFactory(PersistenceConfiguration config) {
+        return createContainerEntityManagerFactory(
+                PersistenceUnitInfoImpl.convert(config), PersistenceUnitInfoImpl.toProperties(config));
+    }
 
-	@Override
+    @Override
     public OpenJPAEntityManagerFactory createContainerEntityManagerFactory(PersistenceUnitInfo pui, Map m) {
         PersistenceProductDerivation pd = new PersistenceProductDerivation();
         try {
             Object poolValue = Configurations.removeProperty(EMF_POOL, m);
             ConfigurationProvider cp = pd.load(pui, m);
-            if (cp == null)
+            if (cp == null) {
                 return null;
+            }
 
             // add enhancer
             Exception transformerException = null;
             String ctOpts = (String) Configurations.getProperty(CLASS_TRANSFORMER_OPTIONS, pui.getProperties());
             try {
-                pui.addTransformer(new ClassTransformerImpl(cp, ctOpts,
-                    pui.getNewTempClassLoader(), newConfigurationImpl()));
+                pui.addTransformer(
+                        new ClassTransformerImpl(cp, ctOpts, pui.getNewTempClassLoader(), newConfigurationImpl()));
             } catch (Exception e) {
                 // fail gracefully
                 transformerException = e;
@@ -197,7 +196,6 @@ public class PersistenceProviderImpl
             if (!Configurations.containsProperty(BrokerValue.KEY, cp.getProperties())) {
                 cp.addProperty("openjpa." + BrokerValue.KEY, getDefaultBrokerAlias());
             }
-
 
             ClassLoader loader = pui.getClassLoader();
             if (BundleUtils.runningUnderOSGi()) {
@@ -220,7 +218,7 @@ public class PersistenceProviderImpl
 
             if (conf.getConnectionRetainModeConstant() == ConnectionRetainModes.CONN_RETAIN_ALWAYS) {
                 // warn about container managed EMs holding on to connections.
-                _log.warn(_loc.get("cm-retain-always",conf.getId()));
+                _log.warn(_loc.get("cm-retain-always", conf.getId()));
             }
 
             // Create appropriate LifecycleEventManager
@@ -300,7 +298,6 @@ public class PersistenceProviderImpl
 
         // no provider specified
         return true;
-
     }
 
     private Object synchronizeMappings(final OpenJPAEntityManagerFactory factory) {
@@ -311,12 +308,13 @@ public class PersistenceProviderImpl
                 throw new IllegalArgumentException("expected AbstractBrokerFactory but got " + brokerFactory);
             }
             try {
-                final Method synchronizeMappings = brokerFactory.getClass()
-                        .getDeclaredMethod("synchronizeMappings", ClassLoader.class);
+                final Method synchronizeMappings =
+                        brokerFactory.getClass().getDeclaredMethod("synchronizeMappings", ClassLoader.class);
                 if (!synchronizeMappings.isAccessible()) {
                     synchronizeMappings.setAccessible(true);
                 }
-                return synchronizeMappings.invoke(brokerFactory, Thread.currentThread().getContextClassLoader());
+                return synchronizeMappings.invoke(
+                        brokerFactory, Thread.currentThread().getContextClassLoader());
             } catch (final NoSuchMethodException | IllegalAccessException e) {
                 throw new IllegalStateException(e);
             } catch (final InvocationTargetException e) {
@@ -334,10 +332,10 @@ public class PersistenceProviderImpl
     public void setPersistenceEnvironmentInfo(OpenJPAConfiguration conf, PersistenceUnitInfo pui) {
         // OPENJPA-1460 Fix scope visibility of orm.xml when it is packaged in both ear file and war file
         if (conf instanceof OpenJPAConfigurationImpl) {
-            Map<String, Object> peMap =((OpenJPAConfigurationImpl)conf).getPersistenceEnvironment();
+            Map<String, Object> peMap = ((OpenJPAConfigurationImpl) conf).getPersistenceEnvironment();
             if (peMap == null) {
                 peMap = new HashMap<>();
-                ((OpenJPAConfigurationImpl)conf).setPersistenceEnvironment(peMap);
+                ((OpenJPAConfigurationImpl) conf).setPersistenceEnvironment(peMap);
             }
             peMap.put(AbstractCFMetaDataFactory.PERSISTENCE_UNIT_ROOT_URL, pui.getPersistenceUnitRootUrl());
             peMap.put(AbstractCFMetaDataFactory.MAPPING_FILE_NAMES, pui.getMappingFileNames());
@@ -376,13 +374,12 @@ public class PersistenceProviderImpl
     /**
      * Java EE 5 class transformer.
      */
-    private static class ClassTransformerImpl
-        implements ClassTransformer {
+    private static class ClassTransformerImpl implements ClassTransformer {
 
         private final ClassFileTransformer _trans;
 
-        private ClassTransformerImpl(ConfigurationProvider cp, String props,
-            final ClassLoader tmpLoader, OpenJPAConfiguration conf) {
+        private ClassTransformerImpl(
+                ConfigurationProvider cp, String props, final ClassLoader tmpLoader, OpenJPAConfiguration conf) {
             cp.setInto(conf);
             // use the temporary loader for everything
             conf.setClassResolver(new ClassResolver() {
@@ -395,17 +392,16 @@ public class PersistenceProviderImpl
 
             MetaDataRepository repos = conf.getMetaDataRepositoryInstance();
             repos.setResolve(MetaDataModes.MODE_MAPPING, false);
-            _trans = PCClassFileTransformer.newInstance(repos,
-                Configurations.parseProperties(props), tmpLoader);
+            _trans = PCClassFileTransformer.newInstance(repos, Configurations.parseProperties(props), tmpLoader);
         }
 
         @Override
-        public byte[] transform(ClassLoader cl, String name, Class<?> previousVersion, ProtectionDomain pd, byte[] bytes)
+        public byte[] transform(
+                ClassLoader cl, String name, Class<?> previousVersion, ProtectionDomain pd, byte[] bytes)
                 throws TransformerException {
             try {
                 return _trans.transform(cl, name, previousVersion, pd, bytes);
-            }
-            catch (IllegalClassFormatException e) {
+            } catch (IllegalClassFormatException e) {
                 throw new TransformerException(e);
             }
         }
@@ -420,7 +416,7 @@ public class PersistenceProviderImpl
 
         if (conf.getDynamicEnhancementAgent()) {
             boolean res = PCEnhancerAgent.loadDynamicAgent(log);
-            if (log.isInfoEnabled() && res){
+            if (log.isInfoEnabled() && res) {
                 log.info(_loc.get("dynamic-agent"));
             }
         }
@@ -436,8 +432,7 @@ public class PersistenceProviderImpl
         OpenJPAConfiguration conf = factory.getConfiguration();
         Log log = conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
 
-        if ((ValidationUtils.setupValidation(conf)) &&
-                log.isInfoEnabled()) {
+        if ((ValidationUtils.setupValidation(conf)) && log.isInfoEnabled()) {
             log.info(_loc.get("vlem-creation-info"));
         }
     }
@@ -500,5 +495,4 @@ public class PersistenceProviderImpl
 
         return OpenJPAPersistenceUtil.isLoaded(obj, attr);
     }
-
 }

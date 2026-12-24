@@ -39,9 +39,7 @@ class TestMixedAccessRuntime extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedMixedAccessEntity.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(DROP_TABLES, UnenhancedMixedAccessEntity.class, "openjpa.RuntimeUnenhancedClasses", "supported");
     }
 
     /**
@@ -72,8 +70,7 @@ class TestMixedAccessRuntime extends SingleEMFTestCase {
         em.clear();
 
         em.getTransaction().begin();
-        UnenhancedMixedAccessEntity found =
-            em.find(UnenhancedMixedAccessEntity.class, 1);
+        UnenhancedMixedAccessEntity found = em.find(UnenhancedMixedAccessEntity.class, 1);
         assertNotNull(found, "Entity should be found");
         assertEquals("test", found.getStrData());
         assertEquals(42, found.getIntData());

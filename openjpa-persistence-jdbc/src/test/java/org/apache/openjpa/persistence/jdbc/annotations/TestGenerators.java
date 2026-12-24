@@ -42,18 +42,16 @@ class TestGenerators extends SingleEMFTestCase {
     Log _log;
 
     @BeforeEach
-    public void setUp()
-        throws Exception {
+    public void setUp() throws Exception {
         setUp(Generator.class, CLEAR_TABLES);
         _log = emf.getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
     }
 
     @Test
     void get() {
-        if (!PersistenceCapable.class.isAssignableFrom(Generator.class)
-            && !ClassRedefiner.canRedefineClasses(_log))
-            fail("This test requires a higher level of enhancement than"
-                + " is available in the current environment.");
+        if (!PersistenceCapable.class.isAssignableFrom(Generator.class) && !ClassRedefiner.canRedefineClasses(_log)) {
+            fail("This test requires a higher level of enhancement than" + " is available in the current environment.");
+        }
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -94,10 +92,10 @@ class TestGenerators extends SingleEMFTestCase {
 
     private void assertNew() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select g from Generator g where "
-            + "g.stringField = 'foo'");
-        for (Object o : q.getResultList())
+        Query q = em.createQuery("select g from Generator g where " + "g.stringField = 'foo'");
+        for (Object o : q.getResultList()) {
             assertPks((Generator) o);
+        }
         em.close();
     }
 

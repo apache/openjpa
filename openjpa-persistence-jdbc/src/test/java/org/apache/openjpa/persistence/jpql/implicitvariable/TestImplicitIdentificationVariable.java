@@ -39,8 +39,7 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, ImplicitVarEmployee.class,
-            ImplicitVarDepartment.class, ImplicitVarAddress.class);
+        setUp(CLEAR_TABLES, ImplicitVarEmployee.class, ImplicitVarDepartment.class, ImplicitVarAddress.class);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             ImplicitVarDepartment rd = new ImplicitVarDepartment(1, "Research");
@@ -48,12 +47,9 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
             em.persist(rd);
             em.persist(sales);
             em.persist(new ImplicitVarDepartment(3, "Legal"));
-            em.persist(new ImplicitVarEmployee(1, "Smith", 100, rd,
-                new ImplicitVarAddress("Berlin")));
-            em.persist(new ImplicitVarEmployee(2, "Jones", 200, rd,
-                new ImplicitVarAddress("Paris")));
-            em.persist(new ImplicitVarEmployee(3, "Brown", 300, sales,
-                new ImplicitVarAddress("Berlin")));
+            em.persist(new ImplicitVarEmployee(1, "Smith", 100, rd, new ImplicitVarAddress("Berlin")));
+            em.persist(new ImplicitVarEmployee(2, "Jones", 200, rd, new ImplicitVarAddress("Paris")));
+            em.persist(new ImplicitVarEmployee(3, "Brown", 300, sales, new ImplicitVarAddress("Berlin")));
             em.getTransaction().commit();
         }
     }
@@ -62,8 +58,8 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     void testUnqualifiedFieldInSelectAndWhere() {
         try (EntityManager em = emf.createEntityManager()) {
             List<Integer> r = em.createQuery(
-                "SELECT salary FROM ImplicitVarEmployee WHERE name = 'Smith'",
-                Integer.class).getResultList();
+                            "SELECT salary FROM ImplicitVarEmployee WHERE name = 'Smith'", Integer.class)
+                    .getResultList();
             assertEquals(List.of(100), r);
         }
     }
@@ -73,8 +69,7 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> r = em.createQuery("""
                 SELECT name FROM ImplicitVarEmployee
-                WHERE department.name = 'Research' ORDER BY name""",
-                String.class).getResultList();
+                WHERE department.name = 'Research' ORDER BY name""", String.class).getResultList();
             assertEquals(List.of("Jones", "Smith"), r);
         }
     }
@@ -84,8 +79,7 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             List<String> r = em.createQuery("""
                 SELECT name FROM ImplicitVarEmployee
-                WHERE address.city = 'Berlin' ORDER BY salary DESC""",
-                String.class).getResultList();
+                WHERE address.city = 'Berlin' ORDER BY salary DESC""", String.class).getResultList();
             assertEquals(List.of("Brown", "Smith"), r);
         }
     }
@@ -93,10 +87,10 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     @Test
     void testUnqualifiedAndQualifiedPathsMixed() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<String> r = em.createQuery("""
+            List<String> r =
+                    em.createQuery("""
                 SELECT this.name FROM ImplicitVarEmployee
-                WHERE salary > :min AND this.department.name = 'Research'""",
-                String.class).setParameter("min", 150).getResultList();
+                WHERE salary > :min AND this.department.name = 'Research'""", String.class).setParameter("min", 150).getResultList();
             assertEquals(List.of("Jones"), r);
         }
     }
@@ -106,8 +100,7 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             List<Object[]> r = em.createQuery("""
                 SELECT department.name, SUM(salary) FROM ImplicitVarEmployee
-                GROUP BY department.name ORDER BY department.name""",
-                Object[].class).getResultList();
+                GROUP BY department.name ORDER BY department.name""", Object[].class).getResultList();
             assertEquals(2, r.size());
             assertEquals("Research", r.get(0)[0]);
             assertEquals(300L, ((Number) r.get(0)[1]).longValue());
@@ -120,8 +113,8 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     void testResultVariableInOrderBy() {
         try (EntityManager em = emf.createEntityManager()) {
             List<Integer> r = em.createQuery(
-                "SELECT salary AS s FROM ImplicitVarEmployee ORDER BY s DESC",
-                Integer.class).getResultList();
+                            "SELECT salary AS s FROM ImplicitVarEmployee ORDER BY s DESC", Integer.class)
+                    .getResultList();
             assertEquals(List.of(300, 200, 100), r);
         }
     }
@@ -144,9 +137,8 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     void testUnqualifiedFieldsInUpdateWithoutWhere() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            int n = em.createQuery(
-                "UPDATE ImplicitVarEmployee SET salary = 10, name = 'X'")
-                .executeUpdate();
+            int n = em.createQuery("UPDATE ImplicitVarEmployee SET salary = 10, name = 'X'")
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(3, n);
         }
@@ -158,14 +150,14 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     void testUnqualifiedFieldInDelete() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            int n = em.createQuery(
-                "DELETE FROM ImplicitVarEmployee WHERE address.city = 'Paris'")
-                .executeUpdate();
+            int n = em.createQuery("DELETE FROM ImplicitVarEmployee WHERE address.city = 'Paris'")
+                    .executeUpdate();
             em.getTransaction().commit();
             assertEquals(1, n);
-            assertEquals(2L, em.createQuery(
-                "SELECT COUNT(this) FROM ImplicitVarEmployee", Long.class)
-                .getSingleResult());
+            assertEquals(
+                    2L,
+                    em.createQuery("SELECT COUNT(this) FROM ImplicitVarEmployee", Long.class)
+                            .getSingleResult());
         }
     }
 
@@ -175,45 +167,48 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
             List<String> r = em.createQuery("""
                 SELECT name FROM ImplicitVarEmployee
                 WHERE salary IN (100, 300) AND department IS NOT NULL
-                AND name NOT IN ('Jones') ORDER BY name""",
-                String.class).getResultList();
+                AND name NOT IN ('Jones') ORDER BY name""", String.class).getResultList();
             assertEquals(List.of("Brown", "Smith"), r);
 
             assertEquals(0L, em.createQuery("""
                 SELECT COUNT(this) FROM ImplicitVarEmployee
-                WHERE department IS NULL OR name IS NULL""", Long.class)
-                .getSingleResult());
+                WHERE department IS NULL OR name IS NULL""", Long.class).getSingleResult());
         }
     }
 
     @Test
     void testUnqualifiedCollectionInSizeIsEmptyAndMemberOf() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of("Research"), em.createQuery(
-                "SELECT name FROM ImplicitVarDepartment WHERE SIZE(employees) = 2",
-                String.class).getResultList());
-            assertEquals(List.of("Legal"), em.createQuery(
-                "SELECT name FROM ImplicitVarDepartment WHERE employees IS EMPTY",
-                String.class).getResultList());
+            assertEquals(
+                    List.of("Research"),
+                    em.createQuery("SELECT name FROM ImplicitVarDepartment WHERE SIZE(employees) = 2", String.class)
+                            .getResultList());
+            assertEquals(
+                    List.of("Legal"),
+                    em.createQuery("SELECT name FROM ImplicitVarDepartment WHERE employees IS EMPTY", String.class)
+                            .getResultList());
 
             ImplicitVarEmployee brown = em.find(ImplicitVarEmployee.class, 3);
-            assertEquals(List.of("Sales"), em.createQuery("""
+            assertEquals(
+                    List.of("Sales"),
+                    em.createQuery("""
                 SELECT name FROM ImplicitVarDepartment
-                WHERE :e MEMBER OF employees""", String.class)
-                .setParameter("e", brown).getResultList());
+                WHERE :e MEMBER OF employees""", String.class).setParameter("e", brown).getResultList());
         }
     }
 
     @Test
     void testUnqualifiedFieldNamedLikeIdOrVersionFunction() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(List.of(1, 2, 3), em.createQuery(
-                "SELECT id FROM ImplicitVarEmployee ORDER BY id",
-                Integer.class).getResultList());
-            assertEquals(List.of("Jones"), em.createQuery("""
+            assertEquals(
+                    List.of(1, 2, 3),
+                    em.createQuery("SELECT id FROM ImplicitVarEmployee ORDER BY id", Integer.class)
+                            .getResultList());
+            assertEquals(
+                    List.of("Jones"),
+                    em.createQuery("""
                 SELECT name FROM ImplicitVarEmployee
-                WHERE id = :id AND ID(this) = :id AND version > 0""",
-                String.class).setParameter("id", 2).getResultList());
+                WHERE id = :id AND ID(this) = :id AND version > 0""", String.class).setParameter("id", 2).getResultList());
 
             em.getTransaction().begin();
             int n = em.createQuery("""
@@ -233,8 +228,7 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
             List<String> r = em.createQuery("""
                 SELECT name FROM ImplicitVarEmployee
                 WHERE EXISTS (SELECT d FROM ImplicitVarDepartment d
-                    WHERE d = department AND d.name = 'Sales')""",
-                String.class).getResultList();
+                    WHERE d = department AND d.name = 'Sales')""", String.class).getResultList();
             assertEquals(List.of("Brown"), r);
         }
     }
@@ -242,9 +236,10 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     @Test
     void testUnqualifiedFieldWithExplicitVariableFails() {
         try (EntityManager em = emf.createEntityManager()) {
-            assertThrows(IllegalArgumentException.class, () -> em.createQuery(
-                "SELECT e.name FROM ImplicitVarEmployee e WHERE salary = 100")
-                .getResultList());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.createQuery("SELECT e.name FROM ImplicitVarEmployee e WHERE salary = 100")
+                            .getResultList());
         }
     }
 
@@ -252,17 +247,17 @@ class TestImplicitIdentificationVariable extends SingleEMFTestCase {
     void testUnqualifiedFieldInUpdateWithExplicitVariableFails() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertThrows(IllegalArgumentException.class, () -> em.createQuery(
-                "UPDATE ImplicitVarEmployee e SET salary = 10")
-                .executeUpdate());
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> em.createQuery("UPDATE ImplicitVarEmployee e SET salary = 10")
+                            .executeUpdate());
             em.getTransaction().rollback();
         }
     }
 
     private void assertSalary(int id, int salary) {
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(salary,
-                em.find(ImplicitVarEmployee.class, id).getSalary());
+            assertEquals(salary, em.find(ImplicitVarEmployee.class, id).getSalary());
         }
     }
 }

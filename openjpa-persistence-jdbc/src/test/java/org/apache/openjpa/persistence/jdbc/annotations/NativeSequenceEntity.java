@@ -28,16 +28,15 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="NativeSeqEnt")
+@Table(name = "NativeSeqEnt")
 public class NativeSequenceEntity {
 
     public static final String SEQ_NAME = "SCHEMASEQ";
     public static final String SCHEMA_NAME = "SEQSCHEMA";
 
     @Id
-    @SequenceGenerator(name="seq_with_schema", sequenceName=SEQ_NAME,
-            schema=SCHEMA_NAME, initialValue=10)
-    @GeneratedValue(strategy=SEQUENCE, generator="seq_with_schema")
+    @SequenceGenerator(name = "seq_with_schema", sequenceName = SEQ_NAME, schema = SCHEMA_NAME, initialValue = 10)
+    @GeneratedValue(strategy = SEQUENCE, generator = "seq_with_schema")
     private int id;
 
     @Basic

@@ -37,10 +37,12 @@ class TestUnenhancedCascadeMx1 extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "supported",
-            UnenhancedCascadeA.class,
-            UnenhancedCascadeB.class,
-            CLEAR_TABLES);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                UnenhancedCascadeA.class,
+                UnenhancedCascadeB.class,
+                CLEAR_TABLES);
     }
 
     /**
@@ -53,8 +55,7 @@ class TestUnenhancedCascadeMx1 extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         UnenhancedCascadeA aRef = new UnenhancedCascadeA("2", "bean2", 2);
-        UnenhancedCascadeB b1 =
-            new UnenhancedCascadeB("2", "b2", 2, aRef);
+        UnenhancedCascadeB b1 = new UnenhancedCascadeB("2", "b2", 2, aRef);
         em.persist(b1);
         em.flush();
 
@@ -67,18 +68,15 @@ class TestUnenhancedCascadeMx1 extends SingleEMFTestCase {
         em.flush();
 
         // Verify B is removed
-        UnenhancedCascadeB foundB =
-            em.find(UnenhancedCascadeB.class, "2");
+        UnenhancedCascadeB foundB = em.find(UnenhancedCascadeB.class, "2");
         assertNull(foundB, "B should be removed");
 
         // Re-persist removed B (still has A reference)
         em.persist(b1);
         em.flush();
 
-        assertTrue(em.contains(b1),
-            "B should be managed");
-        assertNotNull(b1.getA1(),
-            "B's A ref should not be null");
+        assertTrue(em.contains(b1), "B should be managed");
+        assertNotNull(b1.getA1(), "B's A ref should not be null");
 
         em.getTransaction().commit();
         em.close();

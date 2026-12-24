@@ -63,5 +63,4 @@ public abstract class AbstractUntypedIteratorDecorator<I, O> implements Iterator
     public void remove() {
         iterator.remove();
     }
-
 }

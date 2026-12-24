@@ -47,21 +47,17 @@ import org.apache.openjpa.util.UserException;
  * and bootstrapping from a {@link Map} object (the strategy used by
  * {@link Bootstrap} to create a factory in a vendor-neutral manner).
  */
-public class AbstractStoreBrokerFactory
-    extends AbstractBrokerFactory {
+public class AbstractStoreBrokerFactory extends AbstractBrokerFactory {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
      * The property name under which to name the concrete store manager
      * class for this runtime.
      */
-    private static final String PROP_ABSTRACT_STORE =
-        "abstractstore.AbstractStoreManager";
+    private static final String PROP_ABSTRACT_STORE = "abstractstore.AbstractStoreManager";
 
-    private static final Localizer s_loc = Localizer.forPackage
-        (AbstractStoreBrokerFactory.class);
+    private static final Localizer s_loc = Localizer.forPackage(AbstractStoreBrokerFactory.class);
 
     private String _storeCls = null;
     private String _storeProps = null;
@@ -71,13 +67,12 @@ public class AbstractStoreBrokerFactory
      * Factory method for obtaining a possibly-pooled {@link BrokerFactory}
      * from properties. Invoked from {@link Bootstrap#getBrokerFactory()}.
      */
-    public static AbstractStoreBrokerFactory getInstance(
-        ConfigurationProvider cp) {
+    public static AbstractStoreBrokerFactory getInstance(ConfigurationProvider cp) {
         Object key = toPoolKey(cp.getProperties());
-        AbstractStoreBrokerFactory factory = (AbstractStoreBrokerFactory)
-            getPooledFactoryForKey(key);
-        if (factory != null)
+        AbstractStoreBrokerFactory factory = (AbstractStoreBrokerFactory) getPooledFactoryForKey(key);
+        if (factory != null) {
             return factory;
+        }
 
         factory = newInstance(cp);
         AbstractBrokerFactory.pool(key, factory);
@@ -88,17 +83,14 @@ public class AbstractStoreBrokerFactory
      * Factory method for constructing a {@link BrokerFactory}
      * from properties. Invoked from {@link Bootstrap#newBrokerFactory()}.
      */
-    public static AbstractStoreBrokerFactory newInstance
-        (ConfigurationProvider cp) {
+    public static AbstractStoreBrokerFactory newInstance(ConfigurationProvider cp) {
         // use a tmp store manager to get metadata about the capabilities of
         // this runtime
         Map map = cp.getProperties();
-        String storePlugin = (String) map.get(ProductDerivations
-            .getConfigurationKey(PROP_ABSTRACT_STORE, map));
+        String storePlugin = (String) map.get(ProductDerivations.getConfigurationKey(PROP_ABSTRACT_STORE, map));
         String storeCls = Configurations.getClassName(storePlugin);
         String storeProps = Configurations.getProperties(storePlugin);
-        AbstractStoreManager store = createStoreManager(storeCls,
-            storeProps);
+        AbstractStoreManager store = createStoreManager(storeCls, storeProps);
 
         // populate configuration
         OpenJPAConfiguration conf = store.newConfiguration();
@@ -106,15 +98,14 @@ public class AbstractStoreBrokerFactory
         conf.supportedOptions().removeAll(store.getUnsupportedOptions());
 
         // create and pool a new factory
-        return new AbstractStoreBrokerFactory(conf, storeCls, storeProps,
-            store.getPlatform());
+        return new AbstractStoreBrokerFactory(conf, storeCls, storeProps, store.getPlatform());
     }
 
     /**
      * Construct the factory with the given settings.
      */
-    protected AbstractStoreBrokerFactory(OpenJPAConfiguration conf,
-        String storeCls, String storeProps, String platform) {
+    protected AbstractStoreBrokerFactory(
+            OpenJPAConfiguration conf, String storeCls, String storeProps, String platform) {
         super(conf);
         _storeCls = storeCls;
         _storeProps = storeProps;
@@ -122,8 +113,8 @@ public class AbstractStoreBrokerFactory
     }
 
     @Override
-    public Map<String,Object> getProperties() {
-        Map<String,Object> props = super.getProperties();
+    public Map<String, Object> getProperties() {
+        Map<String, Object> props = super.getProperties();
         props.put("Platform", _platform);
         return props;
     }
@@ -133,16 +124,14 @@ public class AbstractStoreBrokerFactory
         return createStoreManager(_storeCls, _storeProps);
     }
 
-    private static AbstractStoreManager createStoreManager(String cls,
-        String props) {
+    private static AbstractStoreManager createStoreManager(String cls, String props) {
         AbstractStoreManager store =
-            (AbstractStoreManager) Configurations.newInstance(cls, AbstractStoreManager.class.getClassLoader());
-        Configurations.configureInstance(store, null, props,
-            PROP_ABSTRACT_STORE);
-        if (store == null)
-            throw new UserException(s_loc.get("no-store-manager",
-                PROP_ABSTRACT_STORE)).setFatal(true);
+                (AbstractStoreManager) Configurations.newInstance(cls, AbstractStoreManager.class.getClassLoader());
+        Configurations.configureInstance(store, null, props, PROP_ABSTRACT_STORE);
+        if (store == null) {
+            throw new UserException(s_loc.get("no-store-manager", PROP_ABSTRACT_STORE)).setFatal(true);
+        }
 
         return store;
-	}
+    }
 }

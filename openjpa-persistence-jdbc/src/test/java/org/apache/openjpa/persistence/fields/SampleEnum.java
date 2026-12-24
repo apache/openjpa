@@ -19,5 +19,8 @@
 package org.apache.openjpa.persistence.fields;
 
 public enum SampleEnum {
-    FOO, BAR, BAZ, QUUX
+    FOO,
+    BAR,
+    BAZ,
+    QUUX
 }

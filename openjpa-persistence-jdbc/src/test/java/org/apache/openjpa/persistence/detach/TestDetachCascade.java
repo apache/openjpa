@@ -43,38 +43,39 @@ class TestDetachCascade extends SingleEMFTestCase {
     int id = 0;
     Compatibility compat;
 
-    Entity1 e1;     // references e14 - no cascade
-    Entity3 e3;     // references e4 - cascade ALL
-    Entity4 e4;     // references e5 - cascade CLEAR
-    Entity5 e5;     // references e6 - no cascade
-    Entity6 e6;     // references e7 - cascade CLEAR
+    Entity1 e1; // references e14 - no cascade
+    Entity3 e3; // references e4 - cascade ALL
+    Entity4 e4; // references e5 - cascade CLEAR
+    Entity5 e5; // references e6 - no cascade
+    Entity6 e6; // references e7 - cascade CLEAR
     Entity7 e7;
-    Entity8 e8;     // references e9 - cascade ALL
-    Entity8 e8a;    // same as e8
+    Entity8 e8; // references e9 - cascade ALL
+    Entity8 e8a; // same as e8
     Entity9 e9;
-    Entity10 e10;   // references a Collection<Entity8> - cascade ALL
+    Entity10 e10; // references a Collection<Entity8> - cascade ALL
     Entity11 e11;
     Entity12 e12;
-    Entity13 e13;   // references a Map<String, Entity11> - cascade ALL
+    Entity13 e13; // references a Map<String, Entity11> - cascade ALL
     Entity14 e14;
 
     Collection<Object> allEntities = new HashSet<>();
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(Entity1.class,
-            Entity3.class,
-            Entity4.class,
-            Entity5.class,
-            Entity6.class,
-            Entity7.class,
-            Entity8.class,
-            Entity9.class,
-            Entity10.class,
-            Entity11.class,
-            Entity12.class,
-            Entity13.class,
-            Entity14.class);
+        setUp(
+                Entity1.class,
+                Entity3.class,
+                Entity4.class,
+                Entity5.class,
+                Entity6.class,
+                Entity7.class,
+                Entity8.class,
+                Entity9.class,
+                Entity10.class,
+                Entity11.class,
+                Entity12.class,
+                Entity13.class,
+                Entity14.class);
         assertNotNull(emf);
         em = emf.createEntityManager();
         assertNotNull(em);
@@ -130,7 +131,6 @@ class TestDetachCascade extends SingleEMFTestCase {
         Map<String, Entity11> map = new HashMap<>();
         map.put(e11.getName(), e11);
         e13.setMap(map);
-
     }
 
     // Test that detach cascade values are set correctly
@@ -142,18 +142,15 @@ class TestDetachCascade extends SingleEMFTestCase {
         em.persistAll(allEntities);
         em.getTransaction().commit();
 
-        MetaDataRepository repos = emf.getConfiguration()
-            .getMetaDataRepositoryInstance();
+        MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         // Test CascadeType.ALL
         ClassMetaData meta3 = repos.getCachedMetaData(Entity3.class);
         assertNotNull(meta3);
-        assertEquals(ValueMetaData.CASCADE_IMMEDIATE,
-            meta3.getField("e4").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_IMMEDIATE, meta3.getField("e4").getCascadeDetach());
         // Test CascadeType.CLEAR
         ClassMetaData meta4 = repos.getCachedMetaData(Entity4.class);
         assertNotNull(meta4);
-        assertEquals(ValueMetaData.CASCADE_IMMEDIATE,
-            meta4.getField("e5").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_IMMEDIATE, meta4.getField("e5").getCascadeDetach());
     }
 
     // Make sure cascade is no longer done by default
@@ -320,5 +317,4 @@ class TestDetachCascade extends SingleEMFTestCase {
 
         compat.setFlushBeforeDetach(false);
     }
-
 }

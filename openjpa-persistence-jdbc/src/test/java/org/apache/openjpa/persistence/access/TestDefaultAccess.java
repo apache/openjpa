@@ -41,10 +41,8 @@ class TestDefaultAccess extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-            PropEntity.class, MappedCallbackSup.class);
+        setUp(CLEAR_TABLES, PropEntity.class, MappedCallbackSup.class);
     }
-
 
     /**
      * Validates that an property access entity extending a mapped superclass
@@ -73,10 +71,8 @@ class TestDefaultAccess extends SingleEMFTestCase {
     @Test
     void eMDefaultFieldAccess() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-EMFldDef",
-            "org/apache/openjpa/persistence/access/" +
-            "access-def-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-EMFldDef", "org/apache/openjpa/persistence/access/" + "access-def-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
         verifyDefaultFieldAccess(em);
@@ -92,10 +88,8 @@ class TestDefaultAccess extends SingleEMFTestCase {
     @Test
     void eMDefaultPropertyAccess() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-EMPropDef",
-            "org/apache/openjpa/persistence/access/" +
-            "access-def-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-EMPropDef", "org/apache/openjpa/persistence/access/" + "access-def-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
         verifyDefaultPropertyAccess(em);
@@ -111,10 +105,8 @@ class TestDefaultAccess extends SingleEMFTestCase {
     @Test
     void pUDefaultFieldAccess() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-PUFldDef",
-            "org/apache/openjpa/persistence/access/" +
-            "access-pudef-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-PUFldDef", "org/apache/openjpa/persistence/access/" + "access-pudef-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
         verifyDefaultFieldAccess(em);
@@ -131,10 +123,8 @@ class TestDefaultAccess extends SingleEMFTestCase {
     @Test
     void pUDefaultPropertyAccess() {
         OpenJPAEntityManagerFactorySPI emf1 =
-            (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.
-            createEntityManagerFactory("Access-PUPropDef",
-            "org/apache/openjpa/persistence/access/" +
-            "access-pudef-persistence.xml");
+                (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                        "Access-PUPropDef", "org/apache/openjpa/persistence/access/" + "access-pudef-persistence.xml");
 
         OpenJPAEntityManagerSPI em = emf1.createEntityManager();
         verifyDefaultPropertyAccess(em);
@@ -160,7 +150,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLFieldAccess2.query");
         qry.setParameter("id", fa.getId());
         qry.setParameter("strVal", "XMLFieldAccess2");
-        XMLFieldAccess2 fa2 = (XMLFieldAccess2)qry.getSingleResult();
+        XMLFieldAccess2 fa2 = (XMLFieldAccess2) qry.getSingleResult();
         assertEquals(fa.getId(), fa2.getId());
 
         XMLDefFieldMixedPropAccess2 dfmpa = new XMLDefFieldMixedPropAccess2();
@@ -180,8 +170,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("XMLDFMPA2.query");
         qry.setParameter("id", dfmpa.getId());
         qry.setParameter("strVal", "XMLDFMPA2");
-        XMLDefFieldMixedPropAccess2 dfmpa2 =
-            (XMLDefFieldMixedPropAccess2)qry.getSingleResult();
+        XMLDefFieldMixedPropAccess2 dfmpa2 = (XMLDefFieldMixedPropAccess2) qry.getSingleResult();
         assertEquals(dfmpa, dfmpa2);
         assertEquals("XMLDFMPA2", dfmpa2.getStringField());
 
@@ -191,8 +180,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "XMLDFMPA2");
             qry.getSingleResult();
             fail("Execution of this query should have thrown an exception");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // Expected exception
         }
     }
@@ -213,7 +201,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("XMLPropAccess2.query");
         qry.setParameter("id", pa.getId());
         qry.setParameter("strVal", "PropertyAccess");
-        XMLPropAccess2 pa2 = (XMLPropAccess2)qry.getSingleResult();
+        XMLPropAccess2 pa2 = (XMLPropAccess2) qry.getSingleResult();
         assertEquals(pa, pa2);
 
         XMLDefPropMixedFieldAccess2 dpmfa = new XMLDefPropMixedFieldAccess2();
@@ -231,8 +219,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("XMLDPMFA2.query");
         qry.setParameter("id", dpmfa.getId());
         qry.setParameter("strVal", "XMLDPMFA2");
-        XMLDefPropMixedFieldAccess2 dpmfa2 =
-            (XMLDefPropMixedFieldAccess2)qry.getSingleResult();
+        XMLDefPropMixedFieldAccess2 dpmfa2 = (XMLDefPropMixedFieldAccess2) qry.getSingleResult();
         assertEquals(dpmfa, dpmfa2);
         assertEquals("XMLDPMFA2", dpmfa2.getStrProp());
 
@@ -242,8 +229,7 @@ class TestDefaultAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "XMLDPMFA2");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             // Expected exception
         }
     }

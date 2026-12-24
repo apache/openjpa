@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.jdbc.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class ConstantJoinPC3
-    extends ConstantJoinPC {
+public class ConstantJoinPC3 extends ConstantJoinPC {
 
     private int pc3Field;
 

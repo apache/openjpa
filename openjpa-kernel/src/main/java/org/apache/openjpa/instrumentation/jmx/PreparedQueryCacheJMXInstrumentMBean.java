@@ -20,7 +20,4 @@ package org.apache.openjpa.instrumentation.jmx;
 
 import org.apache.openjpa.instrumentation.PreparedQueryCacheInstrument;
 
-public interface PreparedQueryCacheJMXInstrumentMBean
-   extends PreparedQueryCacheInstrument {
-
-}
+public interface PreparedQueryCacheJMXInstrumentMBean extends PreparedQueryCacheInstrument {}

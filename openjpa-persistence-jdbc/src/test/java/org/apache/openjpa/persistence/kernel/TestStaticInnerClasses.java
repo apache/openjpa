@@ -39,8 +39,7 @@ class TestStaticInnerClasses extends BaseKernelTest {
     private Object _oid = null;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         super.setUp(StaticInnerClassesContainer.Inner.class);
         StaticInnerClassesContainer.Inner inner = new StaticInnerClassesContainer.Inner("foo");
         inner.addTwin();
@@ -63,53 +62,52 @@ class TestStaticInnerClasses extends BaseKernelTest {
 
     @Test
     void getByQuery() {
-//        OpenJPAEntityManager pm = getPM();
-//
-//        OpenJPAQuery q = pm.createNativeQuery("",Inner.class);
-//        //FIXME jthomas
-//        /*
-//        q.ssetCandidates(pm.createExtent(Inner.class, false));
-//        q.declareVariables(Inner.class.getName() + " inner;");
-//        q.setFilter("twins.contains (inner) && inner.string == \"foo\"");
-//        q.setOrdering("string ascending, num descending");
-//        Iterator iter = null;
-//        try {
-//            iter = ((Collection) q.execute()).iterator();
-//        } catch (JDOException jdoe) {
-//            if (jdoe.getMessage().indexOf("is ambiguous") != -1)
-//                bug(AbstractTestCase.Platform.POSTGRESQL, 74, jdoe,
-//                        "Sorts in PostgreSQL may result"
-//                        + "in \"ORDER BY 'my_sort_key' is ambiguous\"");
-//            else
-//                throw jdoe;
-//        }
-//
-//        assertNotNull(iter);
-//        assertTrue(iter.hasNext());
-//        assertEquals("foo", ((Inner) iter.next()).getString());
-//        */
-//        endEm(pm,());
+        //        OpenJPAEntityManager pm = getPM();
+        //
+        //        OpenJPAQuery q = pm.createNativeQuery("",Inner.class);
+        //        //FIXME jthomas
+        //        /*
+        //        q.ssetCandidates(pm.createExtent(Inner.class, false));
+        //        q.declareVariables(Inner.class.getName() + " inner;");
+        //        q.setFilter("twins.contains (inner) && inner.string == \"foo\"");
+        //        q.setOrdering("string ascending, num descending");
+        //        Iterator iter = null;
+        //        try {
+        //            iter = ((Collection) q.execute()).iterator();
+        //        } catch (JDOException jdoe) {
+        //            if (jdoe.getMessage().indexOf("is ambiguous") != -1)
+        //                bug(AbstractTestCase.Platform.POSTGRESQL, 74, jdoe,
+        //                        "Sorts in PostgreSQL may result"
+        //                        + "in \"ORDER BY 'my_sort_key' is ambiguous\"");
+        //            else
+        //                throw jdoe;
+        //        }
+        //
+        //        assertNotNull(iter);
+        //        assertTrue(iter.hasNext());
+        //        assertEquals("foo", ((Inner) iter.next()).getString());
+        //        */
+        //        endEm(pm,());
         /*OpenJPAEntityManager pm = getPM();
-          OpenJPAQuery q = pm.createQuery(
-              "SELECT c FROM TestStaticInnerClasses.Inner c "
-              + "WHERE c.string = 'foo' ORDER BY c.string ASC");
-          q.setCandidateCollection((Collection)pm.createExtent(
-              TestStaticInnerClasses.Inner.class, false));
+        OpenJPAQuery q = pm.createQuery(
+            "SELECT c FROM TestStaticInnerClasses.Inner c "
+            + "WHERE c.string = 'foo' ORDER BY c.string ASC");
+        q.setCandidateCollection((Collection)pm.createExtent(
+            TestStaticInnerClasses.Inner.class, false));
 
-          try
-          {
-              Iterator iter = ((Collection) q.getResultList()).iterator();
-          }
-          catch (Exception jdoe)
-          {
-              if (jdoe.getMessage().indexOf("is ambiguous") != -1)
-                  bug(AbstractTestCase.Platform.POSTGRESQL, 74, jdoe,
-                          "Sorts in PostgreSQL may result"
-                          + "in \"ORDER BY 'my_sort_key' is ambiguous\"");
-              else
-                  throw jdoe;
-          }*/
+        try
+        {
+            Iterator iter = ((Collection) q.getResultList()).iterator();
+        }
+        catch (Exception jdoe)
+        {
+            if (jdoe.getMessage().indexOf("is ambiguous") != -1)
+                bug(AbstractTestCase.Platform.POSTGRESQL, 74, jdoe,
+                        "Sorts in PostgreSQL may result"
+                        + "in \"ORDER BY 'my_sort_key' is ambiguous\"");
+            else
+                throw jdoe;
+        }*/
 
     }
-
 }

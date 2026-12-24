@@ -22,62 +22,51 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 /**
  *	<p>Persistent type used in testing.</p>
  *
  *	@author		Abe White
  */
-
 @Entity
-@Table(name="CUSTMAPPC")
-public class CustomMappingPC
-{
+@Table(name = "CUSTMAPPC")
+public class CustomMappingPC {
 
-	private boolean female;
-	@Column(length=50)
-	private String 	name;
+    private boolean female;
 
-	@Id
-	private int id;
+    @Column(length = 50)
+    private String name;
 
-	public CustomMappingPC()
-	{
-	}
+    @Id
+    private int id;
 
-	public CustomMappingPC(int id)
-	{
-		this.id = id;
-	}
+    public CustomMappingPC() {}
 
+    public CustomMappingPC(int id) {
+        this.id = id;
+    }
 
-	public boolean isFemale ()
-	{
-		return this.female;
-	}
+    public boolean isFemale() {
+        return this.female;
+    }
 
+    public void setFemale(boolean female) {
+        this.female = female;
+    }
 
-	public void setFemale (boolean female)
-	{
-		this.female = female;
-	}
+    public String getName() {
+        return this.name;
+    }
 
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getName ()
-	{
-		return this.name;
-	}
+    public int getId() {
+        return id;
+    }
 
-
-	public void setName (String name)
-	{
-		this.name = name;
-	}
-
-	public int getId() {
-		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 }

@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_MV")
+@Table(name = "CR_MV")
 public class Movie {
     @Id
     @GeneratedValue

@@ -41,11 +41,9 @@ public class SignedOperands {
     private BigDecimal decA;
     private double doubleA;
 
-    public SignedOperands() {
-    }
+    public SignedOperands() {}
 
-    public SignedOperands(long id, int intA, Integer intB, short shortA,
-        long longA, BigDecimal decA, double doubleA) {
+    public SignedOperands(long id, int intA, Integer intB, short shortA, long longA, BigDecimal decA, double doubleA) {
         this.id = id;
         this.intA = intA;
         this.intB = intB;

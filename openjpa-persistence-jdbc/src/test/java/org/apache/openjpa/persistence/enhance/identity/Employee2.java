@@ -27,12 +27,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EMP2_MBI")
+@Table(name = "EMP2_MBI")
 public class Employee2 {
     @EmbeddedId
     EmployeeId2 empId;
 
-    @OneToMany(mappedBy="emp")
+    @OneToMany(mappedBy = "emp")
     List<Dependent2> dependents = new ArrayList<>();
 
     public EmployeeId2 getEmpId() {
@@ -57,18 +57,31 @@ public class Employee2 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Employee2)) return false;
-        Employee2 e0 = (Employee2)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Employee2)) {
+            return false;
+        }
+        Employee2 e0 = (Employee2) o;
         EmployeeId2 eid0 = e0.getEmpId();
         List<Dependent2> ds0 = e0.getDependents();
-        if (!empId.equals(eid0)) return false;
-        if (ds0 != null && ds0.size() != 0 && dependents == null) return false;
-        if (ds0 == null && dependents != null && dependents.size() != 0)
+        if (!empId.equals(eid0)) {
             return false;
-        if (ds0 == null && dependents == null) return true;
+        }
+        if (ds0 != null && ds0.size() != 0 && dependents == null) {
+            return false;
+        }
+        if (ds0 == null && dependents != null && dependents.size() != 0) {
+            return false;
+        }
+        if (ds0 == null && dependents == null) {
+            return true;
+        }
         if (ds0 != null && dependents != null) {
-            if (ds0.size() != dependents.size()) return false;
+            if (ds0.size() != dependents.size()) {
+                return false;
+            }
         }
         return true;
     }
@@ -78,7 +91,7 @@ public class Employee2 {
         int ret = 0;
         ret = ret * 31 + empId.hashCode();
         for (Dependent2 d : dependents) {
-            ret = ret * 31 +d.id.hashCode();
+            ret = ret * 31 + d.id.hashCode();
         }
         return ret;
     }

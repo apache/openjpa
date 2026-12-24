@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -32,23 +31,29 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "EMIDENTITY")
-@SqlResultSetMapping(name = "EmbeddedIdMapping", entities = {
-@EntityResult(entityClass = EmbeddedIdEntity.class, fields = {
-@FieldResult(name = "id.pk1", column = "OWNER_PK1"),
-@FieldResult(name = "id.pk2", column = "OWNER_PK2"),
-@FieldResult(name = "id.pk3", column = "OWNER_PK3"),
-@FieldResult(name = "value", column = "OWNER_VAL"),
-@FieldResult(name = "relation.id.pk1", column = "REL_PK1"),
-@FieldResult(name = "relation.id.pk2", column = "REL_PK2"),
-@FieldResult(name = "relation.id.pk3", column = "REL_PK3")
-    }),
-@EntityResult(entityClass = EmbeddedIdEntity.class, fields = {
-@FieldResult(name = "id.pk1", column = "REL_PK1"),
-@FieldResult(name = "id.pk2", column = "REL_PK2"),
-@FieldResult(name = "id.pk3", column = "REL_PK3"),
-@FieldResult(name = "value", column = "REL_VAL")
-    })
-    })
+@SqlResultSetMapping(
+        name = "EmbeddedIdMapping",
+        entities = {
+            @EntityResult(
+                    entityClass = EmbeddedIdEntity.class,
+                    fields = {
+                        @FieldResult(name = "id.pk1", column = "OWNER_PK1"),
+                        @FieldResult(name = "id.pk2", column = "OWNER_PK2"),
+                        @FieldResult(name = "id.pk3", column = "OWNER_PK3"),
+                        @FieldResult(name = "value", column = "OWNER_VAL"),
+                        @FieldResult(name = "relation.id.pk1", column = "REL_PK1"),
+                        @FieldResult(name = "relation.id.pk2", column = "REL_PK2"),
+                        @FieldResult(name = "relation.id.pk3", column = "REL_PK3")
+                    }),
+            @EntityResult(
+                    entityClass = EmbeddedIdEntity.class,
+                    fields = {
+                        @FieldResult(name = "id.pk1", column = "REL_PK1"),
+                        @FieldResult(name = "id.pk2", column = "REL_PK2"),
+                        @FieldResult(name = "id.pk3", column = "REL_PK3"),
+                        @FieldResult(name = "value", column = "REL_VAL")
+                    })
+        })
 public class EmbeddedIdEntity {
 
     @EmbeddedId
@@ -62,9 +67,9 @@ public class EmbeddedIdEntity {
 
     @ManyToOne
     @JoinColumns({
-    @JoinColumn(name = "MREL_PK1", referencedColumnName = "EPK1"),
-    @JoinColumn(name = "MREL_PK2", referencedColumnName = "EPK2")
-        })
+        @JoinColumn(name = "MREL_PK1", referencedColumnName = "EPK1"),
+        @JoinColumn(name = "MREL_PK2", referencedColumnName = "EPK2")
+    })
     private EmbeddedIdEntity mapOverrideRelation;
 
     public EmbeddedIdClass getId() {

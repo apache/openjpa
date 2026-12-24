@@ -40,8 +40,7 @@ public class CascadeManyToOneA implements java.io.Serializable {
     @Basic
     protected int value;
 
-    public CascadeManyToOneA() {
-    }
+    public CascadeManyToOneA() {}
 
     public CascadeManyToOneA(String id, String name, int value) {
         this.id = id;

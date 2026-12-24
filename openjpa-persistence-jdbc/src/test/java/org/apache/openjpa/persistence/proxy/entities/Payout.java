@@ -30,60 +30,60 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
 public class Payout extends AnnuityPersistebleObject implements IPayout {
-	private static final long serialVersionUID = 2837981324963617180L;
-	private BigDecimal taxableAmount;
-	private Calendar startDate;
-	private Calendar endDate;
-	private IAnnuity annuity;
+    private static final long serialVersionUID = 2837981324963617180L;
+    private BigDecimal taxableAmount;
+    private Calendar startDate;
+    private Calendar endDate;
+    private IAnnuity annuity;
 
-	@Override
-    @Column(name="TAXABLE_AMOUNT")
-	public BigDecimal getTaxableAmount() {
-		return this.taxableAmount;
-	}
-	@Override
+    @Override
+    @Column(name = "TAXABLE_AMOUNT")
+    public BigDecimal getTaxableAmount() {
+        return this.taxableAmount;
+    }
+
+    @Override
     public void setTaxableAmount(BigDecimal payoutTaxableAmt) {
-		this.taxableAmount = payoutTaxableAmt;
-		if (payoutTaxableAmt != null) {
-			DecimalFormat df = new DecimalFormat("#.##");
-			this.taxableAmount = new BigDecimal(df.format(payoutTaxableAmt));
-		}
+        this.taxableAmount = payoutTaxableAmt;
+        if (payoutTaxableAmt != null) {
+            DecimalFormat df = new DecimalFormat("#.##");
+            this.taxableAmount = new BigDecimal(df.format(payoutTaxableAmt));
+        }
+    }
 
-	}
-	@Override
-    @Column(name="START_DATE")
-	public Calendar getStartDate() {
-		return startDate;
-	}
-	@Override
+    @Override
+    @Column(name = "START_DATE")
+    public Calendar getStartDate() {
+        return startDate;
+    }
+
+    @Override
     public void setStartDate(Calendar startDate) {
-		this.startDate = startDate;
-	}
+        this.startDate = startDate;
+    }
 
-	@Override
-    @Column(name="END_DATE")
-	public Calendar getEndDate() {
-		return endDate;
-	}
+    @Override
+    @Column(name = "END_DATE")
+    public Calendar getEndDate() {
+        return endDate;
+    }
 
-	@Override
+    @Override
     public void setEndDate(Calendar payoutEndDate) {
-		this.endDate = payoutEndDate;
-	}
+        this.endDate = payoutEndDate;
+    }
 
-	@Override
-    @ManyToOne(targetEntity=Annuity.class,
-			fetch=FetchType.EAGER)
-	@JoinColumn(name="FK_ANNUITY_ID")
-	public IAnnuity getAnnuity() {
-		return this.annuity;
-	}
-	@Override
+    @Override
+    @ManyToOne(targetEntity = Annuity.class, fetch = FetchType.EAGER)
+    @JoinColumn(name = "FK_ANNUITY_ID")
+    public IAnnuity getAnnuity() {
+        return this.annuity;
+    }
+
+    @Override
     public void setAnnuity(IAnnuity annuity) {
-		this.annuity = annuity;
-
-	}
-
+        this.annuity = annuity;
+    }
 }

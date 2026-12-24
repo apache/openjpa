@@ -32,7 +32,7 @@ import java.io.Serializable;
  *
  */
 public final class PageId implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     private int number;
     private BookId book;
@@ -51,7 +51,7 @@ public final class PageId implements Serializable {
             return false;
         }
 
-        PageId other = (PageId)o;
+        PageId other = (PageId) o;
 
         if (!(getNumber() == other.getNumber())) {
             return false;
@@ -68,7 +68,6 @@ public final class PageId implements Serializable {
     public int hashCode() {
         return number * (book != null ? getBook().hashCode() : 31);
     }
-
 
     public BookId getBook() {
         return book;

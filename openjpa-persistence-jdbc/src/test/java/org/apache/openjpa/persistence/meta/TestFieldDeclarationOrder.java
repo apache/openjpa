@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.meta;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.meta.ClassMetaData;
@@ -29,8 +28,7 @@ import org.apache.openjpa.persistence.meta.common.apps.FieldOrderPC;
 import org.apache.openjpa.persistence.meta.common.apps.FieldOrderPCSubclass;
 import org.junit.jupiter.api.Test;
 
-public class TestFieldDeclarationOrder
-    extends AbstractTestCase {
+public class TestFieldDeclarationOrder extends AbstractTestCase {
 
     public TestFieldDeclarationOrder() {
         super("metacactusapp");
@@ -38,9 +36,7 @@ public class TestFieldDeclarationOrder
 
     @Test
     void subclass() {
-        ClassMetaData meta = JPAFacadeHelper
-            .getMetaData(getEmf(),
-                FieldOrderPCSubclass.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(getEmf(), FieldOrderPCSubclass.class);
         FieldMetaData[] fmds = meta.getFieldsInListingOrder();
 
         assertEquals(11, fmds.length);
@@ -59,9 +55,7 @@ public class TestFieldDeclarationOrder
 
     @Test
     void superclass() {
-        ClassMetaData meta = JPAFacadeHelper
-            .getMetaData(getEmf(),
-                FieldOrderPC.class);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(getEmf(), FieldOrderPC.class);
         FieldMetaData[] fmds = meta.getFieldsInListingOrder();
 
         assertEquals(6, fmds.length);

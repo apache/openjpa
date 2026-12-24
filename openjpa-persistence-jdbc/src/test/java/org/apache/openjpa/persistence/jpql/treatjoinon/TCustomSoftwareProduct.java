@@ -26,15 +26,14 @@ import jakarta.persistence.Table;
 @Table(name = "TPRODUCT")
 @DiscriminatorValue("CS")
 public class TCustomSoftwareProduct extends TSoftwareProduct {
-	
-	private int customizationHours;
 
-	public int getCustomizationHours() {
-		return customizationHours;
-	}
+    private int customizationHours;
 
-	public void setCustomizationHours(int customizationHours) {
-		this.customizationHours = customizationHours;
-	}
+    public int getCustomizationHours() {
+        return customizationHours;
+    }
 
+    public void setCustomizationHours(int customizationHours) {
+        this.customizationHours = customizationHours;
+    }
 }

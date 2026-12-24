@@ -30,10 +30,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import jakarta.persistence.Query;
+
 import javax.management.JMX;
 import javax.management.MBeanServer;
 import javax.management.ObjectName;
-import jakarta.persistence.Query;
 
 import org.apache.openjpa.instrumentation.DataCacheInstrument;
 import org.apache.openjpa.instrumentation.InstrumentationManager;
@@ -75,7 +76,7 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         Instrument inst = provider.getInstrumentByName("DataCache");
         assertNotNull(inst);
         assertInstanceOf(DataCacheInstrument.class, inst);
-        DataCacheInstrument dci = (DataCacheInstrument)inst;
+        DataCacheInstrument dci = (DataCacheInstrument) inst;
         assertEquals("default", dci.getCacheName());
 
         OpenJPAEntityManagerSPI oem = oemf.createEntityManager();
@@ -100,9 +101,11 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         // more realistic test.
         ExecutorService executor = Executors.newFixedThreadPool(1);
         Future<Boolean> result = executor.submit(new DCMBeanCallable());
-        Assertions.assertDoesNotThrow(() -> {
-            assertTrue(result.get());
-        }, "DataCache verification failed: ");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    assertTrue(result.get());
+                },
+                "DataCache verification failed: ");
 
         closeEMF(oemf);
     }
@@ -131,12 +134,12 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         Instrument inst = provider.getInstrumentByName("QueryCache");
         assertNotNull(inst);
         assertInstanceOf(QueryCacheInstrument.class, inst);
-        QueryCacheInstrument qci = (QueryCacheInstrument)inst;
+        QueryCacheInstrument qci = (QueryCacheInstrument) inst;
 
-        assertEquals(0,qci.getExecutionCount());
-        assertEquals(0,qci.getTotalExecutionCount());
-        assertEquals(0,qci.getHitCount());
-        assertEquals(0,qci.getTotalHitCount());
+        assertEquals(0, qci.getExecutionCount());
+        assertEquals(0, qci.getTotalExecutionCount());
+        assertEquals(0, qci.getHitCount());
+        assertEquals(0, qci.getTotalHitCount());
 
         OpenJPAEntityManagerSPI oem = oemf.createEntityManager();
 
@@ -170,12 +173,13 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         // have been done on the same thread, but threading out makes for a
         // more realistic test.
         ExecutorService executor = Executors.newFixedThreadPool(1);
-        Future<Boolean> execResult = executor.submit(new QueryCachesMBeanCallable(
-            QueryCachesMBeanCallable.QC_OBJNAME,
-            QueryCachesMBeanCallable.QC_QM));
-        Assertions.assertDoesNotThrow(() -> {
-            assertTrue(execResult.get());
-        }, "QueryCache verification failed: ");
+        Future<Boolean> execResult = executor.submit(
+                new QueryCachesMBeanCallable(QueryCachesMBeanCallable.QC_OBJNAME, QueryCachesMBeanCallable.QC_QM));
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    assertTrue(execResult.get());
+                },
+                "QueryCache verification failed: ");
         closeEMF(oemf);
     }
 
@@ -203,12 +207,12 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         Instrument inst = provider.getInstrumentByName("QuerySQLCache");
         assertNotNull(inst);
         assertInstanceOf(PreparedQueryCacheInstrument.class, inst);
-        PreparedQueryCacheInstrument qci = (PreparedQueryCacheInstrument)inst;
+        PreparedQueryCacheInstrument qci = (PreparedQueryCacheInstrument) inst;
 
-        assertEquals(0,qci.getExecutionCount());
-        assertEquals(0,qci.getTotalExecutionCount());
-        assertEquals(0,qci.getHitCount());
-        assertEquals(0,qci.getTotalHitCount());
+        assertEquals(0, qci.getExecutionCount());
+        assertEquals(0, qci.getTotalExecutionCount());
+        assertEquals(0, qci.getHitCount());
+        assertEquals(0, qci.getTotalHitCount());
 
         OpenJPAEntityManagerSPI oem = oemf.createEntityManager();
 
@@ -242,12 +246,13 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
         // have been done on the same thread, but threading out makes for a
         // more realistic test.
         ExecutorService executor = Executors.newFixedThreadPool(1);
-        Future<Boolean> execResult = executor.submit(new QueryCachesMBeanCallable(
-            QueryCachesMBeanCallable.QSC_OBJNAME,
-            QueryCachesMBeanCallable.QSC_QM));
-        Assertions.assertDoesNotThrow(() -> {
-            assertTrue(execResult.get());
-        }, "QueryCache verification failed: ");
+        Future<Boolean> execResult = executor.submit(
+                new QueryCachesMBeanCallable(QueryCachesMBeanCallable.QSC_OBJNAME, QueryCachesMBeanCallable.QSC_QM));
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    assertTrue(execResult.get());
+                },
+                "QueryCache verification failed: ");
 
         closeEMF(oemf);
     }
@@ -277,12 +282,12 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
                 assertTrue(mbean.getReadCount(clsName) > 0);
                 assertTrue(mbean.getWriteCount(clsName) > 0);
 
-                Map<String,long[]> stats = mbean.getCacheStatistics();
+                Map<String, long[]> stats = mbean.getCacheStatistics();
                 assertNotNull(stats);
                 // Comment out classNames portion of the test which is currently broken.
-                 Set<String> classNames = stats.keySet();
-                 assertNotNull(classNames);
-                 assertTrue(classNames.contains(clsName));
+                Set<String> classNames = stats.keySet();
+                assertNotNull(classNames);
+                assertTrue(classNames.contains(clsName));
 
                 // Invoke the reset method and recollect stats
                 mbean.reset();
@@ -291,9 +296,9 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
                 assertEquals(0, mbean.getReadCount());
                 assertEquals(0, mbean.getWriteCount());
 
-                assertEquals(0,mbean.getHitCount(clsName));
-                assertEquals(0,mbean.getReadCount(clsName));
-                assertEquals(0,mbean.getWriteCount(clsName));
+                assertEquals(0, mbean.getHitCount(clsName));
+                assertEquals(0, mbean.getReadCount(clsName));
+                assertEquals(0, mbean.getWriteCount(clsName));
             } catch (Exception e) {
                 fail("Unexpected exception: " + e);
                 return false;
@@ -305,7 +310,8 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
     public class QueryCachesMBeanCallable implements Callable<Boolean> {
 
         public static final String QC_OBJNAME = "org.apache.openjpa:type=QueryCache,cfgid=openjpa-integration-jmx,*";
-        public static final String QSC_OBJNAME = "org.apache.openjpa:type=QuerySQLCache,cfgid=openjpa-integration-jmx-qsc,*";
+        public static final String QSC_OBJNAME =
+                "org.apache.openjpa:type=QuerySQLCache,cfgid=openjpa-integration-jmx-qsc,*";
         public static final String QC_QM = "queryKeys";
         public static final String QSC_QM = "queries";
 
@@ -330,31 +336,31 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
                 assertEquals(1, ons.size());
                 ObjectName on = ons.iterator().next();
                 // Assert query cache attributes can be accessed and are being updated through the MBean
-                long hitCount = (Long)mbs.getAttribute(on, "HitCount");
-                long execCount = (Long)mbs.getAttribute(on, "ExecutionCount");
+                long hitCount = (Long) mbs.getAttribute(on, "HitCount");
+                long execCount = (Long) mbs.getAttribute(on, "ExecutionCount");
                 assertTrue(hitCount > 0);
                 assertTrue(execCount > 0);
                 // Assert data cache MBean methods can be invoked
 
-                Set<String> keys = (Set<String>)mbs.invoke(on, getQueryMethod(), null, null);
+                Set<String> keys = (Set<String>) mbs.invoke(on, getQueryMethod(), null, null);
                 assertNotNull(keys);
                 assertTrue(keys.size() > 0);
-                String[] sigs = new String[] { "java.lang.String" };
+                String[] sigs = new String[] {"java.lang.String"};
                 for (String key : keys) {
-                    Object[] parms = new Object[] { key };
-                    long queryHitCount = (Long)mbs.invoke(on, "getHitCount", parms, sigs);
-                    long queryReadCount = (Long)mbs.invoke(on, "getExecutionCount", parms, sigs);
+                    Object[] parms = new Object[] {key};
+                    long queryHitCount = (Long) mbs.invoke(on, "getHitCount", parms, sigs);
+                    long queryReadCount = (Long) mbs.invoke(on, "getExecutionCount", parms, sigs);
                     assertTrue(queryHitCount > 0);
                     assertTrue(queryReadCount > 0);
                 }
                 // Invoke the reset method and recollect stats
                 mbs.invoke(on, "reset", null, null);
-                hitCount = (Long)mbs.getAttribute(on, "HitCount");
-                execCount = (Long)mbs.getAttribute(on, "ExecutionCount");
+                hitCount = (Long) mbs.getAttribute(on, "HitCount");
+                execCount = (Long) mbs.getAttribute(on, "ExecutionCount");
                 assertEquals(0, hitCount);
                 assertEquals(0, execCount);
 
-                keys = (Set<String>)mbs.invoke(on, getQueryMethod(), null, null);
+                keys = (Set<String>) mbs.invoke(on, getQueryMethod(), null, null);
                 assertNotNull(keys);
                 assertEquals(0, keys.size());
             } catch (Exception e) {
@@ -380,5 +386,4 @@ class TestJMXPlatformMBeans extends AbstractPersistenceTestCase {
             return _queryMethod;
         }
     }
-
 }

@@ -61,8 +61,7 @@ import org.apache.openjpa.util.UnsupportedException;
  * @author Pinaki Poddar
  * @author Abe White
  */
-class MappedQueryResultObjectProvider
-    implements ResultObjectProvider {
+class MappedQueryResultObjectProvider implements ResultObjectProvider {
 
     private final QueryResultMapping _map;
     private final JDBCStore _store;
@@ -74,8 +73,8 @@ class MappedQueryResultObjectProvider
      *
      * @param res the result data
      */
-    public MappedQueryResultObjectProvider(QueryResultMapping map,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
+    public MappedQueryResultObjectProvider(
+            QueryResultMapping map, JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
         _map = map;
         _store = store;
         _fetch = (fetch == null) ? store.getFetchConfiguration() : fetch;
@@ -92,40 +91,41 @@ class MappedQueryResultObjectProvider
     }
 
     @Override
-    public void open() {
-    }
+    public void open() {}
 
     @Override
-    public Object getResultObject()
-        throws SQLException {
+    public Object getResultObject() throws SQLException {
         QueryResultMapping.PCResult[] pcs = _map.getPCResults();
         Object[] cols = _map.getColumnResults();
         Class<?>[] colTypes = _map.getColumnResultTypes();
-        QueryResultMapping.ConstructorResultInfo[] constructors =
-            _map.getConstructorResults();
+        QueryResultMapping.ConstructorResultInfo[] constructors = _map.getConstructorResults();
 
         // single object cases
         if (constructors.length == 0) {
-            if (pcs.length == 0 && cols.length == 1)
+            if (pcs.length == 0 && cols.length == 1) {
                 return getColumnResult(cols[0], colTypes[0]);
-            if (pcs.length == 1 && cols.length == 0)
+            }
+            if (pcs.length == 1 && cols.length == 0) {
                 return load(pcs[0]);
+            }
         }
 
         // single constructor result with no other mappings
-        if (constructors.length == 1 && pcs.length == 0 && cols.length == 0)
+        if (constructors.length == 1 && pcs.length == 0 && cols.length == 0) {
             return constructFromResult(constructors[0]);
+        }
 
         // multiple objects
-        Object[] ret = new Object[pcs.length + cols.length
-            + constructors.length];
-        for (int i = 0; i < pcs.length; i++)
+        Object[] ret = new Object[pcs.length + cols.length + constructors.length];
+        for (int i = 0; i < pcs.length; i++) {
             ret[i] = load(pcs[i]);
-        for (int i = 0; i < cols.length; i++)
+        }
+        for (int i = 0; i < cols.length; i++) {
             ret[pcs.length + i] = getColumnResult(cols[i], colTypes[i]);
-        for (int i = 0; i < constructors.length; i++)
-            ret[pcs.length + cols.length + i] =
-                constructFromResult(constructors[i]);
+        }
+        for (int i = 0; i < constructors.length; i++) {
+            ret[pcs.length + cols.length + i] = constructFromResult(constructors[i]);
+        }
         return ret;
     }
 
@@ -133,8 +133,7 @@ class MappedQueryResultObjectProvider
      * Load the instance of the given persistence-capable result and obtain
      * the lock level of the result on it if a transaction is active.
      */
-    private Object load(QueryResultMapping.PCResult pc)
-        throws SQLException {
+    private Object load(QueryResultMapping.PCResult pc) throws SQLException {
         Object obj = _mres.load(pc, _store, _fetch);
         int level = getLockLevel(pc);
         StoreContext ctx = _store.getContext();
@@ -154,8 +153,7 @@ class MappedQueryResultObjectProvider
     private int getLockLevel(QueryResultMapping.PCResult pc) {
         int level = pc.getLockLevel();
         if ((level == LockLevels.LOCK_READ || level == MixedLockLevels.LOCK_OPTIMISTIC)
-            && !_store.getConfiguration().getCompatibilityInstance()
-                .getApplyEntityResultOptimisticLock()) {
+                && !_store.getConfiguration().getCompatibilityInstance().getApplyEntityResultOptimisticLock()) {
             return LockLevels.LOCK_NONE;
         }
         return level;
@@ -168,8 +166,7 @@ class MappedQueryResultObjectProvider
      * @param type the Java type of the column result, or null to use the
      * default JDBC type mapping of the column
      */
-    private Object getColumnResult(Object col, Class<?> type)
-        throws SQLException {
+    private Object getColumnResult(Object col, Class<?> type) throws SQLException {
         return _mres.getObject(col, getColumnTypeCode(type), null);
     }
 
@@ -193,28 +190,28 @@ class MappedQueryResultObjectProvider
         code = JavaTypes.getTypeCode(type);
         return switch (code) {
             case JavaTypes.BOOLEAN,
-                 JavaTypes.BOOLEAN_OBJ,
-                 JavaTypes.BYTE,
-                 JavaTypes.BYTE_OBJ,
-                 JavaTypes.CHAR,
-                 JavaTypes.CHAR_OBJ,
-                 JavaTypes.DOUBLE,
-                 JavaTypes.DOUBLE_OBJ,
-                 JavaTypes.FLOAT,
-                 JavaTypes.FLOAT_OBJ,
-                 JavaTypes.INT,
-                 JavaTypes.INT_OBJ,
-                 JavaTypes.LONG,
-                 JavaTypes.LONG_OBJ,
-                 JavaTypes.SHORT,
-                 JavaTypes.SHORT_OBJ,
-                 JavaTypes.STRING,
-                 JavaTypes.BIGDECIMAL,
-                 JavaTypes.BIGINTEGER,
-                 JavaTypes.NUMBER,
-                 JavaTypes.CALENDAR,
-                 JavaTypes.INSTANT,
-                 JavaTypes.YEAR -> code;
+                    JavaTypes.BOOLEAN_OBJ,
+                    JavaTypes.BYTE,
+                    JavaTypes.BYTE_OBJ,
+                    JavaTypes.CHAR,
+                    JavaTypes.CHAR_OBJ,
+                    JavaTypes.DOUBLE,
+                    JavaTypes.DOUBLE_OBJ,
+                    JavaTypes.FLOAT,
+                    JavaTypes.FLOAT_OBJ,
+                    JavaTypes.INT,
+                    JavaTypes.INT_OBJ,
+                    JavaTypes.LONG,
+                    JavaTypes.LONG_OBJ,
+                    JavaTypes.SHORT,
+                    JavaTypes.SHORT_OBJ,
+                    JavaTypes.STRING,
+                    JavaTypes.BIGDECIMAL,
+                    JavaTypes.BIGINTEGER,
+                    JavaTypes.NUMBER,
+                    JavaTypes.CALENDAR,
+                    JavaTypes.INSTANT,
+                    JavaTypes.YEAR -> code;
             default -> JavaSQLTypes.JDBC_DEFAULT;
         };
     }
@@ -223,8 +220,7 @@ class MappedQueryResultObjectProvider
      * Construct an object from SQL result columns using the given
      * constructor result mapping.
      */
-    private Object constructFromResult(
-        QueryResultMapping.ConstructorResultInfo crInfo) throws SQLException {
+    private Object constructFromResult(QueryResultMapping.ConstructorResultInfo crInfo) throws SQLException {
         List<QueryResultMapping.ColumnInfo> columns = crInfo.getColumns();
         Class<?>[] paramTypes = new Class<?>[columns.size()];
         Object[] args = new Object[columns.size()];
@@ -233,8 +229,7 @@ class MappedQueryResultObjectProvider
             QueryResultMapping.ColumnInfo col = columns.get(i);
             Class<?> type = col.getType();
             paramTypes[i] = type;
-            Object val = _mres.getObject(col.getName(),
-                JavaSQLTypes.JDBC_DEFAULT, null);
+            Object val = _mres.getObject(col.getName(), JavaSQLTypes.JDBC_DEFAULT, null);
             if (val != null && type != void.class && type != Object.class) {
                 args[i] = convertValue(val, type);
             } else {
@@ -243,8 +238,7 @@ class MappedQueryResultObjectProvider
         }
 
         try {
-            Constructor<?> cons = crInfo.getTargetClass()
-                .getConstructor(paramTypes);
+            Constructor<?> cons = crInfo.getTargetClass().getConstructor(paramTypes);
             return cons.newInstance(args);
         } catch (NoSuchMethodException e) {
             // try to find a compatible constructor
@@ -258,17 +252,17 @@ class MappedQueryResultObjectProvider
      * Try to find and invoke a compatible constructor when exact type
      * matching fails.
      */
-    private Object constructWithCompatible(Class<?> cls, Object[] args)
-        throws SQLException {
+    private Object constructWithCompatible(Class<?> cls, Object[] args) throws SQLException {
         for (Constructor<?> cons : cls.getConstructors()) {
             Class<?>[] types = cons.getParameterTypes();
-            if (types.length != args.length)
+            if (types.length != args.length) {
                 continue;
+            }
             boolean match = true;
             for (int i = 0; i < types.length; i++) {
-                if (args[i] != null && !types[i].isAssignableFrom(
-                    args[i].getClass())
-                    && !isAssignablePrimitive(types[i], args[i].getClass())) {
+                if (args[i] != null
+                        && !types[i].isAssignableFrom(args[i].getClass())
+                        && !isAssignablePrimitive(types[i], args[i].getClass())) {
                     match = false;
                     break;
                 }
@@ -281,25 +275,41 @@ class MappedQueryResultObjectProvider
                 }
             }
         }
-        throw new StoreException(
-            new NoSuchMethodException("No compatible constructor found for "
-                + cls.getName() + " with " + args.length + " arguments"));
+        throw new StoreException(new NoSuchMethodException(
+                "No compatible constructor found for " + cls.getName() + " with " + args.length + " arguments"));
     }
 
     /**
      * Check if a primitive type is assignable from a wrapper type.
      */
-    private static boolean isAssignablePrimitive(Class<?> target,
-        Class<?> source) {
-        if (!target.isPrimitive()) return false;
-        if (target == int.class) return source == Integer.class;
-        if (target == long.class) return source == Long.class;
-        if (target == double.class) return source == Double.class;
-        if (target == float.class) return source == Float.class;
-        if (target == boolean.class) return source == Boolean.class;
-        if (target == short.class) return source == Short.class;
-        if (target == byte.class) return source == Byte.class;
-        if (target == char.class) return source == Character.class;
+    private static boolean isAssignablePrimitive(Class<?> target, Class<?> source) {
+        if (!target.isPrimitive()) {
+            return false;
+        }
+        if (target == int.class) {
+            return source == Integer.class;
+        }
+        if (target == long.class) {
+            return source == Long.class;
+        }
+        if (target == double.class) {
+            return source == Double.class;
+        }
+        if (target == float.class) {
+            return source == Float.class;
+        }
+        if (target == boolean.class) {
+            return source == Boolean.class;
+        }
+        if (target == short.class) {
+            return source == Short.class;
+        }
+        if (target == byte.class) {
+            return source == Byte.class;
+        }
+        if (target == char.class) {
+            return source == Character.class;
+        }
         return false;
     }
 
@@ -307,50 +317,57 @@ class MappedQueryResultObjectProvider
      * Convert a value to the target type for constructor parameter matching.
      */
     private static Object convertValue(Object val, Class<?> type) {
-        if (type.isInstance(val))
+        if (type.isInstance(val)) {
             return val;
+        }
         if (val instanceof Number) {
             Number num = (Number) val;
-            if (type == Integer.class || type == int.class)
+            if (type == Integer.class || type == int.class) {
                 return num.intValue();
-            if (type == Long.class || type == long.class)
+            }
+            if (type == Long.class || type == long.class) {
                 return num.longValue();
-            if (type == Double.class || type == double.class)
+            }
+            if (type == Double.class || type == double.class) {
                 return num.doubleValue();
-            if (type == Float.class || type == float.class)
+            }
+            if (type == Float.class || type == float.class) {
                 return num.floatValue();
-            if (type == Short.class || type == short.class)
+            }
+            if (type == Short.class || type == short.class) {
                 return num.shortValue();
-            if (type == Byte.class || type == byte.class)
+            }
+            if (type == Byte.class || type == byte.class) {
                 return num.byteValue();
-            if (type == BigDecimal.class)
+            }
+            if (type == BigDecimal.class) {
                 return new BigDecimal(num.toString());
-            if (type == BigInteger.class)
+            }
+            if (type == BigInteger.class) {
                 return BigInteger.valueOf(num.longValue());
+            }
         }
-        if (type == String.class)
+        if (type == String.class) {
             return val.toString();
+        }
         return val;
     }
 
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         return _mres.next();
     }
 
     @Override
-    public boolean absolute(int pos)
-        throws SQLException {
+    public boolean absolute(int pos) throws SQLException {
         return _mres.absolute(pos);
     }
 
     @Override
-    public int size()
-        throws SQLException {
-        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN
-            || !supportsRandomAccess())
+    public int size() throws SQLException {
+        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN || !supportsRandomAccess()) {
             return Integer.MAX_VALUE;
+        }
         return _mres.size();
     }
 
@@ -366,9 +383,9 @@ class MappedQueryResultObjectProvider
 
     @Override
     public void handleCheckedException(Exception e) {
-        if (e instanceof SQLException)
-            throw SQLExceptions.getStore((SQLException) e,
-                _store.getDBDictionary());
+        if (e instanceof SQLException) {
+            throw SQLExceptions.getStore((SQLException) e, _store.getDBDictionary());
+        }
         throw new StoreException(e);
     }
 
@@ -376,8 +393,7 @@ class MappedQueryResultObjectProvider
      * Result type that maps requests using a given
      * {@link QueryResultMapping.PCResult}.
      */
-    private static class MappingResult
-        extends AbstractResult {
+    private static class MappingResult extends AbstractResult {
 
         private final Result _res;
         private final Stack _requests = new Stack();
@@ -394,9 +410,8 @@ class MappedQueryResultObjectProvider
          * Load an instance of the given type. Should be used in place of
          * {@link Result#load}.
          */
-        public Object load(QueryResultMapping.PCResult pc, JDBCStore store,
-            JDBCFetchConfiguration fetch)
-            throws SQLException {
+        public Object load(QueryResultMapping.PCResult pc, JDBCStore store, JDBCFetchConfiguration fetch)
+                throws SQLException {
             _pc = pc;
             try {
                 return load(pc.getCandidateTypeMapping(), store, fetch);
@@ -406,30 +421,28 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        public Object load(ClassMapping mapping, JDBCStore store,
-            JDBCFetchConfiguration fetch)
-            throws SQLException {
+        public Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
             return load(mapping, store, fetch, null);
         }
 
         @Override
-        public Object load(ClassMapping mapping, JDBCStore store,
-            JDBCFetchConfiguration fetch, Joins joins)
-            throws SQLException {
-            if (_pc == null)
+        public Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins)
+                throws SQLException {
+            if (_pc == null) {
                 return super.load(mapping, store, fetch, joins);
+            }
 
             // we go direct to the store manager so we can tell it not to load
             // anything additional
-            return ((JDBCStoreManager) store).load(mapping, fetch,
-                _pc.getExcludes(_requests), this);
+            return ((JDBCStoreManager) store).load(mapping, fetch, _pc.getExcludes(_requests), this);
         }
 
         @Override
         public Object getEager(FieldMapping key) {
             Object ret = _res.getEager(key);
-            if (_pc == null || ret != null)
+            if (_pc == null || ret != null) {
                 return ret;
+            }
             return (_pc.hasEager(_requests, key)) ? this : null;
         }
 
@@ -449,8 +462,7 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        public boolean supportsRandomAccess()
-            throws SQLException {
+        public boolean supportsRandomAccess() throws SQLException {
             return _res.supportsRandomAccess();
         }
 
@@ -460,8 +472,7 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        public int size()
-            throws SQLException {
+        public int size() throws SQLException {
             return _res.size();
         }
 
@@ -476,8 +487,7 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        public boolean wasNull()
-            throws SQLException {
+        public boolean wasNull() throws SQLException {
             return _res.wasNull();
         }
 
@@ -487,189 +497,185 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        protected boolean absoluteInternal(int row)
-            throws SQLException {
+        protected boolean absoluteInternal(int row) throws SQLException {
             return _res.absolute(row);
         }
 
         @Override
-        protected boolean nextInternal()
-            throws SQLException {
+        protected boolean nextInternal() throws SQLException {
             return _res.next();
         }
 
         @Override
-        protected boolean containsInternal(Object obj, Joins joins)
-            throws SQLException {
+        protected boolean containsInternal(Object obj, Joins joins) throws SQLException {
             return _res.contains(translate(obj, joins));
         }
 
         @Override
-        protected Array getArrayInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Array getArrayInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getArray((Column) obj, joins);
+            }
             return _res.getArray(obj);
         }
 
         @Override
-        protected InputStream getAsciiStreamInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected InputStream getAsciiStreamInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getAsciiStream((Column) obj, joins);
+            }
             return _res.getAsciiStream(obj);
         }
 
         @Override
-        protected BigDecimal getBigDecimalInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected BigDecimal getBigDecimalInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBigDecimal((Column) obj, joins);
+            }
             return _res.getBigDecimal(obj);
         }
 
         @Override
-        protected Number getNumberInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Number getNumberInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getNumber((Column) obj, joins);
+            }
             return _res.getNumber(obj);
         }
 
         @Override
-        protected BigInteger getBigIntegerInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected BigInteger getBigIntegerInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBigInteger((Column) obj, joins);
+            }
             return _res.getBigInteger(obj);
         }
 
         @Override
-        protected InputStream getBinaryStreamInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected InputStream getBinaryStreamInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBinaryStream((Column) obj, joins);
+            }
             return _res.getBinaryStream(obj);
         }
 
         @Override
-        protected Blob getBlobInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Blob getBlobInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBlob((Column) obj, joins);
+            }
             return _res.getBlob(obj);
         }
 
         @Override
-        protected boolean getBooleanInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected boolean getBooleanInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBoolean((Column) obj, joins);
+            }
             return _res.getBoolean(obj);
         }
 
         @Override
-        protected byte getByteInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected byte getByteInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getByte((Column) obj, joins);
+            }
             return _res.getByte(obj);
         }
 
         @Override
-        protected byte[] getBytesInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected byte[] getBytesInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getBytes((Column) obj, joins);
+            }
             return _res.getBytes(obj);
         }
 
         @Override
-        protected Calendar getCalendarInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Calendar getCalendarInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getCalendar((Column) obj, joins);
+            }
             return _res.getCalendar(obj);
         }
 
         @Override
-        protected char getCharInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected char getCharInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getChar((Column) obj, joins);
+            }
             return _res.getChar(obj);
         }
 
         @Override
-        protected Reader getCharacterStreamInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Reader getCharacterStreamInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getCharacterStream((Column) obj, joins);
+            }
             return _res.getCharacterStream(obj);
         }
 
         @Override
-        protected Clob getClobInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Clob getClobInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getClob((Column) obj, joins);
+            }
             return _res.getClob(obj);
         }
 
         @Override
-        protected Date getDateInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Date getDateInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getDate((Column) obj, joins);
+            }
             return _res.getDate(obj);
         }
 
         @Override
-        protected java.sql.Date getDateInternal(Object obj, Calendar cal,
-            Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected java.sql.Date getDateInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getDate((Column) obj, cal, joins);
+            }
             return _res.getDate(obj, cal);
         }
 
         @Override
-        protected double getDoubleInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected double getDoubleInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getDouble((Column) obj, joins);
+            }
             return _res.getDouble(obj);
         }
 
         @Override
-        protected float getFloatInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected float getFloatInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getFloat((Column) obj, joins);
+            }
             return _res.getFloat(obj);
         }
 
         @Override
-        protected int getIntInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected int getIntInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getInt((Column) obj, joins);
+            }
             return _res.getInt(obj);
         }
 
         @Override
-        protected Locale getLocaleInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Locale getLocaleInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getLocale((Column) obj, joins);
+            }
             return _res.getLocale(obj);
         }
 
         @Override
-        protected long getLongInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected long getLongInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getLong((Column) obj, joins);
+            }
             return _res.getLong(obj);
         }
 
@@ -682,17 +688,13 @@ class MappedQueryResultObjectProvider
          * openjpa.jdbc.schema.Column, java.lang.Object, org.apache.openjpa.jdbc.sql.Joins)
          */
         @Override
-        public Object getObject(Column col, Object arg, Joins joins)
-            throws SQLException {
-            return getObjectInternal(translate(col, joins), col.getJavaType(),
-                arg, joins);
+        public Object getObject(Column col, Object arg, Joins joins) throws SQLException {
+            return getObjectInternal(translate(col, joins), col.getJavaType(), arg, joins);
         }
 
         @Override
-        protected Object getObjectInternal(Object obj, int metaTypeCode,
-            Object arg, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column){
+        protected Object getObjectInternal(Object obj, int metaTypeCode, Object arg, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 Column col = (Column) obj;
                 Object resultCol = _pc.getMapping(col.toString());
                 if (resultCol != null) {
@@ -706,58 +708,58 @@ class MappedQueryResultObjectProvider
         }
 
         @Override
-        protected Object getSQLObjectInternal(Object obj, Map map, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Object getSQLObjectInternal(Object obj, Map map, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getSQLObject((Column) obj, map, joins);
+            }
             return _res.getSQLObject(obj, map);
         }
 
         @Override
-        protected Object getStreamInternal(JDBCStore store, Object obj,
-            int metaTypeCode, Object arg, Joins joins) throws SQLException {
-            if (obj instanceof Column)
+        protected Object getStreamInternal(JDBCStore store, Object obj, int metaTypeCode, Object arg, Joins joins)
+                throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getObject((Column) obj, arg, joins);
+            }
             return _res.getObject(obj, metaTypeCode, arg);
         }
 
         @Override
-        protected Ref getRefInternal(Object obj, Map map, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Ref getRefInternal(Object obj, Map map, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getRef((Column) obj, map, joins);
+            }
             return _res.getRef(obj, map);
         }
 
         @Override
-        protected short getShortInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected short getShortInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getShort((Column) obj, joins);
+            }
             return _res.getShort(obj);
         }
 
-        protected String getStringInternal(Object obj, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected String getStringInternal(Object obj, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getString((Column) obj, joins);
+            }
             return _res.getString(obj);
         }
 
         @Override
-        protected Time getTimeInternal(Object obj, Calendar cal, Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Time getTimeInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getTime((Column) obj, cal, joins);
+            }
             return _res.getTime(obj, cal);
         }
 
         @Override
-        protected Timestamp getTimestampInternal(Object obj, Calendar cal,
-            Joins joins)
-            throws SQLException {
-            if (obj instanceof Column)
+        protected Timestamp getTimestampInternal(Object obj, Calendar cal, Joins joins) throws SQLException {
+            if (obj instanceof Column) {
                 return _res.getTimestamp((Column) obj, cal, joins);
+            }
             return _res.getTimestamp(obj, cal);
         }
     }

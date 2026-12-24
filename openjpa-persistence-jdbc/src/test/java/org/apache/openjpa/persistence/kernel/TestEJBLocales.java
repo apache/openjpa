@@ -49,8 +49,7 @@ public class TestEJBLocales extends AbstractTestCase {
         EntityManager pm = currentEntityManager();
         startTx(pm);
         RuntimeTest1 t1 = new RuntimeTest1(1);
-        t1.setLocaleField(new Locale(Locale.FRANCE.getCountry(),
-            Locale.FRENCH.getLanguage()));
+        t1.setLocaleField(new Locale(Locale.FRANCE.getCountry(), Locale.FRENCH.getLanguage()));
         pm.persist(t1);
         pm.persist(new RuntimeTest1(2));
         endTx(pm);
@@ -67,12 +66,12 @@ public class TestEJBLocales extends AbstractTestCase {
         for (Object o : c) {
             t1 = (RuntimeTest1) o;
             locale = t1.getLocaleField();
-            if (locale == null)
+            if (locale == null) {
                 foundNull = true;
-            else if (
-                    (locale.getCountry().equals(Locale.FRANCE.getCountry())) &&
-                            (locale.getLanguage().equals(Locale.FRANCE.getLanguage())))
+            } else if ((locale.getCountry().equals(Locale.FRANCE.getCountry()))
+                    && (locale.getLanguage().equals(Locale.FRANCE.getLanguage()))) {
                 foundFrance = true;
+            }
         }
 
         assertTrue(foundNull);
@@ -81,8 +80,7 @@ public class TestEJBLocales extends AbstractTestCase {
     }
 
     public List findAll(Class c, EntityManager em) {
-        List l = em.createQuery("Select object(o) from RuntimeTest1 o")
-            .getResultList();
+        List l = em.createQuery("Select object(o) from RuntimeTest1 o").getResultList();
         return l;
     }
 }

@@ -66,5 +66,4 @@ public class Inner {
     public void setOuters(Collection<Outer> outers) {
         this.outers = outers;
     }
-
 }

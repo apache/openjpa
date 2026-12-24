@@ -27,10 +27,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @since 0.4.0
  * @author Abe White
  */
-public class InvalidStateException
-    extends UserException {
+public class InvalidStateException extends UserException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public InvalidStateException(Message msg) {

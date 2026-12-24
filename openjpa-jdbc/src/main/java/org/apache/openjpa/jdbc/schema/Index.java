@@ -39,8 +39,7 @@ public class Index extends LocalConstraint {
     /**
      * Default constructor.
      */
-    public Index() {
-    }
+    public Index() {}
 
     /**
      * Constructor.
@@ -79,8 +78,9 @@ public class Index extends LocalConstraint {
      */
     public void setColumnSortDirection(DBIdentifier col, boolean descending) {
         if (descending) {
-            if (_columnDesc == null)
+            if (_columnDesc == null) {
                 _columnDesc = new HashMap<>();
+            }
             _columnDesc.put(col.getName().toUpperCase(Locale.ROOT), Boolean.TRUE);
         }
     }
@@ -89,11 +89,13 @@ public class Index extends LocalConstraint {
      * Whether the given column is sorted in descending order.
      */
     public boolean isColumnDescending(Column col) {
-        if (_columnDesc == null)
+        if (_columnDesc == null) {
             return false;
+        }
         String name = col.getIdentifier().getName();
-        if (name == null)
+        if (name == null) {
             return false;
+        }
         Boolean desc = _columnDesc.get(name.toUpperCase(Locale.ROOT));
         return desc != null && desc;
     }
@@ -122,15 +124,19 @@ public class Index extends LocalConstraint {
      * are both unique/not unique.
      */
     public boolean equalsIndex(Index idx) {
-        if (idx == this)
+        if (idx == this) {
             return true;
-        if (idx == null)
+        }
+        if (idx == null) {
             return false;
+        }
 
-        if (isUnique() != idx.isUnique())
+        if (isUnique() != idx.isUnique()) {
             return false;
-        if (!getQualifiedPath().equals(idx.getQualifiedPath()))
+        }
+        if (!getQualifiedPath().equals(idx.getQualifiedPath())) {
             return false;
+        }
         return equalsLocalConstraint(idx);
     }
 }

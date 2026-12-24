@@ -45,11 +45,10 @@ class TestJoinTableStrategy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-		super.setUp(CLEAR_TABLES, Department.class, Employee.class,
-				PTEmployee.class, FTEmployee.class, Manager.class);
+        super.setUp(CLEAR_TABLES, Department.class, Employee.class, PTEmployee.class, FTEmployee.class, Manager.class);
 
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
         Manager m = new Manager();
         m.setId(1);
         m.setFirstName("mf1");
@@ -74,15 +73,15 @@ class TestJoinTableStrategy extends SingleEMFTestCase {
         em.persist(m);
         em.persist(d);
         em.persist(e1);
-		em.getTransaction().commit();
-		em.close();
-	}
+        em.getTransaction().commit();
+        em.close();
+    }
 
     @Test
     void findEntity() {
-		EntityManager em1 = emf.createEntityManager();
+        EntityManager em1 = emf.createEntityManager();
         Manager m = em1.find(Manager.class, 1);
         assertNotNull(m);
-		em1.close();
-	}
+        em1.close();
+    }
 }

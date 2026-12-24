@@ -31,27 +31,31 @@ public class CompoundBooleanId {
     @Override
     public int hashCode() {
         int result = 1;
-        result = result + ((stringId == null) ? 0 : stringId.hashCode());
-        result = result + ((!booleanId) ? 0 : 1);
+        result += ((stringId == null) ? 0 : stringId.hashCode());
+        result += ((!booleanId) ? 0 : 1);
         return result;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         CompoundBooleanId other = (CompoundBooleanId) obj;
-        if (stringId == null && other.stringId != null)
+        if (stringId == null && other.stringId != null) {
             return false;
-        else if (!stringId.equals(other.stringId))
+        } else if (!stringId.equals(other.stringId)) {
             return false;
-        if (booleanId != other.booleanId)
+        }
+        if (booleanId != other.booleanId) {
             return false;
-
+        }
 
         return true;
     }
@@ -71,5 +75,4 @@ public class CompoundBooleanId {
     public void setBooleanId(boolean booleanId) {
         this.booleanId = booleanId;
     }
-
 }

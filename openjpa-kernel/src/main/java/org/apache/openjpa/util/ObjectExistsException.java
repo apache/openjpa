@@ -25,14 +25,12 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  *
  * @author Abe White
  */
-public class ObjectExistsException
-    extends StoreException {
+public class ObjectExistsException extends StoreException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public ObjectExistsException(String msg) {
-		super(msg);
+        super(msg);
     }
 
     public ObjectExistsException(Message msg) {
@@ -44,4 +42,3 @@ public class ObjectExistsException
         return OBJECT_EXISTS;
     }
 }
-

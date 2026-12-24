@@ -54,11 +54,21 @@ public class TestOrderColumn extends SingleEMFTestCase {
     public void setUp() {
         super.setUp(
                 CLEAR_TABLES,
-                Person.class, Player.class, BattingOrder.class,
-                Trainer.class, Game.class, Inning.class,
-                Course.class, Student.class,
-                Owner.class, Bicycle.class, Car.class, Home.class,
-                Widget.class,BiOrderMappedByEntity.class, BiOrderEntity.class );
+                Person.class,
+                Player.class,
+                BattingOrder.class,
+                Trainer.class,
+                Game.class,
+                Inning.class,
+                Course.class,
+                Student.class,
+                Owner.class,
+                Bicycle.class,
+                Car.class,
+                Home.class,
+                Widget.class,
+                BiOrderMappedByEntity.class,
+                BiOrderEntity.class);
         try {
             createQueryData();
         } catch (Exception e) {
@@ -76,15 +86,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "batters",
-            "batters_ORDER");// "batters_ORDER");
+        validateOrderColumnName(BattingOrder.class, "batters", "batters_ORDER"); // "batters_ORDER");
 
         // Create some data
         Player[] players = new Player[10];
         ArrayList<Player> playersArr = new ArrayList<>();
         em.getTransaction().begin();
-        for (int i = 0; i < 10 ; i++) {
-            players[i] = new Player("Player" + i, i+100);
+        for (int i = 0; i < 10; i++) {
+            players[i] = new Player("Player" + i, i + 100);
             em.persist(players[i]);
             playersArr.add(players[i]);
         }
@@ -101,7 +110,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         // Verify order is correct.
         BattingOrder newOrder = em.find(BattingOrder.class, order.id);
         assertNotNull(newOrder);
-        for (int i = 0; i < 10 ; i++) {
+        for (int i = 0; i < 10; i++) {
             assertEquals(newOrder.getBatters().get(i), (players[i]));
         }
 
@@ -119,14 +128,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newOrder);
         assertNotNull(newOrder.getBatters());
         assertEquals(playersArr.size(), newOrder.getBatters().size());
-        for (int i = 0; i < playersArr.size() ; i++) {
-              assertEquals(newOrder.getBatters().get(i), (playersArr.get(i)));
+        for (int i = 0; i < playersArr.size(); i++) {
+            assertEquals(newOrder.getBatters().get(i), (playersArr.get(i)));
         }
 
         // Stronger assertion via INDEX value
-        validateIndexAndValues(em, "BattingOrder", "batters", 0,
-            playersArr.toArray(), "id",
-            order.id);
+        validateIndexAndValues(em, "BattingOrder", "batters", 0, playersArr.toArray(), "id", order.id);
 
         em.close();
     }
@@ -141,8 +148,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BiOrderMappedByEntity.class, "bo2mEntities",
-            "bo2mEntities_ORDER");
+        validateOrderColumnName(BiOrderMappedByEntity.class, "bo2mEntities", "bo2mEntities_ORDER");
 
         // Create some data
         BiOrderMappedByEntity bome = new BiOrderMappedByEntity();
@@ -150,7 +156,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         List<BiOrderEntity> boea = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             BiOrderEntity boe = new BiOrderEntity();
-            boe.setId(i+1);
+            boe.setId(i + 1);
             boe.setName("Entity" + i);
             boe.setEntity(bome);
             boea.add(boe);
@@ -168,10 +174,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
         em.clear();
 
         // Verify order is correct.
-        BiOrderMappedByEntity newBome = em.find(BiOrderMappedByEntity.class,
-            bome.getId());
+        BiOrderMappedByEntity newBome = em.find(BiOrderMappedByEntity.class, bome.getId());
         assertNotNull(newBome);
-        for (int i = 0; i < 5 ; i++) {
+        for (int i = 0; i < 5; i++) {
             assertEquals(newBome.getBo2mEntities().get(i), boea.get(i));
         }
 
@@ -188,14 +193,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newBome);
         assertNotNull(newBome.getBo2mEntities());
         assertEquals(boea.size(), newBome.getBo2mEntities().size());
-        for (int i = 0; i < boea.size() ; i++) {
-              assertEquals(newBome.getBo2mEntities().get(i), (boea.get(i)));
+        for (int i = 0; i < boea.size(); i++) {
+            assertEquals(newBome.getBo2mEntities().get(i), (boea.get(i)));
         }
 
         // Stronger assertion via INDEX value
-        validateIndexAndValues(em, "BiOrderMappedByEntity", "bo2mEntities", 0,
-            boea.toArray(), "id",
-            bome.getId());
+        validateIndexAndValues(em, "BiOrderMappedByEntity", "bo2mEntities", 0, boea.toArray(), "id", bome.getId());
 
         em.close();
     }
@@ -211,15 +214,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         Game game = new Game();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Game.class, "rainDates",
-            "dateOrder");
+        validateOrderColumnName(Game.class, "rainDates", "dateOrder");
 
         // Create a list of basic types
         java.sql.Date dates[] = new java.sql.Date[10];
         ArrayList<java.sql.Date> rainDates = new ArrayList<>(10);
         Calendar today = Calendar.getInstance();
         for (int i = 0; i < 10; i++) {
-            today.set(2009, 1, i+1);
+            today.set(2009, 1, i + 1);
             dates[i] = new java.sql.Date(today.getTimeInMillis());
         }
         // Add in reverse order
@@ -238,8 +240,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newGame);
         // Verify the order
         for (int i = 0; i < 10; i++) {
-            assertEquals(game.getRainDates().get(i),
-                rainDates.get(i));
+            assertEquals(game.getRainDates().get(i), rainDates.get(i));
         }
 
         // Remove some dates
@@ -257,14 +258,13 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertEquals(8, newGame.getRainDates().size());
         // Verify the order
         for (int i = 0; i < newGame.getRainDates().size(); i++) {
-            assertEquals(newGame.getRainDates().get(i).toString(),
-                rainDates.get(i).toString());
+            assertEquals(
+                    newGame.getRainDates().get(i).toString(), rainDates.get(i).toString());
         }
 
         // Stronger assertion via INDEX value
-        validateCollIndexAndValues(em, "Game", "rainDates", 0,
-            newGame.getRainDates().toArray(), "id",
-            newGame.getId());
+        validateCollIndexAndValues(
+                em, "Game", "rainDates", 0, newGame.getRainDates().toArray(), "id", newGame.getId());
 
         em.close();
     }
@@ -278,15 +278,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "batters",
-            "batters_ORDER");// "batters_ORDER");
+        validateOrderColumnName(BattingOrder.class, "batters", "batters_ORDER"); // "batters_ORDER");
 
         // Create some data
         Player[] players = new Player[10];
         ArrayList<Player> playersArr = new ArrayList<>();
         em.getTransaction().begin();
-        for (int i = 0; i < 10 ; i++) {
-            players[i] = new Player("Player" + i, i+100);
+        for (int i = 0; i < 10; i++) {
+            players[i] = new Player("Player" + i, i + 100);
             em.persist(players[i]);
             playersArr.add(players[i]);
         }
@@ -305,7 +304,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         // Verify order is correct.
         BattingOrder newOrder = em.find(BattingOrder.class, order.id);
         assertNotNull(newOrder);
-        for (int i = 0; i < 10 ; i++) {
+        for (int i = 0; i < 10; i++) {
             assertEquals(newOrder.getBatters().get(i), (players[i]));
         }
 
@@ -326,14 +325,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newOrder);
         assertNotNull(newOrder.getBatters());
         assertEquals(playersArr.size(), newOrder.getBatters().size());
-        for (int i = 0; i < playersArr.size() ; i++) {
-              assertEquals(newOrder.getBatters().get(i), (playersArr.get(i)));
+        for (int i = 0; i < playersArr.size(); i++) {
+            assertEquals(newOrder.getBatters().get(i), (playersArr.get(i)));
         }
 
         // Stronger assertion via INDEX value
-        validateIndexAndValues(em, "BattingOrder", "batters", 0,
-            playersArr.toArray(), "id",
-            order.id);
+        validateIndexAndValues(em, "BattingOrder", "batters", 0, playersArr.toArray(), "id", order.id);
 
         em.close();
     }
@@ -349,15 +346,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         Game game = new Game();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Game.class, "rainDates",
-            "dateOrder");
+        validateOrderColumnName(Game.class, "rainDates", "dateOrder");
 
         // Create a list of basic types
         java.sql.Date dates[] = new java.sql.Date[10];
         ArrayList<java.sql.Date> rainDates = new ArrayList<>(10);
         Calendar today = Calendar.getInstance();
         for (int i = 0; i < 10; i++) {
-            today.set(2009, 1, i+1);
+            today.set(2009, 1, i + 1);
             dates[i] = new java.sql.Date(today.getTimeInMillis());
         }
         // Add in reverse order
@@ -376,8 +372,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newGame);
         // Verify the order
         for (int i = 0; i < 10; i++) {
-            assertEquals(game.getRainDates().get(i),
-                rainDates.get(i));
+            assertEquals(game.getRainDates().get(i), rainDates.get(i));
         }
 
         // Add some dates
@@ -398,13 +393,11 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertEquals(12, game.getRainDates().size());
         // Verify the order
         for (int i = 0; i < game.getRainDates().size(); i++) {
-            assertEquals(game.getRainDates().get(i),
-                rainDates.get(i));
+            assertEquals(game.getRainDates().get(i), rainDates.get(i));
         }
 
         em.close();
     }
-
 
     /*
      * Validates use of OrderColumn with OneToMany using the default
@@ -415,22 +408,20 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "batters",
-            "batters_ORDER");// "batters_ORDER");
+        validateOrderColumnName(BattingOrder.class, "batters", "batters_ORDER"); // "batters_ORDER");
 
         // Create some data
         Player[] players = new Player[10];
         em.getTransaction().begin();
-        for (int i = 0; i < 10 ; i++) {
+        for (int i = 0; i < 10; i++) {
             players[i] = new Player("Player" + i, i);
             em.persist(players[i]);
         }
         em.getTransaction().commitAndResume();
 
-
         // Add it to the persistent list in reverse order
         ArrayList<Player> playersArr = new ArrayList<>();
-        for (int i = 0; i < 10 ; i++) {
+        for (int i = 0; i < 10; i++) {
             playersArr.add(players[9 - i]);
         }
 
@@ -445,7 +436,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         // Verify order is correct.
         BattingOrder newOrder = em.find(BattingOrder.class, order.id);
         assertNotNull(newOrder);
-        for (int i = 0; i < 10 ; i++) {
+        for (int i = 0; i < 10; i++) {
             assertEquals(newOrder.getBatters().get(i), (players[9 - i]));
         }
 
@@ -459,13 +450,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
 
         newOrder = em.find(BattingOrder.class, order.id);
         assertNotNull(newOrder);
-        for (int i = 0; i <= 10 ; i++) {
-            if (i < 9)
-              assertEquals(newOrder.getBatters().get(i), (players[9 - i]));
-            else if (i == 9)
-              assertEquals(newOrder.getBatters().get(i), newPlayer);
-            else if (i == 10)
-              assertEquals(newOrder.getBatters().get(i), players[0]);
+        for (int i = 0; i <= 10; i++) {
+            if (i < 9) {
+                assertEquals(newOrder.getBatters().get(i), (players[9 - i]));
+            } else if (i == 9) {
+                assertEquals(newOrder.getBatters().get(i), newPlayer);
+            } else if (i == 10) {
+                assertEquals(newOrder.getBatters().get(i), players[0]);
+            }
         }
 
         em.close();
@@ -480,13 +472,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "pinch_hitters",
-            "pinch_order");
+        validateOrderColumnName(BattingOrder.class, "pinch_hitters", "pinch_order");
 
         // Create some data
         Player[] players = new Player[4];
         em.getTransaction().begin();
-        for (int i = 0; i < 4 ; i++) {
+        for (int i = 0; i < 4; i++) {
             players[i] = new Player("PinchHitter" + i, i);
             em.persist(players[i]);
         }
@@ -494,7 +485,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
 
         // Add it to the persistent list in reverse order
         ArrayList<Player> pinchArr = new ArrayList<>();
-        for (int i = 0; i < players.length ; i++) {
+        for (int i = 0; i < players.length; i++) {
             pinchArr.add(players[players.length - 1 - i]);
         }
 
@@ -508,9 +499,8 @@ public class TestOrderColumn extends SingleEMFTestCase {
         // Verify order is correct.
         BattingOrder newOrder = em.find(BattingOrder.class, order.id);
         assertNotNull(newOrder);
-        for (int i = 0; i < players.length ; i++) {
-            assertEquals(newOrder.getPinchHitters().get(i),
-                    (players[players.length - 1 - i]));
+        for (int i = 0; i < players.length; i++) {
+            assertEquals(newOrder.getPinchHitters().get(i), (players[players.length - 1 - i]));
         }
         em.close();
     }
@@ -523,13 +513,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Trainer.class, "playersTrained",
-            "trainingOrder");
+        validateOrderColumnName(Trainer.class, "playersTrained", "trainingOrder");
 
         // Create some data
         Player[] players = new Player[25];
         em.getTransaction().begin();
-        for (int i = 0; i < players.length ; i++) {
+        for (int i = 0; i < players.length; i++) {
             players[i] = new Player("TrainedPlayer" + i, i);
             em.persist(players[i]);
         }
@@ -543,8 +532,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
             ArrayList<Player> trained = new ArrayList<>();
             for (int j = ((i * 5) + 4); j >= (i * 5); j--) {
                 trained.add(players[j]);
-                if (players[j].getTrainers() == null)
+                if (players[j].getTrainers() == null) {
                     players[j].setTrainers(new ArrayList<>());
+                }
                 players[j].getTrainers().add(trainers[i]);
             }
             trainers[i].setPlayersTrained(trained);
@@ -560,9 +550,8 @@ public class TestOrderColumn extends SingleEMFTestCase {
             List<Player> trainedPlayers = trainer.getPlayersTrained();
             assertNotNull(trainedPlayers);
             assertEquals(5, trainedPlayers.size());
-            for (int j = trainedPlayers.size() - 1; j >=0  ; j--) {
-                assertEquals(trainedPlayers.get(j),
-                    (players[(i * 5) + (4 - j)]));
+            for (int j = trainedPlayers.size() - 1; j >= 0; j--) {
+                assertEquals(trainedPlayers.get(j), (players[(i * 5) + (4 - j)]));
             }
         }
         em.close();
@@ -578,16 +567,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Game.class, "playedIn",
-            "playerOrder");
+        validateOrderColumnName(Game.class, "playedIn", "playerOrder");
 
-        validateOrderColumnName(Player.class, "gamesPlayedIn",
-            "playedInOrder");
+        validateOrderColumnName(Player.class, "gamesPlayedIn", "playedInOrder");
 
         // Create some data
         Player[] players = new Player[25];
         em.getTransaction().begin();
-        for (int i = 0; i < players.length ; i++) {
+        for (int i = 0; i < players.length; i++) {
             players[i] = new Player("GamePlayer" + i, i);
             em.persist(players[i]);
         }
@@ -601,8 +588,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
             ArrayList<Player> playedIn = new ArrayList<>();
             for (int j = ((i * 5) + 4); j >= (i * 5); j--) {
                 playedIn.add(players[j]);
-                if (players[j].getGamesPlayedIn() == null)
+                if (players[j].getGamesPlayedIn() == null) {
                     players[j].setGamesPlayedIn(new ArrayList<>());
+                }
                 players[j].getGamesPlayedIn().add(games[i]);
             }
             games[i].setPlayedIn(playedIn);
@@ -618,14 +606,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
             List<Player> playedIn = game.getPlayedIn();
             assertNotNull(playedIn);
             assertEquals(5, playedIn.size());
-            for (int j = playedIn.size() - 1; j >=0  ; j--) {
+            for (int j = playedIn.size() - 1; j >= 0; j--) {
                 Player p = playedIn.get(j);
-                assertEquals(p,
-                    (players[(i * 5) + (4 - j)]));
+                assertEquals(p, (players[(i * 5) + (4 - j)]));
                 for (int k = 0; k < p.getGamesPlayedIn().size(); k++) {
                     assertNotNull(p.getGamesPlayedIn());
-                    assertEquals(p.getGamesPlayedIn().get(k),
-                            games[k]);
+                    assertEquals(p.getGamesPlayedIn().get(k), games[k]);
                 }
             }
         }
@@ -643,15 +629,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         Game game = new Game();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Game.class, "rainDates",
-            "dateOrder");
+        validateOrderColumnName(Game.class, "rainDates", "dateOrder");
 
         // Create a list of basic types
         java.sql.Date dates[] = new java.sql.Date[10];
         ArrayList<java.sql.Date> rainDates = new ArrayList<>(10);
         Calendar today = Calendar.getInstance();
         for (int i = 0; i < 10; i++) {
-            today.set(2009, 1, i+1);
+            today.set(2009, 1, i + 1);
             dates[i] = new java.sql.Date(today.getTimeInMillis());
         }
         // Add in reverse order
@@ -670,8 +655,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(newGame);
         // Verify the order
         for (int i = 0; i < 10; i++) {
-            assertEquals(game.getRainDates().get(i),
-                dates[9-i]);
+            assertEquals(game.getRainDates().get(i), dates[9 - i]);
         }
         em.close();
     }
@@ -685,16 +669,14 @@ public class TestOrderColumn extends SingleEMFTestCase {
         Game game = new Game();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(Game.class, "innings",
-            "inningOrder");
+        validateOrderColumnName(Game.class, "innings", "inningOrder");
 
         // Create a list of basic types
         Inning innings[] = new Inning[9];
         Collection<Inning> inningCol = new ArrayList<>();
         Random rnd = new Random();
         for (int i = 8; i >= 0; i--) {
-            innings[i] = new Inning(i, Math.abs(rnd.nextInt()) % 10,
-                Math.abs(rnd.nextInt()) % 10);
+            innings[i] = new Inning(i, Math.abs(rnd.nextInt()) % 10, Math.abs(rnd.nextInt()) % 10);
         }
         // Add in reverse (correct) order
         for (int i = 8; i >= 0; i--) {
@@ -711,15 +693,12 @@ public class TestOrderColumn extends SingleEMFTestCase {
         Game newGame = em.find(Game.class, game.getId());
         assertNotNull(newGame);
         // Verify the order
-        Inning[] inningArr = (Inning[])game.getInnings().
-            toArray(new Inning[9]);
+        Inning[] inningArr = (Inning[]) game.getInnings().toArray(new Inning[9]);
         for (int i = 0; i < 9; i++) {
-            assertEquals(inningArr[i],
-                innings[8-i]);
+            assertEquals(inningArr[i], innings[8 - i]);
         }
         em.close();
     }
-
 
     /*
      * Validates the use of the updatable on OrderColumn.  insertable=false
@@ -733,11 +712,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
         // Create a collection using secondary entities
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "titles",
-            "titles_ORDER");
+        validateOrderColumnName(BattingOrder.class, "titles", "titles_ORDER");
 
-        validateOrderColumnInsertable(emf, BattingOrder.class, "fixedBatters",
-                false);
+        validateOrderColumnInsertable(emf, BattingOrder.class, "fixedBatters", false);
 
         em.close();
     }
@@ -753,11 +730,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Verify field name is the default via fm
-        validateOrderColumnName(BattingOrder.class, "titles",
-            "titles_ORDER");
+        validateOrderColumnName(BattingOrder.class, "titles", "titles_ORDER");
 
-        validateOrderColumnUpdatable(emf, BattingOrder.class, "titles",
-            false);
+        validateOrderColumnUpdatable(emf, BattingOrder.class, "titles", false);
 
         em.close();
     }
@@ -771,17 +746,13 @@ public class TestOrderColumn extends SingleEMFTestCase {
 
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
-        validateOrderColumnTable(emf, Owner.class, "cars",
-            "OC_CAR", "car_o2m_order");
+        validateOrderColumnTable(emf, Owner.class, "cars", "OC_CAR", "car_o2m_order");
 
-        validateOrderColumnTable(emf, Owner.class, "homes",
-             "home_o2m_table", "homes_ORDER");
+        validateOrderColumnTable(emf, Owner.class, "homes", "home_o2m_table", "homes_ORDER");
 
-        validateOrderColumnTable(emf, Owner.class, "bikeColl",
-             "bike_table", "bike_coll_order");
+        validateOrderColumnTable(emf, Owner.class, "bikeColl", "bike_table", "bike_coll_order");
 
-        validateOrderColumnTable(emf, Owner.class, "widgets",
-                "widget_m2m_table", "widgets_ORDER");
+        validateOrderColumnTable(emf, Owner.class, "widgets", "widget_m2m_table", "widgets_ORDER");
 
         Owner owner = new Owner();
         Collection<Car> cars = new ArrayList<>();
@@ -794,18 +765,18 @@ public class TestOrderColumn extends SingleEMFTestCase {
         owner.setBikeColl(bicycles);
         owner.setWidgets(widgets);
 
-        for (int i = 0;  i < 5; i++){
-            Car car = new Car(2000 + 1, "Make"+i, "Model"+i);
+        for (int i = 0; i < 5; i++) {
+            Car car = new Car(2000 + 1, "Make" + i, "Model" + i);
             car.setOwner(owner);
             cars.add(car);
 
             Home home = new Home(2000 + i);
             homes.add(home);
 
-            Bicycle bike = new Bicycle("Brand"+i, "Model"+i);
+            Bicycle bike = new Bicycle("Brand" + i, "Model" + i);
             bicycles.add(bike);
 
-            Widget widget = new Widget("Name"+i);
+            Widget widget = new Widget("Name" + i);
             widgets.add(widget);
             widget.setOwners(owners);
         }
@@ -823,21 +794,13 @@ public class TestOrderColumn extends SingleEMFTestCase {
         em.clear();
 
         // Run queries to ensure the query component uses the correct tables
-        validateIndexAndValues(em, "Owner", "cars", 0,
-                carArr, "id",
-                oid);
+        validateIndexAndValues(em, "Owner", "cars", 0, carArr, "id", oid);
 
-        validateIndexAndValues(em, "Owner", "homes", 0,
-                homeArr, "id",
-                oid);
+        validateIndexAndValues(em, "Owner", "homes", 0, homeArr, "id", oid);
 
-        validateIndexAndValues(em, "Owner", "widgets", 0,
-                widgetArr, "id",
-                oid);
+        validateIndexAndValues(em, "Owner", "widgets", 0, widgetArr, "id", oid);
 
-        validateIndexAndValues(em, "Owner", "bikeColl", 0,
-                bikeArr, "id",
-                oid);
+        validateIndexAndValues(em, "Owner", "bikeColl", 0, bikeArr, "id", oid);
 
         em.close();
     }
@@ -852,28 +815,27 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Query and verify the result
-        String queryString = "SELECT w FROM Course c JOIN c.waitList w " +
-            "WHERE c.name = :cname AND INDEX(w) = :widx";
+        String queryString = "SELECT w FROM Course c JOIN c.waitList w " + "WHERE c.name = :cname AND INDEX(w) = :widx";
         Query qry = em.createQuery(queryString);
         qry.setParameter("widx", 0);
         qry.setParameter("cname", "Course B");
-        Student idx0 = (Student)qry.getSingleResult();
+        Student idx0 = (Student) qry.getSingleResult();
         assertNotNull(idx0);
         assertEquals(idx0, students[10]);
 
         qry.setParameter("widx", 1);
-        idx0 = (Student)qry.getSingleResult();
+        idx0 = (Student) qry.getSingleResult();
         assertNotNull(idx0);
         assertEquals(idx0, students[11]);
 
         qry.setParameter("cname", "Course A");
         qry.setParameter("widx", 0);
-        idx0 = (Student)qry.getSingleResult();
+        idx0 = (Student) qry.getSingleResult();
         assertNotNull(idx0);
         assertEquals(idx0, students[11]);
 
         qry.setParameter("widx", 1);
-        idx0 = (Student)qry.getSingleResult();
+        idx0 = (Student) qry.getSingleResult();
         assertNotNull(idx0);
         assertEquals(idx0, students[10]);
 
@@ -890,8 +852,7 @@ public class TestOrderColumn extends SingleEMFTestCase {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
 
         // Query and verify the result
-        String queryString = "SELECT INDEX(w) FROM Course c JOIN c.waitList w" +
-            " WHERE c.name = :cname ORDER BY w";
+        String queryString = "SELECT INDEX(w) FROM Course c JOIN c.waitList w" + " WHERE c.name = :cname ORDER BY w";
         Query qry = em.createQuery(queryString);
         qry.setParameter("cname", "Course A");
         List rlist = qry.getResultList();
@@ -900,13 +861,13 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertEquals(0L, rlist.get(0));
         assertEquals(1L, rlist.get(1));
 
-        queryString = "SELECT INDEX(w) FROM Course c JOIN c.waitList w" +
-            " WHERE c.name = :cname AND w.name = 'Student11'";
+        queryString =
+                "SELECT INDEX(w) FROM Course c JOIN c.waitList w" + " WHERE c.name = :cname AND w.name = 'Student11'";
         qry = em.createQuery(queryString);
         qry.setParameter("cname", "Course B");
-        Long idx = (Long)qry.getSingleResult();
+        Long idx = (Long) qry.getSingleResult();
         assertNotNull(idx);
-        assertEquals((Long)idx, (Long)1L);
+        assertEquals((Long) idx, (Long) 1L);
 
         em.close();
     }
@@ -954,12 +915,16 @@ public class TestOrderColumn extends SingleEMFTestCase {
         em.close();
     }
 
-    private void validateIndexAndValues(OpenJPAEntityManagerSPI em,
-            String entity, String indexedCol, int base, Object[] objs, String
-            idField, Object idValue) {
+    private void validateIndexAndValues(
+            OpenJPAEntityManagerSPI em,
+            String entity,
+            String indexedCol,
+            int base,
+            Object[] objs,
+            String idField,
+            Object idValue) {
         String queryString =
-            "SELECT INDEX(b), b FROM " + entity + " a JOIN a." + indexedCol
-                + " b WHERE a." + idField + " = :idVal";
+                "SELECT INDEX(b), b FROM " + entity + " a JOIN a." + indexedCol + " b WHERE a." + idField + " = :idVal";
         em.clear();
         Query qry = em.createQuery(queryString);
         qry.setParameter("idVal", idValue);
@@ -968,10 +933,9 @@ public class TestOrderColumn extends SingleEMFTestCase {
         assertNotNull(rlist);
         assertEquals(objs.length, rlist.size());
         TreeMap<Long, Object> objMap = new TreeMap<>();
-        for (int i = 0; i < objs.length; i++)
-        {
-            Object[] rvals = (Object[])rlist.get(i);
-            Long idx = (Long)rvals[0];
+        for (int i = 0; i < objs.length; i++) {
+            Object[] rvals = (Object[]) rlist.get(i);
+            Long idx = (Long) rvals[0];
             Object objVal = rvals[1];
             objMap.put(idx, objVal);
         }
@@ -981,86 +945,84 @@ public class TestOrderColumn extends SingleEMFTestCase {
         }
     }
 
-    private void validateCollIndexAndValues(OpenJPAEntityManagerSPI em,
-        String entity, String indexedCol, int base, Object[] objs, String
-        idField, Object idValue) {
-    String queryString =
-        "SELECT INDEX(b), b FROM " + entity + " a, IN(a." + indexedCol
-            + ") b WHERE a." + idField + " = :idVal";
-    em.clear();
-    Query qry = em.createQuery(queryString);
-    qry.setParameter("idVal", idValue);
-    List rlist = qry.getResultList();
+    private void validateCollIndexAndValues(
+            OpenJPAEntityManagerSPI em,
+            String entity,
+            String indexedCol,
+            int base,
+            Object[] objs,
+            String idField,
+            Object idValue) {
+        String queryString =
+                "SELECT INDEX(b), b FROM " + entity + " a, IN(a." + indexedCol + ") b WHERE a." + idField + " = :idVal";
+        em.clear();
+        Query qry = em.createQuery(queryString);
+        qry.setParameter("idVal", idValue);
+        List rlist = qry.getResultList();
 
-    assertNotNull(rlist);
-    assertEquals(objs.length, rlist.size());
-    TreeMap<Long, Object> objMap = new TreeMap<>();
-    for (int i = 0; i < objs.length; i++)
-    {
-        Object[] rvals = (Object[])rlist.get(i);
-        Long idx = (Long)rvals[0];
-        Object objVal = rvals[1];
-        objMap.put(idx, objVal);
+        assertNotNull(rlist);
+        assertEquals(objs.length, rlist.size());
+        TreeMap<Long, Object> objMap = new TreeMap<>();
+        for (int i = 0; i < objs.length; i++) {
+            Object[] rvals = (Object[]) rlist.get(i);
+            Long idx = (Long) rvals[0];
+            Object objVal = rvals[1];
+            objMap.put(idx, objVal);
+        }
+        for (int i = 0; i < objs.length; i++) {
+            Object val = objMap.get(((long) (base + i)));
+            assertEquals(val, objs[i]);
+        }
     }
-    for (int i = 0; i < objs.length; i++) {
-        Object val = objMap.get(((long) (base + i)));
-        assertEquals(val, objs[i]);
-    }
-}
 
-    private void validateOrderColumnName(Class clazz, String fieldName,
-            String columnName) {
+    private void validateOrderColumnName(Class clazz, String fieldName, String columnName) {
         validateOrderColumnName(emf, clazz, fieldName, columnName);
     }
 
-    private Column getOrderColumn(OpenJPAEntityManagerFactorySPI emf1,
-        Class clazz, String fieldName) {
+    private Column getOrderColumn(OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName) {
         JDBCConfiguration conf = (JDBCConfiguration) emf1.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(clazz, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(clazz, null, true);
         FieldMapping fm = cls.getFieldMapping(fieldName);
         Column oc = fm.getOrderColumn();
         assertNotNull(oc);
         return oc;
     }
 
-    private void validateOrderColumnName(OpenJPAEntityManagerFactorySPI emf1,
-        Class clazz, String fieldName, String columnName) {
+    private void validateOrderColumnName(
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, String columnName) {
         Column oc = getOrderColumn(emf1, clazz, fieldName);
         assertTrue(oc.getName().equalsIgnoreCase(columnName));
     }
 
     private void validateOrderColumnTable(
-            OpenJPAEntityManagerFactorySPI emf1,
-            Class clazz, String fieldName, String tableName,
-            String columnName) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            // Verify the oc has the correct table name
-            assertTrue(oc.getTableName().equalsIgnoreCase(tableName));
-            // Verify the table exists in the db
-            assertTrue(tableAndColumnExists(emf1, null, tableName, null,
-                columnName));
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, String tableName, String columnName) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        // Verify the oc has the correct table name
+        assertTrue(oc.getTableName().equalsIgnoreCase(tableName));
+        // Verify the table exists in the db
+        assertTrue(tableAndColumnExists(emf1, null, tableName, null, columnName));
     }
 
     private void validateOrderColumnUpdatable(
-            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName,
-            boolean updatable) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            assertEquals(updatable, !oc.getFlag(Column.FLAG_DIRECT_UPDATE));
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, boolean updatable) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        assertEquals(updatable, !oc.getFlag(Column.FLAG_DIRECT_UPDATE));
     }
 
     private void validateOrderColumnInsertable(
-            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName,
-            boolean insertable) {
-            Column oc = getOrderColumn(emf1, clazz, fieldName);
-            assertEquals(insertable, !oc.getFlag(Column.FLAG_DIRECT_INSERT));
+            OpenJPAEntityManagerFactorySPI emf1, Class clazz, String fieldName, boolean insertable) {
+        Column oc = getOrderColumn(emf1, clazz, fieldName);
+        assertEquals(insertable, !oc.getFlag(Column.FLAG_DIRECT_INSERT));
     }
 
     /**
      * Method to verify a table was created for the given name and schema
      */
-    private boolean tableAndColumnExists(OpenJPAEntityManagerFactorySPI emf1,
-            OpenJPAEntityManagerSPI em, String tableName, String schemaName,
+    private boolean tableAndColumnExists(
+            OpenJPAEntityManagerFactorySPI emf1,
+            OpenJPAEntityManagerSPI em,
+            String tableName,
+            String schemaName,
             String columnName) {
         JDBCConfiguration conf = (JDBCConfiguration) emf1.getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
@@ -1070,20 +1032,19 @@ public class TestOrderColumn extends SingleEMFTestCase {
         if (em1 == null) {
             em1 = emf1.createEntityManager();
         }
-        Connection conn = (Connection)em1.getConnection();
+        Connection conn = (Connection) em1.getConnection();
         try {
             DatabaseMetaData dbmd = conn.getMetaData();
             // (meta, catalog, schemaName, tableName, conn)
-            Column[] cols = dict.getColumns(dbmd, null, null,
-                    tableName, columnName, conn);
+            Column[] cols = dict.getColumns(dbmd, null, null, tableName, columnName, conn);
             if (cols != null && cols.length == 1) {
                 Column col = cols[0];
                 String colName = col.getName();
-                if (col.getTableName().equalsIgnoreCase(tableName) &&
-                    (schemaName == null ||
-                    col.getSchemaName().equalsIgnoreCase(schemaName)) &&
-                    colName.equalsIgnoreCase(columnName))
+                if (col.getTableName().equalsIgnoreCase(tableName)
+                        && (schemaName == null || col.getSchemaName().equalsIgnoreCase(schemaName))
+                        && colName.equalsIgnoreCase(columnName)) {
                     return true;
+                }
             }
         } catch (Throwable e) {
             fail("Unable to get column information.");
@@ -1094,4 +1055,4 @@ public class TestOrderColumn extends SingleEMFTestCase {
         }
         return false;
     }
- }
+}

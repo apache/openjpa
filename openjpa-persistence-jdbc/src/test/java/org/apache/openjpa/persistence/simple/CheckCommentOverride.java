@@ -29,5 +29,4 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "CC_OVERRIDE")
 @AttributeOverride(name = "amount", column = @Column(name = "CC_OVR_AMOUNT"))
-public class CheckCommentOverride extends CheckCommentBase {
-}
+public class CheckCommentOverride extends CheckCommentBase {}

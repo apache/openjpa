@@ -36,11 +36,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public class Args
-    extends AbstractVal
-    implements Arguments {
+public class Args extends AbstractVal implements Arguments {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val[] _args;
     private ClassMetaData _meta = null;
@@ -49,15 +46,15 @@ public class Args
      * Constructor. Supply values being combined.
      */
     public Args(Val val1, Val val2) {
-        this(new Val[]{val1, val2});
+        this(new Val[] {val1, val2});
     }
 
-    public Args (Val... values) {
+    public Args(Val... values) {
         List<Val> list = new ArrayList<>();
         if (values != null) {
             for (Val v : values) {
                 if (v instanceof Args) {
-                    list.addAll(Arrays.asList(((Args)v)._args));
+                    list.addAll(Arrays.asList(((Args) v)._args));
                 } else {
                     list.add(v);
                 }
@@ -69,13 +66,12 @@ public class Args
     /**
      * Return a filter value for each argument.
      */
-    public FilterValue[] newFilterValues(Select sel, ExpContext ctx,
-        ExpState state) {
+    public FilterValue[] newFilterValues(Select sel, ExpContext ctx, ExpState state) {
         ArgsExpState astate = (ArgsExpState) state;
         FilterValue[] filts = new FilterValue[_args.length];
-        for (int i = 0; i < _args.length; i++)
-            filts[i] = new FilterValueImpl(sel, ctx, astate.states[i],
-                _args[i]);
+        for (int i = 0; i < _args.length; i++) {
+            filts[i] = new FilterValueImpl(sel, ctx, astate.states[i], _args[i]);
+        }
         return filts;
     }
 
@@ -110,14 +106,14 @@ public class Args
 
     public Class[] getTypes() {
         Class[] c = new Class[_args.length];
-        for (int i = 0; i < _args.length; i++)
+        for (int i = 0; i < _args.length; i++) {
             c[i] = _args[i].getType();
+        }
         return c;
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
@@ -125,10 +121,11 @@ public class Args
         Joins joins = null;
         for (int i = 0; i < _args.length; i++) {
             states[i] = _args[i].initialize(sel, ctx, flags);
-            if (joins == null)
+            if (joins == null) {
                 joins = states[i].joins;
-            else
+            } else {
                 joins = sel.and(joins, states[i].joins);
+            }
         }
         return new ArgsExpState(joins, states);
     }
@@ -136,8 +133,7 @@ public class Args
     /**
      * Expression state.
      */
-    private static class ArgsExpState
-        extends ExpState {
+    private static class ArgsExpState extends ExpState {
 
         public ExpState[] states;
 
@@ -148,26 +144,21 @@ public class Args
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    }
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {}
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         ArgsExpState astate = (ArgsExpState) state;
-        for (int i = 0; i < _args.length; i++)
+        for (int i = 0; i < _args.length; i++) {
             _args[i].selectColumns(sel, ctx, astate.states[i], pks);
+        }
     }
 
     @Override
-    public void groupBy(Select sel, ExpContext ctx, ExpState state) {
-    }
+    public void groupBy(Select sel, ExpContext ctx, ExpState state) {}
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
-    }
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {}
 
     @Override
     public Object load(ExpContext ctx, ExpState state, Result res) {
@@ -175,11 +166,11 @@ public class Args
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         ArgsExpState astate = (ArgsExpState) state;
-        for (int i = 0; i < _args.length; i++)
+        for (int i = 0; i < _args.length; i++) {
             _args[i].calculateValue(sel, ctx, astate.states[i], null, null);
+        }
     }
 
     @Override
@@ -196,38 +187,29 @@ public class Args
         ArgsExpState astate = (ArgsExpState) state;
         for (int i = 0; i < _args.length; i++) {
             _args[i].appendTo(sel, ctx, astate.states[i], sql, index);
-            if( operator != null ) {
+            if (operator != null) {
                 sql.addCastForParam(operator, _args[i]);
             }
-            if (i < _args.length-1)
+            if (i < _args.length - 1) {
                 sql.append(", ");
+            }
         }
     }
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-    }
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {}
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql){
-    }
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {}
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-    }
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {}
 
     @Override
-    public void appendIsNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-    }
+    public void appendIsNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {}
 
     @Override
-    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
-    }
+    public void appendIsNotNull(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

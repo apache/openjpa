@@ -27,13 +27,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PMEmbedTest")
-
+@Table(name = "PMEmbedTest")
 public class ProgramManager {
     @Id
     int id;
 
-    @OneToMany(mappedBy="jobInfo.pm")
+    @OneToMany(mappedBy = "jobInfo.pm")
     Collection<Employee> manages = new ArrayList<>();
 
     public int getId() {
@@ -52,4 +51,3 @@ public class ProgramManager {
         manages.add(e);
     }
 }
-

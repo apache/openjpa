@@ -38,10 +38,8 @@ import org.apache.openjpa.kernel.exps.Parameter;
  *
  * @author Abe White
  */
-class InExpression
-    implements Exp {
+class InExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Const _const;
@@ -79,14 +77,12 @@ class InExpression
     /**
      * Expression state.
      */
-    private static class InExpState
-        extends ExpState {
+    private static class InExpState extends ExpState {
 
         public final ExpState constantState;
         public final ExpState valueState;
 
-        public InExpState(Joins joins, ExpState constantState,
-            ExpState valueState) {
+        public InExpState(Joins joins, ExpState constantState, ExpState valueState) {
             super(joins);
             this.constantState = constantState;
             this.valueState = valueState;
@@ -94,37 +90,38 @@ class InExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         InExpState istate = (InExpState) state;
-        if (_val instanceof Type)
-            _const.calculateValue(sel, ctx, istate.constantState, _val,
-                istate.valueState);
-        else
+        if (_val instanceof Type) {
+            _const.calculateValue(sel, ctx, istate.constantState, _val, istate.valueState);
+        } else {
             _const.calculateValue(sel, ctx, istate.constantState, null, null);
+        }
         _val.calculateValue(sel, ctx, istate.valueState, null, null);
 
         List list = null;
         Collection coll = getCollection(ctx, istate.constantState);
         if (coll != null) {
             list = new ArrayList(coll.size());
-            for (Object o : coll)
-                list.add(_val.toDataStoreValue(sel, ctx, istate.valueState,
-                        o));
+            for (Object o : coll) {
+                list.add(_val.toDataStoreValue(sel, ctx, istate.valueState, o));
+            }
         }
 
         Column[] cols = null;
-        if (_val instanceof PCPath)
+        if (_val instanceof PCPath) {
             cols = ((PCPath) _val).getColumns(istate.valueState);
-        else if (_val instanceof GetObjectId)
+        } else if (_val instanceof GetObjectId) {
             cols = ((GetObjectId) _val).getColumns(istate.valueState);
+        }
 
-        if (list == null || list.isEmpty())
+        if (list == null || list.isEmpty()) {
             buf.append("1 <> 1");
-        else if (_val.length(sel, ctx, istate.valueState) == 1)
+        } else if (_val.length(sel, ctx, istate.valueState) == 1) {
             createInContains(sel, ctx, istate.valueState, buf, list, cols);
-        else
+        } else {
             orContains(sel, ctx, istate.valueState, buf, list, cols);
+        }
         sel.append(buf, state.joins);
     }
 
@@ -132,17 +129,17 @@ class InExpression
      * Based on the inClauseLimit of the DBDictionary, create the needed IN
      * clauses
      */
-    private void createInContains(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, List list, Column[] cols) {
+    private void createInContains(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, List list, Column[] cols) {
 
         int inClauseLimit = ctx.store.getDBDictionary().inClauseLimit;
-        if (inClauseLimit <= 0 || list.size() <= inClauseLimit)
+        if (inClauseLimit <= 0 || list.size() <= inClauseLimit) {
             inContains(sel, ctx, state, buf, list, cols);
-        else {
+        } else {
             buf.append("(");
             for (int low = 0, high; low < list.size(); low = high) {
-                if (low > 0)
+                if (low > 0) {
                     buf.append(" OR ");
+                }
                 high = java.lang.Math.min(low + inClauseLimit, list.size());
                 inContains(sel, ctx, state, buf, list.subList(low, high), cols);
             }
@@ -153,17 +150,16 @@ class InExpression
     /**
      * Construct an IN clause with the value of the given collection.
      */
-    private void inContains(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, Collection coll, Column[] cols) {
+    private void inContains(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, Collection coll, Column[] cols) {
         _val.appendTo(sel, ctx, state, buf, 0);
         buf.append(" IN (");
 
         Column col = (cols != null && cols.length == 1) ? cols[0] : null;
-        for (Iterator itr = coll.iterator(); itr.hasNext();) {
-                buf.appendValue(itr.next(), col, _const instanceof Parameter
-                    ? (Parameter)_const : null);
-            if (itr.hasNext())
+        for (Iterator itr = coll.iterator(); itr.hasNext(); ) {
+            buf.appendValue(itr.next(), col, _const instanceof Parameter ? (Parameter) _const : null);
+            if (itr.hasNext()) {
                 buf.append(", ");
+            }
         }
         buf.append(")");
     }
@@ -172,42 +168,44 @@ class InExpression
      * If the value to test is a compound key, we can't use IN,
      * so create a clause like '(a = b AND c = d) OR (e = f AND g = h) ...'
      */
-    private void orContains(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, Collection coll, Column[] cols) {
-        if (coll.size() > 1)
+    private void orContains(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, Collection coll, Column[] cols) {
+        if (coll.size() > 1) {
             buf.append("(");
+        }
 
         Object[] vals;
         Column col;
-        for (Iterator itr = coll.iterator(); itr.hasNext();) {
+        for (Iterator itr = coll.iterator(); itr.hasNext(); ) {
             vals = (Object[]) itr.next();
 
             buf.append("(");
             for (int i = 0; i < vals.length; i++) {
-                col = (cols != null && cols.length == vals.length)
-                    ? cols[i] : null;
-                if (i > 0)
+                col = (cols != null && cols.length == vals.length) ? cols[i] : null;
+                if (i > 0) {
                     buf.append(" AND ");
+                }
 
                 _val.appendTo(sel, ctx, state, buf, i);
-                if (vals[i] == null)
+                if (vals[i] == null) {
                     buf.append(" IS ");
-                else
+                } else {
                     buf.append(" = ");
+                }
                 buf.appendValue(vals[i], col);
             }
             buf.append(")");
 
-            if (itr.hasNext())
+            if (itr.hasNext()) {
                 buf.append(" OR ");
+            }
         }
-        if (coll.size() > 1)
+        if (coll.size() > 1) {
             buf.append(")");
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         InExpState istate = (InExpState) state;
         _const.selectColumns(sel, ctx, istate.constantState, true);
         _val.selectColumns(sel, ctx, istate.valueState, true);
@@ -223,8 +221,7 @@ class InExpression
             // arrays need to re-packaged into Collections to
             // have a single way of handling all this
             val = Arrays.asList((Object[]) val);
-        }
-        else if (!(val instanceof Collection)) {
+        } else if (!(val instanceof Collection)) {
             // wrap non-Collection parameters in a Collections so the query
             // lanuage can permit varargs "in" clauses
             val = Collections.singleton(val);

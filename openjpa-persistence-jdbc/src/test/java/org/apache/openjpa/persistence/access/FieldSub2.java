@@ -28,13 +28,15 @@ import jakarta.persistence.NamedQuery;
 
 @Entity
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="FieldSub2.query",
-        query="SELECT fs FROM FieldSub2 fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND fs.crtDate = :crtDate"),
-    @NamedQuery(name="FieldSub2.badQuery",
-        query="SELECT ps FROM FieldSub2 ps WHERE " +
-        "ps.id = :id AND ps.name = :name AND ps.createDate = :crtDate") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "FieldSub2.query",
+            query = "SELECT fs FROM FieldSub2 fs WHERE " + "fs.id = :id AND fs.name = :name AND fs.crtDate = :crtDate"),
+    @NamedQuery(
+            name = "FieldSub2.badQuery",
+            query = "SELECT ps FROM FieldSub2 ps WHERE "
+                    + "ps.id = :id AND ps.name = :name AND ps.createDate = :crtDate")
+})
 public class FieldSub2 extends MappedSuperProperty {
 
     protected Date crtDate;
@@ -50,13 +52,14 @@ public class FieldSub2 extends MappedSuperProperty {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof FieldSub2) {
-            FieldSub2 ps = (FieldSub2)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            FieldSub2 ps = (FieldSub2) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;
     }
-
 }

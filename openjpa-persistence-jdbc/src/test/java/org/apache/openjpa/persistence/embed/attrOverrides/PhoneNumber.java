@@ -27,13 +27,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="PHONE_ATTROVER")
+@Table(name = "PHONE_ATTROVER")
 public class PhoneNumber {
     @Id
     int phNumber;
 
-
-    @ManyToMany(mappedBy="contactInfo.phoneNumbers")
+    @ManyToMany(mappedBy = "contactInfo.phoneNumbers")
     Collection<Employee> employees = new ArrayList<>();
 
     public int getPhNumber() {
@@ -51,7 +50,4 @@ public class PhoneNumber {
     public void addEmployees(Employee employee) {
         employees.add(employee);
     }
-
-
-
 }

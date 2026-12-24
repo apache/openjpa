@@ -43,9 +43,8 @@ public class XMLMappedSuperProperty {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLMappedSuperProperty) {
-            XMLMappedSuperProperty ps = (XMLMappedSuperProperty)obj;
-            return getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            XMLMappedSuperProperty ps = (XMLMappedSuperProperty) obj;
+            return getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

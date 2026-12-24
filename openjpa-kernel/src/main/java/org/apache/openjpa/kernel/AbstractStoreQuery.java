@@ -83,12 +83,10 @@ public abstract class AbstractStoreQuery implements StoreQuery {
     }
 
     @Override
-    public void populateFromCompilation(Object comp) {
-    }
+    public void populateFromCompilation(Object comp) {}
 
     @Override
-    public void invalidateCompilation() {
-    }
+    public void invalidateCompilation() {}
 
     @Override
     public boolean supportsDataStoreExecution() {
@@ -131,16 +129,14 @@ public abstract class AbstractStoreQuery implements StoreQuery {
     }
 
     @Override
-    public Object evaluate(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
+    public Object evaluate(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         throw new UnsupportedException();
     }
 
     /**
      * Abstract {@link Executor} that implements most methods as no-ops.
      */
-    public static abstract class AbstractExecutor
-        implements Executor {
+    public abstract static class AbstractExecutor implements Executor {
 
         @Override
         public Number executeDelete(StoreQuery q, Object[] params) {
@@ -171,15 +167,12 @@ public abstract class AbstractStoreQuery implements StoreQuery {
         }
 
         @Override
-        public String[] getDataStoreActions(StoreQuery q, Object[] params,
-            Range range) {
+        public String[] getDataStoreActions(StoreQuery q, Object[] params, Range range) {
             return EMPTY_STRINGS;
         }
 
         @Override
-        public void validate(StoreQuery q) {
-        }
-
+        public void validate(StoreQuery q) {}
 
         @Override
         public QueryExpressions[] getQueryExpressions() {
@@ -192,12 +185,10 @@ public abstract class AbstractStoreQuery implements StoreQuery {
         }
 
         @Override
-        public void getRange(StoreQuery q, Object[] params, Range range) {
-        }
+        public void getRange(StoreQuery q, Object[] params, Range range) {}
 
         @Override
-        public Object getOrderingValue(StoreQuery q, Object[] params,
-            Object resultObject, int orderIndex) {
+        public Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int orderIndex) {
             return null;
         }
 
@@ -252,7 +243,7 @@ public abstract class AbstractStoreQuery implements StoreQuery {
         }
 
         @Override
-        public OrderedMap<Object,Class<?>> getOrderedParameterTypes(StoreQuery q) {
+        public OrderedMap<Object, Class<?>> getOrderedParameterTypes(StoreQuery q) {
             return EMPTY_ORDERED_PARAMS;
         }
 
@@ -269,7 +260,7 @@ public abstract class AbstractStoreQuery implements StoreQuery {
         }
 
         @Override
-        public Map<FieldMetaData,Value> getUpdates(StoreQuery q) {
+        public Map<FieldMetaData, Value> getUpdates(StoreQuery q) {
             return null;
         }
     }

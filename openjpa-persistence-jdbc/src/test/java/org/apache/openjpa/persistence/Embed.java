@@ -17,17 +17,16 @@
  * under the License.
  */
 package org.apache.openjpa.persistence;
+
 import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class Embed {
 
-    public Embed() {
-
-    }
+    public Embed() {}
 
     public Embed(String symbol) {
-        this.symbol=symbol;
+        this.symbol = symbol;
     }
 
     private String symbol;
@@ -39,6 +38,4 @@ public class Embed {
     public void setSymbol(String symbol) {
         this.symbol = symbol;
     }
-
 }
-

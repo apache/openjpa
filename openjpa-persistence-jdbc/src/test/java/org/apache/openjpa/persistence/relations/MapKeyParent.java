@@ -32,7 +32,6 @@ import jakarta.persistence.OneToMany;
 @Entity
 public class MapKeyParent implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -54,5 +53,4 @@ public class MapKeyParent implements Serializable {
     public void setChildren(Map<String, MapKeyChild> children) {
         this.children = children;
     }
-
 }

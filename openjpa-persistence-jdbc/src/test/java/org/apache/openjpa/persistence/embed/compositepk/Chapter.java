@@ -45,8 +45,7 @@ public class Chapter {
     @ManyToOne
     private Topic topic;
 
-    public Chapter() {
-    }
+    public Chapter() {}
 
     public Subject getOwner() {
         return owner;

@@ -32,8 +32,7 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public interface Strategy
-    extends Serializable {
+public interface Strategy extends Serializable {
 
     /**
      * Return the alias of this strategy. For custom strategies, return the
@@ -62,16 +61,14 @@ public interface Strategy
      * this method	will be called only after the corresponding method has
      * been called for all fields of this mapping.
      */
-    void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException;
+    void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException;
 
     /**
      * Set values for the mapping into the proper rows.
      *
      * @see #insert
      */
-    void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException;
+    void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException;
 
     /**
      * Set the where values appropriately to delete the proper instance,
@@ -80,8 +77,7 @@ public interface Strategy
      *
      * @see #insert
      */
-    void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException;
+    void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException;
 
     /**
      * Return {@link Boolean#FALSE} if this mapping does not customize the
@@ -116,21 +112,18 @@ public interface Strategy
      * is called after the owning object is inserted, so if this field is in
      * a row with other fields, that row will already exist.
      */
-    void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException;
+    void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException;
 
     /**
      * Override this method to customize flushing this mapping. For classes,
      * this method must also flush all fields.
      */
-    void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException;
+    void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException;
 
     /**
      * Override this method to customize flushing this mapping. For classes,
      * this method must also flush all fields. For fields, this method
      * will be called after the owning object is deleted.
      */
-    void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException;
+    void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException;
 }

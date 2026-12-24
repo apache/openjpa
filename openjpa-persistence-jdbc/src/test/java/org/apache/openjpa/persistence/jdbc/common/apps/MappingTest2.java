@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -29,73 +28,51 @@ import jakarta.persistence.Entity;
  *
  *	@author		Abe White
  */
-
 @Entity
-public class MappingTest2
-{
-    private int             pk1             = 0;
-    private int             pk2             = 0;
-	private MappingTest1	oneOneOwner		= null;
-	private MappingTest1	oneManyOwner	= null;
-    private Set             manyManyOwner   = new HashSet ();
+public class MappingTest2 {
+    private int pk1 = 0;
+    private int pk2 = 0;
+    private MappingTest1 oneOneOwner = null;
+    private MappingTest1 oneManyOwner = null;
+    private Set manyManyOwner = new HashSet();
 
+    public int getPk1() {
+        return this.pk1;
+    }
 
-	public int getPk1 ()
-	{
-		return this.pk1;
-	}
+    public void setPk1(int pk1) {
+        this.pk1 = pk1;
+    }
 
+    public int getPk2() {
+        return this.pk2;
+    }
 
-	public void setPk1 (int pk1)
-	{
-		this.pk1 = pk1;
-	}
+    public void setPk2(int pk2) {
+        this.pk2 = pk2;
+    }
 
+    public MappingTest1 getOneOneOwner() {
+        return this.oneOneOwner;
+    }
 
-	public int getPk2 ()
-	{
-		return this.pk2;
-	}
+    public void setOneOneOwner(MappingTest1 oneOneOwner) {
+        this.oneOneOwner = oneOneOwner;
+    }
 
+    public MappingTest1 getOneManyOwner() {
+        return this.oneManyOwner;
+    }
 
-	public void setPk2 (int pk2)
-	{
-		this.pk2 = pk2;
-	}
+    public void setOneManyOwner(MappingTest1 oneManyOwner) {
+        this.oneManyOwner = oneManyOwner;
+    }
 
+    public Set getManyManyOwner() {
+        return this.manyManyOwner;
+    }
 
-	public MappingTest1 getOneOneOwner ()
-	{
-		return this.oneOneOwner;
-	}
-
-
-	public void setOneOneOwner (MappingTest1 oneOneOwner)
-	{
-		this.oneOneOwner = oneOneOwner;
-	}
-
-
-	public MappingTest1 getOneManyOwner ()
-	{
-		return this.oneManyOwner;
-	}
-
-
-	public void setOneManyOwner (MappingTest1 oneManyOwner)
-	{
-		this.oneManyOwner = oneManyOwner;
-	}
-
-
-	public Set getManyManyOwner ()
-	{
-		return this.manyManyOwner;
-	}
-
-
-	public void setManyManyOwner (Set manyManyOwner)
-	{
-		this.manyManyOwner = manyManyOwner;
-	}
+    public void setManyManyOwner(Set manyManyOwner) {
+        this.manyManyOwner = manyManyOwner;
+    }
 }

@@ -17,48 +17,58 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.embed.attrOverrides;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
 
 @Embeddable
 public class PropertyOwner {
-	@Embedded
-	protected Address addr;
-	@Column(length = 10)
-	protected String ssn;
+    @Embedded
+    protected Address addr;
 
-	public Address getAddress() {
-		return addr;
-	}
+    @Column(length = 10)
+    protected String ssn;
 
-	public void setAddress(Address addr) {
-		this.addr = addr;
-	}
+    public Address getAddress() {
+        return addr;
+    }
 
-	public String getSsn() {
-		return ssn;
-	}
+    public void setAddress(Address addr) {
+        this.addr = addr;
+    }
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
-	}
+    public String getSsn() {
+        return ssn;
+    }
 
-	@Override
+    public void setSsn(String ssn) {
+        this.ssn = ssn;
+    }
+
+    @Override
     public boolean equals(Object o) {
-		if (o == this) return true;
-		if (!(o instanceof PropertyOwner)) return false;
-		PropertyOwner p = (PropertyOwner) o;
-		if (!ssn.equals(p.ssn)) return false;
-		if (!addr.equals(p.addr)) return false;
-		return true;
-	}
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof PropertyOwner)) {
+            return false;
+        }
+        PropertyOwner p = (PropertyOwner) o;
+        if (!ssn.equals(p.ssn)) {
+            return false;
+        }
+        if (!addr.equals(p.addr)) {
+            return false;
+        }
+        return true;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		int ret = 0;
-		ret = ret + 31 * ssn.hashCode();
-		ret = ret + 31 * addr.hashCode();
-		return ret;
-	}
+        int ret = 0;
+        ret += 31 * ssn.hashCode();
+        ret += 31 * addr.hashCode();
+        return ret;
+    }
 }

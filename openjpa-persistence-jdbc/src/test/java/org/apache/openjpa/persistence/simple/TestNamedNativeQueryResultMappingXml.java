@@ -65,8 +65,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     void entityResultMappingXml() {
         EntityManager em = emf.createEntityManager();
         @SuppressWarnings("unchecked")
-        List<NativeQueryResultEntity> results = em.createNamedQuery(
-            "NativeQueryResultEntity.xmlFindAll").getResultList();
+        List<NativeQueryResultEntity> results =
+                em.createNamedQuery("NativeQueryResultEntity.xmlFindAll").getResultList();
         assertNotNull(results);
         assertEquals(2, results.size());
         for (NativeQueryResultEntity e : results) {
@@ -80,8 +80,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     void columnResultMappingXml() {
         EntityManager em = emf.createEntityManager();
         @SuppressWarnings("unchecked")
-        List<Object> results = em.createNamedQuery(
-            "NativeQueryResultEntity.xmlFindNames").getResultList();
+        List<Object> results =
+                em.createNamedQuery("NativeQueryResultEntity.xmlFindNames").getResultList();
         assertNotNull(results);
         assertEquals(2, results.size());
         em.close();
@@ -93,7 +93,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
             em.getTransaction().begin();
             try {
                 resetSQL();
-                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
+                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked")
+                        .getSingleResult();
                 assertInstanceOf(NativeQueryResultEntity.class, result);
                 assertEquals(LockModeType.PESSIMISTIC_WRITE, em.getLockMode(result));
                 DBDictionary dict = getDBDictionary();
@@ -113,7 +114,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
             em.getTransaction().begin();
             try {
                 resetSQL();
-                List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindAll").getResultList();
+                List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindAll")
+                        .getResultList();
                 assertEquals(2, results.size());
                 for (Object result : results) {
                     // the default lock mode OPTIMISTIC is not obtained by default
@@ -132,7 +134,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
             em.getTransaction().begin();
             try {
                 resetSQL();
-                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindUnlocked").getSingleResult();
+                Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindUnlocked")
+                        .getSingleResult();
                 assertInstanceOf(NativeQueryResultEntity.class, result);
                 assertEquals(LockModeType.NONE, em.getLockMode(result));
                 assertEquals(1, getSQLCount(), toString(sql));
@@ -145,7 +148,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     @Test
     void entityResultLockModeOutsideTransactionXml() {
         try (EntityManager em = emf.createEntityManager()) {
-            Object result = em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
+            Object result =
+                    em.createNamedQuery("NativeQueryResultEntity.xmlFindLocked").getSingleResult();
             NativeQueryResultEntity entity = assertInstanceOf(NativeQueryResultEntity.class, result);
             assertEquals("Alice", entity.getName());
         }
@@ -154,7 +158,8 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     @Test
     void columnResultTypeXml() {
         try (EntityManager em = emf.createEntityManager()) {
-            List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindTypedIds").getResultList();
+            List<?> results = em.createNamedQuery("NativeQueryResultEntity.xmlFindTypedIds")
+                    .getResultList();
             assertEquals(2, results.size());
             for (Object result : results) {
                 assertInstanceOf(Integer.class, result);
@@ -166,7 +171,7 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
     void columnResultTypesXml() {
         try (EntityManager em = emf.createEntityManager()) {
             Object[] result = (Object[]) em.createNamedQuery("NativeQueryResultEntity.xmlFindTypedColumns")
-                .getSingleResult();
+                    .getSingleResult();
             assertEquals(2, result.length);
             assertEquals(Short.valueOf((short) 1), result[0]);
             assertEquals("Alice", result[1]);
@@ -179,8 +184,9 @@ class TestNamedNativeQueryResultMappingXml extends SQLListenerTestCase {
             em.getTransaction().begin();
             try {
                 Object[] result = (Object[]) em.createNativeQuery(
-                    "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
-                    "NativeQueryResultEntity.xmlLockedWithTypedId").getSingleResult();
+                                "SELECT id, name FROM NativeQueryResultEntity WHERE id = 1",
+                                "NativeQueryResultEntity.xmlLockedWithTypedId")
+                        .getSingleResult();
                 assertEquals(2, result.length);
                 assertInstanceOf(NativeQueryResultEntity.class, result[0]);
                 assertEquals(LockModeType.PESSIMISTIC_WRITE, em.getLockMode(result[0]));

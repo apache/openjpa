@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +40,7 @@ public class OrderByEntity {
 
     @Id
     private long id;
+
     private String string;
 
     @PersistentCollection
@@ -49,16 +49,14 @@ public class OrderByEntity {
 
     @ManyToMany
     @OrderBy
-    @JoinTable(name = "ORDERBY_PKRELS",
-        inverseJoinColumns = @JoinColumn(name = "REL_ID",
-            referencedColumnName = "ID"))
+    @JoinTable(name = "ORDERBY_PKRELS", inverseJoinColumns = @JoinColumn(name = "REL_ID", referencedColumnName = "ID"))
     private List<OrderByEntity> pkRels = new ArrayList();
 
     @ManyToMany
     @OrderBy("string desc")
-    @JoinTable(name = "ORDERBY_STRINGRELS",
-        inverseJoinColumns = @JoinColumn(name = "REL_ID",
-            referencedColumnName = "ID"))
+    @JoinTable(
+            name = "ORDERBY_STRINGRELS",
+            inverseJoinColumns = @JoinColumn(name = "REL_ID", referencedColumnName = "ID"))
     private List<OrderByEntity> stringRels = new ArrayList();
 
     public long getId() {

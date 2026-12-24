@@ -46,10 +46,14 @@ class TestTckFixes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(TProduct.class, TSoftwareProduct.class,
-            TLineItem.class, TOrder.class,
-            TCustomer.class, TCountry.class,
-            DROP_TABLES);
+        setUp(
+                TProduct.class,
+                TSoftwareProduct.class,
+                TLineItem.class,
+                TOrder.class,
+                TCustomer.class,
+                TCountry.class,
+                DROP_TABLES);
         createTestData();
     }
 
@@ -120,8 +124,8 @@ class TestTckFixes extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         List<String> results = em.createQuery(
-            "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s",
-            String.class).getResultList();
+                        "SELECT s.name FROM TLineItem l JOIN TREAT(l.product AS TSoftwareProduct) s", String.class)
+                .getResultList();
 
         assertNotNull(results);
         Collections.sort(results);
@@ -129,8 +133,7 @@ class TestTckFixes extends SingleEMFTestCase {
         assertEquals(2, results.size());
         assertTrue(results.contains("Software A"));
         assertTrue(results.contains("Software B"));
-        assertFalse(results.contains("Hardware X"),
-            "Hardware should be excluded by TREAT");
+        assertFalse(results.contains("Hardware X"), "Hardware should be excluded by TREAT");
 
         em.getTransaction().commit();
         em.close();
@@ -148,22 +151,19 @@ class TestTckFixes extends SingleEMFTestCase {
         em.getTransaction().begin();
 
         // Find a customer and modify the country name
-        TCustomer cust = em.createQuery(
-            "SELECT c FROM TCustomer c WHERE c.name = 'John'",
-            TCustomer.class).getSingleResult();
+        TCustomer cust = em.createQuery("SELECT c FROM TCustomer c WHERE c.name = 'John'", TCustomer.class)
+                .getSingleResult();
         cust.getCountry().setCountry("USA Updated");
 
         // Query using AUTO flush mode through navigated path
         List<TCustomer> results = em.createQuery(
-            "SELECT c FROM TCustomer c WHERE c.country.country = 'USA Updated'",
-            TCustomer.class)
-            .setFlushMode(FlushModeType.AUTO)
-            .getResultList();
+                        "SELECT c FROM TCustomer c WHERE c.country.country = 'USA Updated'", TCustomer.class)
+                .setFlushMode(FlushModeType.AUTO)
+                .getResultList();
 
         // FlushMode.AUTO should flush the pending change, making
         // the modified value visible to the query
-        assertEquals(1,
-            results.size(), "FlushMode.AUTO should flush before navigated query");
+        assertEquals(1, results.size(), "FlushMode.AUTO should flush before navigated query");
         assertEquals("John", results.get(0).getName());
 
         em.getTransaction().rollback();

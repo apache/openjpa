@@ -32,38 +32,38 @@ import jakarta.persistence.Version;
 import org.apache.openjpa.persistence.DetachedState;
 
 @Entity
-@Table(name="MRG_MAKE")
+@Table(name = "MRG_MAKE")
 public class Make {
 
-	@Id
-	@GeneratedValue
-	@Column(name="MAKE_ID")
-	private long id;
+    @Id
+    @GeneratedValue
+    @Column(name = "MAKE_ID")
+    private long id;
 
-	@OneToMany(cascade=CascadeType.ALL)
-	private List<Model> models;
+    @OneToMany(cascade = CascadeType.ALL)
+    private List<Model> models;
 
     @SuppressWarnings("unused")
     @Version
     private int version;
 
-	@SuppressWarnings("unused")
-	@DetachedState
-	private Object state;
+    @SuppressWarnings("unused")
+    @DetachedState
+    private Object state;
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setModels(List<Model> models) {
-		this.models = models;
-	}
+    public void setModels(List<Model> models) {
+        this.models = models;
+    }
 
-	public List<Model> getModels() {
-		return models;
-	}
+    public List<Model> getModels() {
+        return models;
+    }
 }

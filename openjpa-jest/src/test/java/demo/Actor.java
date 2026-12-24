@@ -41,29 +41,33 @@ import org.apache.openjpa.persistence.FetchGroups;
  */
 @Entity
 @FetchGroups({
-    @FetchGroup(name="OnlyName", attributes={
-        @FetchAttribute(name="firstName"),
-        @FetchAttribute(name="lastName")
-    })
+    @FetchGroup(
+            name = "OnlyName",
+            attributes = {@FetchAttribute(name = "firstName"), @FetchAttribute(name = "lastName")})
 })
 public class Actor {
-    public static enum Gender {Male, Female}
+    public enum Gender {
+        Male,
+        Female
+    }
 
     @Id
     private String id;
+
     private String firstName;
     private String lastName;
     private Gender gender;
     private Date dob;
+
     @OneToOne
     private Actor partner;
+
     @OneToMany
     private Set<Movie> movies;
+
     private UUID randomId;
 
-    protected Actor() {
-
-    }
+    protected Actor() {}
 
     public Actor(String id, String firstName, String lastName, Gender gender, Date dob) {
         super();
@@ -94,6 +98,7 @@ public class Actor {
     public Date getDob() {
         return dob;
     }
+
     public Actor getPartner() {
         return partner;
     }
@@ -105,7 +110,7 @@ public class Actor {
     public Set<Movie> getMovies() {
         return movies;
     }
-    
+
     public void setRandomId(UUID uuid) {
         this.randomId = uuid;
     }
@@ -115,8 +120,9 @@ public class Actor {
     }
 
     public void addMovie(Movie movie) {
-        if (movies == null)
+        if (movies == null) {
             movies = new HashSet<>();
+        }
         movies.add(movie);
     }
 }

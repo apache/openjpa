@@ -27,9 +27,9 @@ public class Java2HTMLConverter extends SourceRenderer {
 
     private final HTMLTokenRenderer _renderer = new HTMLTokenRenderer();
 
-      public static void main(String[] args) throws Exception {
-          new Java2HTMLConverter().run(args);
-      }
+    public static void main(String[] args) throws Exception {
+        new Java2HTMLConverter().run(args);
+    }
 
     @Override
     public void registerOptions(CommandProcessor options) {
@@ -46,9 +46,9 @@ public class Java2HTMLConverter extends SourceRenderer {
         File styleFile = null;
         styleFile = new File(getDestinationDirectory(), options.getValue("-stylesheet"));
         if (!styleFile.exists()) {
-            throw new IllegalArgumentException("Stylesheet file " + styleFile.getAbsolutePath() +
-                    " does not exist. Ensure that the file is available under destination directory" +
-                    getDestinationDirectory().getAbsolutePath());
+            throw new IllegalArgumentException("Stylesheet file " + styleFile.getAbsolutePath()
+                    + " does not exist. Ensure that the file is available under destination directory"
+                    + getDestinationDirectory().getAbsolutePath());
         }
         _renderer.setStylesheet(getRelativeStylesheet(styleFile, outFile));
 
@@ -60,14 +60,13 @@ public class Java2HTMLConverter extends SourceRenderer {
         return _renderer;
     }
 
-
-    String getRelativeStylesheet(File styleFile,  File outFile) {
-            String stylesheetPath = styleFile.getAbsolutePath().replace(File.separatorChar, FORWARD_SLASH);
-            String outPath = outFile.getAbsolutePath().replace(File.separatorChar, FORWARD_SLASH);
-            verbose("stylesheet " + stylesheetPath);
-            verbose("output     " + outPath);
-            String rstylesheet = URIUtils.getRelativePath(stylesheetPath, outPath, ""+FORWARD_SLASH);
-            verbose("stylesheet relative " + rstylesheet);
-            return rstylesheet;
+    String getRelativeStylesheet(File styleFile, File outFile) {
+        String stylesheetPath = styleFile.getAbsolutePath().replace(File.separatorChar, FORWARD_SLASH);
+        String outPath = outFile.getAbsolutePath().replace(File.separatorChar, FORWARD_SLASH);
+        verbose("stylesheet " + stylesheetPath);
+        verbose("output     " + outPath);
+        String rstylesheet = URIUtils.getRelativePath(stylesheetPath, outPath, "" + FORWARD_SLASH);
+        verbose("stylesheet relative " + rstylesheet);
+        return rstylesheet;
     }
 }

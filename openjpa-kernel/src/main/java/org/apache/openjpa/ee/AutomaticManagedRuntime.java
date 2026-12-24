@@ -52,10 +52,9 @@ import org.apache.openjpa.util.InvalidStateException;
  *
  * @author Marc Prud'hommeaux
  */
-public class AutomaticManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime, Configurable {
+public class AutomaticManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime, Configurable {
 
-    private static final String [] JNDI_LOCS = new String []{
+    private static final String[] JNDI_LOCS = new String[] {
         "jakarta.transaction.TransactionManager", // weblogic
         "java:/TransactionManager", // jboss, jrun, Geronimo
         "java:/DefaultDomain/TransactionManager", // jrun too
@@ -65,13 +64,12 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
         "java:pm/TransactionManager", // borland
         "aries:services/jakarta.transaction.TransactionManager", // Apache Aries
     };
-    private static final String [] METHODS = new String[]{
+    private static final String[] METHODS = new String[] {
         "com.arjuna.jta.JTA_TransactionManager.transactionManager", // hp
         "com.bluestone.jta.SaTransactionManagerFactory.SaGetTransactionManager",
         "org.openejb.OpenEJB.getTransactionManager",
         "com.sun.jts.jta.TransactionManagerImpl.getTransactionManagerImpl",
-        "com.inprise.visitransact.jta.TransactionManagerImpl."
-            + "getTransactionManagerImpl", // borland
+        "com.inprise.visitransact.jta.TransactionManagerImpl." + "getTransactionManagerImpl", // borland
     };
 
     private final ManagedRuntime REGISTRY;
@@ -80,17 +78,15 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
     private final WASManagedRuntime WAS;
     private final WASRegistryManagedRuntime WAS_REG;
 
-    private static Localizer _loc = Localizer.forPackage
-        (AutomaticManagedRuntime.class);
+    private static Localizer _loc = Localizer.forPackage(AutomaticManagedRuntime.class);
 
     public AutomaticManagedRuntime() {
         ManagedRuntime mr = null;
 
         mr = null;
         try {
-            mr = (ManagedRuntime) Class.
-                forName("org.apache.openjpa.ee.RegistryManagedRuntime").
-                    newInstance();
+            mr = (ManagedRuntime) Class.forName("org.apache.openjpa.ee.RegistryManagedRuntime")
+                    .newInstance();
         } catch (Throwable t) {
             // might be JTA version lower than 1.1, which doesn't have
             // TransactionSynchronizationRegistry
@@ -127,8 +123,8 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
             // Should not need a doPriv getting this class' classloader
             ClassLoader cl = AutomaticManagedRuntime.class.getClassLoader();
 
-            Class<WASRegistryManagedRuntime> mrClass = 
-            		(Class<WASRegistryManagedRuntime>) Class.forName(WASRegistryManagedRuntime.class.getName(), true, cl);
+            Class<WASRegistryManagedRuntime> mrClass = (Class<WASRegistryManagedRuntime>)
+                    Class.forName(WASRegistryManagedRuntime.class.getName(), true, cl);
             mr = J2DoPrivHelper.newInstance(mrClass);
         } catch (Throwable t) {
             // safe to ignore
@@ -140,10 +136,10 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
     private ManagedRuntime _runtime = null;
 
     @Override
-    public TransactionManager getTransactionManager()
-        throws Exception {
-        if (_runtime != null)
+    public TransactionManager getTransactionManager() throws Exception {
+        if (_runtime != null) {
             return _runtime.getTransactionManager();
+        }
 
         List<Throwable> errors = new LinkedList<>();
         TransactionManager tm = null;
@@ -209,8 +205,7 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
             jmr.setTransactionManagerName(jndiLoc);
             try {
                 tm = jmr.getTransactionManager();
-            }
-            catch (Throwable t) {
+            } catch (Throwable t) {
                 errors.add(t);
             }
             if (tm != null) {
@@ -226,8 +221,7 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
             imr.setTransactionManagerMethod(method);
             try {
                 tm = imr.getTransactionManager();
-            }
-            catch (Throwable t) {
+            } catch (Throwable t) {
                 errors.add(t);
             }
             if (tm != null) {
@@ -248,10 +242,8 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
             }
         }
 
-        Throwable[] t = (Throwable []) errors.toArray(
-            new Throwable [errors.size()]);
-        throw new InvalidStateException(_loc.get("tm-not-found")).
-            setFatal(true).setNestedThrowables(t);
+        Throwable[] t = (Throwable[]) errors.toArray(new Throwable[errors.size()]);
+        throw new InvalidStateException(_loc.get("tm-not-found")).setFatal(true).setNestedThrowables(t);
     }
 
     @Override
@@ -260,44 +252,46 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // check to see if the runtime is cached
-        if (_runtime == null)
+        if (_runtime == null) {
             getTransactionManager();
+        }
 
-        if (_runtime != null)
+        if (_runtime != null) {
             _runtime.setRollbackOnly(cause);
+        }
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // check to see if the runtime is cached
-        if (_runtime == null)
+        if (_runtime == null) {
             getTransactionManager();
+        }
 
-        if (_runtime != null)
+        if (_runtime != null) {
             return _runtime.getRollbackCause();
+        }
 
         return null;
     }
 
     @Override
     public Object getTransactionKey() throws Exception, SystemException {
-        if(_runtime == null)
+        if (_runtime == null) {
             getTransactionManager();
+        }
 
-        if(_runtime != null )
+        if (_runtime != null) {
             return _runtime.getTransactionKey();
+        }
 
         return null;
     }
@@ -307,15 +301,13 @@ public class AutomaticManagedRuntime extends AbstractManagedRuntime
      * managed runtime is found then delegate {@link AbstractManagedRuntime}.
      */
     @Override
-    public void doNonTransactionalWork(Runnable runnable)
-            throws NotSupportedException {
+    public void doNonTransactionalWork(Runnable runnable) throws NotSupportedException {
         // Obtain a transaction manager to initialize the runtime.
         try {
             getTransactionManager();
         } catch (Exception e) {
-            NotSupportedException nse =
-                new NotSupportedException(_loc
-                        .get("tm-unavailable", _runtime).getMessage());
+            NotSupportedException nse = new NotSupportedException(
+                    _loc.get("tm-unavailable", _runtime).getMessage());
             nse.initCause(e);
             throw nse;
         }

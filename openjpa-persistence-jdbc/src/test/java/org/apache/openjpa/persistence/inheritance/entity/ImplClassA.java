@@ -46,8 +46,7 @@ public class ImplClassA implements ManagedIface {
 
     @Override
     public String toString() {
-        return super.toString() + ";implClassAName=" + implClassAName +
-            ";intFieldSup=" + intFieldSup;
+        return super.toString() + ";implClassAName=" + implClassAName + ";intFieldSup=" + intFieldSup;
     }
 
     @Override

@@ -18,14 +18,13 @@
  */
 package org.apache.openjpa.persistence.proxy.entities;
 
-public interface IEquityAnnuity extends IAnnuity{
+public interface IEquityAnnuity extends IAnnuity {
 
-	String getFundNames();
+    String getFundNames();
 
-	void setFundNames(String fundNames);
+    void setFundNames(String fundNames);
 
-	Double getIndexRate();
+    Double getIndexRate();
 
-	void setIndexRate(Double indexRate);
-
+    void setIndexRate(Double indexRate);
 }

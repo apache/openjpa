@@ -24,14 +24,18 @@ import java.util.List;
 public interface IProductOrder {
 
     void setItems(List<? extends ILineItem> items);
+
     List<? extends ILineItem> getItems();
 
     void setOrderDate(Date orderDate);
+
     Date getOrderDate();
 
     void setShippedDate(Date shippedDate);
+
     Date getShippedDate();
 
     void setCustomer(ICustomer customer);
+
     ICustomer getCustomer();
 }

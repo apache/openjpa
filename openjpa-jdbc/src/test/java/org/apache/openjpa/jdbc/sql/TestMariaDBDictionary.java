@@ -61,8 +61,7 @@ class TestMariaDBDictionary {
         MariaDBDictionary dict = newConfiguredDictionary(null);
         dict.connectedConfiguration(connection("10.2.44-MariaDB"));
         assertNull(dict.nextSequenceQuery, "MariaDB 10.2 has no sequence objects");
-        assertNull(dict.getCreateSequenceSQL(sequence()),
-            "no sequence support means no CREATE SEQUENCE");
+        assertNull(dict.getCreateSequenceSQL(sequence()), "no sequence support means no CREATE SEQUENCE");
     }
 
     @Test
@@ -92,8 +91,10 @@ class TestMariaDBDictionary {
     void sequenceSupportWithReplicationCompatibilityPrefix() throws Exception {
         MariaDBDictionary dict = newConfiguredDictionary(null);
         dict.connectedConfiguration(connection("5.5.5-10.3.39-MariaDB"));
-        assertEquals(NEXT_SEQUENCE_QUERY,
-            dict.nextSequenceQuery, "10.3 reported as 5.5.5-10.3.39-MariaDB must report sequence support");
+        assertEquals(
+                NEXT_SEQUENCE_QUERY,
+                dict.nextSequenceQuery,
+                "10.3 reported as 5.5.5-10.3.39-MariaDB must report sequence support");
     }
 
     /**
@@ -125,7 +126,7 @@ class TestMariaDBDictionary {
      */
     @Test
     void prefixedVersionGetsTheSameTemporalTypesAsThePlainForm() throws Exception {
-        for (String productVersion : new String[] { "10.2.44-MariaDB", "5.5.5-10.2.44-MariaDB" }) {
+        for (String productVersion : new String[] {"10.2.44-MariaDB", "5.5.5-10.2.44-MariaDB"}) {
             MariaDBDictionary dict = newConfiguredDictionary(null);
             dict.connectedConfiguration(connection(productVersion));
             assertEquals("DATETIME{0}", dict.timestampTypeName, productVersion);
@@ -161,8 +162,9 @@ class TestMariaDBDictionary {
         MariaDBDictionary dict = newConfiguredDictionary("NextSequenceQuery='SELECT NEXT VALUE FOR {0}'");
         assertEquals("SELECT NEXT VALUE FOR {0}", dict.nextSequenceQuery);
         dict.connectedConfiguration(connection("11.8.2-MariaDB"));
-        assertEquals("SELECT NEXT VALUE FOR {0}",
-            dict.nextSequenceQuery, "an explicitly configured NextSequenceQuery must not be overridden");
+        assertEquals(
+                "SELECT NEXT VALUE FOR {0}",
+                dict.nextSequenceQuery, "an explicitly configured NextSequenceQuery must not be overridden");
     }
 
     @Test
@@ -212,10 +214,10 @@ class TestMariaDBDictionary {
         MariaDBDictionary dict = newConfiguredDictionary(null);
         String sql = dict.getSequencesSQL(DBIdentifier.NULL, DBIdentifier.NULL);
         assertTrue(sql.contains("TABLE_TYPE = 'SEQUENCE'"), sql);
-        assertTrue(sql.contains("TABLE_SCHEMA = DATABASE()"),
-            "an unqualified lookup must not span every database on the server: " + sql);
-        assertEquals(-1,
-            sql.indexOf('?'), "no identifier is bound, so there must be no parameter marker: " + sql);
+        assertTrue(
+                sql.contains("TABLE_SCHEMA = DATABASE()"),
+                "an unqualified lookup must not span every database on the server: " + sql);
+        assertEquals(-1, sql.indexOf('?'), "no identifier is bound, so there must be no parameter marker: " + sql);
     }
 
     @Test
@@ -223,8 +225,7 @@ class TestMariaDBDictionary {
         MariaDBDictionary dict = newConfiguredDictionary(null);
         String sql = dict.getSequencesSQL(DBIdentifier.newSchema("APPDB"), DBIdentifier.NULL);
         assertTrue(sql.contains("UPPER(TABLE_SCHEMA) = UPPER(?)"), sql);
-        assertFalse(sql.contains("DATABASE()"),
-            "an explicit schema replaces the DATABASE() scope: " + sql);
+        assertFalse(sql.contains("DATABASE()"), "an explicit schema replaces the DATABASE() scope: " + sql);
         assertEquals(sql.indexOf('?'), sql.lastIndexOf('?'), "exactly one bound identifier: " + sql);
     }
 
@@ -240,8 +241,7 @@ class TestMariaDBDictionary {
     @Test
     void sequencesSQLBindsSchemaBeforeSequence() {
         MariaDBDictionary dict = newConfiguredDictionary(null);
-        String sql = dict.getSequencesSQL(DBIdentifier.newSchema("APPDB"),
-            DBIdentifier.newSequence("OJPA3014_SEQ"));
+        String sql = dict.getSequencesSQL(DBIdentifier.newSchema("APPDB"), DBIdentifier.newSequence("OJPA3014_SEQ"));
         int schemaIdx = sql.indexOf("UPPER(TABLE_SCHEMA)");
         int seqIdx = sql.indexOf("UPPER(TABLE_NAME)");
         assertTrue(schemaIdx > 0 && seqIdx > 0, sql);
@@ -269,8 +269,9 @@ class TestMariaDBDictionary {
     @Test
     void extractSecondKeepsFraction() {
         DBDictionary dict = newConfiguredDictionary(null);
-        assertEquals("(EXTRACT(SECOND FROM {1}) + EXTRACT(MICROSECOND FROM {1}) / 1000000.0)",
-            dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
+        assertEquals(
+                "(EXTRACT(SECOND FROM {1}) + EXTRACT(MICROSECOND FROM {1}) / 1000000.0)",
+                dict.getExtractDateTimeFieldFunction(DateTimeExtractField.SECOND));
     }
 
     /**
@@ -352,14 +353,13 @@ class TestMariaDBDictionary {
      */
     @Test
     void bulkTargetInSubselectFrom111() throws Exception {
-        for (String productVersion : new String[] { "10.11.19-MariaDB", "11.0.6-MariaDB",
-            "5.5.5-10.11.19-MariaDB" }) {
+        for (String productVersion : new String[] {"10.11.19-MariaDB", "11.0.6-MariaDB", "5.5.5-10.11.19-MariaDB"}) {
             MariaDBDictionary dict = newConfiguredDictionary(null);
             dict.connectedConfiguration(connection(productVersion));
             assertFalse(dict.allowsBulkTargetInSubselect, productVersion);
         }
-        for (String productVersion : new String[] { "11.1.6-MariaDB", "11.4.13-MariaDB-ubu2404",
-            "12.3.3-MariaDB-ubu2404" }) {
+        for (String productVersion :
+                new String[] {"11.1.6-MariaDB", "11.4.13-MariaDB-ubu2404", "12.3.3-MariaDB-ubu2404"}) {
             MariaDBDictionary dict = newConfiguredDictionary(null);
             dict.connectedConfiguration(connection(productVersion));
             assertTrue(dict.allowsBulkTargetInSubselect, productVersion);
@@ -375,7 +375,8 @@ class TestMariaDBDictionary {
         DBDictionary dict = new MariaDBDictionary();
         assertEquals("DATE '2020-01-02'", dict.toJDBCEscapedDateTimeLiteral("{d '2020-01-02'}", Literal.TYPE_DATE));
         assertEquals("TIME '03:04:05'", dict.toJDBCEscapedDateTimeLiteral("{t '03:04:05'}", Literal.TYPE_TIME));
-        assertEquals("TIMESTAMP '2020-01-02 03:04:05.123456'",
+        assertEquals(
+                "TIMESTAMP '2020-01-02 03:04:05.123456'",
                 dict.toJDBCEscapedDateTimeLiteral("{ts '2020-01-02 03:04:05.123456'}", Literal.TYPE_TIMESTAMP));
     }
 
@@ -396,14 +397,12 @@ class TestMariaDBDictionary {
     @Test
     void replicationConnection() throws Exception {
         MariaDBDictionary dict = new MariaDBDictionary();
-        assertTrue(dict.isReplicationConnection(
-            connectionWithUrl("jdbc:mariadb:replication://primary,replica/test")));
-        assertTrue(dict.isReplicationConnection(new LoggingConnectionDecorator().decorate(
-            connectionWithUrl("jdbc:mariadb:replication://primary,replica/test"))));
-        assertFalse(dict.isReplicationConnection(
-            connectionWithUrl("jdbc:mariadb://primary/test")));
-        assertFalse(dict.isReplicationConnection(
-            connectionWithUrl("jdbc:mariadb:loadbalance://primary,primary2/test")));
+        assertTrue(dict.isReplicationConnection(connectionWithUrl("jdbc:mariadb:replication://primary,replica/test")));
+        assertTrue(dict.isReplicationConnection(new LoggingConnectionDecorator()
+                .decorate(connectionWithUrl("jdbc:mariadb:replication://primary,replica/test"))));
+        assertFalse(dict.isReplicationConnection(connectionWithUrl("jdbc:mariadb://primary/test")));
+        assertFalse(
+                dict.isReplicationConnection(connectionWithUrl("jdbc:mariadb:loadbalance://primary,primary2/test")));
     }
 
     /**
@@ -411,20 +410,21 @@ class TestMariaDBDictionary {
      */
     private static Connection connectionWithUrl(final String url) {
         final DatabaseMetaData metaData = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestMariaDBDictionary.class.getClassLoader(), new Class<?>[] { DatabaseMetaData.class },
-            new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    return "getURL".equals(method.getName()) ? url : null;
-                }
-            });
-        return (Connection) Proxy.newProxyInstance(TestMariaDBDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    return "getMetaData".equals(method.getName()) ? metaData : null;
-                }
-            });
+                TestMariaDBDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        return "getURL".equals(method.getName()) ? url : null;
+                    }
+                });
+        return (Connection) Proxy.newProxyInstance(
+                TestMariaDBDictionary.class.getClassLoader(), new Class<?>[] {Connection.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        return "getMetaData".equals(method.getName()) ? metaData : null;
+                    }
+                });
     }
 
     /**
@@ -444,42 +444,43 @@ class TestMariaDBDictionary {
      */
     private static Connection connection(final String productVersion) {
         final DatabaseMetaData metaData = (DatabaseMetaData) Proxy.newProxyInstance(
-            TestMariaDBDictionary.class.getClassLoader(), new Class<?>[] { DatabaseMetaData.class },
-            new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    switch (method.getName()) {
-                        case "getDatabaseProductName":
-                            return "MySQL";
-                        case "getDatabaseProductVersion":
-                            return productVersion;
-                        case "getJDBCMajorVersion":
-                            return 4;
-                        case "getJDBCMinorVersion":
-                            return 2;
-                        case "getDriverName":
-                            return "MariaDB Connector/J";
-                        case "getDriverVersion":
-                            return "3.4.1";
-                        case "getIdentifierQuoteString":
-                            return "`";
-                        case "getURL":
-                            return "jdbc:mariadb://localhost/test";
-                        default:
-                            return null;
+                TestMariaDBDictionary.class.getClassLoader(),
+                new Class<?>[] {DatabaseMetaData.class},
+                new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        switch (method.getName()) {
+                            case "getDatabaseProductName":
+                                return "MySQL";
+                            case "getDatabaseProductVersion":
+                                return productVersion;
+                            case "getJDBCMajorVersion":
+                                return 4;
+                            case "getJDBCMinorVersion":
+                                return 2;
+                            case "getDriverName":
+                                return "MariaDB Connector/J";
+                            case "getDriverVersion":
+                                return "3.4.1";
+                            case "getIdentifierQuoteString":
+                                return "`";
+                            case "getURL":
+                                return "jdbc:mariadb://localhost/test";
+                            default:
+                                return null;
+                        }
                     }
-                }
-            });
-        return (Connection) Proxy.newProxyInstance(TestMariaDBDictionary.class.getClassLoader(),
-            new Class<?>[] { Connection.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    if ("getMetaData".equals(method.getName())) {
-                        return metaData;
+                });
+        return (Connection) Proxy.newProxyInstance(
+                TestMariaDBDictionary.class.getClassLoader(), new Class<?>[] {Connection.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        if ("getMetaData".equals(method.getName())) {
+                            return metaData;
+                        }
+                        return null;
                     }
-                    return null;
-                }
-            });
+                });
     }
 
     /**

@@ -27,7 +27,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MVTABLE")
+@Table(name = "MVTABLE")
 public class MapValEntity {
 
     @Id
@@ -36,8 +36,7 @@ public class MapValEntity {
 
     private int intVal;
 
-    @OneToOne(fetch=FetchType.EAGER, mappedBy="mapValEntity",
-        cascade=CascadeType.ALL)
+    @OneToOne(fetch = FetchType.EAGER, mappedBy = "mapValEntity", cascade = CascadeType.ALL)
     private MapEntity mapEntity;
 
     public void setId(int id) {

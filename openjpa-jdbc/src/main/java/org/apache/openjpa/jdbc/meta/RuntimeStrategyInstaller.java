@@ -33,13 +33,10 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class RuntimeStrategyInstaller
-    extends StrategyInstaller {
+public class RuntimeStrategyInstaller extends StrategyInstaller {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final Localizer _loc = Localizer.forPackage
-        (RuntimeStrategyInstaller.class);
+    private static final Localizer _loc = Localizer.forPackage(RuntimeStrategyInstaller.class);
 
     /**
      * Constructor; supply configuration.
@@ -50,12 +47,14 @@ public class RuntimeStrategyInstaller
 
     @Override
     public void installStrategy(ClassMapping cls) {
-        if ((cls.getSourceMode() & MetaDataModes.MODE_MAPPING) == 0)
+        if ((cls.getSourceMode() & MetaDataModes.MODE_MAPPING) == 0) {
             throw new MetaDataException(_loc.get("no-mapping", cls));
+        }
 
         ClassStrategy strat = repos.namedStrategy(cls);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(cls, false);
+        }
         cls.setStrategy(strat, Boolean.FALSE);
     }
 
@@ -74,12 +73,13 @@ public class RuntimeStrategyInstaller
                 // allow it to pass (assume subclasses map the field)
                 Class cls = field.getDefiningMetaData().getDescribedType();
                 if (!Modifier.isAbstract(cls.getModifiers())
-                    || field.getMappedBy() != null
-                    || field.getMappingInfo().hasSchemaComponents()
-                    || field.getValueInfo().hasSchemaComponents()
-                    || field.getElementMapping().getValueInfo().hasSchemaComponents()
-                    || field.getKeyMapping().getValueInfo().hasSchemaComponents())
+                        || field.getMappedBy() != null
+                        || field.getMappingInfo().hasSchemaComponents()
+                        || field.getValueInfo().hasSchemaComponents()
+                        || field.getElementMapping().getValueInfo().hasSchemaComponents()
+                        || field.getKeyMapping().getValueInfo().hasSchemaComponents()) {
                     throw mde;
+                }
 
                 strategy = NoneFieldStrategy.getInstance();
             }
@@ -89,13 +89,14 @@ public class RuntimeStrategyInstaller
 
     private ClassMapping getOutermostDefiningMapping(ValueMetaData vm) {
         if (vm instanceof FieldMapping) {
-            ClassMapping owner = ((FieldMapping)vm).getDefiningMapping();
+            ClassMapping owner = ((FieldMapping) vm).getDefiningMapping();
             ValueMetaData val = owner.getEmbeddingMetaData();
-            if (val == null)
+            if (val == null) {
                 return owner;
+            }
             return getOutermostDefiningMapping(val);
         } else if (vm instanceof ValueMappingImpl) {
-            FieldMapping owner = ((ValueMappingImpl)vm).getFieldMapping();
+            FieldMapping owner = ((ValueMappingImpl) vm).getFieldMapping();
             return getOutermostDefiningMapping(owner);
         }
         return null;
@@ -104,16 +105,18 @@ public class RuntimeStrategyInstaller
     @Override
     public void installStrategy(Version version) {
         VersionStrategy strat = repos.namedStrategy(version);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(version, false);
+        }
         version.setStrategy(strat, Boolean.FALSE);
     }
 
     @Override
     public void installStrategy(Discriminator discrim) {
         DiscriminatorStrategy strat = repos.namedStrategy(discrim);
-        if (strat == null)
+        if (strat == null) {
             strat = repos.defaultStrategy(discrim, false);
+        }
         discrim.setStrategy(strat, Boolean.FALSE);
     }
 }

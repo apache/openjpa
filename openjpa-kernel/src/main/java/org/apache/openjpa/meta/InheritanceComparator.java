@@ -26,10 +26,8 @@ import java.util.Comparator;
  *
  * @author Abe White
  */
-public class InheritanceComparator
-    implements Comparator, Serializable {
+public class InheritanceComparator implements Comparator, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private Class _base = Object.class;
 
@@ -54,49 +52,61 @@ public class InheritanceComparator
 
     @Override
     public int compare(Object o1, Object o2) {
-        if (o1 == o2)
+        if (o1 == o2) {
             return 0;
-        if (o1 == null)
+        }
+        if (o1 == null) {
             return -1;
-        if (o2 == null)
+        }
+        if (o2 == null) {
             return 1;
+        }
 
         Class c1 = toClass(o1);
         Class c2 = toClass(o2);
-        if (c1 == c2)
+        if (c1 == c2) {
             return 0;
-        if (c1 == null)
+        }
+        if (c1 == null) {
             return -1;
-        if (c2 == null)
+        }
+        if (c2 == null) {
             return 1;
+        }
 
         int i1 = levels(c1);
         int i2 = levels(c2);
         if (i1 == i2) {
             // sort simple interfaces as well as simple order test will fail.
-            if (c1.isAssignableFrom(c2))
+            if (c1.isAssignableFrom(c2)) {
                 return -1;
-            if (c2.isAssignableFrom(c1))
+            }
+            if (c2.isAssignableFrom(c1)) {
                 return 1;
+            }
             return c1.getName().compareTo(c2.getName());
         }
-        if (i1 < i2)
+        if (i1 < i2) {
             return -1;
-        else if (i1 > i2)
+        } else if (i1 > i2) {
             return 1;
-        else
+        } else {
             return 0;
+        }
     }
 
     /**
      * Count the levels of inheritance between this class and our base class.
      */
     private int levels(Class to) {
-        if (to.isInterface())
+        if (to.isInterface()) {
             return to.getInterfaces().length;
-        for (int i = 0; to != null; i++, to = to.getSuperclass())
-            if (to == _base)
+        }
+        for (int i = 0; to != null; i++, to = to.getSuperclass()) {
+            if (to == _base) {
                 return i;
+            }
+        }
         return Integer.MAX_VALUE;
     }
 }

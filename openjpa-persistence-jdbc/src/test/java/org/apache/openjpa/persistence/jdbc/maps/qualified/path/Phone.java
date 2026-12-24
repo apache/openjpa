@@ -23,11 +23,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="qual_path_Phone")
+@Table(name = "qual_path_Phone")
 public class Phone {
-    public final static String HOME= "home";
-    public final static String OFFICE = "office";
-    public final static String MOBILE = "mobile";
+    public static final String HOME = "home";
+    public static final String OFFICE = "office";
+    public static final String MOBILE = "mobile";
 
     @Id
     private int id;

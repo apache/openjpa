@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.annotations;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
@@ -32,8 +31,7 @@ public class PropertyAccess1 {
     private String name;
     private int intVal; // this intentionally does not match the getter name
 
-    protected PropertyAccess1() {
-    }
+    protected PropertyAccess1() {}
 
     public PropertyAccess1(int id) {
         this.id = id;

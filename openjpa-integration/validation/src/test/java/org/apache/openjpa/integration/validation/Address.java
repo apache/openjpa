@@ -30,8 +30,8 @@ import jakarta.persistence.Transient;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-@Entity(name="VAddress")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Entity(name = "VAddress")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class Address implements IAddress, Serializable {
     @Transient
     private static final long serialVersionUID = 1L;
@@ -41,30 +41,31 @@ public class Address implements IAddress, Serializable {
     private long id;
 
     @Basic
-    @Pattern(regexp = "^.*$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can contain any character")
-    private String streetAddress;   // @NotNull is on IAddress getter
+    @Pattern(regexp = "^.*$", flags = Pattern.Flag.CASE_INSENSITIVE, message = "can contain any character")
+    private String streetAddress; // @NotNull is on IAddress getter
 
     @Basic
-    @Pattern(regexp = "^[A-Z .-]*$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain alpha, '.', '-' and ' ' characters")
-    private String city;            // @NotNull is on IAddress getter
+    @Pattern(
+            regexp = "^[A-Z .-]*$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain alpha, '.', '-' and ' ' characters")
+    private String city; // @NotNull is on IAddress getter
 
     @Basic
     @Size(min = 2, max = 2)
-    @Pattern(regexp = "^[A-Z]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain alpha characters")
-    private String state;           // @NotNull is on IAddress getter
+    @Pattern(regexp = "^[A-Z]+$", flags = Pattern.Flag.CASE_INSENSITIVE, message = "can only contain alpha characters")
+    private String state; // @NotNull is on IAddress getter
 
     @Basic
     @Size(min = 5, max = 5)
-    @Pattern(regexp = "^[0-9]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain numeric characters")
-    private String postalCode;      // @NotNull is on IAddress getter
+    @Pattern(
+            regexp = "^[0-9]+$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain numeric characters")
+    private String postalCode; // @NotNull is on IAddress getter
 
     @Basic
     private String phoneNumber;
-
 
     @Override
     public void setStreetAddress(String streetAddress) {

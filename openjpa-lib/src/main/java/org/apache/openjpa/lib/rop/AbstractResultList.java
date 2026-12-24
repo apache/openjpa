@@ -33,8 +33,7 @@ public abstract class AbstractResultList<E> implements ResultList<E> {
 
     private transient Object _userObject;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractResultList.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractResultList.class);
 
     @Override
     public void add(int index, Object element) {
@@ -42,8 +41,7 @@ public abstract class AbstractResultList<E> implements ResultList<E> {
     }
 
     private UnsupportedOperationException readOnly() {
-        return new UnsupportedOperationException(_loc.get("read-only")
-            .getMessage());
+        return new UnsupportedOperationException(_loc.get("read-only").getMessage());
     }
 
     @Override
@@ -92,8 +90,9 @@ public abstract class AbstractResultList<E> implements ResultList<E> {
     }
 
     protected void assertOpen() {
-        if (isClosed())
+        if (isClosed()) {
             throw new NoSuchElementException(_loc.get("closed").getMessage());
+        }
     }
 
     @Override
@@ -105,5 +104,4 @@ public abstract class AbstractResultList<E> implements ResultList<E> {
     public final void setUserObject(Object opaque) {
         _userObject = opaque;
     }
-
 }

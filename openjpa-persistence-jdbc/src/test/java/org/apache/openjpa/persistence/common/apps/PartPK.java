@@ -27,18 +27,16 @@ import jakarta.persistence.Embeddable;
 public class PartPK implements Serializable {
     /*Textile Id*/
 
-    
     private static final long serialVersionUID = 1L;
 
-    @Column(name="ID_TXE")
+    @Column(name = "ID_TXE")
     private Integer textileId;
 
     /*Part Number*/
-    @Column(name="NU_PT")
+    @Column(name = "NU_PT")
     private Integer partNumber;
 
-    public PartPK() {
-    }
+    public PartPK() {}
 
     public Integer getTextileId() {
         return textileId;
@@ -82,8 +80,7 @@ public class PartPK implements Serializable {
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result
-                + ((partNumber == null) ? 0 : partNumber.hashCode());
+        result = prime * result + ((partNumber == null) ? 0 : partNumber.hashCode());
         return result;
     }
 }

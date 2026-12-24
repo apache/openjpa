@@ -45,9 +45,12 @@ class TestJoinColumnUpdatable extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(UnenhancedJCDepartment.class, UnenhancedJCEmployee.class,
-              CLEAR_TABLES,
-              "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                UnenhancedJCDepartment.class,
+                UnenhancedJCEmployee.class,
+                CLEAR_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
 
         // Create initial data
         EntityManager em = emf.createEntityManager();
@@ -101,13 +104,11 @@ class TestJoinColumnUpdatable extends SingleEMFTestCase {
             UnenhancedJCDepartment dept = emp.getDepartment();
             // With insertable=false, the FK_DEPT column was never set,
             // so the department should be null after re-load
-            assertNull(dept, "Department should be null since insertable=false "
-                + "(FK was never written)");
+            assertNull(dept, "Department should be null since insertable=false " + "(FK was never written)");
 
             em.getTransaction().commit();
         } catch (Exception e) {
-            fail("Should not throw exception for unmanaged object on "
-                + "non-updatable JoinColumn: " + e);
+            fail("Should not throw exception for unmanaged object on " + "non-updatable JoinColumn: " + e);
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();

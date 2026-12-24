@@ -17,9 +17,10 @@
  * under the License.
  */
 package org.apache.openjpa.lib.test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -63,10 +64,10 @@ public abstract class AbstractTestCase {
 
     private Log log = null;
 
-
     protected final Log getLog() {
-        if (log == null)
+        if (log == null) {
             log = newLog();
+        }
         return log;
     }
 
@@ -77,14 +78,11 @@ public abstract class AbstractTestCase {
         return new LogFactoryImpl().getLog(this.getClass().getName());
     }
 
-
-
-
     @AfterEach
     public void tearDown() throws Exception {
-        if ("true".equals(System.getProperty("meminfo")))
+        if ("true".equals(System.getProperty("meminfo"))) {
             printMemoryInfo();
-
+        }
     }
 
     //////////////////////////
@@ -102,14 +100,14 @@ public abstract class AbstractTestCase {
      * Support method to get a random Character for testing.
      */
     public static Character randomChar() {
-        char [] TEST_CHAR_ARRAY = new char []{
+        char[] TEST_CHAR_ARRAY = new char[] {
             'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',
             'j', 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r',
             's', 't', 'u', 'v', 'w', 'x', 'y', 'z', '1',
-            '2', '3', '4', '5', '6', '7', '8', '9' };
+            '2', '3', '4', '5', '6', '7', '8', '9'
+        };
 
-        return TEST_CHAR_ARRAY[
-                (int) (Math.random() * TEST_CHAR_ARRAY.length)];
+        return TEST_CHAR_ARRAY[(int) (Math.random() * TEST_CHAR_ARRAY.length)];
     }
 
     /**
@@ -118,7 +116,6 @@ public abstract class AbstractTestCase {
     public static Long randomLong() {
         return (long) (Math.random() * Long.MAX_VALUE);
     }
-
 
     /**
      * Support method to get a random String for testing.
@@ -134,11 +131,11 @@ public abstract class AbstractTestCase {
      */
     public static String randomString(int len) {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < (int) (Math.random() * len) + 1; i++)
+        for (int i = 0; i < (int) (Math.random() * len) + 1; i++) {
             buf.append(randomChar());
+        }
         return buf.toString();
     }
-
 
     ///////////////
     // Collections
@@ -154,8 +151,9 @@ public abstract class AbstractTestCase {
             return;
         }
 
-        if (ob instanceof Collection)
+        if (ob instanceof Collection) {
             ob = ((Collection) ob).iterator();
+        }
         if (ob instanceof Iterator) {
             Iterator i = (Iterator) ob;
             int count = 0;
@@ -165,9 +163,10 @@ public abstract class AbstractTestCase {
             }
 
             assertEquals(size, count);
-        } else
-            fail("assertSize: expected Collection, Iterator, "
-                + "Query, or Extent, but got " + ob.getClass().getName());
+        } else {
+            fail("assertSize: expected Collection, Iterator, " + "Query, or Extent, but got "
+                    + ob.getClass().getName());
+        }
     }
 
     /////////////////////
@@ -183,8 +182,9 @@ public abstract class AbstractTestCase {
 
         byte[] b = new byte[1024];
 
-        for (int n = 0; (n = in.read(b)) != -1;)
+        for (int n = 0; (n = in.read(b)) != -1; ) {
             fout.write(b, 0, n);
+        }
     }
 
     /**
@@ -197,10 +197,7 @@ public abstract class AbstractTestCase {
         long used = total - free;
 
         NumberFormat nf = NumberFormat.getInstance();
-        getLog().warn(_loc.get("mem-info",
-            nf.format(used),
-            nf.format(total),
-            nf.format(free)));
+        getLog().warn(_loc.get("mem-info", nf.format(used), nf.format(total), nf.format(free)));
     }
 
     /**
@@ -209,15 +206,13 @@ public abstract class AbstractTestCase {
      * @param validateEquality make sure the hashCode and equals
      * methods hold true
      */
-    public static Object roundtrip(Object orig, boolean validateEquality)
-        throws IOException, ClassNotFoundException {
+    public static Object roundtrip(Object orig, boolean validateEquality) throws IOException, ClassNotFoundException {
         assertNotNull(orig);
 
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         ObjectOutputStream out = new ObjectOutputStream(bout);
         out.writeObject(orig);
-        ByteArrayInputStream bin = new ByteArrayInputStream(
-            bout.toByteArray());
+        ByteArrayInputStream bin = new ByteArrayInputStream(bout.toByteArray());
         ObjectInputStream in = new ObjectInputStream(bin);
         Object result = in.readObject();
 
@@ -232,27 +227,24 @@ public abstract class AbstractTestCase {
     /**
      * @return true if the specified input matches the regular expression regex.
      */
-    public static boolean matches(String regex, String input)
-        throws RESyntaxException {
+    public static boolean matches(String regex, String input) throws RESyntaxException {
         RE re = REUtil.createRE(regex);
         return re.match(input);
     }
-
 
     /**
      * Check the list if strings and return the ones that match
      * the specified match.
      */
-    public static List matches(String regex, Collection input)
-        throws RESyntaxException {
+    public static List matches(String regex, Collection input) throws RESyntaxException {
         List matches = new ArrayList();
         for (Object o : input) {
             String check = (String) o;
-            if (matches(regex, check))
+            if (matches(regex, check)) {
                 matches.add(check);
+            }
         }
 
         return matches;
     }
-
 }

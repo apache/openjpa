@@ -27,7 +27,7 @@ import java.util.Iterator;
  */
 public abstract class AbstractIteratorDecorator<E> extends AbstractUntypedIteratorDecorator<E, E> {
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor that decorates the specified iterator.
      *
@@ -43,5 +43,4 @@ public abstract class AbstractIteratorDecorator<E> extends AbstractUntypedIterat
     public E next() {
         return getIterator().next();
     }
-
 }

@@ -32,260 +32,233 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="excluded")
-public class TestDDCallbackMethods extends AnnotationTestCase
-{
+@AllowFailure(message = "excluded")
+public class TestDDCallbackMethods extends AnnotationTestCase {
 
-	public TestDDCallbackMethods()
-	{
-		super("ddcactusapp");
-	}
+    public TestDDCallbackMethods() {
+        super("ddcactusapp");
+    }
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(LifeCycleDDEntity.class);
-		deleteAll(LifeCycleDDEntity2.class);
-		CallbackStorage.clearStore();
-	}
+    void setUp() {
+        deleteAll(LifeCycleDDEntity.class);
+        deleteAll(LifeCycleDDEntity2.class);
+        CallbackStorage.clearStore();
+    }
 
     @Test
-    void dDPrpPop()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void dDPrpPop() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		LifeCycleDDEntity lcd = new LifeCycleDDEntity("afam", "okeke");
+        LifeCycleDDEntity lcd = new LifeCycleDDEntity("afam", "okeke");
 
-		em.persist(lcd);
-		CallbackStorage store = CallbackStorage.getInstance();
+        em.persist(lcd);
+        CallbackStorage store = CallbackStorage.getInstance();
 
-		assertNotNull(store.getClist());
-		assertEquals(2, store.getClist().size());
-		assertEquals("def-prepersist", store.getClist().get(0));
-		assertEquals("def-postpersist", store.getClist().get(1));
+        assertNotNull(store.getClist());
+        assertEquals(2, store.getClist().size());
+        assertEquals("def-prepersist", store.getClist().get(0));
+        assertEquals("def-postpersist", store.getClist().get(1));
 
-		endTx(em);
-		endEm(em);
-	}
-
-    @Test
-    void dDPrrPor()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
-
-		LifeCycleDDEntity lcd = new LifeCycleDDEntity("john", "rash");
-
-		em.persist(lcd);
-		int id = lcd.getId();
-
-		lcd = em.find(LifeCycleDDEntity.class, id);
-
-		assertNotNull(lcd);
-		CallbackStorage store = CallbackStorage.getInstance();
-		CallbackStorage.clearStore();
-
-		em.remove(lcd);
-
-		assertNotNull(store.getClist());
-		assertEquals(2, store.getClist().size());
-		assertEquals("def-preremove", store.getClist().get(0));
-		assertEquals("def-postremove", store.getClist().get(1) );
-
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void dDPouPru()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void dDPrrPor() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		LifeCycleDDEntity lcd = new LifeCycleDDEntity("Don", "Shiddle");
+        LifeCycleDDEntity lcd = new LifeCycleDDEntity("john", "rash");
 
-		em.persist(lcd);
-		int id = lcd.getId();
+        em.persist(lcd);
+        int id = lcd.getId();
 
-		CallbackStorage.clearStore();
+        lcd = em.find(LifeCycleDDEntity.class, id);
 
-        String query = "Update LifeCycleDDEntity e SET e.name = 'Joseph' "
-            + "WHERE e.id = :id";
+        assertNotNull(lcd);
+        CallbackStorage store = CallbackStorage.getInstance();
+        CallbackStorage.clearStore();
 
-		int result = em.createQuery(query)
-		               .setParameter("id", id)
-		               .executeUpdate();
+        em.remove(lcd);
 
-		List store = CallbackStorage.getInstance().getClist();
+        assertNotNull(store.getClist());
+        assertEquals(2, store.getClist().size());
+        assertEquals("def-preremove", store.getClist().get(0));
+        assertEquals("def-postremove", store.getClist().get(1));
 
-		assertNotNull(result);
-		assertEquals(1, result);
-		assertNotNull(store);
-		assertEquals(2, store.size());
-		assertEquals("def-preupdate", store.get(0));
-		assertEquals("def-postupdate", store.get(1));
-
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void dDPol()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void dDPouPru() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
-		LifeCycleDDEntity lcd = new LifeCycleDDEntity("Julie", "Jolie");
+        LifeCycleDDEntity lcd = new LifeCycleDDEntity("Don", "Shiddle");
 
-		em.persist(lcd);
-		int id = lcd.getId();
+        em.persist(lcd);
+        int id = lcd.getId();
 
         CallbackStorage.clearStore();
 
-		endTx(em);
+        String query = "Update LifeCycleDDEntity e SET e.name = 'Joseph' " + "WHERE e.id = :id";
 
-		startTx(em);
-		CallbackStorage.clearStore();
+        int result = em.createQuery(query).setParameter("id", id).executeUpdate();
 
-		assertTrue(CallbackStorage.getInstance().getClist().isEmpty());
+        List store = CallbackStorage.getInstance().getClist();
 
-		lcd = em.find(LifeCycleDDEntity.class, id);
-		em.refresh(lcd);
+        assertNotNull(result);
+        assertEquals(1, result);
+        assertNotNull(store);
+        assertEquals(2, store.size());
+        assertEquals("def-preupdate", store.get(0));
+        assertEquals("def-postupdate", store.get(1));
 
-		assertNotNull(lcd);
-		assertNotNull(CallbackStorage.getInstance().getClist());
-        assertEquals(2, CallbackStorage.getInstance().getClist().size());
-        assertEquals("def-postload",
-                CallbackStorage.getInstance().getClist().get(0));
-        assertEquals("def-postload",
-                CallbackStorage.getInstance().getClist().get(1));
-
-		endTx(em);
-		endEm(em);
-
-	}
-
-    /**  DEFAULT LISTENER DD TESTING **/
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void defaultPrePostPersistListener()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void dDPol() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
+
+        LifeCycleDDEntity lcd = new LifeCycleDDEntity("Julie", "Jolie");
+
+        em.persist(lcd);
+        int id = lcd.getId();
+
+        CallbackStorage.clearStore();
+
+        endTx(em);
+
+        startTx(em);
+        CallbackStorage.clearStore();
+
+        assertTrue(CallbackStorage.getInstance().getClist().isEmpty());
+
+        lcd = em.find(LifeCycleDDEntity.class, id);
+        em.refresh(lcd);
+
+        assertNotNull(lcd);
+        assertNotNull(CallbackStorage.getInstance().getClist());
+        assertEquals(2, CallbackStorage.getInstance().getClist().size());
+        assertEquals("def-postload", CallbackStorage.getInstance().getClist().get(0));
+        assertEquals("def-postload", CallbackStorage.getInstance().getClist().get(1));
+
+        endTx(em);
+        endEm(em);
+    }
+
+    /**  DEFAULT LISTENER DD TESTING **/
+    @Test
+    void defaultPrePostPersistListener() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
         LifeCycleDDEntity2 lc = new LifeCycleDDEntity2("Bill", "Clinton");
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		CallbackStorage.clearStore();
+        CallbackStorage store = CallbackStorage.getInstance();
+        CallbackStorage.clearStore();
 
-		em.persist(lc);
+        em.persist(lc);
 
-		assertEquals(4, store.getClist().size());
-		assertEquals("def-prepersist", store.getClist().get(0));
-		assertEquals("verifyprp", store.getClist().get(1));
-		assertEquals("def-postpersist", store.getClist().get(2));
-		assertEquals("verifypop", store.getClist().get(3));
+        assertEquals(4, store.getClist().size());
+        assertEquals("def-prepersist", store.getClist().get(0));
+        assertEquals("verifyprp", store.getClist().get(1));
+        assertEquals("def-postpersist", store.getClist().get(2));
+        assertEquals("verifypop", store.getClist().get(3));
 
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
-    //FIX-ME Default-Entity-listener Impl. is over firing
+    // FIX-ME Default-Entity-listener Impl. is over firing
     @Test
-    void defaultPrePostUpdateListener()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void defaultPrePostUpdateListener() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
         LifeCycleDDEntity2 emp = new LifeCycleDDEntity2("lincoln", "Abraham");
 
-		em.persist(emp);
+        em.persist(emp);
 
-		int id = emp.getId();
+        int id = emp.getId();
 
-		CallbackStorage.clearStore();
+        CallbackStorage.clearStore();
 
-        String query = "Update LifeCycleDDEntity2 e SET e.name = 'Joseph' "
-                + "WHERE e.id = :id";
+        String query = "Update LifeCycleDDEntity2 e SET e.name = 'Joseph' " + "WHERE e.id = :id";
 
-		int result = em.createQuery(query)
-		               .setParameter("id", id)
-		               .executeUpdate();
+        int result = em.createQuery(query).setParameter("id", id).executeUpdate();
 
-		List store = CallbackStorage.getInstance().getClist();
+        List store = CallbackStorage.getInstance().getClist();
 
-		assertNotNull(result);
-		assertEquals(1, result);
-		assertNotNull(store);
-		assertEquals(2, store.size());
-		assertEquals("def-preupdate", store.get(0));
-		assertEquals("def-postupdate", store.get(1));
-//		assertEquals("def-postupdate", store.get(2));
-//		assertEquals("def-postupdate", store.get(3));
+        assertNotNull(result);
+        assertEquals(1, result);
+        assertNotNull(store);
+        assertEquals(2, store.size());
+        assertEquals("def-preupdate", store.get(0));
+        assertEquals("def-postupdate", store.get(1));
+        //		assertEquals("def-postupdate", store.get(2));
+        //		assertEquals("def-postupdate", store.get(3));
 
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
-    //FIX-ME Default-Entity-listener Impl. is over firing
+    // FIX-ME Default-Entity-listener Impl. is over firing
     @Test
-    void defaultPostLoadListener()
-	{
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void defaultPostLoadListener() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
         LifeCycleDDEntity2 emp = new LifeCycleDDEntity2("Thomas", "Jefferson");
 
-		em.persist(emp);
-		int id = emp.getId();
-		CallbackStorage.clearStore();
+        em.persist(emp);
+        int id = emp.getId();
+        CallbackStorage.clearStore();
 
-		endTx(em);
+        endTx(em);
 
-		startTx(em);
-		CallbackStorage.clearStore();
+        startTx(em);
+        CallbackStorage.clearStore();
 
-		assertTrue(CallbackStorage.isEmpty(), "not empty...");
+        assertTrue(CallbackStorage.isEmpty(), "not empty...");
 
-		emp = em.find(LifeCycleDDEntity2.class, id);
-		em.refresh(emp);
+        emp = em.find(LifeCycleDDEntity2.class, id);
+        em.refresh(emp);
 
-		assertNotNull(emp);
-		assertNotNull(CallbackStorage.getInstance().getClist());
+        assertNotNull(emp);
+        assertNotNull(CallbackStorage.getInstance().getClist());
         assertEquals(2, CallbackStorage.getInstance().getClist().size());
-        assertEquals("def-postload",
-                CallbackStorage.getInstance().getClist().get(0));
-        assertEquals("def-postload",
-                CallbackStorage.getInstance().getClist().get(1));
+        assertEquals("def-postload", CallbackStorage.getInstance().getClist().get(0));
+        assertEquals("def-postload", CallbackStorage.getInstance().getClist().get(1));
 
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 
     @Test
-    void subClassOverrideSuperCallbacksInh()
-	{
-       OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-		startTx(em);
+    void subClassOverrideSuperCallbacksInh() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        startTx(em);
 
         LifeCycleDDEntity2 emp = new LifeCycleDDEntity2("Thomas", "Jefferson");
 
-		em.persist(emp);
+        em.persist(emp);
 
-		assertNotNull(emp);
-		assertNotNull(CallbackStorage.getInstance().getClist());
+        assertNotNull(emp);
+        assertNotNull(CallbackStorage.getInstance().getClist());
         assertEquals(4, CallbackStorage.getInstance().getClist().size());
-        assertEquals("def-prepersist",
-                CallbackStorage.getInstance().getClist().get(0));
-        assertEquals("verifyprp",
-                CallbackStorage.getInstance().getClist().get(1));
-        assertEquals("def-postpersist",
-                CallbackStorage.getInstance().getClist().get(2));
-        assertEquals("verifypop",
-                CallbackStorage.getInstance().getClist().get(3));
+        assertEquals("def-prepersist", CallbackStorage.getInstance().getClist().get(0));
+        assertEquals("verifyprp", CallbackStorage.getInstance().getClist().get(1));
+        assertEquals("def-postpersist", CallbackStorage.getInstance().getClist().get(2));
+        assertEquals("verifypop", CallbackStorage.getInstance().getClist().get(3));
 
-		endTx(em);
-		endEm(em);
-	}
+        endTx(em);
+        endEm(em);
+    }
 }

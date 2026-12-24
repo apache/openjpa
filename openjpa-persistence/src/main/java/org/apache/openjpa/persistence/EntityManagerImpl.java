@@ -79,11 +79,11 @@ import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.Reflection;
 import org.apache.openjpa.kernel.AbstractBrokerFactory;
 import org.apache.openjpa.kernel.Broker;
-import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.DataCacheRetrieveMode;
 import org.apache.openjpa.kernel.DataCacheStoreMode;
 import org.apache.openjpa.kernel.DelegatingBroker;
 import org.apache.openjpa.kernel.FetchConfiguration;
+import org.apache.openjpa.kernel.Filters;
 import org.apache.openjpa.kernel.FindCallbacks;
 import org.apache.openjpa.kernel.OpCallbacks;
 import org.apache.openjpa.kernel.OpenJPAStateManager;
@@ -104,10 +104,10 @@ import org.apache.openjpa.meta.MultiQueryMetaData;
 import org.apache.openjpa.meta.QueryMetaData;
 import org.apache.openjpa.meta.SequenceMetaData;
 import org.apache.openjpa.meta.ValueMetaData;
-import org.apache.openjpa.persistence.meta.MetamodelImpl;
 import org.apache.openjpa.persistence.criteria.CriteriaBuilderImpl;
 import org.apache.openjpa.persistence.criteria.OpenJPACriteriaBuilder;
 import org.apache.openjpa.persistence.criteria.OpenJPACriteriaQuery;
+import org.apache.openjpa.persistence.meta.MetamodelImpl;
 import org.apache.openjpa.persistence.validation.ValidationUtils;
 import org.apache.openjpa.util.ApplicationIds;
 import org.apache.openjpa.util.BlacklistClassResolver;
@@ -117,7 +117,6 @@ import org.apache.openjpa.util.ImplHelper;
 import org.apache.openjpa.util.RuntimeExceptionTranslator;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Implementation of {@link EntityManager} interface.
  *
@@ -125,8 +124,12 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  */
 public class EntityManagerImpl
-    implements OpenJPAEntityManagerSPI, Externalizable,
-    FindCallbacks, OpCallbacks, Closeable, OpenJPAEntityTransaction {
+        implements OpenJPAEntityManagerSPI,
+                Externalizable,
+                FindCallbacks,
+                OpCallbacks,
+                Closeable,
+                OpenJPAEntityTransaction {
 
     private static final Localizer _loc = Localizer.forPackage(EntityManagerImpl.class);
     private static final Object[] EMPTY_OBJECTS = new Object[0];
@@ -137,7 +140,7 @@ public class EntityManagerImpl
 
     private DelegatingBroker _broker;
     private EntityManagerFactoryImpl _emf;
-    private final Map<FetchConfiguration,FetchPlan> _plans = new IdentityHashMap<>(1);
+    private final Map<FetchConfiguration, FetchPlan> _plans = new IdentityHashMap<>(1);
     protected RuntimeExceptionTranslator _ret = PersistenceExceptions.getRollbackTranslator(this);
     private boolean _convertPositionalParams = false;
     private boolean _isJoinedToTransaction;
@@ -162,7 +165,7 @@ public class EntityManagerImpl
         _broker.setImplicitBehavior(this, _ret);
         _broker.putUserObject(JPAFacadeHelper.EM_KEY, this);
         _convertPositionalParams =
-            factory.getConfiguration().getCompatibilityInstance().getConvertPositionalParametersToNamed();
+                factory.getConfiguration().getCompatibilityInstance().getConvertPositionalParametersToNamed();
     }
 
     /**
@@ -172,9 +175,9 @@ public class EntityManagerImpl
     RuntimeException translateException(RuntimeException re) {
         RuntimeException ex = PersistenceExceptions.toPersistenceException(re);
         if (!(ex instanceof NonUniqueResultException)
-            && !(ex instanceof NoResultException)
-            && !(ex instanceof LockTimeoutException)
-            && !(ex instanceof QueryTimeoutException)) {
+                && !(ex instanceof NoResultException)
+                && !(ex instanceof LockTimeoutException)
+                && !(ex instanceof QueryTimeoutException)) {
             try {
                 if ((isOpen() || _closedMethodCall) && _broker.isActive()) {
                     _broker.setRollbackOnly(ex);
@@ -240,7 +243,7 @@ public class EntityManagerImpl
 
     @Override
     public FetchPlan pushFetchPlan() {
-		return pushFetchPlan(null);
+        return pushFetchPlan(null);
     }
 
     public FetchPlan pushFetchPlan(FetchConfiguration fc) {
@@ -268,8 +271,7 @@ public class EntityManagerImpl
 
     @Override
     public ConnectionRetainMode getConnectionRetainMode() {
-        return ConnectionRetainMode.fromKernelConstant(
-            _broker.getConnectionRetainMode());
+        return ConnectionRetainMode.fromKernelConstant(_broker.getConnectionRetainMode());
     }
 
     @Override
@@ -471,7 +473,7 @@ public class EntityManagerImpl
     @Override
     public void setAutoDetach(AutoDetachType value, boolean on) {
         assertNotCloseInvoked();
-        _broker.setAutoDetach(AutoDetachType.fromEnumSet(EnumSet.of(value)),on);
+        _broker.setAutoDetach(AutoDetachType.fromEnumSet(EnumSet.of(value)), on);
         properties = null;
     }
 
@@ -553,22 +555,19 @@ public class EntityManagerImpl
 
     @Override
     public EnumSet<CallbackMode> getTransactionListenerCallbackModes() {
-        return CallbackMode.toEnumSet(
-            _broker.getTransactionListenerCallbackMode());
+        return CallbackMode.toEnumSet(_broker.getTransactionListenerCallbackMode());
     }
 
     @Override
     public void setTransactionListenerCallbackMode(CallbackMode mode) {
         assertNotCloseInvoked();
-        _broker.setTransactionListenerCallbackMode(
-            CallbackMode.fromEnumSet(EnumSet.of(mode)));
+        _broker.setTransactionListenerCallbackMode(CallbackMode.fromEnumSet(EnumSet.of(mode)));
     }
 
     @Override
-    public void setTransactionListenerCallbackMode(EnumSet<CallbackMode> modes){
+    public void setTransactionListenerCallbackMode(EnumSet<CallbackMode> modes) {
         assertNotCloseInvoked();
-        _broker.setTransactionListenerCallbackMode(
-            CallbackMode.fromEnumSet(modes));
+        _broker.setTransactionListenerCallbackMode(CallbackMode.fromEnumSet(modes));
     }
 
     @Override
@@ -595,22 +594,19 @@ public class EntityManagerImpl
 
     @Override
     public EnumSet<CallbackMode> getLifecycleListenerCallbackModes() {
-        return CallbackMode.toEnumSet(
-            _broker.getLifecycleListenerCallbackMode());
+        return CallbackMode.toEnumSet(_broker.getLifecycleListenerCallbackMode());
     }
 
     @Override
     public void setLifecycleListenerCallbackMode(CallbackMode mode) {
         assertNotCloseInvoked();
-        _broker.setLifecycleListenerCallbackMode(
-            CallbackMode.fromEnumSet(EnumSet.of(mode)));
+        _broker.setLifecycleListenerCallbackMode(CallbackMode.fromEnumSet(EnumSet.of(mode)));
     }
 
     @Override
     public void setLifecycleListenerCallbackMode(EnumSet<CallbackMode> modes) {
         assertNotCloseInvoked();
-        _broker.setLifecycleListenerCallbackMode(
-            CallbackMode.fromEnumSet(modes));
+        _broker.setLifecycleListenerCallbackMode(CallbackMode.fromEnumSet(modes));
     }
 
     @Override
@@ -635,32 +631,25 @@ public class EntityManagerImpl
      * @param methodName the calling method name for error messages
      */
     private void validatePrimaryKey(Class<?> cls, Object oid, String methodName) {
-        MetaDataRepository repo = _broker.getConfiguration()
-            .getMetaDataRepositoryInstance();
+        MetaDataRepository repo = _broker.getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repo.getMetaData(cls, null, false);
         if (meta == null) {
-            throw new IllegalArgumentException(
-                _loc.get("not-entity", cls).getMessage());
+            throw new IllegalArgumentException(_loc.get("not-entity", cls).getMessage());
         }
         if (oid == null) {
-            throw new IllegalArgumentException(
-                _loc.get("null-pk", cls).getMessage());
+            throw new IllegalArgumentException(_loc.get("null-pk", cls).getMessage());
         }
         // For application identity with OpenJPA single-field identity,
         // validate the PK value type matches the declared PK field type
-        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION
-            && meta.isOpenJPAIdentity()) {
+        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION && meta.isOpenJPAIdentity()) {
             FieldMetaData[] pkFields = meta.getPrimaryKeyFields();
             if (pkFields.length == 1) {
-                Class<?> expectedType =
-                    Filters.wrap(pkFields[0].getDeclaredType());
+                Class<?> expectedType = Filters.wrap(pkFields[0].getDeclaredType());
                 Class<?> actualType = Filters.wrap(oid.getClass());
-                if (!expectedType.isAssignableFrom(actualType)
-                    && !isNumericCompatible(expectedType, actualType)) {
+                if (!expectedType.isAssignableFrom(actualType) && !isNumericCompatible(expectedType, actualType)) {
                     throw new IllegalArgumentException(
-                        _loc.get("bad-pk-type", cls,
-                            expectedType.getName(),
-                            actualType.getName()).getMessage());
+                            _loc.get("bad-pk-type", cls, expectedType.getName(), actualType.getName())
+                                    .getMessage());
                 }
             }
         } else if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
@@ -668,13 +657,15 @@ public class EntityManagerImpl
             // or be a stringified form or Object[] (handled by newObjectId)
             Class<?> idClass = meta.getObjectIdType();
             if (idClass != null
-                && !ImplHelper.isAssignable(idClass, oid.getClass())
-                && !(oid instanceof String)
-                && !(oid instanceof Object[])) {
-                throw new IllegalArgumentException(
-                    _loc.get("bad-pk-type", cls,
-                        idClass.getName(),
-                        oid.getClass().getName()).getMessage());
+                    && !ImplHelper.isAssignable(idClass, oid.getClass())
+                    && !(oid instanceof String)
+                    && !(oid instanceof Object[])) {
+                throw new IllegalArgumentException(_loc.get(
+                                "bad-pk-type",
+                                cls,
+                                idClass.getName(),
+                                oid.getClass().getName())
+                        .getMessage());
             }
         }
     }
@@ -697,8 +688,7 @@ public class EntityManagerImpl
             // (unenhanced) entities, the broker may eagerly load the entity to
             // determine the concrete subclass type, and throw ObjectNotFoundException
             // immediately rather than returning a hollow proxy.
-            throw new jakarta.persistence.EntityNotFoundException(
-                e.getMessage());
+            throw new jakarta.persistence.EntityNotFoundException(e.getMessage());
         }
     }
 
@@ -721,48 +711,47 @@ public class EntityManagerImpl
     }
 
     @Override
-    public <T> T find(Class<T> cls, Object oid,
-        Map<String, Object> properties){
+    public <T> T find(Class<T> cls, Object oid, Map<String, Object> properties) {
         return find(cls, oid, null, properties);
     }
 
-	@Override
-	public <T> T find(Class<T> cls, Object oid, FindOption... options) {
-		Map<String, Object> props = new HashMap<>();
-		LockModeType mode = parseFindOptions(props, options);
-		return find(cls, oid, mode, props);
-	}
+    @Override
+    public <T> T find(Class<T> cls, Object oid, FindOption... options) {
+        Map<String, Object> props = new HashMap<>();
+        LockModeType mode = parseFindOptions(props, options);
+        return find(cls, oid, mode, props);
+    }
 
-	/**
-	 * Translates the given JPA 3.2 {@link FindOption}s into kernel level properties, which are put into the
-	 * given (modifiable) property map, and returns the {@link LockModeType} found among the options, if any.
-	 * Unknown (custom) options are ignored.
-	 *
-	 * @param props the map to receive the translated properties, never null
-	 * @param options the options to translate, may be null or empty
-	 * @return the lock mode given among the options or null if none was given
-	 */
-	private LockModeType parseFindOptions(Map<String, Object> props, FindOption... options) {
-		if (options == null) {
-			return null;
-		}
-		LockModeType mode = null;
-		for (FindOption opt: options) {
-			if (opt instanceof LockModeType lmt) {
-				mode = lmt;
-			} else if (opt instanceof CacheRetrieveMode crm) {
-				props.put(JPAProperties.CACHE_RETRIEVE_MODE, crm);
-			} else if (opt instanceof CacheStoreMode csm) {
-				props.put(JPAProperties.CACHE_STORE_MODE, csm);
-			} else if (opt instanceof PessimisticLockScope pls) {
-				props.put(JPAProperties.LOCK_SCOPE, pls);
-			} else if (opt instanceof Timeout timeout) {
-				props.put(JPAProperties.LOCK_TIMEOUT, timeout.milliseconds());
-			}
-			// open to custom options
-		}
-		return mode;
-	}
+    /**
+     * Translates the given JPA 3.2 {@link FindOption}s into kernel level properties, which are put into the
+     * given (modifiable) property map, and returns the {@link LockModeType} found among the options, if any.
+     * Unknown (custom) options are ignored.
+     *
+     * @param props the map to receive the translated properties, never null
+     * @param options the options to translate, may be null or empty
+     * @return the lock mode given among the options or null if none was given
+     */
+    private LockModeType parseFindOptions(Map<String, Object> props, FindOption... options) {
+        if (options == null) {
+            return null;
+        }
+        LockModeType mode = null;
+        for (FindOption opt : options) {
+            if (opt instanceof LockModeType lmt) {
+                mode = lmt;
+            } else if (opt instanceof CacheRetrieveMode crm) {
+                props.put(JPAProperties.CACHE_RETRIEVE_MODE, crm);
+            } else if (opt instanceof CacheStoreMode csm) {
+                props.put(JPAProperties.CACHE_STORE_MODE, csm);
+            } else if (opt instanceof PessimisticLockScope pls) {
+                props.put(JPAProperties.LOCK_SCOPE, pls);
+            } else if (opt instanceof Timeout timeout) {
+                props.put(JPAProperties.LOCK_TIMEOUT, timeout.milliseconds());
+            }
+            // open to custom options
+        }
+        return mode;
+    }
 
     @Override
     @SuppressWarnings("unchecked")
@@ -794,18 +783,13 @@ public class EntityManagerImpl
      */
     private void validateFindArguments(Class<?> cls, Object oid) {
         if (oid == null) {
-            throw new IllegalArgumentException(
-                _loc.get("null-pk", cls).getMessage());
+            throw new IllegalArgumentException(_loc.get("null-pk", cls).getMessage());
         }
         // Verify cls is a known entity
-        MetaDataRepository repos = _broker.getConfiguration()
-            .getMetaDataRepositoryInstance();
-        ClassMetaData meta = repos.getMetaData(cls,
-            _broker.getClassLoader(), false);
+        MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(cls, _broker.getClassLoader(), false);
         if (meta == null) {
-            throw new IllegalArgumentException(
-                "Class \"" + cls.getName()
-                + "\" is not a known entity type.");
+            throw new IllegalArgumentException("Class \"" + cls.getName() + "\" is not a known entity type.");
         }
         validatePrimaryKeyType(cls, oid);
     }
@@ -821,10 +805,8 @@ public class EntityManagerImpl
         if (oid instanceof org.apache.openjpa.util.OpenJPAId) {
             return;
         }
-        MetaDataRepository repos = _broker.getConfiguration()
-            .getMetaDataRepositoryInstance();
-        ClassMetaData meta = repos.getMetaData(cls,
-            _broker.getClassLoader(), false);
+        MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(cls, _broker.getClassLoader(), false);
         if (meta == null) {
             return;
         }
@@ -842,11 +824,12 @@ public class EntityManagerImpl
                 if (pkType.isPrimitive()) {
                     pkType = Filters.wrap(pkType);
                 }
-                if (!pkType.isInstance(oid)
-                    && !isNumericCompatible(pkType, oid.getClass())) {
-                    throw new IllegalArgumentException(
-                        _loc.get("bad-pk-type", cls.getName(),
-                            pkType.getName(), oid.getClass().getName())
+                if (!pkType.isInstance(oid) && !isNumericCompatible(pkType, oid.getClass())) {
+                    throw new IllegalArgumentException(_loc.get(
+                                    "bad-pk-type",
+                                    cls.getName(),
+                                    pkType.getName(),
+                                    oid.getClass().getName())
                             .getMessage());
                 }
             }
@@ -857,14 +840,18 @@ public class EntityManagerImpl
     }
 
     private static final Class<?>[] NUMERIC_WIDENING_ORDER = {
-        Byte.class, Short.class, Integer.class, Long.class,
-        Float.class, Double.class, java.math.BigInteger.class,
+        Byte.class,
+        Short.class,
+        Integer.class,
+        Long.class,
+        Float.class,
+        Double.class,
+        java.math.BigInteger.class,
         java.math.BigDecimal.class
     };
 
     private static boolean isNumericCompatible(Class<?> target, Class<?> value) {
-        if (!Number.class.isAssignableFrom(target)
-            || !Number.class.isAssignableFrom(value)) {
+        if (!Number.class.isAssignableFrom(target) || !Number.class.isAssignableFrom(value)) {
             return false;
         }
         // Allow widening (e.g. Integer → Long) but not narrowing
@@ -888,8 +875,9 @@ public class EntityManagerImpl
     @Override
     @SuppressWarnings("unchecked")
     public <T> T[] findAll(Class<T> cls, Object... oids) {
-        if (oids.length == 0)
+        if (oids.length == 0) {
             return (T[]) Array.newInstance(cls, 0);
+        }
         Collection<T> ret = findAll(cls, Arrays.asList(oids));
         return ret.toArray((T[]) Array.newInstance(cls, ret.size()));
     }
@@ -922,33 +910,32 @@ public class EntityManagerImpl
     @Override
     public Class getObjectIdClass(Class cls) {
         assertNotCloseInvoked();
-        if (cls == null)
+        if (cls == null) {
             return null;
-        return JPAFacadeHelper.fromOpenJPAObjectIdClass
-                (_broker.getObjectIdType(cls));
+        }
+        return JPAFacadeHelper.fromOpenJPAObjectIdClass(_broker.getObjectIdType(cls));
     }
 
     @Override
     public OpenJPAEntityTransaction getTransaction() {
-        if (_broker.isManaged())
-            throw new InvalidStateException(_loc.get("get-managed-trans"),
-                null, null, false);
+        if (_broker.isManaged()) {
+            throw new InvalidStateException(_loc.get("get-managed-trans"), null, null, false);
+        }
         return this;
     }
 
     @Override
     public void joinTransaction() {
         if (!_broker.syncWithManagedTransaction()) {
-            throw new TransactionRequiredException(_loc.get
-                    ("no-managed-trans"), null, null, false);
+            throw new TransactionRequiredException(_loc.get("no-managed-trans"), null, null, false);
         } else {
             _isJoinedToTransaction = true;
         }
 
         assertNotCloseInvoked();
-        if (!_broker.syncWithManagedTransaction())
-            throw new TransactionRequiredException(_loc.get
-                ("no-managed-trans"), null, null, false);
+        if (!_broker.syncWithManagedTransaction()) {
+            throw new TransactionRequiredException(_loc.get("no-managed-trans"), null, null, false);
+        }
     }
 
     @Override
@@ -970,12 +957,13 @@ public class EntityManagerImpl
         } catch (RollbackException | IllegalStateException e) {
             throw e;
         } catch (Exception e) {
-        	// Per JPA 2.0 spec, if the exception was due to a JSR-303
+            // Per JPA 2.0 spec, if the exception was due to a JSR-303
             // constraint violation, the ConstraintViolationException should be
             // thrown.  Since JSR-303 is optional, the cast to RuntimeException
             // prevents the introduction of a runtime dependency on the BV API.
-            if (ValidationUtils.isConstraintViolationException(e))
-                throw (RuntimeException)e;
+            if (ValidationUtils.isConstraintViolationException(e)) {
+                throw (RuntimeException) e;
+            }
             // RollbackExceptions are special and aren't handled by the
             // normal exception translator, since the spec says they
             // should be thrown whenever the commit fails for any reason at
@@ -984,8 +972,8 @@ public class EntityManagerImpl
 
             // pass along the failed object if one is available.
             Object failedObject = null;
-            if (e instanceof ExceptionInfo){
-            	failedObject = ((ExceptionInfo)e).getFailedObject();
+            if (e instanceof ExceptionInfo) {
+                failedObject = ((ExceptionInfo) e).getFailedObject();
             }
 
             throw new RollbackException(e).setFailedObject(failedObject);
@@ -1012,18 +1000,18 @@ public class EntityManagerImpl
 
     @Override
     public Throwable getRollbackCause() {
-        if (!isActive())
-            throw new IllegalStateException(_loc.get("no-transaction")
-                .getMessage());
+        if (!isActive()) {
+            throw new IllegalStateException(_loc.get("no-transaction").getMessage());
+        }
 
         return _broker.getRollbackCause();
     }
 
     @Override
     public boolean getRollbackOnly() {
-        if (!_broker.isActive())
-            throw new IllegalStateException(_loc.get("no-transaction")
-                .getMessage());
+        if (!_broker.isActive()) {
+            throw new IllegalStateException(_loc.get("no-transaction").getMessage());
+        }
 
         return _broker.getRollbackOnly();
     }
@@ -1110,29 +1098,33 @@ public class EntityManagerImpl
     @Override
     public boolean contains(Object entity) {
         assertNotCloseInvoked();
-        if (entity == null)
+        if (entity == null) {
             return false;
+        }
         OpenJPAStateManager sm = _broker.getStateManager(entity);
-        if (sm == null
-            && !ImplHelper.isManagedType(getConfiguration(), entity.getClass()))
-            throw _ret.translate(new ArgumentException(_loc.get("not-entity",
-                entity.getClass()), null, null, true));
+        if (sm == null && !ImplHelper.isManagedType(getConfiguration(), entity.getClass())) {
+            throw _ret.translate(new ArgumentException(_loc.get("not-entity", entity.getClass()), null, null, true));
+        }
         return sm != null && !sm.isDeleted();
     }
 
     @Override
     public boolean containsAll(Object... entities) {
-        for (Object entity : entities)
-            if (!contains(entity))
+        for (Object entity : entities) {
+            if (!contains(entity)) {
                 return false;
+            }
+        }
         return true;
     }
 
     @Override
     public boolean containsAll(Collection entities) {
-        for (Object entity : entities)
-            if (!contains(entity))
+        for (Object entity : entities) {
+            if (!contains(entity)) {
                 return false;
+            }
+        }
         return true;
     }
 
@@ -1297,15 +1289,14 @@ public class EntityManagerImpl
     @SuppressWarnings("unchecked")
     public <T> T detachCopy(T entity) {
         assertNotCloseInvoked();
-        Compatibility compat = this.getConfiguration().
-            getCompatibilityInstance();
+        Compatibility compat = this.getConfiguration().getCompatibilityInstance();
         boolean copyOnDetach = compat.getCopyOnDetach();
         boolean cascadeWithDetach = compat.getCascadeWithDetach();
         // Set compatibility options to get 1.x detach behavior
         compat.setCopyOnDetach(true);
         compat.setCascadeWithDetach(true);
         try {
-            T t = (T)_broker.detach(entity, this);
+            T t = (T) _broker.detach(entity, this);
             return t;
         } finally {
             // Reset compatibility options
@@ -1335,8 +1326,9 @@ public class EntityManagerImpl
 
     @Override
     public Object[] mergeAll(Object... entities) {
-        if (entities.length == 0)
+        if (entities.length == 0) {
             return EMPTY_OBJECTS;
+        }
         return mergeAll(Arrays.asList(entities)).toArray();
     }
 
@@ -1386,9 +1378,9 @@ public class EntityManagerImpl
     public Generator getNamedGenerator(String name) {
         assertNotCloseInvoked();
         try {
-            SequenceMetaData meta = _broker.getConfiguration().
-                getMetaDataRepositoryInstance().getSequenceMetaData(name,
-                _broker.getClassLoader(), true);
+            SequenceMetaData meta = _broker.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getSequenceMetaData(name, _broker.getClassLoader(), true);
             Seq seq = meta.getInstance(_broker.getClassLoader());
             return new GeneratorImpl(seq, name, _broker, null);
         } catch (RuntimeException re) {
@@ -1400,12 +1392,11 @@ public class EntityManagerImpl
     public Generator getIdGenerator(Class forClass) {
         assertNotCloseInvoked();
         try {
-            ClassMetaData meta = _broker.getConfiguration().
-                getMetaDataRepositoryInstance().getMetaData(forClass,
-                _broker.getClassLoader(), true);
+            ClassMetaData meta = _broker.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(forClass, _broker.getClassLoader(), true);
             Seq seq = _broker.getIdentitySequence(meta);
-            return (seq == null) ? null : new GeneratorImpl(seq, null, _broker,
-                meta);
+            return (seq == null) ? null : new GeneratorImpl(seq, null, _broker, meta);
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
@@ -1415,17 +1406,16 @@ public class EntityManagerImpl
     public Generator getFieldGenerator(Class forClass, String fieldName) {
         assertNotCloseInvoked();
         try {
-            ClassMetaData meta = _broker.getConfiguration().
-                getMetaDataRepositoryInstance().getMetaData(forClass,
-                _broker.getClassLoader(), true);
+            ClassMetaData meta = _broker.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(forClass, _broker.getClassLoader(), true);
             FieldMetaData fmd = meta.getField(fieldName);
-            if (fmd == null)
-                throw new ArgumentException(_loc.get("no-named-field",
-                    forClass, fieldName), null, null, false);
+            if (fmd == null) {
+                throw new ArgumentException(_loc.get("no-named-field", forClass, fieldName), null, null, false);
+            }
 
             Seq seq = _broker.getValueSequence(fmd);
-            return (seq == null) ? null : new GeneratorImpl(seq, null, _broker,
-                meta);
+            return (seq == null) ? null : new GeneratorImpl(seq, null, _broker, meta);
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
@@ -1464,14 +1454,14 @@ public class EntityManagerImpl
                 query = query.replaceAll("[\\?]", "\\:_");
             }
             String qid = query;
-            PreparedQuery pq = JPQLParser.LANG_JPQL.equals(language)
-                ? getPreparedQuery(qid) : null;
+            PreparedQuery pq = JPQLParser.LANG_JPQL.equals(language) ? getPreparedQuery(qid) : null;
             org.apache.openjpa.kernel.Query q = (pq == null || !pq.isInitialized())
-                ? _broker.newQuery(language, query)
-                : _broker.newQuery(pq.getLanguage(), pq);
+                    ? _broker.newQuery(language, query)
+                    : _broker.newQuery(pq.getLanguage(), pq);
             // have to validate JPQL according to spec
-            if (pq == null && JPQLParser.LANG_JPQL.equals(language))
+            if (pq == null && JPQLParser.LANG_JPQL.equals(language)) {
                 q.compile();
+            }
             if (pq != null) {
                 pq.setInto(q);
             }
@@ -1483,8 +1473,9 @@ public class EntityManagerImpl
 
     @Override
     public OpenJPAQuery createQuery(Query query) {
-        if (query == null)
+        if (query == null) {
             return createQuery((String) null);
+        }
         assertNotCloseInvoked();
         org.apache.openjpa.kernel.Query q = ((QueryImpl) query).getDelegate();
         return newQueryImpl(_broker.newQuery(q.getLanguage(), q), null);
@@ -1502,9 +1493,9 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         _broker.assertOpen();
         try {
-            QueryMetaData meta = _broker.getConfiguration().
-                getMetaDataRepositoryInstance().getQueryMetaData(null, name,
-                _broker.getClassLoader(), true);
+            QueryMetaData meta = _broker.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getQueryMetaData(null, name, _broker.getClassLoader(), true);
             String qid = meta.getQueryString();
             // A query registered from a non string-based language, e.g. a
             // criteria query handed to addNamedQuery, carries its compiled form
@@ -1538,8 +1529,9 @@ public class EntityManagerImpl
             OpenJPAQuery q = newQueryImpl(del, meta).setId(qid);
             String[] hints = meta.getHintKeys();
             Object[] values = meta.getHintValues();
-            for (int i = 0; i < hints.length; i++)
+            for (int i = 0; i < hints.length; i++) {
                 q.setHint(hints[i], values[i]);
+            }
 
             // Restore JPA-level properties from addNamedQuery (JPA 3.2)
             if (meta.getFlushType() != -1) {
@@ -1549,8 +1541,7 @@ public class EntityManagerImpl
                 q.setMaxResults(meta.getMaxResults());
             }
             if (meta.getLockMode() != null) {
-                q.setLockMode(jakarta.persistence.LockModeType.valueOf(
-                    meta.getLockMode()));
+                q.setLockMode(jakarta.persistence.LockModeType.valueOf(meta.getLockMode()));
             }
 
             return q;
@@ -1575,8 +1566,7 @@ public class EntityManagerImpl
     public OpenJPAQuery createNativeQuery(String query, String mappingName) {
         assertNotCloseInvoked();
         validateSQL(query);
-        org.apache.openjpa.kernel.Query kernelQuery = _broker.newQuery(
-            QueryLanguages.LANG_SQL, query);
+        org.apache.openjpa.kernel.Query kernelQuery = _broker.newQuery(QueryLanguages.LANG_SQL, query);
         kernelQuery.setResultMapping(null, mappingName);
         return newQueryImpl(kernelQuery, null);
     }
@@ -1606,7 +1596,7 @@ public class EntityManagerImpl
 
     @Override
     public StoredProcedureQuery createStoredProcedureQuery(String procedureName, Class... resultClasses) {
-        String tempName = "StoredProcedure-"+System.nanoTime();
+        String tempName = "StoredProcedure-" + System.nanoTime();
         MultiQueryMetaData meta = new MultiQueryMetaData(null, tempName, procedureName, true);
         for (Class<?> res : resultClasses) {
             meta.addComponent(res);
@@ -1620,7 +1610,7 @@ public class EntityManagerImpl
 
     @Override
     public StoredProcedureQuery createStoredProcedureQuery(String procedureName, String... resultSetMappings) {
-        String tempName = "StoredProcedure-"+System.nanoTime();
+        String tempName = "StoredProcedure-" + System.nanoTime();
         MultiQueryMetaData meta = new MultiQueryMetaData(null, tempName, procedureName, true);
         for (String mapping : resultSetMappings) {
             meta.addComponent(mapping);
@@ -1642,8 +1632,8 @@ public class EntityManagerImpl
      *
      */
     private StoredProcedureQuery newProcedure(String procedureName, MultiQueryMetaData meta) {
-        org.apache.openjpa.kernel.QueryImpl kernelQuery = (org.apache.openjpa.kernel.QueryImpl)
-                _broker.newQuery(QueryLanguages.LANG_STORED_PROC, procedureName);
+        org.apache.openjpa.kernel.QueryImpl kernelQuery =
+                (org.apache.openjpa.kernel.QueryImpl) _broker.newQuery(QueryLanguages.LANG_STORED_PROC, procedureName);
         kernelQuery.getStoreQuery().setQuery(meta);
         if (meta != null) {
             getConfiguration().getMetaDataRepositoryInstance().addQueryMetaData(meta);
@@ -1671,13 +1661,13 @@ public class EntityManagerImpl
      * Validate that the user provided SQL.
      */
     protected void validateSQL(String query) {
-        if (StringUtil.trimToNull(query) == null)
+        if (StringUtil.trimToNull(query) == null) {
             throw new ArgumentException(_loc.get("no-sql"), null, null, false);
+        }
     }
 
     PreparedQueryCache getPreparedQueryCache() {
-        return _broker.getCachePreparedQuery() ?
-            getConfiguration().getQuerySQLCacheInstance() : null;
+        return _broker.getCachePreparedQuery() ? getConfiguration().getQuerySQLCacheInstance() : null;
     }
 
     /**
@@ -1694,8 +1684,7 @@ public class EntityManagerImpl
     public void setFlushMode(FlushModeType flushMode) {
         assertNotCloseInvoked();
         _broker.assertOpen();
-        _broker.getFetchConfiguration().setFlushBeforeQueries
-            (toFlushBeforeQueries(flushMode));
+        _broker.getFetchConfiguration().setFlushBeforeQueries(toFlushBeforeQueries(flushMode));
         properties = null;
     }
 
@@ -1703,8 +1692,7 @@ public class EntityManagerImpl
     public FlushModeType getFlushMode() {
         assertNotCloseInvoked();
         _broker.assertOpen();
-        return fromFlushBeforeQueries(_broker.getFetchConfiguration().
-            getFlushBeforeQueries());
+        return fromFlushBeforeQueries(_broker.getFetchConfiguration().getFlushBeforeQueries());
     }
 
     /**
@@ -1726,12 +1714,15 @@ public class EntityManagerImpl
      */
     static int toFlushBeforeQueries(FlushModeType flushMode) {
         // choose default for null
-        if (flushMode == null)
+        if (flushMode == null) {
             return QueryFlushModes.FLUSH_WITH_CONNECTION;
-        if (flushMode == FlushModeType.AUTO)
+        }
+        if (flushMode == FlushModeType.AUTO) {
             return QueryFlushModes.FLUSH_TRUE;
-        if (flushMode == FlushModeType.COMMIT)
+        }
+        if (flushMode == FlushModeType.COMMIT) {
             return QueryFlushModes.FLUSH_FALSE;
+        }
         throw new ArgumentException(flushMode.toString(), null, null, false);
     }
 
@@ -1749,7 +1740,7 @@ public class EntityManagerImpl
         clear();
         // Do not close connection if ConnectionRetainMode is set to Always...
         if (getConnectionRetainMode() != ConnectionRetainMode.ALWAYS) {
-            _broker.lock();  // since this direct close path is not protected...
+            _broker.lock(); // since this direct close path is not protected...
             try {
                 _broker.getStoreManager().close();
             } finally {
@@ -1781,8 +1772,7 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         _broker.assertActiveTransaction();
         assertValidAttchedEntity(GET_LOCK_MODE, entity);
-        return MixedLockLevelsHelper.fromLockLevel(
-            _broker.getLockLevel(entity));
+        return MixedLockLevelsHelper.fromLockLevel(_broker.getLockLevel(entity));
     }
 
     @Override
@@ -1804,7 +1794,7 @@ public class EntityManagerImpl
 
         configureCurrentFetchPlan(pushFetchPlan(), null, mode, false);
         try {
-            _broker.lock(entity, MixedLockLevelsHelper.toLockLevel(mode),  timeout, this);
+            _broker.lock(entity, MixedLockLevelsHelper.toLockLevel(mode), timeout, this);
         } finally {
             popFetchPlan();
         }
@@ -1819,8 +1809,11 @@ public class EntityManagerImpl
         configureCurrentCacheModes(pushFetchPlan(), properties);
         configureCurrentFetchPlan(getFetchPlan(), properties, mode, false);
         try {
-            _broker.lock(entity, MixedLockLevelsHelper.toLockLevel(mode),
-                _broker.getFetchConfiguration().getLockTimeout(), this);
+            _broker.lock(
+                    entity,
+                    MixedLockLevelsHelper.toLockLevel(mode),
+                    _broker.getFetchConfiguration().getLockTimeout(),
+                    this);
         } finally {
             popFetchPlan();
         }
@@ -1835,8 +1828,7 @@ public class EntityManagerImpl
     @Override
     public void lockAll(Collection entities, LockModeType mode, int timeout) {
         assertNotCloseInvoked();
-        _broker.lockAll(entities, MixedLockLevelsHelper.toLockLevel(mode),
-            timeout, this);
+        _broker.lockAll(entities, MixedLockLevelsHelper.toLockLevel(mode), timeout, this);
     }
 
     @Override
@@ -1941,8 +1933,9 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         OpenJPAStateManager sm = _broker.getStateManager(o);
         try {
-            if (sm != null)
+            if (sm != null) {
                 sm.dirty(field);
+            }
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
@@ -2005,8 +1998,7 @@ public class EntityManagerImpl
     protected void assertNotCloseInvoked() {
         if (_broker.isClosed() || _broker.isCloseInvoked()) {
             _closedMethodCall = true;
-            throw new InvalidStateException(_loc.get("close-invoked"), null,
-                null, true);
+            throw new InvalidStateException(_loc.get("close-invoked"), null, null, true);
         }
     }
 
@@ -2031,8 +2023,9 @@ public class EntityManagerImpl
     void assertValidAttchedEntity(String call, Object entity) {
         OpenJPAStateManager sm = _broker.getStateManager(entity);
         if (sm == null || !sm.isPersistent() || sm.isDetached() || (call.equals(REFRESH) && sm.isDeleted())) {
-            throw translateException(new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                call, entity == null ? "null" : Exceptions.toString(entity)).getMessage()));
+            throw translateException(new IllegalArgumentException(
+                    _loc.get("invalid_entity_argument", call, entity == null ? "null" : Exceptions.toString(entity))
+                            .getMessage()));
         }
     }
 
@@ -2059,32 +2052,37 @@ public class EntityManagerImpl
         switch (op) {
             case OP_DELETE:
                 // cascade through non-persistent non-detached instances
-                if (sm == null && !_broker.isDetached(obj))
+                if (sm == null && !_broker.isDetached(obj)) {
                     return ACT_CASCADE;
-                if (sm != null && !sm.isDetached() && !sm.isPersistent())
+                }
+                if (sm != null && !sm.isDetached() && !sm.isPersistent()) {
                     return ACT_CASCADE;
+                }
                 // ignore deleted instances
-                if (sm != null && sm.isDeleted())
+                if (sm != null && sm.isDeleted()) {
                     return ACT_NONE;
+                }
                 break;
             case OP_ATTACH:
                 // die on removed
-                if (sm != null && sm.isDeleted())
-                    throw new UserException(_loc.get("removed",
-                        Exceptions.toString(obj))).setFailedObject(obj);
+                if (sm != null && sm.isDeleted()) {
+                    throw new UserException(_loc.get("removed", Exceptions.toString(obj))).setFailedObject(obj);
+                }
                 // cascade through managed instances
-                if (sm != null && !sm.isDetached())
+                if (sm != null && !sm.isDetached()) {
                     return ACT_CASCADE;
+                }
                 break;
             case OP_REFRESH:
                 // die on unmanaged instances
-                if (sm == null)
-                    throw new UserException(_loc.get("not-managed",
-                        Exceptions.toString(obj))).setFailedObject(obj);
+                if (sm == null) {
+                    throw new UserException(_loc.get("not-managed", Exceptions.toString(obj))).setFailedObject(obj);
+                }
                 break;
             case OP_DETACH:
-                if (sm == null || !sm.isPersistent() || sm.isDetached())
+                if (sm == null || !sm.isPersistent() || sm.isDetached()) {
                     return ACT_NONE;
+                }
                 break;
         }
         return ACT_RUN | ACT_CASCADE;
@@ -2097,34 +2095,33 @@ public class EntityManagerImpl
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_broker == null)
+        }
+        if (_broker == null) {
             return false;
+        }
         return _broker.equals(((EntityManagerImpl) other)._broker);
     }
 
     @Override
-    public void readExternal(ObjectInput in)
-        throws IOException, ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         try {
             _ret = PersistenceExceptions.getRollbackTranslator(this);
 
             // this assumes that serialized Brokers are from something
             // that extends AbstractBrokerFactory.
             Object factoryKey = in.readObject();
-            AbstractBrokerFactory factory =
-                AbstractBrokerFactory.getPooledFactoryForKey(factoryKey);
+            AbstractBrokerFactory factory = AbstractBrokerFactory.getPooledFactoryForKey(factoryKey);
             byte[] brokerBytes = (byte[]) in.readObject();
-            ObjectInputStream innerIn = new BrokerBytesInputStream(brokerBytes,
-                factory.getConfiguration());
+            ObjectInputStream innerIn = new BrokerBytesInputStream(brokerBytes, factory.getConfiguration());
 
             Broker broker = (Broker) innerIn.readObject();
-            EntityManagerFactoryImpl emf = (EntityManagerFactoryImpl)
-                JPAFacadeHelper.toEntityManagerFactory(
-                    broker.getBrokerFactory());
+            EntityManagerFactoryImpl emf =
+                    (EntityManagerFactoryImpl) JPAFacadeHelper.toEntityManagerFactory(broker.getBrokerFactory());
             broker.putUserObject(JPAFacadeHelper.EM_KEY, this);
             initialize(emf, broker);
         } catch (RuntimeException re) {
@@ -2142,8 +2139,7 @@ public class EntityManagerImpl
         try {
             // this requires that only AbstractBrokerFactory-sourced
             // brokers can be serialized
-            Object factoryKey = ((AbstractBrokerFactory) _broker
-                .getBrokerFactory()).getPoolKey();
+            Object factoryKey = ((AbstractBrokerFactory) _broker.getBrokerFactory()).getPoolKey();
             out.writeObject(factoryKey);
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
             ObjectOutputStream innerOut = new ObjectOutputStream(baos);
@@ -2169,12 +2165,11 @@ public class EntityManagerImpl
 
         private final OpenJPAConfiguration conf;
 
-        BrokerBytesInputStream(byte[] bytes, OpenJPAConfiguration conf)
-            throws IOException {
+        BrokerBytesInputStream(byte[] bytes, OpenJPAConfiguration conf) throws IOException {
             super(new ByteArrayInputStream(bytes));
-            if (conf == null)
-                throw new IllegalArgumentException(
-                    "Illegal null argument to ObjectInputStreamWithLoader");
+            if (conf == null) {
+                throw new IllegalArgumentException("Illegal null argument to ObjectInputStreamWithLoader");
+            }
             this.conf = conf;
         }
 
@@ -2183,40 +2178,47 @@ public class EntityManagerImpl
          */
         private Class primitiveType(char type) {
             switch (type) {
-                case 'B': return byte.class;
-                case 'C': return char.class;
-                case 'D': return double.class;
-                case 'F': return float.class;
-                case 'I': return int.class;
-                case 'J': return long.class;
-                case 'S': return short.class;
-                case 'Z': return boolean.class;
-                default: return null;
+                case 'B':
+                    return byte.class;
+                case 'C':
+                    return char.class;
+                case 'D':
+                    return double.class;
+                case 'F':
+                    return float.class;
+                case 'I':
+                    return int.class;
+                case 'J':
+                    return long.class;
+                case 'S':
+                    return short.class;
+                case 'Z':
+                    return boolean.class;
+                default:
+                    return null;
             }
         }
 
         @Override
-        protected Class<?> resolveClass(ObjectStreamClass classDesc)
-            throws IOException, ClassNotFoundException {
+        protected Class<?> resolveClass(ObjectStreamClass classDesc) throws IOException, ClassNotFoundException {
 
             String cname = BlacklistClassResolver.DEFAULT.check(classDesc.getName());
             if (cname.startsWith("[")) {
                 // An array
-                Class<?> component;		// component class
-                int dcount;			    // dimension
-                for (dcount=1; cname.charAt(dcount)=='['; dcount++) ;
+                Class<?> component; // component class
+                int dcount; // dimension
+                for (dcount = 1; cname.charAt(dcount) == '['; dcount++) {}
                 if (cname.charAt(dcount) == 'L') {
-                    component = lookupClass(cname.substring(dcount+1,
-                        cname.length()-1));
+                    component = lookupClass(cname.substring(dcount + 1, cname.length() - 1));
                 } else {
-                    if (cname.length() != dcount+1) {
-                        throw new ClassNotFoundException(cname);// malformed
+                    if (cname.length() != dcount + 1) {
+                        throw new ClassNotFoundException(cname); // malformed
                     }
                     component = primitiveType(cname.charAt(dcount));
                 }
                 int[] dim = new int[dcount];
-                for (int i=0; i<dcount; i++) {
-                    dim[i]=0;
+                for (int i = 0; i < dcount; i++) {
+                    dim[i] = 0;
                 }
                 return Array.newInstance(component, dim).getClass();
             } else {
@@ -2228,20 +2230,16 @@ public class EntityManagerImpl
          * If this is a generated subclass, look up the corresponding Class
          * object via metadata.
          */
-        private Class<?> lookupClass(String className)
-            throws ClassNotFoundException {
+        private Class<?> lookupClass(String className) throws ClassNotFoundException {
             try {
                 return Class.forName(className);
             } catch (ClassNotFoundException e) {
                 if (PCEnhancer.isPCSubclassName(className)) {
                     String superName = PCEnhancer.toManagedTypeName(className);
-                    ClassMetaData[] metas = conf.getMetaDataRepositoryInstance()
-                        .getMetaDatas();
+                    ClassMetaData[] metas = conf.getMetaDataRepositoryInstance().getMetaDatas();
                     for (ClassMetaData meta : metas) {
-                        if (superName.equals(
-                                meta.getDescribedType().getName())) {
-                            return PCRegistry.getPCType(
-                                    meta.getDescribedType());
+                        if (superName.equals(meta.getDescribedType().getName())) {
+                            return PCRegistry.getPCType(meta.getDescribedType());
                         }
                     }
 
@@ -2256,16 +2254,16 @@ public class EntityManagerImpl
 
     @Override
     public void detach(Object entity) {
-        if (entity == null)
+        if (entity == null) {
             throw new IllegalArgumentException(_loc.get("null-detach").getMessage());
+        }
         assertNotCloseInvoked();
         // Per JPA spec, detach should throw IAE if the argument is not an entity
-        ClassMetaData meta = _broker.getConfiguration()
-            .getMetaDataRepositoryInstance()
-            .getMetaData(entity.getClass(), null, false);
+        ClassMetaData meta =
+                _broker.getConfiguration().getMetaDataRepositoryInstance().getMetaData(entity.getClass(), null, false);
         if (meta == null) {
             throw translateException(new IllegalArgumentException(
-                _loc.get("not-entity", entity.getClass()).getMessage()));
+                    _loc.get("not-entity", entity.getClass()).getMessage()));
         }
         _broker.detach(entity, this);
     }
@@ -2284,8 +2282,8 @@ public class EntityManagerImpl
             // to the original CriteriaQuery do not affect this query (JPA spec).
             Object snapshot = CriteriaBuilderImpl.snapshotQuery(criteriaQuery);
 
-            org.apache.openjpa.kernel.Query kernelQuery = _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA,
-                snapshot);
+            org.apache.openjpa.kernel.Query kernelQuery =
+                    _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, snapshot);
 
             QueryImpl<T> facadeQuery = newQueryImpl(kernelQuery, null).setId(criteriaQuery.toString());
             Set<ParameterExpression<?>> params = criteriaQuery.getParameters();
@@ -2314,7 +2312,7 @@ public class EntityManagerImpl
             Object snapshot = CriteriaBuilderImpl.snapshotQuery(updateQuery);
 
             org.apache.openjpa.kernel.Query kernelQuery =
-                _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, snapshot);
+                    _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, snapshot);
 
             QueryImpl<?> facadeQuery = newQueryImpl(kernelQuery, null).setId(updateQuery.toString());
             Set<ParameterExpression<?>> params = updateQuery.getParameters();
@@ -2337,7 +2335,7 @@ public class EntityManagerImpl
             Object snapshot = CriteriaBuilderImpl.snapshotQuery(deleteQuery);
 
             org.apache.openjpa.kernel.Query kernelQuery =
-                _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, snapshot);
+                    _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, snapshot);
 
             QueryImpl<?> facadeQuery = newQueryImpl(kernelQuery, null).setId(deleteQuery.toString());
             Set<ParameterExpression<?>> params = deleteQuery.getParameters();
@@ -2352,8 +2350,7 @@ public class EntityManagerImpl
     }
 
     @Override
-    public OpenJPAQuery createDynamicQuery(
-        org.apache.openjpa.persistence.query.QueryDefinition qdef) {
+    public OpenJPAQuery createDynamicQuery(org.apache.openjpa.persistence.query.QueryDefinition qdef) {
         String jpql = _emf.getDynamicQueryBuilder().toJPQL(qdef);
         return createQuery(jpql);
     }
@@ -2372,15 +2369,17 @@ public class EntityManagerImpl
         if (properties != null) {
             return properties;
         }
-        Map<String,Object> props = _broker.getProperties();
+        Map<String, Object> props = _broker.getProperties();
         for (String s : _broker.getSupportedProperties()) {
             String kernelKey = getBeanPropertyName(s);
             Method getter = Reflection.findGetter(this.getClass(), kernelKey, false);
             if (getter != null) {
                 String userKey = JPAProperties.getUserName(kernelKey);
-                Object kvalue  = Reflection.get(this, getter);
-                putIfNotNull(props, userKey.equals(kernelKey) ? s : userKey,
-                    JPAProperties.convertToUserValue(userKey, kvalue));
+                Object kvalue = Reflection.get(this, getter);
+                putIfNotNull(
+                        props,
+                        userKey.equals(kernelKey) ? s : userKey,
+                        JPAProperties.convertToUserValue(userKey, kvalue));
             }
         }
         FetchPlan fetch = getFetchPlan();
@@ -2391,9 +2390,11 @@ public class EntityManagerImpl
             Method getter = Reflection.findGetter(fetchType, kernelKey, false);
             if (getter != null) {
                 String userKey = JPAProperties.getUserName(kernelKey);
-                Object kvalue  = Reflection.get(fetch, getter);
-                putIfNotNull(props, userKey.equals(kernelKey) ? s : userKey,
-                    JPAProperties.convertToUserValue(userKey, kvalue));
+                Object kvalue = Reflection.get(fetch, getter);
+                putIfNotNull(
+                        props,
+                        userKey.equals(kernelKey) ? s : userKey,
+                        JPAProperties.convertToUserValue(userKey, kvalue));
             }
         }
         properties = props; // no need to synchronize, we don't care of the actual ref, we just want it as value
@@ -2438,17 +2439,18 @@ public class EntityManagerImpl
     public <T> T unwrap(Class<T> cls) {
         assertNotCloseInvoked();
         if (cls != null && cls != Object.class) {
-            Object[] delegates = new Object[] { _broker.getInnermostDelegate(), _broker.getDelegate(), _broker, this };
+            Object[] delegates = new Object[] {_broker.getInnermostDelegate(), _broker.getDelegate(), _broker, this};
             for (Object o : delegates) {
-                if (cls.isInstance(o))
+                if (cls.isInstance(o)) {
                     return (T) o;
+                }
             }
             // Only call getConnection() once we are certain that is the type that we need to unwrap.
             if (cls.isAssignableFrom(Connection.class)) {
                 Object o = getConnection();
-                if(o instanceof Connection){
+                if (o instanceof Connection) {
                     return (T) o;
-                }else{
+                } else {
                     // Try and cleanup if  aren't going to return the connection back to the caller.
                     ImplHelper.close(o);
                 }
@@ -2456,10 +2458,11 @@ public class EntityManagerImpl
         }
         // Set this transaction to rollback only (as per spec) here because the raised exception
         // does not go through normal exception translation pathways
-        RuntimeException ex = new PersistenceException(_loc.get("unwrap-em-invalid", cls).toString(), null,
-                this, false);
-        if (isActive())
+        RuntimeException ex =
+                new PersistenceException(_loc.get("unwrap-em-invalid", cls).toString(), null, this, false);
+        if (isActive()) {
             setRollbackOnly(ex);
+        }
         throw ex;
     }
 
@@ -2481,17 +2484,18 @@ public class EntityManagerImpl
      * Populate the given FetchPlan with the given properties.
      * Optionally overrides the given lock mode.
      */
-    private void configureCurrentFetchPlan(FetchPlan fetch, Map<String, Object> properties,
-            LockModeType lock, boolean requiresTxn) {
+    private void configureCurrentFetchPlan(
+            FetchPlan fetch, Map<String, Object> properties, LockModeType lock, boolean requiresTxn) {
         // handle properties in map first
         if (properties != null) {
             for (Map.Entry<String, Object> entry : properties.entrySet()) {
                 String key = entry.getKey();
                 Object value = entry.getValue();
                 if (key.equals(JPAProperties.LOCK_SCOPE)) {
-                    fetch.setLockScope((PessimisticLockScope)value);
-                } else
+                    fetch.setLockScope((PessimisticLockScope) value);
+                } else {
                     fetch.setHint(key, value);
+                }
             }
         }
         // override with the specific lockMode, if needed.
@@ -2501,8 +2505,9 @@ public class EntityManagerImpl
             }
             // Override read lock level
             LockModeType curReadLockMode = fetch.getReadLockMode();
-            if (lock != curReadLockMode)
+            if (lock != curReadLockMode) {
                 fetch.setReadLockMode(lock);
+            }
         }
     }
 
@@ -2518,18 +2523,21 @@ public class EntityManagerImpl
      * @param properties
      */
     private void configureCurrentCacheModes(FetchPlan fetch, Map<String, Object> properties) {
-        if (properties == null)
+        if (properties == null) {
             return;
-        CacheRetrieveMode rMode = JPAProperties.getEnumValue(CacheRetrieveMode.class,
-                JPAProperties.CACHE_RETRIEVE_MODE, properties);
+        }
+        CacheRetrieveMode rMode =
+                JPAProperties.getEnumValue(CacheRetrieveMode.class, JPAProperties.CACHE_RETRIEVE_MODE, properties);
         if (rMode != null) {
-        	fetch.setCacheRetrieveMode(DataCacheRetrieveMode.valueOf(rMode.toString().trim().toUpperCase(Locale.ENGLISH)));
+            fetch.setCacheRetrieveMode(
+                    DataCacheRetrieveMode.valueOf(rMode.toString().trim().toUpperCase(Locale.ENGLISH)));
             properties.remove(JPAProperties.CACHE_RETRIEVE_MODE);
         }
-        CacheStoreMode sMode = JPAProperties.getEnumValue(CacheStoreMode.class,
-                JPAProperties.CACHE_STORE_MODE, properties);
+        CacheStoreMode sMode =
+                JPAProperties.getEnumValue(CacheStoreMode.class, JPAProperties.CACHE_STORE_MODE, properties);
         if (sMode != null) {
-            fetch.setCacheStoreMode(DataCacheStoreMode.valueOf(sMode.toString().trim().toUpperCase(Locale.ENGLISH)));
+            fetch.setCacheStoreMode(
+                    DataCacheStoreMode.valueOf(sMode.toString().trim().toUpperCase(Locale.ENGLISH)));
             properties.remove(JPAProperties.CACHE_STORE_MODE);
         }
     }
@@ -2549,8 +2557,7 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         MetamodelImpl mm = _emf.getMetamodel();
         if (mm.entity(rootType) == null) {
-            throw new IllegalArgumentException(
-                rootType.getName() + " is not a managed entity type");
+            throw new IllegalArgumentException(rootType.getName() + " is not a managed entity type");
         }
         return new EntityGraphImpl<>(rootType, mm);
     }
@@ -2570,8 +2577,7 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         EntityGraphImpl<?> eg = _emf.getEntityGraphImpl(graphName);
         if (eg == null) {
-            throw new IllegalArgumentException(
-                "No EntityGraph found with name: " + graphName);
+            throw new IllegalArgumentException("No EntityGraph found with name: " + graphName);
         }
         return eg;
     }
@@ -2581,8 +2587,7 @@ public class EntityManagerImpl
         assertNotCloseInvoked();
         MetamodelImpl mm = _emf.getMetamodel();
         if (mm.entity(entityClass) == null) {
-            throw new IllegalArgumentException(
-                entityClass.getName() + " is not a managed entity type");
+            throw new IllegalArgumentException(entityClass.getName() + " is not a managed entity type");
         }
         return _emf.getEntityGraphsForType(entityClass);
     }
@@ -2604,8 +2609,8 @@ public class EntityManagerImpl
             if (!setKernelProperty(this.getFetchPlan(), prop, value)) {
                 Log log = getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
                 if (log.isWarnEnabled()) {
-                    log.warn(_loc.get("ignored-em-prop", prop, value == null ? "" : value.getClass()+":" + value));
-                 }
+                    log.warn(_loc.get("ignored-em-prop", prop, value == null ? "" : value.getClass() + ":" + value));
+                }
             }
         }
     }
@@ -2620,11 +2625,11 @@ public class EntityManagerImpl
     private boolean setKernelProperty(Object target, String original, Object value) {
         String beanProp = getBeanPropertyName(original);
         JPAProperties.record(beanProp, original);
-        Class<?> kType  = null;
-        Object   kValue = null;
+        Class<?> kType = null;
+        Object kValue = null;
         Method setter = Reflection.findSetter(target.getClass(), beanProp, false);
         if (setter != null) {
-            kType  = setter.getParameterTypes()[0];
+            kType = setter.getParameterTypes()[0];
             kValue = convertUserValue(original, value, kType);
             Reflection.set(target, setter, kValue);
             properties = null;
@@ -2632,7 +2637,7 @@ public class EntityManagerImpl
         } else {
             Field field = Reflection.findField(target.getClass(), beanProp, false);
             if (field != null) {
-                kType  = field.getType();
+                kType = field.getType();
                 kValue = convertUserValue(original, value, kType);
                 Reflection.set(target, field, kValue);
                 properties = null;
@@ -2652,19 +2657,20 @@ public class EntityManagerImpl
             result = JPAProperties.getBeanProperty(user);
         } else {
             int dot = user.lastIndexOf('.');
-            if (dot != -1)
-                result = user.substring(dot+1);
+            if (dot != -1) {
+                result = user.substring(dot + 1);
+            }
         }
         return result;
     }
-
 
     /**
      * Convert the given value to a value consumable by OpenJPA kernel constructs.
      */
     Object convertUserValue(String key, Object value, Class<?> targetType) {
-        if (JPAProperties.isValidKey(key))
+        if (JPAProperties.isValidKey(key)) {
             return JPAProperties.convertToKernelValue(targetType, key, value);
+        }
         if (value instanceof String val) {
             if ("null".equals(value)) {
                 return null;
@@ -2676,13 +2682,13 @@ public class EntityManagerImpl
                 return StringUtil.parse(val, targetType);
             }
         } else if (value instanceof AutoDetachType) {
-        	EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
-        	autoDetachFlags.add((AutoDetachType)value);
-        	return autoDetachFlags;
+            EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
+            autoDetachFlags.add((AutoDetachType) value);
+            return autoDetachFlags;
         } else if (value instanceof AutoDetachType[]) {
-        	EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
-        	autoDetachFlags.addAll(Arrays.asList((AutoDetachType[])value));
-        	return autoDetachFlags;
+            EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
+            autoDetachFlags.addAll(Arrays.asList((AutoDetachType[]) value));
+            return autoDetachFlags;
         }
         return value;
     }
@@ -2703,176 +2709,212 @@ public class EntityManagerImpl
         return meta;
     }
 
-	/**
-	 * Finds an instance of the root entity type of the given entity graph by primary key, using the graph
-	 * as a <em>load graph</em> as mandated by JPA 3.2: every attribute named by the graph (and, recursively,
-	 * by its subgraphs) is fetched eagerly, while attributes not mentioned by the graph keep their declared
-	 * fetch behaviour. This is in contrast to a fetch graph, which would additionally force every attribute
-	 * outside the graph to be lazy; therefore the default fetch group is deliberately left untouched here.
-	 * <p>
-	 * The graph is applied to a fetch plan that is pushed for the duration of this call only, so neither the
-	 * entity manager's fetch plan nor its maximum fetch depth is affected once the call returns.
-	 *
-	 * @param entityGraph the load graph, its root type determines the type to look up
-	 * @param primaryKey the primary key of the instance to find
-	 * @param options optional find options, interpreted exactly as by {@link #find(Class, Object, FindOption...)}
-	 * @return the found instance or null if no instance with the given primary key exists
-	 * @throws IllegalArgumentException if the graph is null, is not an OpenJPA entity graph, its root type is
-	 * not an entity type, or the primary key is null or of an invalid type
-	 */
-	@Override
-	@SuppressWarnings("unchecked")
-	public <T> T find(EntityGraph<T> entityGraph, Object primaryKey, FindOption... options) {
-		assertNotCloseInvoked();
-		if (entityGraph == null) {
-			throw new IllegalArgumentException("entityGraph is null");
-		}
-		if (!(entityGraph instanceof EntityGraphImpl)) {
-			throw new IllegalArgumentException("Unknown EntityGraph implementation: " + entityGraph.getClass());
-		}
-		EntityGraphImpl<T> graph = (EntityGraphImpl<T>) entityGraph;
-		Class<T> cls = graph.getEntityType();
-		Map<String, Object> props = new HashMap<>();
-		LockModeType mode = parseFindOptions(props, options);
-		try {
-			validateFindArguments(cls, primaryKey);
-			configureCurrentCacheModes(pushFetchPlan(), props);
-			try {
-				FetchPlan fetch = getFetchPlan();
-				configureCurrentFetchPlan(fetch, props, mode, true);
-				applyEntityGraph(fetch, graph);
-				Object oid = _broker.newObjectId(cls, primaryKey);
-				return (T) _broker.find(oid, true, this);
-			} finally {
-				popFetchPlan();
-			}
-		} catch (RuntimeException re) {
-			throw translateException(re);
-		}
-	}
+    /**
+     * Finds an instance of the root entity type of the given entity graph by primary key, using the graph
+     * as a <em>load graph</em> as mandated by JPA 3.2: every attribute named by the graph (and, recursively,
+     * by its subgraphs) is fetched eagerly, while attributes not mentioned by the graph keep their declared
+     * fetch behaviour. This is in contrast to a fetch graph, which would additionally force every attribute
+     * outside the graph to be lazy; therefore the default fetch group is deliberately left untouched here.
+     * <p>
+     * The graph is applied to a fetch plan that is pushed for the duration of this call only, so neither the
+     * entity manager's fetch plan nor its maximum fetch depth is affected once the call returns.
+     *
+     * @param entityGraph the load graph, its root type determines the type to look up
+     * @param primaryKey the primary key of the instance to find
+     * @param options optional find options, interpreted exactly as by {@link #find(Class, Object, FindOption...)}
+     * @return the found instance or null if no instance with the given primary key exists
+     * @throws IllegalArgumentException if the graph is null, is not an OpenJPA entity graph, its root type is
+     * not an entity type, or the primary key is null or of an invalid type
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> T find(EntityGraph<T> entityGraph, Object primaryKey, FindOption... options) {
+        assertNotCloseInvoked();
+        if (entityGraph == null) {
+            throw new IllegalArgumentException("entityGraph is null");
+        }
+        if (!(entityGraph instanceof EntityGraphImpl)) {
+            throw new IllegalArgumentException("Unknown EntityGraph implementation: " + entityGraph.getClass());
+        }
+        EntityGraphImpl<T> graph = (EntityGraphImpl<T>) entityGraph;
+        Class<T> cls = graph.getEntityType();
+        Map<String, Object> props = new HashMap<>();
+        LockModeType mode = parseFindOptions(props, options);
+        try {
+            validateFindArguments(cls, primaryKey);
+            configureCurrentCacheModes(pushFetchPlan(), props);
+            try {
+                FetchPlan fetch = getFetchPlan();
+                configureCurrentFetchPlan(fetch, props, mode, true);
+                applyEntityGraph(fetch, graph);
+                Object oid = _broker.newObjectId(cls, primaryKey);
+                return (T) _broker.find(oid, true, this);
+            } finally {
+                popFetchPlan();
+            }
+        } catch (RuntimeException re) {
+            throw translateException(re);
+        }
+    }
 
-	/**
-	 * Applies the given entity graph to the given (already pushed) fetch plan as a <em>load</em> graph.
-	 */
-	private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph) {
-		applyEntityGraph(fetch, graph, false);
-	}
+    /**
+     * Applies the given entity graph to the given (already pushed) fetch plan as a <em>load</em> graph.
+     */
+    private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph) {
+        applyEntityGraph(fetch, graph, false);
+    }
 
-	/**
-	 * Applies the given entity graph to the given (already pushed) fetch plan, raising the plan's maximum fetch
-	 * depth if the graph is nested deeper than the configured finite depth. A fetch graph also suppresses the
-	 * default fetch group of the type it is rooted at and of the paths it gives a subgraph for; a load graph
-	 * only augments it.
-	 */
-	private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph, boolean fetchGraph) {
-		MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
-		ClassMetaData meta = toMetaData(repos, graph.getEntityType());
-		if (meta == null) {
-			return;
-		}
-		Set<String> constrained = fetchGraph ? new HashSet<String>() : null;
-		Set<String> fields = new HashSet<String>();
-		Set<Object> path = Collections.newSetFromMap(new IdentityHashMap<>());
-		int depth = applyGraphNodes(meta, graph.getAttributeNodes(), repos, path, "", constrained, fields);
-		// subclass subgraphs name attributes of subclasses of the root
-		for (SubgraphImpl<?> sub : graph.getTreatedSubgraphs().values()) {
-			depth = Math.max(depth, applyGraphNodes(toMetaData(repos, sub.getClassType()), sub.getAttributeNodes(),
-				repos, path, "", constrained, fields));
-		}
-		int max = fetch.getMaxFetchDepth();
-		if (max != FetchPlan.DEPTH_INFINITE && max < depth) {
-			fetch.setMaxFetchDepth(depth);
-		}
-		((FetchPlanImpl) fetch).getDelegate().setFetchGraphConstraint(
-			fetchGraph ? graph.getEntityType() : null, constrained, fields);
-	}
+    /**
+     * Applies the given entity graph to the given (already pushed) fetch plan, raising the plan's maximum fetch
+     * depth if the graph is nested deeper than the configured finite depth. A fetch graph also suppresses the
+     * default fetch group of the type it is rooted at and of the paths it gives a subgraph for; a load graph
+     * only augments it.
+     */
+    private void applyEntityGraph(FetchPlan fetch, EntityGraphImpl<?> graph, boolean fetchGraph) {
+        MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = toMetaData(repos, graph.getEntityType());
+        if (meta == null) {
+            return;
+        }
+        Set<String> constrained = fetchGraph ? new HashSet<String>() : null;
+        Set<String> fields = new HashSet<String>();
+        Set<Object> path = Collections.newSetFromMap(new IdentityHashMap<>());
+        int depth = applyGraphNodes(meta, graph.getAttributeNodes(), repos, path, "", constrained, fields);
+        // subclass subgraphs name attributes of subclasses of the root
+        for (SubgraphImpl<?> sub : graph.getTreatedSubgraphs().values()) {
+            depth = Math.max(
+                    depth,
+                    applyGraphNodes(
+                            toMetaData(repos, sub.getClassType()),
+                            sub.getAttributeNodes(),
+                            repos,
+                            path,
+                            "",
+                            constrained,
+                            fields));
+        }
+        int max = fetch.getMaxFetchDepth();
+        if (max != FetchPlan.DEPTH_INFINITE && max < depth) {
+            fetch.setMaxFetchDepth(depth);
+        }
+        ((FetchPlanImpl) fetch)
+                .getDelegate()
+                .setFetchGraphConstraint(fetchGraph ? graph.getEntityType() : null, constrained, fields);
+    }
 
-	/**
-	 * Collects the attributes named by the given graph nodes and the paths they give subgraphs for, recursing
-	 * into those subgraphs. <code>prefix</code> is the path walked down to the given type, empty at the graph
-	 * root; <code>constrained</code> and <code>fields</code> collect the results, <code>constrained</code> being
-	 * null for a load graph. Nodes that do not name a persistent attribute of the given type are silently
-	 * skipped, so a loosely declared named entity graph cannot turn a find() into a hard failure.
-	 *
-	 * @return the number of relation levels spanned by the given nodes, 0 if there are none
-	 */
-	private int applyGraphNodes(ClassMetaData meta, List<AttributeNode<?>> nodes,
-		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained,
-		Set<String> fields) {
-		if (meta == null || nodes == null || nodes.isEmpty()) {
-			return 0;
-		}
-		int depth = 1;
-		for (AttributeNode<?> node : nodes) {
-			FieldMetaData fmd = meta.getField(node.getAttributeName());
-			if (fmd == null) {
-				continue;
-			}
-			// declaringType.fieldName, which is what FetchConfiguration matches against; the root class
-			// instead would silently miss inherited attributes
-			fields.add(fmd.getFullName(false));
-			ValueMetaData element = fmd.getElement();
-			ValueMetaData key = fmd.getKey();
-			String child = prefix.isEmpty() ? fmd.getFullName(false)
-				: prefix + '/' + fmd.getFullName(false);
-			boolean subgraphed = node.getSubgraphs() != null && !node.getSubgraphs().isEmpty();
-			if (constrained != null && subgraphed) {
-				constrained.add(child);
-			}
-			depth = Math.max(depth, 1 + applySubgraphs(node.getSubgraphs(),
-				(element == null) ? null : element.getDeclaredType(), repos, path, child, constrained, fields));
-			depth = Math.max(depth, 1 + applySubgraphs(node.getKeySubgraphs(),
-				(key == null) ? null : key.getDeclaredType(), repos, path, child, constrained, fields));
-		}
-		return depth;
-	}
+    /**
+     * Collects the attributes named by the given graph nodes and the paths they give subgraphs for, recursing
+     * into those subgraphs. <code>prefix</code> is the path walked down to the given type, empty at the graph
+     * root; <code>constrained</code> and <code>fields</code> collect the results, <code>constrained</code> being
+     * null for a load graph. Nodes that do not name a persistent attribute of the given type are silently
+     * skipped, so a loosely declared named entity graph cannot turn a find() into a hard failure.
+     *
+     * @return the number of relation levels spanned by the given nodes, 0 if there are none
+     */
+    private int applyGraphNodes(
+            ClassMetaData meta,
+            List<AttributeNode<?>> nodes,
+            MetaDataRepository repos,
+            Set<Object> path,
+            String prefix,
+            Set<String> constrained,
+            Set<String> fields) {
+        if (meta == null || nodes == null || nodes.isEmpty()) {
+            return 0;
+        }
+        int depth = 1;
+        for (AttributeNode<?> node : nodes) {
+            FieldMetaData fmd = meta.getField(node.getAttributeName());
+            if (fmd == null) {
+                continue;
+            }
+            // declaringType.fieldName, which is what FetchConfiguration matches against; the root class
+            // instead would silently miss inherited attributes
+            fields.add(fmd.getFullName(false));
+            ValueMetaData element = fmd.getElement();
+            ValueMetaData key = fmd.getKey();
+            String child = prefix.isEmpty() ? fmd.getFullName(false) : prefix + '/' + fmd.getFullName(false);
+            boolean subgraphed =
+                    node.getSubgraphs() != null && !node.getSubgraphs().isEmpty();
+            if (constrained != null && subgraphed) {
+                constrained.add(child);
+            }
+            depth = Math.max(
+                    depth,
+                    1
+                            + applySubgraphs(
+                                    node.getSubgraphs(),
+                                    (element == null) ? null : element.getDeclaredType(),
+                                    repos,
+                                    path,
+                                    child,
+                                    constrained,
+                                    fields));
+            depth = Math.max(
+                    depth,
+                    1
+                            + applySubgraphs(
+                                    node.getKeySubgraphs(),
+                                    (key == null) ? null : key.getDeclaredType(),
+                                    repos,
+                                    path,
+                                    child,
+                                    constrained,
+                                    fields));
+        }
+        return depth;
+    }
 
-	/**
-	 * Recurses into the given subgraphs, collecting into <code>constrained</code> and <code>fields</code> as
-	 * {@link #applyGraphNodes} does. The type declared by a subgraph is preferred, but for a plural attribute it
-	 * may be the collection type rather than the element type, in which case <code>fallbackType</code>, the
-	 * declared type of the owning value, is used instead. Recursion is bounded by a path scoped identity guard
-	 * in <code>path</code>, so a graph that references itself terminates while a subgraph shared by sibling
-	 * branches is still expanded.
-	 *
-	 * @return the number of relation levels spanned below the given subgraphs
-	 */
-	private int applySubgraphs(Map<Class, Subgraph> subgraphs, Class<?> fallbackType,
-		MetaDataRepository repos, Set<Object> path, String prefix, Set<String> constrained,
-		Set<String> fields) {
-		int depth = 0;
-		if (subgraphs == null || subgraphs.isEmpty()) {
-			return depth;
-		}
-		for (Subgraph<?> sub : subgraphs.values()) {
-			if (sub == null || !path.add(sub)) {
-				continue;
-			}
-			try {
-				ClassMetaData subMeta = toMetaData(repos, sub.getClassType());
-				if (subMeta == null) {
-					subMeta = toMetaData(repos, fallbackType);
-				}
-				depth = Math.max(depth, applyGraphNodes(subMeta, sub.getAttributeNodes(), repos,
-					path, prefix, constrained, fields));
-			} finally {
-				path.remove(sub);
-			}
-		}
-		return depth;
-	}
+    /**
+     * Recurses into the given subgraphs, collecting into <code>constrained</code> and <code>fields</code> as
+     * {@link #applyGraphNodes} does. The type declared by a subgraph is preferred, but for a plural attribute it
+     * may be the collection type rather than the element type, in which case <code>fallbackType</code>, the
+     * declared type of the owning value, is used instead. Recursion is bounded by a path scoped identity guard
+     * in <code>path</code>, so a graph that references itself terminates while a subgraph shared by sibling
+     * branches is still expanded.
+     *
+     * @return the number of relation levels spanned below the given subgraphs
+     */
+    private int applySubgraphs(
+            Map<Class, Subgraph> subgraphs,
+            Class<?> fallbackType,
+            MetaDataRepository repos,
+            Set<Object> path,
+            String prefix,
+            Set<String> constrained,
+            Set<String> fields) {
+        int depth = 0;
+        if (subgraphs == null || subgraphs.isEmpty()) {
+            return depth;
+        }
+        for (Subgraph<?> sub : subgraphs.values()) {
+            if (sub == null || !path.add(sub)) {
+                continue;
+            }
+            try {
+                ClassMetaData subMeta = toMetaData(repos, sub.getClassType());
+                if (subMeta == null) {
+                    subMeta = toMetaData(repos, fallbackType);
+                }
+                depth = Math.max(
+                        depth,
+                        applyGraphNodes(subMeta, sub.getAttributeNodes(), repos, path, prefix, constrained, fields));
+            } finally {
+                path.remove(sub);
+            }
+        }
+        return depth;
+    }
 
-
-	private ClassMetaData toMetaData(MetaDataRepository repos, Class<?> cls) {
-		return (cls == null) ? null : repos.getMetaData(cls, _broker.getClassLoader(), false);
-	}
+    private ClassMetaData toMetaData(MetaDataRepository repos, Class<?> cls) {
+        return (cls == null) ? null : repos.getMetaData(cls, _broker.getClassLoader(), false);
+    }
 
     /**
      * An entity graph together with the way it is to be interpreted: as a fetch graph, which suppresses the
      * default fetch group of every type it constrains, or as a load graph, which only augments it.
      */
-    private record GraphHint(EntityGraphImpl<?> graph, boolean fetchGraph) {
-    }
+    private record GraphHint(EntityGraphImpl<?> graph, boolean fetchGraph) {}
 
     /**
      * Removes the {@code jakarta.persistence.fetchgraph} and {@code jakarta.persistence.loadgraph} entries from
@@ -2891,8 +2933,9 @@ public class EntityManagerImpl
         Object load = properties.remove(JPAProperties.LOAD_GRAPH);
         Object fetch = properties.remove(JPAProperties.FETCH_GRAPH);
         // both keys given: the fetch graph is the more specific request, so it wins
-        return (fetch != null) ? resolveGraphHint(fetch, true, expectedType)
-            : resolveGraphHint(load, false, expectedType);
+        return (fetch != null)
+                ? resolveGraphHint(fetch, true, expectedType)
+                : resolveGraphHint(load, false, expectedType);
     }
 
     /**
@@ -2922,8 +2965,8 @@ public class EntityManagerImpl
         }
         Class<?> root = graph.getEntityType();
         if (expectedType != null && !expectedType.isAssignableFrom(root) && !root.isAssignableFrom(expectedType)) {
-            throw new IllegalArgumentException("EntityGraph of " + root.getName()
-                + " can not be applied to " + expectedType.getName());
+            throw new IllegalArgumentException(
+                    "EntityGraph of " + root.getName() + " can not be applied to " + expectedType.getName());
         }
         return new GraphHint(graph, fetchGraph);
     }
@@ -2948,264 +2991,272 @@ public class EntityManagerImpl
         }
     }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <T> T getReference(T entity) {
-		assertNotCloseInvoked();
-		if (entity == null) {
-			throw new IllegalArgumentException("entity is null");
-		}
-		// JPA 3.2: getReference(entity) extracts the entity class and PK,
-		// then delegates to getReference(Class, Object) for lazy loading.
-		// The instance may be a generated subclass (e.g. runtime enhancement),
-		// so walk up the hierarchy to find the entity metadata.
-		MetaDataRepository repos = _broker.getConfiguration()
-			.getMetaDataRepositoryInstance();
-		ClassMetaData meta = null;
-		for (Class<?> c = entity.getClass(); meta == null && c != null
-			&& c != Object.class; c = c.getSuperclass()) {
-			meta = repos.getMetaData(c, _broker.getClassLoader(), false);
-		}
-		if (meta == null) {
-			throw new IllegalArgumentException(
-				_loc.get("not-entity", entity.getClass()).getMessage());
-		}
-		Class<T> entityClass = (Class<T>) meta.getDescribedType();
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> T getReference(T entity) {
+        assertNotCloseInvoked();
+        if (entity == null) {
+            throw new IllegalArgumentException("entity is null");
+        }
+        // JPA 3.2: getReference(entity) extracts the entity class and PK,
+        // then delegates to getReference(Class, Object) for lazy loading.
+        // The instance may be a generated subclass (e.g. runtime enhancement),
+        // so walk up the hierarchy to find the entity metadata.
+        MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = null;
+        for (Class<?> c = entity.getClass(); meta == null && c != null && c != Object.class; c = c.getSuperclass()) {
+            meta = repos.getMetaData(c, _broker.getClassLoader(), false);
+        }
+        if (meta == null) {
+            throw new IllegalArgumentException(
+                    _loc.get("not-entity", entity.getClass()).getMessage());
+        }
+        Class<T> entityClass = (Class<T>) meta.getDescribedType();
 
-		// Derive the object id from the state manager (managed or detached
-		// with detached state) or from the primary key fields of the instance.
-		// This covers single, IdClass and EmbeddedId identities alike.
-		Object oid = null;
-		try {
-			PersistenceCapable pc = ImplHelper.toPersistenceCapable(entity,
-				_broker.getConfiguration());
-			if (pc != null) {
-				if (pc.pcGetStateManager() != null) {
-					oid = pc.pcFetchObjectId();
-				}
-				if (oid == null
-					&& meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
-					oid = ApplicationIds.create(pc, meta);
-				}
-			}
-			// an id with unassigned (null) key values cannot be resolved
-			if (oid != null && meta.getIdentityType() == ClassMetaData.ID_APPLICATION
-				&& Arrays.asList(ApplicationIds.toPKValues(oid, meta)).contains(null)) {
-				oid = null;
-			}
-		} catch (RuntimeException re) {
-			throw new IllegalArgumentException(
-				_loc.get("no-entity-pk", entityClass).getMessage(), re);
-		}
-		if (oid == null) {
-			throw new IllegalArgumentException(
-				_loc.get("no-entity-pk", entityClass).getMessage());
-		}
-		return getReference(entityClass, JPAFacadeHelper.fromOpenJPAObjectId(oid));
-	}
+        // Derive the object id from the state manager (managed or detached
+        // with detached state) or from the primary key fields of the instance.
+        // This covers single, IdClass and EmbeddedId identities alike.
+        Object oid = null;
+        try {
+            PersistenceCapable pc = ImplHelper.toPersistenceCapable(entity, _broker.getConfiguration());
+            if (pc != null) {
+                if (pc.pcGetStateManager() != null) {
+                    oid = pc.pcFetchObjectId();
+                }
+                if (oid == null && meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
+                    oid = ApplicationIds.create(pc, meta);
+                }
+            }
+            // an id with unassigned (null) key values cannot be resolved
+            if (oid != null
+                    && meta.getIdentityType() == ClassMetaData.ID_APPLICATION
+                    && Arrays.asList(ApplicationIds.toPKValues(oid, meta)).contains(null)) {
+                oid = null;
+            }
+        } catch (RuntimeException re) {
+            throw new IllegalArgumentException(
+                    _loc.get("no-entity-pk", entityClass).getMessage(), re);
+        }
+        if (oid == null) {
+            throw new IllegalArgumentException(
+                    _loc.get("no-entity-pk", entityClass).getMessage());
+        }
+        return getReference(entityClass, JPAFacadeHelper.fromOpenJPAObjectId(oid));
+    }
 
-	@Override
-	public void lock(Object entity, LockModeType lockMode, LockOption... options) {
-		Map<String, Object> properties = null;
-		if (options != null) {
-			properties = new HashMap<>();
-			for (LockOption option : options) {
-				if (option instanceof Timeout) {
-					properties.put("jakarta.persistence.lock.timeout", ((Timeout) option).milliseconds());
-				} else if (option instanceof PessimisticLockScope) {
-					properties.put("jakarta.persistence.lock.scope", option);
-				}
-			}
-		}
-		lock(entity, lockMode, properties);
-	}
+    @Override
+    public void lock(Object entity, LockModeType lockMode, LockOption... options) {
+        Map<String, Object> properties = null;
+        if (options != null) {
+            properties = new HashMap<>();
+            for (LockOption option : options) {
+                if (option instanceof Timeout) {
+                    properties.put("jakarta.persistence.lock.timeout", ((Timeout) option).milliseconds());
+                } else if (option instanceof PessimisticLockScope) {
+                    properties.put("jakarta.persistence.lock.scope", option);
+                }
+            }
+        }
+        lock(entity, lockMode, properties);
+    }
 
-	@Override
-	public void refresh(Object entity, RefreshOption... options) {
-		LockModeType lockMode = null;
-		Map<String, Object> properties = null;
-		if (options != null) {
-			properties = new HashMap<>();
-			for (RefreshOption option : options) {
-				if (option instanceof Timeout) {
-					properties.put("jakarta.persistence.lock.timeout", ((Timeout) option).milliseconds());
-				} else if (option instanceof PessimisticLockScope) {
-					properties.put("jakarta.persistence.lock.scope", option);
-				} else if (option instanceof LockModeType) {
-					lockMode = (LockModeType) option;
-				} else if (option instanceof CacheStoreMode) {
-					properties.put("jakarta.persistence.cache.storeMode", option);
-				}
-			}
-		}
-		refresh(entity, lockMode, properties);
-	}
+    @Override
+    public void refresh(Object entity, RefreshOption... options) {
+        LockModeType lockMode = null;
+        Map<String, Object> properties = null;
+        if (options != null) {
+            properties = new HashMap<>();
+            for (RefreshOption option : options) {
+                if (option instanceof Timeout) {
+                    properties.put("jakarta.persistence.lock.timeout", ((Timeout) option).milliseconds());
+                } else if (option instanceof PessimisticLockScope) {
+                    properties.put("jakarta.persistence.lock.scope", option);
+                } else if (option instanceof LockModeType) {
+                    lockMode = (LockModeType) option;
+                } else if (option instanceof CacheStoreMode) {
+                    properties.put("jakarta.persistence.cache.storeMode", option);
+                }
+            }
+        }
+        refresh(entity, lockMode, properties);
+    }
 
-	@Override
-	public CacheRetrieveMode getCacheRetrieveMode() {
-    	return getFetchPlan().getCacheRetrieveMode() == DataCacheRetrieveMode.USE ? CacheRetrieveMode.USE : CacheRetrieveMode.BYPASS;
-	}
+    @Override
+    public CacheRetrieveMode getCacheRetrieveMode() {
+        return getFetchPlan().getCacheRetrieveMode() == DataCacheRetrieveMode.USE
+                ? CacheRetrieveMode.USE
+                : CacheRetrieveMode.BYPASS;
+    }
 
-	/**
-	 * Sets the cache retrieve mode. A null mode resets the fetch plan to its
-	 * default, {@link DataCacheRetrieveMode#USE}, so that clearing the
-	 * <code>jakarta.persistence.cache.retrieveMode</code> property does not
-	 * leave the plan bypassing the cache.
-	 */
-	@Override
-	public void setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
-    	getFetchPlan().setCacheRetrieveMode(cacheRetrieveMode == CacheRetrieveMode.BYPASS
-    			? DataCacheRetrieveMode.BYPASS : DataCacheRetrieveMode.USE);
-	}
+    /**
+     * Sets the cache retrieve mode. A null mode resets the fetch plan to its
+     * default, {@link DataCacheRetrieveMode#USE}, so that clearing the
+     * <code>jakarta.persistence.cache.retrieveMode</code> property does not
+     * leave the plan bypassing the cache.
+     */
+    @Override
+    public void setCacheRetrieveMode(CacheRetrieveMode cacheRetrieveMode) {
+        getFetchPlan()
+                .setCacheRetrieveMode(
+                        cacheRetrieveMode == CacheRetrieveMode.BYPASS
+                                ? DataCacheRetrieveMode.BYPASS
+                                : DataCacheRetrieveMode.USE);
+    }
 
-	@Override
-	public void setCacheStoreMode(CacheStoreMode cacheStoreMode) {
-		// a null mode resets the fetch plan to its default, as above
-		DataCacheStoreMode storeMode = cacheStoreMode == null ? DataCacheStoreMode.USE : switch (cacheStoreMode) {
-			case USE: yield DataCacheStoreMode.USE;
-			case REFRESH: yield DataCacheStoreMode.REFRESH;
-			default: yield DataCacheStoreMode.BYPASS;
-		};
-		getFetchPlan().setCacheStoreMode(storeMode);
-	}
+    @Override
+    public void setCacheStoreMode(CacheStoreMode cacheStoreMode) {
+        // a null mode resets the fetch plan to its default, as above
+        DataCacheStoreMode storeMode = cacheStoreMode == null
+                ? DataCacheStoreMode.USE
+                : switch (cacheStoreMode) {
+                    case USE:
+                        yield DataCacheStoreMode.USE;
+                    case REFRESH:
+                        yield DataCacheStoreMode.REFRESH;
+                    default:
+                        yield DataCacheStoreMode.BYPASS;
+                };
+        getFetchPlan().setCacheStoreMode(storeMode);
+    }
 
-	@Override
-	public CacheStoreMode getCacheStoreMode() {
-    	return switch (getFetchPlan().getCacheStoreMode()) {
-	    	case USE: yield CacheStoreMode.USE;
-	    	case REFRESH: yield CacheStoreMode.REFRESH;
-	    	default: yield CacheStoreMode.BYPASS;
-    	};
-	}
+    @Override
+    public CacheStoreMode getCacheStoreMode() {
+        return switch (getFetchPlan().getCacheStoreMode()) {
+            case USE:
+                yield CacheStoreMode.USE;
+            case REFRESH:
+                yield CacheStoreMode.REFRESH;
+            default:
+                yield CacheStoreMode.BYPASS;
+        };
+    }
 
-	@Override
-	public <T> TypedQuery<T> createQuery(CriteriaSelect<T> selectQuery) {
-		if (selectQuery instanceof CriteriaQuery) {
-			return createQuery((CriteriaQuery<T>) selectQuery);
-		}
+    @Override
+    public <T> TypedQuery<T> createQuery(CriteriaSelect<T> selectQuery) {
+        if (selectQuery instanceof CriteriaQuery) {
+            return createQuery((CriteriaQuery<T>) selectQuery);
+        }
 
-		org.apache.openjpa.persistence.criteria.CriteriaSelectImpl<T> setOp =
-			(org.apache.openjpa.persistence.criteria.CriteriaSelectImpl<T>) selectQuery;
-		setOp.compile();
+        org.apache.openjpa.persistence.criteria.CriteriaSelectImpl<T> setOp =
+                (org.apache.openjpa.persistence.criteria.CriteriaSelectImpl<T>) selectQuery;
+        setOp.compile();
 
-		org.apache.openjpa.kernel.Query kernelQuery =
-			_broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, setOp);
+        org.apache.openjpa.kernel.Query kernelQuery = _broker.newQuery(OpenJPACriteriaBuilder.LANG_CRITERIA, setOp);
 
-		QueryImpl<T> facadeQuery = newQueryImpl(kernelQuery, null)
-			.setId(selectQuery.toString());
-		Set<ParameterExpression<?>> params = setOp.getParameters();
-		for (ParameterExpression<?> param : params) {
-			facadeQuery.declareParameter(param, param);
-		}
-		return facadeQuery;
-	}
+        QueryImpl<T> facadeQuery = newQueryImpl(kernelQuery, null).setId(selectQuery.toString());
+        Set<ParameterExpression<?>> params = setOp.getParameters();
+        for (ParameterExpression<?> param : params) {
+            facadeQuery.declareParameter(param, param);
+        }
+        return facadeQuery;
+    }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <T> TypedQuery<T> createQuery(TypedQueryReference<T> reference) {
-		assertNotCloseInvoked();
-		if (reference == null) {
-			throw new IllegalArgumentException("TypedQueryReference must not be null");
-		}
-		String name = reference.getName();
-		if (name == null) {
-			throw new IllegalArgumentException("TypedQueryReference name must not be null");
-		}
-		Class<? extends T> resultType = reference.getResultType();
-		// Object as result type comes from getNamedQueries(Object.class) for a query that declares
-		// no result type; setting it as result class would turn a native multi-column row into its
-		// first column and reject bulk updates, so the query runs as declared
-		Query query = (resultType == null || resultType == Object.class)
-			? createNamedQuery(name) : createNamedQuery(name, resultType);
-		Map<String, Object> hints = reference.getHints();
-		if (hints != null) {
-			try {
-				for (Map.Entry<String, Object> hint : hints.entrySet()) {
-					query.setHint(hint.getKey(), hint.getValue());
-				}
-			} catch (RuntimeException re) {
-				throw translateException(re);
-			}
-		}
-		return (TypedQuery<T>) query;
-	}
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T> TypedQuery<T> createQuery(TypedQueryReference<T> reference) {
+        assertNotCloseInvoked();
+        if (reference == null) {
+            throw new IllegalArgumentException("TypedQueryReference must not be null");
+        }
+        String name = reference.getName();
+        if (name == null) {
+            throw new IllegalArgumentException("TypedQueryReference name must not be null");
+        }
+        Class<? extends T> resultType = reference.getResultType();
+        // Object as result type comes from getNamedQueries(Object.class) for a query that declares
+        // no result type; setting it as result class would turn a native multi-column row into its
+        // first column and reject bulk updates, so the query runs as declared
+        Query query = (resultType == null || resultType == Object.class)
+                ? createNamedQuery(name)
+                : createNamedQuery(name, resultType);
+        Map<String, Object> hints = reference.getHints();
+        if (hints != null) {
+            try {
+                for (Map.Entry<String, Object> hint : hints.entrySet()) {
+                    query.setHint(hint.getKey(), hint.getValue());
+                }
+            } catch (RuntimeException re) {
+                throw translateException(re);
+            }
+        }
+        return (TypedQuery<T>) query;
+    }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <C> void runWithConnection(ConnectionConsumer<C> action) {
-		assertNotCloseInvoked();
-		C connection = (C) getConnection();
-		boolean txActive = _broker.isActive();
-		try {
-			action.accept(connection);
-		} catch (Exception e) {
-			throw PersistenceExceptions.toPersistenceException(e);
-		} finally {
-			// Per JPA 3.2, the connection passed to runWithConnection is on
-			// loan to the user code; its lifecycle is owned by the EM/broker
-			// when a transaction is active. Closing the user-facing wrapper
-			// during an active transaction can cause some JDBC drivers (e.g.
-			// MariaDB Connector/J) to discard pending work on the underlying
-			// connection. Only close when no transaction is active (i.e. a
-			// free-standing connection was borrowed).
-			if (!txActive && connection instanceof AutoCloseable) {
-				try {
-					((AutoCloseable) connection).close();
-				} catch (Exception e) {
-					// ignore close exceptions
-				}
-			}
-		}
-	}
+    @Override
+    @SuppressWarnings("unchecked")
+    public <C> void runWithConnection(ConnectionConsumer<C> action) {
+        assertNotCloseInvoked();
+        C connection = (C) getConnection();
+        boolean txActive = _broker.isActive();
+        try {
+            action.accept(connection);
+        } catch (Exception e) {
+            throw PersistenceExceptions.toPersistenceException(e);
+        } finally {
+            // Per JPA 3.2, the connection passed to runWithConnection is on
+            // loan to the user code; its lifecycle is owned by the EM/broker
+            // when a transaction is active. Closing the user-facing wrapper
+            // during an active transaction can cause some JDBC drivers (e.g.
+            // MariaDB Connector/J) to discard pending work on the underlying
+            // connection. Only close when no transaction is active (i.e. a
+            // free-standing connection was borrowed).
+            if (!txActive && connection instanceof AutoCloseable) {
+                try {
+                    ((AutoCloseable) connection).close();
+                } catch (Exception e) {
+                    // ignore close exceptions
+                }
+            }
+        }
+    }
 
-	@Override
-	@SuppressWarnings("unchecked")
-	public <C, T> T callWithConnection(ConnectionFunction<C, T> function) {
-		assertNotCloseInvoked();
-		C connection = (C) getConnection();
-		boolean txActive = _broker.isActive();
-		try {
-			return function.apply(connection);
-		} catch (Exception e) {
-			throw PersistenceExceptions.toPersistenceException(e);
-		} finally {
-			// Per JPA 3.2, the connection passed to callWithConnection is on
-			// loan to the user code; its lifecycle is owned by the EM/broker
-			// when a transaction is active. Closing the user-facing wrapper
-			// during an active transaction can cause some JDBC drivers (e.g.
-			// MariaDB Connector/J) to discard pending work on the underlying
-			// connection. Only close when no transaction is active (i.e. a
-			// free-standing connection was borrowed).
-			if (!txActive && connection instanceof AutoCloseable) {
-				try {
-					((AutoCloseable) connection).close();
-				} catch (Exception e2) {
-					// ignore close exceptions
-				}
-			}
-		}
-	}
+    @Override
+    @SuppressWarnings("unchecked")
+    public <C, T> T callWithConnection(ConnectionFunction<C, T> function) {
+        assertNotCloseInvoked();
+        C connection = (C) getConnection();
+        boolean txActive = _broker.isActive();
+        try {
+            return function.apply(connection);
+        } catch (Exception e) {
+            throw PersistenceExceptions.toPersistenceException(e);
+        } finally {
+            // Per JPA 3.2, the connection passed to callWithConnection is on
+            // loan to the user code; its lifecycle is owned by the EM/broker
+            // when a transaction is active. Closing the user-facing wrapper
+            // during an active transaction can cause some JDBC drivers (e.g.
+            // MariaDB Connector/J) to discard pending work on the underlying
+            // connection. Only close when no transaction is active (i.e. a
+            // free-standing connection was borrowed).
+            if (!txActive && connection instanceof AutoCloseable) {
+                try {
+                    ((AutoCloseable) connection).close();
+                } catch (Exception e2) {
+                    // ignore close exceptions
+                }
+            }
+        }
+    }
 
-	/**
-	 * Sets the transaction timeout in seconds. A resource-local transaction
-	 * has no timeout that OpenJPA can apply, so the value is only kept as a
-	 * hint and returned by {@link #getTimeout()}. It does not change the query
-	 * timeout of this entity manager. A null value clears the timeout.
-	 */
-	@Override
-	public void setTimeout(Integer timeout) {
-		assertNotCloseInvoked();
-		_txTimeout = timeout;
-	}
+    /**
+     * Sets the transaction timeout in seconds. A resource-local transaction
+     * has no timeout that OpenJPA can apply, so the value is only kept as a
+     * hint and returned by {@link #getTimeout()}. It does not change the query
+     * timeout of this entity manager. A null value clears the timeout.
+     */
+    @Override
+    public void setTimeout(Integer timeout) {
+        assertNotCloseInvoked();
+        _txTimeout = timeout;
+    }
 
-	/**
-	 * Returns the transaction timeout in seconds set by
-	 * {@link #setTimeout(Integer)}, or null if none is set.
-	 */
-	@Override
-	public Integer getTimeout() {
-		assertNotCloseInvoked();
-		return _txTimeout;
-	}
-
+    /**
+     * Returns the transaction timeout in seconds set by
+     * {@link #setTimeout(Integer)}, or null if none is set.
+     */
+    @Override
+    public Integer getTimeout() {
+        assertNotCloseInvoked();
+        return _txTimeout;
+    }
 }

@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface LeafC {
     String getLeafCData();
+
     void setLeafCData(String leafCData);
 }

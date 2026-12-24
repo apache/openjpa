@@ -49,14 +49,16 @@ public class XMLWriter extends FilterWriter {
 
     @Override
     public void write(char[] cbuf, int off, int len) throws IOException {
-        for (int i = 0; i < len; i++)
+        for (int i = 0; i < len; i++) {
             write(cbuf[off + i]);
+        }
     }
 
     @Override
     public void write(String str, int off, int len) throws IOException {
-        for (int i = 0; i < len; i++)
+        for (int i = 0; i < len; i++) {
             write(str.charAt(off + i));
+        }
     }
 
     @Override
@@ -69,16 +71,18 @@ public class XMLWriter extends FilterWriter {
             // tag or processing instruction?
             if (c != '?' && c != '!') {
                 // end tag; decrease depth before writing spaces
-                if (c == '/')
+                if (c == '/') {
                     _depth--;
+                }
 
                 // tags are always on separate lines
                 out.write(_endl);
                 writeSpaces();
 
                 // beginning tag; increase depth for tag body
-                if (c != '/')
+                if (c != '/') {
                     _depth++;
+                }
             }
 
             // if this is not a processing instruction / comment,
@@ -89,14 +93,16 @@ public class XMLWriter extends FilterWriter {
             }
         } else if (c == '>') {
             // if unary tag decrease depth to undo the increase at tag start
-            if (_lastChar == '/')
+            if (_lastChar == '/') {
                 _depth--;
+            }
 
             // check for the comment-processing conditions
-            if (_lastChar2 == '<' && _lastChar == '!')
+            if (_lastChar2 == '<' && _lastChar == '!') {
                 out.write("<!");
-            else if (_lastChar3 == '<' && _lastChar2 == '!' && _lastChar == '-')
+            } else if (_lastChar3 == '<' && _lastChar2 == '!' && _lastChar == '-') {
                 out.write("<!-");
+            }
 
             out.write('>');
         } else if (c != '<') {
@@ -117,8 +123,7 @@ public class XMLWriter extends FilterWriter {
             else if (!(_lastChar2 == '<' && _lastChar == '!' && c == '-')) {
                 // if just ended a tag and about to print text, put on
                 // separate line
-                if (_lastChar == '>' && _lastChar2 != '?' && _lastChar2 != '!')
-                {
+                if (_lastChar == '>' && _lastChar2 != '?' && _lastChar2 != '!') {
                     out.write(_endl);
                     writeSpaces();
                 }
@@ -132,7 +137,8 @@ public class XMLWriter extends FilterWriter {
     }
 
     private void writeSpaces() throws IOException {
-        for (int i = 0; i < _depth; i++)
+        for (int i = 0; i < _depth; i++) {
             out.write("    ");
+        }
     }
 }

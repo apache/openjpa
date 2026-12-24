@@ -24,11 +24,11 @@ import jakarta.persistence.Version;
 
 @MappedSuperclass
 public class IdClassTestMSC {
-	@Version
-	@Column(name="versionField")
-	private int version;
+    @Version
+    @Column(name = "versionField")
+    private int version;
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 }

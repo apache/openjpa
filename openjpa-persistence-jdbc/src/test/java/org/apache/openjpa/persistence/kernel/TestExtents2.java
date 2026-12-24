@@ -106,12 +106,13 @@ class TestExtents2 extends BaseKernelTest {
         Object next;
         for (Object o : ext) {
             next = pm.getObjectId(o);
-            if (_oid1.equals(next))
+            if (_oid1.equals(next)) {
                 test1Count++;
-            else if (_oid2.equals(next))
+            } else if (_oid2.equals(next)) {
                 test2Count++;
-            else if (_oid3.equals(next))
+            } else if (_oid3.equals(next)) {
                 test3Count++;
+            }
         }
         ext.closeAll();
         assertEquals(1, test1Count);
@@ -142,12 +143,13 @@ class TestExtents2 extends BaseKernelTest {
             Object next;
             for (Object o : ext) {
                 next = pm.getObjectId(o);
-                if (_oid1.equals(next))
+                if (_oid1.equals(next)) {
                     foundOid1 = true;
-                else if (newOid.equals(next))
+                } else if (newOid.equals(next)) {
                     foundNew = true;
-                else
+                } else {
                     fail("Bad object in extent.");
+                }
             }
             ext.closeAll();
             assertTrue(foundOid1);
@@ -166,8 +168,7 @@ class TestExtents2 extends BaseKernelTest {
         pm.setIgnoreChanges(false);
         startTx(pm);
         try {
-            RuntimeTest2 test2 =
-                pm.find(RuntimeTest2.class, _oid2);
+            RuntimeTest2 test2 = pm.find(RuntimeTest2.class, _oid2);
             pm.remove(test2);
             RuntimeTest1 test1 = new RuntimeTest1();
             pm.persist(test1);
@@ -179,12 +180,13 @@ class TestExtents2 extends BaseKernelTest {
             Object next;
             for (Object o : ext) {
                 next = pm.getObjectId(o);
-                if (_oid1.equals(next))
+                if (_oid1.equals(next)) {
                     foundOid1 = true;
-                else if (_oid3.equals(next))
+                } else if (_oid3.equals(next)) {
                     foundOid3 = true;
-                else
+                } else {
                     fail("Bad object in extent.");
+                }
             }
             ext.closeAll();
             assertTrue(foundOid1);

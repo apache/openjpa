@@ -30,8 +30,7 @@ public class CacheObjectAChild2 extends CacheObjectA {
 
     private String str2 = null;
 
-    protected CacheObjectAChild2() {
-    }
+    protected CacheObjectAChild2() {}
 
     public CacheObjectAChild2(String s, String name, int age) {
         super(name, age);

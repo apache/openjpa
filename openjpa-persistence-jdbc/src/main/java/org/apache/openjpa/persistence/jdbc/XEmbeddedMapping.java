@@ -31,12 +31,12 @@ import java.lang.annotation.Target;
  * @author Abe White
  * @since 0.4.0, 1.1.0
  */
-@Target({ METHOD, FIELD })
+@Target({METHOD, FIELD})
 @Retention(RUNTIME)
 public @interface XEmbeddedMapping {
 
-    public static final String TRUE = "true";
-    public static final String FALSE = "false";
+    String TRUE = "true";
+    String FALSE = "false";
 
     String nullIndicatorColumnName() default "";
 

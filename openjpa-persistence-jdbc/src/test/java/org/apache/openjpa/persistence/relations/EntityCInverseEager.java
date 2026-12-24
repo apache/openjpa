@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.relations;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -24,10 +25,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 
 @Entity
-
-public class EntityCInverseEager  {
-	@GeneratedValue
-	@Id private int id;
+public class EntityCInverseEager {
+    @GeneratedValue
+    @Id
+    private int id;
 
     private String name;
 
@@ -35,28 +36,28 @@ public class EntityCInverseEager  {
 
     private int balance;
 
-	@OneToOne(fetch=FetchType.EAGER, mappedBy="entityC")
-	private EntityDInverseEager entityD = null;
+    @OneToOne(fetch = FetchType.EAGER, mappedBy = "entityC")
+    private EntityDInverseEager entityD = null;
 
-	public EntityCInverseEager() {}
+    public EntityCInverseEager() {}
 
-	public EntityCInverseEager(String name, int age, int balance) {
-	    this.name = name;
-	    this.age = age;
-	    this.balance = balance;
-	}
+    public EntityCInverseEager(String name, int age, int balance) {
+        this.name = name;
+        this.age = age;
+        this.balance = balance;
+    }
 
-	public EntityDInverseEager getD() {
-		return entityD;
-	}
+    public EntityDInverseEager getD() {
+        return entityD;
+    }
 
-	public void setD(EntityDInverseEager entityD) {
-		this.entityD = entityD;
-	}
+    public void setD(EntityDInverseEager entityD) {
+        this.entityD = entityD;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
     public String getName() {
         return name;
@@ -81,8 +82,4 @@ public class EntityCInverseEager  {
     public void setBalance(int balance) {
         this.balance = balance;
     }
-
-
-
-
 }

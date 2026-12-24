@@ -62,7 +62,7 @@ public class Util1xmLf {
         this.firstName = firstName;
     }
 
-    @OneToMany// (fetch = FetchType.LAZY)
+    @OneToMany // (fetch = FetchType.LAZY)
     public Collection<Util1xmRt> getUniRightLzy() {
         return uniRightLzy;
     }

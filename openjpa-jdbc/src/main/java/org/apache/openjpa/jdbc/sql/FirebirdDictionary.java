@@ -45,8 +45,7 @@ import org.apache.openjpa.util.UnsupportedException;
 /**
  * Dictionary for Firebird. Supports Firebird versions 1.5, 2.0 and 2.1.
  */
-public class FirebirdDictionary
-    extends DBDictionary {
+public class FirebirdDictionary extends DBDictionary {
 
     public int firebirdVersion = 0;
     public int indexedVarcharMaxSizeFB15 = 252;
@@ -54,8 +53,7 @@ public class FirebirdDictionary
     protected long maxRowNumberInRange = 16000000000L;
 
     protected String alterSequenceSQLFB15 = "SET GENERATOR {0} TO {1}";
-    protected String alterSequenceSQLFB20 =
-        "ALTER SEQUENCE {0} RESTART WITH {1}";
+    protected String alterSequenceSQLFB20 = "ALTER SEQUENCE {0} RESTART WITH {1}";
     protected String createSequenceSQLFB15 = "CREATE GENERATOR {0}";
     protected String createSequenceSQLFB20 = "CREATE SEQUENCE {0}";
     protected String dropSequenceSQLFB15 = "DROP GENERATOR ";
@@ -69,8 +67,7 @@ public class FirebirdDictionary
     public static final String RANGE_SYNTAX_FIRST_SKIP = "firstskip";
     public static final String RANGE_SYNTAX_ROWS = "rows";
 
-    private static final Localizer _loc =
-        Localizer.forPackage(FirebirdDictionary.class);
+    private static final Localizer _loc = Localizer.forPackage(FirebirdDictionary.class);
 
     @SuppressWarnings("unchecked")
     public FirebirdDictionary() {
@@ -96,38 +93,139 @@ public class FirebirdDictionary
         // On Firebird 2 the recommended syntax is "SELECT NEXT VALUE FOR {0} FROM RDB$DATABASE".
         // However, that syntax allows incrementing the sequence value by 1 only.
         nextSequenceQuery = "SELECT GEN_ID({0}, {1}) FROM RDB$DATABASE";
-        sequenceSQL =
-            "SELECT NULL AS SEQUENCE_SCHEMA, RDB$GENERATOR_NAME "
+        sequenceSQL = "SELECT NULL AS SEQUENCE_SCHEMA, RDB$GENERATOR_NAME "
                 + "AS SEQUENCE_NAME FROM RDB$GENERATORS "
                 + "WHERE (RDB$SYSTEM_FLAG IS NULL OR RDB$SYSTEM_FLAG = 0) ";
         sequenceNameSQL = "AND RDB$GENERATOR_NAME = ?";
 
         // A rough sum of reserved words in Firebird 1.0 - 2.1.
-        reservedWordSet.addAll(Arrays.asList(new String[] { "ACTIVE", "ADMIN",
-            "AFTER", "ASCENDING", "AUTO", "AUTODDL", "BASED", "BASENAME",
-            "BASE_NAME", "BEFORE", "BIGINT", "BLOB", "BLOBEDIT", "BUFFER",
-            "CACHE", "CHECK_POINT_LEN", "CHECK_POINT_LENGTH", "COMPILETIME",
-            "COMPUTED", "CLOSE", "CONDITIONAL", "CONTAINING", "CSTRING",
-            "CURRENT_CONNECTION", "CURRENT_ROLE", "CURRENT_TRANSACTION",
-            "DATABASE", "DB_KEY", "DEBUG", "DESCENDING", "DO", "ECHO", "EDIT",
-            "ENTRY_POINT", "EVENT", "EXIT", "EXTERN", "FILE", "FILTER",
-            "FREE_IT", "FUNCTION", "GDSCODE", "GENERATOR", "GEN_ID", "GLOBAL",
-            "GOTO", "GROUP_COMMIT_WAIT", "GROUP_COMMIT_WAIT_TIME", "HELP",
-            "IF", "INACTIVE", "INDEX", "INIT", "INPUT_TYPE", "ISQL",
-            "LC_MESSAGES", "LC_TYPE", "LEV", "LOGFILE", "LOG_BUFFER_SIZE",
-            "LOG_BUF_SIZE", "LONG", "MANUAL", "MAXIMUM", "MAXIMUM_SEGMENT",
-            "MAX_SEGMENT", "MERGE", "MESSAGE", "MINUTE", "MODULE_NAME",
-            "NOAUTO", "NUM_LOG_BUFS", "NUM_LOG_BUFFERS", "OUTPUT_TYPE",
-            "OVERFLOW", "PAGE", "PAGELENGTH", "PAGES", "PAGE_SIZE",
-            "PARAMETER", "PASSWORD", "PLAN", "POST_EVENT", "PROCEDURE",
-            "PROTECTED", "QUIT", "RAW_PARTITIONS", "RDB$DB_KEY",
-            "RECORD_VERSION", "RECREATE", "RELEASE", "RESERV", "RESERVING",
-            "RETAIN", "RETURN", "RETURNING_VALUES", "RETURNS", "ROLE",
-            "RUNTIME", "SAVEPOINT", "SEGMENT", "SHADOW", "SHARED", "SHELL",
-            "SHOW", "SINGULAR", "SNAPSHOT", "SORT", "SQLWARNING", "STABILITY",
-            "START", "STARTING", "STARTS", "STATEMENT", "STATIC", "STATISTICS",
-            "SUB_TYPE", "SUSPEND", "TERMINATOR", "TRIGGER", "VARIABLE",
-            "VERSION", "WAIT", "WEEKDAY", "WHILE" }));
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "ACTIVE",
+            "ADMIN",
+            "AFTER",
+            "ASCENDING",
+            "AUTO",
+            "AUTODDL",
+            "BASED",
+            "BASENAME",
+            "BASE_NAME",
+            "BEFORE",
+            "BIGINT",
+            "BLOB",
+            "BLOBEDIT",
+            "BUFFER",
+            "CACHE",
+            "CHECK_POINT_LEN",
+            "CHECK_POINT_LENGTH",
+            "COMPILETIME",
+            "COMPUTED",
+            "CLOSE",
+            "CONDITIONAL",
+            "CONTAINING",
+            "CSTRING",
+            "CURRENT_CONNECTION",
+            "CURRENT_ROLE",
+            "CURRENT_TRANSACTION",
+            "DATABASE",
+            "DB_KEY",
+            "DEBUG",
+            "DESCENDING",
+            "DO",
+            "ECHO",
+            "EDIT",
+            "ENTRY_POINT",
+            "EVENT",
+            "EXIT",
+            "EXTERN",
+            "FILE",
+            "FILTER",
+            "FREE_IT",
+            "FUNCTION",
+            "GDSCODE",
+            "GENERATOR",
+            "GEN_ID",
+            "GLOBAL",
+            "GOTO",
+            "GROUP_COMMIT_WAIT",
+            "GROUP_COMMIT_WAIT_TIME",
+            "HELP",
+            "IF",
+            "INACTIVE",
+            "INDEX",
+            "INIT",
+            "INPUT_TYPE",
+            "ISQL",
+            "LC_MESSAGES",
+            "LC_TYPE",
+            "LEV",
+            "LOGFILE",
+            "LOG_BUFFER_SIZE",
+            "LOG_BUF_SIZE",
+            "LONG",
+            "MANUAL",
+            "MAXIMUM",
+            "MAXIMUM_SEGMENT",
+            "MAX_SEGMENT",
+            "MERGE",
+            "MESSAGE",
+            "MINUTE",
+            "MODULE_NAME",
+            "NOAUTO",
+            "NUM_LOG_BUFS",
+            "NUM_LOG_BUFFERS",
+            "OUTPUT_TYPE",
+            "OVERFLOW",
+            "PAGE",
+            "PAGELENGTH",
+            "PAGES",
+            "PAGE_SIZE",
+            "PARAMETER",
+            "PASSWORD",
+            "PLAN",
+            "POST_EVENT",
+            "PROCEDURE",
+            "PROTECTED",
+            "QUIT",
+            "RAW_PARTITIONS",
+            "RDB$DB_KEY",
+            "RECORD_VERSION",
+            "RECREATE",
+            "RELEASE",
+            "RESERV",
+            "RESERVING",
+            "RETAIN",
+            "RETURN",
+            "RETURNING_VALUES",
+            "RETURNS",
+            "ROLE",
+            "RUNTIME",
+            "SAVEPOINT",
+            "SEGMENT",
+            "SHADOW",
+            "SHARED",
+            "SHELL",
+            "SHOW",
+            "SINGULAR",
+            "SNAPSHOT",
+            "SORT",
+            "SQLWARNING",
+            "STABILITY",
+            "START",
+            "STARTING",
+            "STARTS",
+            "STATEMENT",
+            "STATIC",
+            "STATISTICS",
+            "SUB_TYPE",
+            "SUSPEND",
+            "TERMINATOR",
+            "TRIGGER",
+            "VARIABLE",
+            "VERSION",
+            "WAIT",
+            "WEEKDAY",
+            "WHILE"
+        }));
 
         // AVG of an INTEGER column returns an INTEGER
         requiresCastForAverage = true;
@@ -163,8 +261,9 @@ public class FirebirdDictionary
         firebirdVersion = determineFirebirdVersion(conn);
         determineRangeSyntax();
 
-        if (firebirdVersion == FB_VERSION_21)
+        if (firebirdVersion == FB_VERSION_21) {
             selectWordSet.add("WITH");
+        }
         if (!(firebirdVersion == FB_VERSION_21)) {
             crossJoinClause = "JOIN";
             requiresConditionForCrossJoin = true;
@@ -186,13 +285,14 @@ public class FirebirdDictionary
      * constant is used as <code>&lt;n&gt;</code> value.
      */
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
         if (RANGE_SYNTAX_FIRST_SKIP.equals(rangeSyntax)) {
-            if (end != Long.MAX_VALUE)
+            if (end != Long.MAX_VALUE) {
                 buf.append(" FIRST ").appendValue(end - start);
-            if (start != 0)
+            }
+            if (start != 0) {
                 buf.append(" SKIP ").appendValue(start);
+            }
             return;
         }
 
@@ -203,10 +303,11 @@ public class FirebirdDictionary
         }
 
         buf.appendValue(start + 1).append(" TO ");
-        if (end == Long.MAX_VALUE)
+        if (end == Long.MAX_VALUE) {
             buf.appendValue(maxRowNumberInRange);
-        else
+        } else {
             buf.appendValue(end);
+        }
     }
 
     /**
@@ -215,11 +316,11 @@ public class FirebirdDictionary
      * {@linkplain DatabaseMetaData#getDatabaseProductVersion()}. User can
      * override Firebird version.
      */
-    protected int determineFirebirdVersion(Connection con)
-        throws SQLException {
+    protected int determineFirebirdVersion(Connection con) throws SQLException {
         // Let user override firebirdVersion.
-        if (firebirdVersion != 0)
+        if (firebirdVersion != 0) {
             return firebirdVersion;
+        }
 
         DatabaseMetaData metaData = con.getMetaData();
         int maj = 0;
@@ -235,8 +336,7 @@ public class FirebirdDictionary
                 // "WI-V1.5.5.4926 Firebird 1.52WI-V1.5.5.4926 Firebird 1.5/tcp
                 // (hostname)/P10"
                 String productVersion = metaData.getDatabaseProductVersion();
-                Pattern p = Pattern.compile(".*-V(\\d)\\.(\\d)\\..*",
-                    Pattern.CASE_INSENSITIVE);
+                Pattern p = Pattern.compile(".*-V(\\d)\\.(\\d)\\..*", Pattern.CASE_INSENSITIVE);
                 Matcher m = p.matcher(productVersion);
                 m.matches();
                 String majString = m.group(1);
@@ -245,14 +345,17 @@ public class FirebirdDictionary
                 min = Integer.parseInt(minString);
             } catch (Exception e) {
                 // We don't understand the version format.
-                if (log.isWarnEnabled())
+                if (log.isWarnEnabled()) {
                     log.warn(e.toString(), e);
+                }
             }
         }
-        if (maj < 2)
+        if (maj < 2) {
             return FB_VERSION_15;
-        if (maj == 2 && min == 0)
+        }
+        if (maj == 2 && min == 0) {
             return FB_VERSION_20;
+        }
         return FB_VERSION_21;
     }
 
@@ -262,15 +365,15 @@ public class FirebirdDictionary
      */
     protected void determineRangeSyntax() {
         // Let user override rangeSyntax.
-        if (rangeSyntax == null)
-            rangeSyntax =
-                (firebirdVersion == FB_VERSION_15) ? RANGE_SYNTAX_FIRST_SKIP
-                    : RANGE_SYNTAX_ROWS;
+        if (rangeSyntax == null) {
+            rangeSyntax = (firebirdVersion == FB_VERSION_15) ? RANGE_SYNTAX_FIRST_SKIP : RANGE_SYNTAX_ROWS;
+        }
 
-        if (RANGE_SYNTAX_FIRST_SKIP.equals(rangeSyntax))
+        if (RANGE_SYNTAX_FIRST_SKIP.equals(rangeSyntax)) {
             rangePosition = RANGE_PRE_DISTINCT;
-        else
+        } else {
             rangePosition = RANGE_POST_SELECT;
+        }
     }
 
     /**
@@ -278,8 +381,7 @@ public class FirebirdDictionary
      */
     @Override
     public String getPlaceholderValueString(Column col) {
-        return super.getPlaceholderValueString(col) + " AS "
-            + getTypeName(col);
+        return super.getPlaceholderValueString(col) + " AS " + getTypeName(col);
     }
 
     /**
@@ -288,8 +390,7 @@ public class FirebirdDictionary
      */
     @Override
     protected String getTableNameForMetadata(String tableName) {
-        return (tableName == null) ? IdentifierUtil.PERCENT :
-            getTableNameForMetadata(DBIdentifier.newTable(tableName));
+        return (tableName == null) ? IdentifierUtil.PERCENT : getTableNameForMetadata(DBIdentifier.newTable(tableName));
     }
 
     @Override
@@ -306,8 +407,7 @@ public class FirebirdDictionary
      */
     @Override
     protected String getColumnNameForMetadata(String columnName) {
-        return (columnName == null) ? "%" : super
-            .getColumnNameForMetadata(columnName);
+        return (columnName == null) ? "%" : super.getColumnNameForMetadata(columnName);
     }
 
     /**
@@ -316,8 +416,8 @@ public class FirebirdDictionary
      */
     @Override
     public String[] getDropColumnSQL(Column column) {
-        return new String[] { "ALTER TABLE "
-            + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column) };
+        return new String[] {"ALTER TABLE " + getFullName(column.getTable(), false) + " DROP " + getColumnDBName(column)
+        };
     }
 
     /**
@@ -329,19 +429,16 @@ public class FirebirdDictionary
      */
     @Override
     protected String[] buildCreateSequenceSQL(Sequence seq) {
-        String seqName =
-            checkNameLength(getFullName(seq), maxTableNameLength,
-                "long-seq-name");
-        String createSeq =
-            MessageFormat.format(createSequenceSQL, new Object[] { seqName });
-        if (seq.getInitialValue() == 0)
-            return new String[] { createSeq };
+        String seqName = checkNameLength(getFullName(seq), maxTableNameLength, "long-seq-name");
+        String createSeq = MessageFormat.format(createSequenceSQL, new Object[] {seqName});
+        if (seq.getInitialValue() == 0) {
+            return new String[] {createSeq};
+        }
 
         // Use String.valueOf to get rid of possible number formatting.
         String alterSeq =
-            MessageFormat.format(alterSequenceSQL, new Object[] { seqName,
-                String.valueOf(seq.getInitialValue()) });
-        return new String[] { createSeq, alterSeq };
+                MessageFormat.format(alterSequenceSQL, new Object[] {seqName, String.valueOf(seq.getInitialValue())});
+        return new String[] {createSeq, alterSeq};
     }
 
     /**
@@ -382,8 +479,9 @@ public class FirebirdDictionary
      */
     @Override
     public String[] getDropSequenceSQL(Sequence seq) {
-        if (firebirdVersion == FB_VERSION_15)
-            return new String[] { dropSequenceSQLFB15 + getFullName(seq) };
+        if (firebirdVersion == FB_VERSION_15) {
+            return new String[] {dropSequenceSQLFB15 + getFullName(seq)};
+        }
         return super.getDropSequenceSQL(seq);
     }
 
@@ -392,8 +490,7 @@ public class FirebirdDictionary
      * On older versions throw {@link UnsupportedException} - no suitable function exists.
      */
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         if (firebirdVersion < FB_VERSION_21) {
             throw new UnsupportedException(_loc.get("function-not-supported", getClass(), "LOCATE"));
         }
@@ -419,8 +516,7 @@ public class FirebirdDictionary
      * constant is used in <code>start</code> or <code>length</code>.
      */
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         buf.append(substringFunctionName).append("(");
         str.appendTo(buf);
         buf.append(" FROM ");
@@ -428,8 +524,8 @@ public class FirebirdDictionary
             long startLong = toLong(start);
             buf.append(Long.toString(startLong));
         } else {
-            throw new UnsupportedException(_loc.get("function-not-supported",
-                getClass(), substringFunctionName + " with non-constants"));
+            throw new UnsupportedException(
+                    _loc.get("function-not-supported", getClass(), substringFunctionName + " with non-constants"));
         }
         if (length != null) {
             buf.append(" FOR ");
@@ -437,9 +533,8 @@ public class FirebirdDictionary
                 long lengthLong = toLong(length);
                 buf.append(Long.toString(lengthLong));
             } else {
-                throw new UnsupportedException(_loc.get(
-                    "function-not-supported", getClass(), substringFunctionName
-                        + " with non-constants"));
+                throw new UnsupportedException(
+                        _loc.get("function-not-supported", getClass(), substringFunctionName + " with non-constants"));
             }
         }
         buf.append(")");
@@ -453,12 +548,11 @@ public class FirebirdDictionary
      */
     @Override
     protected String appendSize(Column col, String typeName) {
-        if (firebirdVersion != FB_VERSION_15)
+        if (firebirdVersion != FB_VERSION_15) {
             return super.appendSize(col, typeName);
+        }
 
-        if (col.getType() == Types.VARCHAR
-            && col.getSize() > indexedVarcharMaxSizeFB15
-            && col.getTable() != null) {
+        if (col.getType() == Types.VARCHAR && col.getSize() > indexedVarcharMaxSizeFB15 && col.getTable() != null) {
 
             if (col.isPrimaryKey()) {
                 col.setSize(indexedVarcharMaxSizeFB15);
@@ -493,11 +587,12 @@ public class FirebirdDictionary
      * Use error code as SQL state returned by Firebird is ambiguous.
      */
     @Override
-    protected int matchErrorState(Map<Integer,Set<String>> errorStates, SQLException ex) {
-        String errorState = ""+ex.getErrorCode();
-        for (Map.Entry<Integer,Set<String>> states : errorStates.entrySet()) {
-            if (states.getValue().contains(errorState))
+    protected int matchErrorState(Map<Integer, Set<String>> errorStates, SQLException ex) {
+        String errorState = "" + ex.getErrorCode();
+        for (Map.Entry<Integer, Set<String>> states : errorStates.entrySet()) {
+            if (states.getValue().contains(errorState)) {
                 return states.getKey();
+            }
         }
         return ExceptionInfo.GENERAL;
     }

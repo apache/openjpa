@@ -23,7 +23,6 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Path;
-import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.metamodel.Bindable;
 import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.MapAttribute;
@@ -51,11 +50,11 @@ import org.apache.openjpa.persistence.meta.Types;
  * @param <Z> the type of the parent path
  * @param <X> the type of this path
  */
-class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
-    protected final PathImpl<?,Z> _parent;
-    protected final Members.Member<? super Z,?> _member;
+class PathImpl<Z, X> extends ExpressionImpl<X> implements Path<X> {
+    protected final PathImpl<?, Z> _parent;
+    protected final Members.Member<? super Z, ?> _member;
     private boolean isEmbedded = false;
-    private PathImpl<?,?> _correlatedPath;
+    private PathImpl<?, ?> _correlatedPath;
 
     /**
      * Protected constructor use by root path which neither represent a member nor has a parent.
@@ -73,7 +72,7 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      * @param member the persistent property that represents this path.
      * @param cls denotes the type expressed by this path.
      */
-    public PathImpl(PathImpl<?,Z> parent, Members.Member<? super Z, ?> member, Class<X> cls) {
+    public PathImpl(PathImpl<?, Z> parent, Members.Member<? super Z, ?> member, Class<X> cls) {
         super(cls);
         _parent = parent;
         if (_parent.isEmbedded) {
@@ -82,8 +81,8 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         } else {
             _member = member;
         }
-        isEmbedded = _member.fmd.isElementCollection() ? _member.fmd.getElement().isEmbedded() :
-            _member.fmd.isEmbedded();
+        isEmbedded =
+                _member.fmd.isElementCollection() ? _member.fmd.getElement().isEmbedded() : _member.fmd.isEmbedded();
     }
 
     /**
@@ -96,7 +95,7 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         if (!(_member instanceof Bindable<?>)) {
             throw new IllegalArgumentException(this + " represents a basic path and not a bindable");
         }
-        return (Bindable<X>)_member;
+        return (Bindable<X>) _member;
     }
 
     /**
@@ -110,7 +109,7 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
     /**
      * Gets the path that originates this traversal. Can be itself if this path is the root.
      */
-    public PathImpl<?,?> getInnermostParentPath() {
+    public PathImpl<?, ?> getInnermostParentPath() {
         return (_parent == null) ? this : _parent.getInnermostParentPath();
     }
 
@@ -121,30 +120,30 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      * @return the embedded field or the given field itself
      */
     protected FieldMetaData getEmbeddedFieldMetaData(FieldMetaData fmd) {
-        Members.Member<?,?> member = getInnermostMember(_parent,_member);
+        Members.Member<?, ?> member = getInnermostMember(_parent, _member);
 
         ClassMetaData embeddedMeta = member.fmd.isElementCollection()
-        		? member.fmd.getElement().getEmbeddedMetaData()
-        		: member.fmd.getEmbeddedMetaData();
+                ? member.fmd.getElement().getEmbeddedMetaData()
+                : member.fmd.getEmbeddedMetaData();
 
         return (embeddedMeta != null) ? embeddedMeta.getField(fmd.getName()) : fmd;
     }
 
-    protected Members.Member<?,?> getInnermostMember(PathImpl<?,?> parent, Members.Member<?,?> member) {
-        return member != null ? member : getInnermostMember(parent._parent,  parent._member);
+    protected Members.Member<?, ?> getInnermostMember(PathImpl<?, ?> parent, Members.Member<?, ?> member) {
+        return member != null ? member : getInnermostMember(parent._parent, parent._member);
     }
 
     /**
      * Makes this path correlated to the given path.
      */
-    public void setCorrelatedPath(PathImpl<?,?> correlatedPath) {
+    public void setCorrelatedPath(PathImpl<?, ?> correlatedPath) {
         _correlatedPath = correlatedPath;
     }
 
     /**
      * Gets the path correlated to this path, if any.
      */
-    public PathImpl<?,?> getCorrelatedPath() {
+    public PathImpl<?, ?> getCorrelatedPath() {
         return _correlatedPath;
     }
 
@@ -160,21 +159,22 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      */
     @Override
     public Value toValue(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
-        if (q.isRegistered(this))
+        if (q.isRegistered(this)) {
             return q.getRegisteredValue(this);
+        }
         recordAccessPath(q, _member == null ? null : _member.fmd);
         org.apache.openjpa.kernel.exps.Path path = null;
         SubqueryImpl<?> subquery = q.getDelegator();
-        boolean allowNull = _parent != null && _parent instanceof Join
-                && ((Join<?, ?>) _parent).getJoinType() != JoinType.INNER;
-        PathImpl<?,?> corrJoin = getCorrelatedJoin(this);
-        PathImpl<?,?> corrRoot = getCorrelatedRoot(subquery);
+        boolean allowNull =
+                _parent != null && _parent instanceof Join && ((Join<?, ?>) _parent).getJoinType() != JoinType.INNER;
+        PathImpl<?, ?> corrJoin = getCorrelatedJoin(this);
+        PathImpl<?, ?> corrRoot = getCorrelatedRoot(subquery);
         if (_parent != null && q.isRegistered(_parent)) {
             path = newPath(factory, q.getRegisteredVariable(_parent));
             path.setSchemaAlias(q.getAlias(_parent));
             path.get(_member.fmd, allowNull);
             setTargetMetaData(path, _member.fmd);
-        } else if (_parent != null && _parent._correlatedPath != null && q.isRegistered(_parent._correlatedPath)){
+        } else if (_parent != null && _parent._correlatedPath != null && q.isRegistered(_parent._correlatedPath)) {
             path = newPath(factory, q.getRegisteredVariable(_parent._correlatedPath));
             path.setSchemaAlias(q.getAlias(_parent._correlatedPath));
             path.get(_member.fmd, allowNull);
@@ -189,7 +189,7 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         } else if (_parent != null) {
             Value val = _parent.toValue(factory, q);
             if (val instanceof org.apache.openjpa.kernel.exps.Path) {
-                path = (org.apache.openjpa.kernel.exps.Path)val;
+                path = (org.apache.openjpa.kernel.exps.Path) val;
                 path.get(_member.fmd, allowNull);
                 setTargetMetaData(path, _member.fmd);
             } else {
@@ -237,21 +237,24 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         }
     }
 
-    public PathImpl<?,?> getCorrelatedRoot(SubqueryImpl<?> subquery) {
-        if (subquery == null)
+    public PathImpl<?, ?> getCorrelatedRoot(SubqueryImpl<?> subquery) {
+        if (subquery == null) {
             return null;
-        PathImpl<?,?> root = getInnermostParentPath();
-        if (subquery.getRoots() != null && subquery.getRoots().contains(this))
+        }
+        PathImpl<?, ?> root = getInnermostParentPath();
+        if (subquery.getRoots() != null && subquery.getRoots().contains(this)) {
             return root;
+        }
         return null;
     }
 
-
-    public PathImpl<?,?> getCorrelatedJoin(PathImpl<?,?> path) {
-        if (path._correlatedPath != null)
+    public PathImpl<?, ?> getCorrelatedJoin(PathImpl<?, ?> path) {
+        if (path._correlatedPath != null) {
             return path._correlatedPath;
-        if (path._parent == null)
+        }
+        if (path._parent == null) {
             return null;
+        }
         return getCorrelatedJoin(path._parent);
     }
 
@@ -259,24 +262,30 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      * Affirms if this receiver occurs in the roots of the given subquery.
      */
     public boolean inSubquery(SubqueryImpl<?> subquery) {
-        return subquery != null && (subquery.getRoots() != null && subquery.getRoots().contains(this));
+        return subquery != null
+                && (subquery.getRoots() != null && subquery.getRoots().contains(this));
     }
 
-    protected void traversePath(CriteriaQueryImpl<?> q, PathImpl<?,?> parent,
-        org.apache.openjpa.kernel.exps.Path path, FieldMetaData fmd) {
+    protected void traversePath(
+            CriteriaQueryImpl<?> q,
+            PathImpl<?, ?> parent,
+            org.apache.openjpa.kernel.exps.Path path,
+            FieldMetaData fmd) {
         recordAccessPath(q, fmd);
-        boolean allowNull = parent != null && parent instanceof Join
-                && ((Join<?, ?>) parent).getJoinType() != JoinType.INNER;
+        boolean allowNull =
+                parent != null && parent instanceof Join && ((Join<?, ?>) parent).getJoinType() != JoinType.INNER;
         FieldMetaData fmd1 = parent._member == null ? null : parent._member.fmd;
-        PathImpl<?,?> parent1 = parent._parent;
+        PathImpl<?, ?> parent1 = parent._parent;
         if (parent1 == null || parent1.getCorrelatedPath() != null) {
-            if (fmd != null)
+            if (fmd != null) {
                 path.get(fmd, allowNull);
+            }
             return;
         }
         traversePath(q, parent1, path, fmd1);
-        if (fmd != null)
+        if (fmd != null) {
             path.get(fmd, allowNull);
+        }
     }
 
     /**
@@ -287,8 +296,9 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      * query's result and therefore has to be flushed before the query runs.
      */
     private void recordAccessPath(CriteriaQueryImpl<?> q, FieldMetaData fmd) {
-        if (q != null)
+        if (q != null) {
             q.addAccessPathMetaData(fmd);
+        }
     }
 
     /**
@@ -296,21 +306,21 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      */
     @Override
     public <Y> Path<Y> get(SingularAttribute<? super X, Y> attr) {
-    	if (getType() != attr.getDeclaringType()) {
-    		attr = (SingularAttribute)((ManagedType)getType()).getAttribute(attr.getName());
-    	}
-        return new PathImpl<>(this, (Members.SingularAttributeImpl<? super X, Y>)attr, attr.getJavaType());
+        if (getType() != attr.getDeclaringType()) {
+            attr = (SingularAttribute) ((ManagedType) getType()).getAttribute(attr.getName());
+        }
+        return new PathImpl<>(this, (Members.SingularAttributeImpl<? super X, Y>) attr, attr.getJavaType());
     }
 
     /**
      *  Gets a new path that represents the given multi-valued attribute from this path.
      */
     @Override
-    public <E, C extends java.util.Collection<E>> Expression<C>  get(PluralAttribute<? super X, C, E> coll) {
-    	if (getType() != coll.getDeclaringType()) {
-    		coll = (PluralAttribute)((ManagedType)getType()).getAttribute(coll.getName());
-    	}
-        return new PathImpl<>(this, (Members.PluralAttributeImpl<? super X, C, E>)coll, coll.getJavaType());
+    public <E, C extends java.util.Collection<E>> Expression<C> get(PluralAttribute<? super X, C, E> coll) {
+        if (getType() != coll.getDeclaringType()) {
+            coll = (PluralAttribute) ((ManagedType) getType()).getAttribute(coll.getName());
+        }
+        return new PathImpl<>(this, (Members.PluralAttributeImpl<? super X, C, E>) coll, coll.getJavaType());
     }
 
     /**
@@ -318,10 +328,10 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      */
     @Override
     public <K, V, M extends java.util.Map<K, V>> Expression<M> get(MapAttribute<? super X, K, V> map) {
-    	if (getType() != map.getDeclaringType()) {
-    		map = (MapAttribute)((ManagedType)getType()).getAttribute(map.getName());
-    	}
-        return new PathImpl<>(this, (Members.MapAttributeImpl<? super X,K,V>)map, (Class<M>)map.getJavaType());
+        if (getType() != map.getDeclaringType()) {
+            map = (MapAttribute) ((ManagedType) getType()).getAttribute(map.getName());
+        }
+        return new PathImpl<>(this, (Members.MapAttributeImpl<? super X, K, V>) map, (Class<M>) map.getJavaType());
     }
 
     /**
@@ -336,8 +346,8 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
             throw new IllegalStateException(this + " is a basic path and can not be navigated to " + attName);
         }
 
-        Members.Member<? super X, Y> next = (Members.Member<? super X, Y>)
-           ((ManagedType<? super X>)type).getAttribute(attName);
+        Members.Member<? super X, Y> next =
+                (Members.Member<? super X, Y>) ((ManagedType<? super X>) type).getAttribute(attName);
         return new PathImpl<>(this, next, next.getJavaType());
     }
 
@@ -377,22 +387,21 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         return asValue(q).append(" ").append(var == null ? "?" : var.getName());
     }
 
-
-	@Override
-	public <X> Expression<X> cast(Class<X> type) {
-    	if (type == String.class) {
-    		return new Expressions.TypecastAs<>(this, type, "STRING");
-    	} else if (type == Integer.class || type == int.class) {
-    		return new Expressions.TypecastAs<>(this, type, "INTEGER");
-    	} else if (type == Long.class || type == long.class) {
-    		return new Expressions.TypecastAs<>(this, type, "LONG");
-    	} else if (type == Float.class || type == float.class) {
-    		return new Expressions.TypecastAs<>(this, type, "FLOAT");
-    	} else if (type == Double.class || type == double.class) {
-    		return new Expressions.TypecastAs<>(this, type, "DOUBLE");
-    	}
-		throw new IllegalArgumentException("Target cast not supported");
-	}
+    @Override
+    public <X> Expression<X> cast(Class<X> type) {
+        if (type == String.class) {
+            return new Expressions.TypecastAs<>(this, type, "STRING");
+        } else if (type == Integer.class || type == int.class) {
+            return new Expressions.TypecastAs<>(this, type, "INTEGER");
+        } else if (type == Long.class || type == long.class) {
+            return new Expressions.TypecastAs<>(this, type, "LONG");
+        } else if (type == Float.class || type == float.class) {
+            return new Expressions.TypecastAs<>(this, type, "FLOAT");
+        } else if (type == Double.class || type == double.class) {
+            return new Expressions.TypecastAs<>(this, type, "DOUBLE");
+        }
+        throw new IllegalArgumentException("Target cast not supported");
+    }
 
     /**
      * A path narrowed to a subtype by
@@ -406,11 +415,11 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
      * @param <Z> the type of the parent path
      * @param <X> the type this path is narrowed to
      */
-    static class TreatedPath<Z,X> extends PathImpl<Z,X> {
-        private final PathImpl<Z,? super X> _original;
+    static class TreatedPath<Z, X> extends PathImpl<Z, X> {
+        private final PathImpl<Z, ? super X> _original;
         private final Types.Entity<X> _treatAs;
 
-        TreatedPath(PathImpl<Z,? super X> original, Types.Entity<X> treatAs) {
+        TreatedPath(PathImpl<Z, ? super X> original, Types.Entity<X> treatAs) {
             super(original._parent, original._member, treatAs.getJavaType());
             _original = original;
             _treatAs = treatAs;
@@ -419,7 +428,7 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
         /**
          * Returns the original (untreated) path.
          */
-        PathImpl<Z,? super X> getOriginal() {
+        PathImpl<Z, ? super X> getOriginal() {
             return _original;
         }
 
@@ -443,8 +452,11 @@ class PathImpl<Z,X> extends ExpressionImpl<X> implements Path<X> {
 
         @Override
         public StringBuilder asValue(AliasContext q) {
-            return new StringBuilder("TREAT(").append(_original.asValue(q)).append(" AS ")
-                .append(_treatAs.getName()).append(")");
+            return new StringBuilder("TREAT(")
+                    .append(_original.asValue(q))
+                    .append(" AS ")
+                    .append(_treatAs.getName())
+                    .append(")");
         }
     }
 }

@@ -48,7 +48,6 @@ import org.junit.jupiter.api.Test;
  * @author Pinaki Poddar
  *
  */
-
 @DatabasePlatform("oracle.jdbc.driver.OracleDriver")
 class TestAutoIncrement extends SingleEMFTestCase {
 
@@ -63,43 +62,47 @@ class TestAutoIncrement extends SingleEMFTestCase {
         if ("autoIncrementIdentityWithNamedSequence".equals(getTestName())) {
             String sequence = "autoIncrementSequence";
             createSequence(sequence);
-			super.setUp(CLEAR_TABLES, PObject.class,
-			    "openjpa.jdbc.DBDictionary",
-			    "oracle(UseTriggersForAutoAssign=true,autoAssignSequenceName=" + sequence + ")");
-		} else {
-			super.setUp(CLEAR_TABLES, PObjectNative.class,
-					"openjpa.jdbc.DBDictionary",
+            super.setUp(
+                    CLEAR_TABLES,
+                    PObject.class,
+                    "openjpa.jdbc.DBDictionary",
+                    "oracle(UseTriggersForAutoAssign=true,autoAssignSequenceName=" + sequence + ")");
+        } else {
+            super.setUp(
+                    CLEAR_TABLES,
+                    PObjectNative.class,
+                    "openjpa.jdbc.DBDictionary",
                     "oracle(UseTriggersForAutoAssign=true)");
-		}
+        }
     }
 
     @Test
     void autoIncrementIdentityWithNamedSequence() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		PObject pc1 = new PObject();
-		PObject pc2 = new PObject();
-		em.persist(pc1);
-		em.persist(pc2);
-		em.getTransaction().commit();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        PObject pc1 = new PObject();
+        PObject pc2 = new PObject();
+        em.persist(pc1);
+        em.persist(pc2);
+        em.getTransaction().commit();
 
-		assertEquals(1, Math.abs(pc1.getId() - pc2.getId()));
-		em.close();
-	}
+        assertEquals(1, Math.abs(pc1.getId() - pc2.getId()));
+        em.close();
+    }
 
     @Test
     void autoIncrementIdentityWithNativeSequence() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		PObjectNative pc1 = new PObjectNative();
-		PObjectNative pc2 = new PObjectNative();
-		em.persist(pc1);
-		em.persist(pc2);
-		em.getTransaction().commit();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        PObjectNative pc1 = new PObjectNative();
+        PObjectNative pc2 = new PObjectNative();
+        em.persist(pc1);
+        em.persist(pc2);
+        em.getTransaction().commit();
 
-		assertEquals(1, Math.abs(pc1.getId() - pc2.getId()));
-		em.close();
-	}
+        assertEquals(1, Math.abs(pc1.getId() - pc2.getId()));
+        em.close();
+    }
 
     /**
      * Create sequence so that the test does not require manual intervention in database.

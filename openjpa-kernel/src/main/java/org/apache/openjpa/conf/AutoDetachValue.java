@@ -30,24 +30,30 @@ import org.apache.openjpa.lib.conf.StringListValue;
  *
  * @author Steve Kim
  */
-class AutoDetachValue
-    extends StringListValue {
+class AutoDetachValue extends StringListValue {
 
     public static final String DETACH_CLOSE = "close";
     public static final String DETACH_COMMIT = "commit";
-    public static final String DETACH_ROLLBACK= "rollback";
+    public static final String DETACH_ROLLBACK = "rollback";
     public static final String DETACH_NONTXREAD = "nontx-read";
     public static final String DETACH_NONE = "none";
 
-    private static String[] ALIASES = new String[]{
-        DETACH_CLOSE, String.valueOf(AutoDetach.DETACH_CLOSE),
-        DETACH_COMMIT, String.valueOf(AutoDetach.DETACH_COMMIT),
-        DETACH_NONTXREAD, String.valueOf(AutoDetach.DETACH_NONTXREAD),
-        DETACH_ROLLBACK, String.valueOf(AutoDetach.DETACH_ROLLBACK),
-        DETACH_NONE, String.valueOf(AutoDetach.DETACH_NONE),
+    private static String[] ALIASES = new String[] {
+        DETACH_CLOSE,
+        String.valueOf(AutoDetach.DETACH_CLOSE),
+        DETACH_COMMIT,
+        String.valueOf(AutoDetach.DETACH_COMMIT),
+        DETACH_NONTXREAD,
+        String.valueOf(AutoDetach.DETACH_NONTXREAD),
+        DETACH_ROLLBACK,
+        String.valueOf(AutoDetach.DETACH_ROLLBACK),
+        DETACH_NONE,
+        String.valueOf(AutoDetach.DETACH_NONE),
         // for compatibility with JDO DetachAllOnCommit
-        "true", String.valueOf(AutoDetach.DETACH_COMMIT),
-        "false", "0",
+        "true",
+        String.valueOf(AutoDetach.DETACH_COMMIT),
+        "false",
+        "0",
     };
 
     private int _flags;
@@ -85,8 +91,9 @@ class AutoDetachValue
         // We do not document the numeric values and they are not
         // helpful to someone trying to understand the error message
         ArrayList<String> list = new ArrayList<>();
-        for (int x = 0; x < ALIASES.length; x += 2)
+        for (int x = 0; x < ALIASES.length; x += 2) {
             list.add(ALIASES[x]);
+        }
         return list;
     }
 }

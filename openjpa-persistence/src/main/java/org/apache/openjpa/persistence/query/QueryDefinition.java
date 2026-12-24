@@ -527,14 +527,14 @@ public interface QueryDefinition extends Subquery {
      */
     Expression literal(char c);
 
-	/**
-	 * Create an Expression corresponding to an entity class.
-	 *
-	 * @param cls -
-	 *            entity class
-	 * @return the corresponding Expression literal
-	 */
-	Expression literal(Class cls);
+    /**
+     * Create an Expression corresponding to an entity class.
+     *
+     * @param cls -
+     *            entity class
+     * @return the corresponding Expression literal
+     */
+    Expression literal(Class cls);
 
     /**
      * Create an Expression corresponding to an enum.
@@ -545,12 +545,12 @@ public interface QueryDefinition extends Subquery {
      */
     Expression literal(Enum<?> e);
 
-	/**
-	 * Create an Expression corresponding to a null value.
-	 *
-	 * @return the corresponding Expression literal
-	 */
-	Expression nullLiteral();
+    /**
+     * Create an Expression corresponding to a null value.
+     *
+     * @return the corresponding Expression literal
+     */
+    Expression nullLiteral();
 
     /**
      * Specify use of a parameter of the given name.

@@ -48,16 +48,16 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
  *
  */
 @Entity
-@Table(name="DI_BOOK1")
+@Table(name = "DI_BOOK1")
 @VersionColumn
 public class Book1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @EmbeddedId
     @AttributeOverrides({
-        @AttributeOverride(name="name", column=@Column(name="BOOK_NAME")),
-        @AttributeOverride(name="library", column=@Column(name="LIBRARY_NAME"))
+        @AttributeOverride(name = "name", column = @Column(name = "BOOK_NAME")),
+        @AttributeOverride(name = "library", column = @Column(name = "LIBRARY_NAME"))
     })
     private BookId1 bid;
 
@@ -66,12 +66,12 @@ public class Book1 implements Serializable {
 
     @MapsId("library")
     @ManyToOne
-    @JoinColumn(name="LIBRARY_NAME", referencedColumnName="LIBRARY_NAME")
+    @JoinColumn(name = "LIBRARY_NAME", referencedColumnName = "LIBRARY_NAME")
     private Library1 library;
 
     private String author;
 
-	public BookId1 getBid() {
+    public BookId1 getBid() {
         return bid;
     }
 
@@ -88,7 +88,7 @@ public class Book1 implements Serializable {
     }
 
     public Page1 getPage(PageId1 pid) {
-        for (Page1 p: pages) {
+        for (Page1 p : pages) {
             if (p.getPid().equals(pid)) {
                 return p;
             }
@@ -101,13 +101,13 @@ public class Book1 implements Serializable {
         pages.add(p);
     }
 
-	public String getAuthor() {
-		return author;
-	}
+    public String getAuthor() {
+        return author;
+    }
 
-	public void setAuthor(String author) {
-		this.author = author;
-	}
+    public void setAuthor(String author) {
+        this.author = author;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -115,7 +115,7 @@ public class Book1 implements Serializable {
             return false;
         }
 
-        Book1 other = (Book1)o;
+        Book1 other = (Book1) o;
 
         if (!getBid().equals(other.getBid())) {
             return false;

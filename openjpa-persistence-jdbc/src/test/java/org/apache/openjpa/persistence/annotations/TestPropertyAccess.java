@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.annotations;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -29,13 +28,11 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="excluded")
-public class TestPropertyAccess extends AnnotationTestCase
-{
-	public TestPropertyAccess()
-	{
-		super("annotationcactusapp");
-	}
+@AllowFailure(message = "excluded")
+public class TestPropertyAccess extends AnnotationTestCase {
+    public TestPropertyAccess() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {
@@ -88,21 +85,21 @@ public class TestPropertyAccess extends AnnotationTestCase
 
     @Test
     void jpql() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-        em.createQuery("select o from PropertyAccess1 o where " +
-            "o.name = 'foo'").getResultList();
-        em.createQuery("select o from PropertyAccess1 o order by " +
-            "o.name asc").getResultList();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        em.createQuery("select o from PropertyAccess1 o where " + "o.name = 'foo'")
+                .getResultList();
+        em.createQuery("select o from PropertyAccess1 o order by " + "o.name asc")
+                .getResultList();
         endEm(em);
     }
 
     @Test
     void jpqlWithFieldNameMismatch() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
-        em.createQuery("select o from PropertyAccess1 o where " +
-            "o.intValue = 0").getResultList();
-        em.createQuery("select o from PropertyAccess1 o order by " +
-            "o.intValue asc").getResultList();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
+        em.createQuery("select o from PropertyAccess1 o where " + "o.intValue = 0")
+                .getResultList();
+        em.createQuery("select o from PropertyAccess1 o order by " + "o.intValue asc")
+                .getResultList();
         endEm(em);
     }
 }

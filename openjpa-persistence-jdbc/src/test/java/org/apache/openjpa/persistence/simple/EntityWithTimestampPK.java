@@ -42,9 +42,7 @@ public class EntityWithTimestampPK {
         this.description = desc;
     }
 
-    public EntityWithTimestampPK(){
-
-    }
+    public EntityWithTimestampPK() {}
 
     public void setIdTsp(Timestamp idTsp) {
         this.idTsp = idTsp;
@@ -57,6 +55,4 @@ public class EntityWithTimestampPK {
     public void setDesc(String desc) {
         this.description = desc;
     }
-
-
 }

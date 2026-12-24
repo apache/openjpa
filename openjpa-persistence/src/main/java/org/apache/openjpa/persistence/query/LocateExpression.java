@@ -27,44 +27,41 @@ package org.apache.openjpa.persistence.query;
  * @author Pinaki Poddar
  *
  */
-public class LocateExpression extends BinaryOperatorExpression  {
-	
+public class LocateExpression extends BinaryOperatorExpression {
+
     private static final long serialVersionUID = 1L;
     private final Expression _start;
 
-	public LocateExpression(Expression key, String str, int start) {
-        super(key, BinaryFunctionalOperator.LOCATE,
-                new ConstantExpression(str));
-		_start = new ConstantExpression(start);
-	}
+    public LocateExpression(Expression key, String str, int start) {
+        super(key, BinaryFunctionalOperator.LOCATE, new ConstantExpression(str));
+        _start = new ConstantExpression(start);
+    }
 
-	public LocateExpression(Expression key, Expression str, int start) {
-		super(key, BinaryFunctionalOperator.LOCATE, str);
-		_start = new ConstantExpression(start);
-	}
+    public LocateExpression(Expression key, Expression str, int start) {
+        super(key, BinaryFunctionalOperator.LOCATE, str);
+        _start = new ConstantExpression(start);
+    }
 
-	public LocateExpression(Expression key, String str, Expression start) {
-        super(key, BinaryFunctionalOperator.LOCATE,
-                new ConstantExpression(str));
-		_start = start;
-	}
+    public LocateExpression(Expression key, String str, Expression start) {
+        super(key, BinaryFunctionalOperator.LOCATE, new ConstantExpression(str));
+        _start = start;
+    }
 
     public LocateExpression(Expression key, Expression str, Expression start) {
         super(key, BinaryFunctionalOperator.LOCATE, str);
-		_start = start;
-	}
+        _start = start;
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-        String start = _start == null ? EMPTY : COMMA +
-                ((Visitable)_start).asExpression(ctx);
-		return new StringBuilder(_op.toString())
-		    .append(OPEN_BRACE)
-		    .append(((Visitable)_e1).asExpression(ctx))
-		    .append(COMMA)
-		    .append(((Visitable)_e2).asExpression(ctx))
-		    .append(start)
-		    .append(CLOSE_BRACE).toString();
-	}
-
+        String start = _start == null ? EMPTY : COMMA + ((Visitable) _start).asExpression(ctx);
+        return new StringBuilder(_op.toString())
+                .append(OPEN_BRACE)
+                .append(((Visitable) _e1).asExpression(ctx))
+                .append(COMMA)
+                .append(((Visitable) _e2).asExpression(ctx))
+                .append(start)
+                .append(CLOSE_BRACE)
+                .toString();
+    }
 }

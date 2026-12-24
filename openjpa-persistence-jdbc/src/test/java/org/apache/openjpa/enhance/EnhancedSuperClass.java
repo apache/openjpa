@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.enhance;
 
-
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -38,7 +37,6 @@ public class EnhancedSuperClass implements Serializable {
 
     private String valueInSuperclass;
 
-
     public Long getId() {
         return id;
     }
@@ -55,4 +53,3 @@ public class EnhancedSuperClass implements Serializable {
         this.valueInSuperclass = valueInSuperclass;
     }
 }
-

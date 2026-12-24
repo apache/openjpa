@@ -41,8 +41,7 @@ public class CompoundRefTarget {
 
     private String name;
 
-    public CompoundRefTarget() {
-    }
+    public CompoundRefTarget() {}
 
     public CompoundRefTarget(String id1, String id2, String name) {
         this.id1 = id1;

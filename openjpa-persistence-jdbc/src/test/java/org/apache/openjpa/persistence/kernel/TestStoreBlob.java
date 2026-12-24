@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -53,8 +51,9 @@ class TestStoreBlob extends BaseKernelTest {
         startTx(pm);
         BlobTest blob = new BlobTest();
         byte[] bytes = new byte[2048];
-        for (int i = 0; i < bytes.length; i++)
+        for (int i = 0; i < bytes.length; i++) {
             bytes[i] = randomByte();
+        }
 
         blob.setBlob(bytes);
         pm.persist(blob);
@@ -78,8 +77,7 @@ class TestStoreBlob extends BaseKernelTest {
         endTx(pm);
     }
 
-    private void assertBytesEquals(String str,
-        byte[] a, byte[] b) {
+    private void assertBytesEquals(String str, byte[] a, byte[] b) {
         for (int i = 0; i < a.length; i++) {
             assertEquals(a[i], b[i], str + " [" + i + "]");
         }

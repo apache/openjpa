@@ -26,8 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -199,32 +197,31 @@ class TestOptimisticLockGroups extends BaseKernelTest {
         endEm(pm1);
     }
 
-//        FIX ME: aokeke - test is taking so much resource and causing
-//        subsequent test to fail
-//        @Test void noLockGroupSuccess() {
-//        OpenJPAEntityManager pm1 = getPM(false, false);
-//        startTx(pm1,());
-//        LockGroupPC pc1 = (LockGroupPC) pm1.find(LockGroupPC.class,oid);
-//        pc1.setDefaultLockGroupStringField("pm1 value");
-//        pc1.setLockGroup0IntField(1);
-//        pc1.setUnlockedStringField("pm1 value");
-//
-//        OpenJPAEntityManager pm2 = getPM(false, false);
-//        startTx(pm2,());
-//        LockGroupPC pc2 = (LockGroupPC) pm2.find(LockGroupPC.class,oid);
-//        pc2.setLockGroup1RelationField(new RuntimeTest1());
-//        pc2.setUnlockedStringField("pm2 value");
-//
-//        endTx(pm1,());
-//        endEm(pm1);
-//
-//        endTx(pm2,());
-//        endEm(pm2);
-//    }
+    //        FIX ME: aokeke - test is taking so much resource and causing
+    //        subsequent test to fail
+    //        @Test void noLockGroupSuccess() {
+    //        OpenJPAEntityManager pm1 = getPM(false, false);
+    //        startTx(pm1,());
+    //        LockGroupPC pc1 = (LockGroupPC) pm1.find(LockGroupPC.class,oid);
+    //        pc1.setDefaultLockGroupStringField("pm1 value");
+    //        pc1.setLockGroup0IntField(1);
+    //        pc1.setUnlockedStringField("pm1 value");
+    //
+    //        OpenJPAEntityManager pm2 = getPM(false, false);
+    //        startTx(pm2,());
+    //        LockGroupPC pc2 = (LockGroupPC) pm2.find(LockGroupPC.class,oid);
+    //        pc2.setLockGroup1RelationField(new RuntimeTest1());
+    //        pc2.setUnlockedStringField("pm2 value");
+    //
+    //        endTx(pm1,());
+    //        endEm(pm1);
+    //
+    //        endTx(pm2,());
+    //        endEm(pm2);
+    //    }
 
     @Test
-    void attachDetachSuccess()
-        throws Exception {
+    void attachDetachSuccess() throws Exception {
         OpenJPAEntityManager pm1 = getPM(false, false);
         LockGroupPC pc1 = (LockGroupPC) pm1.find(LockGroupPC.class, oid);
         Object detached = pm1.detachCopy(pc1);
@@ -259,8 +256,7 @@ class TestOptimisticLockGroups extends BaseKernelTest {
     }
 
     @Test
-    void attachDetachFailure()
-        throws Exception {
+    void attachDetachFailure() throws Exception {
         OpenJPAEntityManager pm1 = getPM(false, false);
         LockGroupPC pc1 = (LockGroupPC) pm1.find(LockGroupPC.class, oid);
         Object detached = pm1.detachCopy(pc1);
@@ -294,9 +290,9 @@ class TestOptimisticLockGroups extends BaseKernelTest {
             failed = true;
         }
 
-        if (failed)
+        if (failed) {
             rollbackTx(pm2);
-        else {
+        } else {
             try {
                 endTx(pm2);
                 fail("Allowed conflicting changes");
@@ -308,7 +304,7 @@ class TestOptimisticLockGroups extends BaseKernelTest {
     @Test
     void lockGroupNone() {
         OpenJPAEntityManager pm = getPM(false, false);
-//        pm.begin();
+        //        pm.begin();
         deleteAll(LockGroupPC2.class, pm);
         startTx(pm);
         LockGroupPC2 pc = new LockGroupPC2();
@@ -339,23 +335,23 @@ class TestOptimisticLockGroups extends BaseKernelTest {
         endEm(pm);
     }
 
-//    @Test void knownSubclass() {
-//        OpenJPAEntityManager pm = getPM(false, false);
-//        LockGroupPCKnownSubclass pc = new LockGroupPCKnownSubclass();
-//        pc.setDefaultLockGroupStringField("pc");
-//        startTx(pm,());
-//        pm.persist(pc);
-//        endTx(pm,());
-//
-//        startTx(pm,());
-//        pc.setKnownSubclassStringField("foo");
-//        endTx(pm,());
-//    }
+    //    @Test void knownSubclass() {
+    //        OpenJPAEntityManager pm = getPM(false, false);
+    //        LockGroupPCKnownSubclass pc = new LockGroupPCKnownSubclass();
+    //        pc.setDefaultLockGroupStringField("pc");
+    //        startTx(pm,());
+    //        pm.persist(pc);
+    //        endTx(pm,());
+    //
+    //        startTx(pm,());
+    //        pc.setKnownSubclassStringField("foo");
+    //        endTx(pm,());
+    //    }
 
-    //FIXME jthomas - what do we need to substitute for JDOException ?
-//    private Object getFailedObject(JDOException e) {
-//        return ((JDOException) e.getNestedExceptions()[0]).getFailedObject();
-//    }
+    // FIXME jthomas - what do we need to substitute for JDOException ?
+    //    private Object getFailedObject(JDOException e) {
+    //        return ((JDOException) e.getNestedExceptions()[0]).getFailedObject();
+    //    }
 
     private Object getFailedObject(Exception e) {
         return null;

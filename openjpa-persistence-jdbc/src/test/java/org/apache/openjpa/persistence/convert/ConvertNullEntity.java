@@ -41,8 +41,7 @@ public class ConvertNullEntity {
     @Column(name = "CONV_VALUE")
     private String value;
 
-    public ConvertNullEntity() {
-    }
+    public ConvertNullEntity() {}
 
     public ConvertNullEntity(int id, String value) {
         this.id = id;

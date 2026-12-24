@@ -27,8 +27,7 @@ public class OrphanXmlItem {
 
     private String name;
 
-    public OrphanXmlItem() {
-    }
+    public OrphanXmlItem() {}
 
     public OrphanXmlItem(int id, String name) {
         this.id = id;

@@ -30,5 +30,3 @@ public class UnknownSubclassParent {
         return this.parentString;
     }
 }
-
-

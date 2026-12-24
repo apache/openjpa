@@ -27,7 +27,7 @@ import jakarta.persistence.Table;
  * @author Abe White
  */
 @Entity
-@Table(name="DFGTEST")
+@Table(name = "DFGTEST")
 public class DFGTest {
 
     private int dfgField;

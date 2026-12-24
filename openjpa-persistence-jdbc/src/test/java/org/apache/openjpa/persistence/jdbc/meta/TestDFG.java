@@ -38,16 +38,15 @@ import org.apache.openjpa.persistence.jdbc.common.apps.DFGTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private Object oid;
 
     @BeforeEach
     void setUp() {
-       deleteAll(DFGTest.class);
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
-        EntityTransaction t= pm.getTransaction();
+        deleteAll(DFGTest.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        EntityTransaction t = pm.getTransaction();
         t.begin();
         DFGTest a = new DFGTest();
         pm.persist(a);
@@ -66,24 +65,21 @@ class TestDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @Test
     void dfg() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
         DFGTest a = (DFGTest) pm.getObjectId(oid);
 
         // check the non-dfg fields
 
-        OpenJPAStateManager sm = getStateManager(a,pm);
+        OpenJPAStateManager sm = getStateManager(a, pm);
         FieldMetaData fmd = sm.getMetaData().getField("nonDFGField");
-        assertFalse(sm.getLoaded().get(fmd.getIndex()),
-                "nonDFGField should not be loaded");
+        assertFalse(sm.getLoaded().get(fmd.getIndex()), "nonDFGField should not be loaded");
 
         fmd = sm.getMetaData().getField("dfgField");
-        assertTrue(sm.getLoaded().get(fmd.getIndex()),
-                "dfgField should be loaded");
+        assertTrue(sm.getLoaded().get(fmd.getIndex()), "dfgField should be loaded");
 
         int val = a.getNonDFGField();
-        assertTrue(sm.getLoaded().get(fmd.getIndex()),
-                "nonDFGField should be loaded");
+        assertTrue(sm.getLoaded().get(fmd.getIndex()), "nonDFGField should be loaded");
         assertEquals(2, val);
 
         pm.close();
@@ -94,9 +90,8 @@ class TestDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     // at the SQL.
     @Test
     void dfgWrites() {
-        OpenJPAEntityManager pm = (OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
-
 
         DFGTest a = (DFGTest) pm.getObjectId(oid);
         a.setDFGField(3);
@@ -104,5 +99,4 @@ class TestDFG extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
         pm.close();
     }
-
 }

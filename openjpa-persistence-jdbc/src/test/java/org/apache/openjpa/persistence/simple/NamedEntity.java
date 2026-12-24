@@ -23,7 +23,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 
-@Entity(name="named")
+@Entity(name = "named")
 public class NamedEntity {
 
     @Id

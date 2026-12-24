@@ -72,10 +72,11 @@ import java.util.Set;
  * @since 3.0 (previously DoubleOrderedMap v2.0)
  */
 public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
-    implements OrderedBidiMap<K, V>, Serializable {
+        implements OrderedBidiMap<K, V>, Serializable {
 
     enum DataElement {
-        KEY("key"), VALUE("value");
+        KEY("key"),
+        VALUE("value");
 
         private final String description;
 
@@ -104,7 +105,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
     private transient Set<Entry<K, V>> entrySet;
     private transient Inverse inverse = null;
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructs a new empty TreeBidiMap.
      */
@@ -127,7 +128,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         putAll(map);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns the number of key-value mappings in this map.
      *
@@ -272,7 +273,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         rootNode[DataElement.VALUE.ordinal()] = null;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns the key to which this map maps the specified value.
      * Returns null if the map contains no mapping for this value.
@@ -308,7 +309,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return doRemoveValue(value);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the first (lowest) key currently in this map.
      *
@@ -334,7 +335,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         if (nodeCount == 0) {
             throw new NoSuchElementException("Map is empty");
         }
-        return greatestNode(rootNode[DataElement.KEY.ordinal()], DataElement.KEY).getKey();
+        return greatestNode(rootNode[DataElement.KEY.ordinal()], DataElement.KEY)
+                .getKey();
     }
 
     /**
@@ -367,7 +369,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return node == null ? null : node.getKey();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns a set view of the keys contained in this map in key order.
      * <p>
@@ -388,7 +390,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return keySet;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns a set view of the values contained in this map in key order.
      * The returned object can be cast to a Set.
@@ -410,7 +412,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return valuesSet;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns a set view of the entries contained in this map in key order.
      * For simple iteration through the map, the MapIterator is quicker.
@@ -433,7 +435,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return entrySet;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     @Override
     public OrderedMapIterator<K, V> mapIterator() {
         if (isEmpty()) {
@@ -442,7 +444,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return new ViewMapIterator(DataElement.KEY);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the inverse map for comparison.
      *
@@ -456,7 +458,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return inverse;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Compares for equals as per the API.
      *
@@ -488,7 +490,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return this.doToString(DataElement.KEY);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Put logic.
      *
@@ -673,7 +675,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         return rval;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     /**
      * Compare two objects
@@ -912,8 +914,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         makeRed(currentNode, dataElement);
 
         while (currentNode != null
-            && currentNode != rootNode[dataElement.ordinal()]
-            && isRed(currentNode.getParent(dataElement), dataElement)) {
+                && currentNode != rootNode[dataElement.ordinal()]
+                && isRed(currentNode.getParent(dataElement), dataElement)) {
             if (currentNode.isLeftChild(dataElement)) {
                 final Node<K, V> y = getRightChild(getGrandParent(currentNode, dataElement), dataElement);
 
@@ -924,7 +926,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
 
                     currentNode = getGrandParent(currentNode, dataElement);
                 } else {
-                    //dead code?
+                    // dead code?
                     if (currentNode.isRightChild(dataElement)) {
                         currentNode = getParent(currentNode, dataElement);
 
@@ -950,7 +952,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
 
                     currentNode = getGrandParent(currentNode, dataElement);
                 } else {
-                    //dead code?
+                    // dead code?
                     if (currentNode.isLeftChild(dataElement)) {
                         currentNode = getParent(currentNode, dataElement);
 
@@ -984,8 +986,9 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
                 swapPosition(nextGreater(deletedNode, dataElement), deletedNode, dataElement);
             }
 
-            final Node<K, V> replacement = deletedNode.getLeft(dataElement) != null ?
-                    deletedNode.getLeft(dataElement) : deletedNode.getRight(dataElement);
+            final Node<K, V> replacement = deletedNode.getLeft(dataElement) != null
+                    ? deletedNode.getLeft(dataElement)
+                    : deletedNode.getRight(dataElement);
 
             if (replacement != null) {
                 replacement.setParent(deletedNode.getParent(dataElement), dataElement);
@@ -1059,7 +1062,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
                 }
 
                 if (isBlack(getLeftChild(siblingNode, dataElement), dataElement)
-                    && isBlack(getRightChild(siblingNode, dataElement), dataElement)) {
+                        && isBlack(getRightChild(siblingNode, dataElement), dataElement)) {
                     makeRed(siblingNode, dataElement);
 
                     currentNode = getParent(currentNode, dataElement);
@@ -1091,7 +1094,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
                 }
 
                 if (isBlack(getRightChild(siblingNode, dataElement), dataElement)
-                    && isBlack(getLeftChild(siblingNode, dataElement), dataElement)) {
+                        && isBlack(getLeftChild(siblingNode, dataElement), dataElement)) {
                     makeRed(siblingNode, dataElement);
 
                     currentNode = getParent(currentNode, dataElement);
@@ -1134,10 +1137,10 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         final Node<K, V> yFormerParent = y.getParent(dataElement);
         final Node<K, V> yFormerLeftChild = y.getLeft(dataElement);
         final Node<K, V> yFormerRightChild = y.getRight(dataElement);
-        final boolean xWasLeftChild =
-                x.getParent(dataElement) != null && x == x.getParent(dataElement).getLeft(dataElement);
-        final boolean yWasLeftChild =
-                y.getParent(dataElement) != null && y == y.getParent(dataElement).getLeft(dataElement);
+        final boolean xWasLeftChild = x.getParent(dataElement) != null
+                && x == x.getParent(dataElement).getLeft(dataElement);
+        final boolean yWasLeftChild = y.getParent(dataElement) != null
+                && y == y.getParent(dataElement).getLeft(dataElement);
 
         // Swap, handling special cases of one being the other's parent.
         if (x == yFormerParent) { // x was y's parent
@@ -1317,7 +1320,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
 
             if (cmp == 0) {
                 throw new IllegalArgumentException(
-                    "Cannot store a duplicate value (\"" + newNode.getData(DataElement.VALUE) + "\") in this Map");
+                        "Cannot store a duplicate value (\"" + newNode.getData(DataElement.VALUE) + "\") in this Map");
             } else if (cmp < 0) {
                 if (node.getLeft(DataElement.VALUE) != null) {
                     node = node.getLeft(DataElement.VALUE);
@@ -1342,7 +1345,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Compares for equals as per the API.
      *
@@ -1416,9 +1419,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         while (hasNext) {
             final Object key = it.next();
             final Object value = it.getValue();
-            buf.append(key == this ? "(this Map)" : key)
-               .append('=')
-               .append(value == this ? "(this Map)" : value);
+            buf.append(key == this ? "(this Map)" : key).append('=').append(value == this ? "(this Map)" : value);
 
             hasNext = it.hasNext();
             if (hasNext) {
@@ -1432,12 +1433,12 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
 
     private MapIterator<?, ?> getMapIterator(final DataElement dataElement) {
         switch (dataElement) {
-        case KEY:
-            return new ViewMapIterator(DataElement.KEY);
-        case VALUE:
-            return new InverseViewMapIterator(DataElement.VALUE);
-        default:
-            throw new IllegalArgumentException();
+            case KEY:
+                return new ViewMapIterator(DataElement.KEY);
+            case VALUE:
+                return new InverseViewMapIterator(DataElement.VALUE);
+            default:
+                throw new IllegalArgumentException();
         }
     }
 
@@ -1449,13 +1450,13 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
      * @throws ClassNotFoundException if an object read from the stream can not be loaded
      */
     @SuppressWarnings("unchecked") // This will fail at runtime if the stream is incorrect
-    private void readObject(final ObjectInputStream stream) throws IOException, ClassNotFoundException{
+    private void readObject(final ObjectInputStream stream) throws IOException, ClassNotFoundException {
         stream.defaultReadObject();
         rootNode = new Node[2];
         final int size = stream.readInt();
-        for(int i = 0; i < size; i++){
-            final K k =(K) stream.readObject();
-            final V v =(V) stream.readObject();
+        for (int i = 0; i < size; i++) {
+            final K k = (K) stream.readObject();
+            final V v = (V) stream.readObject();
             put(k, v);
         }
     }
@@ -1466,7 +1467,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
      * @param stream  the output stream
      * @throws IOException if an error occurs while writing to the stream
      */
-    private void writeObject(final ObjectOutputStream stream) throws IOException{
+    private void writeObject(final ObjectOutputStream stream) throws IOException {
         stream.defaultWriteObject();
         stream.writeInt(this.size());
         for (final Entry<K, V> entry : entrySet()) {
@@ -1475,7 +1476,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * A view of this map.
      */
@@ -1528,7 +1529,6 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         public boolean remove(final Object o) {
             return doRemoveKey(o) != null;
         }
-
     }
 
     class ValueView extends View<V> {
@@ -1555,7 +1555,6 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         public boolean remove(final Object o) {
             return doRemoveValue(o) != null;
         }
-
     }
 
     /**
@@ -1640,7 +1639,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * An iterator over the map.
      */
@@ -1725,7 +1724,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * An iterator over the map.
      */
@@ -1868,8 +1867,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * A node used to store the data.
      */
@@ -1899,18 +1898,18 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
             leftNode = new Node[2];
             rightNode = new Node[2];
             parentNode = new Node[2];
-            blackColor = new boolean[] { true, true };
+            blackColor = new boolean[] {true, true};
             calculatedHashCode = false;
         }
 
         private Object getData(final DataElement dataElement) {
             switch (dataElement) {
-            case KEY:
-                return getKey();
-            case VALUE:
-                return getValue();
-            default:
-                throw new IllegalArgumentException();
+                case KEY:
+                    return getKey();
+                case VALUE:
+                    return getValue();
+                default:
+                    throw new IllegalArgumentException();
             }
         }
 
@@ -1961,9 +1960,9 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
          */
         private void swapColors(final Node<K, V> node, final DataElement dataElement) {
             // Swap colors -- old hacker's trick
-            blackColor[dataElement.ordinal()]      ^= node.blackColor[dataElement.ordinal()];
+            blackColor[dataElement.ordinal()] ^= node.blackColor[dataElement.ordinal()];
             node.blackColor[dataElement.ordinal()] ^= blackColor[dataElement.ordinal()];
-            blackColor[dataElement.ordinal()]      ^= node.blackColor[dataElement.ordinal()];
+            blackColor[dataElement.ordinal()] ^= node.blackColor[dataElement.ordinal()];
         }
 
         /**
@@ -2029,7 +2028,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
                     && parentNode[dataElement.ordinal()].rightNode[dataElement.ordinal()] == this;
         }
 
-        //-------------------------------------------------------------------
+        // -------------------------------------------------------------------
         /**
          * Gets the key.
          *
@@ -2095,7 +2094,7 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * The inverse map implementation.
      */
@@ -2143,7 +2142,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
             if (TreeBidiMap.this.nodeCount == 0) {
                 throw new NoSuchElementException("Map is empty");
             }
-            return leastNode(TreeBidiMap.this.rootNode[DataElement.VALUE.ordinal()], DataElement.VALUE).getValue();
+            return leastNode(TreeBidiMap.this.rootNode[DataElement.VALUE.ordinal()], DataElement.VALUE)
+                    .getValue();
         }
 
         @Override
@@ -2151,7 +2151,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
             if (TreeBidiMap.this.nodeCount == 0) {
                 throw new NoSuchElementException("Map is empty");
             }
-            return greatestNode(TreeBidiMap.this.rootNode[DataElement.VALUE.ordinal()], DataElement.VALUE).getValue();
+            return greatestNode(TreeBidiMap.this.rootNode[DataElement.VALUE.ordinal()], DataElement.VALUE)
+                    .getValue();
         }
 
         @Override
@@ -2164,7 +2165,8 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
         @Override
         public V previousKey(final V key) {
             checkKey(key);
-            final Node<K, V> node = TreeBidiMap.this.nextSmaller(TreeBidiMap.this.<V>lookup(key, DataElement.VALUE), DataElement.VALUE);
+            final Node<K, V> node =
+                    TreeBidiMap.this.nextSmaller(TreeBidiMap.this.<V>lookup(key, DataElement.VALUE), DataElement.VALUE);
             return node == null ? null : node.getValue();
         }
 
@@ -2249,5 +2251,4 @@ public class TreeBidiMap<K extends Comparable<K>, V extends Comparable<V>>
             return TreeBidiMap.this.doToString(DataElement.VALUE);
         }
     }
-
 }

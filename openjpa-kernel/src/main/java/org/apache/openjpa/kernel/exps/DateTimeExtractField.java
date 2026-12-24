@@ -59,7 +59,7 @@ public enum DateTimeExtractField {
      * Means the second of the minute, numbered from 0 to 59, including a fractional part representing fractions of a second.
      */
     SECOND(ChronoField.SECOND_OF_MINUTE);
-    
+
     private final TemporalField equivalent;
 
     private DateTimeExtractField(TemporalField equivalent) {
@@ -84,5 +84,4 @@ public enum DateTimeExtractField {
     public ChronoField getEquivalent() {
         return equivalent instanceof ChronoField ? (ChronoField) equivalent : null;
     }
-
 }

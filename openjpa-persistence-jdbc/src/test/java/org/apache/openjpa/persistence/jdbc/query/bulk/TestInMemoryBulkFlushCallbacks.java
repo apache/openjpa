@@ -65,16 +65,17 @@ class TestInMemoryBulkFlushCallbacks extends SQLListenerTestCase {
         createData(emf);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery(
-                "delete from BulkCallbackEntity e where e.name='name'")
-                .executeUpdate());
-            assertEquals("[preRemove, postRemove]",
-                BulkCallbackEntity.CALLBACKS.toString(),
-                "the callbacks that fired during executeUpdate()");
+            assertEquals(
+                    1,
+                    em.createQuery("delete from BulkCallbackEntity e where e.name='name'")
+                            .executeUpdate());
+            assertEquals(
+                    "[preRemove, postRemove]",
+                    BulkCallbackEntity.CALLBACKS.toString(),
+                    "the callbacks that fired during executeUpdate()");
             em.getTransaction().commit();
         }
-        assertEquals("[preRemove, postRemove]",
-            BulkCallbackEntity.CALLBACKS.toString());
+        assertEquals("[preRemove, postRemove]", BulkCallbackEntity.CALLBACKS.toString());
     }
 
     /**
@@ -85,23 +86,26 @@ class TestInMemoryBulkFlushCallbacks extends SQLListenerTestCase {
      */
     @Test
     void postRemoveFiresAtCommitWithoutTheFlush() {
-        OpenJPAEntityManagerFactorySPI factory = createEMF(CLEAR_TABLES,
-            BulkCallbackEntity.class, "openjpa.Compatibility",
-            "FlushAfterInMemoryBulkOperation=false");
+        OpenJPAEntityManagerFactorySPI factory = createEMF(
+                CLEAR_TABLES,
+                BulkCallbackEntity.class,
+                "openjpa.Compatibility",
+                "FlushAfterInMemoryBulkOperation=false");
         try {
             createData(factory);
             try (EntityManager em = factory.createEntityManager()) {
                 em.getTransaction().begin();
-                assertEquals(1, em.createQuery(
-                    "delete from BulkCallbackEntity e where e.name='name'")
-                    .executeUpdate());
-                assertEquals("[preRemove]",
-                    BulkCallbackEntity.CALLBACKS.toString(),
-                    "the callbacks that fired during executeUpdate()");
+                assertEquals(
+                        1,
+                        em.createQuery("delete from BulkCallbackEntity e where e.name='name'")
+                                .executeUpdate());
+                assertEquals(
+                        "[preRemove]",
+                        BulkCallbackEntity.CALLBACKS.toString(),
+                        "the callbacks that fired during executeUpdate()");
                 em.getTransaction().commit();
             }
-            assertEquals("[preRemove, postRemove]",
-                BulkCallbackEntity.CALLBACKS.toString());
+            assertEquals("[preRemove, postRemove]", BulkCallbackEntity.CALLBACKS.toString());
         } finally {
             closeEMF(factory);
         }

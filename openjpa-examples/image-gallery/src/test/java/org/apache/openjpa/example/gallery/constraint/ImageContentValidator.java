@@ -53,18 +53,17 @@ public class ImageContentValidator implements ConstraintValidator<ImageContent, 
         // Verify the GIF header is either GIF87 or GIF89
         if (allowedTypes.contains(ImageType.GIF)) {
             String gifHeader = new String(value, 0, 6);
-            if (value.length >= 6 &&
-                (gifHeader.equalsIgnoreCase("GIF87a") ||
-                 gifHeader.equalsIgnoreCase("GIF89a"))) {
+            if (value.length >= 6 && (gifHeader.equalsIgnoreCase("GIF87a") || gifHeader.equalsIgnoreCase("GIF89a"))) {
                 return true;
             }
         }
         // Verify the JPEG begins with SOI & ends with EOI
         if (allowedTypes.contains(ImageType.JPEG)) {
-            if (value.length >= 4 &&
-                value[0] == 0xff && value[1] == 0xd8 &&
-                value[value.length - 2] == 0xff &&
-                value[value.length -1] == 0xd9) {
+            if (value.length >= 4
+                    && value[0] == 0xff
+                    && value[1] == 0xd8
+                    && value[value.length - 2] == 0xff
+                    && value[value.length - 1] == 0xd9) {
                 return true;
             }
         }

@@ -30,28 +30,28 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-public class ComplexB
-    extends ComplexA {
+public class ComplexB extends ComplexA {
 
     private String stringB;
     private int intB;
+
     @Temporal(TemporalType.DATE)
     private Date dateB;
+
     private Collection cs = new ArrayList();
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private ComplexA a;
 
-    public ComplexB() {
+    public ComplexB() {}
 
-    }
-
-    public ComplexB(String stringB, int intB, Date dateB, ComplexC[] cs,
-        ComplexA a) {
+    public ComplexB(String stringB, int intB, Date dateB, ComplexC[] cs, ComplexA a) {
         this.stringB = stringB;
         this.intB = intB;
         this.dateB = dateB;
-        if (cs != null)
+        if (cs != null) {
             this.cs.addAll(Arrays.asList(cs));
+        }
         this.a = a;
     }
 
@@ -95,4 +95,3 @@ public class ComplexB
         return this.a;
     }
 }
-

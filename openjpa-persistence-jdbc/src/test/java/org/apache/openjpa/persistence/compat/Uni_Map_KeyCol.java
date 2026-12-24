@@ -41,9 +41,8 @@ public class Uni_Map_KeyCol {
 
     private String name;
 
-    @ElementCollection(fetch=FetchType.EAGER)
-    @CollectionTable(name="Uni_Map_KeyCol_attrs",
-        joinColumns=@JoinColumn(name="UniMapKeyCol_ID"))
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "Uni_Map_KeyCol_attrs", joinColumns = @JoinColumn(name = "UniMapKeyCol_ID"))
     private Map<String, String> attributes = new HashMap<>();
 
     public long getId() {

@@ -27,30 +27,26 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * Test for InheritanceType.SINGLE_TABLE
  *
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestFlatInheritance extends AnnotationTestCase
-{
+public class TestFlatInheritance extends AnnotationTestCase {
 
-	public TestFlatInheritance()
-	{
-		super("annotationcactusapp");
-	}
+    public TestFlatInheritance() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
-    void setUp()
-    {
+    void setUp() {
         deleteAll(Flat1.class);
     }
 
     @Test
     void inheritance() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         Flat1 pc = new Flat1(1);
         Flat2 pc2 = new Flat2(2);
@@ -62,7 +58,7 @@ public class TestFlatInheritance extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(Flat1.class, 1);
         assertEquals(10, pc.getBasic());
         pc = em.find(Flat1.class, 2);

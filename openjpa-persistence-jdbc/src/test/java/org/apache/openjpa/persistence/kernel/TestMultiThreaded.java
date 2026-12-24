@@ -59,23 +59,20 @@ class TestMultiThreaded extends BaseKernelTest {
         OpenJPAEntityManager pm2 = getPM();
         startTx(pm2);
         name = "testMultiThreaded" + Math.random();
-        RuntimeTest1 a = new RuntimeTest1(name,
-            (int) (Math.random() * Integer.MAX_VALUE));
+        RuntimeTest1 a = new RuntimeTest1(name, (int) (Math.random() * Integer.MAX_VALUE));
         pm2.persist(a);
         id = pm2.getObjectId(a);
         endTx(pm2);
 
         Map props = new HashMap();
         props.put("openjpa.Multithreaded", "true");
-        OpenJPAEntityManagerFactory pmf =
-            (OpenJPAEntityManagerFactory) getEmf(props);
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf(props);
         pm = pmf.createEntityManager();
         startTx(pm);
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         try {
             rollbackTx(pm);
             endEm(pm);
@@ -100,16 +97,15 @@ class TestMultiThreaded extends BaseKernelTest {
     @Test
     void queryExecution() {
         mttest(serial, threads, iterations);
-        OpenJPAQuery q = pm.createQuery("select o from RuntimeTest1 o "
-            + "where o.stringField = '" + name + "'");
+        OpenJPAQuery q = pm.createQuery("select o from RuntimeTest1 o " + "where o.stringField = '" + name + "'");
         assertEquals(1, q.getResultList().size());
     }
 
     @Test
     void deletePersistent() {
         mttest(serial, threads, iterations);
-        pm.removeAll(pm.createQuery("select o from RuntimeTest1 o "
-            + "where o.stringField = '" + name + "'").getResultList());
+        pm.removeAll(pm.createQuery("select o from RuntimeTest1 o " + "where o.stringField = '" + name + "'")
+                .getResultList());
     }
 
     @Test
@@ -125,28 +121,24 @@ class TestMultiThreaded extends BaseKernelTest {
     }
 
     @Test
-    void iterateExtent()
-        throws Throwable {
-        if (timeout(120 * 1000)) return;
+    void iterateExtent() throws Throwable {
+        if (timeout(120 * 1000)) {
+            return;
+        }
 
         mttest(serial, threads, iterations);
 
-        assertTrue(pm.getTransaction().isActive(),
-            "Transaction should have been active");
+        assertTrue(pm.getTransaction().isActive(), "Transaction should have been active");
 
         for (int i = 0; i < 3; i++) {
-            pm.persist(new RuntimeTest1("testIterateExtent" + Math.random(),
-                (int) (Math.random() * Integer.MAX_VALUE)));
+            pm.persist(
+                    new RuntimeTest1("testIterateExtent" + Math.random(), (int) (Math.random() * Integer.MAX_VALUE)));
         }
 
-        assertTrue(pm.getTransaction().isActive(),
-            "Transaction should have been active");
+        assertTrue(pm.getTransaction().isActive(), "Transaction should have been active");
 
-        for (Iterator i = pm.createExtent(RuntimeTest1.class, true).iterator();
-            i.hasNext(); i.next())
-            ;
+        for (Iterator i = pm.createExtent(RuntimeTest1.class, true).iterator(); i.hasNext(); i.next()) {}
 
-        assertTrue(pm.getTransaction().isActive(),
-            "Transaction should have been active");
+        assertTrue(pm.getTransaction().isActive(), "Transaction should have been active");
     }
 }

@@ -27,8 +27,7 @@ import java.util.List;
  *
  * @since 3.1
  */
-public abstract class AbstractSerializableListDecorator<E>
-        extends AbstractListDecorator<E> {
+public abstract class AbstractSerializableListDecorator<E> extends AbstractListDecorator<E> {
 
     /** Serialization version */
     private static final long serialVersionUID = 2684959196747496299L;
@@ -43,7 +42,7 @@ public abstract class AbstractSerializableListDecorator<E>
         super(list);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Write the list out using a custom routine.
      *
@@ -67,5 +66,4 @@ public abstract class AbstractSerializableListDecorator<E>
         in.defaultReadObject();
         setCollection((Collection<E>) in.readObject());
     }
-
 }

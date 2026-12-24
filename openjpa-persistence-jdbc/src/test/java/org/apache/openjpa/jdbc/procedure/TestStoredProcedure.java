@@ -49,20 +49,27 @@ class TestStoredProcedure extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.RuntimeUnenhancedClasses", "unsupported",
-              "openjpa.DynamicEnhancementAgent", "false",
-              EntityWithStoredProcedure.class, EntityWithStoredProcedure.Mapping2.class);
+        setUp(
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                EntityWithStoredProcedure.class,
+                EntityWithStoredProcedure.Mapping2.class);
     }
 
     @Test
-    void simple() throws Exception  {
+    void simple() throws Exception {
         Procedures.simpleCalled = false;
 
         EntityManager em = emf.createEntityManager();
         exec(em, "DROP PROCEDURE TESTSIMPLE", true);
-        exec(em, "CREATE PROCEDURE TESTSIMPLE() " +
-                "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                "'" + Procedures.class.getName() + ".simple'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE TESTSIMPLE() " + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                        + "'"
+                        + Procedures.class.getName() + ".simple'",
+                false);
         StoredProcedureQuery procedure = em.createNamedStoredProcedureQuery("EntityWithStoredProcedure.simple");
         assertFalse(procedure.execute());
         em.close();
@@ -70,15 +77,19 @@ class TestStoredProcedure extends SingleEMFTestCase {
     }
 
     @Test
-    void inParams() throws Exception  {
+    void inParams() throws Exception {
         Procedures.inParamsInteger = -1;
         Procedures.inParamsString = null;
 
         EntityManager em = emf.createEntityManager();
         exec(em, "DROP PROCEDURE TESTINS", true);
-        exec(em, "CREATE PROCEDURE TESTINS(SOME_NUMBER INTEGER,SOME_STRING VARCHAR(255)) " +
-                "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                "'" + Procedures.class.getName() + ".inParams'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE TESTINS(SOME_NUMBER INTEGER,SOME_STRING VARCHAR(255)) "
+                        + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                        + "'"
+                        + Procedures.class.getName() + ".inParams'",
+                false);
         StoredProcedureQuery procedure = em.createNamedStoredProcedureQuery("EntityWithStoredProcedure.inParams");
         procedure.setParameter("SOME_NUMBER", 2015);
         procedure.setParameter("SOME_STRING", "openjpa");
@@ -98,12 +109,16 @@ class TestStoredProcedure extends SingleEMFTestCase {
     }
 
     @Test
-    void out() throws Exception  {
+    void out() throws Exception {
         EntityManager em = emf.createEntityManager();
         exec(em, "DROP PROCEDURE XTWO", true);
-        exec(em, "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) " +
-                "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                "'" + Procedures.class.getName() + ".x2'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE XTWO(IN SOME_NUMBER INTEGER,OUT x2 INTEGER) "
+                        + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                        + "'"
+                        + Procedures.class.getName() + ".x2'",
+                false);
         StoredProcedureQuery procedure = em.createNamedStoredProcedureQuery("EntityWithStoredProcedure.x2");
         procedure.setParameter("SOME_NUMBER", 5);
         assertFalse(procedure.execute());
@@ -116,12 +131,15 @@ class TestStoredProcedure extends SingleEMFTestCase {
     }
 
     @Test
-    void inOut() throws Exception  {
+    void inOut() throws Exception {
         EntityManager em = emf.createEntityManager();
         exec(em, "DROP PROCEDURE XINOUT", true);
-        exec(em, "CREATE PROCEDURE XINOUT(INOUT P INTEGER) " +
-                "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME " +
-                "'" + Procedures.class.getName() + ".inout'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE XINOUT(INOUT P INTEGER) " + "PARAMETER STYLE JAVA LANGUAGE JAVA EXTERNAL NAME "
+                        + "'"
+                        + Procedures.class.getName() + ".inout'",
+                false);
         StoredProcedureQuery procedure = em.createNamedStoredProcedureQuery("EntityWithStoredProcedure.inout");
         procedure.setParameter("P", 5);
         assertFalse(procedure.execute());
@@ -146,9 +164,13 @@ class TestStoredProcedure extends SingleEMFTestCase {
         }
 
         exec(em, "DROP PROCEDURE MAPPING", true);
-        exec(em, "CREATE PROCEDURE MAPPING() " +
-                "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 2 EXTERNAL NAME " +
-                "'" + Procedures.class.getName() + ".mapping'", false);
+        exec(
+                em,
+                "CREATE PROCEDURE MAPPING() "
+                        + "PARAMETER STYLE JAVA LANGUAGE JAVA DYNAMIC RESULT SETS 2 EXTERNAL NAME "
+                        + "'"
+                        + Procedures.class.getName() + ".mapping'",
+                false);
         StoredProcedureQuery procedure = em.createNamedStoredProcedureQuery("EntityWithStoredProcedure.mapping");
         assertTrue(procedure.execute());
         final Iterator r1 = procedure.getResultList().iterator();

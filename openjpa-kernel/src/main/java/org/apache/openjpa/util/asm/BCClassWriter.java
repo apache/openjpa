@@ -36,8 +36,7 @@ public class BCClassWriter extends ClassWriter {
         try {
             class1 = _loader.loadClass(type1.replace('/', '.'));
             class2 = _loader.loadClass(type2.replace('/', '.'));
-        }
-        catch (ClassNotFoundException ex) {
+        } catch (ClassNotFoundException ex) {
             throw new RuntimeException(ex);
         }
         if (class1.isAssignableFrom(class2)) {

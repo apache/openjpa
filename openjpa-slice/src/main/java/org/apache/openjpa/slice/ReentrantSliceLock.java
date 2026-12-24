@@ -29,8 +29,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class ReentrantSliceLock extends ReentrantLock {
     private static final long serialVersionUID = 1L;
 
-    public ReentrantSliceLock() {
-    }
+    public ReentrantSliceLock() {}
 
     public ReentrantSliceLock(boolean fair) {
         super(fair);
@@ -41,8 +40,9 @@ public class ReentrantSliceLock extends ReentrantLock {
      */
     @Override
     public void lock() {
-        if (Thread.currentThread() instanceof SliceThread)
+        if (Thread.currentThread() instanceof SliceThread) {
             return;
+        }
         super.lock();
     }
 
@@ -51,8 +51,9 @@ public class ReentrantSliceLock extends ReentrantLock {
      */
     @Override
     public void unlock() {
-        if (Thread.currentThread() instanceof SliceThread)
+        if (Thread.currentThread() instanceof SliceThread) {
             return;
+        }
         super.unlock();
     }
 }

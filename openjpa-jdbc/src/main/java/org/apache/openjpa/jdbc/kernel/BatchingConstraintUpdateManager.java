@@ -40,15 +40,12 @@ import org.apache.openjpa.util.OpenJPAException;
  * }</P>
  * @author Teresa Kan
  */
-
 public class BatchingConstraintUpdateManager extends ConstraintUpdateManager {
 
     @Override
-    protected PreparedStatementManager newPreparedStatementManager(
-        JDBCStore store, Connection conn) {
+    protected PreparedStatementManager newPreparedStatementManager(JDBCStore store, Connection conn) {
         int batchLimit = dict.getBatchLimit();
-        return new BatchingPreparedStatementManagerImpl(store, conn,
-            batchLimit);
+        return new BatchingPreparedStatementManagerImpl(store, conn, batchLimit);
     }
 
     /*
@@ -56,11 +53,9 @@ public class BatchingConstraintUpdateManager extends ConstraintUpdateManager {
      * PreparedStatementManager.
      */
     @Override
-    protected Collection flush(RowManager rowMgr,
-        PreparedStatementManager psMgr, Collection exceps) {
+    protected Collection flush(RowManager rowMgr, PreparedStatementManager psMgr, Collection exceps) {
         exceps = super.flush(rowMgr, psMgr, exceps);
-        BatchingPreparedStatementManagerImpl bPsMgr =
-            (BatchingPreparedStatementManagerImpl) psMgr;
+        BatchingPreparedStatementManagerImpl bPsMgr = (BatchingPreparedStatementManagerImpl) psMgr;
         try {
             bPsMgr.flushBatch();
         } catch (SQLException se) {

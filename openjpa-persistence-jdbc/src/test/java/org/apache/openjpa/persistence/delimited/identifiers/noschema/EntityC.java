@@ -36,37 +36,37 @@ import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="\"nsentity c\"")
-@SecondaryTable(name="\"nssec join table\"",
-    pkJoinColumns=@PrimaryKeyJoinColumn(name="\"nsentity c\"",
-        referencedColumnName="\"nsc id\""))
+@Table(name = "\"nsentity c\"")
+@SecondaryTable(
+        name = "\"nssec join table\"",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "\"nsentity c\"", referencedColumnName = "\"nsc id\""))
 public class EntityC {
     @Id
-    @Column(name="\"nsc id\"")
+    @Column(name = "\"nsc id\"")
     private int id;
+
     private String name;
 
-    @Column(table="\"nssec join table\"")
+    @Column(table = "\"nssec join table\"")
     private String secName;
 
     @ManyToMany
-    @JoinTable(name="\"nsc d\"")
+    @JoinTable(name = "\"nsc d\"")
     private Collection<EntityD> entityDs = new HashSet<>();
 
     @OneToOne
-    @JoinColumn(name="\"nsentd2 id\"", referencedColumnName="\"nsentityD2 id\"")
+    @JoinColumn(name = "\"nsentd2 id\"", referencedColumnName = "\"nsentityD2 id\"")
     private EntityD2 entityD2;
 
     @ManyToMany
-    @JoinTable(name="\"nsm ndjtab\"")
-    @MapKeyJoinColumn(name="nsmap_ed3", referencedColumnName="\"nsentityD3 id\"")
-    Map<EntityD3,EntityD4> map = new HashMap<>();
+    @JoinTable(name = "\"nsm ndjtab\"")
+    @MapKeyJoinColumn(name = "nsmap_ed3", referencedColumnName = "\"nsentityD3 id\"")
+    Map<EntityD3, EntityD4> map = new HashMap<>();
 
     @ManyToMany
-    @JoinTable(name="\"nsm2 ndjtbl\"")
-    @MapKeyJoinColumn(name="\"nsmap ed4\"",
-        referencedColumnName="\"nsentityD4 id\"")
-    Map<EntityD4,EntityD3> map2 = new HashMap<>();
+    @JoinTable(name = "\"nsm2 ndjtbl\"")
+    @MapKeyJoinColumn(name = "\"nsmap ed4\"", referencedColumnName = "\"nsentityD4 id\"")
+    Map<EntityD4, EntityD3> map2 = new HashMap<>();
 
     public EntityC() {}
 

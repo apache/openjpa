@@ -25,11 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class IndexExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public IndexExpression(Expression op) {
-		super(op, UnaryFunctionalOperator.INDEX);
-	}
-
+        super(op, UnaryFunctionalOperator.INDEX);
+    }
 }

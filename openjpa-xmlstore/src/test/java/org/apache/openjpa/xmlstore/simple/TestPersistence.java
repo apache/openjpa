@@ -50,17 +50,14 @@ class TestPersistence extends AbstractPersistenceTestCase {
         // delete previous DB
         Path dbDir = Paths.get("target/openjpa-xmlstore-db");
         if (dbDir.toFile().exists()) {
-            Files.walk(dbDir)
-                    .map(Path::toFile)
-                    .forEach(File::delete);
+            Files.walk(dbDir).map(Path::toFile).forEach(File::delete);
         }
     }
 
     @Test
     void createEntityManager() {
-        OpenJPAEntityManagerFactorySPI emf = createNamedOpenJPAEMF(
-                "xmlstore-simple",
-                "META-INF/persistence.xml", Map.of());
+        OpenJPAEntityManagerFactorySPI emf =
+                createNamedOpenJPAEMF("xmlstore-simple", "META-INF/persistence.xml", Map.of());
         try {
             EntityManager em = emf.createEntityManager();
 
@@ -84,9 +81,7 @@ class TestPersistence extends AbstractPersistenceTestCase {
     @Test
     void query() {
         OpenJPAEntityManagerFactorySPI emf = createNamedOpenJPAEMF(
-                "xmlstore-simple",
-                "META-INF/persistence.xml",
-                getPropertiesMap(CLEAR_TABLES, AllFieldTypes.class));
+                "xmlstore-simple", "META-INF/persistence.xml", getPropertiesMap(CLEAR_TABLES, AllFieldTypes.class));
         try {
             EntityManager em = emf.createEntityManager();
             em.getTransaction().begin();
@@ -99,33 +94,47 @@ class TestPersistence extends AbstractPersistenceTestCase {
 
             em = emf.createEntityManager();
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery
-                ("select x from AllFieldTypes x where x.stringField = 'foo'").
-                getResultList().size());
-            assertEquals(1, em.createQuery
-                    ("select x from AllFieldTypes x where LEFT(x.stringField, 2) = 'fo'").
-                    getResultList().size());
-            assertEquals(1, em.createQuery
-                    ("select x from AllFieldTypes x where RIGHT(x.stringField, 2) = 'oo'").
-                    getResultList().size());
-            assertEquals(1, em.createQuery
-                    ("select x from AllFieldTypes x where REPLACE(x.stringField, 'o', 'oo') = 'foooo'").
-                    getResultList().size());
-            assertEquals(0, em.createQuery
-                ("select x from AllFieldTypes x where x.stringField = 'bar'").
-                getResultList().size());
-            assertEquals(1, em.createQuery
-                ("select x from AllFieldTypes x where x.intField >= 10").
-                getResultList().size());
+            assertEquals(
+                    1,
+                    em.createQuery("select x from AllFieldTypes x where x.stringField = 'foo'")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("select x from AllFieldTypes x where LEFT(x.stringField, 2) = 'fo'")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("select x from AllFieldTypes x where RIGHT(x.stringField, 2) = 'oo'")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("select x from AllFieldTypes x where REPLACE(x.stringField, 'o', 'oo') = 'foooo'")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    0,
+                    em.createQuery("select x from AllFieldTypes x where x.stringField = 'bar'")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery("select x from AllFieldTypes x where x.intField >= 10")
+                            .getResultList()
+                            .size());
             em.getTransaction().rollback();
 
             em.getTransaction().begin();
-            aft = em.createQuery("SELECT x FROM AllFieldTypes AS x where x.stringField = 'foo'", AllFieldTypes.class).getSingleResult();
+            aft = em.createQuery("SELECT x FROM AllFieldTypes AS x where x.stringField = 'foo'", AllFieldTypes.class)
+                    .getSingleResult();
             aft.setStringField("34");
             aft.setIntField(34);
-            Date dt = java.util.Date.from(LocalDate.of(1969, 7, 20).atStartOfDay()
-                      .atZone(ZoneId.systemDefault())
-                      .toInstant());
+            Date dt = java.util.Date.from(LocalDate.of(1969, 7, 20)
+                    .atStartOfDay()
+                    .atZone(ZoneId.systemDefault())
+                    .toInstant());
             aft.setDateField(dt);
             em.persist(aft);
             em.getTransaction().commit();
@@ -133,15 +142,20 @@ class TestPersistence extends AbstractPersistenceTestCase {
 
             em = emf.createEntityManager();
             em.getTransaction().begin();
-            assertEquals(1,
+            assertEquals(
+                    1,
                     em.createQuery("select x from AllFieldTypes x where CAST(x.stringField AS INTEGER) = x.intField")
-                    .getResultList().size());
-            assertEquals(1,
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
                     em.createQuery("select x from AllFieldTypes x where CAST(x.intField AS STRING) = x.stringField")
-                    .getResultList().size());
-            assertEquals("1969-07-20T00:00:00",
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    "1969-07-20T00:00:00",
                     em.createQuery("select CAST(x.dateField AS STRING) from AllFieldTypes x where x.stringField = '34'")
-                    .getSingleResult());
+                            .getSingleResult());
             em.getTransaction().rollback();
             em.close();
 
@@ -169,17 +183,13 @@ class TestPersistence extends AbstractPersistenceTestCase {
      */
     @Test
     void bulkDeleteWithoutFlush() {
-        assertBulkDelete(Map.of("openjpa.Compatibility",
-                "FlushAfterInMemoryBulkOperation=false"));
+        assertBulkDelete(Map.of("openjpa.Compatibility", "FlushAfterInMemoryBulkOperation=false"));
     }
 
     private void assertBulkDelete(Map<String, String> props) {
-        Map<String, Object> all = new HashMap<>(
-                getPropertiesMap(CLEAR_TABLES, Place.class));
+        Map<String, Object> all = new HashMap<>(getPropertiesMap(CLEAR_TABLES, Place.class));
         all.putAll(props);
-        OpenJPAEntityManagerFactorySPI emf = createNamedOpenJPAEMF(
-                "xmlstore-simple",
-                "META-INF/persistence.xml", all);
+        OpenJPAEntityManagerFactorySPI emf = createNamedOpenJPAEMF("xmlstore-simple", "META-INF/persistence.xml", all);
         try {
             EntityManager em = emf.createEntityManager();
             em.getTransaction().begin();
@@ -189,8 +199,7 @@ class TestPersistence extends AbstractPersistenceTestCase {
             em.getTransaction().commit();
 
             em.getTransaction().begin();
-            assertEquals(1, em.createQuery("delete from Place p")
-                    .executeUpdate());
+            assertEquals(1, em.createQuery("delete from Place p").executeUpdate());
             em.getTransaction().commit();
             em.close();
 
@@ -205,9 +214,7 @@ class TestPersistence extends AbstractPersistenceTestCase {
     @Test
     void newDeleteNew() {
         OpenJPAEntityManagerFactorySPI emf = createNamedOpenJPAEMF(
-                "xmlstore-simple",
-                "META-INF/persistence.xml",
-                getPropertiesMap(CLEAR_TABLES, Place.class));
+                "xmlstore-simple", "META-INF/persistence.xml", getPropertiesMap(CLEAR_TABLES, Place.class));
         try {
             EntityManager em = emf.createEntityManager();
 

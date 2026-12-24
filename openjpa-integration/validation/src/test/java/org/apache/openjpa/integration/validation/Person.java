@@ -32,8 +32,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
-@Entity(name="VPerson")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Entity(name = "VPerson")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class Person implements IPerson, Serializable {
     @Transient
     private static final long serialVersionUID = 1L;
@@ -43,20 +43,23 @@ public class Person implements IPerson, Serializable {
     private long id;
 
     @Basic
-    @Pattern(regexp = "^[A-Z0-9-]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain alphanumeric characters")
-    private String firstName;   // @NotNull is on IPerson getter
+    @Pattern(
+            regexp = "^[A-Z0-9-]+$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain alphanumeric characters")
+    private String firstName; // @NotNull is on IPerson getter
 
     @Basic
-    @Pattern(regexp = "^[A-Z0-9-]+$", flags = Pattern.Flag.CASE_INSENSITIVE,
-        message = "can only contain alphanumeric characters")
-    private String lastName;    // @NotNull is on IPerson getter
+    @Pattern(
+            regexp = "^[A-Z0-9-]+$",
+            flags = Pattern.Flag.CASE_INSENSITIVE,
+            message = "can only contain alphanumeric characters")
+    private String lastName; // @NotNull is on IPerson getter
 
     @OneToOne
     @NotNull
     @Valid
     private Address homeAddress;
-
 
     @Override
     public void setFirstName(String firstName) {
@@ -68,7 +71,6 @@ public class Person implements IPerson, Serializable {
         return this.firstName;
     }
 
-
     @Override
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -78,7 +80,6 @@ public class Person implements IPerson, Serializable {
     public String getLastName() {
         return this.lastName;
     }
-
 
     @Override
     public void setHomeAddress(IAddress homeAddress) {
@@ -90,7 +91,6 @@ public class Person implements IPerson, Serializable {
         return this.homeAddress;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -98,5 +98,4 @@ public class Person implements IPerson, Serializable {
     public long getId() {
         return this.id;
     }
-
 }

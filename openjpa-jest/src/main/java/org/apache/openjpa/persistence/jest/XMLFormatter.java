@@ -64,6 +64,7 @@ import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.MapAttribute;
 import jakarta.persistence.metamodel.Metamodel;
 import jakarta.persistence.metamodel.PluralAttribute;
+
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -99,9 +100,9 @@ import org.w3c.dom.Element;
  *
  */
 public class XMLFormatter implements ObjectFormatter<Document> {
-    public static final  Schema          _xsd;
+    public static final Schema _xsd;
     private static final DocumentBuilder _builder;
-    private static final Transformer     _transformer;
+    private static final Transformer _transformer;
     private static final String EMPTY_TEXT = " ";
     protected static Localizer _loc = Localizer.forPackage(XMLFormatter.class);
 
@@ -113,11 +114,11 @@ public class XMLFormatter implements ObjectFormatter<Document> {
             InputStream xsd = XMLFormatter.class.getResourceAsStream(JEST_INSTANCE_XSD);
             _xsd = factory.newSchema(new StreamSource(xsd));
 
-            _transformer.setOutputProperty(OutputKeys.METHOD,     "xml");
+            _transformer.setOutputProperty(OutputKeys.METHOD, "xml");
             _transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
-            _transformer.setOutputProperty(OutputKeys.INDENT,     "yes");
+            _transformer.setOutputProperty(OutputKeys.INDENT, "yes");
             _transformer.setOutputProperty(OutputKeys.STANDALONE, "no");
-            _transformer.setOutputProperty(OutputKeys.ENCODING,   "UTF-8");
+            _transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
             _transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -172,20 +173,27 @@ public class XMLFormatter implements ObjectFormatter<Document> {
         Element root = doc.createElement(rootTag);
         doc.appendChild(root);
         String[] nvpairs = new String[] {
-                "xmlns:xsi",                     XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI,
-//                "xsi:noNamespaceSchemaLocation", JEST_INSTANCE_XSD,
-                ATTR_VERSION,                       "1.0",
+            "xmlns:xsi",
+            XMLConstants.W3C_XML_SCHEMA_INSTANCE_NS_URI,
+            //                "xsi:noNamespaceSchemaLocation", JEST_INSTANCE_XSD,
+            ATTR_VERSION,
+            "1.0",
         };
         for (int i = 0; i < nvpairs.length; i += 2) {
-            root.setAttribute(nvpairs[i], nvpairs[i+1]);
+            root.setAttribute(nvpairs[i], nvpairs[i + 1]);
         }
         return root;
     }
 
-
     @Override
-    public Document writeOut(Collection<OpenJPAStateManager> objs, Metamodel model, String title, String desc,
-        String uri, OutputStream out) throws IOException {
+    public Document writeOut(
+            Collection<OpenJPAStateManager> objs,
+            Metamodel model,
+            String title,
+            String desc,
+            String uri,
+            OutputStream out)
+            throws IOException {
         Document doc = encode(objs, model);
         decorate(doc, title, desc, uri);
         write(doc, out);
@@ -194,7 +202,7 @@ public class XMLFormatter implements ObjectFormatter<Document> {
 
     @Override
     public Document writeOut(Metamodel model, String title, String desc, String uri, OutputStream out)
-        throws IOException {
+            throws IOException {
         Document doc = encode(model);
         decorate(doc, title, desc, uri);
         write(doc, out);
@@ -203,7 +211,7 @@ public class XMLFormatter implements ObjectFormatter<Document> {
 
     Document decorate(Document doc, String title, String desc, String uri) {
         Element root = doc.getDocumentElement();
-        Element instance = (Element)root.getElementsByTagName(ELEMENT_INSTANCE).item(0);
+        Element instance = (Element) root.getElementsByTagName(ELEMENT_INSTANCE).item(0);
         Element uriElement = doc.createElement(ELEMENT_URI);
         uriElement.setTextContent(uri == null ? NULL_VALUE : uri);
         Element descElement = doc.createElement(ELEMENT_DESCRIPTION);
@@ -239,13 +247,15 @@ public class XMLFormatter implements ObjectFormatter<Document> {
      *
      * @return the new element. The element has been appended as a child to the given parent in this method.
      */
-    private Element encodeManagedInstance(final OpenJPAStateManager sm, final Element parent,
-         boolean isRef, Metamodel model) {
-        if (parent == null)
+    private Element encodeManagedInstance(
+            final OpenJPAStateManager sm, final Element parent, boolean isRef, Metamodel model) {
+        if (parent == null) {
             throw new InternalException(_loc.get("format-xml-null-parent"));
+        }
         Document doc = parent.getOwnerDocument();
-        if (doc == null)
+        if (doc == null) {
             throw new InternalException(_loc.get("format-xml-null-doc"));
+        }
 
         if (sm == null || isRef) {
             return encodeRef(parent, sm);
@@ -255,13 +265,14 @@ public class XMLFormatter implements ObjectFormatter<Document> {
         root.setAttribute(ATTR_ID, ior(sm));
         Element child = null;
         BitSet loaded = sm.getLoaded();
-        StoreContext ctx = (StoreContext)sm.getGenericContext();
+        StoreContext ctx = (StoreContext) sm.getGenericContext();
         List<Attribute<?, ?>> attrs = MetamodelHelper.getAttributesInOrder(sm.getMetaData(), model);
         for (int i = 0; i < attrs.size(); child = null, i++) {
             Members.Member<?, ?> attr = (Members.Member<?, ?>) attrs.get(i);
             FieldMetaData fmd = attr.fmd;
-            if (!loaded.get(fmd.getIndex()))
+            if (!loaded.get(fmd.getIndex())) {
                 continue;
+            }
             String tag = MetamodelHelper.getTagByAttributeType(attr);
             Object value = sm.fetch(fmd.getIndex());
             switch (fmd.getDeclaredTypeCode()) {
@@ -292,14 +303,14 @@ public class XMLFormatter implements ObjectFormatter<Document> {
                 case JavaTypes.LOCALE:
                 case JavaTypes.STRING:
                 case JavaTypes.ENUM:
-                child = doc.createElement(tag);
-                child.setAttribute(ATTR_NAME, fmd.getName());
-                if (value == null) {
-                    encodeNull(child);
-                } else {
-                    encodeBasic(child, value, fmd.getDeclaredType());
-                }
-                break;
+                    child = doc.createElement(tag);
+                    child.setAttribute(ATTR_NAME, fmd.getName());
+                    if (value == null) {
+                        encodeNull(child);
+                    } else {
+                        encodeBasic(child, value, fmd.getDeclaredType());
+                    }
+                    break;
 
                 case JavaTypes.OID:
                     child = doc.createElement(ELEMENT_REF);
@@ -320,7 +331,7 @@ public class XMLFormatter implements ObjectFormatter<Document> {
                     break;
 
                 case JavaTypes.ARRAY:
-                    Object[] values = (Object[])value;
+                    Object[] values = (Object[]) value;
                     value = Arrays.asList(values);
                 // no break;
                 case JavaTypes.COLLECTION:
@@ -332,7 +343,7 @@ public class XMLFormatter implements ObjectFormatter<Document> {
                         encodeNull(child);
                         break;
                     }
-                    Collection<?> members = (Collection<?>)value;
+                    Collection<?> members = (Collection<?>) value;
                     boolean basic = fmd.getElement().getTypeMetaData() == null;
                     for (Object o : members) {
                         Element member = doc.createElement(ELEMENT_MEMBER);
@@ -358,10 +369,10 @@ public class XMLFormatter implements ObjectFormatter<Document> {
                         encodeNull(child);
                         break;
                     }
-                    Set<Map.Entry<?,?>> entries = ((Map)value).entrySet();
-                    boolean basicKey   = fmd.getElement().getTypeMetaData() == null;
+                    Set<Map.Entry<?, ?>> entries = ((Map) value).entrySet();
+                    boolean basicKey = fmd.getElement().getTypeMetaData() == null;
                     boolean basicValue = fmd.getValue().getTypeMetaData() == null;
-                    for (Map.Entry<?,?> e : entries) {
+                    for (Map.Entry<?, ?> e : entries) {
                         Element entry = doc.createElement(ELEMENT_ENTRY);
                         Element entryKey = doc.createElement(ELEMENT_ENTRY_KEY);
                         Element entryValue = doc.createElement(ELEMENT_ENTRY_VALUE);
@@ -381,7 +392,8 @@ public class XMLFormatter implements ObjectFormatter<Document> {
                             encodeNull(entryValue);
                         } else {
                             if (basicValue) {
-                                encodeBasic(entryValue, e.getValue(), e.getValue().getClass());
+                                encodeBasic(
+                                        entryValue, e.getValue(), e.getValue().getClass());
                             } else {
                                 encodeManagedInstance(ctx.getStateManager(e.getValue()), entryValue, true, model);
                             }
@@ -404,9 +416,9 @@ public class XMLFormatter implements ObjectFormatter<Document> {
 
                 case JavaTypes.PC_UNTYPED:
                 case JavaTypes.OBJECT:
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println("Not handled " + fmd.getName() + " of type " + fmd.getDeclaredType());
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
             }
 
             if (child != null) {
@@ -427,14 +439,14 @@ public class XMLFormatter implements ObjectFormatter<Document> {
 
     private Element encodeRef(Element parent, OpenJPAStateManager sm) {
         Element ref = parent.getOwnerDocument().createElement(sm == null ? ELEMENT_NULL_REF : ELEMENT_REF);
-        if (sm != null)
+        if (sm != null) {
             ref.setAttribute(ATTR_ID, ior(sm));
-     // IMPORTANT: for xml transformer not to omit the closing tag, otherwise dojo is confused
+        }
+        // IMPORTANT: for xml transformer not to omit the closing tag, otherwise dojo is confused
         ref.setTextContent(EMPTY_TEXT);
         parent.appendChild(ref);
         return ref;
     }
-
 
     /**
      * Sets the given value element. The <code>type</code> is set to the given runtime type.
@@ -445,13 +457,12 @@ public class XMLFormatter implements ObjectFormatter<Document> {
      */
     private void encodeBasic(Element element, Object obj, Class<?> runtimeType) {
         element.setAttribute(ATTR_TYPE, typeOf(runtimeType));
-        if (obj instanceof Date)
+        if (obj instanceof Date) {
             element.setTextContent(dateFormat.format(obj));
-        else
+        } else {
             element.setTextContent(obj == null ? NULL_VALUE : obj.toString());
+        }
     }
-
-
 
     /**
      * Convert the given stream (either an InutStream or a Reader) to a String
@@ -462,15 +473,15 @@ public class XMLFormatter implements ObjectFormatter<Document> {
     private String streamToString(Object value) {
         Reader reader = null;
         if (value instanceof InputStream) {
-            reader = new BufferedReader(new InputStreamReader((InputStream)value));
+            reader = new BufferedReader(new InputStreamReader((InputStream) value));
         } else if (value instanceof Reader) {
-            reader = (Reader)value;
+            reader = (Reader) value;
         } else {
             throw new RuntimeException();
         }
         CharArrayWriter writer = new CharArrayWriter();
         try {
-            for (int c; (c = reader.read()) != -1;) {
+            for (int c; (c = reader.read()) != -1; ) {
                 writer.write(c);
             }
         } catch (IOException ex) {
@@ -479,14 +490,13 @@ public class XMLFormatter implements ObjectFormatter<Document> {
         return writer.toString();
     }
 
-
     private void encodeManagedType(ManagedType<?> type, Element parent) {
         Document doc = parent.getOwnerDocument();
         Element root = doc.createElement(type.getPersistenceType().toString().toLowerCase(Locale.ROOT));
         parent.appendChild(root);
         root.setAttribute(ATTR_NAME, type.getJavaType().getSimpleName());
-        List<Attribute<?,?>> attributes = MetamodelHelper.getAttributesInOrder(type);
-        for (Attribute<?,?> a : attributes) {
+        List<Attribute<?, ?>> attributes = MetamodelHelper.getAttributesInOrder(type);
+        for (Attribute<?, ?> a : attributes) {
             String tag = MetamodelHelper.getTagByAttributeType(a);
 
             Element child = doc.createElement(tag);
@@ -494,10 +504,10 @@ public class XMLFormatter implements ObjectFormatter<Document> {
             child.setAttribute(ATTR_TYPE, typeOf(a.getJavaType()));
             if (a instanceof PluralAttribute) {
                 if (a instanceof MapAttribute) {
-                    child.setAttribute(ATTR_KEY_TYPE,   typeOf(((MapAttribute)a).getKeyJavaType()));
-                    child.setAttribute(ATTR_VALUE_TYPE, typeOf(((MapAttribute)a).getBindableJavaType()));
+                    child.setAttribute(ATTR_KEY_TYPE, typeOf(((MapAttribute) a).getKeyJavaType()));
+                    child.setAttribute(ATTR_VALUE_TYPE, typeOf(((MapAttribute) a).getBindableJavaType()));
                 } else {
-                    child.setAttribute(ATTR_MEMBER_TYPE, typeOf(((PluralAttribute)a).getBindableJavaType()));
+                    child.setAttribute(ATTR_MEMBER_TYPE, typeOf(((PluralAttribute) a).getBindableJavaType()));
                 }
             }
             child.setTextContent(a.getName());
@@ -526,8 +536,9 @@ public class XMLFormatter implements ObjectFormatter<Document> {
     }
 
     String typeOf(ValueMetaData vm) {
-        if (vm.getTypeMetaData() == null)
+        if (vm.getTypeMetaData() == null) {
             return typeOf(vm.getType());
+        }
         return typeOf(vm.getTypeMetaData());
     }
 

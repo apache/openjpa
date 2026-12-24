@@ -42,9 +42,10 @@ public class TupleImpl implements Tuple {
     private final TupleFactory factory;
     private final Object[] values;
     public static Method PUT;
+
     static {
         try {
-            PUT = TupleImpl.class.getMethod("put", new Class[]{Integer.class, Object.class});
+            PUT = TupleImpl.class.getMethod("put", new Class[] {Integer.class, Object.class});
         } catch (Exception e) {
         }
     }
@@ -60,7 +61,7 @@ public class TupleImpl implements Tuple {
     @Override
     public <X> X get(TupleElement<X> tupleElement) {
         int i = factory.getIndex(tupleElement);
-        return assertAndConvertType(""+i, values[i], tupleElement.getJavaType());
+        return assertAndConvertType("" + i, values[i], tupleElement.getJavaType());
     }
 
     @Override
@@ -77,10 +78,11 @@ public class TupleImpl implements Tuple {
     @Override
     public <X> X get(int i, Class<X> type) {
         if (i >= values.length || i < 0) {
-            throw new IllegalArgumentException(_loc.get("tuple-exceeded-size", i, values.length).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("tuple-exceeded-size", i, values.length).getMessage());
         }
         Object val = values[i];
-        return assertAndConvertType(""+i, val, type);
+        return assertAndConvertType("" + i, val, type);
     }
 
     @Override
@@ -118,8 +120,10 @@ public class TupleImpl implements Tuple {
                 return (X) Filters.convert(value, type);
             }
         } catch (Exception e) {
-            throw new IllegalArgumentException(_loc.get("tuple-element-wrong-type", new Object[]{id, value,
-                value.getClass().getName(), type.getName()}).getMessage());
+            throw new IllegalArgumentException(_loc.get(
+                            "tuple-element-wrong-type",
+                            new Object[] {id, value, value.getClass().getName(), type.getName()})
+                    .getMessage());
         }
     }
 }

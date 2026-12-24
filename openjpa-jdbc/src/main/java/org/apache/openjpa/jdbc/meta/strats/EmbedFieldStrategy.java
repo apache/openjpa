@@ -35,7 +35,6 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Locale;
 
-import org.apache.openjpa.enhance.ManagedInstanceProvider;
 import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.enhance.RecordPersistenceCapable;
 import org.apache.openjpa.enhance.StateManager;
@@ -80,33 +79,28 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class EmbedFieldStrategy
-    extends AbstractFieldStrategy
-    implements Embeddable {
+public class EmbedFieldStrategy extends AbstractFieldStrategy implements Embeddable {
 
-    
     private static final long serialVersionUID = 1L;
     private static final int INSERT = 0;
     private static final int UPDATE = 1;
     private static final int DELETE = 2;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (EmbedFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(EmbedFieldStrategy.class);
 
     private boolean _synthetic = false;
 
     @Override
     public void map(boolean adapt) {
-        if (field.getEmbeddedMetaData() == null)
+        if (field.getEmbeddedMetaData() == null) {
             throw new MetaDataException(_loc.get("not-embed", field));
+        }
         assertNotMappedBy();
 
         // map join key (if any)
         field.mapJoin(adapt, false);
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
-        field.getElementMapping().getValueInfo().assertNoSchemaComponents
-            (field.getElement(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
+        field.getElementMapping().getValueInfo().assertNoSchemaComponents(field.getElement(), !adapt);
 
         ValueMappingInfo vinfo = field.getValueInfo();
         vinfo.assertNoJoin(field, true);
@@ -125,10 +119,8 @@ public class EmbedFieldStrategy
             // resolve so strategies and column types are correct.
             ClassMapping embMapping = field.getEmbeddedMapping();
             if (embMapping != null) {
-                for (java.util.Map.Entry<String, Class> entry
-                        : embConvs.entrySet()) {
-                    FieldMapping embField =
-                        embMapping.getFieldMapping(entry.getKey());
+                for (java.util.Map.Entry<String, Class> entry : embConvs.entrySet()) {
+                    FieldMapping embField = embMapping.getFieldMapping(entry.getKey());
                     if (embField == null) {
                         continue;
                     }
@@ -141,13 +133,11 @@ public class EmbedFieldStrategy
             }
             field.getValueMapping().resolve(MetaDataModes.MODE_MAPPING);
         } else {
-            field.getValueMapping().resolve(
-                MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
+            field.getValueMapping().resolve(MetaDataModes.MODE_META | MetaDataModes.MODE_MAPPING);
         }
-        Column col = vinfo.getNullIndicatorColumn(field, field.getName(),
-            field.getTable(), adapt);
+        Column col = vinfo.getNullIndicatorColumn(field, field.getName(), field.getTable(), adapt);
         if (col != null) {
-            field.setColumns(new Column[]{ col });
+            field.setColumns(new Column[] {col});
             field.setColumnIO(vinfo.getColumnIO());
         }
 
@@ -157,34 +147,34 @@ public class EmbedFieldStrategy
     @Override
     public void initialize() {
         Column[] cols = field.getColumns();
-        if (cols.length != 1)
+        if (cols.length != 1) {
             _synthetic = false;
-        else {
+        } else {
             // do any of the embedded field mappings use this column?
             // if not, consider it synthetic
             Column col = cols[0];
             boolean found = false;
-            FieldMapping[] fields = field.getEmbeddedMapping().
-                getFieldMappings();
+            FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
             for (int i = 0; !found && i < fields.length; i++) {
                 cols = fields[i].getColumns();
-                for (Column column : cols)
-                    if (column.equals(col))
+                for (Column column : cols) {
+                    if (column.equals(col)) {
                         found = true;
+                    }
+                }
             }
             _synthetic = !found;
         }
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         Row row = field.getRow(sm, store, rm, Row.ACTION_INSERT);
-        if (row == null)
+        if (row == null) {
             return;
+        }
 
-        OpenJPAStateManager em = store.getContext().getStateManager
-            (sm.fetchObject(field.getIndex()));
+        OpenJPAStateManager em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
         insert(sm, em, store, rm, row);
     }
 
@@ -196,33 +186,34 @@ public class EmbedFieldStrategy
      * @param rm the row manager
      * @param row expected row for this embedded value
      */
-    public void insert(OpenJPAStateManager owner, OpenJPAStateManager sm,
-        JDBCStore store, RowManager rm, Row row)
-        throws SQLException {
+    public void insert(OpenJPAStateManager owner, OpenJPAStateManager sm, JDBCStore store, RowManager rm, Row row)
+            throws SQLException {
         OpenJPAStateManager em = sm;
-        if (em == null)
+        if (em == null) {
             em = new NullEmbeddedStateManager(owner, field);
+        }
         rm = new EmbeddedRowManager(rm, row);
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (FieldMapping fieldMapping : fields)
-            if (!Boolean.TRUE.equals(fieldMapping.isCustomInsert(em, store)))
-                if (!fieldMapping.isPrimaryKey())
+        for (FieldMapping fieldMapping : fields) {
+            if (!Boolean.TRUE.equals(fieldMapping.isCustomInsert(em, store))) {
+                if (!fieldMapping.isPrimaryKey()) {
                     fieldMapping.insert(em, store, rm);
+                }
+            }
+        }
 
-        if (field.getColumnIO().isInsertable(0, true))
+        if (field.getColumnIO().isInsertable(0, true)) {
             setNullIndicatorColumn(sm, row);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        OpenJPAStateManager em = store.getContext().getStateManager
-            (sm.fetchObject(field.getIndex()));
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        OpenJPAStateManager em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
         boolean newVal = em == null || em.getPCState() == PCState.ECOPY;
 
         Row row = null;
-        if (newVal && field.getJoinForeignKey() != null
-            && field.isJoinOuter()) {
+        if (newVal && field.getJoinForeignKey() != null && field.isJoinOuter()) {
             // if our record is in an outer-joined related table and we're not
             // updating an existing value, delete the old one
             Row del = rm.getRow(field.getTable(), Row.ACTION_DELETE, sm, true);
@@ -230,17 +221,19 @@ public class EmbedFieldStrategy
             delete(sm, null, store, rm, del);
 
             // insert the new value
-            row = rm.getRow(field.getTable(), Row.ACTION_INSERT, sm,
-                em != null);
-        } else
+            row = rm.getRow(field.getTable(), Row.ACTION_INSERT, sm, em != null);
+        } else {
             row = rm.getRow(field.getTable(), Row.ACTION_UPDATE, sm, true);
-        if (row == null)
+        }
+        if (row == null) {
             return;
+        }
 
-        if (row.getAction() == Row.ACTION_INSERT)
+        if (row.getAction() == Row.ACTION_INSERT) {
             insert(sm, em, store, rm, row);
-        else
+        } else {
             update(sm, em, store, rm, row);
+        }
     }
 
     /**
@@ -251,31 +244,33 @@ public class EmbedFieldStrategy
      * @param rm the row manager
      * @param row expected row for this embedded value
      */
-    public void update(OpenJPAStateManager owner, OpenJPAStateManager sm,
-        JDBCStore store, RowManager rm, Row row)
-        throws SQLException {
+    public void update(OpenJPAStateManager owner, OpenJPAStateManager sm, JDBCStore store, RowManager rm, Row row)
+            throws SQLException {
         OpenJPAStateManager em = sm;
-        if (em == null)
+        if (em == null) {
             em = new NullEmbeddedStateManager(owner, field);
+        }
         rm = new EmbeddedRowManager(rm, row);
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (int i = 0; i < fields.length; i++)
+        for (int i = 0; i < fields.length; i++) {
             if (em.getDirty().get(i)
-                && !em.getFlushed().get(i)
-                && !Boolean.TRUE.equals(fields[i].isCustomUpdate(em, store)))
+                    && !em.getFlushed().get(i)
+                    && !Boolean.TRUE.equals(fields[i].isCustomUpdate(em, store))) {
                 fields[i].update(em, store, rm);
+            }
+        }
 
-        if (field.getColumnIO().isUpdatable(0, true))
+        if (field.getColumnIO().isUpdatable(0, true)) {
             setNullIndicatorColumn(sm, row);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         OpenJPAStateManager em = null;
-        if (sm.getLoaded().get(field.getIndex()))
-            em = store.getContext().getStateManager(sm.fetchObject
-                (field.getIndex()));
+        if (sm.getLoaded().get(field.getIndex())) {
+            em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
+        }
         Row row = field.getRow(sm, store, rm, Row.ACTION_DELETE);
         delete(sm, em, store, rm, row);
     }
@@ -288,69 +283,70 @@ public class EmbedFieldStrategy
      * @param rm the row manager
      * @param row expected row for this embedded value
      */
-    public void delete(OpenJPAStateManager owner, OpenJPAStateManager sm,
-        JDBCStore store, RowManager rm, Row row)
-        throws SQLException {
+    public void delete(OpenJPAStateManager owner, OpenJPAStateManager sm, JDBCStore store, RowManager rm, Row row)
+            throws SQLException {
         rm = new EmbeddedRowManager(rm, row);
-        if (sm == null)
+        if (sm == null) {
             sm = new NullEmbeddedStateManager(owner, field);
+        }
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (FieldMapping fieldMapping : fields)
-            if (!Boolean.TRUE.equals(fieldMapping.isCustomDelete(sm, store)))
+        for (FieldMapping fieldMapping : fields) {
+            if (!Boolean.TRUE.equals(fieldMapping.isCustomDelete(sm, store))) {
                 fieldMapping.delete(sm, store, rm);
+            }
+        }
     }
 
     /**
      * Set the proper null indicator value into the given row.
      */
-    private void setNullIndicatorColumn(OpenJPAStateManager sm, Row row)
-        throws SQLException {
-        if (!_synthetic)
+    private void setNullIndicatorColumn(OpenJPAStateManager sm, Row row) throws SQLException {
+        if (!_synthetic) {
             return;
+        }
 
         Column col = field.getColumns()[0];
-        Object val = ((EmbeddedClassStrategy) field.getEmbeddedMapping().
-            getStrategy()).getNullIndicatorValue(sm);
-        if (val == null)
+        Object val = ((EmbeddedClassStrategy) field.getEmbeddedMapping().getStrategy()).getNullIndicatorValue(sm);
+        if (val == null) {
             row.setNull(col, true);
-        else
+        } else {
             row.setObject(col, val);
+        }
     }
 
     @Override
     public Boolean isCustomInsert(OpenJPAStateManager sm, JDBCStore store) {
-        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject
-            (field.getIndex()));
+        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject(field.getIndex()));
         Boolean custom = isCustom(INSERT, sm, em, store);
-        if (Boolean.TRUE.equals(custom) && _synthetic)
+        if (Boolean.TRUE.equals(custom) && _synthetic) {
             return null;
+        }
         return custom;
     }
 
     @Override
     public Boolean isCustomUpdate(OpenJPAStateManager sm, JDBCStore store) {
-        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject
-            (field.getIndex()));
+        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject(field.getIndex()));
         Boolean custom = isCustom(UPDATE, sm, em, store);
-        if (Boolean.TRUE.equals(custom) && _synthetic)
+        if (Boolean.TRUE.equals(custom) && _synthetic) {
             return null;
+        }
         return custom;
     }
 
     @Override
     public Boolean isCustomDelete(OpenJPAStateManager sm, JDBCStore store) {
-        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject
-            (field.getIndex()));
+        OpenJPAStateManager em = sm.getContext().getStateManager(sm.fetchObject(field.getIndex()));
         return isCustom(DELETE, sm, em, store);
     }
 
     /**
      * Return whether the given action requires custom handling for any fields.
      */
-    private Boolean isCustom(int action, OpenJPAStateManager owner,
-        OpenJPAStateManager sm, JDBCStore store) {
-        if (sm == null)
+    private Boolean isCustom(int action, OpenJPAStateManager owner, OpenJPAStateManager sm, JDBCStore store) {
+        if (sm == null) {
             sm = new NullEmbeddedStateManager(owner, field);
+        }
         boolean hasCustom = false;
         boolean hasStd = false;
 
@@ -369,69 +365,76 @@ public class EmbedFieldStrategy
                     break;
             }
 
-            if (!Boolean.FALSE.equals(custom))
+            if (!Boolean.FALSE.equals(custom)) {
                 hasCustom = true;
-            if (!Boolean.TRUE.equals(custom))
+            }
+            if (!Boolean.TRUE.equals(custom)) {
                 hasStd = true;
+            }
         }
 
-        if (hasCustom && hasStd)
+        if (hasCustom && hasStd) {
             return null;
+        }
         return (hasCustom) ? Boolean.TRUE : Boolean.FALSE;
     }
 
     @Override
-    public void customInsert(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-        OpenJPAStateManager em = store.getContext().getStateManager
-            (sm.fetchObject(field.getIndex()));
-        if (em == null)
+    public void customInsert(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
+        OpenJPAStateManager em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
+        if (em == null) {
             em = new NullEmbeddedStateManager(sm, field);
+        }
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (FieldMapping fieldMapping : fields)
-            if (!Boolean.FALSE.equals(fieldMapping.isCustomInsert(em, store)))
+        for (FieldMapping fieldMapping : fields) {
+            if (!Boolean.FALSE.equals(fieldMapping.isCustomInsert(em, store))) {
                 fieldMapping.customInsert(em, store);
+            }
+        }
     }
 
     @Override
-    public void customUpdate(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-        OpenJPAStateManager em = store.getContext().getStateManager
-            (sm.fetchObject(field.getIndex()));
-        if (em == null)
+    public void customUpdate(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
+        OpenJPAStateManager em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
+        if (em == null) {
             em = new NullEmbeddedStateManager(sm, field);
+        }
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (int i = 0; i < fields.length; i++)
+        for (int i = 0; i < fields.length; i++) {
             if (em.getDirty().get(i)
-                && !em.getFlushed().get(i)
-                && !Boolean.FALSE.equals(fields[i].isCustomUpdate(em, store)))
+                    && !em.getFlushed().get(i)
+                    && !Boolean.FALSE.equals(fields[i].isCustomUpdate(em, store))) {
                 fields[i].customUpdate(em, store);
+            }
+        }
     }
 
     @Override
-    public void customDelete(OpenJPAStateManager sm, JDBCStore store)
-        throws SQLException {
-        OpenJPAStateManager em = store.getContext().getStateManager
-            (sm.fetchObject(field.getIndex()));
-        if (em == null)
+    public void customDelete(OpenJPAStateManager sm, JDBCStore store) throws SQLException {
+        OpenJPAStateManager em = store.getContext().getStateManager(sm.fetchObject(field.getIndex()));
+        if (em == null) {
             em = new NullEmbeddedStateManager(sm, field);
+        }
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
-        for (FieldMapping fieldMapping : fields)
-            if (!Boolean.FALSE.equals(fieldMapping.isCustomDelete(em, store)))
+        for (FieldMapping fieldMapping : fields) {
+            if (!Boolean.FALSE.equals(fieldMapping.isCustomDelete(em, store))) {
                 fieldMapping.customDelete(em, store);
+            }
+        }
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
-        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable()))
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
+        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable())) {
             return 1;
+        }
         return 0;
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         Joins joins = field.join(sel);
         sel.select(field.getColumns(), joins); // null indicator
 
@@ -439,18 +442,17 @@ public class EmbedFieldStrategy
         // modified and an attempt to clone it for a to-many eager select can
         // result in a clone that produces invalid SQL
         eagerMode = Math.min(eagerMode, EagerFetchModes.EAGER_JOIN);
-        sel.select(field.getEmbeddedMapping(), Select.SUBS_EXACT, store,
-            fetch, eagerMode, joins);
+        sel.select(field.getEmbeddedMapping(), Select.SUBS_EXACT, store, fetch, eagerMode, joins);
         return 1;
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         Boolean isNull = indicatesNull(res);
-        if (isNull == null)
+        if (isNull == null) {
             return;
+        }
 
         if (Boolean.TRUE.equals(isNull)) {
             sm.storeObject(field.getIndex(), null);
@@ -460,16 +462,15 @@ public class EmbedFieldStrategy
         // handling of lazy embeddables.  if the embedded field is not part of any
         // fetch group and the result does not contain any embeddable columns,
         // do not load the embeddable.
-        if (fetch.requiresFetch(field) == FetchConfiguration.FETCH_NONE &&
-            !containsEmbeddedResult(fetch, res)) {
+        if (fetch.requiresFetch(field) == FetchConfiguration.FETCH_NONE && !containsEmbeddedResult(fetch, res)) {
             return;
         }
 
-        //### note: without a null indicator column, the above indicatesNull()
-        //### call will always return false, meaning we always have to assume
-        //### we selected the embedded object fields and load the object
-        //### immediately; this will be inefficient when the embedded object
-        //### was not selected after all
+        // ### note: without a null indicator column, the above indicatesNull()
+        // ### call will always return false, meaning we always have to assume
+        // ### we selected the embedded object fields and load the object
+        // ### immediately; this will be inefficient when the embedded object
+        // ### was not selected after all
         StoreContext ctx = store.getContext();
         OpenJPAStateManager em = ctx.embed(null, null, sm, field);
         final boolean isRecord = em.getMetaData().isRecord();
@@ -482,10 +483,8 @@ public class EmbedFieldStrategy
 
         // After loading everything from result, load the rest of the
         // configured fields if anything is missing.
-        if (needsLoad &&
-            fetch.requiresFetch(field.getFieldMetaData()) ==
-                FetchConfiguration.FETCH_LOAD) {
-          em.load(fetch);
+        if (needsLoad && fetch.requiresFetch(field.getFieldMetaData()) == FetchConfiguration.FETCH_LOAD) {
+            em.load(fetch);
         }
 
         // JPA 3.2: for record embeddables, materialize the actual record
@@ -493,8 +492,7 @@ public class EmbedFieldStrategy
         if (isRecord) {
             final Object pc = em.getPersistenceCapable();
             if (pc instanceof RecordPersistenceCapable) {
-                final Object record =
-                        ((RecordPersistenceCapable) pc).materialize();
+                final Object record = ((RecordPersistenceCapable) pc).materialize();
                 sm.storeObject(field.getIndex(), record);
             }
         }
@@ -534,7 +532,7 @@ public class EmbedFieldStrategy
 
     private boolean checkResult(FieldMapping fm, Result res) {
         if (fm.getStrategy() instanceof Joinable) {
-            Joinable strat = (Joinable)fm.getStrategy();
+            Joinable strat = (Joinable) fm.getStrategy();
             Column[] cols = strat.getColumns();
             for (Column col : cols) {
                 try {
@@ -549,18 +547,15 @@ public class EmbedFieldStrategy
         // if the field is a collection, also check for an eager result which could result from
         // a non-lazy relationship in the embeddable
         int type = fm.getTypeCode();
-        if ((type == JavaTypes.ARRAY ||
-             type == JavaTypes.COLLECTION ||
-             type == JavaTypes.MAP)
-            && res.getEager(fm) != null) {
+        if ((type == JavaTypes.ARRAY || type == JavaTypes.COLLECTION || type == JavaTypes.MAP)
+                && res.getEager(fm) != null) {
             return true;
         }
         return false;
     }
 
-    private boolean loadFields(OpenJPAStateManager em, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    private boolean loadFields(OpenJPAStateManager em, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         FieldMapping[] fields = field.getEmbeddedMapping().getFieldMappings();
         Object eres, processed;
         boolean needsLoad = false;
@@ -568,19 +563,18 @@ public class EmbedFieldStrategy
             eres = res.getEager(fields[i]);
             res.startDataRequest(fields[i]);
             try {
-                if (eres == res)
+                if (eres == res) {
                     fields[i].loadEagerJoin(em, store, fetch, res);
-                else if (eres != null) {
-                    processed =
-                        fields[i].loadEagerParallel(em, store, fetch, eres);
-                    if (processed != eres)
+                } else if (eres != null) {
+                    processed = fields[i].loadEagerParallel(em, store, fetch, eres);
+                    if (processed != eres) {
                         res.putEager(fields[i], processed);
+                    }
                 } else {
                     fields[i].load(em, store, fetch, res);
                 }
-                needsLoad = needsLoad || (!em.getLoaded().get(i) &&
-                    fetch.requiresFetch(fields[i])
-                        == FetchConfiguration.FETCH_LOAD);
+                needsLoad = needsLoad
+                        || (!em.getLoaded().get(i) && fetch.requiresFetch(fields[i]) == FetchConfiguration.FETCH_LOAD);
             } finally {
                 res.endDataRequest();
             }
@@ -596,18 +590,19 @@ public class EmbedFieldStrategy
      * if it is not, or <code>null</code> if the result does not
      * contain the embedded value
      */
-    private Boolean indicatesNull(Result res)
-        throws SQLException {
+    private Boolean indicatesNull(Result res) throws SQLException {
         Column[] cols = field.getColumns();
-        if (cols.length != 1)
+        if (cols.length != 1) {
             return Boolean.FALSE;
-        if (!res.contains(cols[0]))
+        }
+        if (!res.contains(cols[0])) {
             return null;
+        }
 
         Object obj = res.getObject(cols[0], -1, (Object) null);
-        if (((EmbeddedClassStrategy) field.getEmbeddedMapping().getStrategy()).
-            indicatesNull(obj))
+        if (((EmbeddedClassStrategy) field.getEmbeddedMapping().getStrategy()).indicatesNull(obj)) {
             return Boolean.TRUE;
+        }
         return Boolean.FALSE;
     }
 
@@ -630,36 +625,39 @@ public class EmbedFieldStrategy
     /**
      * Append SQL to test whether the embedded object is null.
      */
-    private void appendTestNull(SQLBuffer sql, Select sel, Joins joins,
-        boolean isNull) {
+    private void appendTestNull(SQLBuffer sql, Select sel, Joins joins, boolean isNull) {
         Column[] cols = field.getColumns();
         if (cols.length != 1) {
-            if (isNull)
+            if (isNull) {
                 sql.append("1 <> 1");
-            else
+            } else {
                 sql.append("1 = 1");
+            }
             return;
         }
 
         Object val;
         if (cols[0].isNotNull()) {
-            if (_synthetic || cols[0].getDefaultString() == null)
+            if (_synthetic || cols[0].getDefaultString() == null) {
                 val = JavaSQLTypes.getEmptyValue(cols[0].getJavaType());
-            else
+            } else {
                 val = cols[0].getDefault();
-        } else
+            }
+        } else {
             val = null;
+        }
 
         joins = join(joins, false);
         sql.append(sel.getColumnAlias(cols[0], joins));
-        if (isNull && val == null)
+        if (isNull && val == null) {
             sql.append(" IS ");
-        else if (isNull)
+        } else if (isNull) {
             sql.append(" = ");
-        else if (val == null)
+        } else if (val == null) {
             sql.append(" IS NOT ");
-        else
+        } else {
             sql.append(" <> ");
+        }
         sql.appendValue(val, cols[0]);
     }
 
@@ -672,17 +670,16 @@ public class EmbedFieldStrategy
      * Loading embed object without instantiating owner entity
      */
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         Boolean isNull = indicatesNull(res);
-        if (isNull == null)
+        if (isNull == null) {
             return null;
+        }
 
         StoreContext ctx = store.getContext();
         // load primary key of owner entity
-        Object owner = field.getDefiningMapping().getObjectId(store, res,
-            null, true, joins);
+        Object owner = field.getDefiningMapping().getObjectId(store, res, null, true, joins);
         OpenJPAStateManager em = ctx.embed(null, null, null, field);
         // set owner id
         ((StateManagerImpl) em).setOwner(owner);
@@ -690,10 +687,8 @@ public class EmbedFieldStrategy
 
         // After loading everything from result, load the rest of the
         // configured fields if anything is missing.
-        if (needsLoad &&
-            fetch.requiresFetch(field.getFieldMetaData()) ==
-                FetchConfiguration.FETCH_LOAD) {
-          em.load(fetch);
+        if (needsLoad && fetch.requiresFetch(field.getFieldMetaData()) == FetchConfiguration.FETCH_LOAD) {
+            em.load(fetch);
         }
 
         return em.getManagedInstance();
@@ -725,20 +720,19 @@ public class EmbedFieldStrategy
 
     @Override
     public Object toEmbeddedObjectValue(Object val) {
-        //return UNSUPPORTED;
+        // return UNSUPPORTED;
         return null;
     }
 
     @Override
-    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object val)
-        throws SQLException {
-        if (val != null)
+    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object val)
+            throws SQLException {
+        if (val != null) {
             sm.storeObject(field.getIndex(), val);
-        else
+        } else {
             sm.storeObject(field.getIndex(), null);
+        }
     }
-
 
     /**
      * State manager that represents a null embedded object.
@@ -751,8 +745,7 @@ public class EmbedFieldStrategy
      * is preferable so that it can set foreign key relations to order DELETE
      * statements to meet constraints.
      */
-    private static class NullEmbeddedStateManager
-        implements OpenJPAStateManager {
+    private static class NullEmbeddedStateManager implements OpenJPAStateManager {
 
         private static final BitSet EMPTY_BITSET = new BitSet();
 
@@ -764,8 +757,7 @@ public class EmbedFieldStrategy
          * Constructor; supply the owner of the null/deleted embedded value,
          * and the value metadata.
          */
-        public NullEmbeddedStateManager(OpenJPAStateManager owner,
-            ValueMetaData vmd) {
+        public NullEmbeddedStateManager(OpenJPAStateManager owner, ValueMetaData vmd) {
             _owner = owner;
             _vmd = vmd;
         }
@@ -876,8 +868,9 @@ public class EmbedFieldStrategy
             if (_full == null) {
                 FieldMetaData[] fmds = _vmd.getEmbeddedMetaData().getFields();
                 _full = new BitSet(fmds.length);
-                for (int i = 0; i < fmds.length; i++)
+                for (int i = 0; i < fmds.length; i++) {
                     _full.set(i);
+                }
             }
             return _full;
         }
@@ -888,8 +881,9 @@ public class EmbedFieldStrategy
             if (_full == null) {
                 FieldMetaData[] fmds = _vmd.getEmbeddedMetaData().getFields();
                 _full = new BitSet(fmds.length);
-                for (int i = 0; i < fmds.length; i++)
+                for (int i = 0; i < fmds.length; i++) {
                     _full.set(i);
+                }
             }
             return _full;
         }
@@ -1284,8 +1278,7 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void accessingField(int field) {
-        }
+        public void accessingField(int field) {}
 
         @Override
         public boolean serializing() {
@@ -1303,122 +1296,102 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void settingBooleanField(PersistenceCapable pc, int field,
-            boolean val1, boolean val2, int set) {
+        public void settingBooleanField(PersistenceCapable pc, int field, boolean val1, boolean val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingCharField(PersistenceCapable pc, int field,
-            char val1, char val2, int set) {
+        public void settingCharField(PersistenceCapable pc, int field, char val1, char val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingByteField(PersistenceCapable pc, int field,
-            byte val1, byte val2, int set) {
+        public void settingByteField(PersistenceCapable pc, int field, byte val1, byte val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingShortField(PersistenceCapable pc, int field,
-            short val1, short val2, int set) {
+        public void settingShortField(PersistenceCapable pc, int field, short val1, short val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingIntField(PersistenceCapable pc, int field,
-            int val1, int val2, int set) {
+        public void settingIntField(PersistenceCapable pc, int field, int val1, int val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingLongField(PersistenceCapable pc, int field,
-            long val1, long val2, int set) {
+        public void settingLongField(PersistenceCapable pc, int field, long val1, long val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingFloatField(PersistenceCapable pc, int field,
-            float val1, float val2, int set) {
+        public void settingFloatField(PersistenceCapable pc, int field, float val1, float val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingDoubleField(PersistenceCapable pc, int field,
-            double val1, double val2, int set) {
+        public void settingDoubleField(PersistenceCapable pc, int field, double val1, double val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingStringField(PersistenceCapable pc, int field,
-            String val1, String val2, int set) {
+        public void settingStringField(PersistenceCapable pc, int field, String val1, String val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void settingObjectField(PersistenceCapable pc, int field,
-            Object val1, Object val2, int set) {
+        public void settingObjectField(PersistenceCapable pc, int field, Object val1, Object val2, int set) {
             throw new InternalException();
         }
 
         @Override
-        public void providedBooleanField(PersistenceCapable pc, int field,
-            boolean val) {
+        public void providedBooleanField(PersistenceCapable pc, int field, boolean val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedCharField(PersistenceCapable pc, int field,
-            char val) {
+        public void providedCharField(PersistenceCapable pc, int field, char val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedByteField(PersistenceCapable pc, int field,
-            byte val) {
+        public void providedByteField(PersistenceCapable pc, int field, byte val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedShortField(PersistenceCapable pc, int field,
-            short val) {
+        public void providedShortField(PersistenceCapable pc, int field, short val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedIntField(PersistenceCapable pc, int field,
-            int val) {
+        public void providedIntField(PersistenceCapable pc, int field, int val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedLongField(PersistenceCapable pc, int field,
-            long val) {
+        public void providedLongField(PersistenceCapable pc, int field, long val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedFloatField(PersistenceCapable pc, int field,
-            float val) {
+        public void providedFloatField(PersistenceCapable pc, int field, float val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedDoubleField(PersistenceCapable pc, int field,
-            double val) {
+        public void providedDoubleField(PersistenceCapable pc, int field, double val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedStringField(PersistenceCapable pc, int field,
-            String val) {
+        public void providedStringField(PersistenceCapable pc, int field, String val) {
             throw new InternalException();
         }
 
         @Override
-        public void providedObjectField(PersistenceCapable pc, int field,
-            Object val) {
+        public void providedObjectField(PersistenceCapable pc, int field, Object val) {
             throw new InternalException();
         }
 
@@ -1491,8 +1464,7 @@ public class EmbedFieldStrategy
     /**
      * Special row manager type that unwraps embedded objects.
      */
-    private static class EmbeddedRowManager
-        implements RowManager {
+    private static class EmbeddedRowManager implements RowManager {
 
         private final RowManager _rm;
         private final Row _row;
@@ -1535,13 +1507,13 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public Row getRow(Table table, int action, OpenJPAStateManager sm,
-            boolean create) {
-            while (sm != null && sm.getOwner() != null)
+        public Row getRow(Table table, int action, OpenJPAStateManager sm, boolean create) {
+            while (sm != null && sm.getOwner() != null) {
                 sm = sm.getOwner();
-            if (_row != null && table == _row.getTable()
-                && action == _row.getAction())
+            }
+            if (_row != null && table == _row.getTable() && action == _row.getAction()) {
                 return _row;
+            }
             return new EmbeddedRow(_rm.getRow(table, action, sm, create));
         }
 
@@ -1551,8 +1523,7 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void flushSecondaryRow(Row row)
-            throws SQLException {
+        public void flushSecondaryRow(Row row) throws SQLException {
             _rm.flushSecondaryRow(((EmbeddedRow) row).getDelegate());
         }
 
@@ -1562,8 +1533,7 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void flushAllRows(Row row)
-            throws SQLException {
+        public void flushAllRows(Row row) throws SQLException {
             _rm.flushAllRows(((EmbeddedRow) row).getDelegate());
         }
     }
@@ -1571,8 +1541,7 @@ public class EmbedFieldStrategy
     /**
      * Special row type that unwraps embedded objects.
      */
-    private static class EmbeddedRow
-        implements Row {
+    private static class EmbeddedRow implements Row {
 
         private final Row _row;
 
@@ -1595,52 +1564,44 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void setPrimaryKey(OpenJPAStateManager sm)
-            throws SQLException {
+        public void setPrimaryKey(OpenJPAStateManager sm) throws SQLException {
             _row.setPrimaryKey(getOwner(sm));
         }
 
         @Override
-        public void setPrimaryKey(ColumnIO io, OpenJPAStateManager sm)
-            throws SQLException {
+        public void setPrimaryKey(ColumnIO io, OpenJPAStateManager sm) throws SQLException {
             _row.setPrimaryKey(io, getOwner(sm));
         }
 
         @Override
-        public void wherePrimaryKey(OpenJPAStateManager sm)
-            throws SQLException {
+        public void wherePrimaryKey(OpenJPAStateManager sm) throws SQLException {
             _row.wherePrimaryKey(getOwner(sm));
         }
 
         @Override
-        public void setForeignKey(ForeignKey fk, OpenJPAStateManager sm)
-            throws SQLException {
+        public void setForeignKey(ForeignKey fk, OpenJPAStateManager sm) throws SQLException {
             _row.setForeignKey(fk, getOwner(sm));
         }
 
         @Override
-        public void setForeignKey(ForeignKey fk, ColumnIO io,
-            OpenJPAStateManager sm)
-            throws SQLException {
+        public void setForeignKey(ForeignKey fk, ColumnIO io, OpenJPAStateManager sm) throws SQLException {
             _row.setForeignKey(fk, io, getOwner(sm));
         }
 
         @Override
-        public void whereForeignKey(ForeignKey fk, OpenJPAStateManager sm)
-            throws SQLException {
+        public void whereForeignKey(ForeignKey fk, OpenJPAStateManager sm) throws SQLException {
             _row.whereForeignKey(fk, getOwner(sm));
         }
 
         @Override
-        public void setRelationId(Column col, OpenJPAStateManager sm,
-            RelationId rel)
-            throws SQLException {
+        public void setRelationId(Column col, OpenJPAStateManager sm, RelationId rel) throws SQLException {
             _row.setRelationId(col, getOwner(sm), rel);
         }
 
         private OpenJPAStateManager getOwner(OpenJPAStateManager sm) {
-            while (sm != null && sm.getOwner() != null)
+            while (sm != null && sm.getOwner() != null) {
                 sm = sm.getOwner();
+            }
             return sm;
         }
 
@@ -1674,344 +1635,287 @@ public class EmbedFieldStrategy
         }
 
         @Override
-        public void setArray(Column col, Array val)
-            throws SQLException {
+        public void setArray(Column col, Array val) throws SQLException {
             _row.setArray(col, val);
         }
 
         @Override
-        public void setAsciiStream(Column col, InputStream val, int length)
-            throws SQLException {
+        public void setAsciiStream(Column col, InputStream val, int length) throws SQLException {
             _row.setAsciiStream(col, val, length);
         }
 
         @Override
-        public void setBigDecimal(Column col, BigDecimal val)
-            throws SQLException {
+        public void setBigDecimal(Column col, BigDecimal val) throws SQLException {
             _row.setBigDecimal(col, val);
         }
 
         @Override
-        public void setBigInteger(Column col, BigInteger val)
-            throws SQLException {
+        public void setBigInteger(Column col, BigInteger val) throws SQLException {
             _row.setBigInteger(col, val);
         }
 
         @Override
-        public void setBinaryStream(Column col, InputStream val, int length)
-            throws SQLException {
+        public void setBinaryStream(Column col, InputStream val, int length) throws SQLException {
             _row.setBinaryStream(col, val, length);
         }
 
         @Override
-        public void setBlob(Column col, Blob val)
-            throws SQLException {
+        public void setBlob(Column col, Blob val) throws SQLException {
             _row.setBlob(col, val);
         }
 
         @Override
-        public void setBoolean(Column col, boolean val)
-            throws SQLException {
+        public void setBoolean(Column col, boolean val) throws SQLException {
             _row.setBoolean(col, val);
         }
 
         @Override
-        public void setByte(Column col, byte val)
-            throws SQLException {
+        public void setByte(Column col, byte val) throws SQLException {
             _row.setByte(col, val);
         }
 
         @Override
-        public void setBytes(Column col, byte[] val)
-            throws SQLException {
+        public void setBytes(Column col, byte[] val) throws SQLException {
             _row.setBytes(col, val);
         }
 
         @Override
-        public void setCalendar(Column col, Calendar val)
-            throws SQLException {
+        public void setCalendar(Column col, Calendar val) throws SQLException {
             _row.setCalendar(col, val);
         }
 
         @Override
-        public void setChar(Column col, char val)
-            throws SQLException {
+        public void setChar(Column col, char val) throws SQLException {
             _row.setChar(col, val);
         }
 
         @Override
-        public void setCharacterStream(Column col, Reader val, int length)
-            throws SQLException {
+        public void setCharacterStream(Column col, Reader val, int length) throws SQLException {
             _row.setCharacterStream(col, val, length);
         }
 
         @Override
-        public void setClob(Column col, Clob val)
-            throws SQLException {
+        public void setClob(Column col, Clob val) throws SQLException {
             _row.setClob(col, val);
         }
 
         @Override
-        public void setDate(Column col, Date val)
-            throws SQLException {
+        public void setDate(Column col, Date val) throws SQLException {
             _row.setDate(col, val);
         }
 
         @Override
-        public void setDate(Column col, java.sql.Date val, Calendar cal)
-            throws SQLException {
+        public void setDate(Column col, java.sql.Date val, Calendar cal) throws SQLException {
             _row.setDate(col, val, cal);
         }
 
         @Override
-        public void setDouble(Column col, double val)
-            throws SQLException {
+        public void setDouble(Column col, double val) throws SQLException {
             _row.setDouble(col, val);
         }
 
         @Override
-        public void setFloat(Column col, float val)
-            throws SQLException {
+        public void setFloat(Column col, float val) throws SQLException {
             _row.setFloat(col, val);
         }
 
         @Override
-        public void setInt(Column col, int val)
-            throws SQLException {
+        public void setInt(Column col, int val) throws SQLException {
             _row.setInt(col, val);
         }
 
         @Override
-        public void setLong(Column col, long val)
-            throws SQLException {
+        public void setLong(Column col, long val) throws SQLException {
             _row.setLong(col, val);
         }
 
         @Override
-        public void setLocale(Column col, Locale val)
-            throws SQLException {
+        public void setLocale(Column col, Locale val) throws SQLException {
             _row.setLocale(col, val);
         }
 
         @Override
-        public void setNull(Column col)
-            throws SQLException {
+        public void setNull(Column col) throws SQLException {
             _row.setNull(col);
         }
 
         @Override
-        public void setNull(Column col, boolean overrideDefault)
-            throws SQLException {
+        public void setNull(Column col, boolean overrideDefault) throws SQLException {
             _row.setNull(col, overrideDefault);
         }
 
         @Override
-        public void setNumber(Column col, Number val)
-            throws SQLException {
+        public void setNumber(Column col, Number val) throws SQLException {
             _row.setNumber(col, val);
         }
 
         @Override
-        public void setObject(Column col, Object val)
-            throws SQLException {
+        public void setObject(Column col, Object val) throws SQLException {
             _row.setObject(col, val);
         }
 
         @Override
-        public void setRaw(Column col, String val)
-            throws SQLException {
+        public void setRaw(Column col, String val) throws SQLException {
             _row.setRaw(col, val);
         }
 
         @Override
-        public void setShort(Column col, short val)
-            throws SQLException {
+        public void setShort(Column col, short val) throws SQLException {
             _row.setShort(col, val);
         }
 
         @Override
-        public void setString(Column col, String val)
-            throws SQLException {
+        public void setString(Column col, String val) throws SQLException {
             _row.setString(col, val);
         }
 
         @Override
-        public void setTime(Column col, Time val, Calendar cal)
-            throws SQLException {
+        public void setTime(Column col, Time val, Calendar cal) throws SQLException {
             _row.setTime(col, val, cal);
         }
 
         @Override
-        public void setTimestamp(Column col, Timestamp val, Calendar cal)
-            throws SQLException {
+        public void setTimestamp(Column col, Timestamp val, Calendar cal) throws SQLException {
             _row.setTimestamp(col, val, cal);
         }
 
         @Override
-        public void whereArray(Column col, Array val)
-            throws SQLException {
+        public void whereArray(Column col, Array val) throws SQLException {
             _row.whereArray(col, val);
         }
 
         @Override
-        public void whereAsciiStream(Column col, InputStream val, int length)
-            throws SQLException {
+        public void whereAsciiStream(Column col, InputStream val, int length) throws SQLException {
             _row.whereAsciiStream(col, val, length);
         }
 
         @Override
-        public void whereBigDecimal(Column col, BigDecimal val)
-            throws SQLException {
+        public void whereBigDecimal(Column col, BigDecimal val) throws SQLException {
             _row.whereBigDecimal(col, val);
         }
 
         @Override
-        public void whereBigInteger(Column col, BigInteger val)
-            throws SQLException {
+        public void whereBigInteger(Column col, BigInteger val) throws SQLException {
             _row.whereBigInteger(col, val);
         }
 
         @Override
-        public void whereBinaryStream(Column col, InputStream val, int length)
-            throws SQLException {
+        public void whereBinaryStream(Column col, InputStream val, int length) throws SQLException {
             _row.whereBinaryStream(col, val, length);
         }
 
         @Override
-        public void whereBlob(Column col, Blob val)
-            throws SQLException {
+        public void whereBlob(Column col, Blob val) throws SQLException {
             _row.whereBlob(col, val);
         }
 
         @Override
-        public void whereBoolean(Column col, boolean val)
-            throws SQLException {
+        public void whereBoolean(Column col, boolean val) throws SQLException {
             _row.whereBoolean(col, val);
         }
 
         @Override
-        public void whereByte(Column col, byte val)
-            throws SQLException {
+        public void whereByte(Column col, byte val) throws SQLException {
             _row.whereByte(col, val);
         }
 
         @Override
-        public void whereBytes(Column col, byte[] val)
-            throws SQLException {
+        public void whereBytes(Column col, byte[] val) throws SQLException {
             _row.whereBytes(col, val);
         }
 
         @Override
-        public void whereCalendar(Column col, Calendar val)
-            throws SQLException {
+        public void whereCalendar(Column col, Calendar val) throws SQLException {
             _row.whereCalendar(col, val);
         }
 
         @Override
-        public void whereChar(Column col, char val)
-            throws SQLException {
+        public void whereChar(Column col, char val) throws SQLException {
             _row.whereChar(col, val);
         }
 
         @Override
-        public void whereCharacterStream(Column col, Reader val, int length)
-            throws SQLException {
+        public void whereCharacterStream(Column col, Reader val, int length) throws SQLException {
             _row.whereCharacterStream(col, val, length);
         }
 
         @Override
-        public void whereClob(Column col, Clob val)
-            throws SQLException {
+        public void whereClob(Column col, Clob val) throws SQLException {
             _row.whereClob(col, val);
         }
 
         @Override
-        public void whereDate(Column col, Date val)
-            throws SQLException {
+        public void whereDate(Column col, Date val) throws SQLException {
             _row.whereDate(col, val);
         }
 
         @Override
-        public void whereDate(Column col, java.sql.Date val, Calendar cal)
-            throws SQLException {
+        public void whereDate(Column col, java.sql.Date val, Calendar cal) throws SQLException {
             _row.whereDate(col, val, cal);
         }
 
         @Override
-        public void whereDouble(Column col, double val)
-            throws SQLException {
+        public void whereDouble(Column col, double val) throws SQLException {
             _row.whereDouble(col, val);
         }
 
         @Override
-        public void whereFloat(Column col, float val)
-            throws SQLException {
+        public void whereFloat(Column col, float val) throws SQLException {
             _row.whereFloat(col, val);
         }
 
         @Override
-        public void whereInt(Column col, int val)
-            throws SQLException {
+        public void whereInt(Column col, int val) throws SQLException {
             _row.whereInt(col, val);
         }
 
         @Override
-        public void whereLong(Column col, long val)
-            throws SQLException {
+        public void whereLong(Column col, long val) throws SQLException {
             _row.whereLong(col, val);
         }
 
         @Override
-        public void whereLocale(Column col, Locale val)
-            throws SQLException {
+        public void whereLocale(Column col, Locale val) throws SQLException {
             _row.whereLocale(col, val);
         }
 
         @Override
-        public void whereNull(Column col)
-            throws SQLException {
+        public void whereNull(Column col) throws SQLException {
             _row.whereNull(col);
         }
 
         @Override
-        public void whereNumber(Column col, Number val)
-            throws SQLException {
+        public void whereNumber(Column col, Number val) throws SQLException {
             _row.whereNumber(col, val);
         }
 
         @Override
-        public void whereObject(Column col, Object val)
-            throws SQLException {
+        public void whereObject(Column col, Object val) throws SQLException {
             _row.whereObject(col, val);
         }
 
         @Override
-        public void whereRaw(Column col, String val)
-            throws SQLException {
+        public void whereRaw(Column col, String val) throws SQLException {
             _row.whereRaw(col, val);
         }
 
         @Override
-        public void whereShort(Column col, short val)
-            throws SQLException {
+        public void whereShort(Column col, short val) throws SQLException {
             _row.whereShort(col, val);
         }
 
         @Override
-        public void whereString(Column col, String val)
-            throws SQLException {
+        public void whereString(Column col, String val) throws SQLException {
             _row.whereString(col, val);
         }
 
         @Override
-        public void whereTime(Column col, Time val, Calendar cal)
-            throws SQLException {
+        public void whereTime(Column col, Time val, Calendar cal) throws SQLException {
             _row.whereTime(col, val, cal);
         }
 
         @Override
-        public void whereTimestamp(Column col, Timestamp val, Calendar cal)
-            throws SQLException {
+        public void whereTimestamp(Column col, Timestamp val, Calendar cal) throws SQLException {
             _row.whereTimestamp(col, val, cal);
         }
     }

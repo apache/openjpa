@@ -27,9 +27,8 @@ public class Embed_MappedToOne {
     protected String name2;
     protected String name3;
 
-    @OneToOne(mappedBy="entityA")
+    @OneToOne(mappedBy = "entityA")
     protected EntityB1 bm;
-
 
     public String getName1() {
         return name1;

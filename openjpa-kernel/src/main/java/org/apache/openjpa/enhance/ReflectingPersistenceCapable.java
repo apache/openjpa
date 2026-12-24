@@ -44,10 +44,8 @@ import org.apache.openjpa.util.ObjectId;
  *
  * @since 1.0.0
  */
-public class ReflectingPersistenceCapable
-    implements PersistenceCapable, ManagedInstanceProvider, Serializable {
+public class ReflectingPersistenceCapable implements PersistenceCapable, ManagedInstanceProvider, Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private final Object o;
     private StateManager sm;
@@ -65,8 +63,7 @@ public class ReflectingPersistenceCapable
         this.o = o;
         Class type = o.getClass();
         pcSubclassInstance = PCRegistry.newInstance(type, null, false);
-        meta = conf.getMetaDataRepositoryInstance()
-            .getMetaData(type, null, true);
+        meta = conf.getMetaDataRepositoryInstance().getMetaData(type, null, true);
     }
 
     @Override
@@ -76,10 +73,11 @@ public class ReflectingPersistenceCapable
 
     @Override
     public Object pcGetGenericContext() {
-        if (sm == null)
+        if (sm == null) {
             return null;
-        else
+        } else {
             return sm.getGenericContext();
+        }
     }
 
     @Override
@@ -90,8 +88,9 @@ public class ReflectingPersistenceCapable
     @Override
     public void pcReplaceStateManager(StateManager sm) {
         this.sm = sm;
-        if (meta == null && sm instanceof OpenJPAStateManager)
+        if (meta == null && sm instanceof OpenJPAStateManager) {
             meta = ((OpenJPAStateManager) sm).getMetaData();
+        }
     }
 
     @Override
@@ -102,32 +101,25 @@ public class ReflectingPersistenceCapable
                 sm.providedBooleanField(this, i, value != null && (Boolean) value);
                 break;
             case JavaTypes.BYTE:
-                sm.providedByteField(this, i, value == null ? 0 :
-                        (Byte) value);
+                sm.providedByteField(this, i, value == null ? 0 : (Byte) value);
                 break;
             case JavaTypes.CHAR:
-                sm.providedCharField(this, i, value == null ? 0 :
-                        (Character) value);
+                sm.providedCharField(this, i, value == null ? 0 : (Character) value);
                 break;
             case JavaTypes.DOUBLE:
-                sm.providedDoubleField(this, i, value == null ? 0 :
-                        (Double) value);
+                sm.providedDoubleField(this, i, value == null ? 0 : (Double) value);
                 break;
             case JavaTypes.FLOAT:
-                sm.providedFloatField(this, i, value == null ? 0 :
-                        (Float) value);
+                sm.providedFloatField(this, i, value == null ? 0 : (Float) value);
                 break;
             case JavaTypes.INT:
-                sm.providedIntField(this, i, value == null ? 0 :
-                        (Integer) value);
+                sm.providedIntField(this, i, value == null ? 0 : (Integer) value);
                 break;
             case JavaTypes.LONG:
-                sm.providedLongField(this, i, value == null ? 0 :
-                        (Long) value);
+                sm.providedLongField(this, i, value == null ? 0 : (Long) value);
                 break;
             case JavaTypes.SHORT:
-                sm.providedShortField(this, i, value == null ? 0 :
-                        (Short) value);
+                sm.providedShortField(this, i, value == null ? 0 : (Short) value);
                 break;
             case JavaTypes.STRING:
                 sm.providedStringField(this, i, (String) value);
@@ -147,7 +139,7 @@ public class ReflectingPersistenceCapable
 
     @Override
     public void pcReplaceField(int i) {
-        switch(meta.getField(i).getDeclaredTypeCode()) {
+        switch (meta.getField(i).getDeclaredTypeCode()) {
             case JavaTypes.BOOLEAN:
                 setValue(i, o, sm.replaceBooleanField(this, i));
                 break;
@@ -196,9 +188,9 @@ public class ReflectingPersistenceCapable
 
     @Override
     public void pcCopyFields(Object fromObject, int[] fieldIndices) {
-        if (fromObject instanceof ReflectingPersistenceCapable)
-            fromObject = ((ReflectingPersistenceCapable) fromObject)
-                .getManagedInstance();
+        if (fromObject instanceof ReflectingPersistenceCapable) {
+            fromObject = ((ReflectingPersistenceCapable) fromObject).getManagedInstance();
+        }
 
         for (int fieldIndex : fieldIndices) {
             pcCopyField(fromObject, fieldIndex);
@@ -207,74 +199,83 @@ public class ReflectingPersistenceCapable
 
     @Override
     public void pcDirty(String fieldName) {
-        if (sm != null)
+        if (sm != null) {
             sm.dirty(fieldName);
+        }
     }
 
     @Override
     public Object pcFetchObjectId() {
-        if (sm != null)
+        if (sm != null) {
             return sm.fetchObjectId();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
     public Object pcGetVersion() {
-        if (sm == null)
+        if (sm == null) {
             return null;
-        else
+        } else {
             return sm.getVersion();
+        }
     }
 
     @Override
     public boolean pcIsDirty() {
-        if (sm == null)
+        if (sm == null) {
             return false;
-        else {
-            if (sm instanceof StateManagerImpl)
+        } else {
+            if (sm instanceof StateManagerImpl) {
                 ((StateManagerImpl) sm).dirtyCheck();
+            }
             return sm.isDirty();
         }
     }
 
     @Override
     public boolean pcIsTransactional() {
-        if (sm == null)
+        if (sm == null) {
             return false;
-        else
+        } else {
             return sm.isTransactional();
+        }
     }
 
     @Override
     public boolean pcIsPersistent() {
-        if (sm == null)
+        if (sm == null) {
             return false;
-        else
+        } else {
             return sm.isPersistent();
+        }
     }
 
     @Override
     public boolean pcIsNew() {
-        if (sm == null)
+        if (sm == null) {
             return false;
-        else
+        } else {
             return sm.isNew();
+        }
     }
 
     @Override
     public boolean pcIsDeleted() {
-        if (sm == null)
+        if (sm == null) {
             return false;
-        else
+        } else {
             return sm.isDeleted();
+        }
     }
 
     // null == unknown
     @Override
     public Boolean pcIsDetached() {
-        if (sm != null)
+        if (sm != null) {
             return sm.isDetached();
+        }
 
         // ##### we could do a lot more here if a detached state field
         // ##### was specified.
@@ -287,8 +288,7 @@ public class ReflectingPersistenceCapable
     }
 
     @Override
-    public PersistenceCapable pcNewInstance(StateManager sm, Object oid,
-        boolean clear) {
+    public PersistenceCapable pcNewInstance(StateManager sm, Object oid, boolean clear) {
         return pcSubclassInstance.pcNewInstance(sm, oid, clear);
     }
 
@@ -321,10 +321,11 @@ public class ReflectingPersistenceCapable
     @Override
     public void pcCopyKeyFieldsToObjectId(Object oid) {
         Object target;
-        if (oid instanceof ObjectId)
+        if (oid instanceof ObjectId) {
             target = ((ObjectId) oid).getId();
-        else
+        } else {
             target = oid;
+        }
 
         FieldMetaData[] pks = meta.getPrimaryKeyFields();
         for (FieldMetaData pk : pks) {
@@ -332,8 +333,7 @@ public class ReflectingPersistenceCapable
             // For derived identity (@MapsId) with an IdClass, the IdClass field
             // expects the related entity's ID, not the entity object itself.
             val = getRelatedEntityIdForIdClass(pk, val);
-            Field f = Reflection.findField(target.getClass(), pk.getName(),
-                    true);
+            Field f = Reflection.findField(target.getClass(), pk.getName(), true);
             Reflection.set(target, f, val);
         }
     }
@@ -347,8 +347,7 @@ public class ReflectingPersistenceCapable
     }
 
     @Override
-    public void pcCopyKeyFieldsFromObjectId(FieldConsumer consumer,
-        Object obj) {
+    public void pcCopyKeyFieldsFromObjectId(FieldConsumer consumer, Object obj) {
         // This is only ever invoked against PCs in the PCRegistry. Such PCs
         // will always be enhanced types or subtypes of user types, and will
         // never be a ReflectingPersistenceCapable.
@@ -365,8 +364,9 @@ public class ReflectingPersistenceCapable
     public void pcSetDetachedState(Object state) {
         // StateManagerImpl will invoke this with null during instance
         // initialization
-        if (state != null)
+        if (state != null) {
             throw new UnsupportedOperationException();
+        }
         // ##### we can implement this if a state field has been set
     }
 
@@ -386,8 +386,7 @@ public class ReflectingPersistenceCapable
     private Object getValue(int i, Object o) {
         FieldMetaData fmd = meta.getField(i);
         if (AccessCode.isProperty(fmd.getAccessType())) {
-            Field field = Reflection.findField(meta.getDescribedType(),
-                toFieldName(i), true);
+            Field field = Reflection.findField(meta.getDescribedType(), toFieldName(i), true);
             return Reflection.get(o, field);
         } else {
             Field field = (Field) meta.getField(i).getBackingMember();
@@ -396,23 +395,22 @@ public class ReflectingPersistenceCapable
     }
 
     private String toFieldName(int i) {
-        if (pcSubclassInstance instanceof AttributeTranslator)
-            return ((AttributeTranslator) pcSubclassInstance)
-                .pcAttributeIndexToFieldName(i);
-        else
+        if (pcSubclassInstance instanceof AttributeTranslator) {
+            return ((AttributeTranslator) pcSubclassInstance).pcAttributeIndexToFieldName(i);
+        } else {
             return meta.getField(i).getName();
+        }
     }
 
     private void setValue(int i, Object o, Object val) {
         FieldMetaData fmd = meta.getField(i);
         if (AccessCode.isProperty(fmd.getAccessType())) {
             if (!meta.isIntercepting()) {
-                Method meth = Reflection.findSetter(meta.getDescribedType(),
-                    meta.getField(i).getName(), true);
+                Method meth = Reflection.findSetter(
+                        meta.getDescribedType(), meta.getField(i).getName(), true);
                 Reflection.set(o, meth, val);
             } else {
-                Field field = Reflection.findField(meta.getDescribedType(),
-                    toFieldName(i), true);
+                Field field = Reflection.findField(meta.getDescribedType(), toFieldName(i), true);
                 Reflection.set(o, field, val);
             }
         } else {
@@ -426,8 +424,7 @@ public class ReflectingPersistenceCapable
         out.writeObject(meta.getDescribedType());
     }
 
-    private void readObject(ObjectInputStream in)
-        throws ClassNotFoundException, IOException {
+    private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
         in.defaultReadObject();
         Class type = (Class) in.readObject();
         pcSubclassInstance = PCRegistry.newInstance(type, null, false);

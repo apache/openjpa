@@ -40,7 +40,7 @@ public class ShipPackage2 {
     @Column(name = "PKG_ID")
     private long id;
 
-    @OneToOne(mappedBy = "pkg", fetch = FetchType.EAGER, cascade=CascadeType.ALL)
+    @OneToOne(mappedBy = "pkg", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Label2 label;
 
     @SuppressWarnings("unused")
@@ -62,5 +62,4 @@ public class ShipPackage2 {
     public Label2 getLabel2() {
         return label;
     }
-
 }

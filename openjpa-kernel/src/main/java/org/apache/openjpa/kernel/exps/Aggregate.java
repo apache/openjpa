@@ -30,10 +30,8 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-class Aggregate
-    extends Val {
+class Aggregate extends Val {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Localizer _loc = Localizer.forPackage(Aggregate.class);
@@ -60,47 +58,48 @@ class Aggregate
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        if (candidate == null)
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        if (candidate == null) {
             candidate = Collections.EMPTY_LIST;
+        }
 
         // allow aggregates to be used in filter expressions so long as a
         // collection is passed in
-        if (candidate instanceof Collection)
-            return eval((Collection) candidate, orig, ctx, params).
-                iterator().next();
+        if (candidate instanceof Collection) {
+            return eval((Collection) candidate, orig, ctx, params).iterator().next();
+        }
         throw new UserException(_loc.get("agg-in-filter"));
     }
 
     @Override
-    protected Collection eval(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Collection eval(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         Collection args = null;
-        if (_arg != null)
+        if (_arg != null) {
             args = _arg.eval(candidates, orig, ctx, params);
-        Object agg = _listener.evaluate(args, getArgTypes(), candidates,
-            ctx);
+        }
+        Object agg = _listener.evaluate(args, getArgTypes(), candidates, ctx);
         return Collections.singleton(agg);
     }
 
     private Class[] getArgTypes() {
-        if (_arg == null)
+        if (_arg == null) {
             return null;
-        if (_arg instanceof Args)
+        }
+        if (_arg instanceof Args) {
             return ((Args) _arg).getTypes();
-        return new Class[]{ _arg.getType() };
+        }
+        return new Class[] {_arg.getType()};
     }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter(this);
-        if (_arg != null)
+        if (_arg != null) {
             _arg.acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }

@@ -30,17 +30,14 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @author Abe White
  */
-class InMemoryRelatedFieldOrder
-    implements Order, Comparator {
+class InMemoryRelatedFieldOrder implements Order, Comparator {
 
-    
     private static final long serialVersionUID = 1L;
     private final FieldMetaData _rel;
     private final boolean _asc;
     private final OpenJPAConfiguration _conf;
 
-    public InMemoryRelatedFieldOrder(FieldMetaData rel, boolean asc,
-        OpenJPAConfiguration conf) {
+    public InMemoryRelatedFieldOrder(FieldMetaData rel, boolean asc, OpenJPAConfiguration conf) {
         _rel = rel;
         _asc = asc;
         _conf = conf;
@@ -63,27 +60,32 @@ class InMemoryRelatedFieldOrder
 
     @Override
     public int compare(Object o1, Object o2) {
-        if (o1 == o2)
+        if (o1 == o2) {
             return 0;
-        if (!(ImplHelper.isManageable(o1))
-            || !(ImplHelper.isManageable(o2)))
+        }
+        if (!(ImplHelper.isManageable(o1)) || !(ImplHelper.isManageable(o2))) {
             return 0;
+        }
 
         PersistenceCapable pc1 = ImplHelper.toPersistenceCapable(o1, _conf);
         PersistenceCapable pc2 = ImplHelper.toPersistenceCapable(o2, _conf);
         OpenJPAStateManager sm1 = (OpenJPAStateManager) pc1.pcGetStateManager();
         OpenJPAStateManager sm2 = (OpenJPAStateManager) pc2.pcGetStateManager();
-        if (sm1 == null || sm2 == null)
+        if (sm1 == null || sm2 == null) {
             return 0;
+        }
 
         Object v1 = sm1.fetchField(_rel.getIndex(), false);
         Object v2 = sm2.fetchField(_rel.getIndex(), false);
-        if (v1 == v2)
+        if (v1 == v2) {
             return 0;
-        if (v1 == null)
+        }
+        if (v1 == null) {
             return (_asc) ? -1 : 1;
-        if (v2 == null)
+        }
+        if (v2 == null) {
             return (_asc) ? 1 : -1;
+        }
         int cmp = ((Comparable) v1).compareTo(v2);
         return (_asc) ? cmp : -cmp;
     }

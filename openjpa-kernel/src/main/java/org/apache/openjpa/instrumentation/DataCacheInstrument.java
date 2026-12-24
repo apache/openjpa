@@ -134,7 +134,6 @@ public interface DataCacheInstrument {
      */
     Map<String, long[]> getCacheStatistics();
 
-
     /**
      * Clears all data from the DataCache.
      */

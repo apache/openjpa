@@ -30,11 +30,11 @@ import jakarta.persistence.TemporalType;
 public class LazyEmbed {
 
     @Temporal(TemporalType.DATE)
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private Date startDate;
 
     @Temporal(TemporalType.DATE)
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private Date endDate;
 
     public void setStartDate(Date startDate) {
@@ -52,5 +52,4 @@ public class LazyEmbed {
     public Date getEndDate() {
         return endDate;
     }
-
 }

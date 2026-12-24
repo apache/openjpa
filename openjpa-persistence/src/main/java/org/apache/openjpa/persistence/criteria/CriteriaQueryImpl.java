@@ -76,25 +76,25 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(CriteriaQueryImpl.class);
 
-    private final MetamodelImpl  _model;
-    private Set<Root<?>>        _roots;
-    private PredicateImpl       _where;
-    private List<Order>         _orders;
+    private final MetamodelImpl _model;
+    private Set<Root<?>> _roots;
+    private PredicateImpl _where;
+    private List<Order> _orders;
     private OrderedMap<Object, Class<?>> _params = new OrderedMap<>();
     private Selection<? extends T> _selection;
-    private List<Selection<?>>  _selections;
+    private List<Selection<?>> _selections;
     private List<Expression<?>> _groups;
-    private PredicateImpl       _having;
-    private List<Subquery<?>>   _subqueries;
-    private boolean             _distinct;
+    private PredicateImpl _having;
+    private List<Subquery<?>> _subqueries;
+    private boolean _distinct;
     private final SubqueryImpl<?> _delegator;
-    private final Class<T>      _resultClass;
-    private boolean             _compiled;
+    private final Class<T> _resultClass;
+    private boolean _compiled;
     private final TranslationLock _translationLock;
 
     private Set<RootImpl.TreatedRoot<?>> _treatedRoots;
-    private Set<PathImpl.TreatedPath<?,?>> _treatedPaths;
-    private Set<PathImpl.TreatedPath<?,?>> _predicateTreatedPaths;
+    private Set<PathImpl.TreatedPath<?, ?>> _treatedPaths;
+    private Set<PathImpl.TreatedPath<?, ?>> _predicateTreatedPaths;
     // state of a translation, recreated when deserialized
     private transient Set<ClassMetaData> _navigatedAccessPath;
 
@@ -102,10 +102,10 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     private int aliasCount = 0;
     private static final String ALIAS_BASE = "autoAlias";
 
-    private transient Map<Selection<?>,Value> _variables = new HashMap<>();
-    private transient Map<Selection<?>,Value> _values    = new HashMap<>();
-    private Map<Selection<?>,String> _aliases  = null;
-    private transient Map<Selection<?>,Value> _rootVariables = new HashMap<>();
+    private transient Map<Selection<?>, Value> _variables = new HashMap<>();
+    private transient Map<Selection<?>, Value> _values = new HashMap<>();
+    private Map<Selection<?>, String> _aliases = null;
+    private transient Map<Selection<?>, Value> _rootVariables = new HashMap<>();
 
     // SubqueryContext
     private transient ThreadLocal<Stack<Context>> _contexts = ThreadLocal.withInitial(Stack::new);
@@ -171,8 +171,11 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * @param model the metamodel defines the scope of all persistent entity references.
      * @param delegator the subquery which will delegate to this receiver.
      */
-    CriteriaQueryImpl(MetamodelImpl model, SubqueryImpl<T> delegator, OrderedMap<Object, Class<?>> params,
-        TranslationLock translationLock) {
+    CriteriaQueryImpl(
+            MetamodelImpl model,
+            SubqueryImpl<T> delegator,
+            OrderedMap<Object, Class<?>> params,
+            TranslationLock translationLock) {
         this._model = model;
         this._resultClass = delegator.getJavaType();
         _delegator = delegator;
@@ -245,7 +248,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      */
     @Override
     public Selection<T> getSelection() {
-        return (Selection<T>)_selection;
+        return (Selection<T>) _selection;
     }
 
     /**
@@ -295,7 +298,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         invalidateCompilation();
         checkDuplicateAliases(Arrays.asList(selections));
         _selections = Arrays.asList(selections); // do not telescope
-        _selection  = new CompoundSelections.MultiSelection(_resultClass, selections);
+        _selection = new CompoundSelections.MultiSelection(_resultClass, selections);
         return this;
     }
 
@@ -358,11 +361,10 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         return this;
     }
 
-
     @Override
     public CriteriaQuery<T> having(Expression<Boolean> restriction) {
         invalidateCompilation();
-        _having = (PredicateImpl)restriction;
+        _having = (PredicateImpl) restriction;
         return this;
     }
 
@@ -432,7 +434,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
             _where = null;
             return this;
         }
-        _where = (PredicateImpl)restriction;
+        _where = (PredicateImpl) restriction;
         return this;
     }
 
@@ -449,17 +451,17 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
     @Override
     public <X> Root<X> from(EntityType<X> entity) {
-        RootImpl<X> root = new RootImpl<>((Types.Entity<X>)entity);
+        RootImpl<X> root = new RootImpl<>((Types.Entity<X>) entity);
         addRoot(root);
         return root;
     }
 
-
     @Override
     public <X> Root<X> from(Class<X> cls) {
         EntityType<X> entity = _model.entityImpl(cls);
-        if (entity == null)
+        if (entity == null) {
             throw new IllegalArgumentException(_loc.get("root-non-entity", cls).getMessage());
+        }
         return from(entity);
     }
 
@@ -525,7 +527,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * added during query compilation. A treated path that is converted as part of
      * a predicate restricts that predicate, any other restricts the query.
      */
-    void addTreatedPath(PathImpl.TreatedPath<?,?> treatedPath) {
+    void addTreatedPath(PathImpl.TreatedPath<?, ?> treatedPath) {
         if (_predicateTreatedPaths != null) {
             _predicateTreatedPaths.add(treatedPath);
             return;
@@ -544,10 +546,10 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * The operands of a compound predicate and of a negation are converted by this method
      * too, so the restriction is added to the innermost predicate that uses the treated path.
      */
-    org.apache.openjpa.kernel.exps.Expression toRestrictedExpression(ExpressionFactory factory,
-        ExpressionImpl<?> predicate) {
-        Set<PathImpl.TreatedPath<?,?>> outer = _predicateTreatedPaths;
-        Set<PathImpl.TreatedPath<?,?>> treatedPaths = new LinkedHashSet<>();
+    org.apache.openjpa.kernel.exps.Expression toRestrictedExpression(
+            ExpressionFactory factory, ExpressionImpl<?> predicate) {
+        Set<PathImpl.TreatedPath<?, ?>> outer = _predicateTreatedPaths;
+        Set<PathImpl.TreatedPath<?, ?>> treatedPaths = new LinkedHashSet<>();
         _predicateTreatedPaths = treatedPaths;
         try {
             org.apache.openjpa.kernel.exps.Expression result = predicate.toKernelExpression(factory, this);
@@ -557,10 +559,10 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
             // converting the original paths must not register their treated parents again
             _predicateTreatedPaths = new LinkedHashSet<>();
             org.apache.openjpa.kernel.exps.Expression restriction = null;
-            for (PathImpl.TreatedPath<?,?> treated : treatedPaths) {
+            for (PathImpl.TreatedPath<?, ?> treated : treatedPaths) {
                 Value originalPath = treated.getOriginal().toValue(factory, this);
-                restriction = Expressions.and(factory,
-                    factory.isInstance(originalPath, treated.getJavaType()), restriction);
+                restriction =
+                        Expressions.and(factory, factory.isInstance(originalPath, treated.getJavaType()), restriction);
             }
             if (predicate instanceof PredicateImpl impl && impl.isOddNegation()) {
                 // NOT (restriction AND p) where result is NOT p
@@ -577,8 +579,8 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * treated path registers that treated path again; such registrations are not kept, so the
      * set of treated paths of this query is not changed while it is iterated.
      */
-    Value toOriginalValue(ExpressionFactory factory, PathImpl.TreatedPath<?,?> treated) {
-        Set<PathImpl.TreatedPath<?,?>> outer = _predicateTreatedPaths;
+    Value toOriginalValue(ExpressionFactory factory, PathImpl.TreatedPath<?, ?> treated) {
+        Set<PathImpl.TreatedPath<?, ?>> outer = _predicateTreatedPaths;
         _predicateTreatedPaths = new LinkedHashSet<>();
         try {
             return treated.getOriginal().toValue(factory, this);
@@ -590,7 +592,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     /**
      * Returns the treated paths registered on this query outside a predicate, or null if none.
      */
-    Set<PathImpl.TreatedPath<?,?>> getTreatedPaths() {
+    Set<PathImpl.TreatedPath<?, ?>> getTreatedPaths() {
         return _treatedPaths;
     }
 
@@ -605,8 +607,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * affect this query's result.
      */
     void addAccessPathMetaData(ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return;
+        }
         if (_navigatedAccessPath == null) {
             _navigatedAccessPath = new LinkedHashSet<>();
         }
@@ -618,22 +621,25 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * collection or map field its element and key types.
      */
     void addAccessPathMetaData(FieldMetaData fmd) {
-        if (fmd == null)
+        if (fmd == null) {
             return;
-        addAccessPathMetaData(fmd.isEmbedded()
-            ? fmd.getEmbeddedMetaData() : fmd.getDeclaredTypeMetaData());
-        if (fmd.getElement() != null)
+        }
+        addAccessPathMetaData(fmd.isEmbedded() ? fmd.getEmbeddedMetaData() : fmd.getDeclaredTypeMetaData());
+        if (fmd.getElement() != null) {
             addAccessPathMetaData(fmd.getElement().getDeclaredTypeMetaData());
-        if (fmd.getKey() != null)
+        }
+        if (fmd.getKey() != null) {
             addAccessPathMetaData(fmd.getKey().getDeclaredTypeMetaData());
+        }
     }
 
     /**
      * Registers every type of the given access path on this query.
      */
     void addAccessPathMetaDatas(ClassMetaData[] metas) {
-        if (metas == null)
+        if (metas == null) {
             return;
+        }
         for (ClassMetaData meta : metas) {
             addAccessPathMetaData(meta);
         }
@@ -656,8 +662,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
     @Override
     public <U> Subquery<U> subquery(Class<U> type) {
-        if (_subqueries == null)
+        if (_subqueries == null) {
             _subqueries = new ArrayList<>();
+        }
         Subquery<U> subquery = new SubqueryImpl<>(type, this);
         _subqueries.add(subquery);
         return subquery;
@@ -681,19 +688,21 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         _contexts.get().push(context);
         try {
             return new CriteriaExpressionBuilder().getQueryExpressions(factory, this);
-        }finally{
+        } finally {
             _contexts.remove();
         }
     }
 
     public void assertRoot() {
-        if (_roots == null || _roots.isEmpty())
+        if (_roots == null || _roots.isEmpty()) {
             throw new IllegalStateException(_loc.get("root-undefined").getMessage());
+        }
     }
 
     public void assertSelection() {
-        if (_selection == null && !isDefaultProjection())
+        if (_selection == null && !isDefaultProjection()) {
             throw new IllegalStateException(_loc.get("select-undefined").getMessage());
+        }
     }
 
     //
@@ -727,19 +736,22 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * subquery.
      */
     CriteriaQueryImpl<?> getAncestor() {
-        if (_delegator == null)
+        if (_delegator == null) {
             return this;
+        }
         AbstractQuery<?> parent = _delegator.getParent();
-        if (parent instanceof CriteriaQueryImpl)
-            return (CriteriaQueryImpl<?>)parent;
+        if (parent instanceof CriteriaQueryImpl) {
+            return (CriteriaQueryImpl<?>) parent;
+        }
         // parent is a SubqueryImpl
-        return ((SubqueryImpl<?>)parent).getDelegate().getAncestor();
+        return ((SubqueryImpl<?>) parent).getDelegate().getAncestor();
     }
 
-    public Map<Selection<?>,String> getAliases() {
+    public Map<Selection<?>, String> getAliases() {
         CriteriaQueryImpl<?> c = getAncestor();
-        if (c._aliases == null)
+        if (c._aliases == null) {
             c._aliases = new HashMap<>();
+        }
         return c._aliases;
     }
 
@@ -748,7 +760,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      */
     Context ctx() {
         Stack<Context> ctxt = _contexts.get();
-        return ctxt == null || ctxt.isEmpty() ? null :  ctxt.peek();
+        return ctxt == null || ctxt.isEmpty() ? null : ctxt.peek();
     }
 
     //
@@ -766,9 +778,10 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
             return alias;
         }
         alias = ALIAS_BASE + (++aliasCount);
-        while (_aliases.containsValue(alias))
+        while (_aliases.containsValue(alias)) {
             alias = ALIAS_BASE + (++aliasCount);
-        ((SelectionImpl<?>)selection).setAutoAlias(alias);
+        }
+        ((SelectionImpl<?>) selection).setAutoAlias(alias);
         _aliases.put(selection, alias);
         return _aliases.get(selection);
     }
@@ -784,27 +797,31 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     public void registerVariable(Selection<?> node, Value var, Value path) {
         if (isRegistered(node)) {
             return;
-            //throw new RuntimeException(node + " is already bound");
+            // throw new RuntimeException(node + " is already bound");
         }
-        if (!var.isVariable())
+        if (!var.isVariable()) {
             throw new RuntimeException(var.getClass() + " is not a variable");
-        if (var.getPath() != path)
+        }
+        if (var.getPath() != path) {
             throw new RuntimeException(var + " does not match given " + path + " Variable path is " + var.getPath());
+        }
         String alias = getAlias(node);
 
         if (!alias.equals(var.getAlias())) {
-            if (var.getAlias() == null)
+            if (var.getAlias() == null) {
                 var.setAlias(alias);
-            else
-                throw new RuntimeException("Variable alias " + var.getAlias() +
-                " does not match expected selection alias " + alias);
+            } else {
+                throw new RuntimeException(
+                        "Variable alias " + var.getAlias() + " does not match expected selection alias " + alias);
+            }
         }
         if (!alias.equals(path.getAlias())) {
-            if (path.getAlias() == null)
+            if (path.getAlias() == null) {
                 path.setAlias(alias);
-            else
-                throw new RuntimeException("Path alias " + path.getAlias() +
-                " does not match expected selection alias " + alias);
+            } else {
+                throw new RuntimeException(
+                        "Path alias " + path.getAlias() + " does not match expected selection alias " + alias);
+            }
         }
         _variables.put(node, var);
         _values.put(node, path);
@@ -816,8 +833,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
     @Override
     public boolean isRegistered(Selection<?> selection) {
-        if (_variables.containsKey(selection))
+        if (_variables.containsKey(selection)) {
             return true;
+        }
         SubqueryImpl<?> delegator = getDelegator();
         return delegator != null && getDelegatorParent().isRegistered(selection);
     }
@@ -825,8 +843,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     @Override
     public Value getRegisteredVariable(Selection<?> selection) {
         Value var = _variables.get(selection);
-        if (var != null)
+        if (var != null) {
             return var;
+        }
         SubqueryImpl<?> delegator = getDelegator();
         return (delegator == null) ? null : getDelegatorParent().getRegisteredVariable(selection);
     }
@@ -834,8 +853,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     @Override
     public Value getRegisteredValue(Selection<?> selection) {
         Value val = _values.get(selection);
-        if (val != null)
+        if (val != null) {
             return val;
+        }
         SubqueryImpl<?> delegator = getDelegator();
         return (delegator == null) ? null : getDelegatorParent().getRegisteredValue(selection);
     }
@@ -843,7 +863,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     /**
      * Registers the unbound variable of the given entity join.
      */
-    void registerEntityJoin(Join<?,?> join, Value var) {
+    void registerEntityJoin(Join<?, ?> join, Value var) {
         String alias = getAlias(join);
         var.setAlias(alias);
         _variables.put(join, var);
@@ -858,8 +878,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      * @param var
      */
     void registerRoot(Root<?> root, Value var) {
-        if (var == null || !var.isVariable())
+        if (var == null || !var.isVariable()) {
             throw new IllegalArgumentException("Attempt to register non-variable " + var);
+        }
         _rootVariables.put(root, var);
         String alias = var.getName();
         ctx().addSchema(alias, var.getMetaData());
@@ -872,18 +893,20 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     @Override
     public Value getRegisteredRootVariable(Root<?> root) {
         Value var = _rootVariables.get(root);
-        if (var != null)
+        if (var != null) {
             return var;
+        }
         SubqueryImpl<?> delegator = getDelegator();
         return (delegator == null) ? null : getDelegatorParent().getRegisteredRootVariable(root);
     }
 
     CriteriaQueryImpl<?> getDelegatorParent() {
         AbstractQuery<?> parent = _delegator.getParent();
-        if (parent instanceof CriteriaQueryImpl)
-            return ((CriteriaQueryImpl<?>)parent);
+        if (parent instanceof CriteriaQueryImpl) {
+            return ((CriteriaQueryImpl<?>) parent);
+        }
         // parent is a SubqueryImpl
-        return ((SubqueryImpl<?>)parent).getDelegate();
+        return ((SubqueryImpl<?>) parent).getDelegate();
     }
 
     @Override
@@ -910,8 +933,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         for (Selection<?> item : items) {
             String alias = item.getAlias();
             if (alias != null && !aliases.add(alias)) {
-                throw new IllegalArgumentException(
-                    "Selection items contain duplicate alias: " + alias);
+                throw new IllegalArgumentException("Selection items contain duplicate alias: " + alias);
             }
         }
     }
@@ -923,8 +945,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     protected boolean isDefaultProjection() {
         if (_selections == null) {
             return getRoots().size() == 1
-               && (getRoot().getModel().getJavaType() == _resultClass ||
-                   _resultClass == Object.class);
+                    && (getRoot().getModel().getJavaType() == _resultClass || _resultClass == Object.class);
         }
         if (_selections.size() != 1) {
             return false;
@@ -948,8 +969,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
      */
     @Override
     public OpenJPACriteriaQuery<T> compile() {
-        if (_compiled)
+        if (_compiled) {
             return this;
+        }
         assertRoot();
         assertSelection();
         collectParameters(new CriteriaExpressionVisitor.ParameterVisitor(this));
@@ -958,8 +980,9 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
     }
 
     private void collectParameters(CriteriaExpressionVisitor visitor) {
-        if (_compiled)
+        if (_compiled) {
             return;
+        }
         if (_where != null) {
             _where.acceptVisit(visitor);
         }
@@ -994,7 +1017,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         }
         SubqueryImpl<?> delegator = getDelegator();
         if (delegator != null) {
-            for (Join<?,?> corrJoin : delegator.getCorrelatedJoins()) {
+            for (Join<?, ?> corrJoin : delegator.getCorrelatedJoins()) {
                 if (corrJoin instanceof CriteriaExpression criteriaJoin) {
                     criteriaJoin.acceptVisit(visitor);
                 }
@@ -1003,7 +1026,7 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
         if (_subqueries != null) {
             for (Subquery<?> subq : _subqueries) {
-                ((SubqueryImpl<?>)subq).getDelegate().collectParameters(visitor);
+                ((SubqueryImpl<?>) subq).getDelegate().collectParameters(visitor);
             }
         }
     }
@@ -1018,10 +1041,12 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         return buffer.toString().trim();
     }
 
-    void render(StringBuilder buffer, Set<Root<?>> roots, List<Join<?,?>> correlatedJoins) {
+    void render(StringBuilder buffer, Set<Root<?>> roots, List<Join<?, ?>> correlatedJoins) {
         buffer.append("SELECT ");
-        if (isDistinct()) buffer.append(" DISTINCT ");
-        buffer.append(_selection != null ? ((CriteriaExpression)_selection).asProjection(this) : "*");
+        if (isDistinct()) {
+            buffer.append(" DISTINCT ");
+        }
+        buffer.append(_selection != null ? ((CriteriaExpression) _selection).asProjection(this) : "*");
         buffer.append(" FROM ");
         renderRoots(buffer, roots);
         renderJoins(buffer, correlatedJoins);
@@ -1043,18 +1068,20 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
         buffer.append(clause);
         for (Iterator<?> i = coll.iterator(); i.hasNext(); ) {
-            buffer.append(((CriteriaExpression)i.next()).asValue(this));
-            if (i.hasNext()) buffer.append(", ");
+            buffer.append(((CriteriaExpression) i.next()).asValue(this));
+            if (i.hasNext()) {
+                buffer.append(", ");
+            }
         }
     }
 
-    private void renderJoins(StringBuilder buffer, Collection<Join<?,?>> joins) {
+    private void renderJoins(StringBuilder buffer, Collection<Join<?, ?>> joins) {
         if (joins == null) {
             return;
         }
 
         for (Join j : joins) {
-            buffer.append(((CriteriaExpression)j).asVariable(this)).append(" ");
+            buffer.append(((CriteriaExpression) j).asVariable(this)).append(" ");
             renderJoins(buffer, j.getJoins());
             renderFetches(buffer, j.getFetches());
         }
@@ -1066,18 +1093,21 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
         }
         int i = 0;
         for (Root r : roots) {
-            buffer.append(((ExpressionImpl<?>)r).asVariable(this));
-            if (++i != roots.size()) buffer.append(", ");
+            buffer.append(((ExpressionImpl<?>) r).asVariable(this));
+            if (++i != roots.size()) {
+                buffer.append(", ");
+            }
             renderJoins(buffer, r.getJoins());
             renderFetches(buffer, r.getFetches());
         }
     }
+
     private void renderFetches(StringBuilder buffer, Set<Fetch> fetches) {
         if (fetches == null) {
             return;
         }
         for (Fetch j : fetches) {
-            buffer.append(((ExpressionImpl<?>)j).asValue(this)).append(" ");
+            buffer.append(((ExpressionImpl<?>) j).asValue(this)).append(" ");
         }
     }
 
@@ -1096,32 +1126,31 @@ class CriteriaQueryImpl<T> implements OpenJPACriteriaQuery<T>, AliasContext, Ser
 
     @Override
     public boolean equals(Object other) {
-        if(other == null) {
+        if (other == null) {
             return false;
         }
 
         return toString().equals(other.toString());
     }
 
-	@Override
-	public CriteriaQuery<T> where(List<Predicate> restrictions) {
-		if (restrictions == null) {
-			return where((Predicate[]) null);
-		}
-		return where(restrictions.toArray(new Predicate[0]));
-	}
+    @Override
+    public CriteriaQuery<T> where(List<Predicate> restrictions) {
+        if (restrictions == null) {
+            return where((Predicate[]) null);
+        }
+        return where(restrictions.toArray(new Predicate[0]));
+    }
 
-	@Override
-	public CriteriaQuery<T> having(List<Predicate> restrictions) {
-		if (restrictions == null) {
-			return having((Predicate[]) null);
-		}
-		return having(restrictions.toArray(new Predicate[0]));
-	}
+    @Override
+    public CriteriaQuery<T> having(List<Predicate> restrictions) {
+        if (restrictions == null) {
+            return having((Predicate[]) null);
+        }
+        return having(restrictions.toArray(new Predicate[0]));
+    }
 
-	@Override
-	public <U> Subquery<U> subquery(EntityType<U> type) {
-		return subquery(type.getJavaType());
-	}
-	
+    @Override
+    public <U> Subquery<U> subquery(EntityType<U> type) {
+        return subquery(type.getJavaType());
+    }
 }

@@ -26,14 +26,12 @@ import jakarta.persistence.Converter;
  * Used to test exception wrapping behavior.
  */
 @Converter
-public class FailingConverter
-        implements AttributeConverter<Integer, String> {
+public class FailingConverter implements AttributeConverter<Integer, String> {
 
     @Override
     public String convertToDatabaseColumn(Integer attribute) {
         if (attribute != null && attribute == -1) {
-            throw new RuntimeException(
-                "FailingConverter: cannot convert -1 to database");
+            throw new RuntimeException("FailingConverter: cannot convert -1 to database");
         }
         return attribute == null ? null : attribute.toString();
     }
@@ -41,8 +39,7 @@ public class FailingConverter
     @Override
     public Integer convertToEntityAttribute(String dbData) {
         if ("-2".equals(dbData)) {
-            throw new RuntimeException(
-                "FailingConverter: cannot convert -2 from database");
+            throw new RuntimeException("FailingConverter: cannot convert -2 from database");
         }
         return dbData == null ? null : Integer.parseInt(dbData);
     }

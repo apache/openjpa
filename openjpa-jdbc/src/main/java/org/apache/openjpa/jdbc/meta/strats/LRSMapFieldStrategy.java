@@ -39,8 +39,7 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
  *
  * @author Abe White
  */
-public interface LRSMapFieldStrategy
-    extends FieldStrategy {
+public interface LRSMapFieldStrategy extends FieldStrategy {
 
     /**
      * The owning field mapping.
@@ -91,16 +90,20 @@ public interface LRSMapFieldStrategy
      * Elements of the result will be loaded with {@link #loadKey}.
      * This method is only used if the key is not derived from the value.
      */
-    void selectKey(Select sel, ClassMapping key, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch, Joins joins);
+    void selectKey(
+            Select sel,
+            ClassMapping key,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins);
 
     /**
      * Load a key from the given result.
      * This method is only used if the key is not derived from the value.
      */
-    Object loadKey(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException;
+    Object loadKey(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException;
 
     /**
      * Some mapping derive keys from map values. Other mappings may return null.
@@ -116,16 +119,19 @@ public interface LRSMapFieldStrategy
      * Implement this method to select the values of this field.
      * Elements of the result will be loaded with {@link #loadValue}.
      */
-    void selectValue(Select sel, ClassMapping val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch,
-        Joins joins);
+    void selectValue(
+            Select sel,
+            ClassMapping val,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Joins joins);
 
     /**
      * Load a value from the given result.
      */
-    Object loadValue(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res, Joins joins)
-        throws SQLException;
+    Object loadValue(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException;
 
     /**
      * Return results containing all keys and values for this map. If only
@@ -134,9 +140,14 @@ public interface LRSMapFieldStrategy
      * The results will be loaded with the {@link #loadKey} or
      * {@link #deriveKey} and {@link #loadValue} methods.
      */
-    Result[] getResults(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode, Joins[] joins, boolean lrs)
-        throws SQLException;
+    Result[] getResults(
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            int eagerMode,
+            Joins[] joins,
+            boolean lrs)
+            throws SQLException;
 
     /**
      * Join this value's table to the table for the given key mapping

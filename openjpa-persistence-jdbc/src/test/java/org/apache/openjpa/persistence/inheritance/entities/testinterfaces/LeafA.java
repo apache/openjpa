@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface LeafA extends RootEntity {
     String getLeafAData();
+
     void setLeafAData(String leafAData);
 }

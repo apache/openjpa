@@ -30,53 +30,52 @@ import org.apache.openjpa.persistence.Type;
 @Entity
 @Table(name = "ExternalizationEntityA")
 public class EntityA implements java.io.Serializable {
-	private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	@GeneratedValue
-	private int id;
+    @Id
+    @GeneratedValue
+    private int id;
 
-	@ExternalValues( { "SMALL=SML", "MEDIUM=MID", "LARGE=LRG" })
-	@Column(length = 3)
-	private String s1;
+    @ExternalValues({"SMALL=SML", "MEDIUM=MID", "LARGE=LRG"})
+    @Column(length = 3)
+    private String s1;
 
-	@ExternalValues( { "SMALL=5", "MEDIUM=8", "LARGE=15" })
-	@Type(int.class)
-	private String s2;
+    @ExternalValues({"SMALL=5", "MEDIUM=8", "LARGE=15"})
+    @Type(int.class)
+    private String s2;
 
-	/*
-	 * Whether OpenJPA stores Chars as Ints or in a char(1) column depends
-	 * on the DBDictionary property StoreCharsAsNumbers, which defaults to
-	 * false on Derby, e.g. -Dopenjpa.jdbc.DBDictionary=h2(StoreCharsAsNumbers=false)
-	 * forces a char(1) column on H2.
-	 */
-    @Column(name="USE_STREAMING")
+    /*
+     * Whether OpenJPA stores Chars as Ints or in a char(1) column depends
+     * on the DBDictionary property StoreCharsAsNumbers, which defaults to
+     * false on Derby, e.g. -Dopenjpa.jdbc.DBDictionary=h2(StoreCharsAsNumbers=false)
+     * forces a char(1) column on H2.
+     */
+    @Column(name = "USE_STREAMING")
     @ExternalValues({"true=T", "false=F"})
     @Type(char.class)
     private boolean _useStreaming = false;
 
-	public EntityA() {
-	}
+    public EntityA() {}
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public String getS1() {
-		return s1;
-	}
+    public String getS1() {
+        return s1;
+    }
 
-	public void setS1(String s1) {
-		this.s1 = s1;
-	}
+    public void setS1(String s1) {
+        this.s1 = s1;
+    }
 
-	public String getS2() {
-		return s2;
-	}
+    public String getS2() {
+        return s2;
+    }
 
-	public void setS2(String s2) {
-		this.s2 = s2;
-	}
+    public void setS2(String s2) {
+        this.s2 = s2;
+    }
 
     public boolean getUseStreaming() {
         return _useStreaming;

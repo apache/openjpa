@@ -21,13 +21,11 @@ package org.apache.openjpa.persistence.datacache.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class CacheObjectBChild1
-    extends CacheObjectB {
+public class CacheObjectBChild1 extends CacheObjectB {
 
     private String str1 = null;
 
-    protected CacheObjectBChild1() {
-    }
+    protected CacheObjectBChild1() {}
 
     public CacheObjectBChild1(String s, String name) {
         super(name);

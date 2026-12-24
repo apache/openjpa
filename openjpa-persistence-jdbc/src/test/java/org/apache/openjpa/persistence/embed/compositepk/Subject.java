@@ -28,21 +28,20 @@ import jakarta.persistence.Table;
 @Table(name = "SUBJECT")
 public class Subject implements Serializable {
 
-	private static final long serialVersionUID = -2529380440548731281L;
+    private static final long serialVersionUID = -2529380440548731281L;
 
     @EmbeddedId
-	private SubjectKey key;
+    private SubjectKey key;
 
-	public Subject() {
-	}
+    public Subject() {}
 
-	public SubjectKey getKey() {
-		return key;
-	}
+    public SubjectKey getKey() {
+        return key;
+    }
 
-	public void setKey(SubjectKey key) {
-		this.key = key;
-	}
+    public void setKey(SubjectKey key) {
+        this.key = key;
+    }
 
     @Override
     public int hashCode() {
@@ -54,18 +53,23 @@ public class Subject implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Subject other = (Subject) obj;
         if (key == null) {
-            if (other.key != null)
+            if (other.key != null) {
                 return false;
-        } else if (!key.equals(other.key))
+            }
+        } else if (!key.equals(other.key)) {
             return false;
+        }
         return true;
     }
 }

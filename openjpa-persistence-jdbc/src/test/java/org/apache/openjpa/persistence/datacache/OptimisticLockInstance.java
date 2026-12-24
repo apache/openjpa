@@ -25,9 +25,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="OPTIMISTIC_LOCK_INSTANCE")
+@Table(name = "OPTIMISTIC_LOCK_INSTANCE")
 public class OptimisticLockInstance {
-    @Id @GeneratedValue
+    @Id
+    @GeneratedValue
     private int pk;
 
     @Version
@@ -36,7 +37,7 @@ public class OptimisticLockInstance {
     private String str;
     private int intField;
 
-    protected OptimisticLockInstance() { }
+    protected OptimisticLockInstance() {}
 
     public OptimisticLockInstance(String str) {
         this.str = str;
@@ -54,4 +55,3 @@ public class OptimisticLockInstance {
         return str;
     }
 }
-

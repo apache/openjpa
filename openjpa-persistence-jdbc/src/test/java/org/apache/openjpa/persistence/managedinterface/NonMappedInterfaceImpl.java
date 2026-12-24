@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.managedinterface;
 import jakarta.persistence.Entity;
 
 @Entity
-public class NonMappedInterfaceImpl
-    implements NonMappedInterface {
+public class NonMappedInterfaceImpl implements NonMappedInterface {
     private int mismatch;
 
     @Override

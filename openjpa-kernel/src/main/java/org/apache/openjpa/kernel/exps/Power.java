@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.Filters;
  *
  * @author Abe White
  */
-class Power
-    extends MathVal {
+class Power extends MathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -51,4 +49,3 @@ class Power
         return Filters.power(o1, c1, o2, c2);
     }
 }
-

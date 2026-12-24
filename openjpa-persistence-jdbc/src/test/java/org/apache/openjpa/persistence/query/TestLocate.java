@@ -46,26 +46,39 @@ class TestLocate extends SingleEMTestCase {
 
     @Test
     void locate() {
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where LOCATE('bar', o.value) = 1").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where LOCATE('ar', o.value) = 2").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where LOCATE('zzz', o.value) = 0").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where LOCATE('ar', o.value, 1) = 2").getSingleResult());
-        assertEquals((long) 1, em.createQuery("select count(o) from simple o " +
-            "where LOCATE('ar', o.value, 2) = 2").getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where LOCATE('bar', o.value) = 1")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where LOCATE('ar', o.value) = 2")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where LOCATE('zzz', o.value) = 0")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where LOCATE('ar', o.value, 1) = 2")
+                        .getSingleResult());
+        assertEquals(
+                (long) 1,
+                em.createQuery("select count(o) from simple o " + "where LOCATE('ar', o.value, 2) = 2")
+                        .getSingleResult());
     }
 
     @Test
     void locateInMemory() {
-        List<SimpleEntity> allEntities = em.createQuery("select o from simple o", SimpleEntity.class).getResultList();
+        List<SimpleEntity> allEntities =
+                em.createQuery("select o from simple o", SimpleEntity.class).getResultList();
         Object inMemoryResult = em.createQuery("select LOCATE('bar', o.value) from simple o")
-            .setCandidateCollection(allEntities).getSingleResult();
+                .setCandidateCollection(allEntities)
+                .getSingleResult();
         assertEquals(1, inMemoryResult);
         inMemoryResult = em.createQuery("select LOCATE('ar', o.value, 2) from simple o")
-            .setCandidateCollection(allEntities).getSingleResult();
+                .setCandidateCollection(allEntities)
+                .getSingleResult();
         assertEquals(2, inMemoryResult);
     }
 }

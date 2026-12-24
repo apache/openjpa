@@ -36,32 +36,28 @@ import org.apache.openjpa.util.UserException;
  */
 class MetaDataParsers {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MetaDataParsers.class);
+    private static final Localizer _loc = Localizer.forPackage(MetaDataParsers.class);
 
     /**
      * Return the event type constants for the given tag, or null if none.
      */
-    public static int[] getEventTypes(MetaDataTag tag,
-        OpenJPAConfiguration conf) {
+    public static int[] getEventTypes(MetaDataTag tag, OpenJPAConfiguration conf) {
         switch (tag) {
             case PRE_PERSIST:
-                return new int[]{ LifecycleEvent.BEFORE_PERSIST };
+                return new int[] {LifecycleEvent.BEFORE_PERSIST};
             case POST_PERSIST:
-                boolean immediate = conf.getCallbackOptionsInstance()
-                        .getPostPersistCallbackImmediate();
-                return new int[]{ immediate ? LifecycleEvent.AFTER_PERSIST
-                                  : LifecycleEvent.AFTER_PERSIST_PERFORMED };
+                boolean immediate = conf.getCallbackOptionsInstance().getPostPersistCallbackImmediate();
+                return new int[] {immediate ? LifecycleEvent.AFTER_PERSIST : LifecycleEvent.AFTER_PERSIST_PERFORMED};
             case PRE_REMOVE:
-                return new int[]{ LifecycleEvent.BEFORE_DELETE };
+                return new int[] {LifecycleEvent.BEFORE_DELETE};
             case POST_REMOVE:
-                return new int[]{ LifecycleEvent.AFTER_DELETE_PERFORMED };
+                return new int[] {LifecycleEvent.AFTER_DELETE_PERFORMED};
             case PRE_UPDATE:
-                return new int[]{ LifecycleEvent.BEFORE_UPDATE };
+                return new int[] {LifecycleEvent.BEFORE_UPDATE};
             case POST_UPDATE:
-                return new int[]{ LifecycleEvent.AFTER_UPDATE_PERFORMED };
+                return new int[] {LifecycleEvent.AFTER_UPDATE_PERFORMED};
             case POST_LOAD:
-                return new int[]{ LifecycleEvent.AFTER_LOAD };
+                return new int[] {LifecycleEvent.AFTER_LOAD};
             default:
                 return null;
         }
@@ -71,28 +67,34 @@ class MetaDataParsers {
      * Validate that the given listener class does not have multiple methods
      * listening for the same lifecycle event, which is forbidden by the spec.
      */
-    public static void validateMethodsForSameCallback(Class cls,
-        Collection<LifecycleCallbacks> callbacks, Method method,
-        MetaDataTag tag, OpenJPAConfiguration conf, Log log) {
-        if (callbacks == null || callbacks.isEmpty())
+    public static void validateMethodsForSameCallback(
+            Class cls,
+            Collection<LifecycleCallbacks> callbacks,
+            Method method,
+            MetaDataTag tag,
+            OpenJPAConfiguration conf,
+            Log log) {
+        if (callbacks == null || callbacks.isEmpty()) {
             return;
+        }
 
-        for (LifecycleCallbacks lc: callbacks) {
-            if (!(lc instanceof MethodLifecycleCallbacks))
+        for (LifecycleCallbacks lc : callbacks) {
+            if (!(lc instanceof MethodLifecycleCallbacks)) {
                 continue;
+            }
             Method exists = ((MethodLifecycleCallbacks) lc).getCallbackMethod();
-            if (!exists.getDeclaringClass().equals(method.getDeclaringClass())
-             || exists.equals(method))
+            if (!exists.getDeclaringClass().equals(method.getDeclaringClass()) || exists.equals(method)) {
                 continue;
+            }
 
-            Localizer.Message msg = _loc.get("multiple-methods-on-callback",
-                new Object[] { method.getDeclaringClass().getName(),
-                method.getName(), exists.getName(), tag.toString() });
-            if (conf.getCallbackOptionsInstance()
-                .getAllowsMultipleMethodsForSameCallback())
+            Localizer.Message msg = _loc.get("multiple-methods-on-callback", new Object[] {
+                method.getDeclaringClass().getName(), method.getName(), exists.getName(), tag.toString()
+            });
+            if (conf.getCallbackOptionsInstance().getAllowsMultipleMethodsForSameCallback()) {
                 log.warn(msg);
-            else
+            } else {
                 throw new UserException(msg);
+            }
         }
     }
 }

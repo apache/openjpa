@@ -34,9 +34,6 @@ import jakarta.persistence.EntityManager;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtensionContext;
-import org.junit.jupiter.api.extension.InvocationInterceptor;
-import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 import org.junit.platform.launcher.Launcher;
 import org.junit.platform.launcher.LauncherDiscoveryRequest;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
@@ -81,18 +78,18 @@ class TestSetUpFailureReleasesConnection extends CriteriaTest {
             SetUpFailureProbes.FailingSetUp.opened = null;
             runProbe(SetUpFailureProbes.FailingSetUp.class, "testNeverRuns");
             assertNotNull(SetUpFailureProbes.FailingSetUp.opened, "probe " + i + " never opened an EntityManager");
-            assertFalse(SetUpFailureProbes.FailingSetUp.opened.isOpen(),
-                "probe " + i + " left the EntityManager its setUp() opened behind, "
-                + "so the connection it retained never went back to the pool");
-            assertSame(factory,
-                getEntityManagerFactory(), "the probes have to share one factory, and so one pool");
+            assertFalse(
+                    SetUpFailureProbes.FailingSetUp.opened.isOpen(),
+                    "probe " + i + " left the EntityManager its setUp() opened behind, "
+                            + "so the connection it retained never went back to the pool");
+            assertSame(factory, getEntityManagerFactory(), "the probes have to share one factory, and so one pool");
         }
 
         EntityManager fresh = factory.createEntityManager();
         try {
-            assertNotNull(fresh.createQuery("SELECT COUNT(c) FROM CompUser c").getSingleResult(),
-                "after " + FAILURES + " failed setUp()s the connection pool must "
-                + "still hand out a connection");
+            assertNotNull(
+                    fresh.createQuery("SELECT COUNT(c) FROM CompUser c").getSingleResult(),
+                    "after " + FAILURES + " failed setUp()s the connection pool must " + "still hand out a connection");
         } finally {
             fresh.close();
         }
@@ -110,11 +107,11 @@ class TestSetUpFailureReleasesConnection extends CriteriaTest {
         runProbe(SetUpFailureProbes.FailingEntityManagerClose.class, "testPasses");
 
         assertNotNull(SetUpFailureProbes.FailingEntityManagerClose.factory);
-        assertFalse(SetUpFailureProbes.FailingEntityManagerClose.factory.isOpen(),
-            "tearDown() has to close the EntityManagerFactory even when closing the "
-            + "EntityManager threw, or the whole connection pool leaks");
-        assertNull(getEntityManagerFactory(),
-            "the closed factory must not be handed to the next test");
+        assertFalse(
+                SetUpFailureProbes.FailingEntityManagerClose.factory.isOpen(),
+                "tearDown() has to close the EntityManagerFactory even when closing the "
+                        + "EntityManager threw, or the whole connection pool leaks");
+        assertNull(getEntityManagerFactory(), "the closed factory must not be handed to the next test");
     }
 
     /**
@@ -129,11 +126,13 @@ class TestSetUpFailureReleasesConnection extends CriteriaTest {
         runProbe(SetUpFailureProbes.FailingEmbeddableSetUp.class, "testNeverRuns");
 
         assertNotNull(SetUpFailureProbes.FailingEmbeddableSetUp.opened, "the probe never opened an EntityManager");
-        assertFalse(SetUpFailureProbes.FailingEmbeddableSetUp.opened.isOpen(),
-            "the probe left the EntityManager its setUp() opened behind, so the "
-            + "connection it retained never went back to the pool");
-        assertNull(EmbeddableDomainTestCase.emf,
-            "the EmbeddableDomainTestCase factory has to be closed and cleared as well");
+        assertFalse(
+                SetUpFailureProbes.FailingEmbeddableSetUp.opened.isOpen(),
+                "the probe left the EntityManager its setUp() opened behind, so the "
+                        + "connection it retained never went back to the pool");
+        assertNull(
+                EmbeddableDomainTestCase.emf,
+                "the EmbeddableDomainTestCase factory has to be closed and cleared as well");
     }
 
     /**
@@ -153,15 +152,18 @@ class TestSetUpFailureReleasesConnection extends CriteriaTest {
         launcher.execute(request);
 
         List<TestExecutionSummary.Failure> all = listener.getSummary().getFailures();
-        List<TestExecutionSummary.Failure> errors = all.stream().filter(Predicate.not(AssertionFailedError.class::isInstance)).toList();
+        List<TestExecutionSummary.Failure> errors = all.stream()
+                .filter(Predicate.not(AssertionFailedError.class::isInstance))
+                .toList();
         int failuresCount = all.size() - errors.size();
 
         assertEquals(0, failuresCount, "the probe was expected to fail in setUp() or tearDown(), not in the test");
         assertEquals(1, errors.size(), "the probe was expected to report exactly one error");
         Throwable thrown = errors.get(0).getException();
-        assertTrue(thrown instanceof IllegalStateException
-                && String.valueOf(thrown.getMessage()).startsWith("deliberate "),
-            "the probe must have failed on its own deliberate error, not on " + thrown);
+        assertTrue(
+                thrown instanceof IllegalStateException
+                        && String.valueOf(thrown.getMessage()).startsWith("deliberate "),
+                "the probe must have failed on its own deliberate error, not on " + thrown);
     }
 
     /**

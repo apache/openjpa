@@ -50,7 +50,7 @@ import org.junit.jupiter.api.Test;
 class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
 
     private static final Pattern TIMESTAMP_TEXT =
-        Pattern.compile("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}(\\.\\d+)?");
+            Pattern.compile("\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}(\\.\\d+)?");
 
     @BeforeEach
     public void setUp() {
@@ -83,23 +83,48 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         List<?> all = em.createQuery("SELECT e FROM AllFieldTypes e").getResultList();
 
-        assertEquals(2021, inMemory(em, all, "SELECT EXTRACT(YEAR FROM {d '2021-01-03'}) FROM AllFieldTypes e").get(0));
-        assertEquals(1, inMemory(em, all, "SELECT EXTRACT(MONTH FROM {d '2021-01-03'}) FROM AllFieldTypes e").get(0));
-        assertEquals(53, inMemory(em, all, "SELECT EXTRACT(WEEK FROM {d '2021-01-03'}) FROM AllFieldTypes e").get(0));
-        assertEquals(Date.valueOf("2021-01-03"),
-            inMemory(em, all, "SELECT EXTRACT(DATE FROM {d '2021-01-03'}) FROM AllFieldTypes e").get(0));
+        assertEquals(
+                2021,
+                inMemory(em, all, "SELECT EXTRACT(YEAR FROM {d '2021-01-03'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                1,
+                inMemory(em, all, "SELECT EXTRACT(MONTH FROM {d '2021-01-03'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                53,
+                inMemory(em, all, "SELECT EXTRACT(WEEK FROM {d '2021-01-03'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                Date.valueOf("2021-01-03"),
+                inMemory(em, all, "SELECT EXTRACT(DATE FROM {d '2021-01-03'}) FROM AllFieldTypes e")
+                        .get(0));
 
-        assertEquals(10, inMemory(em, all, "SELECT EXTRACT(HOUR FROM {t '10:20:30'}) FROM AllFieldTypes e").get(0));
-        assertEquals(20, inMemory(em, all, "SELECT EXTRACT(MINUTE FROM {t '10:20:30'}) FROM AllFieldTypes e").get(0));
-        assertEquals(Time.valueOf("10:20:30"),
-            inMemory(em, all, "SELECT EXTRACT(TIME FROM {t '10:20:30'}) FROM AllFieldTypes e").get(0));
+        assertEquals(
+                10,
+                inMemory(em, all, "SELECT EXTRACT(HOUR FROM {t '10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                20,
+                inMemory(em, all, "SELECT EXTRACT(MINUTE FROM {t '10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                Time.valueOf("10:20:30"),
+                inMemory(em, all, "SELECT EXTRACT(TIME FROM {t '10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
 
-        assertEquals(2021,
-            inMemory(em, all, "SELECT EXTRACT(YEAR FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e").get(0));
-        assertEquals(10,
-            inMemory(em, all, "SELECT EXTRACT(HOUR FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e").get(0));
-        assertEquals(30f,
-            inMemory(em, all, "SELECT EXTRACT(SECOND FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e").get(0));
+        assertEquals(
+                2021,
+                inMemory(em, all, "SELECT EXTRACT(YEAR FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                10,
+                inMemory(em, all, "SELECT EXTRACT(HOUR FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
+        assertEquals(
+                30f,
+                inMemory(em, all, "SELECT EXTRACT(SECOND FROM {ts '2021-01-03 10:20:30'}) FROM AllFieldTypes e")
+                        .get(0));
         em.close();
     }
 
@@ -171,12 +196,12 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
         List<?> all = em.createQuery("SELECT e FROM AllFieldTypes e").getResultList();
 
         String[][] where = {
-            { "e.localDateTimeField > {d '2021-06-01'}", "2022-06-15" },
-            { "e.localDateTimeField < {d '2021-06-01'}", "2021-01-03" },
-            { "e.localDateField < {ts '2022-01-01 00:00:00'}", "2021-01-03" },
-            { "e.sqlTimestampField > {d '2021-06-01'}", "2022-06-15" },
-            { "e.sqlDateField < {ts '2021-01-03 12:00:00'}", "2021-01-03" },
-            { "e.dateField > {d '2021-06-01'}", "2022-06-15" },
+            {"e.localDateTimeField > {d '2021-06-01'}", "2022-06-15"},
+            {"e.localDateTimeField < {d '2021-06-01'}", "2021-01-03"},
+            {"e.localDateField < {ts '2022-01-01 00:00:00'}", "2021-01-03"},
+            {"e.sqlTimestampField > {d '2021-06-01'}", "2022-06-15"},
+            {"e.sqlDateField < {ts '2021-01-03 12:00:00'}", "2021-01-03"},
+            {"e.dateField > {d '2021-06-01'}", "2022-06-15"},
         };
         for (String[] w : where) {
             String jpql = "SELECT e.stringField FROM AllFieldTypes e WHERE " + w[0];
@@ -205,7 +230,8 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
             for (String s : select) {
                 String jpql = "SELECT " + s + " FROM AllFieldTypes e";
                 List<?> values = em.createQuery(jpql).getResultList();
-                List<String> db = sorted(s.startsWith("NULLIF") && s.contains("{d ") ? dates(values) : timestamps(values));
+                List<String> db =
+                        sorted(s.startsWith("NULLIF") && s.contains("{d ") ? dates(values) : timestamps(values));
                 assertEquals(2, db.size(), jpql);
                 assertNotEquals(db.get(0), db.get(1), jpql);
                 assertEquals(db, sorted(inMemory(em, all, jpql)), jpql);
@@ -214,8 +240,8 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
             // the database returns these as java.sql types, so only the in-memory
             // values are checked
             String[][] nullIf = {
-                { "NULLIF(e.localTimeField, {t '10:00:00'})", "18:30" },
-                { "NULLIF(e.localDateTimeField, {ts '2021-01-03 10:00:00'})", "2022-06-15T18:30" },
+                {"NULLIF(e.localTimeField, {t '10:00:00'})", "18:30"},
+                {"NULLIF(e.localDateTimeField, {ts '2021-01-03 10:00:00'})", "2022-06-15T18:30"},
             };
             for (String[] n : nullIf) {
                 String jpql = "SELECT " + n[0] + " FROM AllFieldTypes e";
@@ -237,7 +263,8 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
         }
         List<Object> result = new ArrayList<>();
         for (Object value : values) {
-            if (value instanceof Timestamp ts && ts.toLocalDateTime().toLocalTime().equals(LocalTime.MIDNIGHT)) {
+            if (value instanceof Timestamp ts
+                    && ts.toLocalDateTime().toLocalTime().equals(LocalTime.MIDNIGHT)) {
                 result.add(Date.valueOf(ts.toLocalDateTime().toLocalDate()));
             } else {
                 result.add(value);
@@ -258,7 +285,8 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
     private static List<?> timestamps(List<?> values) {
         List<Object> result = new ArrayList<>();
         for (Object value : values) {
-            if (value instanceof String && TIMESTAMP_TEXT.matcher((String) value).matches()) {
+            if (value instanceof String
+                    && TIMESTAMP_TEXT.matcher((String) value).matches()) {
                 result.add(Timestamp.valueOf((String) value));
             } else if (value instanceof LocalDateTime) {
                 result.add(Timestamp.valueOf((LocalDateTime) value));
@@ -271,7 +299,7 @@ class TestInMemoryJDBCEscapeLiterals extends SingleEMFTestCase {
 
     private static List<?> inMemory(EntityManager em, List<?> candidates, String jpql) {
         org.apache.openjpa.persistence.QueryImpl<?> q =
-            (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
+                (org.apache.openjpa.persistence.QueryImpl<?>) em.createQuery(jpql);
         ((QueryImpl) q.getDelegate()).setCandidateCollection(candidates);
         return q.getResultList();
     }

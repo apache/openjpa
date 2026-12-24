@@ -49,9 +49,7 @@ class TestGenerationType extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
         if (getTestName().endsWith("WithoutGetGeneratedKeys")) {
-            setUp(IdentityGenerationType.class,
-                "openjpa.jdbc.DBDictionary",
-                "supportsGetGeneratedKeys=false");
+            setUp(IdentityGenerationType.class, "openjpa.jdbc.DBDictionary", "supportsGetGeneratedKeys=false");
         } else {
             setUp(IdentityGenerationType.class);
         }
@@ -61,8 +59,7 @@ class TestGenerationType extends SingleEMFTestCase {
      * Not all databases support GenerationType.IDENTITY column(s).
      */
     private boolean supportsAutoAssign() {
-        return ((JDBCConfiguration) emf.getConfiguration())
-            .getDBDictionaryInstance().supportsAutoAssign;
+        return ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().supportsAutoAssign;
     }
 
     @Test

@@ -34,13 +34,9 @@ public class TestM21UniVersion extends SingleEMFTestCase {
     public static String EMPLOYEE2ID = "EMPLOYEE2";
     public static String EMPLOYEE3ID = "EMPLOYEE3";
 
-
     @BeforeEach
     public void setUp() {
-        setUp(
-                M21UniDepartment.class,
-                M21UniEmployee.class,
-                CLEAR_TABLES);
+        setUp(M21UniDepartment.class, M21UniEmployee.class, CLEAR_TABLES);
 
         createEntities();
     }
@@ -74,7 +70,6 @@ public class TestM21UniVersion extends SingleEMFTestCase {
         em.flush();
         em.getTransaction().commit();
         em.close();
-
     }
 
     @Test
@@ -111,7 +106,6 @@ public class TestM21UniVersion extends SingleEMFTestCase {
         assertEquals(e1VersionPost, e1VersionPre);
         assertEquals(e2VersionPost, e2VersionPre);
     }
-
 
     @Test
     void nonRelationalFieldOwnerSideVersionUpdate() {
@@ -158,8 +152,7 @@ public class TestM21UniVersion extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         M21UniDepartment sales = em.find(M21UniDepartment.class, SALESID);
-        M21UniDepartment marketing = em.find(M21UniDepartment.class,
-                MARKETINGID);
+        M21UniDepartment marketing = em.find(M21UniDepartment.class, MARKETINGID);
         M21UniEmployee e1 = em.find(M21UniEmployee.class, EMPLOYEE1ID);
         M21UniEmployee e2 = em.find(M21UniEmployee.class, EMPLOYEE2ID);
 

@@ -64,8 +64,8 @@ public class TestDetachedStateManager extends BaseKernelTest {
     @Override
     public OpenJPAEntityManager getPM() {
         OpenJPAEntityManager pm = super.getPM();
-        //FIXME jthomas
-        //pm.currentTransaction().setRestoreValues(false);
+        // FIXME jthomas
+        // pm.currentTransaction().setRestoreValues(false);
         return pm;
     }
 
@@ -142,9 +142,9 @@ public class TestDetachedStateManager extends BaseKernelTest {
     @Test
     void detachWithGroups() {
         OpenJPAEntityManager pm = getPM();
-        //FIXME jthomas
-//      pm.getFetchPlan().setDetachmentOptions(
-//      FetchPlanImpl.DETACH_LOAD_FIELDS | FetchPlanImpl.DETACH_UNLOAD_FIELDS);
+        // FIXME jthomas
+        //      pm.getFetchPlan().setDetachmentOptions(
+        //      FetchPlanImpl.DETACH_LOAD_FIELDS | FetchPlanImpl.DETACH_UNLOAD_FIELDS);
         pm.setDetachState(DetachStateType.FETCH_GROUPS);
         pm.getFetchPlan().addFetchGroup("all");
         AttachB b = pm.find(AttachB.class, oid);
@@ -157,8 +157,7 @@ public class TestDetachedStateManager extends BaseKernelTest {
         assertTrue(pm.isDetached(b));
         assertEquals(5, b.getAint(), "b.getAint() not 5");
         assertEquals("5", b.getBstr(), "b.getAint() not 5str");
-        assertEquals(1, b.getStringIntMap().size(),
-            "b.getStringIntMap().size() not equal to 1");
+        assertEquals(1, b.getStringIntMap().size(), "b.getStringIntMap().size() not equal to 1");
 
         b.setAint(12);
         b.setBstr("12");
@@ -169,10 +168,8 @@ public class TestDetachedStateManager extends BaseKernelTest {
         AttachB attached = (AttachB) pm.merge(b);
         assertEquals(12, attached.getAint(), "not 12");
         assertEquals("12", attached.getBstr(), "not 12str");
-        assertEquals(12, attached.getStringIntMap().get("12"),
-            "not newInteger(12)");
-        assertEquals(5, attached.getStringIntMap().get("5"),
-            "not newInteger(5)");
+        assertEquals(12, attached.getStringIntMap().get("12"), "not newInteger(12)");
+        assertEquals(5, attached.getStringIntMap().get("5"), "not newInteger(5)");
         endTx(pm);
         endEm(pm);
 
@@ -180,10 +177,8 @@ public class TestDetachedStateManager extends BaseKernelTest {
         b = (AttachB) pm.find(AttachB.class, oid);
         assertEquals(12, b.getAint(), "not equal 12");
         assertEquals("12", b.getBstr(), "not equal 12str");
-        assertEquals(12, b.getStringIntMap().get("12"),
-            "not equal newinteger(12)");
-        assertEquals(5, b.getStringIntMap().get("5"),
-            "not equal newInteger(5)");
+        assertEquals(12, b.getStringIntMap().get("12"), "not equal newinteger(12)");
+        assertEquals(5, b.getStringIntMap().get("5"), "not equal newInteger(5)");
         endEm(pm);
     }
 
@@ -326,19 +321,15 @@ public class TestDetachedStateManager extends BaseKernelTest {
         pm = getPM();
         startTx(pm);
         AttachD d2 = (AttachD) pm.merge(d);
-        assertNull(d2.getEmbeddedE().getEstr(),
-            "d2.getEmbeddedE().getEstr() is not null");
-        assertEquals(5, d2.getEmbeddedE().getEint(),
-            "d2.getEmbeddedE().getEint() is not equal to 5");
+        assertNull(d2.getEmbeddedE().getEstr(), "d2.getEmbeddedE().getEstr() is not null");
+        assertEquals(5, d2.getEmbeddedE().getEint(), "d2.getEmbeddedE().getEint() is not equal to 5");
         endTx(pm);
         endEm(pm);
 
         pm = getPM();
         d2 = (AttachD) pm.find(AttachD.class, doid);
-        assertNull(d2.getEmbeddedE().getEstr(),
-            "d2.getEmbeddedE().getEstr() is not null");
-        assertEquals(5, d2.getEmbeddedE().getEint(),
-            "d2.getEmbeddedE().getEint() is not 5");
+        assertNull(d2.getEmbeddedE().getEstr(), "d2.getEmbeddedE().getEstr() is not null");
+        assertEquals(5, d2.getEmbeddedE().getEint(), "d2.getEmbeddedE().getEint() is not 5");
         endEm(pm);
     }
 
@@ -387,7 +378,7 @@ public class TestDetachedStateManager extends BaseKernelTest {
 
         assertEquals(1, b.getDs().size(), "b is null in doCollectionTest");
         if (remove) {
-            for (Iterator it = b.getDs().iterator(); it.hasNext();) {
+            for (Iterator it = b.getDs().iterator(); it.hasNext(); ) {
                 it.next();
                 it.remove();
             }
@@ -412,13 +403,15 @@ public class TestDetachedStateManager extends BaseKernelTest {
             d = (AttachD) o;
             switch (d.getDint()) {
                 case 5:
-                    if (found1)
+                    if (found1) {
                         fail("Refound.");
+                    }
                     found1 = true;
                     break;
                 case 12:
-                    if (found2)
+                    if (found2) {
                         fail("Refound.");
+                    }
                     found2 = true;
                     break;
                 default:
@@ -426,35 +419,34 @@ public class TestDetachedStateManager extends BaseKernelTest {
             }
         }
 
-        if (remove)
+        if (remove) {
             assertFalse(found1);
+        }
 
         endEm(pm);
     }
 
     /*
-   //###
-   // No time to get these working right now.  Have to figure out how to
-   // enhance certain classes with different DetachState settings in autobuild.
-   @Test void serialization() throws Exception {
-       doSerializationTest(false);
-   }
+    //###
+    // No time to get these working right now.  Have to figure out how to
+    // enhance certain classes with different DetachState settings in autobuild.
+    @Test void serialization() throws Exception {
+        doSerializationTest(false);
+    }
 
 
-   @Test void serializationAuto() throws Exception {
-       doSerializationTest(true);
-   }
-    */
+    @Test void serializationAuto() throws Exception {
+        doSerializationTest(true);
+    }
+     */
 
     private void doSerializationTest(boolean auto) throws Exception {
         enhance();
         Map props = new HashMap();
         props.put("openjpa.DetachState", "DetachedStateField=true");
 
-        OpenJPAEntityManagerFactory factory =
-            (OpenJPAEntityManagerFactory) getEmf(props);
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) factory.createEntityManager();
+        OpenJPAEntityManagerFactory factory = (OpenJPAEntityManagerFactory) getEmf(props);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) factory.createEntityManager();
 
         startTx(pm);
         DetachSMPC pc = new DetachSMPC();
@@ -493,9 +485,8 @@ public class TestDetachedStateManager extends BaseKernelTest {
         assertDetachedSM(pc);
         assertEquals(3, pc.getIntField());
         assertSize(1, pc.getRelSet());
-        //assertDetachedSM (b.getDs ().iterator ().next ());
-        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next())
-            .getIntField());
+        // assertDetachedSM (b.getDs ().iterator ().next ());
+        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next()).getIntField());
         assertEquals(100, pc.getStringIntMap().get("b"));
 
         pm = (OpenJPAEntityManager) factory.createEntityManager();
@@ -503,8 +494,7 @@ public class TestDetachedStateManager extends BaseKernelTest {
         pc = (DetachSMPC) pm.merge(pc);
         assertEquals(3, pc.getIntField());
         assertSize(1, pc.getRelSet());
-        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next())
-            .getIntField());
+        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next()).getIntField());
         assertEquals(2, pc.getStringIntMap().size());
         assertEquals(100, pc.getStringIntMap().get("b"));
         endTx(pm);
@@ -514,8 +504,7 @@ public class TestDetachedStateManager extends BaseKernelTest {
         pc = (DetachSMPC) pm.find(DetachSMPC.class, pcoid);
         assertEquals(3, pc.getIntField());
         assertSize(1, pc.getRelSet());
-        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next())
-            .getIntField());
+        assertEquals(4, ((DetachSMPC) pc.getRelSet().iterator().next()).getIntField());
         assertEquals(2, pc.getStringIntMap().size());
         assertEquals(100, pc.getStringIntMap().get("b"));
 
@@ -527,7 +516,7 @@ public class TestDetachedStateManager extends BaseKernelTest {
     }
 
     private void enhance() throws Exception {
-        Properties props = getProperties(new String[]{
+        Properties props = getProperties(new String[] {
             "openjpa.DetachState", "DetachedStateField=true",
         });
         OpenJPAConfiguration conf = new OpenJPAConfigurationImpl(true, false);
@@ -535,17 +524,14 @@ public class TestDetachedStateManager extends BaseKernelTest {
 
         Options opts = new Options();
         opts.put("jdo", "true");
-        PCEnhancer.run(conf, new String[]{
-            "org.apache.openjpa.persistence.kernel.noenhance.DetachSMPC" },
-            opts);
+        PCEnhancer.run(conf, new String[] {"org.apache.openjpa.persistence.kernel.noenhance.DetachSMPC"}, opts);
     }
 
     private void assertDetachedSM(Object obj) {
         OpenJPAEntityManager pm = getPM();
         assertTrue(pm.isDetached(obj));
         PersistenceCapable pc = (PersistenceCapable) obj;
-        assertEquals(DetachedStateManager.class,
-            pc.pcGetStateManager().getClass());
+        assertEquals(DetachedStateManager.class, pc.pcGetStateManager().getClass());
         endEm(pm);
     }
 }

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.common.utils.BufferedLogFactory;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -30,62 +33,56 @@ import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-
 /**
  * Tests for CDI AttributeConverter support.
  */
 @Cdi(disableDiscovery = true, classes = CDISpy.class)
 class TestCDIDisabledAttributeConverter extends SingleEMFTestCase {
-	
-	@Inject
-	private CDISpy spy;
+
+    @Inject
+    private CDISpy spy;
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-        	"openjpa.CDISupport", "cdi(mode=listener)",
-            CDIConvertEntity.class);
+        setUp(CLEAR_TABLES, "openjpa.CDISupport", "cdi(mode=listener)", CDIConvertEntity.class);
     }
 
     @Test
     void testCDIInjection() {
-    	assertNotNull(spy);
-    	try (EntityManager em = emf.createEntityManager()) {
-    		em.getTransaction().begin();
-    		CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
-    		em.persist(e);
-    		em.getTransaction().commit();
-    		em.clear();
-    		
-    		em.getTransaction().begin();
-    		CDIConvertEntity f = em.find(CDIConvertEntity.class, 1);
-    		assertNotNull(f);
-    		em.getTransaction().commit();
-    		assertEquals(0, spy.getCount());
-    		assertTrue(CDIStringPrefixConverter.calls > 0);
-    	}
+        assertNotNull(spy);
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
+            em.persist(e);
+            em.getTransaction().commit();
+            em.clear();
+
+            em.getTransaction().begin();
+            CDIConvertEntity f = em.find(CDIConvertEntity.class, 1);
+            assertNotNull(f);
+            em.getTransaction().commit();
+            assertEquals(0, spy.getCount());
+            assertTrue(CDIStringPrefixConverter.calls > 0);
+        }
     }
-    
+
     @Test
     void testCDIStrictMode() {
-    	assertNotNull(spy);
+        assertNotNull(spy);
         BufferedLogFactory logs = new BufferedLogFactory();
-    	try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF(CDIConvertEntity.class, 
-    			"openjpa.CDISupport", "none(strict=true)",
-    			"openjpa.Log", logs);
-             EntityManager em = statelessEmf.createEntityManager()) {
-    		em.getTransaction().begin();
-    		CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
-    		em.persist(e);
-    		em.getTransaction().commit();
-    		fail("Should throw exception because attribute converter was disabled");
-        }  catch (Throwable t) {
-	    	assertTrue(logs.getBuffer().stream()
-	    			.anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")), 
-	    			"No warning for the strict CDI requirement in" + logs.getBuffer());    
-	    }
+        try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF(
+                        CDIConvertEntity.class, "openjpa.CDISupport", "none(strict=true)", "openjpa.Log", logs);
+                EntityManager em = statelessEmf.createEntityManager()) {
+            em.getTransaction().begin();
+            CDIConvertEntity e = new CDIConvertEntity(1, "something", "666");
+            em.persist(e);
+            em.getTransaction().commit();
+            fail("Should throw exception because attribute converter was disabled");
+        } catch (Throwable t) {
+            assertTrue(
+                    logs.getBuffer().stream()
+                            .anyMatch(m -> m.contains("has CDI injection(s), but CDI support is not available.")),
+                    "No warning for the strict CDI requirement in" + logs.getBuffer());
+        }
     }
-    
 }

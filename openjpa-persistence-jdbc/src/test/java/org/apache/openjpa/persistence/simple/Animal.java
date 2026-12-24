@@ -23,6 +23,5 @@ package org.apache.openjpa.persistence.simple;
 public class Animal {
     private String name;
 
-    public Animal() {
-    }
+    public Animal() {}
 }

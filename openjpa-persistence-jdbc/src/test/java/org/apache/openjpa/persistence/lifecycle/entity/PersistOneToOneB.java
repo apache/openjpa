@@ -44,15 +44,15 @@ public class PersistOneToOneB implements java.io.Serializable {
     @Basic
     protected int value;
 
-    @OneToOne(targetEntity = PersistOneToOneA.class,
-              cascade = CascadeType.PERSIST,
-              fetch = FetchType.EAGER,
-              orphanRemoval = true)
+    @OneToOne(
+            targetEntity = PersistOneToOneA.class,
+            cascade = CascadeType.PERSIST,
+            fetch = FetchType.EAGER,
+            orphanRemoval = true)
     @JoinColumn(name = "FK_FOR_PERSIST_1X1_A")
     protected PersistOneToOneA a1;
 
-    public PersistOneToOneB() {
-    }
+    public PersistOneToOneB() {}
 
     public PersistOneToOneB(String id, String name, int value) {
         this.id = id;
@@ -60,8 +60,7 @@ public class PersistOneToOneB implements java.io.Serializable {
         this.value = value;
     }
 
-    public PersistOneToOneB(String id, String name, int value,
-                            PersistOneToOneA a1) {
+    public PersistOneToOneB(String id, String name, int value, PersistOneToOneA a1) {
         this.id = id;
         this.name = name;
         this.value = value;

@@ -18,12 +18,17 @@
  */
 package org.apache.openjpa.persistence.sequence;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import jakarta.persistence.EntityManager;
 
@@ -64,7 +69,7 @@ import org.junit.jupiter.api.Test;
  * @see <a href="https://issues.apache.org/jira/browse/OPENJPA-3014">OPENJPA-3014</a>
  */
 class TestNamedSequenceGenerator extends SQLListenerTestCase {
-
+    private static final Logger logger = Logger.getLogger(TestNamedSequenceGenerator.class.getCanonicalName());
     private static final int ENTITY1_COUNT = 10;
     private static final int ENTITY2_COUNT = 5;
     private static final String SEQUENCE_TABLE = "OPENJPA_SEQUENCES_TABLE";
@@ -105,8 +110,7 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
     }
 
     private void skip(String reason) {
-        System.out.println(getClass().getName() + "." + getTestName()
-            + " skipped: " + reason);
+        logger.warning(getClass().getName() + "." + getTestName() + " skipped: " + reason);
     }
 
     /**
@@ -144,14 +148,14 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
         }
 
         Set<Long> unique = new HashSet<>(ids);
-        assertEquals(ids.size(),
-            unique.size(), "generated identifiers are not unique: " + ids);
+        assertEquals(ids.size(), unique.size(), "generated identifiers are not unique: " + ids);
 
         long min = Long.MAX_VALUE;
         long max = Long.MIN_VALUE;
         for (Long id : ids) {
-            assertTrue(id >= NamedSeqGenEntity.INITIAL, "identifier " + id + " is below the configured initialValue "
-                + NamedSeqGenEntity.INITIAL);
+            assertTrue(
+                    id >= NamedSeqGenEntity.INITIAL,
+                    "identifier " + id + " is below the configured initialValue " + NamedSeqGenEntity.INITIAL);
             min = Math.min(min, id);
             max = Math.max(max, id);
         }
@@ -166,18 +170,25 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
         // generator ignoring allocationSize does not satisfy.
         int blocks = blocks(ENTITY1_COUNT) + blocks(ENTITY2_COUNT);
         long span = max - min + 1;
-        assertTrue(span <= (long) blocks * NamedSeqGenEntity.ALLOCATE,
-            "identifiers " + min + ".." + max + " span " + span
-            + ", which is more than " + blocks + " blocks of "
-            + NamedSeqGenEntity.ALLOCATE);
+        assertTrue(
+                span <= (long) blocks * NamedSeqGenEntity.ALLOCATE,
+                "identifiers " + min + ".." + max + " span " + span
+                        + ", which is more than " + blocks + " blocks of "
+                        + NamedSeqGenEntity.ALLOCATE);
 
         // and the rows really are there
         em = emf.createEntityManager();
         try {
-            assertEquals(ENTITY1_COUNT, ((Number) em.createQuery(
-                "SELECT COUNT(e) FROM NamedSeqGenEntity e").getSingleResult()).intValue());
-            assertEquals(ENTITY2_COUNT, ((Number) em.createQuery(
-                "SELECT COUNT(e) FROM NamedSeqGenEntity2 e").getSingleResult()).intValue());
+            assertEquals(
+                    ENTITY1_COUNT,
+                    ((Number) em.createQuery("SELECT COUNT(e) FROM NamedSeqGenEntity e")
+                                    .getSingleResult())
+                            .intValue());
+            assertEquals(
+                    ENTITY2_COUNT,
+                    ((Number) em.createQuery("SELECT COUNT(e) FROM NamedSeqGenEntity2 e")
+                                    .getSingleResult())
+                            .intValue());
         } finally {
             em.close();
         }
@@ -226,15 +237,16 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
 
         int allocations = sequenceAllocations();
         int expected = blocks(count);
-        assertTrue(allocations > 0 && allocations <= expected + 1,
-            "expected about " + expected + " allocations of "
-            + NamedSeqGenEntity.ALLOCATE + " for " + count + " identifiers, "
-            + "a generator ignoring allocationSize would need " + count
-            + "; saw " + allocations + " on the "
-            + (nativeSequences ? "native" : "table backed") + " path in " + sql);
-        assertTrue(allocations < count,
-            "allocationSize was ignored: " + allocations
-            + " allocations for " + count + " identifiers in " + sql);
+        assertTrue(
+                allocations > 0 && allocations <= expected + 1,
+                "expected about " + expected + " allocations of "
+                        + NamedSeqGenEntity.ALLOCATE + " for " + count + " identifiers, "
+                        + "a generator ignoring allocationSize would need " + count
+                        + "; saw " + allocations + " on the "
+                        + (nativeSequences ? "native" : "table backed") + " path in " + sql);
+        assertTrue(
+                allocations < count,
+                "allocationSize was ignored: " + allocations + " allocations for " + count + " identifiers in " + sql);
     }
 
     /**
@@ -260,8 +272,9 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
                     allocations++;
                 }
             } else if (upper.contains(NamedSeqGenEntity.SEQUENCE.toUpperCase())
-                && !upper.startsWith("CREATE") && !upper.startsWith("ALTER")
-                && !upper.startsWith("DROP")) {
+                    && !upper.startsWith("CREATE")
+                    && !upper.startsWith("ALTER")
+                    && !upper.startsWith("DROP")) {
                 allocations++;
             }
         }
@@ -284,23 +297,29 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
             DBDictionary dict = connectedDict(conf);
             MetaDataRepository repos = conf.getMetaDataRepositoryInstance();
             repos.getMetaData(QualifiedSeqGenEntity.class, null, true);
-            SequenceMetaData smd = repos.getSequenceMetaData(
-                QualifiedSeqGenEntity.GENERATOR, null, true);
+            SequenceMetaData smd = repos.getSequenceMetaData(QualifiedSeqGenEntity.GENERATOR, null, true);
             assertNotNull(smd);
             Seq seq = smd.getInstance(null);
             if (dict.nextSequenceQuery == null) {
-                assertInstanceOf(ValueTableJDBCSeq.class, seq, "expected a table backed sequence on " + dict.platform
-                    + ", got " + seq.getClass().getName());
-                assertEquals(QualifiedSeqGenEntity.CATALOG + "."
-                    + QualifiedSeqGenEntity.SCHEMA + "." + QualifiedSeqGenEntity.SEQUENCE,
-                    ((ValueTableJDBCSeq) seq).getPrimaryKeyValue());
+                assertInstanceOf(
+                        ValueTableJDBCSeq.class,
+                        seq,
+                        "expected a table backed sequence on " + dict.platform + ", got "
+                                + seq.getClass().getName());
+                assertEquals(
+                        QualifiedSeqGenEntity.CATALOG + "." + QualifiedSeqGenEntity.SCHEMA + "."
+                                + QualifiedSeqGenEntity.SEQUENCE,
+                        ((ValueTableJDBCSeq) seq).getPrimaryKeyValue());
             } else {
-                assertInstanceOf(NativeJDBCSeq.class, seq, "expected a native sequence on " + dict.platform
-                    + ", got " + seq.getClass().getName());
-                assertEquals(QualifiedSeqGenEntity.SEQUENCE,
-                    ((NativeJDBCSeq) seq).getSequence());
-                assertEquals(QualifiedSeqGenEntity.SCHEMA,
-                    ((NativeJDBCSeq) seq).getSchemaIdentifier().getName());
+                assertInstanceOf(
+                        NativeJDBCSeq.class,
+                        seq,
+                        "expected a native sequence on " + dict.platform + ", got "
+                                + seq.getClass().getName());
+                assertEquals(QualifiedSeqGenEntity.SEQUENCE, ((NativeJDBCSeq) seq).getSequence());
+                assertEquals(
+                        QualifiedSeqGenEntity.SCHEMA,
+                        ((NativeJDBCSeq) seq).getSchemaIdentifier().getName());
             }
         } finally {
             closeEMF(other);
@@ -315,12 +334,14 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
     void compatibilityOptionRestoresTheFailure() {
         if (hasNativeSequences()) {
             skip(dict().platform + " has native sequences, so no generator"
-                + " falls back and the option makes no difference");
+                    + " falls back and the option makes no difference");
             return;
         }
         OpenJPAEntityManagerFactorySPI other = createEMF(
-            NamedSeqGenEntity.class, NamedSeqGenEntity2.class,
-            "openjpa.Compatibility", "EmulateNativeSequences=false");
+                NamedSeqGenEntity.class,
+                NamedSeqGenEntity2.class,
+                "openjpa.Compatibility",
+                "EmulateNativeSequences=false");
         try {
             EntityManager em = other.createEntityManager();
             em.getTransaction().begin();
@@ -329,9 +350,10 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
             em.close();
             fail("expected the named generator to fail without a native sequence");
         } catch (RuntimeException expected) {
-            assertTrue(expected.getMessage() != null
-                && expected.getMessage().contains("does not support native sequences"),
-                "unexpected failure: " + expected);
+            assertTrue(
+                    expected.getMessage() != null
+                            && expected.getMessage().contains("does not support native sequences"),
+                    "unexpected failure: " + expected);
         } finally {
             closeEMF(other);
         }
@@ -355,25 +377,25 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
 
         Seq seq = smd.getInstance(null);
         if (dict().nextSequenceQuery == null) {
-            assertInstanceOf(ValueTableJDBCSeq.class, seq, "expected a table backed sequence on "
-                + dict().platform + ", got " + seq.getClass().getName());
+            assertInstanceOf(
+                    ValueTableJDBCSeq.class,
+                    seq,
+                    "expected a table backed sequence on " + dict().platform + ", got "
+                            + seq.getClass().getName());
             // keyed by the sequence name, so entities sharing the generator
             // share one counter
-            assertEquals(NamedSeqGenEntity.SEQUENCE,
-                ((ValueTableJDBCSeq) seq).getPrimaryKeyValue());
-            assertEquals(NamedSeqGenEntity.INITIAL,
-                ((TableJDBCSeq) seq).getInitialValue());
-            assertEquals(NamedSeqGenEntity.ALLOCATE,
-                ((TableJDBCSeq) seq).getAllocate());
+            assertEquals(NamedSeqGenEntity.SEQUENCE, ((ValueTableJDBCSeq) seq).getPrimaryKeyValue());
+            assertEquals(NamedSeqGenEntity.INITIAL, ((TableJDBCSeq) seq).getInitialValue());
+            assertEquals(NamedSeqGenEntity.ALLOCATE, ((TableJDBCSeq) seq).getAllocate());
         } else {
-            assertInstanceOf(NativeJDBCSeq.class, seq, "expected a native sequence on " + dict().platform
-                + ", got " + seq.getClass().getName());
-            assertEquals(NamedSeqGenEntity.INITIAL,
-                ((NativeJDBCSeq) seq).getInitialValue());
-            assertEquals(NamedSeqGenEntity.ALLOCATE,
-                ((NativeJDBCSeq) seq).getAllocate());
-            assertEquals(NamedSeqGenEntity.SEQUENCE,
-                ((NativeJDBCSeq) seq).getSequence());
+            assertInstanceOf(
+                    NativeJDBCSeq.class,
+                    seq,
+                    "expected a native sequence on " + dict().platform + ", got "
+                            + seq.getClass().getName());
+            assertEquals(NamedSeqGenEntity.INITIAL, ((NativeJDBCSeq) seq).getInitialValue());
+            assertEquals(NamedSeqGenEntity.ALLOCATE, ((NativeJDBCSeq) seq).getAllocate());
+            assertEquals(NamedSeqGenEntity.SEQUENCE, ((NativeJDBCSeq) seq).getSequence());
         }
     }
 }

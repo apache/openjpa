@@ -29,10 +29,8 @@ import java.util.Set;
 import jakarta.persistence.Entity;
 
 @Entity
-public class RuntimeTest1
-    implements Serializable {
+public class RuntimeTest1 implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String someStaticField = "someField";
@@ -67,14 +65,13 @@ public class RuntimeTest1
     private RuntimeTest1 selfOneOne;
     private Set selfOneMany = new HashSet();
 
-    public RuntimeTest1() {
-    }
+    public RuntimeTest1() {}
 
     public RuntimeTest1(String str, int i) {
         stringField = str;
         intField = i;
-        //FIXME Seetha Oct 25,2006
-        //mySQL 0.0 float issue
+        // FIXME Seetha Oct 25,2006
+        // mySQL 0.0 float issue
         floatField = 1.0f;
     }
 

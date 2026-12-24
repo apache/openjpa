@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.lib.rop;
 
-
 /**
  * A provider for multiple result sets.
  * This provider acts as a container of other result providers. The underlying  providers
@@ -51,7 +50,6 @@ public interface BatchedResultObjectProvider extends ResultObjectProvider {
      */
     boolean getExecutionResult();
 
-
     /**
      * Gets the count of  records updated by the underlying JDBC statement.
      * @return an integer value whose semantics is same as {@link java.sql.CallableStatement#getUpdateCount()}.
@@ -59,5 +57,6 @@ public interface BatchedResultObjectProvider extends ResultObjectProvider {
     int getUpdateCount();
 
     Object getOut(String name);
+
     Object getOut(int position);
 }

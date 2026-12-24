@@ -46,14 +46,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class ValueMappingImpl
-    extends ValueMetaDataImpl
-    implements ValueMapping {
+public class ValueMappingImpl extends ValueMetaDataImpl implements ValueMapping {
 
     private static final long serialVersionUID = 6440545965133775709L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ValueMappingImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(ValueMappingImpl.class);
 
     private ValueMappingInfo _info;
     private ValueHandler _handler = null;
@@ -62,7 +59,7 @@ public class ValueMappingImpl
     private Column[] _cols = Schemas.EMPTY_COLUMNS;
     private ColumnIO _io = null;
     private ForeignKey _fk = null;
-    private Map<ClassMapping,ForeignKey> _targetFKs = null;
+    private Map<ClassMapping, ForeignKey> _targetFKs = null;
     private Index _idx = null;
     private Unique _unq = null;
     private int _join = JOIN_FORWARD;
@@ -75,8 +72,8 @@ public class ValueMappingImpl
     public ValueMappingImpl(FieldMapping owner) {
         super(owner);
         _info = owner.getMappingRepository().newMappingInfo(this);
-        _info.setUseClassCriteria(owner.getMappingRepository().
-            getMappingDefaults().useClassCriteria());
+        _info.setUseClassCriteria(
+                owner.getMappingRepository().getMappingDefaults().useClassCriteria());
     }
 
     /**
@@ -133,26 +130,31 @@ public class ValueMappingImpl
 
     @Override
     public Column[] getColumns() {
-        if (_cols.length != 0)
+        if (_cols.length != 0) {
             return _cols;
-        if (_fk != null)
+        }
+        if (_fk != null) {
             return _fk.getColumns();
-        if (getValueMappedBy() != null)
+        }
+        if (getValueMappedBy() != null) {
             return getValueMappedByMapping().getColumns();
+        }
         return _cols;
     }
 
     @Override
     public void setColumns(Column[] cols) {
-        if (cols == null)
+        if (cols == null) {
             cols = Schemas.EMPTY_COLUMNS;
+        }
         _cols = cols;
     }
 
     @Override
     public ColumnIO getColumnIO() {
-        if (_cols.length == 0 && _fk == null && getValueMappedBy() != null)
+        if (_cols.length == 0 && _fk == null && getValueMappedBy() != null) {
             return getValueMappedByMapping().getColumnIO();
+        }
         return (_io == null) ? ColumnIO.UNRESTRICTED : _io;
     }
 
@@ -163,61 +165,70 @@ public class ValueMappingImpl
 
     @Override
     public ForeignKey getForeignKey() {
-        if (_fk == null && getValueMappedBy() != null)
+        if (_fk == null && getValueMappedBy() != null) {
             return getValueMappedByMapping().getForeignKey();
+        }
         return _fk;
     }
 
     @Override
     public void setForeignKey(ForeignKey fk) {
         _fk = fk;
-        if (fk == null)
+        if (fk == null) {
             _join = JOIN_FORWARD;
+        }
     }
 
     public ForeignKey getForeignKey(ClassMapping target, int targetNumber) {
-        if (_fk == null && getValueMappedBy() != null)
+        if (_fk == null && getValueMappedBy() != null) {
             return getValueMappedByMapping().getForeignKey(target);
-        if (target == null)
+        }
+        if (target == null) {
             return _fk;
-        ClassMapping embeddedMeta = (ClassMapping)getEmbeddedMetaData();
+        }
+        ClassMapping embeddedMeta = (ClassMapping) getEmbeddedMetaData();
         if (embeddedMeta != null) {
             FieldMapping[] fields = embeddedMeta.getFieldMappings();
             int j = 0;
             for (FieldMapping field : fields) {
                 ValueMapping val = field.getValueMapping();
-                if (val.getDeclaredTypeMapping() == target)
-                    if (targetNumber == j)
+                if (val.getDeclaredTypeMapping() == target) {
+                    if (targetNumber == j) {
                         return val.getForeignKey();
-                    else
+                    } else {
                         j++;
+                    }
+                }
             }
         }
-        if (_fk == null && _cols.length == 0)
+        if (_fk == null && _cols.length == 0) {
             return null;
+        }
 
         // always use least-derived joinable type
-        for (ClassMapping sup = target; sup != null;
-            sup = sup.getJoinablePCSuperclassMapping()) {
-            if (sup == getTypeMetaData())
+        for (ClassMapping sup = target; sup != null; sup = sup.getJoinablePCSuperclassMapping()) {
+            if (sup == getTypeMetaData()) {
                 return _fk;
+            }
             target = sup;
         }
 
         synchronized (this) {
             if (_targetFKs != null) {
                 Object cachedFK = _targetFKs.get(target);
-                if (cachedFK != null)
+                if (cachedFK != null) {
                     return (ForeignKey) cachedFK;
-            } else
+                }
+            } else {
                 _targetFKs = new HashMap<>();
+            }
 
-            ForeignKey newfk = (_join == JOIN_FORWARD)
-                ? newForwardForeignKey(target) : newInverseForeignKey(target);
+            ForeignKey newfk = (_join == JOIN_FORWARD) ? newForwardForeignKey(target) : newInverseForeignKey(target);
             _targetFKs.put(target, newfk);
             return newfk;
         }
     }
+
     @Override
     public ForeignKey getForeignKey(ClassMapping target) {
         return getForeignKey(target, 0);
@@ -240,18 +251,15 @@ public class ValueMappingImpl
         // there is an error while looking for a target col
         Column[] tcols = new Column[cols.length];
         for (int i = 0; i < cols.length; i++) {
-            if (cols[i].getTargetField() != null)
-                tcols[i] = getEquivalentColumn(cols[i], target,
-                    cols[i].getTargetField());
-            else if (_fk != null)
-                tcols[i] = getEquivalentColumn(_fk.getPrimaryKeyColumn
-                    (cols[i]).getIdentifier(), target, true);
-            else if (!DBIdentifier.isNull(cols[i].getTargetIdentifier()))
-                tcols[i] = getEquivalentColumn(cols[i].getTargetIdentifier(), target,
-                    true);
-            else
-                tcols[i] = getEquivalentColumn(cols[i].getIdentifier(), target,
-                    false);
+            if (cols[i].getTargetField() != null) {
+                tcols[i] = getEquivalentColumn(cols[i], target, cols[i].getTargetField());
+            } else if (_fk != null) {
+                tcols[i] = getEquivalentColumn(_fk.getPrimaryKeyColumn(cols[i]).getIdentifier(), target, true);
+            } else if (!DBIdentifier.isNull(cols[i].getTargetIdentifier())) {
+                tcols[i] = getEquivalentColumn(cols[i].getTargetIdentifier(), target, true);
+            } else {
+                tcols[i] = getEquivalentColumn(cols[i].getIdentifier(), target, false);
+            }
         }
 
         ForeignKey newfk = table.addForeignKey();
@@ -263,9 +271,10 @@ public class ValueMappingImpl
             }
 
             cols = _fk.getConstantPrimaryKeyColumns();
-            for (Column col : cols)
-                newfk.joinConstant(_fk.getPrimaryKeyConstant(col),
-                        getEquivalentColumn(col.getIdentifier(), target, true));
+            for (Column col : cols) {
+                newfk.joinConstant(
+                        _fk.getPrimaryKeyConstant(col), getEquivalentColumn(col.getIdentifier(), target, true));
+            }
         }
         return newfk;
     }
@@ -274,18 +283,17 @@ public class ValueMappingImpl
      * Return the given mapping's equivalent to the given column, using the
      * target field.
      */
-    private Column getEquivalentColumn(Column col, ClassMapping target,
-        String fieldName) {
+    private Column getEquivalentColumn(Column col, ClassMapping target, String fieldName) {
         fieldName = fieldName.substring(fieldName.indexOf('.') + 1);
         FieldMapping field = target.getFieldMapping(fieldName);
-        if (field == null)
-            throw new MetaDataException(_loc.get("no-equiv-field",
-                new Object[]{ this, target, fieldName, col }));
+        if (field == null) {
+            throw new MetaDataException(_loc.get("no-equiv-field", new Object[] {this, target, fieldName, col}));
+        }
 
         Column[] cols = field.getColumns();
-        if (cols.length != 1)
-            throw new MetaDataException(_loc.get("bad-equiv-field",
-                new Object[]{ this, target, fieldName, col }));
+        if (cols.length != 1) {
+            throw new MetaDataException(_loc.get("bad-equiv-field", new Object[] {this, target, fieldName, col}));
+        }
 
         return cols[0];
     }
@@ -293,32 +301,30 @@ public class ValueMappingImpl
     /**
      * Return the given mapping's equivalent of the given column.
      */
-    private Column getEquivalentColumn(DBIdentifier colName, ClassMapping target,
-        boolean explicit) {
+    private Column getEquivalentColumn(DBIdentifier colName, ClassMapping target, boolean explicit) {
         // if there was no explicit target, use single pk column
         if (!explicit) {
-            for (ClassMapping cls = target; cls != null;
-                cls = cls.getJoinablePCSuperclassMapping()) {
+            for (ClassMapping cls = target; cls != null; cls = cls.getJoinablePCSuperclassMapping()) {
                 if (cls.getTable() != null) {
-                    if (cls.getPrimaryKeyColumns().length == 1)
+                    if (cls.getPrimaryKeyColumns().length == 1) {
                         return cls.getPrimaryKeyColumns()[0];
+                    }
                     break;
                 }
             }
         }
 
         Column ret;
-        for (ClassMapping cls = target; cls != null;
-            cls = cls.getJoinablePCSuperclassMapping()) {
+        for (ClassMapping cls = target; cls != null; cls = cls.getJoinablePCSuperclassMapping()) {
             if (cls.getTable() != null) {
                 ret = cls.getTable().getColumn(colName);
-                if (ret != null)
+                if (ret != null) {
                     return ret;
+                }
             }
         }
 
-        throw new MetaDataException(_loc.get("no-equiv-col", this, target,
-            colName));
+        throw new MetaDataException(_loc.get("no-equiv-col", this, target, colName));
     }
 
     /**
@@ -327,20 +333,22 @@ public class ValueMappingImpl
     private ForeignKey newInverseForeignKey(ClassMapping target) {
         FieldMapping field = getFieldMapping();
         FieldMapping mapped = field.getMappedByMapping();
-        if (mapped == null)
+        if (mapped == null) {
             throw new MetaDataException(_loc.get("cant-inverse", this));
+        }
 
         mapped = target.getFieldMapping(mapped.getIndex());
-        if (mapped == null || mapped.getTypeCode() != JavaTypes.PC)
-            throw new MetaDataException(_loc.get("no-equiv-mapped-by",
-                this, target, field.getMappedBy()));
+        if (mapped == null || mapped.getTypeCode() != JavaTypes.PC) {
+            throw new MetaDataException(_loc.get("no-equiv-mapped-by", this, target, field.getMappedBy()));
+        }
         return mapped.getForeignKey();
     }
 
     @Override
     public int getJoinDirection() {
-        if (_fk == null && getValueMappedBy() != null)
+        if (_fk == null && getValueMappedBy() != null) {
             return getValueMappedByMapping().getJoinDirection();
+        }
         return _join;
     }
 
@@ -350,54 +358,53 @@ public class ValueMappingImpl
     }
 
     @Override
-    public void setForeignKey(Row row, OpenJPAStateManager rel, int targetNumber)
-        throws SQLException {
+    public void setForeignKey(Row row, OpenJPAStateManager rel, int targetNumber) throws SQLException {
         if (rel != null) {
-            row.setForeignKey(getForeignKey((ClassMapping) rel.getMetaData(), targetNumber),
-                _io, rel);
-        }
-        else if (_fk != null)
+            row.setForeignKey(getForeignKey((ClassMapping) rel.getMetaData(), targetNumber), _io, rel);
+        } else if (_fk != null) {
             row.setForeignKey(_fk, _io, null);
-        else {
+        } else {
             for (int i = 0; i < _cols.length; i++) {
-                if (_io == null || (row.getAction() == Row.ACTION_INSERT
-                    && _io.isInsertable(i, true))
-                    || (row.getAction() != Row.ACTION_INSERT
-                    && _io.isUpdatable(i, true)))
+                if (_io == null
+                        || (row.getAction() == Row.ACTION_INSERT && _io.isInsertable(i, true))
+                        || (row.getAction() != Row.ACTION_INSERT && _io.isUpdatable(i, true))) {
                     row.setNull(_cols[i]);
+                }
             }
         }
     }
+
     @Override
-    public void setForeignKey(Row row, OpenJPAStateManager rel)
-        throws SQLException {
+    public void setForeignKey(Row row, OpenJPAStateManager rel) throws SQLException {
         setForeignKey(row, rel, 0);
     }
 
     @Override
-    public void whereForeignKey(Row row, OpenJPAStateManager rel)
-        throws SQLException {
-        if (rel != null)
-            row.whereForeignKey(getForeignKey((ClassMapping)
-                rel.getMetaData()), rel);
-        else if (_fk != null)
+    public void whereForeignKey(Row row, OpenJPAStateManager rel) throws SQLException {
+        if (rel != null) {
+            row.whereForeignKey(getForeignKey((ClassMapping) rel.getMetaData()), rel);
+        } else if (_fk != null) {
             row.whereForeignKey(_fk, null);
-        else
+        } else {
             for (Column col : _cols) {
                 row.whereNull(col);
             }
+        }
     }
 
     @Override
     public ClassMapping[] getIndependentTypeMappings() {
         ClassMapping rel = getTypeMapping();
-        if (rel == null)
+        if (rel == null) {
             return ClassMapping.EMPTY_MAPPINGS;
+        }
         if (_poly != POLY_TRUE) {
-            if (!rel.isMapped())
+            if (!rel.isMapped()) {
                 return ClassMapping.EMPTY_MAPPINGS;
-            if (_typeArr == null)
-                _typeArr = new ClassMapping[]{ rel };
+            }
+            if (_typeArr == null) {
+                _typeArr = new ClassMapping[] {rel};
+            }
             return _typeArr;
         }
         return rel.getIndependentAssignableMappings();
@@ -406,20 +413,21 @@ public class ValueMappingImpl
     @Override
     public int getSelectSubclasses() {
         ClassMapping rel = getTypeMapping();
-        if (rel == null || !rel.isMapped())
+        if (rel == null || !rel.isMapped()) {
             return -1;
+        }
 
         switch (_poly) {
             case POLY_FALSE:
                 return (_criteria) ? Select.SUBS_NONE : Select.SUBS_EXACT;
             case POLY_TRUE:
                 ClassMapping[] assign = rel.getIndependentAssignableMappings();
-                if (assign.length != 1 || assign[0] != rel)
+                if (assign.length != 1 || assign[0] != rel) {
                     return -1;
-                // no break
+                }
+            // no break
             case POLY_JOINABLE:
-                return (_criteria) ? Select.SUBS_JOINABLE
-                    : Select.SUBS_ANY_JOINABLE;
+                return (_criteria) ? Select.SUBS_JOINABLE : Select.SUBS_ANY_JOINABLE;
             default:
                 throw new InternalException();
         }
@@ -447,8 +455,9 @@ public class ValueMappingImpl
 
     @Override
     public boolean getUseClassCriteria() {
-        if (_fk == null && getValueMappedBy() != null)
+        if (_fk == null && getValueMappedBy() != null) {
             return getValueMappedByMapping().getUseClassCriteria();
+        }
         return _criteria;
     }
 
@@ -479,8 +488,9 @@ public class ValueMappingImpl
         }
 
         ClassMapping embed = getEmbeddedMapping();
-        if (embed != null)
+        if (embed != null) {
             embed.refSchemaComponents();
+        }
     }
 
     /**
@@ -512,20 +522,21 @@ public class ValueMappingImpl
 
     @Override
     public void syncMappingInfo() {
-        if (getValueMappedBy() != null)
+        if (getValueMappedBy() != null) {
             _info.clear();
-        else {
+        } else {
             _info.syncWith(this);
             ClassMapping embed = getEmbeddedMapping();
-            if (embed != null)
+            if (embed != null) {
                 embed.syncMappingInfo();
+            }
         }
     }
 
     @Override
     public void copy(ValueMetaData vmd) {
         super.copy(vmd);
-        copyMappingInfo((ValueMapping)vmd);
+        copyMappingInfo((ValueMapping) vmd);
     }
 
     @Override
@@ -538,24 +549,30 @@ public class ValueMappingImpl
         if (embed != null && getEmbeddedMapping() != null) {
             FieldMapping[] tmplates = embed.getFieldMappings();
             FieldMapping[] fms = getEmbeddedMapping().getFieldMappings();
-            if (tmplates.length == fms.length)
-                for (int i = 0; i < fms.length; i++)
+            if (tmplates.length == fms.length) {
+                for (int i = 0; i < fms.length; i++) {
                     fms[i].copyMappingInfo(tmplates[i]);
+                }
+            }
         }
     }
 
     @Override
     public boolean resolve(int mode) {
         int cur = getResolve();
-        if (super.resolve(mode))
+        if (super.resolve(mode)) {
             return true;
+        }
         ClassMapping embed = getEmbeddedMapping();
-        if (embed != null)
+        if (embed != null) {
             embed.resolve(mode);
-        if ((mode & MODE_MAPPING) != 0 && (cur & MODE_MAPPING) == 0)
+        }
+        if ((mode & MODE_MAPPING) != 0 && (cur & MODE_MAPPING) == 0) {
             resolveMapping();
-        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0)
+        }
+        if ((mode & MODE_MAPPING_INIT) != 0 && (cur & MODE_MAPPING_INIT) == 0) {
             initializeMapping();
+        }
         return false;
     }
 
@@ -576,10 +593,12 @@ public class ValueMappingImpl
         }
         ColumnIO io = getColumnIO();
         for (int i = 0; i < cols.length; i++) {
-            if (io.isInsertable(i, false))
+            if (io.isInsertable(i, false)) {
                 cols[i].setFlag(insertFlag, true);
-            if (io.isUpdatable(i, false))
+            }
+            if (io.isUpdatable(i, false)) {
                 cols[i].setFlag(insertFlag, true);
+            }
         }
     }
 
@@ -587,29 +606,32 @@ public class ValueMappingImpl
      * Prepare mapping for runtime use.
      */
     private void initializeMapping() {
-        if (_fk == null)
+        if (_fk == null) {
             return;
+        }
 
         // if our fk cols are direct mapped by other values, make them
         // non-nullable
         Column[] cols = _fk.getColumns();
         for (int i = 0; i < cols.length; i++) {
-            if (cols[i].getFlag(Column.FLAG_DIRECT_INSERT))
+            if (cols[i].getFlag(Column.FLAG_DIRECT_INSERT)) {
                 newIO().setNullInsertable(i, false);
-            if (cols[i].getFlag(Column.FLAG_DIRECT_UPDATE))
+            }
+            if (cols[i].getFlag(Column.FLAG_DIRECT_UPDATE)) {
                 newIO().setNullUpdatable(i, false);
+            }
         }
 
         // if anything maps our constant fk cols, make them read only
         int len = cols.length;
         cols = _fk.getConstantColumns();
         for (int i = 0; i < cols.length; i++) {
-            if (cols[i].getFlag(Column.FLAG_DIRECT_INSERT)
-                || cols[i].getFlag(Column.FLAG_FK_INSERT))
+            if (cols[i].getFlag(Column.FLAG_DIRECT_INSERT) || cols[i].getFlag(Column.FLAG_FK_INSERT)) {
                 newIO().setInsertable(len + i, false);
-            if (cols[i].getFlag(Column.FLAG_DIRECT_UPDATE)
-                || cols[i].getFlag(Column.FLAG_FK_UPDATE))
+            }
+            if (cols[i].getFlag(Column.FLAG_DIRECT_UPDATE) || cols[i].getFlag(Column.FLAG_FK_UPDATE)) {
                 newIO().setUpdatable(len + i, false);
+            }
         }
     }
 
@@ -617,8 +639,9 @@ public class ValueMappingImpl
      * Return the column I/O information, creating it if necessary.
      */
     private ColumnIO newIO() {
-        if (_io == null)
+        if (_io == null) {
             _io = new ColumnIO();
+        }
         return _io;
     }
 }

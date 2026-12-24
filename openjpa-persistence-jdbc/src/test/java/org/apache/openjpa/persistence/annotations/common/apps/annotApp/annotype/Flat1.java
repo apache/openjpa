@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
@@ -44,8 +43,7 @@ public class Flat1 {
     @Basic
     protected int basic;
 
-    public Flat1() {
-    }
+    public Flat1() {}
 
     public Flat1(int pk) {
         this.pk = pk;
@@ -71,4 +69,3 @@ public class Flat1 {
         return basic;
     }
 }
-

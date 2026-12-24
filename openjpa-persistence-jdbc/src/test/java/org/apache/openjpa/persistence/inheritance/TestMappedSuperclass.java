@@ -38,8 +38,7 @@ import org.junit.jupiter.api.Test;
 class TestMappedSuperclass extends SingleEMFTestCase {
     @BeforeEach
     public void setUp() {
-        setUp(BaseClass.class, SubclassC.class, MappedSuper.class,
-                SubclassD.class);
+        setUp(BaseClass.class, SubclassC.class, MappedSuper.class, SubclassD.class);
     }
 
     private Class[] classArray(Class... classes) {

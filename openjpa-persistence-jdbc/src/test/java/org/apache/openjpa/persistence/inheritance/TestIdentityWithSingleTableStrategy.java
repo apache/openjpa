@@ -43,46 +43,42 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestIdentityWithSingleTableStrategy extends SingleEMFTestCase {
-	private Admin admin;
-	private RegularUser user;
+    private Admin admin;
+    private RegularUser user;
 
     @BeforeEach
     public void setUp() {
-		super.setUp(CLEAR_TABLES, Admin.class, RegularUser.class,
-				ComputerUser.class);
+        super.setUp(CLEAR_TABLES, Admin.class, RegularUser.class, ComputerUser.class);
 
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		admin = new Admin();
-		user = new RegularUser();
-		user.setAdmin(admin);
-		admin.addRegularUser(user);
-		em.persist(admin);
-		em.persist(user);
-		em.getTransaction().commit();
-		em.close();
-	}
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        admin = new Admin();
+        user = new RegularUser();
+        user.setAdmin(admin);
+        admin.addRegularUser(user);
+        em.persist(admin);
+        em.persist(user);
+        em.getTransaction().commit();
+        em.close();
+    }
 
     @Test
     void findAndNaviagtedEntityIdential() {
-		EntityManager em1 = emf.createEntityManager();
-		RegularUser regularUserFromFind = (RegularUser) em1.find(
-				RegularUser.class, user.getOid());
-		Admin adminFromFind = em1.find(Admin.class, admin.getOid());
-		Admin adminFromMethodBean = regularUserFromFind.getAdmin();
-		assertSame(adminFromFind, adminFromMethodBean);
-		em1.close();
-	}
+        EntityManager em1 = emf.createEntityManager();
+        RegularUser regularUserFromFind = (RegularUser) em1.find(RegularUser.class, user.getOid());
+        Admin adminFromFind = em1.find(Admin.class, admin.getOid());
+        Admin adminFromMethodBean = regularUserFromFind.getAdmin();
+        assertSame(adminFromFind, adminFromMethodBean);
+        em1.close();
+    }
 
     @Test
     void referenceAndNaviagtedEntityIdential() {
-		EntityManager em1 = emf.createEntityManager();
-		RegularUser regularUserFromFind = (RegularUser) em1.find(
-				RegularUser.class, user.getOid());
-        Admin adminFromGetReference = em1.getReference(Admin.class, admin
-				.getOid());
-		Admin adminFromMethodBean = regularUserFromFind.getAdmin();
-		assertSame(adminFromGetReference, adminFromMethodBean);
-		em1.close();
-	}
+        EntityManager em1 = emf.createEntityManager();
+        RegularUser regularUserFromFind = (RegularUser) em1.find(RegularUser.class, user.getOid());
+        Admin adminFromGetReference = em1.getReference(Admin.class, admin.getOid());
+        Admin adminFromMethodBean = regularUserFromFind.getAdmin();
+        assertSame(adminFromGetReference, adminFromMethodBean);
+        em1.close();
+    }
 }

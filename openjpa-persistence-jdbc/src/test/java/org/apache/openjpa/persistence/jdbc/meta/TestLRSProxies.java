@@ -43,15 +43,14 @@ import org.apache.openjpa.persistence.jdbc.common.apps.LRSPCIntf;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
     private Object _oid = null;
     private Object _coid = null;
 
     @BeforeEach
     void setUp() {
-       deleteAll(LRSPC.class);
-       deleteAll(LRSCompoundPC.class);
+        deleteAll(LRSPC.class);
+        deleteAll(LRSCompoundPC.class);
 
         LRSPC pc = new LRSPC("main");
 
@@ -105,8 +104,6 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         cpc.getRelMap().put("key2", new LRSCompoundPC("map2"));
         cpc.getRelMap().put("key3", new LRSCompoundPC("map3"));
 
-
-
         OpenJPAEntityManager pm = getEm(false, false);
 
         startTx(pm);
@@ -142,11 +139,10 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         stringCollectionTest(_coid, false, false);
     }
 
-    private void stringCollectionTest(Object oid, boolean close,
-            boolean isSet) {
-        //FIXME jthomas
-        //PersistenceManager pm = getPM(!close, !close);
-        OpenJPAEntityManager pm =null;
+    private void stringCollectionTest(Object oid, boolean close, boolean isSet) {
+        // FIXME jthomas
+        // PersistenceManager pm = getPM(!close, !close);
+        OpenJPAEntityManager pm = null;
         startTx(pm);
 
         LRSPCIntf pc = (LRSPCIntf) pm.getObjectId(oid);
@@ -162,8 +158,8 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
             assertEquals("val1", itr.next());
             assertEquals("val2", itr.next());
             assertEquals("val3", itr.next());
-            //FIXME jthomas
-            //KodoJDOHelper.close(itr);
+            // FIXME jthomas
+            // KodoJDOHelper.close(itr);
         }
 
         // do some mods to try to confuse the proxy
@@ -202,8 +198,8 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
             assertEquals("val5", itr.next());
             assertEquals("val6", itr.next());
             assertFalse(itr.hasNext());
-            //FIXME jthomas
-            //KodoJDOHelper.close(itr);
+            // FIXME jthomas
+            // KodoJDOHelper.close(itr);
         }
     }
 
@@ -269,18 +265,19 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         int count = 0;
         for (; itr.hasNext(); count++) {
             entry = (Map.Entry) itr.next();
-            if (entry.getKey().equals("key1"))
+            if (entry.getKey().equals("key1")) {
                 assertEquals("1b", entry.getValue());
-            else if (entry.getKey().equals("key3"))
+            } else if (entry.getKey().equals("key3")) {
                 assertEquals("3", entry.getValue());
-            else if (entry.getKey().equals("key5"))
+            } else if (entry.getKey().equals("key5")) {
                 assertEquals("5", entry.getValue());
-            else
+            } else {
                 fail("Bad key: " + entry.getKey());
+            }
         }
         assertEquals(3, count);
-        //FIXME
-        //KodoJDOHelper.close(itr);
+        // FIXME
+        // KodoJDOHelper.close(itr);
     }
 
     @Test
@@ -321,8 +318,8 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         ordered.add(itr.next());
         ordered.add(itr.next());
         assertFalse(itr.hasNext());
-        //FIXME
-        //KodoJDOHelper.close(itr);
+        // FIXME
+        // KodoJDOHelper.close(itr);
         itr = ordered.iterator();
         LRSPCIntf set1 = (LRSPCIntf) itr.next();
         if (!isSet) {
@@ -366,8 +363,8 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         ordered.add(itr.next());
         ordered.add(itr.next());
         assertFalse(itr.hasNext());
-        //FIXME
-        //KodoJDOHelper.close(itr);
+        // FIXME
+        // KodoJDOHelper.close(itr);
         itr = ordered.iterator();
         LRSPCIntf set2 = (LRSPCIntf) itr.next();
         if (!isSet) {
@@ -455,18 +452,19 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
         int count = 0;
         for (; itr.hasNext(); count++) {
             entry = (Map.Entry) itr.next();
-            if (entry.getKey().equals("key1"))
+            if (entry.getKey().equals("key1")) {
                 assertEquals(map1b, entry.getValue());
-            else if (entry.getKey().equals("key3"))
+            } else if (entry.getKey().equals("key3")) {
                 assertEquals(map3, entry.getValue());
-            else if (entry.getKey().equals("key5"))
+            } else if (entry.getKey().equals("key5")) {
                 assertEquals(map5, entry.getValue());
-            else
+            } else {
                 fail("Bad key: " + entry.getKey());
+            }
         }
         assertEquals(3, count);
-        //FIXME
-        //KodoJDOHelper.close(itr);
+        // FIXME
+        // KodoJDOHelper.close(itr);
     }
 
     @Test
@@ -488,8 +486,9 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
             fail("Allowed transfer of lrs field");
         } catch (Exception jue) {
         }
-        if (pm.getTransaction().isActive())
+        if (pm.getTransaction().isActive()) {
             pm.getTransaction().rollback();
+        }
         pm.close();
     }
 
@@ -519,11 +518,11 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
 
     @Test
     void rollback() {
-        //FIXME
-        //PersistenceManagerFactory factory = getPMFactory(new String[]{
+        // FIXME
+        // PersistenceManagerFactory factory = getPMFactory(new String[]{
         //    "openjpa.RestoreMutableValues", "true",
-        //});
-        OpenJPAEntityManagerFactory factory =null;
+        // });
+        OpenJPAEntityManagerFactory factory = null;
         OpenJPAEntityManager pm = factory.createEntityManager();
         LRSPC pc = (LRSPC) pm.getObjectId(_oid);
         startTx(pm);
@@ -561,54 +560,52 @@ class TestLRSProxies extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBC
     }
 
     @Test
-    void add()
-        throws Exception {
-/*
-        //FIXME
-        //KodoPersistenceManagerFactory pmf = getPMFactory(new String []{
-        //    "openjpa.jdbc.JDBCListeners", Listener.class.getName(),
-        //});
-        OpenJPAEntityManagerFactory pmf =null;
-        JDBCConfiguration conf = (JDBCConfiguration) pmf.getConfiguration();
-        //FIXME need to fix inner class
-        //Listener l = (Listener) conf.getJDBCListenerInstances()[0];
-        OpenJPAEntityManager pm = pmf.createEntityManager();
-        try {
-            startTx(pm);
-            LRSPC pc = (LRSPC) pm.getObjectId(_oid);
-            l.count = 0;
-            pc.getStringCollection().add("testAddStringValue");
-            endTx(pm);
-            assertEquals(3, l.count);
-        } catch (Exception e) {
-            if (pm.getTransaction().isActive())
-                pm.getTransaction().rollback();
-            throw e;
-        } finally {
-            pm.close();
-        }
- */
+    void add() throws Exception {
+        /*
+               //FIXME
+               //KodoPersistenceManagerFactory pmf = getPMFactory(new String []{
+               //    "openjpa.jdbc.JDBCListeners", Listener.class.getName(),
+               //});
+               OpenJPAEntityManagerFactory pmf =null;
+               JDBCConfiguration conf = (JDBCConfiguration) pmf.getConfiguration();
+               //FIXME need to fix inner class
+               //Listener l = (Listener) conf.getJDBCListenerInstances()[0];
+               OpenJPAEntityManager pm = pmf.createEntityManager();
+               try {
+                   startTx(pm);
+                   LRSPC pc = (LRSPC) pm.getObjectId(_oid);
+                   l.count = 0;
+                   pc.getStringCollection().add("testAddStringValue");
+                   endTx(pm);
+                   assertEquals(3, l.count);
+               } catch (Exception e) {
+                   if (pm.getTransaction().isActive())
+                       pm.getTransaction().rollback();
+                   throw e;
+               } finally {
+                   pm.close();
+               }
+        */
     }
 
-    private OpenJPAEntityManager getEm(boolean optimistic,
-            boolean retainValues) {
-        OpenJPAEntityManager em = (OpenJPAEntityManager)currentEntityManager();
+    private OpenJPAEntityManager getEm(boolean optimistic, boolean retainValues) {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         em.setNontransactionalRead(true);
         em.setRetainState(retainValues);
         em.setOptimistic(optimistic);
         return em;
     }
 
-    //FIXME - could not find AbstractJDBCListener because of package imports in
-    //source file
-/*
-    public static class Listener extends AbstractJDBCListener {
+    // FIXME - could not find AbstractJDBCListener because of package imports in
+    // source file
+    /*
+       public static class Listener extends AbstractJDBCListener {
 
-        public int count = 0;
+           public int count = 0;
 
-        public void afterExecuteStatement(JDBCEvent ev) {
-            count++;
-        }
-    }
- */
+           public void afterExecuteStatement(JDBCEvent ev) {
+               count++;
+           }
+       }
+    */
 }

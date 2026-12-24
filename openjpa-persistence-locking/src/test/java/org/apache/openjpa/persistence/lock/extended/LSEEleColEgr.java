@@ -35,21 +35,18 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.QueryHint;
 import jakarta.persistence.Version;
 
-@NamedQueries ( value={
-        @NamedQuery(
-            name="findLSEEleColEgrNormal"
-            , query="SELECT c FROM LSEEleColEgr c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            ),
-        @NamedQuery(
-            name="findLSEEleColEgrExtended"
-            , query="SELECT c FROM LSEEleColEgr c WHERE c.firstName LIKE :firstName"
-            , lockMode=LockModeType.PESSIMISTIC_WRITE
-            , hints={@QueryHint(name="jakarta.persistence.lock.scope",value="EXTENDED")}
-            )
-        }
-    )
-
+@NamedQueries(
+        value = {
+            @NamedQuery(
+                    name = "findLSEEleColEgrNormal",
+                    query = "SELECT c FROM LSEEleColEgr c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE),
+            @NamedQuery(
+                    name = "findLSEEleColEgrExtended",
+                    query = "SELECT c FROM LSEEleColEgr c WHERE c.firstName LIKE :firstName",
+                    lockMode = LockModeType.PESSIMISTIC_WRITE,
+                    hints = {@QueryHint(name = "jakarta.persistence.lock.scope", value = "EXTENDED")})
+        })
 @Entity
 public class LSEEleColEgr implements Externalizable {
 
@@ -61,7 +58,7 @@ public class LSEEleColEgr implements Externalizable {
 
     private String firstName;
 
-    @ElementCollection(fetch=FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER)
     protected Set<String> collection = new HashSet<>();
 
     public int getId() {
@@ -99,13 +96,12 @@ public class LSEEleColEgr implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + ", firstName=" + getFirstName() + "] one=" + getCollection();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + ", firstName=" + getFirstName() + "] one=" + getCollection();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = in.readUTF();

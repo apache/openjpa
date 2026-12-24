@@ -34,8 +34,7 @@ import org.apache.openjpa.util.GeneralException;
  *
  * @author Abe White
  */
-public class FileSchemaFactory
-    implements SchemaFactory, Configurable {
+public class FileSchemaFactory implements SchemaFactory, Configurable {
 
     private JDBCConfiguration _conf = null;
     private String _fileName = "package.schema";
@@ -69,23 +68,21 @@ public class FileSchemaFactory
     @Override
     public void setConfiguration(Configuration conf) {
         _conf = (JDBCConfiguration) conf;
-        _loader = _conf.getClassResolverInstance().
-            getClassLoader(getClass(), null);
+        _loader = _conf.getClassResolverInstance().getClassLoader(getClass(), null);
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
     public SchemaGroup readSchema() {
         URL url = _loader.getResource(_fileName);
-        if (url == null)
+        if (url == null) {
             return new SchemaGroup();
+        }
 
         XMLSchemaParser parser = new XMLSchemaParser(_conf);
         try {

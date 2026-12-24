@@ -48,17 +48,17 @@ import org.junit.jupiter.api.Test;
 class TestStringLiteralValues extends SingleEMFTestCase {
 
     private static final Object[][] ROWS = {
-        { 1, "abc", 'a' },
-        { 2, "abc\\'", '\\' },
-        { 3, "abc''", '\'' },
-        { 4, "O'Brien", 'o' },
-        { 5, "a\\b", 'b' },
-        { 6, "trail\\", 't' },
-        { 7, "trail", 'u' },
-        { 8, "100%", 'p' },
-        { 9, "1000", 'q' },
-        { 10, "a_c", 'r' },
-        { 11, "abc\\%", 's' },
+        {1, "abc", 'a'},
+        {2, "abc\\'", '\\'},
+        {3, "abc''", '\''},
+        {4, "O'Brien", 'o'},
+        {5, "a\\b", 'b'},
+        {6, "trail\\", 't'},
+        {7, "trail", 'u'},
+        {8, "100%", 'p'},
+        {9, "1000", 'q'},
+        {10, "a_c", 'r'},
+        {11, "abc\\%", 's'},
     };
 
     @BeforeEach
@@ -143,7 +143,7 @@ class TestStringLiteralValues extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             for (Object[] row : ROWS) {
                 String jpql = "SELECT CASE WHEN e.id = 1 THEN " + toJPQLLiteral((String) row[1])
-                    + " ELSE e.name END FROM StringValue e WHERE e.id = 1";
+                        + " ELSE e.name END FROM StringValue e WHERE e.id = 1";
                 List<String> result = em.createQuery(jpql, String.class).getResultList();
                 assertEquals(Collections.singletonList(row[1]), result, jpql);
             }
@@ -160,15 +160,19 @@ class TestStringLiteralValues extends SingleEMFTestCase {
                 CriteriaQuery<String> cq = cb.createQuery(String.class);
                 Root<StringValue> e = cq.from(StringValue.class);
                 Expression<String> name = e.get("name");
-                cq.select(cb.<String> selectCase().when(cb.equal(e.get("id"), 1), value).otherwise(name))
-                    .where(cb.equal(e.get("id"), 1));
-                assertEquals(Collections.singletonList(value), em.createQuery(cq).getResultList(), "case " + value);
+                cq.select(cb.<String>selectCase()
+                                .when(cb.equal(e.get("id"), 1), value)
+                                .otherwise(name))
+                        .where(cb.equal(e.get("id"), 1));
+                assertEquals(
+                        Collections.singletonList(value), em.createQuery(cq).getResultList(), "case " + value);
 
                 cq = cb.createQuery(String.class);
                 e = cq.from(StringValue.class);
                 Expression<String> missing = e.get("missing");
                 cq.select(cb.coalesce(missing, value)).where(cb.equal(e.get("id"), 1));
-                assertEquals(Collections.singletonList(value), em.createQuery(cq).getResultList(), "coalesce " + value);
+                assertEquals(
+                        Collections.singletonList(value), em.createQuery(cq).getResultList(), "coalesce " + value);
 
                 CriteriaQuery<Integer> iq = cb.createQuery(Integer.class);
                 Root<StringValue> r = iq.from(StringValue.class);

@@ -26,14 +26,15 @@ import jakarta.persistence.Id;
 @Entity
 public class EDateID {
     @Id
-    private Date  id;
+    private Date id;
+
     private String name;
 
     public EDateID() {}
 
     public EDateID(Date id) {
         this.id = id;
-        this.name = "DateID "+id;
+        this.name = "DateID " + id;
     }
 
     public Date getId() {

@@ -26,11 +26,10 @@ import org.apache.openjpa.lib.util.MultiClassLoader;
  * @since 0.3.0
  * @author Abe White
  */
-public class ClassResolverImpl
-    implements ClassResolver {
+public class ClassResolverImpl implements ClassResolver {
 
     @Override
-    public ClassLoader getClassLoader(Class<?> contextClass,  ClassLoader envLoader) {
+    public ClassLoader getClassLoader(Class<?> contextClass, ClassLoader envLoader) {
         // get the context class' loader; if the class was loaded by the
         // bootstrap loader, use the system classloader in the hopes that
         // class.forName calls on it will find the bootstrap loader's cached
@@ -38,24 +37,28 @@ public class ClassResolverImpl
         ClassLoader contextLoader = null;
         if (contextClass != null) {
             contextLoader = contextClass.getClassLoader();
-            if (contextLoader == null)
+            if (contextLoader == null) {
                 contextLoader = ClassLoader.getSystemClassLoader();
+            }
         }
 
         // if there is only one unique loader, just return it
         ClassLoader threadLoader = Thread.currentThread().getContextClassLoader();
         if ((contextLoader == null || contextLoader == threadLoader)
-            && (envLoader == null || envLoader == threadLoader))
+                && (envLoader == null || envLoader == threadLoader)) {
             return threadLoader;
+        }
 
         // construct a multi class loader that will delegate in the order
         // described in section 12.5 of the spec
         MultiClassLoader loader = new MultiClassLoader();
-        if (contextLoader != null)
+        if (contextLoader != null) {
             loader.addClassLoader(contextLoader);
+        }
         loader.addClassLoader(threadLoader);
-        if (envLoader != null)
+        if (envLoader != null) {
             loader.addClassLoader(envLoader);
+        }
         return loader;
     }
 }

@@ -17,13 +17,13 @@
  * under the License.
  */
 package org.apache.openjpa.lib.util;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
 import java.util.Iterator;
 
 import org.apache.openjpa.lib.util.collections.AbstractReferenceMap.ReferenceStrength;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -70,8 +70,9 @@ class TestReferenceSet {
      */
     @Test
     void heldReference() {
-        if (JavaVersions.VERSION >= 5)
+        if (JavaVersions.VERSION >= 5) {
             return;
+        }
 
         System.gc();
         System.gc();
@@ -83,8 +84,9 @@ class TestReferenceSet {
      */
     @Test
     void weakReference() {
-        if (JavaVersions.VERSION >= 5)
+        if (JavaVersions.VERSION >= 5) {
             return;
+        }
 
         System.gc();
         System.gc();
@@ -92,8 +94,9 @@ class TestReferenceSet {
         assertEquals(1, _coll.size());
 
         int size = 0;
-        for (Iterator itr = _coll.iterator(); itr.hasNext(); size++)
+        for (Iterator itr = _coll.iterator(); itr.hasNext(); size++) {
             assertEquals(_heldValue, itr.next());
+        }
         assertEquals(1, size);
 
         // run a mutator method to ensure expired elements are removed
@@ -109,8 +112,9 @@ class TestReferenceSet {
      */
     @Test
     void changeValue() {
-        if (JavaVersions.VERSION >= 5)
+        if (JavaVersions.VERSION >= 5) {
             return;
+        }
 
         Object held = 1;
         assertTrue(_coll.remove(held));

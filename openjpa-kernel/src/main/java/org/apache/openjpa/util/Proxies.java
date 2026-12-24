@@ -37,8 +37,7 @@ public class Proxies {
      * Used by proxy types to check if the given owners and field names
      * are equivalent.
      */
-    public static boolean isOwner(Proxy proxy, OpenJPAStateManager sm,
-        int field) {
+    public static boolean isOwner(Proxy proxy, OpenJPAStateManager sm, int field) {
         return proxy.getOwner() == sm && proxy.getOwnerField() == field;
     }
 
@@ -47,11 +46,8 @@ public class Proxies {
      */
     public static void assertAllowedType(Object value, Class allowed) {
         if (value != null && allowed != null && !allowed.isInstance(value)) {
-            throw new UserException(_loc.get("bad-elem-type", new Object[]{
-                allowed.getClassLoader(),
-                allowed,
-                value.getClass().getClassLoader(),
-                value.getClass()
+            throw new UserException(_loc.get("bad-elem-type", new Object[] {
+                allowed.getClassLoader(), allowed, value.getClass().getClassLoader(), value.getClass()
             }));
         }
     }
@@ -60,18 +56,21 @@ public class Proxies {
      * Used by proxy types to dirty their owner.
      */
     public static void dirty(Proxy proxy, boolean stopTracking) {
-        if (proxy.getOwner() != null)
+        if (proxy.getOwner() != null) {
             proxy.getOwner().dirty(proxy.getOwnerField());
-        if (stopTracking && proxy.getChangeTracker() != null)
+        }
+        if (stopTracking && proxy.getChangeTracker() != null) {
             proxy.getChangeTracker().stopTracking();
+        }
     }
 
     /**
      * Used by proxy types to notify collection owner on element removal.
      */
     public static void removed(Proxy proxy, Object removed, boolean key) {
-        if (proxy.getOwner() != null && removed != null)
+        if (proxy.getOwner() != null && removed != null) {
             proxy.getOwner().removed(proxy.getOwnerField(), removed, key);
+        }
     }
 
     /**
@@ -118,9 +117,9 @@ public class Proxies {
             return proxy;
         } else {
             // using a StateManager, so determine what DetachedState is being used
-            OpenJPAStateManager sm = proxy.getOwner();  // null checked for above
-            ClassMetaData meta = null;          // if null, no proxies?
-            boolean useDSFForUnproxy = false;   // default to false for old 1.0 behavior
+            OpenJPAStateManager sm = proxy.getOwner(); // null checked for above
+            ClassMetaData meta = null; // if null, no proxies?
+            boolean useDSFForUnproxy = false; // default to false for old 1.0 behavior
 
             // Don't rely on sm.isDetached() method because if we are serializing an attached Entity
             // the sm will still be a StateManagerImpl, but isDetached() will return true.
@@ -129,7 +128,7 @@ public class Proxies {
             // metadata
             if (sm instanceof DetachedStateManager) {
                 useDSFForUnproxy = ((DetachedStateManager) sm).getUseDSFForUnproxy();
-            } else{
+            } else {
                 // DetachedStateManager has no context or metadata, so we can't get configuration settings
                 Compatibility compat = null;
                 meta = sm.getMetaData();
@@ -157,12 +156,12 @@ public class Proxies {
                 }
             } else {
                 // use old 1.0 behavior
-                if (proxy.getOwner().isDetached())
+                if (proxy.getOwner().isDetached()) {
                     return proxy;
-                else
+                } else {
                     return proxy.copy(proxy);
+                }
             }
         }
     }
 }
-

@@ -39,10 +39,15 @@ public class TestVersionFieldType extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, LongVersionEntity.class,
-            ShortVersionEntity.class, PrimativeLongVersionEntity.class,
-            PrimativeShortVersionEntity.class, TimestampVersionEntity.class,
-            BaseEntity.class, ChildVersionEntity.class);
+        setUp(
+                CLEAR_TABLES,
+                LongVersionEntity.class,
+                ShortVersionEntity.class,
+                PrimativeLongVersionEntity.class,
+                PrimativeShortVersionEntity.class,
+                TimestampVersionEntity.class,
+                BaseEntity.class,
+                ChildVersionEntity.class);
         createTestData();
     }
 
@@ -65,9 +70,10 @@ public class TestVersionFieldType extends SingleEMFTestCase {
 
         for (Object[] objects : objectList) {
             assertNotNull(objects[1], "Version should not be null.");
-            assertSame(objects[1].getClass(), expectedClsType,
-                "Type should be " + expectedClsType.getName() +
-                ".  But it is " + objects[1].getClass());
+            assertSame(
+                    objects[1].getClass(),
+                    expectedClsType,
+                    "Type should be " + expectedClsType.getName() + ".  But it is " + objects[1].getClass());
         }
 
         em.close();

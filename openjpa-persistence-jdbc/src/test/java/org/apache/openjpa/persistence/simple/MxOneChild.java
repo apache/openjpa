@@ -48,8 +48,7 @@ public class MxOneChild implements java.io.Serializable {
     @JoinColumn(name = "FK_PARENT")
     protected MxOneParent parent;
 
-    public MxOneChild() {
-    }
+    public MxOneChild() {}
 
     public MxOneChild(String id, String name, int value) {
         this.id = id;

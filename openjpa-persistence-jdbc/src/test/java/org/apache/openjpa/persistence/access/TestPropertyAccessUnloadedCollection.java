@@ -66,9 +66,9 @@ class TestPropertyAccessUnloadedCollection extends SingleEMFTestCase {
     void instanceVariableOfUnloadedCollectionAfterQuery() {
         try (EntityManager em = emf.createEntityManager()) {
             PropAccessLazyPhones found = em.createQuery(
-                    "select o from PropAccessLazyPhones o where o.id = :id", PropAccessLazyPhones.class)
-                .setParameter("id", "1")
-                .getSingleResult();
+                            "select o from PropAccessLazyPhones o where o.id = :id", PropAccessLazyPhones.class)
+                    .setParameter("id", "1")
+                    .getSingleResult();
             assertUnloadedThenLoaded(found);
         }
     }

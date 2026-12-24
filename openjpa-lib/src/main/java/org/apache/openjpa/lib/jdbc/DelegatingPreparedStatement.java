@@ -51,8 +51,7 @@ import org.apache.openjpa.lib.util.Closeable;
  *
  * @author Abe White
  */
-public class DelegatingPreparedStatement
-    implements PreparedStatement, Closeable {
+public class DelegatingPreparedStatement implements PreparedStatement, Closeable {
 
     private /*final*/ PreparedStatement _stmnt;
     private /*final*/ DelegatingPreparedStatement _del;
@@ -65,15 +64,17 @@ public class DelegatingPreparedStatement
     public void initialize(PreparedStatement stmnt, Connection conn) {
         _conn = conn;
         _stmnt = stmnt;
-        if (_stmnt instanceof DelegatingPreparedStatement)
+        if (_stmnt instanceof DelegatingPreparedStatement) {
             _del = (DelegatingPreparedStatement) _stmnt;
-        else
+        } else {
             _del = null;
+        }
     }
 
     protected ResultSet wrapResult(ResultSet rs, boolean wrap) {
-        if (!wrap || rs == null)
+        if (!wrap || rs == null) {
             return rs;
+        }
         return new DelegatingResultSet(rs, this);
     }
 
@@ -98,11 +99,12 @@ public class DelegatingPreparedStatement
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingPreparedStatement)
-            other = ((DelegatingPreparedStatement) other).
-                getInnermostDelegate();
+        }
+        if (other instanceof DelegatingPreparedStatement) {
+            other = ((DelegatingPreparedStatement) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -114,8 +116,9 @@ public class DelegatingPreparedStatement
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -127,13 +130,13 @@ public class DelegatingPreparedStatement
      * Execute the query, with the option of not wrapping it in a
      * {@link DelegatingResultSet}, which is the default.
      */
-    protected ResultSet executeQuery(String sql, boolean wrap)
-        throws SQLException {
+    protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.executeQuery(sql, false);
-        else
+        } else {
             rs = _stmnt.executeQuery(sql);
+        }
         return wrapResult(rs, wrap);
     }
 
@@ -218,10 +221,11 @@ public class DelegatingPreparedStatement
      */
     protected ResultSet getResultSet(boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.getResultSet(false);
-        else
+        } else {
             rs = _stmnt.getResultSet();
+        }
         return wrapResult(rs, wrap);
     }
 
@@ -296,10 +300,11 @@ public class DelegatingPreparedStatement
      */
     protected ResultSet executeQuery(boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.executeQuery(false);
-        else
+        } else {
             rs = _stmnt.executeQuery();
+        }
         return wrapResult(rs, wrap);
     }
 
@@ -379,8 +384,7 @@ public class DelegatingPreparedStatement
     }
 
     @Override
-    public void setAsciiStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setAsciiStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setAsciiStream(i1, is, i2);
     }
 
@@ -389,14 +393,12 @@ public class DelegatingPreparedStatement
      */
     @Deprecated
     @Override
-    public void setUnicodeStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setUnicodeStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setUnicodeStream(i1, is, i2);
     }
 
     @Override
-    public void setBinaryStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setBinaryStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setBinaryStream(i1, is, i2);
     }
 
@@ -406,8 +408,7 @@ public class DelegatingPreparedStatement
     }
 
     @Override
-    public void setObject(int i1, Object o, int i2, int i3)
-        throws SQLException {
+    public void setObject(int i1, Object o, int i2, int i3) throws SQLException {
         _stmnt.setObject(i1, o, i2, i3);
     }
 
@@ -432,8 +433,7 @@ public class DelegatingPreparedStatement
     }
 
     @Override
-    public void setCharacterStream(int i1, Reader r, int i2)
-        throws SQLException {
+    public void setCharacterStream(int i1, Reader r, int i2) throws SQLException {
         _stmnt.setCharacterStream(i1, r, i2);
     }
 
@@ -473,8 +473,7 @@ public class DelegatingPreparedStatement
     }
 
     @Override
-    public void setTimestamp(int i, Timestamp t, Calendar c)
-        throws SQLException {
+    public void setTimestamp(int i, Timestamp t, Calendar c) throws SQLException {
         _stmnt.setTimestamp(i, t, c);
     }
 
@@ -549,10 +548,11 @@ public class DelegatingPreparedStatement
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return (T) getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -663,12 +663,12 @@ public class DelegatingPreparedStatement
     // Java 7 methods follow
 
     @Override
-    public boolean isCloseOnCompletion() throws SQLException{
+    public boolean isCloseOnCompletion() throws SQLException {
         return _stmnt.isCloseOnCompletion();
     }
 
     @Override
-    public void closeOnCompletion() throws SQLException{
+    public void closeOnCompletion() throws SQLException {
         _stmnt.closeOnCompletion();
     }
 }

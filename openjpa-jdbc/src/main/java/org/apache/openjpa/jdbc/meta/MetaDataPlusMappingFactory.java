@@ -37,18 +37,15 @@ import org.apache.openjpa.meta.SequenceMetaData;
  *
  * @author Abe White
  */
-public class MetaDataPlusMappingFactory
-    extends DelegatingMetaDataFactory {
+public class MetaDataPlusMappingFactory extends DelegatingMetaDataFactory {
 
     private final MetaDataFactory _map;
-
 
     /**
      * Constructor; supply delegates.
      */
     public MetaDataPlusMappingFactory(MetaDataFactory meta, MetaDataFactory map) {
         this(meta, map, null);
-
     }
 
     /**
@@ -62,7 +59,7 @@ public class MetaDataPlusMappingFactory
         super(meta);
         _map = map;
 
-        if(conf.getCompatibilityInstance().getMetaFactoriesAreStrict()) {
+        if (conf.getCompatibilityInstance().getMetaFactoriesAreStrict()) {
             meta.setStrict(true);
             map.setStrict(true);
         }
@@ -79,8 +76,9 @@ public class MetaDataPlusMappingFactory
      * Innermost mapping delegate.
      */
     public MetaDataFactory getInnermostMappingDelegate() {
-        if (_map instanceof DelegatingMetaDataFactory)
+        if (_map instanceof DelegatingMetaDataFactory) {
             return ((DelegatingMetaDataFactory) _map).getInnermostDelegate();
+        }
         return _map;
     }
 
@@ -109,41 +107,45 @@ public class MetaDataPlusMappingFactory
 
     @Override
     public void load(Class cls, int mode, ClassLoader envLoader) {
-        if ((mode & ~MODE_MAPPING) != MODE_NONE)
+        if ((mode & ~MODE_MAPPING) != MODE_NONE) {
             super.load(cls, mode & ~MODE_MAPPING, envLoader);
-        if (cls != null && (mode & MODE_MAPPING) != 0)
+        }
+        if (cls != null && (mode & MODE_MAPPING) != 0) {
             _map.load(cls, mode & ~MODE_META, envLoader);
+        }
     }
 
     @Override
-    public boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map output) {
+    public boolean store(
+            ClassMetaData[] metas, QueryMetaData[] queries, SequenceMetaData[] seqs, int mode, Map output) {
         boolean store = true;
-        if ((mode & ~MODE_MAPPING) != MODE_NONE)
-            store &= super.store(metas, queries, seqs, mode & ~MODE_MAPPING,
-                output);
-        if ((mode & MODE_MAPPING) != 0)
-            store &= _map.store(metas, queries, seqs, mode & ~MODE_META,
-                output);
+        if ((mode & ~MODE_MAPPING) != MODE_NONE) {
+            store &= super.store(metas, queries, seqs, mode & ~MODE_MAPPING, output);
+        }
+        if ((mode & MODE_MAPPING) != 0) {
+            store &= _map.store(metas, queries, seqs, mode & ~MODE_META, output);
+        }
         return store;
     }
 
     @Override
     public boolean drop(Class[] cls, int mode, ClassLoader envLoader) {
         boolean drop = true;
-        if ((mode & ~MODE_MAPPING) != MODE_NONE)
+        if ((mode & ~MODE_MAPPING) != MODE_NONE) {
             drop &= super.drop(cls, mode & ~MODE_MAPPING, envLoader);
-        if ((mode & MODE_MAPPING) != 0)
+        }
+        if ((mode & MODE_MAPPING) != 0) {
             drop &= _map.drop(cls, mode & ~MODE_META, envLoader);
+        }
         return drop;
     }
 
     @Override
-    public Set getPersistentTypeNames(boolean classpath,
-        ClassLoader envLoader) {
+    public Set getPersistentTypeNames(boolean classpath, ClassLoader envLoader) {
         Set names = super.getPersistentTypeNames(classpath, envLoader);
-        if (names != null && !names.isEmpty())
+        if (names != null && !names.isEmpty()) {
             return names;
+        }
         return _map.getPersistentTypeNames(classpath, envLoader);
     }
 

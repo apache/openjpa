@@ -38,8 +38,7 @@ import org.apache.openjpa.meta.MetaDataRepository;
  * <li><code>enforcePropertyRestrictions</code></li>
  * </ul>
  */
-public class PCEnhancerTask
-    extends AbstractTask {
+public class PCEnhancerTask extends AbstractTask {
 
     protected PCEnhancer.Flags flags = new PCEnhancer.Flags();
     protected String dirName = null;
@@ -82,12 +81,10 @@ public class PCEnhancerTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws IOException {
-        flags.directory = (dirName == null) ? null
-            : Files.getFile(dirName, getClassLoader());
+    protected void executeOn(String[] files) throws IOException {
+        flags.directory = (dirName == null) ? null : Files.getFile(dirName, getClassLoader());
         OpenJPAConfiguration conf = (OpenJPAConfiguration) getConfiguration();
         MetaDataRepository repos = conf.newMetaDataRepositoryInstance();
-        PCEnhancer.run(conf, files, flags, repos, null, getClassLoader ());
+        PCEnhancer.run(conf, files, flags, repos, null, getClassLoader());
     }
 }

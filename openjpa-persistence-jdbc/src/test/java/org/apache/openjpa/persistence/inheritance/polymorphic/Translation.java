@@ -24,7 +24,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TRANSLATIONS")
+@Table(name = "TRANSLATIONS")
 /**
  * An persistent class that refers to a polymorphic uni-cardinality relation.
  * The polymorphic relation itself derives from an abstract class that uses
@@ -38,14 +38,14 @@ import jakarta.persistence.Table;
  *
  */
 public class Translation extends BaseEntity {
-	@ManyToOne(cascade=CascadeType.PERSIST)
-	private Translatable translatable;
+    @ManyToOne(cascade = CascadeType.PERSIST)
+    private Translatable translatable;
 
-	public Translatable getTranslatable() {
-		return translatable;
-	}
+    public Translatable getTranslatable() {
+        return translatable;
+    }
 
-	public void setTranslatable(Translatable translatable) {
-		this.translatable = translatable;
-	}
+    public void setTranslatable(Translatable translatable) {
+        this.translatable = translatable;
+    }
 }

@@ -20,16 +20,13 @@ package org.apache.openjpa.persistence.jpql.entities;
 
 public class XMLUnorderedNameEntity implements INameEntity, java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private int id;
 
     private String name;
 
-
-    public XMLUnorderedNameEntity() {
-    }
+    public XMLUnorderedNameEntity() {}
 
     public XMLUnorderedNameEntity(String name) {
         this.id = name.charAt(0) - 'A' + 1;

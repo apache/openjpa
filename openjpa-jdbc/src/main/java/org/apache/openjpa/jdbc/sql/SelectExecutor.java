@@ -128,21 +128,17 @@ public interface SelectExecutor {
     /**
      * Return the number of instances matching this select.
      */
-    int getCount(JDBCStore store)
-        throws SQLException;
+    int getCount(JDBCStore store) throws SQLException;
 
     /**
      * Execute this select in the context of the given store manager.
      */
-    Result execute(JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException;
+    Result execute(JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException;
 
     /**
      * Execute this select in the context of the given store manager.
      */
-    Result execute(JDBCStore store, JDBCFetchConfiguration fetch,
-        int lockLevel)
-        throws SQLException;
+    Result execute(JDBCStore store, JDBCFetchConfiguration fetch, int lockLevel) throws SQLException;
 
     /**
      * Affirm if this receiver requires more than one selects to fetch its

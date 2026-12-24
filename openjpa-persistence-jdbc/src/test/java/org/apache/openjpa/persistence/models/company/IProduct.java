@@ -23,14 +23,18 @@ import java.util.Set;
 public interface IProduct {
 
     void setName(String name);
+
     String getName();
 
     void setImage(byte[] image);
+
     byte[] getImage();
 
     void setPrice(float price);
+
     float getPrice();
 
     void setDistributors(Set<? extends ICompany> distributors);
+
     Set<? extends ICompany> getDistributors();
 }

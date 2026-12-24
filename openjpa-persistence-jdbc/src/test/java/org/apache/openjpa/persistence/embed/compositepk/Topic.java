@@ -32,16 +32,15 @@ import jakarta.persistence.Table;
 @NamedQuery(name = "bySubject", query = "SELECT t FROM Topic t WHERE t.subject = :subject")
 public class Topic {
     @Id
-	@Column(name = "ID")
-	private Integer id;
+    @Column(name = "ID")
+    private Integer id;
 
-	@ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
-//    @JoinColumns({ @JoinColumn(table = "TOPIC", name = "SUBJECTNUMMER", referencedColumnName = "SUBJECTNUMMER"),
-  //          @JoinColumn(table = "TOPIC", name = "CODE_SUBJECTTYPE", referencedColumnName = "CODE_SUBJECTTYPE") })
-	private Subject subject;
+    @ManyToOne(fetch = FetchType.EAGER, cascade = CascadeType.MERGE)
+    //    @JoinColumns({ @JoinColumn(table = "TOPIC", name = "SUBJECTNUMMER", referencedColumnName = "SUBJECTNUMMER"),
+    //          @JoinColumn(table = "TOPIC", name = "CODE_SUBJECTTYPE", referencedColumnName = "CODE_SUBJECTTYPE") })
+    private Subject subject;
 
-	public Topic() {
-	}
+    public Topic() {}
 
     public Integer getId() {
         return id;
@@ -70,23 +69,30 @@ public class Topic {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         Topic other = (Topic) obj;
         if (id == null) {
-            if (other.id != null)
+            if (other.id != null) {
                 return false;
-        } else if (!id.equals(other.id))
+            }
+        } else if (!id.equals(other.id)) {
             return false;
+        }
         if (subject == null) {
-            if (other.subject != null)
+            if (other.subject != null) {
                 return false;
-        } else if (!subject.equals(other.subject))
+            }
+        } else if (!subject.equals(other.subject)) {
             return false;
+        }
         return true;
     }
 }

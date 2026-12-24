@@ -48,11 +48,11 @@ public class ClassRedefiner {
      * in-line. If {@link #canRedefineClasses(Log)} returns <code>false</code>,
      * this method is a no-op.
      */
-    public static void redefineClasses(OpenJPAConfiguration conf,
-        final Map<Class<?>,byte[]> classes) {
+    public static void redefineClasses(OpenJPAConfiguration conf, final Map<Class<?>, byte[]> classes) {
         Log log = conf.getLog(OpenJPAConfiguration.LOG_ENHANCE);
-        if (classes == null || classes.size() == 0 || !canRedefineClasses(log))
+        if (classes == null || classes.isEmpty() || !canRedefineClasses(log)) {
             return;
+        }
 
         Instrumentation inst = null;
         ClassFileTransformer t = null;
@@ -71,9 +71,12 @@ public class ClassRedefiner {
             // calls the retransformation capable transformers.
             t = new ClassFileTransformer() {
                 @Override
-                public byte[] transform(ClassLoader loader, String clsName,
-                    Class<?> classBeingRedefined, ProtectionDomain pd,
-                    byte[] classfileBuffer) {
+                public byte[] transform(
+                        ClassLoader loader,
+                        String clsName,
+                        Class<?> classBeingRedefined,
+                        ProtectionDomain pd,
+                        byte[] classfileBuffer) {
                     return classes.get(classBeingRedefined);
                 }
             };
@@ -89,9 +92,9 @@ public class ClassRedefiner {
             // redefined schema doesn't match. Fall back to
             // subclass-based enhancement which is already set up
             // by ManagedClassSubclasser.
-            if (log.isInfoEnabled())
-                log.info("retransformClasses failed (" + e
-                    + "), falling back to subclass enhancement");
+            if (log.isInfoEnabled()) {
+                log.info("retransformClasses failed (" + e + "), falling back to subclass enhancement");
+            }
         } finally {
             if (inst != null && t != null) {
                 inst.removeTransformer(t);
@@ -119,8 +122,9 @@ public class ClassRedefiner {
                     // so we use the more basic class redefinition instead.
                     _canRedefine = Boolean.TRUE;
                 } else {
-                    _canRedefine = (Boolean) Instrumentation.class.getMethod(
-                        "isRetransformClassesSupported").invoke(inst);
+                    _canRedefine = (Boolean) Instrumentation.class
+                            .getMethod("isRetransformClassesSupported")
+                            .invoke(inst);
                 }
             } catch (Exception e) {
                 _canRedefine = Boolean.FALSE;

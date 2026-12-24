@@ -37,39 +37,39 @@ import jakarta.persistence.Version;
  */
 @Entity
 public class UnidirectionalOneToOneOwner {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String marker;
+    private String marker;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	@OneToOne(cascade=CascadeType.ALL)
-	private UnidirectionalOneToOneOwned owned;
+    @OneToOne(cascade = CascadeType.ALL)
+    private UnidirectionalOneToOneOwned owned;
 
-	public String getMarker() {
-		return marker;
-	}
+    public String getMarker() {
+        return marker;
+    }
 
-	public void setMarker(String marker) {
-		this.marker = marker;
-	}
+    public void setMarker(String marker) {
+        this.marker = marker;
+    }
 
-	public UnidirectionalOneToOneOwned getOwned() {
-		return owned;
-	}
+    public UnidirectionalOneToOneOwned getOwned() {
+        return owned;
+    }
 
-	public void setOwned(UnidirectionalOneToOneOwned owned) {
-		this.owned = owned;
-	}
+    public void setOwned(UnidirectionalOneToOneOwned owned) {
+        this.owned = owned;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 }

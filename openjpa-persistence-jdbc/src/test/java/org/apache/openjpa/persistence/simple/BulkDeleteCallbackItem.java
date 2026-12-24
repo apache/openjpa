@@ -37,8 +37,7 @@ public class BulkDeleteCallbackItem {
 
     private String name;
 
-    public BulkDeleteCallbackItem() {
-    }
+    public BulkDeleteCallbackItem() {}
 
     public BulkDeleteCallbackItem(long id) {
         this.id = id;

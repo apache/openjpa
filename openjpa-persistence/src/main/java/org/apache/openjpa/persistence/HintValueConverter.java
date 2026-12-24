@@ -20,7 +20,6 @@ package org.apache.openjpa.persistence;
 
 import java.util.Arrays;
 
-
 /**
  * Converts a given user-specified value to a target type consumable by the kernel.
  * Used by hint processing.
@@ -51,14 +50,15 @@ public interface HintValueConverter {
      * @author Pinaki Poddar
      *
      */
-    static class EnumToInteger implements HintValueConverter {
+    class EnumToInteger implements HintValueConverter {
         private Class<? extends Enum<?>> _type;
         private Integer[] map;
 
         public EnumToInteger(Class<? extends Enum<?>> enumType, int[] numbers) {
             try {
                 _type = enumType;
-                Enum<?>[] values = (Enum<?>[])enumType.getMethod("values", null).invoke(null, (Class<?>[])null);
+                Enum<?>[] values =
+                        (Enum<?>[]) enumType.getMethod("values", null).invoke(null, (Class<?>[]) null);
                 map = new Integer[values.length];
                 int i = 0;
                 for (Enum<?> v : values) {
@@ -71,8 +71,9 @@ public interface HintValueConverter {
 
         @Override
         public Object convert(Object e) {
-            if (e.getClass() == _type)
-                return map[((Enum<?>)e).ordinal()];
+            if (e.getClass() == _type) {
+                return map[((Enum<?>) e).ordinal()];
+            }
             return e;
         }
 
@@ -88,7 +89,7 @@ public interface HintValueConverter {
      * @author Pinaki Poddar
      *
      */
-    public static class OpenJPAEnumToInteger implements HintValueConverter {
+    class OpenJPAEnumToInteger implements HintValueConverter {
         private OpenJPAEnum<?> _prototype;
 
         public OpenJPAEnumToInteger(OpenJPAEnum<?> prototype) {
@@ -97,13 +98,14 @@ public interface HintValueConverter {
 
         @Override
         public Object convert(Object e) {
-            if (e.getClass() == _prototype.getClass())
-                return ((OpenJPAEnum<Enum<?>>)e).toKernelConstant();
+            if (e.getClass() == _prototype.getClass()) {
+                return ((OpenJPAEnum<Enum<?>>) e).toKernelConstant();
+            }
             if (e instanceof String) {
                 return _prototype.convertToKernelConstant(e.toString());
             }
             if (e instanceof Integer) {
-                return _prototype.convertToKernelConstant((Integer)e);
+                return _prototype.convertToKernelConstant((Integer) e);
             }
             return e;
         }
@@ -111,9 +113,9 @@ public interface HintValueConverter {
         @Override
         public boolean canConvert(Class<?> type) {
             return OpenJPAEnum.class.isAssignableFrom(type)
-                || type == String.class
-                || type == Integer.class
-                || type == int.class;
+                    || type == String.class
+                    || type == Integer.class
+                    || type == int.class;
         }
     }
 
@@ -123,16 +125,14 @@ public interface HintValueConverter {
      * @author Pinaki Poddar
      *
      */
-    public static class StringToInteger implements HintValueConverter {
+    class StringToInteger implements HintValueConverter {
         private String[] strings;
         private Integer[] numbers;
 
         /**
          * Construct a converter that will simply translate a numeric string to a integer.
          */
-        public StringToInteger() {
-
-        }
+        public StringToInteger() {}
 
         /**
          * Construct a converter that will translate any of the given strings to corresponding integer.
@@ -142,8 +142,9 @@ public interface HintValueConverter {
          * @param numbers
          */
         public StringToInteger(String[] strings, int[] numbers) {
-            if (strings == null || numbers == null || strings.length != numbers.length)
+            if (strings == null || numbers == null || strings.length != numbers.length) {
                 throw new IllegalArgumentException();
+            }
             this.strings = new String[strings.length];
             this.numbers = new Integer[numbers.length];
             for (int i = 0; i < strings.length; i++) {
@@ -154,8 +155,9 @@ public interface HintValueConverter {
 
         @Override
         public Object convert(Object s) {
-            if (!(s instanceof String))
+            if (!(s instanceof String)) {
                 return s;
+            }
             String str = s.toString();
             if (strings == null) {
                 try {
@@ -164,12 +166,13 @@ public interface HintValueConverter {
                     throw new IllegalArgumentException("Can not convert " + str + " . Expected a numeric string");
                 }
             }
-            for (int i = 0; i < strings.length; i++)  {
-                if (strings[i].equalsIgnoreCase(str))
+            for (int i = 0; i < strings.length; i++) {
+                if (strings[i].equalsIgnoreCase(str)) {
                     return numbers[i];
+                }
             }
-            throw new IllegalArgumentException("Can not convert " + str + " . Valid input is " +
-                    Arrays.toString(strings));
+            throw new IllegalArgumentException(
+                    "Can not convert " + str + " . Valid input is " + Arrays.toString(strings));
         }
 
         @Override
@@ -178,13 +181,15 @@ public interface HintValueConverter {
         }
     }
 
-    public static class StringToBoolean implements HintValueConverter {
+    class StringToBoolean implements HintValueConverter {
         @Override
         public Object convert(Object v) {
-            if (v instanceof String)
+            if (v instanceof String) {
                 return Boolean.valueOf(v.toString());
-            if (v instanceof Boolean)
+            }
+            if (v instanceof Boolean) {
                 return v;
+            }
             return v;
         }
 
@@ -193,5 +198,4 @@ public interface HintValueConverter {
             return String.class == cls || Boolean.class == cls || boolean.class == cls;
         }
     }
-
 }

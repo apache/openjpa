@@ -62,14 +62,14 @@ import java.util.Set;
  */
 public class ResultShape<T> implements Serializable {
     private static final long serialVersionUID = 1L;
-    private final Class<T> cls;        // the type of value this shape represents or populates
+    private final Class<T> cls; // the type of value this shape represents or populates
     private final boolean isPrimitive; // flags this shape as primitive
-    private boolean isNesting;         // flags this shape as nesting
+    private boolean isNesting; // flags this shape as nesting
     private String alias;
 
-    private final FillStrategy<T> strategy;   // the strategy to populate this shape
+    private final FillStrategy<T> strategy; // the strategy to populate this shape
     private final List<ResultShape<?>> children; // children of this shape. null for primitives
-    private Set<ResultShape<?>> parents;   // the shapes that have nested this shape
+    private Set<ResultShape<?>> parents; // the shapes that have nested this shape
 
     /**
      * Construct a non-primitive shape with ASSIGN or ARRAY fill strategy.
@@ -84,8 +84,9 @@ public class ResultShape<T> implements Serializable {
      */
     public ResultShape(Class<T> cls, boolean primitive) {
         this(cls, cls.isArray() ? new FillStrategy.Array<>(cls) : new FillStrategy.Assign<>(), primitive);
-        if (cls.isArray() && primitive)
+        if (cls.isArray() && primitive) {
             throw new IllegalArgumentException(cls.getSimpleName() + " can not be primitive shape");
+        }
     }
 
     /**
@@ -101,36 +102,38 @@ public class ResultShape<T> implements Serializable {
      *
      */
     public ResultShape(Class<T> cls, FillStrategy<T> strategy, boolean primitive) {
-        if (cls == null) throw new NullPointerException();
+        if (cls == null) {
+            throw new NullPointerException();
+        }
         this.cls = cls;
         this.strategy = strategy;
         isPrimitive = primitive;
         children = isPrimitive ? null : new ArrayList<>();
     }
 
-//    /**
-//     * Construct a shape with the MAP fill strategy to invoke the given method.
-//     *
-//     */
-//    public ResultShape(Class<T> cls, Method putMethod) {
-//        if (cls == null) throw new NullPointerException();
-//        this.cls = cls;
-//        this.strategy = new FillStrategy.Map<T>(putMethod);
-//        isPrimitive = true;
-//        children = new ArrayList<ResultShape<?>>();
-//    }
-//
-//    /**
-//     * Construct a shape with the CONSTRUCTOR fill strategy to invoke the given constructor.
-//     *
-//     */
-//    public ResultShape(Class<T> cls, Constructor<? extends T> cons) {
-//        if (cls == null) throw new NullPointerException();
-//        this.cls = cls;
-//        this.strategy = new FillStrategy.NewInstance<T>(cons);
-//        isPrimitive = false;
-//        children = new ArrayList<ResultShape<?>>();
-//    }
+    //    /**
+    //     * Construct a shape with the MAP fill strategy to invoke the given method.
+    //     *
+    //     */
+    //    public ResultShape(Class<T> cls, Method putMethod) {
+    //        if (cls == null) throw new NullPointerException();
+    //        this.cls = cls;
+    //        this.strategy = new FillStrategy.Map<T>(putMethod);
+    //        isPrimitive = true;
+    //        children = new ArrayList<ResultShape<?>>();
+    //    }
+    //
+    //    /**
+    //     * Construct a shape with the CONSTRUCTOR fill strategy to invoke the given constructor.
+    //     *
+    //     */
+    //    public ResultShape(Class<T> cls, Constructor<? extends T> cons) {
+    //        if (cls == null) throw new NullPointerException();
+    //        this.cls = cls;
+    //        this.strategy = new FillStrategy.NewInstance<T>(cons);
+    //        isPrimitive = false;
+    //        children = new ArrayList<ResultShape<?>>();
+    //    }
 
     /**
      * Gets the type of instance populated by this shape.
@@ -208,8 +211,9 @@ public class ResultShape<T> implements Serializable {
      */
     public ResultShape<T> nest(ResultShape<?> shape) {
         assertNotPrimitive();
-        if (shape.isParent(this))
+        if (shape.isParent(this)) {
             throw new IllegalArgumentException(this + " can not nest recursive " + shape);
+        }
         children.add(shape);
         shape.addParent(this);
         isNesting |= !shape.isPrimitive();
@@ -221,8 +225,9 @@ public class ResultShape<T> implements Serializable {
      *
      */
     private void addParent(ResultShape<?> p) {
-        if (parents == null)
+        if (parents == null) {
             parents = new HashSet<>();
+        }
         parents.add(p);
     }
 
@@ -278,20 +283,23 @@ public class ResultShape<T> implements Serializable {
      * Affirms if the given shape is a parent (or grandparent) of this shape.
      */
     public boolean isParent(ResultShape<?> p) {
-        if (p.getParents().contains(this))
+        if (p.getParents().contains(this)) {
             return true;
+        }
         if (children != null) {
             for (ResultShape<?> child : children) {
-                if (child.isParent(p))
+                if (child.isParent(p)) {
                     return true;
+                }
             }
         }
         return false;
     }
 
     void assertNotPrimitive() {
-        if (isPrimitive)
+        if (isPrimitive) {
             throw new UnsupportedOperationException("Can not add/nest shape to primitive shape " + this);
+        }
     }
 
     /**
@@ -305,8 +313,9 @@ public class ResultShape<T> implements Serializable {
      * Total number of arguments required to populate the shape and all its child shapes.
      */
     public int argLength() {
-        if (isPrimitive() || children.isEmpty())
+        if (isPrimitive() || children.isEmpty()) {
             return 1;
+        }
         int l = 0;
         for (ResultShape<?> child : children) {
             l += child.argLength();
@@ -318,8 +327,9 @@ public class ResultShape<T> implements Serializable {
      * Number of arguments to populate this shape only.
      */
     public int length() {
-        if (isPrimitive() || children.isEmpty())
+        if (isPrimitive() || children.isEmpty()) {
             return 1;
+        }
         return children.size();
     }
 
@@ -336,9 +346,10 @@ public class ResultShape<T> implements Serializable {
      * The actual constructor argument types are sourced from types[] array.
      */
     public T pack(Object[] values, Class<?>[] types, String[] aliases) {
-        if (values.length < argLength()) // input can be longer than required
-            throw new IndexOutOfBoundsException(values.length + " values are less than " +
-                    argLength() + " argumenets required to pack " + this);
+        if (values.length < argLength()) { // input can be longer than required
+            throw new IndexOutOfBoundsException(
+                    values.length + " values are less than " + argLength() + " argumenets required to pack " + this);
+        }
         Object[] args = new Object[length()];
         Class<?>[] argTypes = new Class[length()];
         String[] argAliases = new String[length()];
@@ -351,8 +362,8 @@ public class ResultShape<T> implements Serializable {
             int i = 0;
             for (ResultShape<?> rs : children) {
                 int finish = start + rs.argLength();
-                args[i] = rs.pack(chop(values, start, finish), chop(types, start, finish),
-                        chop(aliases, start, finish));
+                args[i] =
+                        rs.pack(chop(values, start, finish), chop(types, start, finish), chop(aliases, start, finish));
                 argTypes[i] = rs.getType();
                 argAliases[0] = rs.getAlias();
                 start = finish;
@@ -366,8 +377,8 @@ public class ResultShape<T> implements Serializable {
      * Chop an array from start to finish.
      */
     <X> X[] chop(X[] values, int start, int finish) {
-        X[] result = (X[])Array.newInstance(values.getClass().getComponentType(), finish-start);
-        System.arraycopy(values, start, result, 0, finish-start);
+        X[] result = (X[]) Array.newInstance(values.getClass().getComponentType(), finish - start);
+        System.arraycopy(values, start, result, 0, finish - start);
         return result;
     }
     /**
@@ -377,15 +388,17 @@ public class ResultShape<T> implements Serializable {
     @Override
     public String toString() {
         StringBuilder buf = new StringBuilder(cls.getSimpleName());
-        if (isPrimitive() || children.isEmpty())
+        if (isPrimitive() || children.isEmpty()) {
             return buf.toString();
+        }
         int i = 0;
         for (ResultShape<?> child : children) {
             buf.append(i++ == 0 ? "{" : ", ");
             buf.append(child);
         }
-        if (!children.isEmpty())
+        if (!children.isEmpty()) {
             buf.append("}");
+        }
         return buf.toString();
     }
 }

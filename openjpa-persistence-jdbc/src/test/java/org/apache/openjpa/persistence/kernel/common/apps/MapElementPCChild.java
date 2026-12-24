@@ -23,8 +23,7 @@ import jakarta.persistence.Entity;
 import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 
 @Entity
-public class MapElementPCChild
-    extends MapElementPC {
+public class MapElementPCChild extends MapElementPC {
 
     private String elementDataChild = AbstractTestCase.randomString();
 
@@ -38,15 +37,12 @@ public class MapElementPCChild
 
     @Override
     public int hashCode() {
-        return (super.hashCode() + elementDataChild.hashCode())
-            % Integer.MAX_VALUE;
+        return (super.hashCode() + elementDataChild.hashCode()) % Integer.MAX_VALUE;
     }
 
     @Override
     public boolean equals(Object other) {
-        return super.equals(other) &&
-            ((MapElementPCChild) other)
-                .elementDataChild.equals(elementDataChild);
+        return super.equals(other) && ((MapElementPCChild) other).elementDataChild.equals(elementDataChild);
     }
 
     @Override
@@ -54,4 +50,3 @@ public class MapElementPCChild
         return super.toString() + "::" + elementDataChild;
     }
 }
-

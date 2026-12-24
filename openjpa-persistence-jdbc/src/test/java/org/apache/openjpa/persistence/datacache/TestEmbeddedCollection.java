@@ -31,8 +31,7 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.StoreCacheImpl;
 import org.apache.openjpa.persistence.datacache.common.apps.EmbeddedEntity;
-import org.apache.openjpa.persistence.datacache.common.apps.
-        EmbeddingOwnerEntity;
+import org.apache.openjpa.persistence.datacache.common.apps.EmbeddingOwnerEntity;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,78 +47,83 @@ import org.junit.jupiter.api.Test;
  */
 public class TestEmbeddedCollection extends SingleEMFTestCase {
 
-	private static final int SIZE = 4;
+    private static final int SIZE = 4;
 
     /**
      * Sets up EntityManagerFactory: with DataCache.
      */
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp("openjpa.jdbc.SynchronizeMappings", "buildSchema",
-                "openjpa.RuntimeUnenhancedClasses", "unsupported",
-                "openjpa.DataCache", "true", "openjpa.RemoteCommitProvider",
-                "sjvm", "openjpa.jdbc.UpdateManager", "constraint",
-				EmbeddingOwnerEntity.class,
-				EmbeddedEntity.class,
-				CLEAR_TABLES);
-		createData();
-		assertNotNull(emf);
-		assertNotNull(emf.getStoreCache());
-		assertTrue(isDataCacheActive(emf));
-	}
+        super.setUp(
+                "openjpa.jdbc.SynchronizeMappings",
+                "buildSchema",
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.jdbc.UpdateManager",
+                "constraint",
+                EmbeddingOwnerEntity.class,
+                EmbeddedEntity.class,
+                CLEAR_TABLES);
+        createData();
+        assertNotNull(emf);
+        assertNotNull(emf.getStoreCache());
+        assertTrue(isDataCacheActive(emf));
+    }
 
-	boolean isDataCacheActive(OpenJPAEntityManagerFactorySPI emf) {
+    boolean isDataCacheActive(OpenJPAEntityManagerFactorySPI emf) {
         return ((StoreCacheImpl) emf.getStoreCache()).getDelegate() != null
-                && emf.getConfiguration().getDataCacheManagerInstance()
-						.getSystemDataCache() != null;
-	}
+                && emf.getConfiguration().getDataCacheManagerInstance().getSystemDataCache() != null;
+    }
 
-	public void createData() {
-		EmbeddingOwnerEntity owner = new EmbeddingOwnerEntity();
-		for (int i = 0; i < SIZE; i++) {
-			EmbeddedEntity member = new EmbeddedEntity();
-			member.setMarker("Member-" + i);
-			owner.addMember(member);
-		}
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		em.persist(owner);
-		em.getTransaction().commit();
-		Object id = OpenJPAPersistence.cast(em).getObjectId(owner);
-		em.clear();
+    public void createData() {
+        EmbeddingOwnerEntity owner = new EmbeddingOwnerEntity();
+        for (int i = 0; i < SIZE; i++) {
+            EmbeddedEntity member = new EmbeddedEntity();
+            member.setMarker("Member-" + i);
+            owner.addMember(member);
+        }
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.persist(owner);
+        em.getTransaction().commit();
+        Object id = OpenJPAPersistence.cast(em).getObjectId(owner);
+        em.clear();
 
         EmbeddingOwnerEntity test = em.find(EmbeddingOwnerEntity.class, id);
-		assertNotNull(test);
-		List<EmbeddedEntity> members = test.getMembers();
-		assertNotNull(members);
-		assertEquals(SIZE, members.size());
-		for (int i = 0; i < SIZE; i++)
-			members.get(i).getMarker().equals("Member-" + i);
-	}
+        assertNotNull(test);
+        List<EmbeddedEntity> members = test.getMembers();
+        assertNotNull(members);
+        assertEquals(SIZE, members.size());
+        for (int i = 0; i < SIZE; i++) {
+            members.get(i).getMarker().equals("Member-" + i);
+        }
+    }
 
     @Test
     void removeMemberFromEmbeddedCollection() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		List<EmbeddingOwnerEntity> result = em.createQuery(
-                "SELECT p FROM EmbeddingOwnerEntity p").getResultList();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        List<EmbeddingOwnerEntity> result =
+                em.createQuery("SELECT p FROM EmbeddingOwnerEntity p").getResultList();
 
-		assertNotNull(result);
-		assertFalse(result.isEmpty());
+        assertNotNull(result);
+        assertFalse(result.isEmpty());
 
-		EmbeddingOwnerEntity owner = result.get(0);
-		Object id = owner.getId();
+        EmbeddingOwnerEntity owner = result.get(0);
+        Object id = owner.getId();
 
-        assertTrue(emf.getStoreCache().contains(EmbeddingOwnerEntity.class,
-                id));
+        assertTrue(emf.getStoreCache().contains(EmbeddingOwnerEntity.class, id));
 
-		List<EmbeddedEntity> members = owner.getMembers();
-		members.remove(0);
-		owner.removeMember(0);
-		owner.removeMember(members.get(0));
-		em.getTransaction().commit();
+        List<EmbeddedEntity> members = owner.getMembers();
+        members.remove(0);
+        owner.removeMember(0);
+        owner.removeMember(members.get(0));
+        em.getTransaction().commit();
 
-		assertEquals(owner.getMembers().size(), SIZE-3);
-	}
-
+        assertEquals(owner.getMembers().size(), SIZE - 3);
+    }
 }

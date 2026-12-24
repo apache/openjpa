@@ -37,9 +37,15 @@ public class TestOutOfBoundsEx extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(DROP_TABLES, Lookup.class, Case.class, Role.class,
-                ScheduledAssignment.class, ScheduleDay.class,
-                "openjpa.Log", "SQL=Trace");
+        super.setUp(
+                DROP_TABLES,
+                Lookup.class,
+                Case.class,
+                Role.class,
+                ScheduledAssignment.class,
+                ScheduleDay.class,
+                "openjpa.Log",
+                "SQL=Trace");
         em = emf.createEntityManager();
         insertLookups();
     }
@@ -60,14 +66,13 @@ public class TestOutOfBoundsEx extends SingleEMFTestCase {
         em.close();
         em = emf.createEntityManager();
 
-        Query query = em.createQuery("select o from Case as o" +
-                " where o.scheduleDay = :sd");
+        Query query = em.createQuery("select o from Case as o" + " where o.scheduleDay = :sd");
         query.setParameter("sd", sd);
         FetchPlan fetchPlan = ((QueryImpl) query).getFetchPlan();
         fetchPlan.addField(Case.class, "scheduledAssignments");
 
-        //Without the changes of OJ1424, this next call would cause an
-        //ArrayIndexOutOfBoundsException.
+        // Without the changes of OJ1424, this next call would cause an
+        // ArrayIndexOutOfBoundsException.
         List<Case> allCases = query.getResultList();
     }
 

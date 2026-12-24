@@ -98,8 +98,7 @@ class TestEJBEmbedded extends BaseKernelTest {
     void delete() {
         EntityManager pm = currentEntityManager();
         startTx(pm);
-        EmbeddedOwnerPC pc =
-            (EmbeddedOwnerPC) pm.find(EmbeddedOwnerPC.class, id1);
+        EmbeddedOwnerPC pc = (EmbeddedOwnerPC) pm.find(EmbeddedOwnerPC.class, id1);
 
         assertNotNull(pc, "pc is null in testDelete");
 
@@ -115,8 +114,7 @@ class TestEJBEmbedded extends BaseKernelTest {
         startTx(pm);
         pc = (EmbeddedOwnerPC) pm.find(EmbeddedOwnerPC.class, id1);
 
-        assertEquals("string1", pc.getStringField(),
-            "the expt strng is not string1");
+        assertEquals("string1", pc.getStringField(), "the expt strng is not string1");
         assertNull(pc.getEmbedded(), "pc's embedded is null");
         endTx(pm);
         endEm(pm);
@@ -126,8 +124,7 @@ class TestEJBEmbedded extends BaseKernelTest {
     void updateRetain() {
         EntityManager pm = currentEntityManager();
         startTx(pm);
-        EmbeddedOwnerPC pc =
-            (EmbeddedOwnerPC) pm.find(EmbeddedOwnerPC.class, id1);
+        EmbeddedOwnerPC pc = (EmbeddedOwnerPC) pm.find(EmbeddedOwnerPC.class, id1);
 
         assertNotNull(pc, "pc is null testUpdateRetain");
 
@@ -171,8 +168,7 @@ class TestEJBEmbedded extends BaseKernelTest {
         pc = pm.find(EmbeddedOwnerPC.class, id1);
         assertEquals("string1", pc.getStringField());
         assertNotNull(pc.getEmbedded());
-        assertEquals("embedString1", pc.getEmbedded().getStringField(),
-            "the exp strng is not embedString1");
+        assertEquals("embedString1", pc.getEmbedded().getStringField(), "the exp strng is not embedString1");
         assertEquals(1, pc.getEmbedded().getIntField(), "intfield is not 1");
 
         endTx(pm);
@@ -245,10 +241,8 @@ class TestEJBEmbedded extends BaseKernelTest {
         try {
             endTx(pm1);
             fail("Should have thrown an OL exception.");
-        }
-        catch (Exception ove) {
-        }
-        finally {
+        } catch (Exception ove) {
+        } finally {
             endEm(pm1);
         }
     }

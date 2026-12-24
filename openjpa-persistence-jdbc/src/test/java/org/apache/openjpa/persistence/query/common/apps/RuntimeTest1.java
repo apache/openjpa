@@ -42,7 +42,6 @@ import org.apache.openjpa.persistence.PersistentCollection;
 @DiscriminatorValue("RT1")
 public class RuntimeTest1 implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String someStaticField = "someField";
@@ -74,13 +73,13 @@ public class RuntimeTest1 implements Serializable {
     public String transString;
 
     // relations
-    @OneToOne(cascade = { CascadeType.ALL })
+    @OneToOne(cascade = {CascadeType.ALL})
     private RuntimeTest1 selfOneOne;
+
     @PersistentCollection
     private Set selfOneMany = new HashSet();
 
-    public RuntimeTest1() {
-    }
+    public RuntimeTest1() {}
 
     public RuntimeTest1(int key) {
         this.intField = key;

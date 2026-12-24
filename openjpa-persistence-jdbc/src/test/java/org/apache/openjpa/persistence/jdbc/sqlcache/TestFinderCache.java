@@ -46,7 +46,7 @@ public class TestFinderCache extends SQLListenerTestCase {
     public static final long[] BOOK_IDS = {1000, 2000, 3000};
     public static final String[] BOOK_NAMES = {"Argumentative Indian", "Tin Drum", "Blink"};
     public static final long[] CD_IDS = {1001, 2001, 3001};
-    public static final String[] CD_LABELS =  {"Beatles", "Sinatra", "Don't Rock My Boat"};
+    public static final String[] CD_LABELS = {"Beatles", "Sinatra", "Don't Rock My Boat"};
 
     void createTestData() {
         EntityManager em = emf.createEntityManager();
@@ -69,18 +69,27 @@ public class TestFinderCache extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES,
-                "openjpa.RuntimeUnenhancedClasses", "unsupported",
-                "openjpa.DynamicEnhancementAgent", "false",
-                "openjpa.DataCache","false",
-                Merchandise.class, Book.class, CD.class,
-            Author.class, Person.class, Singer.class, Address.class);
+        super.setUp(
+                CLEAR_TABLES,
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported",
+                "openjpa.DynamicEnhancementAgent",
+                "false",
+                "openjpa.DataCache",
+                "false",
+                Merchandise.class,
+                Book.class,
+                CD.class,
+                Author.class,
+                Person.class,
+                Singer.class,
+                Address.class);
         createTestData();
     }
 
     @Test
     void finder() {
-        //closeEMF(emf);  // close EMF provided by SingleEMFTestCase
+        // closeEMF(emf);  // close EMF provided by SingleEMFTestCase
         OpenJPAEntityManagerFactorySPI emf1 = createEMF("openjpa.jdbc.FinderCache", "false");
         run(1, Book.class, BOOK_IDS); // for warmup
         assertNull(getCache(emf1));
@@ -102,7 +111,7 @@ public class TestFinderCache extends SQLListenerTestCase {
                 assertNotNull(pc);
             }
         }
-        assertEquals(BOOK_IDS.length*N, sql.size());
+        assertEquals(BOOK_IDS.length * N, sql.size());
         em.close();
     }
 
@@ -122,15 +131,13 @@ public class TestFinderCache extends SQLListenerTestCase {
                 assertTrue(cls.isInstance(pc));
             }
             long end = System.nanoTime();
-            stats.add(end-start);
+            stats.add(end - start);
         }
         Collections.sort(stats);
-        return stats.get(N/2);
+        return stats.get(N / 2);
     }
 
     FinderCache getCache(OpenJPAEntityManagerFactorySPI oemf) {
-        return ((JDBCConfiguration) oemf.getConfiguration()).
-                getFinderCacheInstance();
+        return ((JDBCConfiguration) oemf.getConfiguration()).getFinderCacheInstance();
     }
-
 }

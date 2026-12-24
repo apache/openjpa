@@ -43,5 +43,7 @@ public class PUDefaultSchemaEntity implements Serializable {
     @Column(name = "ID")
     private long id;
 
-    public long getId() { return id; }
+    public long getId() {
+        return id;
+    }
 }

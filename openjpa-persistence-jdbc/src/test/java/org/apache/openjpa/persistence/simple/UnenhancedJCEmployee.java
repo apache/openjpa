@@ -49,16 +49,29 @@ public class UnenhancedJCEmployee implements java.io.Serializable {
 
     @Id
     @Column(name = "ID")
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     @Column(name = "LASTNAME")
-    public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public String getLastName() {
+        return lastName;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
 
     @ManyToOne
     @JoinColumn(name = "FK_DEPT", insertable = false, updatable = false)
-    public UnenhancedJCDepartment getDepartment() { return department; }
+    public UnenhancedJCDepartment getDepartment() {
+        return department;
+    }
+
     public void setDepartment(UnenhancedJCDepartment department) {
         this.department = department;
     }

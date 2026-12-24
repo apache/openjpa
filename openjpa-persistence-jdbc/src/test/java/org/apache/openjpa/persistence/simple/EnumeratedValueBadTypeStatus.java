@@ -25,7 +25,6 @@ import jakarta.persistence.EnumeratedValue;
  * type, which must be rejected when the mapping is built.
  */
 public enum EnumeratedValueBadTypeStatus {
-
     ACTIVE(1.5d),
     INACTIVE(2.5d);
 

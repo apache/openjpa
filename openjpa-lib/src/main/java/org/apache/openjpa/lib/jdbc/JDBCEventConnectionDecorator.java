@@ -31,15 +31,15 @@ import org.apache.openjpa.lib.util.concurrent.AbstractConcurrentEventManager;
  *
  * @author Abe White
  */
-public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
-    implements ConnectionDecorator {
+public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager implements ConnectionDecorator {
 
     private static final long serialVersionUID = 1L;
 
     @Override
     public Connection decorate(Connection conn) {
-        if (!hasListeners())
+        if (!hasListeners()) {
             return conn;
+        }
         return new EventConnection(conn);
     }
 
@@ -47,13 +47,12 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
      * Fire the given event to all listeners. Prevents creation of an
      * event object when there are no listeners.
      */
-    private JDBCEvent fireEvent(Connection source, short type,
-        JDBCEvent associatedEvent, Statement stmnt, String sql) {
-        if (!hasListeners())
+    private JDBCEvent fireEvent(Connection source, short type, JDBCEvent associatedEvent, Statement stmnt, String sql) {
+        if (!hasListeners()) {
             return null;
+        }
 
-        JDBCEvent event = new JDBCEvent(source, type, associatedEvent,
-            stmnt, sql);
+        JDBCEvent event = new JDBCEvent(source, type, associatedEvent, stmnt, sql);
         fireEvent(event);
         return event;
     }
@@ -117,87 +116,70 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
 
         @Override
         public void commit() throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_COMMIT, null, null, null);
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_COMMIT, null, null, null);
             try {
                 super.commit();
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_COMMIT, before,
-                    null, null);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_COMMIT, before, null, null);
             }
         }
 
         @Override
         public void rollback() throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_ROLLBACK, null, null, null);
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_ROLLBACK, null, null, null);
             try {
                 super.rollback();
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_ROLLBACK, before,
-                    null, null);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_ROLLBACK, before, null, null);
             }
         }
 
         @Override
         protected Statement createStatement(boolean wrap) throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_CREATE_STATEMENT, null, null, null);
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_CREATE_STATEMENT, null, null, null);
             Statement stmnt = null;
             try {
-                stmnt = new EventStatement(super.createStatement(false),
-                    EventConnection.this);
+                stmnt = new EventStatement(super.createStatement(false), EventConnection.this);
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_CREATE_STATEMENT,
-                    before, stmnt, null);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_CREATE_STATEMENT, before, stmnt, null);
             }
             return stmnt;
         }
 
         @Override
-        protected Statement createStatement(int rsType, int rsConcur,
-            boolean wrap) throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_CREATE_STATEMENT, null, null, null);
+        protected Statement createStatement(int rsType, int rsConcur, boolean wrap) throws SQLException {
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_CREATE_STATEMENT, null, null, null);
             Statement stmnt = null;
             try {
-                stmnt = new EventStatement(super.createStatement
-                    (rsType, rsConcur, false), EventConnection.this);
+                stmnt = new EventStatement(super.createStatement(rsType, rsConcur, false), EventConnection.this);
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_CREATE_STATEMENT,
-                    before, stmnt, null);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_CREATE_STATEMENT, before, stmnt, null);
             }
             return stmnt;
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, boolean wrap)
-            throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_PREPARE_STATEMENT, null, null, sql);
+        protected PreparedStatement prepareStatement(String sql, boolean wrap) throws SQLException {
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_PREPARE_STATEMENT, null, null, sql);
             PreparedStatement stmnt = null;
             try {
-                stmnt = new EventPreparedStatement(super.prepareStatement
-                    (sql, false), EventConnection.this, sql);
+                stmnt = new EventPreparedStatement(super.prepareStatement(sql, false), EventConnection.this, sql);
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_PREPARE_STATEMENT,
-                    before, stmnt, sql);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_PREPARE_STATEMENT, before, stmnt, sql);
             }
             return stmnt;
         }
 
         @Override
-        protected PreparedStatement prepareStatement(String sql, int rsType,
-            int rsConcur, boolean wrap) throws SQLException {
-            JDBCEvent before = fireEvent(getDelegate(),
-                JDBCEvent.BEFORE_PREPARE_STATEMENT, null, null, sql);
+        protected PreparedStatement prepareStatement(String sql, int rsType, int rsConcur, boolean wrap)
+                throws SQLException {
+            JDBCEvent before = fireEvent(getDelegate(), JDBCEvent.BEFORE_PREPARE_STATEMENT, null, null, sql);
             PreparedStatement stmnt = null;
             try {
-                stmnt = new EventPreparedStatement(super.prepareStatement
-                    (sql, rsType, rsConcur, false), EventConnection.this, sql);
+                stmnt = new EventPreparedStatement(
+                        super.prepareStatement(sql, rsType, rsConcur, false), EventConnection.this, sql);
             } finally {
-                fireEvent(getDelegate(), JDBCEvent.AFTER_PREPARE_STATEMENT,
-                    before, stmnt, sql);
+                fireEvent(getDelegate(), JDBCEvent.AFTER_PREPARE_STATEMENT, before, stmnt, sql);
             }
             return stmnt;
         }
@@ -205,8 +187,7 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
         @Override
         public void close() throws SQLException {
             try {
-                fireEvent(getDelegate(), JDBCEvent.BEFORE_CLOSE,
-                    null, null, null);
+                fireEvent(getDelegate(), JDBCEvent.BEFORE_CLOSE, null, null, null);
             } finally {
                 super.close();
             }
@@ -216,14 +197,12 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
     /**
      * Fires events as appropriate.
      */
-    private class EventPreparedStatement extends
-            DelegatingPreparedStatement {
+    private class EventPreparedStatement extends DelegatingPreparedStatement {
 
         private final EventConnection _conn;
         private final String _sql;
 
-        public EventPreparedStatement(PreparedStatement ps,
-            EventConnection conn, String sql) {
+        public EventPreparedStatement(PreparedStatement ps, EventConnection conn, String sql) {
             super(ps, conn);
             _conn = conn;
             _sql = sql;
@@ -231,157 +210,133 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
 
         @Override
         public int executeUpdate() throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
             try {
                 return super.executeUpdate();
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), _sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), _sql);
             }
         }
 
         @Override
         protected ResultSet executeQuery(boolean wrap) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
             try {
                 return super.executeQuery(wrap);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), _sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), _sql);
             }
         }
 
         @Override
         public int[] executeBatch() throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
             try {
                 return super.executeBatch();
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), _sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), _sql);
             }
         }
 
         @Override
         public boolean execute() throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), _sql);
             try {
                 return super.execute();
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), _sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), _sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, int i) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, i);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, int[] ia) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, ia);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, String[] sa) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, sa);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, int i) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, i);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, int[] ia) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, ia);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, String[] sa) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, sa);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
     }
@@ -400,119 +355,100 @@ public class JDBCEventConnectionDecorator extends AbstractConcurrentEventManager
 
         @Override
         public int executeUpdate(String sql) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
-        protected ResultSet executeQuery(String sql, boolean wrap)
-            throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+        protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeQuery(sql, wrap);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, int i) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, i);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, int[] ia) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, ia);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public int executeUpdate(String sql, String[] sa) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.executeUpdate(sql, sa);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, int i) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, i);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, int[] ia) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, ia);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
 
         @Override
         public boolean execute(String sql, String[] sa) throws SQLException {
-            JDBCEvent before = fireEvent(_conn.getDelegate(),
-                JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
+            JDBCEvent before =
+                    fireEvent(_conn.getDelegate(), JDBCEvent.BEFORE_EXECUTE_STATEMENT, null, getDelegate(), sql);
             try {
                 return super.execute(sql, sa);
             } finally {
-                fireEvent(_conn.getDelegate(),
-                    JDBCEvent.AFTER_EXECUTE_STATEMENT, before,
-                    getDelegate(), sql);
+                fireEvent(_conn.getDelegate(), JDBCEvent.AFTER_EXECUTE_STATEMENT, before, getDelegate(), sql);
             }
         }
     }

@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.relations;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -24,10 +25,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 
 @Entity
-
-public class EntityDInverseEager  {
-	@GeneratedValue
-	@Id private int id;
+public class EntityDInverseEager {
+    @GeneratedValue
+    @Id
+    private int id;
 
     private String name;
 
@@ -37,32 +38,29 @@ public class EntityDInverseEager  {
 
     private String email;
 
+    @OneToOne(fetch = FetchType.EAGER)
+    private EntityCInverseEager entityC = null;
 
-	@OneToOne(fetch=FetchType.EAGER)
-	private EntityCInverseEager entityC = null;
+    public EntityDInverseEager() {}
 
-	public EntityDInverseEager() {}
+    public EntityDInverseEager(String name, String email, int loginCount, int logoutCount) {
+        this.name = name;
+        this.email = email;
+        this.loginCount = loginCount;
+        this.logoutCount = logoutCount;
+    }
 
-	public EntityDInverseEager(String name, String email, int loginCount,
-	    int logoutCount) {
-	    this.name = name;
-	    this.email = email;
-	    this.loginCount = loginCount;
-	    this.logoutCount = logoutCount;
+    public EntityCInverseEager getC() {
+        return entityC;
+    }
 
-	}
+    public void setC(EntityCInverseEager entityC) {
+        this.entityC = entityC;
+    }
 
-	public EntityCInverseEager getC() {
-		return entityC;
-	}
-
-	public void setC(EntityCInverseEager entityC) {
-		this.entityC = entityC;
-	}
-
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
     public String getName() {
         return name;
@@ -94,4 +92,5 @@ public class EntityDInverseEager  {
 
     public void setLogoutCount(int logoutCount) {
         this.logoutCount = logoutCount;
-    }}
+    }
+}

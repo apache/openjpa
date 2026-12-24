@@ -34,8 +34,7 @@ public class EmbeddedOwnerPC {
     private EmbeddedPC embedded;
     private ComplexEmbeddedPC complexEmbedded;
 
-    protected EmbeddedOwnerPC() {
-    }
+    protected EmbeddedOwnerPC() {}
 
     public EmbeddedOwnerPC(int id1, int id2) {
         this.id1 = id1;

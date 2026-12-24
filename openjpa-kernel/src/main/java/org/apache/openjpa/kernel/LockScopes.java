@@ -35,5 +35,4 @@ public interface LockScopes {
      * Generic extended lock scope level. Value of 10.
      */
     int LOCKSCOPE_EXTENDED = 10;
-
 }

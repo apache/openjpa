@@ -18,14 +18,14 @@
  */
 package org.apache.openjpa.meta;
 
-import java.lang.reflect.Method;
-
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Method;
+
+import org.junit.jupiter.api.Test;
 
 /**
  * Pins the accessor recognition and property-name derivation rules of
@@ -81,15 +81,13 @@ class TestAccessorNameDerivation {
             return null;
         }
 
-        public void getaway() {
-        }
+        public void getaway() {}
     }
 
     private static Method method(String name) {
         try {
             return Fixture.class.getDeclaredMethod(name);
-        }
-        catch (NoSuchMethodException nsme) {
+        } catch (NoSuchMethodException nsme) {
             throw new IllegalArgumentException(name, nsme);
         }
     }

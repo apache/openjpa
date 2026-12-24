@@ -33,8 +33,7 @@ import org.apache.openjpa.lib.util.Closeable;
  * @since 0.2.5
  * @author Patrick Linskey
  */
-public interface QueryCache
-    extends TypesChangedListener, Closeable {
+public interface QueryCache extends TypesChangedListener, Closeable {
 
     /**
      * Initialize any resources associated with the given
@@ -134,10 +133,11 @@ public interface QueryCache
 
     /**
      * Free the resources used by this cache.
-	 */
-	@Override void close ();
+     */
+    @Override
+    void close();
 
-	   /**
+    /**
      * Gets the simple statistics for query results.
      * If the statistics gathering is disabled, an empty statistics is returned.
      * @since 2.1.0

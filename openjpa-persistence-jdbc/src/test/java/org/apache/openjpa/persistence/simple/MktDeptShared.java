@@ -41,8 +41,7 @@ public class MktDeptShared implements java.io.Serializable {
     private String name;
     private Map<Date, MktEmpShared> lastNameEmployees;
 
-    public MktDeptShared() {
-    }
+    public MktDeptShared() {}
 
     public MktDeptShared(int id, String name) {
         this.id = id;

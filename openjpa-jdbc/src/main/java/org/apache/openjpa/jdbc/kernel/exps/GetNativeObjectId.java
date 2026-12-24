@@ -29,26 +29,22 @@ import org.apache.openjpa.util.OpenJPAId;
  * @author Abe White
  * @author Paulo Cristovão Filho
  */
-class GetNativeObjectId
-    extends GetObjectId {
+class GetNativeObjectId extends GetObjectId {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
      * Constructor. Provide the value whose id to extract.
      */
     public GetNativeObjectId(PCPath path) {
-    	super(path);
+        super(path);
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-    	Object ret = super.load(ctx, state, res);
-    	return (ret != null && OpenJPAId.class.isAssignableFrom(ret.getClass()))
-    			? ((OpenJPAId) ret).getIdObject() : ret;
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        Object ret = super.load(ctx, state, res);
+        return (ret != null && OpenJPAId.class.isAssignableFrom(ret.getClass()))
+                ? ((OpenJPAId) ret).getIdObject()
+                : ret;
     }
-
 }
-

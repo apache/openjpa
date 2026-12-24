@@ -42,10 +42,13 @@ class TestCallbackWithRuntimeEnhancement extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedCallbackEntity.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported",
-            "openjpa.DynamicEnhancementAgent", "false");
+        setUp(
+                DROP_TABLES,
+                UnenhancedCallbackEntity.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported",
+                "openjpa.DynamicEnhancementAgent",
+                "false");
     }
 
     /**
@@ -61,10 +64,8 @@ class TestCallbackWithRuntimeEnhancement extends SingleEMFTestCase {
         em.persist(e);
         em.getTransaction().commit();
 
-        assertTrue(e.getCallbackLog().contains("prePersist"),
-            "prePersist should have been called");
-        assertTrue(e.getCallbackLog().contains("postPersist"),
-            "postPersist should have been called");
+        assertTrue(e.getCallbackLog().contains("prePersist"), "prePersist should have been called");
+        assertTrue(e.getCallbackLog().contains("postPersist"), "postPersist should have been called");
 
         em.close();
     }
@@ -91,10 +92,8 @@ class TestCallbackWithRuntimeEnhancement extends SingleEMFTestCase {
         em.remove(found);
         em.getTransaction().commit();
 
-        assertTrue(found.getCallbackLog().contains("preRemove"),
-            "preRemove should have been called");
-        assertTrue(found.getCallbackLog().contains("postRemove"),
-            "postRemove should have been called");
+        assertTrue(found.getCallbackLog().contains("preRemove"), "preRemove should have been called");
+        assertTrue(found.getCallbackLog().contains("postRemove"), "postRemove should have been called");
 
         em.close();
     }

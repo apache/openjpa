@@ -52,7 +52,15 @@ public class FgItem {
         this.quantity = quantity;
     }
 
-    public int getId() { return id; }
-    public String getSku() { return sku; }
-    public int getQuantity() { return quantity; }
+    public int getId() {
+        return id;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
 }

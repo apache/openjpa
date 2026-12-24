@@ -33,13 +33,15 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestSharedMappedSuperclassIdValue
-    extends SingleEMFTestCase {
+class TestSharedMappedSuperclassIdValue extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, NoGenMappedSuperclassBase.class,
-                NoGenMappedSuperclassL2.class, NoGenEntityL3.class,
+        setUp(
+                CLEAR_TABLES,
+                NoGenMappedSuperclassBase.class,
+                NoGenMappedSuperclassL2.class,
+                NoGenEntityL3.class,
                 NoGenEntityL3Sibling.class);
 
         NoGenEntityL3 ent = new NoGenEntityL3();
@@ -81,8 +83,7 @@ class TestSharedMappedSuperclassIdValue
         NoGenEntityL3 ent = em.getReference(NoGenEntityL3.class, 1L);
         assertNotNull(ent);
 
-        NoGenEntityL3Sibling sib =
-            em.getReference(NoGenEntityL3Sibling.class, 1L);
+        NoGenEntityL3Sibling sib = em.getReference(NoGenEntityL3Sibling.class, 1L);
         assertNotNull(sib);
 
         assertEquals(99, ent.getL2Data());

@@ -55,8 +55,11 @@ class TestReplicationConnection extends SingleEMFTestCase {
             return;
         }
         // the schema is created through connections of the dictionary
-        super.setUp(DROP_TABLES, ReplicatedEntity.class,
-            "openjpa.jdbc.DBDictionary", ReplicationDerbyDictionary.class.getName());
+        super.setUp(
+                DROP_TABLES,
+                ReplicatedEntity.class,
+                "openjpa.jdbc.DBDictionary",
+                ReplicationDerbyDictionary.class.getName());
     }
 
     private static boolean isDerby() {
@@ -78,7 +81,7 @@ class TestReplicationConnection extends SingleEMFTestCase {
             return;
         }
         try (OpenJPAEntityManager em = OpenJPAPersistence.cast(emf.createEntityManager());
-             Connection conn = (Connection) em.getConnection()) {
+                Connection conn = (Connection) em.getConnection()) {
             assertTrue(conn.isReadOnly());
             try (Statement stmnt = conn.createStatement()) {
                 stmnt.executeUpdate("UPDATE OJ2943_REPLICATED SET name = 'x'");
@@ -114,8 +117,8 @@ class TestReplicationConnection extends SingleEMFTestCase {
         if (emf == null) {
             return;
         }
-        try (OpenJPAEntityManager em = OpenJPAPersistence.cast(emf.createEntityManager(
-            Map.of("openjpa.ConnectionRetainMode", "always")))) {
+        try (OpenJPAEntityManager em =
+                OpenJPAPersistence.cast(emf.createEntityManager(Map.of("openjpa.ConnectionRetainMode", "always")))) {
             try {
                 try (Connection conn = (Connection) em.getConnection()) {
                     assertTrue(conn.isReadOnly());
@@ -147,13 +150,19 @@ class TestReplicationConnection extends SingleEMFTestCase {
         long id = e.getId();
 
         em.getTransaction().begin();
-        assertEquals(1, em.createQuery("UPDATE ReplicatedEntity e SET e.name = 'b' WHERE e.id = :id")
-            .setParameter("id", id).executeUpdate());
+        assertEquals(
+                1,
+                em.createQuery("UPDATE ReplicatedEntity e SET e.name = 'b' WHERE e.id = :id")
+                        .setParameter("id", id)
+                        .executeUpdate());
         em.getTransaction().commit();
 
         em.getTransaction().begin();
-        assertEquals(1, em.createNativeQuery("UPDATE OJ2943_REPLICATED SET name = 'c' WHERE id = ?")
-            .setParameter(1, id).executeUpdate());
+        assertEquals(
+                1,
+                em.createNativeQuery("UPDATE OJ2943_REPLICATED SET name = 'c' WHERE id = ?")
+                        .setParameter(1, id)
+                        .executeUpdate());
         em.getTransaction().commit();
 
         em.clear();

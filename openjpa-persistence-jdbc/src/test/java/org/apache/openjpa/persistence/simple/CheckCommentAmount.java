@@ -28,9 +28,10 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class CheckCommentAmount {
 
-    @Column(name = "CC_EMB_AMOUNT",
-        check = @CheckConstraint(constraint = "CC_EMB_AMOUNT >= 0"),
-        comment = "CC embedded amount")
+    @Column(
+            name = "CC_EMB_AMOUNT",
+            check = @CheckConstraint(constraint = "CC_EMB_AMOUNT >= 0"),
+            comment = "CC embedded amount")
     private int amount;
 
     public int getAmount() {

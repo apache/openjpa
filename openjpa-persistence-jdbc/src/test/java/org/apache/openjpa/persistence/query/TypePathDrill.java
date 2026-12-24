@@ -28,8 +28,7 @@ import jakarta.persistence.Table;
 @Table(name = "TPA_DRILL")
 public class TypePathDrill extends TypePathTool {
 
-    public TypePathDrill() {
-    }
+    public TypePathDrill() {}
 
     public TypePathDrill(long id) {
         super(id);

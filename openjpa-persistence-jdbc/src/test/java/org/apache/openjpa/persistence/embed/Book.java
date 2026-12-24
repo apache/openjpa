@@ -30,19 +30,19 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="BK_EMD")
+@Table(name = "BK_EMD")
 public class Book {
-	@Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
     private long isbn;
 
     @ElementCollection
-    @CollectionTable(name="listing")
+    @CollectionTable(name = "listing")
     protected Set<Listing> listings = new HashSet<>();
 
-    public Book(){}
+    public Book() {}
 
     public int getId() {
         return id;
@@ -52,38 +52,36 @@ public class Book {
         this.id = id;
     }
 
-	public Book(long isbn){
-		this.isbn=isbn;
-	}
-
-	public long getIsbc() {
-	    return isbn;
-	}
-
-	public void setIsbc(long isbn) {
-	    this.isbn = isbn;
-	}
-
-	public Set<Listing> getListings() {
-	    return listings;
-	}
-
-	public void setListings(Set<Listing> listings) {
-	    this.listings = listings;
-	}
-
-	public void addListing(Listing l){
-		listings.add(l);
-	}
-
-
-    @Override
-    public String toString(){
-    	String res ="Book isbn: " + isbn + "\nListings: ";
-    	for(Listing l : listings){
-    		res+="\t"+l.toString() + "\n";
-    	}
-    	return res.substring(0, res.length()-2);
+    public Book(long isbn) {
+        this.isbn = isbn;
     }
 
+    public long getIsbc() {
+        return isbn;
+    }
+
+    public void setIsbc(long isbn) {
+        this.isbn = isbn;
+    }
+
+    public Set<Listing> getListings() {
+        return listings;
+    }
+
+    public void setListings(Set<Listing> listings) {
+        this.listings = listings;
+    }
+
+    public void addListing(Listing l) {
+        listings.add(l);
+    }
+
+    @Override
+    public String toString() {
+        String res = "Book isbn: " + isbn + "\nListings: ";
+        for (Listing l : listings) {
+            res += "\t" + l.toString() + "\n";
+        }
+        return res.substring(0, res.length() - 2);
+    }
 }

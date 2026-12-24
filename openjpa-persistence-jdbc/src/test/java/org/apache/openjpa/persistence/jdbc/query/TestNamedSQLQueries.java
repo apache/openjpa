@@ -37,21 +37,21 @@ import org.apache.openjpa.persistence.jdbc.common.apps.NamedSQL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestNamedSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @BeforeEach
     void setUp() {
-       deleteAll(NamedSQL.class);
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        deleteAll(NamedSQL.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         NamedSQL pc;
         for (int i = 0; i < 10; i++) {
             pc = new NamedSQL();
-            if (i < 5)
+            if (i < 5) {
                 pc.setNum(4);
-            else
+            } else {
                 pc.setNum(i + 10);
+            }
             pm.persist(pc);
         }
         endTx(pm);
@@ -60,12 +60,14 @@ class TestNamedSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
     @Test
     void namedQuery() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("cls",NamedSQL.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("cls", NamedSQL.class);
 
         assertEquals("javax.jdo.query.SQL", ((OpenJPAQuery) q).getLanguage());
         Collection results = (Collection) q.getCandidateCollection();
-        for (Object result : results) assertEquals(4, ((NamedSQL) result).getNum());
+        for (Object result : results) {
+            assertEquals(4, ((NamedSQL) result).getNum());
+        }
         assertEquals(5, results.size());
         q.closeAll();
         pm.close();
@@ -74,8 +76,8 @@ class TestNamedSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.Bas
     @Test
     void system() {
         // test top-level package.jdoquery
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        //FIXME jthomas
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        // FIXME jthomas
         /*
         OpenJPAQuery query = pm.newNamedQuery(null, "system2");
         query.setUnique(true);
@@ -96,5 +98,4 @@ class TestNamedSQLQueries extends org.apache.openjpa.persistence.jdbc.kernel.Bas
         pm.close();
          */
     }
-
 }

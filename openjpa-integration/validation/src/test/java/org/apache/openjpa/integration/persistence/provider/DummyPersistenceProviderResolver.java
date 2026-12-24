@@ -23,16 +23,13 @@ import java.util.List;
 import jakarta.persistence.spi.PersistenceProvider;
 import jakarta.persistence.spi.PersistenceProviderResolver;
 
-public class DummyPersistenceProviderResolver implements
-    PersistenceProviderResolver {
+public class DummyPersistenceProviderResolver implements PersistenceProviderResolver {
 
     @Override
-    public void clearCachedProviders() {
-    }
+    public void clearCachedProviders() {}
 
     @Override
     public List<PersistenceProvider> getPersistenceProviders() {
         return null;
     }
-
 }

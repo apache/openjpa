@@ -63,7 +63,7 @@ public interface OpenJPACriteriaBuilder extends CriteriaBuilder {
      *
      * @return a predicate
      */
-    <T> Predicate qbe(From<?, T> from, T example, ComparisonStyle style, Attribute<?,?>... excludes);
+    <T> Predicate qbe(From<?, T> from, T example, ComparisonStyle style, Attribute<?, ?>... excludes);
 
     /**
      * Overloaded with no extra attribute to exclude.
@@ -73,7 +73,7 @@ public interface OpenJPACriteriaBuilder extends CriteriaBuilder {
     /**
      * Overloaded with default comparison style.
      */
-    <T> Predicate qbe(From<?, T> from, T example, Attribute<?,?>... excludes);
+    <T> Predicate qbe(From<?, T> from, T example, Attribute<?, ?>... excludes);
 
     /**
      * Overloaded with default comparison style and no extra attribute to exclude.
@@ -113,6 +113,4 @@ public interface OpenJPACriteriaBuilder extends CriteriaBuilder {
      */
     @Override
     OpenJPACriteriaQuery<Tuple> createTupleQuery();
-
 }
-

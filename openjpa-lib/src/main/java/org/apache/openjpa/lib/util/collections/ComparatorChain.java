@@ -59,10 +59,10 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
     private final List<Comparator<E>> comparatorChain;
     /** Order - false (clear) = ascend; true (set) = descend. */
     private BitSet orderingBits = null;
-   /** Whether the chain has been "locked". */
+    /** Whether the chain has been "locked". */
     private boolean isLocked = false;
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Construct a ComparatorChain with no Comparators.
      * You must add at least one Comparator before calling
@@ -131,7 +131,7 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
         orderingBits = bits;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Add a Comparator to the end of the chain using the
      * forward sort order
@@ -182,7 +182,7 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
     public void setComparator(final int index, final Comparator<E> comparator, final boolean reverse) {
         checkLocked();
 
-        comparatorChain.set(index,comparator);
+        comparatorChain.set(index, comparator);
         if (reverse) {
             orderingBits.set(index);
         } else {
@@ -251,12 +251,12 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
      * @throws UnsupportedOperationException if the {@link ComparatorChain} is empty
      */
     private void checkChainIntegrity() {
-        if (comparatorChain.size() == 0) {
+        if (comparatorChain.isEmpty()) {
             throw new UnsupportedOperationException("ComparatorChains must contain at least one Comparator");
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Perform comparisons on the Objects as per
      * Comparator.compare(o1,o2).
@@ -278,7 +278,7 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
         for (int comparatorIndex = 0; comparators.hasNext(); ++comparatorIndex) {
 
             final Comparator<? super E> comparator = comparators.next();
-            int retval = comparator.compare(o1,o2);
+            int retval = comparator.compare(o1, o2);
             if (retval != 0) {
                 // invert the order if it is a reverse sort
                 if (orderingBits.get(comparatorIndex)) {
@@ -296,7 +296,7 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
         return 0;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Implement a hash code for this comparator that is consistent with
      * {@link #equals(Object) equals}.
@@ -342,11 +342,11 @@ public class ComparatorChain<E> implements Comparator<E>, Serializable {
         }
         if (object.getClass().equals(this.getClass())) {
             final ComparatorChain<?> chain = (ComparatorChain<?>) object;
-            return (null == orderingBits ? null == chain.orderingBits : orderingBits.equals(chain.orderingBits)) &&
-                   (null == comparatorChain ? null == chain.comparatorChain :
-                                              comparatorChain.equals(chain.comparatorChain));
+            return (null == orderingBits ? null == chain.orderingBits : orderingBits.equals(chain.orderingBits))
+                    && (null == comparatorChain
+                            ? null == chain.comparatorChain
+                            : comparatorChain.equals(chain.comparatorChain));
         }
         return false;
     }
-
 }

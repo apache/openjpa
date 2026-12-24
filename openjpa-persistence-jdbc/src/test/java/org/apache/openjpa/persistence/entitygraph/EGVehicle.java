@@ -30,9 +30,10 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "EG_VEHICLE")
-@NamedEntityGraph(name = "vehicleWithEngine",
-    subclassSubgraphs = @NamedSubgraph(name = "car", type = EGCar.class,
-        attributeNodes = @NamedAttributeNode("engine")))
+@NamedEntityGraph(
+        name = "vehicleWithEngine",
+        subclassSubgraphs =
+                @NamedSubgraph(name = "car", type = EGCar.class, attributeNodes = @NamedAttributeNode("engine")))
 public class EGVehicle {
 
     @Id
@@ -40,8 +41,19 @@ public class EGVehicle {
 
     private String name;
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

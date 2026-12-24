@@ -48,21 +48,21 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
  *
  */
 @Entity
-@Table(name="DI_PAGE1")
+@Table(name = "DI_PAGE1")
 @VersionColumn
 public class Page1 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @EmbeddedId
-    @AttributeOverride(name="number", column=@Column(name="PAGE_NUM"))
+    @AttributeOverride(name = "number", column = @Column(name = "PAGE_NUM"))
     private PageId1 pid;
 
     @MapsId("book")
     @ManyToOne
     @JoinColumns({
-        @JoinColumn(name="LIBRARY_NAME", referencedColumnName="LIBRARY_NAME"),
-        @JoinColumn(name="BOOK_NAME", referencedColumnName="BOOK_NAME")
+        @JoinColumn(name = "LIBRARY_NAME", referencedColumnName = "LIBRARY_NAME"),
+        @JoinColumn(name = "BOOK_NAME", referencedColumnName = "BOOK_NAME")
     })
     private Book1 book;
 
@@ -90,7 +90,7 @@ public class Page1 implements Serializable {
     }
 
     public Line1 getLine(LineId1 lid) {
-        for (Line1 l: lines) {
+        for (Line1 l : lines) {
             if (l.getLid().equals(lid)) {
                 return l;
             }

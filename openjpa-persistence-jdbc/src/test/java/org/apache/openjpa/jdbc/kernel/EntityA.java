@@ -41,16 +41,14 @@ public class EntityA {
     private String name;
 
     @OneToOne(cascade = CascadeType.ALL, optional = false)
-    @JoinColumn(name = "entityb_id", referencedColumnName = "entityb_id",
-        nullable = false)
+    @JoinColumn(name = "entityb_id", referencedColumnName = "entityb_id", nullable = false)
     @ForeignKey
     private EntityB entityB;
 
     @Version
     private Integer optLock;
 
-    public EntityA() {
-    }
+    public EntityA() {}
 
     public void setId(Integer id) {
         this.id = id;
@@ -76,4 +74,3 @@ public class EntityA {
         this.name = name;
     }
 }
-

@@ -43,8 +43,7 @@ import org.opentest4j.AssertionFailedError;
 
 public class TestFieldRange extends BaseKernelTest {
 
-    protected static String RANDOM_STRING =
-        "This is my test String with all "
+    protected static String RANDOM_STRING = "This is my test String with all "
             + "kinds of wierd characters: "
             + "!@@#$\\%^&\"*()-=\\|\"\"\"\"\"+_/?.>,<~`"
             + "'''''''''''\\\\\\\\\\\\\\\\\\\\\\\\\\\\"
@@ -52,28 +51,26 @@ public class TestFieldRange extends BaseKernelTest {
             + "!@@#$\\%^&\"*()-=\\|+_/?.>,<~`";
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         deleteAll(AllFieldTypesTest.class);
     }
 
     @Test
-    void saveState()
-        throws Exception {
+    void saveState() throws Exception {
         allFieldSaveState(
-            (int) 259645,
-            (short) 50849,
-            (long) 2349847982L,
-            (float) 43273423.0234723F,
-            (double) 34678.02384723D,
-            (byte) -120,
-            (boolean) true,
-            (char) '%',
-            (Date) new Date(),
-            (Serializable) new StringBuffer(5000),
-            (String) RANDOM_STRING,
-            randomBigInteger(),
-            randomBigDecimal());
+                (int) 259645,
+                (short) 50849,
+                (long) 2349847982L,
+                (float) 43273423.0234723F,
+                (double) 34678.02384723D,
+                (byte) -120,
+                (boolean) true,
+                (char) '%',
+                (Date) new Date(),
+                (Serializable) new StringBuffer(5000),
+                (String) RANDOM_STRING,
+                randomBigInteger(),
+                randomBigDecimal());
     }
 
     /**
@@ -85,26 +82,26 @@ public class TestFieldRange extends BaseKernelTest {
      */
 
     //    @Test void largeNumbers()
-//    throws Exception {
-//        try {
-//            allFieldSaveState(
-//                    (int) (Integer.MAX_VALUE - 1),
-//                    (short) (Short.MAX_VALUE - 1),
-//                    (long) (Long.MAX_VALUE - 1l),
-//                    (float) (Float.MAX_VALUE - 1.0f),
-//                    (double) (Double.MAX_VALUE - 1.0d),
-//                    (byte) (Byte.MAX_VALUE),
-//                    (boolean) true,
-//                    (char) 'q',
-//                    (Date) new Date(),
-//                    (Serializable) new StringBuffer(5000),
-//                    (String) RANDOM_STRING,
-//                    randomBigInteger(),
-//                    randomBigDecimal());
-//        } catch (Throwable e) {
-//            bug(3, e, "doubles and floats");
-//        }
-//    }
+    //    throws Exception {
+    //        try {
+    //            allFieldSaveState(
+    //                    (int) (Integer.MAX_VALUE - 1),
+    //                    (short) (Short.MAX_VALUE - 1),
+    //                    (long) (Long.MAX_VALUE - 1l),
+    //                    (float) (Float.MAX_VALUE - 1.0f),
+    //                    (double) (Double.MAX_VALUE - 1.0d),
+    //                    (byte) (Byte.MAX_VALUE),
+    //                    (boolean) true,
+    //                    (char) 'q',
+    //                    (Date) new Date(),
+    //                    (Serializable) new StringBuffer(5000),
+    //                    (String) RANDOM_STRING,
+    //                    randomBigInteger(),
+    //                    randomBigDecimal());
+    //        } catch (Throwable e) {
+    //            bug(3, e, "doubles and floats");
+    //        }
+    //    }
 
     /**
      * Test to make sure all the numeric fields can be set to
@@ -114,77 +111,71 @@ public class TestFieldRange extends BaseKernelTest {
      * not a killer one.
      */
     @Test
-    void largeNumbersNegative()
-        throws Exception {
+    void largeNumbersNegative() throws Exception {
         allFieldSaveState(
-            (int) (Integer.MIN_VALUE + 1),
-            (short) (Short.MIN_VALUE + 1),
-            (long) (Long.MIN_VALUE + 1L),
-            (float) (Float.MIN_VALUE + 1.0f),
-            (double) (Double.MIN_VALUE + 1.0d),
-            (byte) (Byte.MIN_VALUE + 1),
-            (boolean) true,
-            (char) 'q',
-            (Date) new Date(),
-            (Serializable) new StringBuffer(5000),
-            (String) RANDOM_STRING,
-            randomBigInteger(),
-            randomBigDecimal());
+                (int) (Integer.MIN_VALUE + 1),
+                (short) (Short.MIN_VALUE + 1),
+                (long) (Long.MIN_VALUE + 1L),
+                (float) (Float.MIN_VALUE + 1.0f),
+                (double) (Double.MIN_VALUE + 1.0d),
+                (byte) (Byte.MIN_VALUE + 1),
+                (boolean) true,
+                (char) 'q',
+                (Date) new Date(),
+                (Serializable) new StringBuffer(5000),
+                (String) RANDOM_STRING,
+                randomBigInteger(),
+                randomBigDecimal());
     }
 
     @Test
-    void doubleAndFloatPrecision()
-        throws Exception {
+    void doubleAndFloatPrecision() throws Exception {
         allFieldSaveState(
-            (int) (0),
-            (short) (0),
-            (long) (0L),
-            (float) (10.0f / 3.0f),
-            (double) (100.0d / 3.0d),
-            (byte) (0),
-            (boolean) true,
-            (char) 'q',
-            (Date) new Date(),
-            (Serializable) new StringBuffer(5000),
-            (String) RANDOM_STRING,
-            randomBigInteger(),
-            randomBigDecimal());
+                (int) (0),
+                (short) (0),
+                (long) (0L),
+                (float) (10.0f / 3.0f),
+                (double) (100.0d / 3.0d),
+                (byte) (0),
+                (boolean) true,
+                (char) 'q',
+                (Date) new Date(),
+                (Serializable) new StringBuffer(5000),
+                (String) RANDOM_STRING,
+                randomBigInteger(),
+                randomBigDecimal());
     }
 
     @Test
-    void zeroNumbers()
-        throws Exception {
+    void zeroNumbers() throws Exception {
         allFieldSaveState(
-            (int) (0),
-            (short) (0),
-            (long) (0L),
-            (float) (0.0f),
-            (double) (0.0d),
-            (byte) (0),
-            (boolean) true,
-            (char) 'q',
-            (Date) new Date(),
-            (Serializable) new StringBuffer(5000),
-            (String) RANDOM_STRING,
-            new BigInteger("0"),
-            new BigDecimal("0.0"));
+                (int) (0),
+                (short) (0),
+                (long) (0L),
+                (float) (0.0f),
+                (double) (0.0d),
+                (byte) (0),
+                (boolean) true,
+                (char) 'q',
+                (Date) new Date(),
+                (Serializable) new StringBuffer(5000),
+                (String) RANDOM_STRING,
+                new BigInteger("0"),
+                new BigDecimal("0.0"));
     }
 
     @Test
-    void lowDate()
-        throws Exception {
+    void lowDate() throws Exception {
         dateTest(0);
     }
 
     @Test
-    void curDate()
-        throws Exception {
+    void curDate() throws Exception {
         dateTest(System.currentTimeMillis());
     }
 
     @Test
-    void highDate()
-        throws Exception {
+    void highDate() throws Exception {
         try {
             // postgres will sometimes store the String "invalid" if the
             // date is too high, which will prevent us from even reading
@@ -192,14 +183,13 @@ public class TestFieldRange extends BaseKernelTest {
             // any subsequent attempts to read instances of AllFieldTypesTest).
             // An Example of a date like this is:
             //   (Timestamp) 2038-02-08 22:20:07.65
-            if (getCurrentPlatform() ==
-                AbstractTestCase.Platform.POSTGRESQL)
+            if (getCurrentPlatform() == AbstractTestCase.Platform.POSTGRESQL) {
                 fail("Postgres can't even try to store a high date");
+            }
 
             dateTest(System.currentTimeMillis() * 2);
         } catch (AssertionFailedError e) {
-            bug(6, e, "Some data stores cannot deal "
-                + "with very high dates");
+            bug(6, e, "Some data stores cannot deal " + "with very high dates");
         }
     }
 
@@ -207,42 +197,59 @@ public class TestFieldRange extends BaseKernelTest {
      * Some date instances that have been known to have problems.
      */
     @Test
-    void problematicDates()
-        throws Exception {
-        dateTest(1047744639);        // pointbase had probs with this
+    void problematicDates() throws Exception {
+        dateTest(1047744639); // pointbase had probs with this
     }
 
-    private void dateTest(long l)
-        throws Exception {
+    private void dateTest(long l) throws Exception {
         Date d = new Date(l);
 
         allFieldSaveState(
-            (int) 10,
-            (short) 10,
-            (long) 10,
-            (float) 0,
-            (double) 0,
-            (byte) 10,
-            (boolean) true,
-            (char) 'x',
-            (Date) d,
-            (Serializable) new StringBuffer(10),
-            (String) RANDOM_STRING,
-            new BigInteger("0"),
-            new BigDecimal("0"));
+                (int) 10,
+                (short) 10,
+                (long) 10,
+                (float) 0,
+                (double) 0,
+                (byte) 10,
+                (boolean) true,
+                (char) 'x',
+                (Date) d,
+                (Serializable) new StringBuffer(10),
+                (String) RANDOM_STRING,
+                new BigInteger("0"),
+                new BigDecimal("0"));
     }
 
-    public void allFieldSaveState(int testint, short testshort, long testlong,
-        float testfloat, double testdouble, byte testbyte,
-        boolean testboolean, char testchar, Date testDate,
-        Serializable testObject, String testString,
-        BigInteger testBigInteger, BigDecimal testBigDecimal)
-        throws Exception {
+    public void allFieldSaveState(
+            int testint,
+            short testshort,
+            long testlong,
+            float testfloat,
+            double testdouble,
+            byte testbyte,
+            boolean testboolean,
+            char testchar,
+            Date testDate,
+            Serializable testObject,
+            String testString,
+            BigInteger testBigInteger,
+            BigDecimal testBigDecimal)
+            throws Exception {
         try {
-            allFieldSaveStateInternal(testint, testshort, testlong,
-                testfloat, testdouble, testbyte,
-                testboolean, testchar, testDate,
-                testObject, testString, testBigInteger, testBigDecimal);
+            allFieldSaveStateInternal(
+                    testint,
+                    testshort,
+                    testlong,
+                    testfloat,
+                    testdouble,
+                    testbyte,
+                    testboolean,
+                    testchar,
+                    testDate,
+                    testObject,
+                    testString,
+                    testBigInteger,
+                    testBigDecimal);
         } finally {
             try {
                 // make *sure* we do not leave a transaction open
@@ -254,12 +261,20 @@ public class TestFieldRange extends BaseKernelTest {
     }
 
     public void allFieldSaveStateInternal(
-        int testint, short testshort, long testlong,
-        float testfloat, double testdouble, byte testbyte,
-        boolean testboolean, char testchar, Date testDate,
-        Serializable testObject, String testString,
-        BigInteger testBigInteger, BigDecimal testBigDecimal)
-        throws Exception {
+            int testint,
+            short testshort,
+            long testlong,
+            float testfloat,
+            double testdouble,
+            byte testbyte,
+            boolean testboolean,
+            char testchar,
+            Date testDate,
+            Serializable testObject,
+            String testString,
+            BigInteger testBigInteger,
+            BigDecimal testBigDecimal)
+            throws Exception {
         OpenJPAEntityManager pm = getPM(true, false);
         startTx(pm);
 
@@ -284,12 +299,12 @@ public class TestFieldRange extends BaseKernelTest {
         try {
             endTx(pm);
         } catch (Exception e) {
-            if (e instanceof Exception &&
-                ((Exception) e).getMessage().indexOf
-                    ("Maximum length is 8000") != -1) {
-                bug(AbstractTestCase.Platform.SQLSERVER, 5, e,
-                    "SQLServer cannot deal"
-                        + " with numbers with more than 8000 digits");
+            if (e instanceof Exception && ((Exception) e).getMessage().indexOf("Maximum length is 8000") != -1) {
+                bug(
+                        AbstractTestCase.Platform.SQLSERVER,
+                        5,
+                        e,
+                        "SQLServer cannot deal" + " with numbers with more than 8000 digits");
             } else {
                 throw e;
             }
@@ -297,29 +312,21 @@ public class TestFieldRange extends BaseKernelTest {
 
         endEm(pm);
 
-        //assertPersistent (test, true, false, false, false);
+        // assertPersistent (test, true, false, false, false);
 
         pm = getPM(true, false);
         startTx(pm);
 
-        AllFieldTypesTest retrievedObject =
-            (AllFieldTypesTest) pm.find(AllFieldTypesTest.class, testID);
+        AllFieldTypesTest retrievedObject = (AllFieldTypesTest) pm.find(AllFieldTypesTest.class, testID);
 
-        assertEquals(testint, retrievedObject.getTestint(),
-            "Field type int");
-        assertEquals(testshort, retrievedObject.getTestshort(),
-            "Field type short");
-        assertEquals(testboolean, retrievedObject.getTestboolean(),
-            "Field type boolean");
-        assertEquals(testchar, retrievedObject.getTestchar(),
-            "Field type char");
-        assertEquals(testlong, retrievedObject.getTestlong(),
-            "Field type long");
+        assertEquals(testint, retrievedObject.getTestint(), "Field type int");
+        assertEquals(testshort, retrievedObject.getTestshort(), "Field type short");
+        assertEquals(testboolean, retrievedObject.getTestboolean(), "Field type boolean");
+        assertEquals(testchar, retrievedObject.getTestchar(), "Field type char");
+        assertEquals(testlong, retrievedObject.getTestlong(), "Field type long");
 
-        assertEquals(testbyte, retrievedObject.getTestbyte(),
-            "Field type byte");
-        assertEquals(testString, retrievedObject.getTestString(),
-            "Field type String");
+        assertEquals(testbyte, retrievedObject.getTestbyte(), "Field type byte");
+        assertEquals(testString, retrievedObject.getTestString(), "Field type String");
 
         int i1 = (int) (testDate.getTime() / 1000);
         int i2 = (int) (retrievedObject.getTestDate().getTime() / 1000);
@@ -332,51 +339,44 @@ public class TestFieldRange extends BaseKernelTest {
         int retrievedObjectMonth = retrievedObject.getTestDate().getMonth();
         int retrievedObjectYear = retrievedObject.getTestDate().getYear();
 
-        // System.out.println("i1 : " + i1 + "\ni2 : " + i2);
-
         // CR346162. In this CR, it was stated that @Temporal(DATE) fields will
         // be equal for year, month, day but not for hours,
         // minutes, seconds. So, we removed the time check and checked only for
         // the equality of day, month and year
 
         /* assertEquals("Field type Date: "
-     + testDate.getTime() + "!="
-     + retrievedObject.getTestDate().getTime()
-     + "[" + new Date(testDate.getTime()) + " != "
-     + new Date(retrievedObject.getTestDate().getTime()) + "]",
-     (int) (testDate.getTime() / 1000),
-     (int) (retrievedObject.getTestDate().getTime() / 1000));*/
+        + testDate.getTime() + "!="
+        + retrievedObject.getTestDate().getTime()
+        + "[" + new Date(testDate.getTime()) + " != "
+        + new Date(retrievedObject.getTestDate().getTime()) + "]",
+        (int) (testDate.getTime() / 1000),
+        (int) (retrievedObject.getTestDate().getTime() / 1000));*/
 
-        if ((testDateDay != retrievedObjectDay) ||
-            (testDateMonth != retrievedObjectMonth) ||
-            (testDateYear != retrievedObjectYear)) {
+        if ((testDateDay != retrievedObjectDay)
+                || (testDateMonth != retrievedObjectMonth)
+                || (testDateYear != retrievedObjectYear)) {
             fail("Field type Date not stored properly. One or more of "
-                + "the components of the date (day, month or year) "
-                + "do not match. \n" + " Value that should be stored : "
-                + testDate.toGMTString() + ". \nValue that is actually"
-                + "stored : " + retrievedObject.getTestDate().toGMTString());
+                    + "the components of the date (day, month or year) "
+                    + "do not match. \n" + " Value that should be stored : "
+                    + testDate.toGMTString() + ". \nValue that is actually"
+                    + "stored : " + retrievedObject.getTestDate().toGMTString());
         }
-        //assertEquals ("Field type Object", testObject,
-        //retrievedObject.getTestObject ());
-        assertEquals(testBigInteger, retrievedObject.getTestBigInteger(),
-            "Field type BigInteger");
+        // assertEquals ("Field type Object", testObject,
+        // retrievedObject.getTestObject ());
+        assertEquals(testBigInteger, retrievedObject.getTestBigInteger(), "Field type BigInteger");
 
         try {
-            assertEquals(testBigDecimal.toBigInteger(),
-                retrievedObject.getTestBigDecimal().toBigInteger(),
-                "Field type BigDecimal (BigInteger part)");
+            assertEquals(
+                    testBigDecimal.toBigInteger(),
+                    retrievedObject.getTestBigDecimal().toBigInteger(),
+                    "Field type BigDecimal (BigInteger part)");
 
-            assertEquals(testBigDecimal,
-                retrievedObject.getTestBigDecimal(),
-                "Field type BigDecimal");
+            assertEquals(testBigDecimal, retrievedObject.getTestBigDecimal(), "Field type BigDecimal");
 
-            assertEquals(testfloat, retrievedObject.getTestfloat(),
-                0.01f, "Field type float");
-            assertEquals(testdouble, retrievedObject.getTestdouble(),
-                0.01d, "Field type double");
+            assertEquals(testfloat, retrievedObject.getTestfloat(), 0.01f, "Field type float");
+            assertEquals(testdouble, retrievedObject.getTestdouble(), 0.01d, "Field type double");
         } catch (AssertionFailedError afe) {
-            bug(3, afe,
-                "Doubles and Floats lose precision in some data stores");
+            bug(3, afe, "Doubles and Floats lose precision in some data stores");
         }
 
         rollbackTx(pm);

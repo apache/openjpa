@@ -33,18 +33,23 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestBulkJPQLAndDataCache
-    extends SingleEMFTestCase {
+class TestBulkJPQLAndDataCache extends SingleEMFTestCase {
 
     private Object oid;
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp("openjpa.DataCache", "true",
-            "openjpa.QueryCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            CLEAR_TABLES,
-            AllFieldTypes.class, CascadeParent.class, CascadeChild.class);
+        setUp(
+                "openjpa.DataCache",
+                "true",
+                "openjpa.QueryCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                CLEAR_TABLES,
+                AllFieldTypes.class,
+                CascadeParent.class,
+                CascadeChild.class);
 
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -60,8 +65,7 @@ class TestBulkJPQLAndDataCache
     void bulkDelete() {
         OpenJPAEntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        List result = em.createQuery("SELECT o FROM AllFieldTypes o")
-            .getResultList();
+        List result = em.createQuery("SELECT o FROM AllFieldTypes o").getResultList();
         assertEquals(1, result.size());
         em.createQuery("DELETE FROM AllFieldTypes o").executeUpdate();
         em.getTransaction().commit();
@@ -71,8 +75,7 @@ class TestBulkJPQLAndDataCache
 
         // this assumes that we invalidate the cache, rather than update it
         // according to the bulk rule.
-        assertFalse(OpenJPAPersistence.cast(emf).getStoreCache()
-            .contains(AllFieldTypes.class, oid));
+        assertFalse(OpenJPAPersistence.cast(emf).getStoreCache().contains(AllFieldTypes.class, oid));
 
         assertNull(em.find(AllFieldTypes.class, oid));
         em.close();
@@ -83,11 +86,10 @@ class TestBulkJPQLAndDataCache
         OpenJPAEntityManager em = emf.createEntityManager();
 
         em.getTransaction().begin();
-        List result = em.createQuery("SELECT o FROM AllFieldTypes o "
-            + "WHERE o.intField = 0").getResultList();
+        List result = em.createQuery("SELECT o FROM AllFieldTypes o " + "WHERE o.intField = 0")
+                .getResultList();
         assertEquals(1, result.size());
-        em.createQuery("UPDATE AllFieldTypes o SET o.intField = 10")
-            .executeUpdate();
+        em.createQuery("UPDATE AllFieldTypes o SET o.intField = 10").executeUpdate();
         em.getTransaction().commit();
         em.close();
 
@@ -95,8 +97,7 @@ class TestBulkJPQLAndDataCache
 
         // this assumes that we invalidate the cache, rather than update it
         // according to the bulk rule.
-        assertFalse(OpenJPAPersistence.cast(emf).getStoreCache()
-            .contains(AllFieldTypes.class, oid));
+        assertFalse(OpenJPAPersistence.cast(emf).getStoreCache().contains(AllFieldTypes.class, oid));
 
         em.close();
     }
@@ -116,10 +117,12 @@ class TestBulkJPQLAndDataCache
         em.close();
 
         em = emf.createEntityManager();
-        assertEquals(1, em.createQuery("SELECT o FROM CascadeParent o").
-            getResultList().size());
-        assertEquals(1, em.createQuery("SELECT o FROM CascadeChild o").
-            getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery("SELECT o FROM CascadeParent o").getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery("SELECT o FROM CascadeChild o").getResultList().size());
         em.close();
 
         em = emf.createEntityManager();
@@ -131,17 +134,20 @@ class TestBulkJPQLAndDataCache
         // JPA 3.2 spec section 4.10: bulk DELETE does not cascade to
         // related entities. The parent is deleted but the child remains.
         em = emf.createEntityManager();
-        assertEquals(0, em.createQuery("SELECT o FROM CascadeParent o").
-            getResultList().size());
-        assertEquals(1, em.createQuery("SELECT o FROM CascadeChild o").
-            getResultList().size());
+        assertEquals(
+                0,
+                em.createQuery("SELECT o FROM CascadeParent o").getResultList().size());
+        assertEquals(
+                1,
+                em.createQuery("SELECT o FROM CascadeChild o").getResultList().size());
 
         // Explicitly clean up the orphaned child
         em.getTransaction().begin();
         em.createQuery("DELETE FROM CascadeChild o").executeUpdate();
         em.getTransaction().commit();
-        assertEquals(0, em.createQuery("SELECT o FROM CascadeChild o").
-            getResultList().size());
+        assertEquals(
+                0,
+                em.createQuery("SELECT o FROM CascadeChild o").getResultList().size());
         em.close();
     }
 }

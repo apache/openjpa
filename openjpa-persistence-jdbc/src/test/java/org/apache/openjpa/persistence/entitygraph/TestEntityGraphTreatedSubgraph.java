@@ -111,9 +111,9 @@ class TestEntityGraphTreatedSubgraph extends SingleEMFTestCase {
             EntityGraph<EGVehicle> graph = em.createEntityGraph(EGVehicle.class);
             graph.addTreatedSubgraph(EGCar.class).addAttributeNode("engine");
             List<EGVehicle> result = em.createQuery("select v from EGVehicle v where v.id = :id", EGVehicle.class)
-                .setParameter("id", CAR_ID)
-                .setHint("jakarta.persistence.loadgraph", graph)
-                .getResultList();
+                    .setParameter("id", CAR_ID)
+                    .setHint("jakarta.persistence.loadgraph", graph)
+                    .getResultList();
             assertEquals(1, result.size());
             assertTrue(isLoaded(result.get(0), "engine"));
         }
@@ -125,9 +125,9 @@ class TestEntityGraphTreatedSubgraph extends SingleEMFTestCase {
             EntityGraph<EGVehicle> graph = em.createEntityGraph(EGVehicle.class);
             graph.addTreatedSubgraph(EGCar.class).addAttributeNode("engine");
             List<EGVehicle> result = em.createQuery("select v from EGVehicle v where v.id = :id", EGVehicle.class)
-                .setParameter("id", CAR_ID)
-                .setHint("jakarta.persistence.fetchgraph", graph)
-                .getResultList();
+                    .setParameter("id", CAR_ID)
+                    .setHint("jakarta.persistence.fetchgraph", graph)
+                    .getResultList();
             assertEquals(1, result.size());
             // PersistenceUnitUtil.isLoaded also requires the default fetch group, which a fetch graph leaves out
             assertTrue(isFieldLoaded(result.get(0), "engine"));
@@ -153,7 +153,8 @@ class TestEntityGraphTreatedSubgraph extends SingleEMFTestCase {
             Subgraph<? extends EGVehicle> sub = ((EntityGraph<EGVehicle>) copy).addTreatedSubgraph(EGCar.class);
             sub.addAttributeNode("name");
             Subgraph<?> original = ((EntityGraphImpl<?>) em.getEntityGraph("vehicleWithEngine"))
-                .getTreatedSubgraphs().get(EGCar.class);
+                    .getTreatedSubgraphs()
+                    .get(EGCar.class);
             assertFalse(original.hasAttributeNode("name"));
         }
     }

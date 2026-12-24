@@ -36,14 +36,13 @@ import org.apache.openjpa.persistence.OpenJPAEntityManagerFactory;
 import org.apache.openjpa.persistence.jdbc.common.apps.RuntimeTest1;
 import org.junit.jupiter.api.Test;
 
-
 public class TestJDBCListener extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     public static int commits;
 
     @Test
     void jdbcListener() {
-        OpenJPAEntityManagerFactory factory =(OpenJPAEntityManagerFactory)
+        OpenJPAEntityManagerFactory factory = (OpenJPAEntityManagerFactory)
                 createEMF(CLEAR_TABLES, "openjpa.jdbc.JDBCListeners", Listener.class.getName(), RuntimeTest1.class);
 
         OpenJPAEntityManager pm = factory.createEntityManager();
@@ -53,13 +52,11 @@ public class TestJDBCListener extends org.apache.openjpa.persistence.jdbc.kernel
         assertEquals(0, commits);
         pm.persist(new RuntimeTest1("Listener test", 99));
         pm.getTransaction().commit();
-        assertEquals(1, commits,
-            "Commit event should have occurred, but did not");
+        assertEquals(1, commits, "Commit event should have occurred, but did not");
         pm.close();
     }
 
-    public static class Listener
-        extends AbstractJDBCListener {
+    public static class Listener extends AbstractJDBCListener {
 
         @Override
         public void beforeCommit(JDBCEvent event) {

@@ -27,38 +27,32 @@ import jakarta.transaction.TransactionManager;
  *
  * @author Marc Prud'hommeaux
  */
-public class SunOneManagedRuntime extends AbstractManagedRuntime
-    implements ManagedRuntime {
+public class SunOneManagedRuntime extends AbstractManagedRuntime implements ManagedRuntime {
 
     private Method _switchMeth;
     private Method _txManagerMeth;
 
-    public SunOneManagedRuntime()
-        throws ClassNotFoundException, NoSuchMethodException {
+    public SunOneManagedRuntime() throws ClassNotFoundException, NoSuchMethodException {
         Class swtch = Class.forName("com.sun.enterprise.Switch");
         _switchMeth = swtch.getMethod("getSwitch", (Class[]) null);
-        _txManagerMeth = swtch.getMethod("getTransactionManager",
-            (Class[]) null);
+        _txManagerMeth = swtch.getMethod("getTransactionManager", (Class[]) null);
     }
 
     @Override
-    public TransactionManager getTransactionManager()
-        throws Exception {
+    public TransactionManager getTransactionManager() throws Exception {
         // return Switch.getSwitch ().getTransactionManager ();
         Object sw = _switchMeth.invoke(null, (Object[]) null);
         return (TransactionManager) _txManagerMeth.invoke(sw, (Object[]) null);
     }
 
     @Override
-    public void setRollbackOnly(Throwable cause)
-        throws Exception {
+    public void setRollbackOnly(Throwable cause) throws Exception {
         // there is no generic support for setting the rollback cause
         getTransactionManager().getTransaction().setRollbackOnly();
     }
 
     @Override
-    public Throwable getRollbackCause()
-        throws Exception {
+    public Throwable getRollbackCause() throws Exception {
         // there is no generic support for setting the rollback cause
         return null;
     }

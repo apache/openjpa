@@ -31,19 +31,22 @@ import jakarta.persistence.IdClass;
 @Entity
 @IdClass(IdTestClass.class)
 public class EntityWithIdClass {
-	@Id
-	private String name;
-	@Id
-	private long ssn;
-	public EntityWithIdClass(String name, long ssn) {
-		this.name = name;
-		this.ssn  = ssn;
-	}
+    @Id
+    private String name;
 
-	public String getName() {
-		return name;
-	}
-	public long getSsn() {
-		return ssn;
-	}
+    @Id
+    private long ssn;
+
+    public EntityWithIdClass(String name, long ssn) {
+        this.name = name;
+        this.ssn = ssn;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public long getSsn() {
+        return ssn;
+    }
 }

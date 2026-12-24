@@ -48,27 +48,45 @@ class TestExplicitAccess extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-            "openjpa.jdbc.DBDictionary", "(dateFractionDigits=6)",
-            PropAccess.class, FieldAccess.class,
-            DefFieldMixedPropAccess.class , DefPropMixedFieldAccess.class,
-            AbstractMappedSuperField.class, PropertySub.class,
-            MappedSuperField.class, PropertySub2.class,
-            SuperFieldEntity.class, PropertySub3.class,
-            AbstractMappedSuperProperty.class, FieldSub.class,
-            MappedSuperProperty.class, FieldSub2.class,
-            SuperPropertyEntity.class, FieldSub3.class,
-            MixedMappedSuper.class, MixedFieldSub.class,
-            FieldEmbedEntity.class, EmbedFieldAccess.class,
-            PropEmbedEntity.class, EmbedPropAccess.class,
-            PropMixedEntity.class, EmbedMixedAccess.class,
-            MixedNestedEmbedEntity.class, EmbedInnerProp.class,
-            EmbedOuterField.class, MixedMultEmbedEntity.class,
-            FieldAccessPropStratsEntity.class,
-            PropAccessFieldStratsEntity.class,
-            EmbedId.class, MenuItem.class, Ingredient.class, Quantity.class);
+        setUp(
+                CLEAR_TABLES,
+                "openjpa.jdbc.DBDictionary",
+                "(dateFractionDigits=6)",
+                PropAccess.class,
+                FieldAccess.class,
+                DefFieldMixedPropAccess.class,
+                DefPropMixedFieldAccess.class,
+                AbstractMappedSuperField.class,
+                PropertySub.class,
+                MappedSuperField.class,
+                PropertySub2.class,
+                SuperFieldEntity.class,
+                PropertySub3.class,
+                AbstractMappedSuperProperty.class,
+                FieldSub.class,
+                MappedSuperProperty.class,
+                FieldSub2.class,
+                SuperPropertyEntity.class,
+                FieldSub3.class,
+                MixedMappedSuper.class,
+                MixedFieldSub.class,
+                FieldEmbedEntity.class,
+                EmbedFieldAccess.class,
+                PropEmbedEntity.class,
+                EmbedPropAccess.class,
+                PropMixedEntity.class,
+                EmbedMixedAccess.class,
+                MixedNestedEmbedEntity.class,
+                EmbedInnerProp.class,
+                EmbedOuterField.class,
+                MixedMultEmbedEntity.class,
+                FieldAccessPropStratsEntity.class,
+                PropAccessFieldStratsEntity.class,
+                EmbedId.class,
+                MenuItem.class,
+                Ingredient.class,
+                Quantity.class);
     }
-
 
     /**
      * Validates the use of field level access on an
@@ -95,7 +113,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("FieldAccess.query");
         qry.setParameter("id", fa.getId());
         qry.setParameter("strVal", "FieldAccess");
-        FieldAccess fa2 = (FieldAccess)qry.getSingleResult();
+        FieldAccess fa2 = (FieldAccess) qry.getSingleResult();
         assertEquals(fa.getId(), fa2.getId());
 
         em.close();
@@ -126,7 +144,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("PropertyAccess.query");
         qry.setParameter("id", pa.getId());
         qry.setParameter("strVal", "PropertyAccess");
-        PropAccess pa2 = (PropAccess)qry.getSingleResult();
+        PropAccess pa2 = (PropAccess) qry.getSingleResult();
         assertEquals(pa, pa2);
         em.close();
     }
@@ -159,8 +177,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("DFMPA.query");
         qry.setParameter("id", dfmpa.getId());
         qry.setParameter("strVal", "DFMPA");
-        DefFieldMixedPropAccess dfmpa2 =
-            (DefFieldMixedPropAccess)qry.getSingleResult();
+        DefFieldMixedPropAccess dfmpa2 = (DefFieldMixedPropAccess) qry.getSingleResult();
         assertEquals(dfmpa, dfmpa2);
         assertEquals("DFMPA", dfmpa2.getStringField());
 
@@ -170,11 +187,12 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "DFMPA");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"strField\" in \"DefFieldMixedPropAccess\"",
-                "[id, stringField, version]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"strField\" in \"DefFieldMixedPropAccess\"",
+                    "[id, stringField, version]");
         }
 
         em.close();
@@ -206,8 +224,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         Query qry = em.createNamedQuery("DPMFA.query");
         qry.setParameter("id", dpmfa.getId());
         qry.setParameter("strVal", "DPMFA");
-        DefPropMixedFieldAccess dpmfa2 =
-            (DefPropMixedFieldAccess)qry.getSingleResult();
+        DefPropMixedFieldAccess dpmfa2 = (DefPropMixedFieldAccess) qry.getSingleResult();
         assertEquals(dpmfa, dpmfa2);
         assertEquals("DPMFA", dpmfa2.getStrProp());
 
@@ -217,11 +234,12 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("strVal", "DPMFA");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"strProp\" in \"DefPropMixedFieldAccess\"",
-                "[id, strField, version]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"strProp\" in \"DefPropMixedFieldAccess\"",
+                    "[id, strField, version]");
         }
 
         em.close();
@@ -254,8 +272,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "AbsMappedSuperName");
         qry.setParameter("crtDate", now);
-        PropertySub ps2 =
-            (PropertySub)qry.getSingleResult();
+        PropertySub ps2 = (PropertySub) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("AbsMappedSuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -267,11 +284,12 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"crtDate\" in \"PropertySub\"",
-                "[createDate, id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"crtDate\" in \"PropertySub\"",
+                    "[createDate, id, name]");
         }
 
         em.close();
@@ -304,8 +322,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "AbsMappedSuperName");
         qry.setParameter("crtDate", now);
-        FieldSub fs2 =
-            (FieldSub)qry.getSingleResult();
+        FieldSub fs2 = (FieldSub) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("AbsMappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -317,11 +334,9 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"createDate\" in \"FieldSub\"",
-                "[crtDate, id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e, ArgumentException.class, "No field named \"createDate\" in \"FieldSub\"", "[crtDate, id, name]");
         }
 
         em.close();
@@ -355,8 +370,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "MappedSuperName");
         qry.setParameter("crtDate", now);
-        PropertySub2 ps2 =
-            (PropertySub2)qry.getSingleResult();
+        PropertySub2 ps2 = (PropertySub2) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("MappedSuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -368,9 +382,10 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"crtDate\" in \"PropertySub2\"",
                     "[createDate, id, name]");
         }
@@ -406,8 +421,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "MappedSuperName");
         qry.setParameter("crtDate", now);
-        FieldSub2 fs2 =
-            (FieldSub2)qry.getSingleResult();
+        FieldSub2 fs2 = (FieldSub2) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("MappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -419,9 +433,10 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"createDate\" in \"FieldSub2\"",
                     "[crtDate, id, name]");
         }
@@ -459,8 +474,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "MixedMappedSuperName");
         qry.setParameter("crtDate", now);
         qry.setParameter("myField", "MyFieldName");
-        MixedFieldSub fs2 =
-            (MixedFieldSub)qry.getSingleResult();
+        MixedFieldSub fs2 = (MixedFieldSub) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("MixedMappedSuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -472,15 +486,15 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("myField", "MyFieldName");
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"myFieldProp\" in \"MixedFieldSub\"",
                     "[createDate, mid, myField, name]");
         }
 
         em.close();
-
     }
 
     /**
@@ -516,8 +530,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", fs.getId());
         qry.setParameter("name", "EntitySuperName");
         qry.setParameter("crtDate", now);
-        FieldSub3 fs2 =
-            (FieldSub3)qry.getSingleResult();
+        FieldSub3 fs2 = (FieldSub3) qry.getSingleResult();
         assertEquals(fs, fs2);
         assertEquals("EntitySuperName", fs2.getName());
         assertEquals(fs2.getCreateDate().toString(), now.toString());
@@ -529,9 +542,10 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"createDate\" in \"FieldSub3\"",
                     "[crtDate, id, name]");
         }
@@ -539,8 +553,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("SuperPropertyEntity.query");
         qry.setParameter("id", spe.getId());
         qry.setParameter("name", "SuperPropertyEntity");
-        SuperPropertyEntity spe2 =
-            (SuperPropertyEntity)qry.getSingleResult();
+        SuperPropertyEntity spe2 = (SuperPropertyEntity) qry.getSingleResult();
         assertEquals(spe, spe2);
         assertEquals("SuperPropertyEntity", spe2.getName());
 
@@ -554,11 +567,9 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                    "No field named \"crtDate\" in \"SuperPropertyEntity\"",
-                    "[id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e, ArgumentException.class, "No field named \"crtDate\" in \"SuperPropertyEntity\"", "[id, name]");
         }
 
         em.close();
@@ -596,8 +607,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("id", ps.getId());
         qry.setParameter("name", "EntitySuperName");
         qry.setParameter("crtDate", now);
-        PropertySub3 ps2 =
-            (PropertySub3)qry.getSingleResult();
+        PropertySub3 ps2 = (PropertySub3) qry.getSingleResult();
         assertEquals(ps, ps2);
         assertEquals("EntitySuperName", ps2.getName());
         assertEquals(ps2.getCreateDate().toString(), now.toString());
@@ -609,9 +619,10 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"crtDate\" in \"PropertySub3\"",
                     "[createDate, id, name]");
         }
@@ -619,8 +630,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry = em.createNamedQuery("SuperFieldEntity.query");
         qry.setParameter("id", sfe.getId());
         qry.setParameter("name", "SuperFieldEntity");
-        SuperFieldEntity sfe2 =
-            (SuperFieldEntity)qry.getSingleResult();
+        SuperFieldEntity sfe2 = (SuperFieldEntity) qry.getSingleResult();
         assertEquals(sfe2, sfe2);
         assertEquals("SuperFieldEntity", sfe2.getName());
 
@@ -634,11 +644,9 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.setParameter("crtDate", now);
             qry.getSingleResult();
             fail("Usage of this query should have thrown an exception");
-        }
-        catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                    "No field named \"crtDate\" in \"SuperFieldEntity\"",
-                    "[id, name]");
+        } catch (Exception e) {
+            assertExceptionMessage(
+                    e, ArgumentException.class, "No field named \"crtDate\" in \"SuperFieldEntity\"", "[id, name]");
         }
         em.close();
     }
@@ -670,7 +678,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "PropEmbedEntity");
         qry.setParameter("firstName", "J");
         qry.setParameter("lastName", "Tolkien");
-        PropEmbedEntity pe2 = (PropEmbedEntity)qry.getSingleResult();
+        PropEmbedEntity pe2 = (PropEmbedEntity) qry.getSingleResult();
         assertEquals(pe, pe2);
         assertEquals(efa, pe2.getEmbedProp());
 
@@ -683,7 +691,9 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"firstName\" in \"EmbedFieldAccess\"",
                     "[fName, lName]");
         }
@@ -718,7 +728,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "FieldEmbedEntity");
         qry.setParameter("firstName", "Walt");
         qry.setParameter("lastName", "Whitman");
-        FieldEmbedEntity fe2 = (FieldEmbedEntity)qry.getSingleResult();
+        FieldEmbedEntity fe2 = (FieldEmbedEntity) qry.getSingleResult();
         assertEquals(fe, fe2);
         assertEquals(epa, fe2.getEPA());
 
@@ -731,7 +741,9 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
                     "No field named \"fName\" in \"EmbedPropAccess\"",
                     "[firstName, lastName]");
         }
@@ -768,7 +780,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("firstName", "J");
         qry.setParameter("lastName", "Tolkien");
         qry.setParameter("middleName", "R");
-        PropMixedEntity pm2 = (PropMixedEntity)qry.getSingleResult();
+        PropMixedEntity pm2 = (PropMixedEntity) qry.getSingleResult();
         assertEquals(pm, pm2);
         assertEquals(ema, pm2.getEmbedProp());
 
@@ -782,9 +794,11 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"middleName\" in \"EmbedMixedAccess\"",
-                "[firstName, lastName, mName]");
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"middleName\" in \"EmbedMixedAccess\"",
+                    "[firstName, lastName, mName]");
         }
 
         em.close();
@@ -819,8 +833,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("name", "MixedNestedEmbedEntity");
         qry.setParameter("innerName", "Inner");
         qry.setParameter("outerName", "Outer");
-        MixedNestedEmbedEntity pm2 =
-            (MixedNestedEmbedEntity)qry.getSingleResult();
+        MixedNestedEmbedEntity pm2 = (MixedNestedEmbedEntity) qry.getSingleResult();
         assertEquals(pm, pm2);
         assertEquals(eip, pm2.getEmbedProp());
 
@@ -833,9 +846,8 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"outerName\" in \"EmbedOuterField\"",
-                "[outName]");
+            assertExceptionMessage(
+                    e, ArgumentException.class, "No field named \"outerName\" in \"EmbedOuterField\"", "[outName]");
         }
 
         em.close();
@@ -875,8 +887,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         qry.setParameter("lastName", "lname");
         qry.setParameter("fName", "First");
         qry.setParameter("lName", "Last");
-        MixedMultEmbedEntity pm2 =
-            (MixedMultEmbedEntity)qry.getSingleResult();
+        MixedMultEmbedEntity pm2 = (MixedMultEmbedEntity) qry.getSingleResult();
         assertEquals(pm, pm2);
         assertEquals(epa, pm2.getEmbedProp());
         assertEquals(efa, pm2.getEmbedField());
@@ -889,9 +900,11 @@ class TestExplicitAccess extends SingleEMFTestCase {
             qry.getSingleResult();
             fail("Query execution should have failed.");
         } catch (Exception e) {
-            assertExceptionMessage(e, ArgumentException.class,
-                "No field named \"epa\" in \"MixedMultEmbedEntity\"",
-                "[embedField, embedProp, mid, name]");
+            assertExceptionMessage(
+                    e,
+                    ArgumentException.class,
+                    "No field named \"epa\" in \"MixedMultEmbedEntity\"",
+                    "[embedField, embedProp, mid, name]");
         }
 
         try {
@@ -940,7 +953,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         efa.setLastName("President");
         pa.setEmbedField(efa); // embedded
 
-        pa.setName("PropAccessFieldStratsEntity");  // basic
+        pa.setName("PropAccessFieldStratsEntity"); // basic
 
         PropAccess propa = new PropAccess();
         propa.setStrProp("PropAccess");
@@ -962,18 +975,15 @@ class TestExplicitAccess extends SingleEMFTestCase {
 
         em.clear();
         // Verify list of persistent fields
-        PropAccessFieldStratsEntity newpa =
-            em.find(PropAccessFieldStratsEntity.class, eid);
+        PropAccessFieldStratsEntity newpa = em.find(PropAccessFieldStratsEntity.class, eid);
         assertNotNull(newpa);
         // simple key validation
         assertEquals(newpa.getEmbedId(), eid);
 
         // Verify the persistent member names
-        MetaDataRepository mdr =
-            em.getConfiguration().getMetaDataRepositoryInstance();
+        MetaDataRepository mdr = em.getConfiguration().getMetaDataRepositoryInstance();
 
-        ClassMetaData cmd = mdr.getMetaData(PropAccessFieldStratsEntity.class,
-            null, true);
+        ClassMetaData cmd = mdr.getMetaData(PropAccessFieldStratsEntity.class, null, true);
         // Assert expected persistent fields and properties were created
         assertNotNull(cmd.getField("embedId"));
         assertNotNull(cmd.getField("m2one"));
@@ -1032,7 +1042,7 @@ class TestExplicitAccess extends SingleEMFTestCase {
         efa.setLastName("President");
         fa.setEmbedField(efa); // embedded
 
-        fa.setName("FieldAccessPropStratsEntity");  // basic
+        fa.setName("FieldAccessPropStratsEntity"); // basic
 
         PropAccess propa = new PropAccess();
         propa.setStrProp("PropAccess");
@@ -1054,18 +1064,15 @@ class TestExplicitAccess extends SingleEMFTestCase {
 
         em.clear();
         // Verify list of persistent fields
-        FieldAccessPropStratsEntity newpa =
-            em.find(FieldAccessPropStratsEntity.class, eid);
+        FieldAccessPropStratsEntity newpa = em.find(FieldAccessPropStratsEntity.class, eid);
         assertNotNull(newpa);
         // simple key validation
         assertEquals(newpa.getEmbedId(), eid);
 
         // Verify the persistent member names
-        MetaDataRepository mdr =
-            em.getConfiguration().getMetaDataRepositoryInstance();
+        MetaDataRepository mdr = em.getConfiguration().getMetaDataRepositoryInstance();
 
-        ClassMetaData cmd = mdr.getMetaData(FieldAccessPropStratsEntity.class,
-            null, true);
+        ClassMetaData cmd = mdr.getMetaData(FieldAccessPropStratsEntity.class, null, true);
         // Assert expected persistent fields and properties were created
         assertNotNull(cmd.getField("eid"));
         assertNotNull(cmd.getField("elementCollection"));
@@ -1161,12 +1168,13 @@ class TestExplicitAccess extends SingleEMFTestCase {
      * Simple method to verify if an exception is of the correct type and
      * that it contains the expected message fragments.
      */
-    private boolean verifyException(Exception e, Class c, String...strings) {
+    private boolean verifyException(Exception e, Class c, String... strings) {
         if (c.isInstance(e)) {
             String exMessage = e.getMessage();
             for (String msg : strings) {
-                if (!exMessage.contains(msg))
+                if (!exMessage.contains(msg)) {
                     return false;
+                }
             }
             return true;
         }

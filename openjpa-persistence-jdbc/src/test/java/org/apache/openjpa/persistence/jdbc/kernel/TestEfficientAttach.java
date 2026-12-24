@@ -27,7 +27,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.kernel;
 
-
 import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
@@ -48,19 +47,16 @@ class TestEfficientAttach extends TestSQLListenerTestCase {
 
     @Test
     void attachWithDetachedStateManager() {
-        Class[] clss = new Class[]{
-            AttachA.class, AttachB.class, AttachC.class, AttachD.class,
-            AttachE.class, AttachF.class,
+        Class[] clss = new Class[] {
+            AttachA.class, AttachB.class, AttachC.class, AttachD.class, AttachE.class, AttachF.class,
         };
         String[] detachedStateFields = new String[clss.length];
 
         // null any declared detached state fields so we know we're using
         // synthetic state managers
-        EntityManager em= currentEntityManager();
-        OpenJPAEntityManager kem = OpenJPAPersistence.cast (em);
-        JDBCConfiguration conf =
-            (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem)
-            .getConfiguration();
+        EntityManager em = currentEntityManager();
+        OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
+        JDBCConfiguration conf = (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem).getConfiguration();
 
         MetaDataRepository repos = conf.getMappingRepositoryInstance();
         ClassMetaData meta;
@@ -69,42 +65,42 @@ class TestEfficientAttach extends TestSQLListenerTestCase {
             detachedStateFields[i] = meta.getDetachedState();
             meta.setDetachedState(null);
 
-           deleteAll(clss[i]);
+            deleteAll(clss[i]);
         }
 
         try {
             attachTest();
         } finally {
             // set detached state back
-            for (int i = 0; i < clss.length; i++)
-                repos.getMetaData(clss[i], null, true).setDetachedState
-                    (detachedStateFields[i]);
+            for (int i = 0; i < clss.length; i++) {
+                repos.getMetaData(clss[i], null, true).setDetachedState(detachedStateFields[i]);
+            }
         }
     }
 
     private void attachTest() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         AttachE e = new AttachE();
         e.setB(new AttachB());
         pm.persist(e);
         endTx(pm);
-        //FIXME jthomas - could not find equivalent for detachCopy()
-        //attachCopy() etc
-/*
-        e = (AttachE) pm.detachCopy(e);
-        pm.close();
+        // FIXME jthomas - could not find equivalent for detachCopy()
+        // attachCopy() etc
+        /*
+               e = (AttachE) pm.detachCopy(e);
+               pm.close();
 
-        pm = getPM();
-        pm.begin();
-        sql.clear();
-        e = (AttachE) pm.attachCopy(e, false);
-        assertNotNull(e);
-        assertNotNull(e.getB());
-        assertSize(0, sql);
-        pm.commit();
-        assertSize(2, sql);
-        pm.close();
- */
+               pm = getPM();
+               pm.begin();
+               sql.clear();
+               e = (AttachE) pm.attachCopy(e, false);
+               assertNotNull(e);
+               assertNotNull(e.getB());
+               assertSize(0, sql);
+               pm.commit();
+               assertSize(2, sql);
+               pm.close();
+        */
     }
 }

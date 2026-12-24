@@ -53,10 +53,10 @@ class TestQueryHints extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-       super.setUp((Object[])null);
-       em = emf.createEntityManager();
-       String sql = "select * from Person";
-       query = OpenJPAPersistence.cast(em.createNativeQuery(sql));
+        super.setUp((Object[]) null);
+        em = emf.createEntityManager();
+        String sql = "select * from Person";
+        query = OpenJPAPersistence.cast(em.createNativeQuery(sql));
     }
 
     @Test
@@ -99,15 +99,14 @@ class TestQueryHints extends SingleEMFTestCase {
         query.setHint(unrecognizedKey, "xyz");
         assertFalse(query.getHints().containsKey(unrecognizedKey));
         assertNull(query.getFetchPlan().getDelegate().getHint(unrecognizedKey));
-     }
+    }
 
     @Test
     void recognizedKeyIsNotRecordedButAvailable() {
         String recognizedKey = "openjpa.some.derivation.hint";
         query.setHint(recognizedKey, "abc");
         assertFalse(query.getHints().containsKey(recognizedKey));
-        assertEquals("abc", query.getFetchPlan().getDelegate().getHint(
-                recognizedKey));
+        assertEquals("abc", query.getFetchPlan().getDelegate().getHint(recognizedKey));
     }
 
     @Test
@@ -121,7 +120,7 @@ class TestQueryHints extends SingleEMFTestCase {
     @Test
     void supportedKeyWrongValue() {
         String supportedKey = "openjpa.FetchPlan.FetchBatchSize";
-        short goodValue = (short)42;
+        short goodValue = (short) 42;
         float badValue = 57.9f;
         query.setHint(supportedKey, goodValue);
         assertTrue(query.getHints().containsKey(supportedKey));
@@ -129,8 +128,7 @@ class TestQueryHints extends SingleEMFTestCase {
 
         try {
             query.setHint(supportedKey, badValue);
-            fail("Expected to fail to set " + supportedKey + " hint to "
-                    + badValue);
+            fail("Expected to fail to set " + supportedKey + " hint to " + badValue);
         } catch (IllegalArgumentException e) {
             // good
         }
@@ -143,13 +141,11 @@ class TestQueryHints extends SingleEMFTestCase {
         int badValue = -3;
         query.setHint(supportedKey, goodValue);
         assertTrue(query.getHints().containsKey(supportedKey));
-        assertEquals(57, query.getFetchPlan().getDelegate().getHint(
-                supportedKey));
+        assertEquals(57, query.getFetchPlan().getDelegate().getHint(supportedKey));
 
         try {
             query.setHint(supportedKey, badValue);
-            fail("Expected to fail to set " + supportedKey + " hint to "
-                    + badValue);
+            fail("Expected to fail to set " + supportedKey + " hint to " + badValue);
         } catch (IllegalArgumentException e) {
             // good
         }
@@ -161,14 +157,12 @@ class TestQueryHints extends SingleEMFTestCase {
         String goodValue = "true";
         query.setHint(supportedKey, goodValue);
         assertTrue(query.getHints().containsKey(supportedKey));
-        assertEquals(true, query.getFetchPlan().getDelegate().getHint(
-                supportedKey));
+        assertEquals(true, query.getFetchPlan().getDelegate().getHint(supportedKey));
 
         goodValue = "false";
         query.setHint(supportedKey, goodValue);
         assertTrue(query.getHints().containsKey(supportedKey));
-        assertEquals(false, query.getFetchPlan().getDelegate().getHint(
-                supportedKey));
+        assertEquals(false, query.getFetchPlan().getDelegate().getHint(supportedKey));
     }
 
     @Test
@@ -206,7 +200,7 @@ class TestQueryHints extends SingleEMFTestCase {
     void fetchPlanIsolation() {
         query.setHint("openjpa.FetchPlan.Isolation", "SERIALIZABLE");
         assertTrue(query.getHints().containsKey("openjpa.FetchPlan.Isolation"));
-        assertEquals(IsolationLevel.SERIALIZABLE, ((JDBCFetchPlan)query.getFetchPlan()).getIsolation());
+        assertEquals(IsolationLevel.SERIALIZABLE, ((JDBCFetchPlan) query.getFetchPlan()).getIsolation());
     }
 
     /**
@@ -216,17 +210,14 @@ class TestQueryHints extends SingleEMFTestCase {
     void invalidFetchPlanIsolation() {
         query.setHint("openjpa.FetchPlan.TransactionIsolation", "SERIALIZABLE");
         assertFalse(query.getHints().containsKey("openjpa.FetchPlan.TransactionIsolation"));
-        assertNotEquals(IsolationLevel.SERIALIZABLE, ((JDBCFetchPlan)query.getFetchPlan()).getIsolation());
+        assertNotEquals(IsolationLevel.SERIALIZABLE, ((JDBCFetchPlan) query.getFetchPlan()).getIsolation());
     }
 
     void assertSupportedHint(String hint, boolean contains) {
-        if (contains)
-            assertTrue(query.getSupportedHints().contains(hint),
-                "Expected supported hint [" + hint + "]");
-        else
-            assertFalse(query.getSupportedHints().contains(hint),
-                "Unexpected supported hint [" + hint + "]");
+        if (contains) {
+            assertTrue(query.getSupportedHints().contains(hint), "Expected supported hint [" + hint + "]");
+        } else {
+            assertFalse(query.getSupportedHints().contains(hint), "Unexpected supported hint [" + hint + "]");
+        }
     }
-
-
 }

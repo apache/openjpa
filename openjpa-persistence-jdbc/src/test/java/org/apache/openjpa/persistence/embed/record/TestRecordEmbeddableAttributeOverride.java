@@ -36,18 +36,14 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(WarehouseEntity.class, AddressRecord.class,
-                CLEAR_TABLES);
+        setUp(WarehouseEntity.class, AddressRecord.class, CLEAR_TABLES);
     }
 
     @Test
     void persistAndLoadWithAttributeOverride() {
-        final AddressRecord ship =
-                new AddressRecord("10 Dock Rd", "PortCity", "30001");
-        final AddressRecord bill =
-                new AddressRecord("99 Finance Ave", "BankTown", "40002");
-        final WarehouseEntity wh =
-                new WarehouseEntity("Central Warehouse", ship, bill);
+        final AddressRecord ship = new AddressRecord("10 Dock Rd", "PortCity", "30001");
+        final AddressRecord bill = new AddressRecord("99 Finance Ave", "BankTown", "40002");
+        final WarehouseEntity wh = new WarehouseEntity("Central Warehouse", ship, bill);
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -57,8 +53,7 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
         em.close();
 
         final EntityManager em2 = emf.createEntityManager();
-        final WarehouseEntity loaded =
-                em2.find(WarehouseEntity.class, id);
+        final WarehouseEntity loaded = em2.find(WarehouseEntity.class, id);
         assertNotNull(loaded);
         assertEquals("Central Warehouse", loaded.getName());
 
@@ -76,7 +71,8 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
     @Test
     void updateOneOverriddenEmbeddable() {
-        final WarehouseEntity wh = new WarehouseEntity("WH-Update",
+        final WarehouseEntity wh = new WarehouseEntity(
+                "WH-Update",
                 new AddressRecord("Old Ship St", "OldCity", "11111"),
                 new AddressRecord("Old Bill St", "OldCity", "22222"));
 
@@ -90,17 +86,14 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
         // Update only the shipping address
         final EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        final WarehouseEntity managed =
-                em2.find(WarehouseEntity.class, id);
-        managed.setShippingAddress(
-                new AddressRecord("New Ship St", "NewCity", "33333"));
+        final WarehouseEntity managed = em2.find(WarehouseEntity.class, id);
+        managed.setShippingAddress(new AddressRecord("New Ship St", "NewCity", "33333"));
         em2.getTransaction().commit();
         em2.close();
 
         // Verify shipping changed, billing unchanged
         final EntityManager em3 = emf.createEntityManager();
-        final WarehouseEntity updated =
-                em3.find(WarehouseEntity.class, id);
+        final WarehouseEntity updated = em3.find(WarehouseEntity.class, id);
         assertEquals("New Ship St", updated.getShippingAddress().street());
         assertEquals("NewCity", updated.getShippingAddress().city());
         assertEquals("33333", updated.getShippingAddress().zip());
@@ -113,9 +106,8 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
     @Test
     void deleteWithAttributeOverride() {
-        final WarehouseEntity wh = new WarehouseEntity("WH-Delete",
-                new AddressRecord("S", "C", "00000"),
-                new AddressRecord("S2", "C2", "99999"));
+        final WarehouseEntity wh = new WarehouseEntity(
+                "WH-Delete", new AddressRecord("S", "C", "00000"), new AddressRecord("S2", "C2", "99999"));
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -126,8 +118,7 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
         final EntityManager em2 = emf.createEntityManager();
         em2.getTransaction().begin();
-        em2.createQuery(
-                "DELETE FROM WarehouseEntity w WHERE w.id = :id")
+        em2.createQuery("DELETE FROM WarehouseEntity w WHERE w.id = :id")
                 .setParameter("id", id)
                 .executeUpdate();
         em2.getTransaction().commit();
@@ -140,9 +131,8 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
     @Test
     void oneEmbeddableNull() {
-        final WarehouseEntity wh = new WarehouseEntity("WH-Partial",
-                new AddressRecord("Ship St", "ShipCity", "55555"),
-                null);
+        final WarehouseEntity wh =
+                new WarehouseEntity("WH-Partial", new AddressRecord("Ship St", "ShipCity", "55555"), null);
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -152,8 +142,7 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
         em.close();
 
         final EntityManager em2 = emf.createEntityManager();
-        final WarehouseEntity loaded =
-                em2.find(WarehouseEntity.class, id);
+        final WarehouseEntity loaded = em2.find(WarehouseEntity.class, id);
         assertNotNull(loaded);
         assertNotNull(loaded.getShippingAddress());
         assertEquals("Ship St", loaded.getShippingAddress().street());
@@ -162,10 +151,8 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
 
     @Test
     void recordEqualityAcrossOverrides() {
-        final AddressRecord same =
-                new AddressRecord("Same St", "SameCity", "77777");
-        final WarehouseEntity wh =
-                new WarehouseEntity("WH-Same", same, same);
+        final AddressRecord same = new AddressRecord("Same St", "SameCity", "77777");
+        final WarehouseEntity wh = new WarehouseEntity("WH-Same", same, same);
 
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -175,8 +162,7 @@ class TestRecordEmbeddableAttributeOverride extends SingleEMFTestCase {
         em.close();
 
         final EntityManager em2 = emf.createEntityManager();
-        final WarehouseEntity loaded =
-                em2.find(WarehouseEntity.class, id);
+        final WarehouseEntity loaded = em2.find(WarehouseEntity.class, id);
 
         // Both addresses had the same values — loaded records should be equal
         assertEquals(loaded.getShippingAddress(), loaded.getBillingAddress());

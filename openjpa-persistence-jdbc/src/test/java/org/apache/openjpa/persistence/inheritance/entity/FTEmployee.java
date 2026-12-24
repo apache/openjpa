@@ -41,6 +41,4 @@ public class FTEmployee extends Employee {
     public void setSalary(double salary) {
         this.salary = salary;
     }
-
-
 }

@@ -25,25 +25,25 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum PathOperator {
-	NONE(" "),
-	INNER(" JOIN "),
-	OUTER(" LEFT JOIN "),
-	FETCH_INNER(" JOIN FETCH "),
-	FETCH_OUTER(" LEFT JOIN FETCH "),
-	NAVIGATION("."),
-	KEY("KEY"),
-	ROOT(""),
-	VALUE("VALUE"),
-	ENTRY("ENTRY");
+    NONE(" "),
+    INNER(" JOIN "),
+    OUTER(" LEFT JOIN "),
+    FETCH_INNER(" JOIN FETCH "),
+    FETCH_OUTER(" LEFT JOIN FETCH "),
+    NAVIGATION("."),
+    KEY("KEY"),
+    ROOT(""),
+    VALUE("VALUE"),
+    ENTRY("ENTRY");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	PathOperator(String symbol) {
-		_symbol = symbol;
-	}
+    PathOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

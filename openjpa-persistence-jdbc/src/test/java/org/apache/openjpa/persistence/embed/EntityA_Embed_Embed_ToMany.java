@@ -29,9 +29,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TBL6A")
+@Table(name = "TBL6A")
 public class EntityA_Embed_Embed_ToMany implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id

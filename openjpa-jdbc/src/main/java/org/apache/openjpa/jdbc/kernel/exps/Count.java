@@ -27,10 +27,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-class Count
-    extends UnaryOp {
+class Count extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
     private boolean isCountMultiColumns = false;
     private boolean isCountDistinct = false;
@@ -40,17 +38,18 @@ class Count
      */
     public Count(Val val) {
         super(val);
-        if (val instanceof Distinct)
+        if (val instanceof Distinct) {
             isCountDistinct = true;
+        }
     }
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, int flags) {
         // join into related object if present
         ExpState expState = initializeValue(sel, ctx, JOIN_REL);
-        Val val = isCountDistinct ? ((Distinct)getValue()).getValue() : getValue();
+        Val val = isCountDistinct ? ((Distinct) getValue()).getValue() : getValue();
         if (val instanceof PCPath) {
-            Column[] cols = ((PCPath)val).getColumns(expState);
+            Column[] cols = ((PCPath) val).getColumns(expState);
             if (cols.length > 1) {
                 isCountMultiColumns = true;
             }
@@ -87,16 +86,15 @@ class Count
         if (isCountDistinctMultiCols()) {
             getValue().appendTo(sel, ctx, state, sql, 0);
             sql.addCastForParam(getOperator(), getValue());
-        } else
+        } else {
             super.appendTo(sel, ctx, state, sql, index);
-        if ((ctx.store.getDBDictionary().useWildCardForCount && state.joins.isEmpty()) ||
-            !isCountDistinct && isCountMultiColumns){
+        }
+        if ((ctx.store.getDBDictionary().useWildCardForCount && state.joins.isEmpty())
+                || !isCountDistinct && isCountMultiColumns) {
             String s = sql.getSQL();
             if (s.startsWith("COUNT(") && s.endsWith(")")) {
-                sql.replaceSqlString("COUNT(".length(), s.length()-1, "*");
+                sql.replaceSqlString("COUNT(".length(), s.length() - 1, "*");
             }
         }
     }
-
 }
-

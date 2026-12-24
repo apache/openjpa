@@ -32,21 +32,25 @@ import jakarta.persistence.Id;
 @Entity
 public class People implements Serializable {
     private static final long serialVersionUID = 1L;
+
     @Id
     private long ssn;
+
     private String name;
 
     public long getSsn() {
         return ssn;
     }
+
     public void setSsn(long ssn) {
         this.ssn = ssn;
     }
+
     public String getName() {
         return name;
     }
+
     public void setName(String name) {
         this.name = name;
     }
-
 }

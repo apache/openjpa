@@ -68,22 +68,18 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
     protected abstract UnenhancedType newUnenhancedInstance();
 
-    protected abstract Class<? extends UnenhancedSubtype>
-            getUnenhancedSubclass();
+    protected abstract Class<? extends UnenhancedSubtype> getUnenhancedSubclass();
 
     protected abstract UnenhancedSubtype newUnenhancedSubclassInstance();
 
     private UnenhancedType newInstance(boolean sub) {
-        return sub ? newUnenhancedSubclassInstance()
-            : newUnenhancedInstance();
+        return sub ? newUnenhancedSubclassInstance() : newUnenhancedInstance();
     }
 
     @Test
     void metaData() {
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            getUnenhancedClass());
-        assertEquals(ClassRedefiner.canRedefineClasses(_log), meta
-            .isIntercepting());
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, getUnenhancedClass());
+        assertEquals(ClassRedefiner.canRedefineClasses(_log), meta.isIntercepting());
     }
 
     @Test
@@ -92,8 +88,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
         UnenhancedType un = newUnenhancedInstance();
         assertFalse(un instanceof PersistenceCapable);
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(un,
-            emf.getConfiguration());
+        PersistenceCapable pc = ImplHelper.toPersistenceCapable(un, emf.getConfiguration());
         assertNotNull(pc);
         assertTrue(ImplHelper.isManageable(un));
     }
@@ -102,8 +97,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     void basicPersistenceCapableBehavior() {
         UnenhancedType un = newUnenhancedInstance();
         un.setStringField("bar");
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(un,
-            emf.getConfiguration());
+        PersistenceCapable pc = ImplHelper.toPersistenceCapable(un, emf.getConfiguration());
         assertFalse(pc.pcIsDeleted());
         assertFalse(pc.pcIsDirty());
         assertFalse(pc.pcIsNew());
@@ -114,8 +108,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     @Test
     void pCRegistry() {
         assertTrue(PCRegistry.isRegistered(getUnenhancedClass()));
-        PersistenceCapable pc = PCRegistry.newInstance(
-            getUnenhancedClass(), null, false);
+        PersistenceCapable pc = PCRegistry.newInstance(getUnenhancedClass(), null, false);
         assertNotNull(pc);
         assertEquals(pc.getClass(), PCRegistry.getPCType(getUnenhancedClass()));
     }
@@ -123,8 +116,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     @Test
     void clearingOnSubtypeInstance() {
         // the boolean at the end of newInstance will cause clear to be invoked
-        UnenhancedType un = (UnenhancedType)
-            PCRegistry.newInstance(getUnenhancedClass(), null, true);
+        UnenhancedType un = (UnenhancedType) PCRegistry.newInstance(getUnenhancedClass(), null, true);
         assertNull(un.getStringField());
     }
 
@@ -213,16 +205,18 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
             un = em.find(getUnenhancedClass(), un.getId());
             assertNotNull(un);
-            if (!userDefined)
+            if (!userDefined) {
                 assertInstanceOf(PersistenceCapable.class, un);
+            }
             assertEquals("bar", un.getStringField());
             em.getTransaction().begin();
             un.setStringField("baz");
             assertPersistenceContext(em, un, true, true, sub);
             assertEquals("baz", un.getStringField());
 
-            if (sub)
+            if (sub) {
                 ((UnenhancedSubtype) un).setIntField(17);
+            }
 
             assertTrue(em.isDirty(un));
 
@@ -239,25 +233,28 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
             assertNotNull(un);
             assertInstanceOf(PersistenceCapable.class, un);
             assertEquals("baz", un.getStringField());
-            if (sub)
+            if (sub) {
                 assertEquals(17, ((UnenhancedSubtype) un).getIntField());
+            }
             em.close();
         } finally {
-            if (em != null && em.getTransaction().isActive())
+            if (em != null && em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
-            if (em != null && em.isOpen())
+            }
+            if (em != null && em.isOpen()) {
                 em.close();
+            }
         }
     }
 
-    private void assertPersistenceContext(OpenJPAEntityManager em,
-        UnenhancedType un, boolean transactional, boolean dirty, boolean sub) {
+    private void assertPersistenceContext(
+            OpenJPAEntityManager em, UnenhancedType un, boolean transactional, boolean dirty, boolean sub) {
         assertEquals(transactional, em.getTransactionalObjects().contains(un));
         assertEquals(dirty, em.getDirtyObjects().contains(un));
         if (dirty) {
             Class cls = sub ? getUnenhancedSubclass() : getUnenhancedClass();
             assertTrue(em.getUpdatedClasses().contains(cls)
-                || em.getPersistedClasses().contains(cls));
+                    || em.getPersistedClasses().contains(cls));
         }
     }
 
@@ -284,38 +281,35 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
     @Test
     void enhancer() throws Exception {
-        List<Class<?>> subs =  ManagedClassSubclasser.prepareUnenhancedClasses(
-            emf.getConfiguration(), Collections.singleton(getUnenhancedClass()), null);
+        List<Class<?>> subs = ManagedClassSubclasser.prepareUnenhancedClasses(
+                emf.getConfiguration(), Collections.singleton(getUnenhancedClass()), null);
         Class sub = subs.get(0);
         assertNotNull(sub);
-        assertEquals("org.apache.openjpa.enhance."
-            + getUnenhancedClass().getName().replace('.', '$') + "$pcsubclass",
-            sub.getName());
+        assertEquals(
+                "org.apache.openjpa.enhance." + getUnenhancedClass().getName().replace('.', '$') + "$pcsubclass",
+                sub.getName());
         assertTrue(PersistenceCapable.class.isAssignableFrom(sub));
         assertTrue(getUnenhancedClass().isAssignableFrom(sub));
     }
 
     @Test
     void pCSubclassName() {
-        assertEquals("org.apache.openjpa.enhance."
-            + getUnenhancedClass().getName().replace('.', '$') + "$pcsubclass",
-            PCEnhancer.toPCSubclassName(getUnenhancedClass()));
+        assertEquals(
+                "org.apache.openjpa.enhance." + getUnenhancedClass().getName().replace('.', '$') + "$pcsubclass",
+                PCEnhancer.toPCSubclassName(getUnenhancedClass()));
     }
 
     @Test
-    void evictionInUserCreatedInstance()
-        throws Exception {
+    void evictionInUserCreatedInstance() throws Exception {
         evictionHelper(true);
     }
 
     @Test
-    void evictionInOpenJPACreatedInstance()
-        throws Exception {
+    void evictionInOpenJPACreatedInstance() throws Exception {
         evictionHelper(false);
     }
 
-    private void evictionHelper(boolean userDefined)
-        throws NoSuchFieldException, IllegalAccessException {
+    private void evictionHelper(boolean userDefined) throws NoSuchFieldException, IllegalAccessException {
         OpenJPAEntityManager em = emf.createEntityManager();
         UnenhancedType un = newUnenhancedInstance();
         em.getTransaction().begin();
@@ -330,37 +324,34 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
         }
 
         em.evict(un);
-        OpenJPAStateManager sm = (OpenJPAStateManager)
-            ImplHelper.toPersistenceCapable(un, null).pcGetStateManager();
+        OpenJPAStateManager sm =
+                (OpenJPAStateManager) ImplHelper.toPersistenceCapable(un, null).pcGetStateManager();
 
         // we only expect lazy loading to work when we can redefine classes
         // or when accessing a property-access record that OpenJPA created.
         if (ClassRedefiner.canRedefineClasses(_log)
-            || (!userDefined
-            	&& AccessCode.isProperty(sm.getMetaData().getAccessType()))) {
+                || (!userDefined && AccessCode.isProperty(sm.getMetaData().getAccessType()))) {
 
-            assertFalse(sm.getLoaded()
-                .get(sm.getMetaData().getField("stringField").getIndex()));
+            assertFalse(
+                    sm.getLoaded().get(sm.getMetaData().getField("stringField").getIndex()));
 
             // make sure that the value was cleared...
-            Field field = getUnenhancedClass().getDeclaredField(
-                isFieldAccessTest() ? "stringField" : "sf");
+            Field field = getUnenhancedClass().getDeclaredField(isFieldAccessTest() ? "stringField" : "sf");
             field.setAccessible(true);
             assertNull(field.get(un));
 
             // ... and that it gets reloaded properly
             assertEquals("foo", un.getStringField());
-            assertTrue(sm.getLoaded()
-                .get(sm.getMetaData().getField("stringField").getIndex()));
+            assertTrue(
+                    sm.getLoaded().get(sm.getMetaData().getField("stringField").getIndex()));
         } else {
             // unredefined properties with user-defined instance, or any
             // unredefined field access
-            assertTrue(sm.getLoaded()
-                .get(sm.getMetaData().getField("stringField").getIndex()));
+            assertTrue(
+                    sm.getLoaded().get(sm.getMetaData().getField("stringField").getIndex()));
 
             // make sure that the value was not cleared
-            Field field = getUnenhancedClass().getDeclaredField(
-                isFieldAccessTest() ? "stringField" : "sf");
+            Field field = getUnenhancedClass().getDeclaredField(isFieldAccessTest() ? "stringField" : "sf");
             field.setAccessible(true);
             assertEquals("foo", field.get(un));
         }
@@ -371,8 +362,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     protected abstract boolean isFieldAccessTest();
 
     @Test
-    void lazyLoading()
-        throws Exception {
+    void lazyLoading() throws Exception {
         OpenJPAEntityManager em = emf.createEntityManager();
         UnenhancedType un = newUnenhancedInstance();
         em.getTransaction().begin();
@@ -383,15 +373,15 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
         em = emf.createEntityManager();
         un = em.find(getUnenhancedClass(), un.getId());
         assertNotSame(getUnenhancedClass(), un.getClass());
-        OpenJPAStateManager sm = (OpenJPAStateManager)
-            ImplHelper.toPersistenceCapable(un, null).pcGetStateManager();
+        OpenJPAStateManager sm =
+                (OpenJPAStateManager) ImplHelper.toPersistenceCapable(un, null).pcGetStateManager();
 
         // we only expect lazy loading to work when we can redefine classes
         // or when accessing a property-access record that OpenJPA created.
         if (ClassRedefiner.canRedefineClasses(_log)
-            || AccessCode.isProperty(sm.getMetaData().getAccessType())) {
-            assertFalse(sm.getLoaded()
-                .get(sm.getMetaData().getField("lazyField").getIndex()));
+                || AccessCode.isProperty(sm.getMetaData().getAccessType())) {
+            assertFalse(
+                    sm.getLoaded().get(sm.getMetaData().getField("lazyField").getIndex()));
 
             // make sure that the value was cleared
             Field field = getUnenhancedClass().getDeclaredField("lazyField");
@@ -399,8 +389,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
             assertNull(field.get(un));
         } else {
             // unredefined field access
-            assertTrue(sm.getLoaded()
-                .get(sm.getMetaData().getField("lazyField").getIndex()));
+            assertTrue(sm.getLoaded().get(sm.getMetaData().getField("lazyField").getIndex()));
 
             // make sure that the value was loaded already
             Field field = getUnenhancedClass().getDeclaredField("lazyField");
@@ -410,38 +399,32 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
         // make sure that the value is available, one way or another
         assertEquals("lazy", un.getLazyField());
-        assertTrue(sm.getLoaded()
-            .get(sm.getMetaData().getField("lazyField").getIndex()));
+        assertTrue(sm.getLoaded().get(sm.getMetaData().getField("lazyField").getIndex()));
 
         em.close();
     }
 
     @Test
-    void serializationOfUserDefinedInstance()
-        throws Exception {
+    void serializationOfUserDefinedInstance() throws Exception {
         serializationHelper(true, false);
     }
 
     @Test
-    void serializationOfUserDefinedSubclassInstance()
-        throws Exception {
+    void serializationOfUserDefinedSubclassInstance() throws Exception {
         serializationHelper(true, true);
     }
 
     @Test
-    void serializationOfOpenJPADefinedInstance()
-        throws Exception {
+    void serializationOfOpenJPADefinedInstance() throws Exception {
         serializationHelper(false, false);
     }
 
     @Test
-    void serializationOfOpenJPADefinedSubclassInstance()
-        throws Exception {
+    void serializationOfOpenJPADefinedSubclassInstance() throws Exception {
         serializationHelper(false, true);
     }
 
-    private void serializationHelper(boolean userDefined, boolean sub)
-        throws IOException, ClassNotFoundException {
+    private void serializationHelper(boolean userDefined, boolean sub) throws IOException, ClassNotFoundException {
         OpenJPAEntityManager em = emf.createEntityManager();
         UnenhancedType un = newInstance(sub);
         em.getTransaction().begin();
@@ -467,8 +450,7 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
         oout.flush();
         byte[] bytes = out.toByteArray();
 
-        ObjectInputStream oin = new ObjectInputStream(
-            new ByteArrayInputStream(bytes));
+        ObjectInputStream oin = new ObjectInputStream(new ByteArrayInputStream(bytes));
         UnenhancedType deserialized = (UnenhancedType) oin.readObject();
 
         copiedInstanceHelper(sub, em, un, deserialized, false);
@@ -476,31 +458,27 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     }
 
     @Test
-    void cloningOfUserDefinedInstance()
-        throws Exception {
+    void cloningOfUserDefinedInstance() throws Exception {
         cloneHelper(true, false);
     }
 
     @Test
-    void cloningOfUserDefinedSubclassInstance()
-        throws Exception {
+    void cloningOfUserDefinedSubclassInstance() throws Exception {
         cloneHelper(true, true);
     }
 
     @Test
-    void cloningOfOpenJPADefinedInstance()
-        throws Exception {
+    void cloningOfOpenJPADefinedInstance() throws Exception {
         cloneHelper(false, false);
     }
 
     @Test
-    void cloningOfOpenJPADefinedSubclassInstance()
-        throws Exception {
+    void cloningOfOpenJPADefinedSubclassInstance() throws Exception {
         cloneHelper(false, true);
     }
 
     private void cloneHelper(boolean userDefined, boolean sub)
-        throws IOException, ClassNotFoundException, CloneNotSupportedException {
+            throws IOException, ClassNotFoundException, CloneNotSupportedException {
         OpenJPAEntityManager em = emf.createEntityManager();
         UnenhancedType un = newInstance(sub);
         em.getTransaction().begin();
@@ -526,24 +504,20 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
         em.close();
     }
 
-    private void copiedInstanceHelper(boolean sub, OpenJPAEntityManager em,
-        UnenhancedType un, UnenhancedType copy, boolean viaClone) {
+    private void copiedInstanceHelper(
+            boolean sub, OpenJPAEntityManager em, UnenhancedType un, UnenhancedType copy, boolean viaClone) {
         assertNotSame(un, copy);
-        if (!viaClone)
-            assertEquals(sub ? getUnenhancedSubclass() : getUnenhancedClass(),
-                copy.getClass());
+        if (!viaClone) {
+            assertEquals(sub ? getUnenhancedSubclass() : getUnenhancedClass(), copy.getClass());
+        }
         assertEquals(un.getId(), copy.getId());
         assertEquals(un.getStringField(), copy.getStringField());
         if (sub) {
+            assertEquals(((UnenhancedSubtype) un).getIntField(), ((UnenhancedSubtype) copy).getIntField());
+            assertNotSame(((UnenhancedSubtype) un).getRelated(), ((UnenhancedSubtype) copy).getRelated());
             assertEquals(
-                ((UnenhancedSubtype) un).getIntField(),
-                ((UnenhancedSubtype) copy).getIntField());
-            assertNotSame(
-                ((UnenhancedSubtype) un).getRelated(),
-                ((UnenhancedSubtype) copy).getRelated());
-            assertEquals(
-                ((UnenhancedSubtype) un).getRelated().getId(),
-                ((UnenhancedSubtype) copy).getRelated().getId());
+                    ((UnenhancedSubtype) un).getRelated().getId(),
+                    ((UnenhancedSubtype) copy).getRelated().getId());
         }
 
         assertFalse(em.isDetached(un));
@@ -571,31 +545,27 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
     }
 
     @Test
-    void listenersOnUserDefinedInstance()
-        throws Exception {
+    void listenersOnUserDefinedInstance() throws Exception {
         listenerHelper(true, false);
     }
 
     @Test
-    void listenersOnUserDefinedSubclassInstance()
-        throws Exception {
+    void listenersOnUserDefinedSubclassInstance() throws Exception {
         listenerHelper(true, true);
     }
 
     @Test
-    void listenersOnOpenJPADefinedInstance()
-        throws Exception {
+    void listenersOnOpenJPADefinedInstance() throws Exception {
         listenerHelper(false, false);
     }
 
     @Test
-    void listenersOnOpenJPADefinedSubclassInstance()
-        throws Exception {
+    void listenersOnOpenJPADefinedSubclassInstance() throws Exception {
         listenerHelper(false, true);
     }
 
     private void listenerHelper(boolean userDefined, boolean sub)
-        throws IOException, ClassNotFoundException, CloneNotSupportedException {
+            throws IOException, ClassNotFoundException, CloneNotSupportedException {
         ListenerImpl listener = new ListenerImpl();
         emf.addLifecycleListener(listener, (Class[]) null);
         OpenJPAEntityManager em = emf.createEntityManager();
@@ -623,22 +593,18 @@ public abstract class AbstractUnenhancedClassTest extends SingleEMFTestCase {
 
     @Test
     void getMetaDataOfSubtype() {
-        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf,
-            getUnenhancedClass());
-        List<Class<?>> subs =  ManagedClassSubclasser.prepareUnenhancedClasses(
-            emf.getConfiguration(), Collections.singleton(getUnenhancedClass()),
-            null);
+        ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, getUnenhancedClass());
+        List<Class<?>> subs = ManagedClassSubclasser.prepareUnenhancedClasses(
+                emf.getConfiguration(), Collections.singleton(getUnenhancedClass()), null);
         assertSame(meta, JPAFacadeHelper.getMetaData(emf, subs.get(0)));
 
         meta = JPAFacadeHelper.getMetaData(emf, getUnenhancedSubclass());
-        subs =  ManagedClassSubclasser.prepareUnenhancedClasses(
-            emf.getConfiguration(),
-            Collections.singleton(getUnenhancedSubclass()), null);
+        subs = ManagedClassSubclasser.prepareUnenhancedClasses(
+                emf.getConfiguration(), Collections.singleton(getUnenhancedSubclass()), null);
         assertSame(meta, JPAFacadeHelper.getMetaData(emf, subs.get(0)));
     }
 
-    private class ListenerImpl
-        extends AbstractLifecycleListener {
+    private class ListenerImpl extends AbstractLifecycleListener {
 
         String stringField;
         boolean invoked;

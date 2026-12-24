@@ -52,8 +52,7 @@ public class EntityD {
     @Version
     private Integer optLock;
 
-    public EntityD() {
-    }
+    public EntityD() {}
 
     public void setId(Integer id) {
         this.id = id;
@@ -87,4 +86,3 @@ public class EntityD {
         this.name = name;
     }
 }
-

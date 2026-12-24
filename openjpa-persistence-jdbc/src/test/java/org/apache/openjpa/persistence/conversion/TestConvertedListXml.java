@@ -53,14 +53,16 @@ class TestConvertedListXml extends SingleEMFTestCase {
     @Test
     void theMappingFileColumnIsTheAttributeColumn() {
         ClassMapping cm = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance()
-            .getMapping(XmlConvertedListEntity.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(XmlConvertedListEntity.class, null, true);
         FieldMapping fm = (FieldMapping) cm.getField("items");
         assertNotNull(fm, "the converted attribute must be mapped");
         assertEquals(1, fm.getColumns().length);
         assertEquals("ITEMS_TEXT", fm.getColumns()[0].getIdentifier().getName());
-        assertInstanceOf(ConverterValueHandler.class, fm.getHandler(), "the converter must map the value as a whole, got "
-            + fm.getHandler());
+        assertInstanceOf(
+                ConverterValueHandler.class,
+                fm.getHandler(),
+                "the converter must map the value as a whole, got " + fm.getHandler());
     }
 
     @Test

@@ -40,8 +40,8 @@ public class CompoundRefEmbeddedOwner {
 
     @ManyToOne
     @JoinColumns({
-            @JoinColumn(name = "b_id1", referencedColumnName = "id1"),
-            @JoinColumn(name = "b_id2", referencedColumnName = "id2")
+        @JoinColumn(name = "b_id1", referencedColumnName = "id1"),
+        @JoinColumn(name = "b_id2", referencedColumnName = "id2")
     })
     private CompoundRefEmbeddedTarget b;
 
@@ -51,8 +51,7 @@ public class CompoundRefEmbeddedOwner {
     @Column(name = "b_id2", insertable = false, updatable = false)
     private String bId2;
 
-    public CompoundRefEmbeddedOwner() {
-    }
+    public CompoundRefEmbeddedOwner() {}
 
     public CompoundRefEmbeddedOwner(long id) {
         this.id = id;

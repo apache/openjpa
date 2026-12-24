@@ -53,9 +53,8 @@ public class XMLFieldAccess2 {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLFieldAccess2) {
-            XMLFieldAccess2 fa = (XMLFieldAccess2)obj;
-            return id == fa.getId() &&
-              getStrField().equals(fa.getStringField());
+            XMLFieldAccess2 fa = (XMLFieldAccess2) obj;
+            return id == fa.getId() && getStrField().equals(fa.getStringField());
         }
         return false;
     }

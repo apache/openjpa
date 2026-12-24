@@ -33,6 +33,7 @@ public class EChild {
     public Long getIdChild() {
         return this.idChild;
     }
+
     public void setIdChild(Long idChild) {
         this.idChild = idChild;
     }
@@ -40,6 +41,7 @@ public class EChild {
     public String getMissing() {
         return this.missing;
     }
+
     public void setMissing(String missing) {
         this.missing = missing;
     }

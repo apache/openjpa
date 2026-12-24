@@ -85,7 +85,8 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             FetchJoinDepartment first = persist(em, 1);
             FetchJoinDepartment second = persist(em, 2);
-            List<FetchJoinDepartment> result = em.createQuery("""
+            List<FetchJoinDepartment> result =
+                    em.createQuery("""
                 SELECT d FROM FetchJoinDepartment d JOIN FETCH d.employeesByLastName
                 ORDER BY d.id""", FetchJoinDepartment.class).getResultList();
             assertEquals(List.of(first, second), result);
@@ -112,8 +113,10 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
         }
         try (EntityManager em = emf.createEntityManager()) {
             FetchJoinDepartment department = em.find(FetchJoinDepartment.class, 1);
-            List<FetchJoinDepartment> result = em.createQuery(FETCH.formatted("employeeList"),
-                FetchJoinDepartment.class).setParameter("id", 1).getResultList();
+            List<FetchJoinDepartment> result = em.createQuery(
+                            FETCH.formatted("employeeList"), FetchJoinDepartment.class)
+                    .setParameter("id", 1)
+                    .getResultList();
             assertEquals(1, result.size());
             assertSame(department, result.get(0));
             assertEquals(3, department.getEmployeeList().size());
@@ -127,7 +130,8 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
             List<FetchJoinDepartment> result = em.createQuery("""
                 SELECT d FROM FetchJoinDepartment d JOIN d.employeeList e
                 WHERE d.id = :id""", FetchJoinDepartment.class)
-                .setParameter("id", 1).getResultList();
+                    .setParameter("id", 1)
+                    .getResultList();
             assertEquals(List.of(department, department, department), result);
         }
     }
@@ -139,7 +143,8 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
             List<FetchJoinDepartment> result = em.createQuery("""
                 SELECT d FROM FetchJoinDepartment d JOIN d.employeeList e
                 JOIN FETCH d.employeeSet WHERE d.id = :id""", FetchJoinDepartment.class)
-                .setParameter("id", 1).getResultList();
+                    .setParameter("id", 1)
+                    .getResultList();
             // the plain join returns the department once per employee; the
             // fetch join must not remove these results
             assertTrue(result.size() >= 3, "results: " + result.size());
@@ -150,8 +155,9 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
     private void assertFetchJoinWithManagedEntities(String attribute) {
         try (EntityManager em = emf.createEntityManager()) {
             FetchJoinDepartment department = persist(em, 1);
-            List<FetchJoinDepartment> result = em.createQuery(FETCH.formatted(attribute),
-                FetchJoinDepartment.class).setParameter("id", 1).getResultList();
+            List<FetchJoinDepartment> result = em.createQuery(FETCH.formatted(attribute), FetchJoinDepartment.class)
+                    .setParameter("id", 1)
+                    .getResultList();
             assertEquals(List.of(department), result);
             assertCollectionsLoaded(department);
         }
@@ -162,8 +168,9 @@ class TestCollectionFetchJoinWithManagedEntities extends SingleEMFTestCase {
             persist(em, 1);
         }
         try (EntityManager em = emf.createEntityManager()) {
-            List<FetchJoinDepartment> result = em.createQuery(FETCH.formatted(attribute),
-                FetchJoinDepartment.class).setParameter("id", 1).getResultList();
+            List<FetchJoinDepartment> result = em.createQuery(FETCH.formatted(attribute), FetchJoinDepartment.class)
+                    .setParameter("id", 1)
+                    .getResultList();
             assertEquals(1, result.size());
             assertCollectionsLoaded(result.get(0));
         }

@@ -47,11 +47,11 @@ import org.apache.openjpa.persistence.jdbc.VersionColumn;
 @IdClass(BookId.class)
 @VersionColumn
 public class Book implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
-    @Column(name="BOOK_NAME", nullable = false)
+    @Column(name = "BOOK_NAME", nullable = false)
     private String name;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "book")
@@ -64,7 +64,7 @@ public class Book implements Serializable {
 
     private String author;
 
-	public String getName() {
+    public String getName() {
         return name;
     }
 
@@ -81,7 +81,7 @@ public class Book implements Serializable {
     }
 
     public Page getPage(int n) {
-        for (Page p: pages) {
+        for (Page p : pages) {
             if (p.getNumber() == n) {
                 return p;
             }
@@ -94,13 +94,13 @@ public class Book implements Serializable {
         pages.add(p);
     }
 
-	public String getAuthor() {
-		return author;
-	}
+    public String getAuthor() {
+        return author;
+    }
 
-	public void setAuthor(String author) {
-		this.author = author;
-	}
+    public void setAuthor(String author) {
+        this.author = author;
+    }
 
     @Override
     public boolean equals(Object o) {
@@ -108,7 +108,7 @@ public class Book implements Serializable {
             return false;
         }
 
-        Book other = (Book)o;
+        Book other = (Book) o;
 
         if (!getName().equals(other.getName())) {
             return false;

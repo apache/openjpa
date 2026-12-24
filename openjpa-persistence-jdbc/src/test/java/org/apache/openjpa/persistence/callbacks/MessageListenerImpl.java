@@ -94,9 +94,9 @@ public class MessageListenerImpl {
 
     public static String getStates() {
         return "prePersistCount = " + prePersistCount + ", postPersistCount = "
-            + postPersistCount + ", preUpdateCount = " + preUpdateCount
-            + ", postUpdateCount = " + postUpdateCount + ", preRemoveCount = "
-            + preRemoveCount + ", postRemoveCount = " + postRemoveCount
-            + ", postLoadCount = " + postLoadCount;
+                + postPersistCount + ", preUpdateCount = " + preUpdateCount
+                + ", postUpdateCount = " + postUpdateCount + ", preRemoveCount = "
+                + preRemoveCount + ", postRemoveCount = " + postRemoveCount
+                + ", postLoadCount = " + postLoadCount;
     }
 }

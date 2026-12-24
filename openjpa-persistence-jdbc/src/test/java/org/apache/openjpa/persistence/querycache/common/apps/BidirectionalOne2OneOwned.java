@@ -45,51 +45,49 @@ import org.apache.openjpa.persistence.datacache.TestDataCacheBehavesIdentical;
  * @author Pinaki Poddar
  *
  */
-
 @Entity
 public class BidirectionalOne2OneOwned {
-	@Id
-	private long id;
+    @Id
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToOne(mappedBy="owned")
-	private BidirectionalOne2OneOwner owner;
+    @OneToOne(mappedBy = "owned")
+    private BidirectionalOne2OneOwner owner;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public BidirectionalOne2OneOwner getOwner() {
-		return owner;
-	}
+    public BidirectionalOne2OneOwner getOwner() {
+        return owner;
+    }
 
-	public void setOwner(BidirectionalOne2OneOwner owner) {
-		this.owner = owner;
-	}
+    public void setOwner(BidirectionalOne2OneOwner owner) {
+        this.owner = owner;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return this.getClass().getSimpleName() + ":" + id + ":" + name;
-	}
-
+        return this.getClass().getSimpleName() + ":" + id + ":" + name;
+    }
 }

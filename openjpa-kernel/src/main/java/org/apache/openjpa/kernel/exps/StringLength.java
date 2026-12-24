@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Marc Prud'hommeaux
  */
-class StringLength
-    extends Val {
+class StringLength extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private Class _cast = null;
@@ -42,8 +40,9 @@ class StringLength
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return int.class;
     }
 
@@ -53,11 +52,11 @@ class StringLength
     }
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object eval = _val.eval(candidate, orig, ctx, params);
-        if (eval == null)
+        if (eval == null) {
             return 0;
+        }
 
         return eval.toString().length();
     }
@@ -69,4 +68,3 @@ class StringLength
         visitor.exit(this);
     }
 }
-

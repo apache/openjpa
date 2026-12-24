@@ -52,11 +52,19 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
         // the dependents come before their parent, so that they are mapped first
-        setUp(DROP_TABLES, MapsIdJoinColEmployee.class, MapsIdJoinColDependent.class,
-            MapsIdJoinColDependentId.class, MapsIdJoinColAide.class, MapsIdJoinColCar.class,
-            MapsIdJoinColBoss.class, MapsIdJoinColBossDepId.class, MapsIdJoinColCompDependent.class,
-            MapsIdJoinColCompDependentId.class, MapsIdJoinColCompEmployee.class,
-            MapsIdJoinColCompEmployeeId.class);
+        setUp(
+                DROP_TABLES,
+                MapsIdJoinColEmployee.class,
+                MapsIdJoinColDependent.class,
+                MapsIdJoinColDependentId.class,
+                MapsIdJoinColAide.class,
+                MapsIdJoinColCar.class,
+                MapsIdJoinColBoss.class,
+                MapsIdJoinColBossDepId.class,
+                MapsIdJoinColCompDependent.class,
+                MapsIdJoinColCompDependentId.class,
+                MapsIdJoinColCompEmployee.class,
+                MapsIdJoinColCompEmployeeId.class);
     }
 
     @Test
@@ -64,8 +72,11 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
         Table table = getMapping(MapsIdJoinColDependent.class).getTable();
         assertEquals(Set.of("EMP_ID", "NAME"), names(table.getColumns()));
         assertEquals(Set.of("EMP_ID", "NAME"), names(table.getPrimaryKey().getColumns()));
-        assertEquals(Set.of("EMP_ID"),
-            names(getMapping(MapsIdJoinColDependent.class).getFieldMapping("emp").getColumns()));
+        assertEquals(
+                Set.of("EMP_ID"),
+                names(getMapping(MapsIdJoinColDependent.class)
+                        .getFieldMapping("emp")
+                        .getColumns()));
     }
 
     @Test
@@ -80,9 +91,9 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         List<String> inserts = sql.stream()
-            .map(s -> s.toUpperCase(Locale.ROOT))
-            .filter(s -> s.startsWith("INSERT INTO MIJC_DEP"))
-            .toList();
+                .map(s -> s.toUpperCase(Locale.ROOT))
+                .filter(s -> s.startsWith("INSERT INTO MIJC_DEP"))
+                .toList();
         // one statement if the dictionary batches the inserts, as on Oracle and DB2;
         // the queries below check that both rows are stored
         assertFalse(inserts.isEmpty(), sql.toString());
@@ -92,8 +103,8 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
         }
 
         try (EntityManager em = emf.createEntityManager()) {
-            MapsIdJoinColDependent dep = em.find(MapsIdJoinColDependent.class,
-                new MapsIdJoinColDependentId("Obama", 7));
+            MapsIdJoinColDependent dep =
+                    em.find(MapsIdJoinColDependent.class, new MapsIdJoinColDependentId("Obama", 7));
             assertNotNull(dep);
             assertEquals(7, dep.getId().getEmpPK());
             assertEquals("Duke", dep.getEmp().getEmpName());
@@ -101,15 +112,16 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
             List<MapsIdJoinColDependent> byIdAttribute = em.createQuery("""
                 SELECT d FROM MapsIdJoinColDependent d WHERE d.id.empPK = :emp ORDER BY d.id.name
                 """, MapsIdJoinColDependent.class)
-                .setParameter("emp", 7L)
-                .getResultList();
-            assertEquals(List.of("Michelle", "Obama"),
-                byIdAttribute.stream().map(d -> d.getId().getName()).toList());
+                    .setParameter("emp", 7L)
+                    .getResultList();
+            assertEquals(
+                    List.of("Michelle", "Obama"),
+                    byIdAttribute.stream().map(d -> d.getId().getName()).toList());
 
-            List<MapsIdJoinColDependent> byRelation = em.createQuery("""
+            List<MapsIdJoinColDependent> byRelation =
+                    em.createQuery("""
                 SELECT d FROM MapsIdJoinColDependent d WHERE d.emp.empName = 'Duke'
-                """, MapsIdJoinColDependent.class)
-                .getResultList();
+                """, MapsIdJoinColDependent.class).getResultList();
             assertEquals(2, byRelation.size());
         }
     }
@@ -118,12 +130,16 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
     void parentWithInverseRelationshipsToTwoDependents() {
         for (Class<?> dependent : List.of(MapsIdJoinColAide.class, MapsIdJoinColCar.class)) {
             ClassMapping mapping = getMapping(dependent);
-            assertEquals(Set.of("BOSS_BOSS_NO", "NAME"), names(mapping.getTable().getColumns()),
-                dependent.getName());
-            assertEquals(Set.of("BOSS_BOSS_NO", "NAME"), names(mapping.getTable().getPrimaryKey().getColumns()),
-                dependent.getName());
-            assertEquals(Set.of("BOSS_BOSS_NO"), names(mapping.getFieldMapping("boss").getColumns()),
-                dependent.getName());
+            assertEquals(
+                    Set.of("BOSS_BOSS_NO", "NAME"), names(mapping.getTable().getColumns()), dependent.getName());
+            assertEquals(
+                    Set.of("BOSS_BOSS_NO", "NAME"),
+                    names(mapping.getTable().getPrimaryKey().getColumns()),
+                    dependent.getName());
+            assertEquals(
+                    Set.of("BOSS_BOSS_NO"),
+                    names(mapping.getFieldMapping("boss").getColumns()),
+                    dependent.getName());
         }
 
         try (EntityManager em = emf.createEntityManager()) {
@@ -139,8 +155,9 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             MapsIdJoinColBoss boss = em.find(MapsIdJoinColBoss.class, 3L);
             assertNotNull(boss);
-            assertEquals(Set.of("Ann", "Bob"),
-                boss.getAides().stream().map(a -> a.getId().getName()).collect(Collectors.toSet()));
+            assertEquals(
+                    Set.of("Ann", "Bob"),
+                    boss.getAides().stream().map(a -> a.getId().getName()).collect(Collectors.toSet()));
             assertNotNull(boss.getCar());
             assertEquals("Beetle", boss.getCar().getId().getName());
 
@@ -151,19 +168,26 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
             List<MapsIdJoinColAide> aides = em.createQuery("""
                 SELECT a FROM MapsIdJoinColAide a WHERE a.id.bossKey = :boss ORDER BY a.id.name
                 """, MapsIdJoinColAide.class)
-                .setParameter("boss", 3L)
-                .getResultList();
-            assertEquals(List.of("Ann", "Bob"), aides.stream().map(a -> a.getId().getName()).toList());
+                    .setParameter("boss", 3L)
+                    .getResultList();
+            assertEquals(
+                    List.of("Ann", "Bob"),
+                    aides.stream().map(a -> a.getId().getName()).toList());
         }
     }
 
     @Test
     void compositeParentIdIsMappedByDefaultJoinColumns() {
         ClassMapping mapping = getMapping(MapsIdJoinColCompDependent.class);
-        assertEquals(Set.of("EMP_FN", "EMP_LASTNAME", "NAME"), names(mapping.getTable().getColumns()));
-        assertEquals(Set.of("EMP_FN", "EMP_LASTNAME", "NAME"),
-            names(mapping.getTable().getPrimaryKey().getColumns()));
-        assertEquals(Set.of("EMP_FN", "EMP_LASTNAME"), names(mapping.getFieldMapping("emp").getColumns()));
+        assertEquals(
+                Set.of("EMP_FN", "EMP_LASTNAME", "NAME"),
+                names(mapping.getTable().getColumns()));
+        assertEquals(
+                Set.of("EMP_FN", "EMP_LASTNAME", "NAME"),
+                names(mapping.getTable().getPrimaryKey().getColumns()));
+        assertEquals(
+                Set.of("EMP_FN", "EMP_LASTNAME"),
+                names(mapping.getFieldMapping("emp").getColumns()));
 
         MapsIdJoinColCompEmployeeId empId = new MapsIdJoinColCompEmployeeId("James", "Gosling");
         try (EntityManager em = emf.createEntityManager()) {
@@ -175,26 +199,30 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
         }
 
         try (EntityManager em = emf.createEntityManager()) {
-            MapsIdJoinColCompDependent dep = em.find(MapsIdJoinColCompDependent.class,
-                new MapsIdJoinColCompDependentId("Kid", empId));
+            MapsIdJoinColCompDependent dep =
+                    em.find(MapsIdJoinColCompDependent.class, new MapsIdJoinColCompDependentId("Kid", empId));
             assertNotNull(dep);
             assertEquals("Duke", dep.getEmp().getEmpName());
 
-            List<MapsIdJoinColCompDependent> byIdAttribute = em.createQuery("""
+            List<MapsIdJoinColCompDependent> byIdAttribute =
+                    em.createQuery("""
                 SELECT d FROM MapsIdJoinColCompDependent d WHERE d.id.empPK.lastName = 'Gosling'
-                """, MapsIdJoinColCompDependent.class)
-                .getResultList();
+                """, MapsIdJoinColCompDependent.class).getResultList();
             assertEquals(1, byIdAttribute.size());
         }
     }
 
     @Test
     void compatibilityOptionKeepsColumnNamedAfterIdAttribute() {
-        try (EntityManagerFactory legacy = createEMF(DROP_TABLES, MapsIdJoinColLegacyEmployee.class,
-            MapsIdJoinColLegacyDependent.class, MapsIdJoinColDependentId.class,
-            "openjpa.Compatibility", "MapsIdColumnsNamedAfterIdAttribute=true")) {
-            ClassMapping mapping = (ClassMapping) JPAFacadeHelper.getMetaData(legacy,
-                MapsIdJoinColLegacyDependent.class);
+        try (EntityManagerFactory legacy = createEMF(
+                DROP_TABLES,
+                MapsIdJoinColLegacyEmployee.class,
+                MapsIdJoinColLegacyDependent.class,
+                MapsIdJoinColDependentId.class,
+                "openjpa.Compatibility",
+                "MapsIdColumnsNamedAfterIdAttribute=true")) {
+            ClassMapping mapping =
+                    (ClassMapping) JPAFacadeHelper.getMetaData(legacy, MapsIdJoinColLegacyDependent.class);
             Table table = mapping.getTable();
             assertEquals(Set.of("EMPPK", "NAME"), names(table.getColumns()));
             assertEquals(Set.of("EMPPK", "NAME"), names(table.getPrimaryKey().getColumns()));
@@ -207,8 +235,8 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
                 em.getTransaction().commit();
             }
             try (EntityManager em = legacy.createEntityManager()) {
-                MapsIdJoinColLegacyDependent dep = em.find(MapsIdJoinColLegacyDependent.class,
-                    new MapsIdJoinColDependentId("John", 8));
+                MapsIdJoinColLegacyDependent dep =
+                        em.find(MapsIdJoinColLegacyDependent.class, new MapsIdJoinColDependentId("John", 8));
                 assertNotNull(dep);
                 assertEquals("Duke", dep.getEmp().getEmpName());
             }
@@ -218,8 +246,8 @@ class TestMapsIdJoinColumn extends SQLListenerTestCase {
     private static Set<String> names(Column[] columns) {
         Set<String> names = new TreeSet<>();
         Arrays.stream(columns)
-            .map(c -> c.getIdentifier().getName().toUpperCase(Locale.ROOT))
-            .forEach(names::add);
+                .map(c -> c.getIdentifier().getName().toUpperCase(Locale.ROOT))
+                .forEach(names::add);
         return names;
     }
 }

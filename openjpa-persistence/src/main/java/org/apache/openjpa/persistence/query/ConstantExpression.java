@@ -25,21 +25,21 @@ package org.apache.openjpa.persistence.query;
  *
  */
 class ConstantExpression extends ExpressionImpl {
-	
+
     private static final long serialVersionUID = 1L;
     private final Object _value;
 
-	public ConstantExpression(Object value) {
-		_value = value;
-	}
+    public ConstantExpression(Object value) {
+        _value = value;
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return JPQLHelper.toJPQL(ctx, _value);
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return JPQLHelper.toJPQL(ctx, _value);
+    }
 
-	@Override
-	public String asProjection(AliasContext ctx) {
-		return asExpression(ctx);
-	}
+    @Override
+    public String asProjection(AliasContext ctx) {
+        return asExpression(ctx);
+    }
 }

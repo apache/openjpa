@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.jdbc.kernel;
 
-
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -53,9 +52,12 @@ public class XROP implements BatchedResultObjectProvider {
     // Whether auto-commit was switched off to keep a REF_CURSOR open
     private boolean _resetAutoCommit;
 
-    public XROP(List<QueryResultMapping> mappings, List<Class<?>> classes,
-                JDBCStore store, JDBCFetchConfiguration fetch,
-                CallableStatement stmt) {
+    public XROP(
+            List<QueryResultMapping> mappings,
+            List<Class<?>> classes,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            CallableStatement stmt) {
         _multi = mappings;
         _resultClasses = classes;
         this.stmt = stmt;
@@ -145,8 +147,9 @@ public class XROP implements BatchedResultObjectProvider {
                 }
             }
         }
-        if (rs == null)
+        if (rs == null) {
             return null;
+        }
 
         ResultSetResult res = new ResultSetResult(rs, store.getDBDictionary());
         res.setCloseConnection(false);
@@ -169,7 +172,6 @@ public class XROP implements BatchedResultObjectProvider {
             index++;
         }
     }
-
 
     /**
      * Closes the underlying statement and releases the connection, committing and
@@ -280,5 +282,4 @@ public class XROP implements BatchedResultObjectProvider {
     public void handleCheckedException(Exception e) {
         throw new RuntimeException(e);
     }
-
 }

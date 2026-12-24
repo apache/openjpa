@@ -57,7 +57,6 @@ import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.MetaDataException;
 import org.apache.openjpa.util.OpenJPAId;
 
-
 /**
  * Repository of and factory for persistent metadata.
  *
@@ -65,8 +64,8 @@ import org.apache.openjpa.util.OpenJPAId;
  * @author Abe White
  * @author Steve Kim (query metadata)
  */
-public class MetaDataRepository implements PCRegistry.RegisterClassListener, Configurable, Closeable, MetaDataModes,
-    Serializable {
+public class MetaDataRepository
+        implements PCRegistry.RegisterClassListener, Configurable, Closeable, MetaDataModes, Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -111,22 +110,18 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     private final Map<Class<?>, ClassMetaData> _metas = new HashMap<>();
     private final Map<String, ClassMetaData> _metaStringMap = new ConcurrentHashMap<>();
     private Map<Class<?>, Class<?>> _oids = Collections.synchronizedMap(new HashMap<>());
-    private Map<Class<?>, Collection<Class<?>>> _impls =
-        Collections.synchronizedMap(new HashMap<>());
+    private Map<Class<?>, Collection<Class<?>>> _impls = Collections.synchronizedMap(new HashMap<>());
     private Map<Class<?>, Class<?>> _ifaces = Collections.synchronizedMap(new HashMap<>());
     private final Map<String, QueryMetaData> _queries = new HashMap<>();
     private final Map<String, EntityGraphMetaData> _entityGraphs = new HashMap<>();
     private final Map<String, SequenceMetaData> _seqs = new HashMap<>();
     private Map<String, List<Class<?>>> _aliases = Collections.synchronizedMap(new HashMap<>());
-    private Map<Class<?>, NonPersistentMetaData> _pawares =
-        Collections.synchronizedMap(new HashMap<>());
-    private Map<Class<?>, NonPersistentMetaData> _nonMapped =
-        Collections.synchronizedMap(new HashMap<>());
+    private Map<Class<?>, NonPersistentMetaData> _pawares = Collections.synchronizedMap(new HashMap<>());
+    private Map<Class<?>, NonPersistentMetaData> _nonMapped = Collections.synchronizedMap(new HashMap<>());
     private final Map<Class<?>, Class<?>> _metamodel = Collections.synchronizedMap(new HashMap<>());
 
     // map of classes to lists of their subclasses
-    private Map<Class<?>, Collection<Class<?>>> _subs =
-            Collections.synchronizedMap(new HashMap<>());
+    private Map<Class<?>, Collection<Class<?>>> _subs = Collections.synchronizedMap(new HashMap<>());
 
     // xml mapping
     protected final XMLMetaData[] EMPTY_XMLMETAS;
@@ -176,8 +171,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
     // Map of entity attribute type -> auto-apply converter class
     // Populated by scanning @Converter(autoApply=true) classes
-    private final Map<Class<?>, Class<?>> _autoApplyConverters =
-        Collections.synchronizedMap(new HashMap<>());
+    private final Map<Class<?>, Class<?>> _autoApplyConverters = Collections.synchronizedMap(new HashMap<>());
 
     /**
      * Default constructor. Configure via {@link Configurable}.
@@ -187,7 +181,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         EMPTY_FIELDS = newFieldMetaDataArray(0);
         EMPTY_ORDERS = newOrderArray(0);
         EMPTY_XMLMETAS = newXMLClassMetaDataArray(0);
-
     }
 
     /**
@@ -238,12 +231,13 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * <code>VALIDATE_META | VALIDATE_MAPPING | VALIDATE_UNENHANCED</code>.
      */
     public void setValidate(int validate, boolean on) {
-        if (validate == VALIDATE_NONE)
+        if (validate == VALIDATE_NONE) {
             _validate = validate;
-        else if (on)
+        } else if (on) {
             _validate |= validate;
-        else
+        } else {
             _validate &= ~validate;
+        }
     }
 
     /**
@@ -264,12 +258,13 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * The metadata resolution mode. Defaults to <code>MODE_META | MODE_MAPPING</code>.
      */
     public void setResolve(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _resMode = mode;
-        else if (on)
+        } else if (on) {
             _resMode |= mode;
-        else
+        } else {
             _resMode &= ~mode;
+        }
     }
 
     /**
@@ -293,12 +288,13 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * <code>MODE_META | MODE_MAPPING | MODE_QUERY</code>.
      */
     public void setSourceMode(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _sourceMode = mode;
-        else if (on)
+        } else if (on) {
             _sourceMode |= mode;
-        else
+        } else {
             _sourceMode &= ~mode;
+        }
     }
 
     /**
@@ -317,8 +313,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         _preload = l;
     }
 
-
-     /**
+    /**
      * If the openjpa.MetaDataRepository plugin value Preload=true is set, this method will load all
      * MetaData for all persistent classes and will remove locking from this class.
      */
@@ -330,7 +325,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         if (_preloadComplete) {
             return;
         }
-
 
         MultiClassLoader multi = new MultiClassLoader();
         multi.addClassLoader(Thread.currentThread().getContextClassLoader());
@@ -346,7 +340,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
 
         Set<String> classes = getPersistentTypeNames(false, multi);
-        if (classes == null || classes.size() == 0) {
+        if (classes == null || classes.isEmpty()) {
             throw new MetaDataException(_loc.get("repos-initializeEager-none"));
         }
         if (_log.isTraceEnabled()) {
@@ -356,7 +350,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         List<Class<?>> loaded = new ArrayList<>();
         for (String c : classes) {
             try {
-            	Class<?> cls = Class.forName(c, true, multi);
+                Class<?> cls = Class.forName(c, true, multi);
                 loaded.add(cls);
                 // This call may be unnecessary?
                 _factory.load(cls, MODE_ALL, multi);
@@ -385,7 +379,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         _preloadComplete = true;
     }
 
-
     /**
      * Return the metadata for the given class.
      *
@@ -398,7 +391,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     public ClassMetaData getMetaData(Class<?> cls, ClassLoader envLoader, boolean mustExist) {
         if (_locking) {
-            synchronized(this){
+            synchronized (this) {
                 return getMetaDataInternal(cls, envLoader, mustExist);
             }
         } else {
@@ -409,22 +402,26 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     private ClassMetaData getMetaDataInternal(Class<?> cls, ClassLoader envLoader, boolean mustExist) {
         ClassMetaData meta = getMetaDataInternal(cls, envLoader);
         if (meta == null) {
-            if (cls != null && DynamicPersistenceCapable.class.isAssignableFrom(cls))
+            if (cls != null && DynamicPersistenceCapable.class.isAssignableFrom(cls)) {
                 cls = cls.getSuperclass();
+            }
 
             // if cls is a generated interface, use the user interface
             // to locate metadata
-            if (cls != null && _implGen != null && _implGen.isImplType(cls))
+            if (cls != null && _implGen != null && _implGen.isImplType(cls)) {
                 cls = _implGen.toManagedInterface(cls);
+            }
             meta = getMetaDataInternal(cls, envLoader);
         }
         if (meta == null && mustExist) {
-            if (cls != null && !ImplHelper.isManagedType(_conf, cls))
+            if (cls != null && !ImplHelper.isManagedType(_conf, cls)) {
                 throw new MetaDataException(_loc.get("no-meta-notpc", cls)).setFatal(false);
+            }
 
             Set<String> pcNames = getPersistentTypeNames(false, envLoader);
-            if (pcNames != null && pcNames.size() > 0)
+            if (pcNames != null && pcNames.size() > 0) {
                 throw new MetaDataException(_loc.get("no-meta-types", cls, pcNames));
+            }
 
             throw new MetaDataException(_loc.get("no-meta", cls));
         }
@@ -444,10 +441,12 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * @see ClassMetaData#getTypeAlias
      */
     public ClassMetaData getMetaData(String alias, ClassLoader envLoader, boolean mustExist) {
-        if (alias == null && mustExist)
+        if (alias == null && mustExist) {
             throw new MetaDataException(_loc.get("no-alias-meta", alias, _aliases));
-        if (alias == null)
+        }
+        if (alias == null) {
             return null;
+        }
 
         // check cache
         processRegisteredClasses(envLoader);
@@ -468,10 +467,11 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
                 // if we have specified a list of persistent clases,
                 // also check to ensure that the class is in that list
-                if (pcNames == null || pcNames.size() == 0 || pcNames.contains(nc.getName())) {
+                if (pcNames == null || pcNames.isEmpty() || pcNames.contains(nc.getName())) {
                     cls = nc;
-                    if (!classList.contains(cls))
+                    if (!classList.contains(cls)) {
                         classList.add(cls);
+                    }
                     break;
                 }
             } catch (Throwable t) {
@@ -481,13 +481,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 // other class loading problems
             }
         }
-        if (cls != null)
+        if (cls != null) {
             return getMetaData(cls, envLoader, mustExist);
+        }
 
         // maybe this is some type we've seen but just isn't valid
         if (_aliases.containsKey(alias)) {
-            if (mustExist)
+            if (mustExist) {
                 throwNoRegisteredAlias(alias);
+            }
             return null;
         }
 
@@ -498,17 +500,19 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             _aliases.put(alias, null);
         }
 
-        if (!mustExist)
+        if (!mustExist) {
             return null;
+        }
         return throwNoRegisteredAlias(alias);
     }
 
     private ClassMetaData throwNoRegisteredAlias(String alias) {
         String close = getClosestAliasName(alias);
-        if (close != null)
+        if (close != null) {
             throw new MetaDataException(_loc.get("no-alias-meta-hint", alias, _aliases, close));
-        else
+        } else {
             throw new MetaDataException(_loc.get("no-alias-meta", alias, _aliases));
+        }
     }
 
     /**
@@ -536,7 +540,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
     private Collection<String> getAliasNamesInternal() {
         Collection<String> aliases = new HashSet<>();
-        for(Map.Entry<String, List<Class<?>>> e : _aliases.entrySet()){
+        for (Map.Entry<String, List<Class<?>>> e : _aliases.entrySet()) {
             if (e.getValue() != null) {
                 aliases.add(e.getKey());
             }
@@ -548,32 +552,37 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Internal method to get the metadata for the given class, without resolving it.
      */
     private ClassMetaData getMetaDataInternal(Class<?> cls, ClassLoader envLoader) {
-        if (cls == null)
+        if (cls == null) {
             return null;
+        }
 
         // check cache for existing metadata, or give up if no metadata and
         // our list of configured persistent types doesn't include the class
         ClassMetaData meta = _metas.get(cls);
-        if (meta != null && ((meta.getSourceMode() & MODE_META) != 0 || (_sourceMode & MODE_META) == 0))
+        if (meta != null && ((meta.getSourceMode() & MODE_META) != 0 || (_sourceMode & MODE_META) == 0)) {
             return meta;
+        }
 
         // if runtime, cut off search if not in pc list. we don't do this at
         // dev time so that user can manipulate persistent classes he's writing
         // before adding them to the list
         if ((_validate & VALIDATE_RUNTIME) != 0) {
             Set<String> pcNames = getPersistentTypeNames(false, envLoader);
-            if (pcNames != null && !pcNames.contains(cls.getName()))
+            if (pcNames != null && !pcNames.contains(cls.getName())) {
                 return meta;
+            }
         }
 
         if (meta == null) {
             // check to see if maybe we know this class has no metadata
-            if (_metas.containsKey(cls))
+            if (_metas.containsKey(cls)) {
                 return null;
+            }
 
             // make sure this isn't an obviously bad class
-            if (cls.isPrimitive() || cls.getName().startsWith("java.") || cls == PersistenceCapable.class)
+            if (cls.isPrimitive() || cls.getName().startsWith("java.") || cls == PersistenceCapable.class) {
                 return null;
+            }
 
             // designed to get around jikes 1.17 / JDK1.5 issue where static
             // initializers are not invoked when a class is referenced, so the
@@ -589,27 +598,32 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         // not in cache: load metadata or mappings depending on source mode.
         // loading metadata might also load mappings, but doesn't have to
         int mode = 0;
-        if ((_sourceMode & MODE_META) != 0)
+        if ((_sourceMode & MODE_META) != 0) {
             mode = _sourceMode & ~MODE_MAPPING;
-        else if ((_sourceMode & MODE_MAPPING) == 0)
+        } else if ((_sourceMode & MODE_MAPPING) == 0) {
             mode = _sourceMode;
+        }
         if (mode != MODE_NONE) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("load-cls", cls, toModeString(mode)));
+            }
             _factory.load(cls, mode, envLoader);
         }
 
         // check cache again
-        if (meta == null)
+        if (meta == null) {
             meta = _metas.get(cls);
-        if (meta != null && ((meta.getSourceMode() & MODE_META) != 0 || (_sourceMode & MODE_META) == 0))
+        }
+        if (meta != null && ((meta.getSourceMode() & MODE_META) != 0 || (_sourceMode & MODE_META) == 0)) {
             return meta;
+        }
 
         // record that this class has no metadata; checking for this later
         // speeds things up in environments with slow class loading
         // like appservers
-        if (meta != null)
+        if (meta != null) {
             removeMetaData(meta);
+        }
         _metas.put(cls, null);
         return null;
     }
@@ -619,14 +633,18 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     private static String toModeString(int mode) {
         StringBuilder buf = new StringBuilder(31);
-        if ((mode & MODE_META) != 0)
+        if ((mode & MODE_META) != 0) {
             buf.append("[META]");
-        if ((mode & MODE_QUERY) != 0)
+        }
+        if ((mode & MODE_QUERY) != 0) {
             buf.append("[QUERY]");
-        if ((mode & MODE_MAPPING) != 0)
+        }
+        if ((mode & MODE_MAPPING) != 0) {
             buf.append("[MAPPING]");
-        if ((mode & MODE_MAPPING_INIT) != 0)
+        }
+        if ((mode & MODE_MAPPING_INIT) != 0) {
             buf.append("[MAPPING_INIT]");
+        }
         return buf.toString();
     }
 
@@ -655,13 +673,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         // return anything that has its metadata resolved, because that means
         // it is either fully resolved or must at least be in the process of
         // resolving mapping, etc since we do that right after meta resolve
-        if (meta == null || _resMode == MODE_NONE || (meta.getResolve() & MODE_META) != 0)
+        if (meta == null || _resMode == MODE_NONE || (meta.getResolve() & MODE_META) != 0) {
             return;
+        }
 
         // resolve metadata
         List<ClassMetaData> resolved = resolveMeta(meta);
-        if (resolved == null)
+        if (resolved == null) {
             return;
+        }
 
         // load mapping data
         for (ClassMetaData data : resolved) {
@@ -673,10 +693,11 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
         // resolve mappings
         boolean err = true;
-        if ((_resMode & MODE_MAPPING) != 0)
+        if ((_resMode & MODE_MAPPING) != 0) {
             for (ClassMetaData classMetaData : resolved) {
                 err &= resolveMapping(classMetaData);
             }
+        }
 
         // throw errors encountered
         // OPENJPA-1535 Always throw a MetaDataException because callers
@@ -688,8 +709,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 re = _errs.get(0);
             } else {
                 re = new MetaDataException(_loc.get("resolve-errs"))
-                    .setNestedThrowables(_errs
-                    .toArray(new Exception[_errs.size()]));
+                        .setNestedThrowables(_errs.toArray(new Exception[_errs.size()]));
             }
             _errs.clear();
             throw re;
@@ -711,8 +731,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                     meta.setPCSuperclass(sup);
                     meta.setPCSuperclassMetaData(supMeta);
                     break;
-                } else
+                } else {
                     sup = sup.getSuperclass();
+                }
             }
             if (meta.getDescribedType().isInterface()) {
                 Class<?>[] sups = meta.getDescribedType().getInterfaces();
@@ -725,8 +746,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                     }
                 }
             }
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("assigned-sup", meta, meta.getPCSuperclass()));
+            }
         }
 
         // resolve relation primary key fields for mapping dependencies; a
@@ -749,19 +771,21 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Load mapping information for the given metadata.
      */
     private void loadMapping(ClassMetaData meta) {
-        if ((meta.getResolve() & MODE_MAPPING) != 0)
+        if ((meta.getResolve() & MODE_MAPPING) != 0) {
             return;
+        }
 
         // load mapping information
         if ((meta.getSourceMode() & MODE_MAPPING) == 0 && (_sourceMode & MODE_MAPPING) != 0) {
             // embedded-only metadata doesn't have mapping, so always loaded
-            if (meta.isEmbeddedOnly())
+            if (meta.isEmbeddedOnly()) {
                 meta.setSourceMode(MODE_MAPPING, true);
-            else {
+            } else {
                 // load mapping data
                 int mode = _sourceMode & ~MODE_META;
-                if (_log.isTraceEnabled())
+                if (_log.isTraceEnabled()) {
                     _log.trace(_loc.get("load-mapping", meta, toModeString(mode)));
+                }
                 try {
                     _factory.load(meta.getDescribedType(), mode, meta.getEnvClassLoader());
                 } catch (RuntimeException re) {
@@ -776,18 +800,21 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Pre-mapping preparation.
      */
     private void preMapping(ClassMetaData meta) {
-        if ((meta.getResolve() & MODE_MAPPING) != 0)
+        if ((meta.getResolve() & MODE_MAPPING) != 0) {
             return;
+        }
 
         // prepare mappings for resolve; if not resolving mappings, then
         // make sure any superclass fields defined in metadata are resolved
         try {
             if ((_resMode & MODE_MAPPING) != 0) {
-                if (_log.isTraceEnabled())
+                if (_log.isTraceEnabled()) {
                     _log.trace(_loc.get("prep-mapping", meta));
+                }
                 prepareMapping(meta);
-            } else
+            } else {
                 meta.defineSuperclassFields(false);
+            }
         } catch (RuntimeException re) {
             removeMetaData(meta);
             _errs.add(re);
@@ -801,8 +828,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     private boolean resolveMapping(ClassMetaData meta) {
         List<ClassMetaData> mapped = processBuffer(meta, _mapping, MODE_MAPPING);
-        if (mapped == null)
+        if (mapped == null) {
             return false;
+        }
 
         // initialize mapping for runtime use
         if ((_resMode & MODE_MAPPING_INIT) != 0) {
@@ -810,8 +838,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 meta = classMetaData;
                 try {
                     meta.resolve(MODE_MAPPING_INIT);
-                }
-                catch (RuntimeException re) {
+                } catch (RuntimeException re) {
                     removeMetaData(meta);
                     _errs.add(re);
                 }
@@ -826,17 +853,20 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     private List<ClassMetaData> processBuffer(ClassMetaData meta, List<ClassMetaData> buffer, int mode) {
         // add the metadata to the buffer unless an instance for the same entity
         // is already there
-        for (ClassMetaData cmd : buffer)
-            if (cmd.getDescribedType().equals(meta.getDescribedType()))
+        for (ClassMetaData cmd : buffer) {
+            if (cmd.getDescribedType().equals(meta.getDescribedType())) {
                 return null;
+            }
+        }
 
         // if we're already processing a metadata, just buffer this one; when
         // the initial metadata finishes processing, we traverse the buffer
         // and process all the others that were introduced during reentrant
         // calls
         buffer.add(meta);
-        if (buffer.size() != 1)
+        if (buffer.size() != 1) {
             return null;
+        }
 
         // continually pop a metadata and process it until we run out; note
         // that each processing call might place more metas in the buffer as
@@ -874,7 +904,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     public ClassMetaData[] getMetaDatas() {
         if (_locking) {
-            synchronized(this){
+            synchronized (this) {
                 return getMetaDatasInternal();
             }
         } else {
@@ -883,21 +913,24 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private ClassMetaData[] getMetaDatasInternal() {
-            // prevent concurrent mod errors when resolving one metadata
-            // introduces others
-            ClassMetaData[] metas = _metas.values().toArray(new ClassMetaData[_metas.size()]);
-        for (ClassMetaData classMetaData : metas)
-            if (classMetaData != null)
+        // prevent concurrent mod errors when resolving one metadata
+        // introduces others
+        ClassMetaData[] metas = _metas.values().toArray(new ClassMetaData[_metas.size()]);
+        for (ClassMetaData classMetaData : metas) {
+            if (classMetaData != null) {
                 getMetaData(classMetaData.getDescribedType(), classMetaData.getEnvClassLoader(), true);
-
-            List<ClassMetaData> resolved = new ArrayList<>(_metas.size());
-            for (ClassMetaData meta : _metas.values()) {
-                if (meta != null)
-                    resolved.add(meta);
             }
-            metas = resolved.toArray(newClassMetaDataArray(resolved.size()));
-            Arrays.sort(metas);
-            return metas;
+        }
+
+        List<ClassMetaData> resolved = new ArrayList<>(_metas.size());
+        for (ClassMetaData meta : _metas.values()) {
+            if (meta != null) {
+                resolved.add(meta);
+            }
+        }
+        metas = resolved.toArray(newClassMetaDataArray(resolved.size()));
+        Arrays.sort(metas);
+        return metas;
     }
 
     /**
@@ -934,8 +967,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      *            the access type to use in populating metadata
      */
     public ClassMetaData addMetaData(Class<?> cls, int access, boolean ignoreTransient) {
-        if (cls == null || cls.isPrimitive())
+        if (cls == null || cls.isPrimitive()) {
             return null;
+        }
 
         ClassMetaData meta = newClassMetaData(cls);
         _factory.getDefaults().populate(meta, access, ignoreTransient);
@@ -943,19 +977,19 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         // synchronize on this rather than the map, because all other methods
         // that access _metas are synchronized on this
         if (_locking) {
-            synchronized(this){
+            synchronized (this) {
                 return metasPutInternal(cls, meta);
             }
         } else {
             return metasPutInternal(cls, meta);
         }
-
     }
 
-    private ClassMetaData metasPutInternal(Class<?> cls, ClassMetaData meta){
-            if (_pawares.containsKey(cls))
-                throw new MetaDataException(_loc.get("pc-and-aware", cls));
-            _metas.put(cls, meta);
+    private ClassMetaData metasPutInternal(Class<?> cls, ClassMetaData meta) {
+        if (_pawares.containsKey(cls)) {
+            throw new MetaDataException(_loc.get("pc-and-aware", cls));
+        }
+        _metas.put(cls, meta);
         return meta;
     }
 
@@ -1014,39 +1048,48 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     protected Order newOrder(FieldMetaData owner, String name, boolean asc) {
         // paths can start with (or equal) '#element'
-        if (name.startsWith(Order.ELEMENT))
+        if (name.startsWith(Order.ELEMENT)) {
             name = name.substring(Order.ELEMENT.length());
-        if (name.length() == 0)
+        }
+        if (name.isEmpty()) {
             return newValueOrder(owner, asc);
+        }
 
         // next token should be '.'
-        if (name.charAt(0) == '.')
+        if (name.charAt(0) == '.') {
             name = name.substring(1);
+        }
 
         // related field
         ClassMetaData meta = owner.getElement().getTypeMetaData();
-        if (meta == null)
+        if (meta == null) {
             throw new MetaDataException(_loc.get("nonpc-field-orderable", owner, name));
+        }
         FieldMetaData rel = getOrderByField(meta, name);
-        if (rel == null)
+        if (rel == null) {
             throw new MetaDataException(_loc.get("bad-field-orderable", owner, name));
+        }
         return newRelatedFieldOrder(owner, rel, asc);
     }
 
     public FieldMetaData getOrderByField(ClassMetaData meta, String orderBy) {
         FieldMetaData field = findFieldByName(meta, orderBy);
-        if (field != null)
+        if (field != null) {
             return field;
-        int dotIdx = orderBy.indexOf(".");
-        if (dotIdx == -1)
+        }
+        int dotIdx = orderBy.indexOf('.');
+        if (dotIdx == -1) {
             return null;
+        }
         String fieldName = orderBy.substring(0, dotIdx);
         FieldMetaData field1 = findFieldByName(meta, fieldName);
-        if (field1 == null)
+        if (field1 == null) {
             return null;
+        }
         ClassMetaData meta1 = field1.getEmbeddedMetaData();
-        if (meta1 == null)
+        if (meta1 == null) {
             return null;
+        }
         String mappedBy1 = orderBy.substring(dotIdx + 1);
         return getOrderByField(meta1, mappedBy1);
     }
@@ -1060,15 +1103,18 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     private FieldMetaData findFieldByName(ClassMetaData meta, String name) {
         FieldMetaData field = meta.getField(name);
-        if (field != null)
+        if (field != null) {
             return field;
+        }
         // try case-insensitive match and backing member name match
         for (FieldMetaData fmd : meta.getFields()) {
-            if (fmd.getName().equalsIgnoreCase(name))
+            if (fmd.getName().equalsIgnoreCase(name)) {
                 return fmd;
+            }
             if (fmd.getBackingMember() != null
-                && fmd.getBackingMember().getName().equalsIgnoreCase(name))
+                    && fmd.getBackingMember().getName().equalsIgnoreCase(name)) {
                 return fmd;
+            }
         }
         return null;
     }
@@ -1100,8 +1146,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * @return true if removed, false if not in this repository
      */
     public boolean removeMetaData(ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return false;
+        }
         return removeMetaData(meta.getDescribedType());
     }
 
@@ -1111,25 +1158,27 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * @return true if removed, false if not in this repository
      */
     public boolean removeMetaData(Class<?> cls) {
-        if(_locking){
-            synchronized(this){
+        if (_locking) {
+            synchronized (this) {
                 return removeMetaDataInternal(cls);
             }
-        }else{
+        } else {
             return removeMetaDataInternal(cls);
         }
     }
 
     private boolean removeMetaDataInternal(Class<?> cls) {
-            if (cls == null)
-                return false;
-            if (_metas.remove(cls) != null) {
-                Class<?> impl = _ifaces.remove(cls);
-                if (impl != null)
-                    _metas.remove(impl);
-                return true;
-            }
+        if (cls == null) {
             return false;
+        }
+        if (_metas.remove(cls) != null) {
+            Class<?> impl = _ifaces.remove(cls);
+            if (impl != null) {
+                _metas.remove(impl);
+            }
+            return true;
+        }
+        return false;
     }
     /**
      * Add the given metadata as declared interface implementation.
@@ -1144,18 +1193,20 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
     }
 
-   private void addDeclaredInterfaceImplInternal(ClassMetaData meta, Class<?> iface) {
-            Collection<Class<?>> vals = _impls.get(iface);
+    private void addDeclaredInterfaceImplInternal(ClassMetaData meta, Class<?> iface) {
+        Collection<Class<?>> vals = _impls.get(iface);
 
-            // check to see if the superclass already declares to avoid dups
-            if (vals != null) {
-                ClassMetaData sup = meta.getPCSuperclassMetaData();
-                for (; sup != null; sup = sup.getPCSuperclassMetaData())
-                    if (vals.contains(sup.getDescribedType()))
-                        return;
+        // check to see if the superclass already declares to avoid dups
+        if (vals != null) {
+            ClassMetaData sup = meta.getPCSuperclassMetaData();
+            for (; sup != null; sup = sup.getPCSuperclassMetaData()) {
+                if (vals.contains(sup.getDescribedType())) {
+                    return;
+                }
             }
-            addToCollection(_impls, iface, meta.getDescribedType(), false);
         }
+        addToCollection(_impls, iface, meta.getDescribedType(), false);
+    }
     /**
      * Set the implementation for the given managed interface.
      */
@@ -1170,17 +1221,18 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private void setInterfaceImplInternal(ClassMetaData meta, Class<?> impl) {
-            if (!meta.isManagedInterface())
-                throw new MetaDataException(_loc.get("not-managed-interface", meta, impl));
-            _ifaces.put(meta.getDescribedType(), impl);
-            addDeclaredInterfaceImpl(meta, meta.getDescribedType());
-            ClassMetaData sup = meta.getPCSuperclassMetaData();
-            while (sup != null) {
-                // record superclass interface info while we can as well as we
-                // will only register concrete superclass in PCRegistry
-                sup.clearSubclassCache();
-                addToCollection(_subs, sup.getDescribedType(), impl, true);
-                sup = sup.getPCSuperclassMetaData();
+        if (!meta.isManagedInterface()) {
+            throw new MetaDataException(_loc.get("not-managed-interface", meta, impl));
+        }
+        _ifaces.put(meta.getDescribedType(), impl);
+        addDeclaredInterfaceImpl(meta, meta.getDescribedType());
+        ClassMetaData sup = meta.getPCSuperclassMetaData();
+        while (sup != null) {
+            // record superclass interface info while we can as well as we
+            // will only register concrete superclass in PCRegistry
+            sup.clearSubclassCache();
+            addToCollection(_subs, sup.getDescribedType(), impl, true);
+            sup = sup.getPCSuperclassMetaData();
         }
     }
 
@@ -1199,10 +1251,12 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      *            if true, throws a {@link MetaDataException} if no metadata is found
      */
     public ClassMetaData getMetaData(Object oid, ClassLoader envLoader, boolean mustExist) {
-        if (oid == null && mustExist)
+        if (oid == null && mustExist) {
             throw new MetaDataException(_loc.get("no-oid-meta", oid, "?", _oids.toString()));
-        if (oid == null)
+        }
+        if (oid == null) {
             return null;
+        }
 
         if (oid instanceof OpenJPAId) {
             Class<?> cls = ((OpenJPAId) oid).getType();
@@ -1212,13 +1266,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         // check cache
         processRegisteredClasses(envLoader);
         Class<?> cls = _oids.get(oid.getClass());
-        if (cls != null)
+        if (cls != null) {
             return getMetaData(cls, envLoader, mustExist);
+        }
 
         // maybe this is some type we've seen but just isn't valid
         if (_oids.containsKey(oid.getClass())) {
-            if (mustExist)
+            if (mustExist) {
                 throw new MetaDataException(_loc.get("no-oid-meta", oid, oid.getClass(), _oids));
+            }
             return null;
         }
 
@@ -1227,15 +1283,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         resolveIdentityClass(oid);
         if (processRegisteredClasses(envLoader).length > 0) {
             cls = _oids.get(oid.getClass());
-            if (cls != null)
+            if (cls != null) {
                 return getMetaData(cls, envLoader, mustExist);
+            }
         }
 
         // record that this is an invalid type
         _oids.put(oid.getClass(), null);
 
-        if (!mustExist)
+        if (!mustExist) {
             return null;
+        }
         throw new MetaDataException(_loc.get("no-oid-meta", oid, oid.getClass(), _oids)).setFailedObject(oid);
     }
 
@@ -1243,12 +1301,14 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Make some guesses about the name of a target class for an unknown application identity class.
      */
     private void resolveIdentityClass(Object oid) {
-        if (oid == null)
+        if (oid == null) {
             return;
+        }
 
         Class<?> oidClass = oid.getClass();
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("resolve-identity", oidClass));
+        }
 
         ClassLoader cl = oidClass.getClassLoader();
         String className;
@@ -1266,8 +1326,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             // this isn't the fastest thing possible, but this method will
             // only be called once per JVM per unknown app id class
             for (int i = className.length(); i > 1; i--) {
-                if (className.charAt(i - 1) == '.')
+                if (className.charAt(i - 1) == '.') {
                     break;
+                }
 
                 try {
                     Class.forName(className.substring(0, i), true, cl);
@@ -1292,10 +1353,12 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      *            if true, throws a {@link MetaDataException} if no metadata is found
      */
     public ClassMetaData[] getImplementorMetaDatas(Class<?> cls, ClassLoader envLoader, boolean mustExist) {
-        if (cls == null && mustExist)
+        if (cls == null && mustExist) {
             throw new MetaDataException(_loc.get("no-meta", cls));
-        if (cls == null)
+        }
+        if (cls == null) {
             return EMPTY_METAS;
+        }
 
         // get impls of given interface / abstract class
         loadRegisteredClassMetaData(envLoader);
@@ -1311,15 +1374,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             }
         }
 
-        if (mapped == null && mustExist)
+        if (mapped == null && mustExist) {
             throw new MetaDataException(_loc.get("no-meta", cls));
-        if (mapped == null)
+        }
+        if (mapped == null) {
             return EMPTY_METAS;
+        }
         return mapped;
     }
 
-    private ClassMetaData[] getImplementorMetaDatasInternal(Collection<Class<?>> classes, ClassLoader envLoader,
-        boolean mustExist) {
+    private ClassMetaData[] getImplementorMetaDatasInternal(
+            Collection<Class<?>> classes, ClassLoader envLoader, boolean mustExist) {
         Collection<ClassMetaData> mapped = new ArrayList<>(classes.size());
         ClassMetaData meta = null;
         for (Class<?> c : classes) {
@@ -1364,9 +1429,10 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private NonPersistentMetaData[] getPersistenceAwaresInternal() {
-            if (_pawares.isEmpty())
-                return EMPTY_NON_PERSISTENT;
-            return _pawares.values().toArray(new NonPersistentMetaData[_pawares.size()]);
+        if (_pawares.isEmpty()) {
+            return EMPTY_NON_PERSISTENT;
+        }
+        return _pawares.values().toArray(new NonPersistentMetaData[_pawares.size()]);
     }
 
     /**
@@ -1376,8 +1442,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      *            non-null and must not alreaddy be added as persitence-capable
      */
     public NonPersistentMetaData addPersistenceAware(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return null;
+        }
         if (_locking) {
             synchronized (this) {
                 return addPersistenceAwareInternal(cls);
@@ -1388,14 +1455,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private NonPersistentMetaData addPersistenceAwareInternal(Class<?> cls) {
-            if (_pawares.containsKey(cls))
-                return _pawares.get(cls);
-            if (getCachedMetaData(cls) != null)
-                throw new MetaDataException(_loc.get("pc-and-aware", cls));
-            NonPersistentMetaData meta =
-                new NonPersistentMetaData(cls, this, NonPersistentMetaData.TYPE_PERSISTENCE_AWARE);
-            _pawares.put(cls, meta);
-            return meta;
+        if (_pawares.containsKey(cls)) {
+            return _pawares.get(cls);
+        }
+        if (getCachedMetaData(cls) != null) {
+            throw new MetaDataException(_loc.get("pc-and-aware", cls));
+        }
+        NonPersistentMetaData meta = new NonPersistentMetaData(cls, this, NonPersistentMetaData.TYPE_PERSISTENCE_AWARE);
+        _pawares.put(cls, meta);
+        return meta;
     }
 
     /**
@@ -1431,9 +1499,10 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private NonPersistentMetaData[] getNonMappedInterfacesInternal() {
-            if (_nonMapped.isEmpty())
-                return EMPTY_NON_PERSISTENT;
-            return _nonMapped.values().toArray(new NonPersistentMetaData[_nonMapped.size()]);
+        if (_nonMapped.isEmpty()) {
+            return EMPTY_NON_PERSISTENT;
+        }
+        return _nonMapped.values().toArray(new NonPersistentMetaData[_nonMapped.size()]);
     }
 
     /**
@@ -1443,10 +1512,12 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      *            the non-mapped interface
      */
     public NonPersistentMetaData addNonMappedInterface(Class<?> iface) {
-        if (iface == null)
+        if (iface == null) {
             return null;
-        if (!iface.isInterface())
+        }
+        if (!iface.isInterface()) {
             throw new MetaDataException(_loc.get("not-non-mapped", iface));
+        }
         if (_locking) {
             synchronized (this) {
                 return addNonMappedInterfaceInternal(iface);
@@ -1457,15 +1528,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private NonPersistentMetaData addNonMappedInterfaceInternal(Class<?> iface) {
-            if (_nonMapped.containsKey(iface))
-                return _nonMapped.get(iface);
-            if (getCachedMetaData(iface) != null)
-                throw new MetaDataException(_loc.get("non-mapped-pc", iface));
-            NonPersistentMetaData meta =
-                new NonPersistentMetaData(iface, this, NonPersistentMetaData.TYPE_NON_MAPPED_INTERFACE);
-            _nonMapped.put(iface, meta);
-            return meta;
+        if (_nonMapped.containsKey(iface)) {
+            return _nonMapped.get(iface);
         }
+        if (getCachedMetaData(iface) != null) {
+            throw new MetaDataException(_loc.get("non-mapped-pc", iface));
+        }
+        NonPersistentMetaData meta =
+                new NonPersistentMetaData(iface, this, NonPersistentMetaData.TYPE_NON_MAPPED_INTERFACE);
+        _nonMapped.put(iface, meta);
+        return meta;
+    }
 
     /**
      * Remove a non-mapped interface from the repository
@@ -1481,8 +1554,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * {@link MetaDataFactory MetaDataFactory}'s cache.
      */
     public void clear() {
-            if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("clear-repos", this));
+        }
         if (_locking) {
             synchronized (this) {
                 clearInternal();
@@ -1492,22 +1566,22 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
     }
 
-    private void clearInternal(){
+    private void clearInternal() {
         // Recreating these datastructures is probably faster than calling clear. Future change?
-            _metas.clear();
-            _oids.clear();
-            _subs.clear();
-            _impls.clear();
-            _queries.clear();
-            _entityGraphs.clear();
-            _seqs.clear();
-            _persistentTypesParsed = false;
-            _registered.clear();
-            _factory.clear();
-            _aliases.clear();
-            _pawares.clear();
-            _nonMapped.clear();
-            _metaStringMap.clear();
+        _metas.clear();
+        _oids.clear();
+        _subs.clear();
+        _impls.clear();
+        _queries.clear();
+        _entityGraphs.clear();
+        _seqs.clear();
+        _persistentTypesParsed = false;
+        _registered.clear();
+        _factory.clear();
+        _aliases.clear();
+        _pawares.clear();
+        _nonMapped.clear();
+        _metaStringMap.clear();
     }
     /**
      * Return the set of configured persistent classes, or null if the user did not configure any.
@@ -1571,41 +1645,43 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
     }
 
-    private Collection<Class<?>> loadPersistentTypesInternal(boolean devpath, ClassLoader envLoader,
-        boolean mustExist) {
-            Set<String> names = getPersistentTypeNames(devpath, envLoader);
-            if (names == null || names.isEmpty()) {
-                if (!mustExist)
-                    return Collections.emptyList();
-                else
-                    throw new MetaDataException(_loc.get("eager-no-class-found"));
+    private Collection<Class<?>> loadPersistentTypesInternal(
+            boolean devpath, ClassLoader envLoader, boolean mustExist) {
+        Set<String> names = getPersistentTypeNames(devpath, envLoader);
+        if (names == null || names.isEmpty()) {
+            if (!mustExist) {
+                return Collections.emptyList();
+            } else {
+                throw new MetaDataException(_loc.get("eager-no-class-found"));
             }
+        }
 
-            // attempt to load classes so that they get processed
-            ClassLoader clsLoader = _conf.getClassResolverInstance().getClassLoader(getClass(), envLoader);
-            List<Class<?>> classes = new ArrayList<>(names.size());
-            Class<?> cls;
-            for (String className : names) {
-                cls = classForName(className, clsLoader);
-                if (_factory.isMetaClass(cls)) {
-                    setMetaModel(cls);
-                    continue;
-                }
-                if (skipMetadata(cls)) {
-                    continue;
-                }
-                if (cls != null) {
-                    classes.add(cls);
-
-                    // if the class is an interface, load its metadata to kick
-                    // off the impl generator
-                    if (cls.isInterface())
-                        getMetaData(cls, clsLoader, false);
-                } else if (cls == null && mustExist) {
-                    throw new MetaDataException(_loc.get("eager-class-not-found", className));
-                }
+        // attempt to load classes so that they get processed
+        ClassLoader clsLoader = _conf.getClassResolverInstance().getClassLoader(getClass(), envLoader);
+        List<Class<?>> classes = new ArrayList<>(names.size());
+        Class<?> cls;
+        for (String className : names) {
+            cls = classForName(className, clsLoader);
+            if (_factory.isMetaClass(cls)) {
+                setMetaModel(cls);
+                continue;
             }
-            return classes;
+            if (skipMetadata(cls)) {
+                continue;
+            }
+            if (cls != null) {
+                classes.add(cls);
+
+                // if the class is an interface, load its metadata to kick
+                // off the impl generator
+                if (cls.isInterface()) {
+                    getMetaData(cls, clsLoader, false);
+                }
+            } else if (cls == null && mustExist) {
+                throw new MetaDataException(_loc.get("eager-class-not-found", className));
+            }
+        }
+        return classes;
     }
 
     /**
@@ -1616,28 +1692,34 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             return Class.forName(name, true, loader);
         } catch (Exception e) {
             if ((_validate & VALIDATE_RUNTIME) != 0) {
-                if (_log.isWarnEnabled())
+                if (_log.isWarnEnabled()) {
                     _log.warn(_loc.get("bad-discover-class", name, loader));
-            } else if (_log.isInfoEnabled())
+                }
+            } else if (_log.isInfoEnabled()) {
                 _log.info(_loc.get("bad-discover-class", name, loader));
-            if (_log.isTraceEnabled())
+            }
+            if (_log.isTraceEnabled()) {
                 _log.trace(e);
+            }
         } catch (NoSuchMethodError nsme) {
-            if (nsme.getMessage().indexOf(".pc") == -1)
+            if (nsme.getMessage().indexOf(".pc") == -1) {
                 throw nsme;
+            }
 
             // if the error is about a method that uses the PersistenceCapable
             // 'pc' method prefix, perform some logging and continue. This
             // probably just means that the class is not yet enhanced.
             if ((_validate & VALIDATE_RUNTIME) != 0) {
-                if (_log.isWarnEnabled())
+                if (_log.isWarnEnabled()) {
                     _log.warn(_loc.get("bad-discover-class", name, loader));
-            } else if (_log.isInfoEnabled())
+                }
+            } else if (_log.isInfoEnabled()) {
                 _log.info(_loc.get("bad-discover-class", name, loader));
-            if (_log.isTraceEnabled())
+            }
+            if (_log.isTraceEnabled()) {
                 _log.trace(nsme);
-        }
-        catch (NoClassDefFoundError ndcfe) {
+            }
+        } catch (NoClassDefFoundError ndcfe) {
             throw ndcfe;
         }
         return null;
@@ -1649,8 +1731,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     Collection<Class<?>> getPCSubclasses(Class<?> cls) {
         Collection<Class<?>> subs = _subs.get(cls);
-        if (subs == null)
+        if (subs == null) {
             return Collections.emptyList();
+        }
         return subs;
     }
 
@@ -1676,10 +1759,10 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         for (Class<?> aClass : reg) {
             try {
                 getMetaData(aClass, envLoader, false);
-            }
-            catch (MetaDataException me) {
-                if (_log.isWarnEnabled())
+            } catch (MetaDataException me) {
+                if (_log.isWarnEnabled()) {
                     _log.warn(me);
+                }
             }
         }
     }
@@ -1719,8 +1802,8 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             // accessible to the envLoader/Thread Context ClassLoader
             if (_filterRegisteredClasses) {
                 Log log = (_conf == null) ? null : _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-                ClassLoader loadCL = (envLoader != null) ?
-                        envLoader : Thread.currentThread().getContextClassLoader();
+                ClassLoader loadCL =
+                        (envLoader != null) ? envLoader : Thread.currentThread().getContextClassLoader();
 
                 try {
                     Class<?> classFromAppClassLoader = Class.forName(aClass.getName(), true, loadCL);
@@ -1729,19 +1812,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                         // This is a class that belongs to a ClassLoader not associated with the Application,
                         // so it should be processed.
                         if (log != null && log.isTraceEnabled()) {
-                            log.trace(
-                                    "Metadata Repository will ignore Class " + aClass.getName() +
-                                            ", since it originated from a ClassLoader not associated with the application.");
+                            log.trace("Metadata Repository will ignore Class " + aClass.getName()
+                                    + ", since it originated from a ClassLoader not associated with the application.");
                         }
                         continue;
                     }
-                }
-                catch (ClassNotFoundException cnfe) {
+                } catch (ClassNotFoundException cnfe) {
                     // Catch exception and log its occurrence, and permit MDR processing to continue to preserve
                     // original behavior.
                     if (log != null && log.isTraceEnabled()) {
-                        log.trace("The Class " + aClass.getName() + " was identified as a persistent class " +
-                                "by configuration, but the Class could not be found.");
+                        log.trace("The Class " + aClass.getName() + " was identified as a persistent class "
+                                + "by configuration, but the Class could not be found.");
                     }
                 }
             }
@@ -1749,15 +1830,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             checkEnhancementLevel(aClass);
             try {
                 processRegisteredClass(aClass);
-            }
-            catch (Throwable t) {
-                if (!_conf.getRetryClassRegistration())
+            } catch (Throwable t) {
+                if (!_conf.getRetryClassRegistration()) {
                     throw new MetaDataException(_loc.get("error-registered", aClass), t);
+                }
 
-                if (_log.isWarnEnabled())
+                if (_log.isWarnEnabled()) {
                     _log.warn(_loc.get("failed-registered", aClass), t);
-                if (failed == null)
+                }
+                if (failed == null) {
                     failed = new ArrayList<>();
+                }
                 failed.add(aClass);
             }
         }
@@ -1779,19 +1862,21 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * persistence capable superclass in the registration event.
      */
     private void processRegisteredClass(Class<?> cls) {
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("process-registered", cls));
+        }
 
         // update subclass lists; synchronize on this because accessing _metas
         // requires it
         Class<?> leastDerived = cls;
         synchronized (this) {
             ClassMetaData meta;
-            for (Class<?> anc = cls; (anc = PCRegistry.getPersistentSuperclass(anc)) != null;) {
+            for (Class<?> anc = cls; (anc = PCRegistry.getPersistentSuperclass(anc)) != null; ) {
                 addToCollection(_subs, anc, cls, true);
                 meta = _metas.get(anc);
-                if (meta != null)
+                if (meta != null) {
                     meta.clearSubclassCache();
+                }
                 leastDerived = anc;
             }
         }
@@ -1813,12 +1898,14 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 // using application identity (since newObjectId
                 // will return null for abstract classes).
                 Class<?> sup = cls;
-                while (PCRegistry.getPersistentSuperclass(sup) != null)
+                while (PCRegistry.getPersistentSuperclass(sup) != null) {
                     sup = PCRegistry.getPersistentSuperclass(sup);
+                }
 
                 _oids.put(oid.getClass(), sup);
-            } else if (existing == null || cls.isAssignableFrom(existing))
+            } else if (existing == null || cls.isAssignableFrom(existing)) {
                 _oids.put(oid.getClass(), cls);
+            }
         }
 
         // update mappings from interfaces and non-pc superclasses to
@@ -1835,7 +1922,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         registerAlias(cls);
     }
 
-
     /**
      * Register the given class to the list of known aliases.
      * The alias is registered only if the class has been enhanced.
@@ -1846,13 +1932,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     public void registerAlias(String alias, Class<?> cls) {
-        if (alias == null)
+        if (alias == null) {
             return;
+        }
         try {
             if (alias != null) {
                 List<Class<?>> classes = _aliases.get(alias);
-                if (classes == null)
+                if (classes == null) {
                     classes = new ArrayList<>(3);
+                }
                 if (!classes.contains(cls)) {
                     classes.add(cls);
                     _aliases.put(alias, classes);
@@ -1876,13 +1964,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
         // allow users to query on any implemented interfaces unless defaults
         // say the user must implement persistent interfaces explicitly in meta
-        if (!_factory.getDefaults().isDeclaredInterfacePersistent())
+        if (!_factory.getDefaults().isDeclaredInterfacePersistent()) {
             return;
+        }
         Class<?>[] ints = check.getInterfaces();
         for (Class<?> anInt : ints) {
             // don't map java-standard interfaces
-            if (anInt.getName().startsWith("java."))
+            if (anInt.getName().startsWith("java.")) {
                 continue;
+            }
 
             // only map least-derived interface implementors
             if (leastDerived == cls || isLeastDerivedImpl(anInt, cls)) {
@@ -1899,8 +1989,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     private boolean isLeastDerivedImpl(Class<?> inter, Class<?> cls) {
         Class<?> parent = PCRegistry.getPersistentSuperclass(cls);
         while (parent != null) {
-            if (Arrays.asList(parent.getInterfaces()).contains(inter))
+            if (Arrays.asList(parent.getInterfaces()).contains(inter)) {
                 return false;
+            }
             parent = PCRegistry.getPersistentSuperclass(parent);
         }
         return true;
@@ -1909,8 +2000,8 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     /**
      * Add the given value to the collection cached in the given map under the given key.
      */
-    private void addToCollection(Map<Class<?>, Collection<Class<?>>> map,
-            Class<?> key, Class<?> value, boolean inheritance) {
+    private void addToCollection(
+            Map<Class<?>, Collection<Class<?>>> map, Class<?> key, Class<?> value, boolean inheritance) {
         if (_locking) {
             synchronized (map) {
                 addToCollectionInternal(map, key, value, inheritance);
@@ -1920,16 +2011,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
     }
 
-    private void addToCollectionInternal(Map<Class<?>, Collection<Class<?>>> map,
-            Class<?> key, Class<?> value, boolean inheritance) {
+    private void addToCollectionInternal(
+            Map<Class<?>, Collection<Class<?>>> map, Class<?> key, Class<?> value, boolean inheritance) {
         Collection<Class<?>> coll = map.get(key);
         if (coll == null) {
             if (inheritance) {
                 InheritanceComparator comp = new InheritanceComparator();
                 comp.setBase(key);
                 coll = new TreeSet<Class<?>>(comp);
-            } else
+            } else {
                 coll = new LinkedList<>();
+            }
             map.put(key, coll);
         }
         coll.add(value);
@@ -1940,8 +2032,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     public void setMetaModel(Class<?> m2) {
         Class<?> cls = _factory.getManagedClass(m2);
-        if (cls != null)
+        if (cls != null) {
             _metamodel.put(cls, m2);
+        }
     }
 
     /**
@@ -1965,8 +2058,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * the meta class.
      */
     public Class<?> getMetaModel(Class<?> entity, boolean load) {
-        if (_metamodel.containsKey(entity))
+        if (_metamodel.containsKey(entity)) {
             return _metamodel.get(entity);
+        }
         String m2 = _factory.getMetaModelClassName(entity.getName());
         try {
             ClassLoader loader = entity.getClassLoader();
@@ -1974,8 +2068,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             _metamodel.put(entity, m2cls);
             return m2cls;
         } catch (Throwable t) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.warn(_loc.get("meta-no-model", m2, entity, t));
+            }
         }
         return null;
     }
@@ -1996,14 +2091,14 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
         initializeMetaDataFactory();
-        if (_implGen == null)
+        if (_implGen == null) {
             _implGen = new InterfaceImplGenerator(this);
+        }
         if (_preload) {
             _oids = new HashMap<>();
             _impls = new HashMap<>();
@@ -2019,8 +2114,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     private void initializeMetaDataFactory() {
         if (_factory == null) {
             MetaDataFactory mdf = _conf.newMetaDataFactoryInstance();
-            if (mdf == null)
+            if (mdf == null) {
                 throw new MetaDataException(_loc.get("no-metadatafactory"));
+            }
             setMetaDataFactory(mdf);
         }
     }
@@ -2042,26 +2138,26 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
     }
 
-    private QueryMetaData getQueryMetaDataInternal(Class<?> cls, String name, ClassLoader envLoader,
-        boolean mustExist) {
-            QueryMetaData meta = getQueryMetaDataInternal(cls, name, envLoader);
-            if (meta == null) {
-                // load all the metadatas for all the known classes so that
-                // query names are seen and registered
-                resolveAll(envLoader);
-                meta = getQueryMetaDataInternal(cls, name, envLoader);
-            }
+    private QueryMetaData getQueryMetaDataInternal(
+            Class<?> cls, String name, ClassLoader envLoader, boolean mustExist) {
+        QueryMetaData meta = getQueryMetaDataInternal(cls, name, envLoader);
+        if (meta == null) {
+            // load all the metadatas for all the known classes so that
+            // query names are seen and registered
+            resolveAll(envLoader);
+            meta = getQueryMetaDataInternal(cls, name, envLoader);
+        }
 
-            if (meta == null && mustExist) {
-                if (cls == null) {
-                    throw new MetaDataException(_loc.get("no-named-query-null-class", getPersistentTypeNames(false,
-                        envLoader), name));
-                } else {
-                    throw new MetaDataException(_loc.get("no-named-query", cls, name));
-                }
+        if (meta == null && mustExist) {
+            if (cls == null) {
+                throw new MetaDataException(
+                        _loc.get("no-named-query-null-class", getPersistentTypeNames(false, envLoader), name));
+            } else {
+                throw new MetaDataException(_loc.get("no-named-query", cls, name));
             }
+        }
 
-            return meta;
+        return meta;
     }
 
     /**
@@ -2078,29 +2174,34 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Return query metadata for the given class, name, and classloader.
      */
     private QueryMetaData getQueryMetaDataInternal(Class<?> cls, String name, ClassLoader envLoader) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         // check cache
         QueryMetaData qm = _queries.get(name);
-        if (qm != null)
+        if (qm != null) {
             return qm;
+        }
 
         // see if factory can figure out a scope for this query
-        if (cls == null)
+        if (cls == null) {
             cls = _factory.getQueryScope(name, envLoader);
+        }
 
         // get metadata for class, which will find queries in metadata file
         if (cls != null && getMetaData(cls, envLoader, false) != null) {
             qm = _queries.get(name);
-            if (qm != null)
+            if (qm != null) {
                 return qm;
+            }
         }
-        if ((_sourceMode & MODE_QUERY) == 0)
+        if ((_sourceMode & MODE_QUERY) == 0) {
             return null;
+        }
 
         // not in cache; load
-        _factory.load(cls, MODE_QUERY , envLoader);
+        _factory.load(cls, MODE_QUERY, envLoader);
         return _queries.get(name);
     }
 
@@ -2116,7 +2217,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             return _queries.values().toArray(new QueryMetaData[_queries.size()]);
         }
     }
-
 
     public QueryMetaData getCachedQueryMetaData(Class<?> cls, String name) {
         return getCachedQueryMetaData(name);
@@ -2145,7 +2245,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
                 _queries.put(name, meta);
                 return meta;
             }
-        }else{
+        } else {
             QueryMetaData meta = newQueryMetaData(cls, name);
             _queries.put(name, meta);
             return meta;
@@ -2169,7 +2269,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     public QueryMetaData newQueryMetaData(Class<?> cls, String name) {
         QueryMetaData meta =
-            new QueryMetaData(name, _conf.getCompatibilityInstance().getConvertPositionalParametersToNamed());
+                new QueryMetaData(name, _conf.getCompatibilityInstance().getConvertPositionalParametersToNamed());
         meta.setDefiningType(cls);
         return meta;
     }
@@ -2178,8 +2278,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Remove the given query metadata from the repository.
      */
     public boolean removeQueryMetaData(QueryMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return false;
+        }
         if (_locking) {
             synchronized (this) {
                 return _queries.remove(meta.getName()) != null;
@@ -2195,13 +2296,15 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     public boolean removeQueryMetaData(Class<?> cls, String name) {
         if (_locking) {
             synchronized (this) {
-                if (name == null)
+                if (name == null) {
                     return false;
+                }
                 return _queries.remove(name) != null;
             }
         } else {
-            if (name == null)
+            if (name == null) {
                 return false;
+            }
             return _queries.remove(name) != null;
         }
     }
@@ -2217,8 +2320,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Return a unique key for a given class / name. The class argument can be null.
      */
     protected static Object getQueryKey(Class<?> cls, String name) {
-        if (cls == null)
+        if (cls == null) {
             return name;
+        }
         QueryKey key = new QueryKey();
         key.clsName = cls.getName();
         key.name = name;
@@ -2303,15 +2407,17 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private SequenceMetaData getSequenceMetaDataInternal(String name, ClassLoader envLoader, boolean mustExist) {
-            SequenceMetaData meta = getSequenceMetaDataInternal(name, envLoader);
-            if (meta == null && SequenceMetaData.NAME_SYSTEM.equals(name)) {
-                if (_sysSeq == null)
-                    _sysSeq = newSequenceMetaData(name);
-                return _sysSeq;
+        SequenceMetaData meta = getSequenceMetaDataInternal(name, envLoader);
+        if (meta == null && SequenceMetaData.NAME_SYSTEM.equals(name)) {
+            if (_sysSeq == null) {
+                _sysSeq = newSequenceMetaData(name);
             }
-            if (meta == null && mustExist)
-                throw new MetaDataException(_loc.get("no-named-sequence", name));
-            return meta;
+            return _sysSeq;
+        }
+        if (meta == null && mustExist) {
+            throw new MetaDataException(_loc.get("no-named-sequence", name));
+        }
+        return meta;
     }
 
     /**
@@ -2323,16 +2429,18 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         MetaDataException e = null;
         try {
             SequenceMetaData seq = getSequenceMetaData(name, context.getEnvClassLoader(), mustExist);
-            if (seq != null)
+            if (seq != null) {
                 return seq;
+            }
         } catch (MetaDataException mde) {
             e = mde;
         }
 
         // if given name already fully qualified, give up
         if (name.indexOf('.') != -1) {
-            if (e != null)
+            if (e != null) {
                 throw e;
+            }
             return null;
         }
 
@@ -2342,8 +2450,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
             return getSequenceMetaData(name, context.getEnvClassLoader(), mustExist);
         } catch (MetaDataException mde) {
             // throw original exception
-            if (e != null)
+            if (e != null) {
                 throw e;
+            }
             throw mde;
         }
     }
@@ -2352,8 +2461,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Return sequence metadata for the given name and classloader.
      */
     private SequenceMetaData getSequenceMetaDataInternal(String name, ClassLoader envLoader) {
-        if (name == null)
+        if (name == null) {
             return null;
+        }
 
         // check cache
         SequenceMetaData meta = _seqs.get(name);
@@ -2445,8 +2555,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Remove the given sequence metadata from the repository.
      */
     public boolean removeSequenceMetaData(SequenceMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return false;
+        }
         if (_locking) {
             synchronized (this) {
                 return _seqs.remove(meta.getName()) != null;
@@ -2460,8 +2571,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Remove sequence metadata for the name if in the repository.
      */
     public boolean removeSequenceMetaData(String name) {
-        if (name == null)
+        if (name == null) {
             return false;
+        }
         if (_locking) {
             synchronized (this) {
                 return _seqs.remove(name) != null;
@@ -2573,7 +2685,7 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     private void closeInternal() {
-            SequenceMetaData[] smds = getSequenceMetaDatas();
+        SequenceMetaData[] smds = getSequenceMetaDatas();
         for (SequenceMetaData smd : smds) {
             smd.close();
         }
@@ -2584,7 +2696,6 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * Query key struct.
      */
     private static class QueryKey implements Serializable {
-
 
         private static final long serialVersionUID = 1L;
         public String clsName;
@@ -2599,10 +2710,12 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
 
         @Override
         public boolean equals(Object obj) {
-            if (obj == this)
+            if (obj == this) {
                 return true;
-            if (!(obj instanceof QueryKey qk))
+            }
+            if (!(obj instanceof QueryKey qk)) {
                 return false;
+            }
 
             return Objects.equals(clsName, qk.clsName) && Objects.equals(name, qk.name);
         }
@@ -2629,8 +2742,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
         }
         // check if cached before
         XMLMetaData xmlmeta = _xmlmetas.get(cls);
-        if (xmlmeta != null)
+        if (xmlmeta != null) {
             return xmlmeta;
+        }
 
         // load JAXB XML metadata
         _factory.loadXMLMetaData(cls);
@@ -2648,11 +2762,11 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      */
     public XMLClassMetaData addXMLClassMetaData(Class<?> type) {
         XMLClassMetaData meta = newXMLClassMetaData(type);
-        if(_locking){
-            synchronized(this){
+        if (_locking) {
+            synchronized (this) {
                 _xmlmetas.put(type, meta);
             }
-        }else{
+        } else {
             _xmlmetas.put(type, meta);
         }
         return meta;
@@ -2684,8 +2798,9 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
     }
 
     public static boolean needsPreload(OpenJPAConfiguration conf) {
-        if (conf == null)
+        if (conf == null) {
             return false;
+        }
         Options o = Configurations.parseProperties(Configurations.getProperties(conf.getMetaDataRepository()));
         return o.getBooleanProperty(PRELOAD_STR) || o.getBooleanProperty(PRELOAD_STR.toLowerCase(Locale.ROOT));
     }
@@ -2733,13 +2848,14 @@ public class MetaDataRepository implements PCRegistry.RegisterClassListener, Con
      * @param entityAttributeType the Java type that the converter handles
      * @param converterClass the converter class
      */
-    public void addAutoApplyConverter(Class<?> entityAttributeType,
-        Class<?> converterClass) {
+    public void addAutoApplyConverter(Class<?> entityAttributeType, Class<?> converterClass) {
         Class<?> previous = _autoApplyConverters.put(entityAttributeType, converterClass);
-        if (previous != null && previous != converterClass
-            && _log != null && _log.isWarnEnabled()) {
-            _log.warn(_loc.get("auto-apply-converter-replaced", entityAttributeType.getName(),
-                previous.getName(), converterClass.getName()));
+        if (previous != null && previous != converterClass && _log != null && _log.isWarnEnabled()) {
+            _log.warn(_loc.get(
+                    "auto-apply-converter-replaced",
+                    entityAttributeType.getName(),
+                    previous.getName(),
+                    converterClass.getName()));
         }
     }
 

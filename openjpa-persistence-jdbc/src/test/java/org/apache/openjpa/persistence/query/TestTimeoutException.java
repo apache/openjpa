@@ -52,8 +52,9 @@ public class TestTimeoutException extends SingleEMFTestCase {
     @Override
     protected boolean isSupported(DBDictionary dict) {
         // Disable tests for any DB that has supportsSelectForUpdate==false, like HSQLDictionary
-        return dict.supportsSelectForUpdate && dict.supportsQueryTimeout &&
-            !(dict instanceof SolidDBDictionary || dict instanceof OracleDictionary);
+        return dict.supportsSelectForUpdate
+                && dict.supportsQueryTimeout
+                && !(dict instanceof SolidDBDictionary || dict instanceof OracleDictionary);
     }
 
     @BeforeEach
@@ -63,9 +64,10 @@ public class TestTimeoutException extends SingleEMFTestCase {
 
     @Test
     void queryTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntities() {
-        if (getLog().isTraceEnabled())
-            getLog().trace("***** Entered TestTimeoutException." +
-                "testQueryTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntities()");
+        if (getLog().isTraceEnabled()) {
+            getLog().trace("***** Entered TestTimeoutException."
+                    + "testQueryTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntities()");
+        }
         EntityManager em1 = emf.createEntityManager();
         EntityManager em2 = emf.createEntityManager();
         assertNotSame(em1, em2);
@@ -87,8 +89,7 @@ public class TestTimeoutException extends SingleEMFTestCase {
         } catch (Throwable t) {
             assertError(t, QueryTimeoutException.class);
             assertTrue(em2.getTransaction().isActive());
-        }
-        finally {
+        } finally {
             em1.getTransaction().rollback();
             em1.close();
             em2.getTransaction().rollback();
@@ -98,9 +99,10 @@ public class TestTimeoutException extends SingleEMFTestCase {
 
     @Test
     void lockTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntitiesOption() {
-        if (getLog().isTraceEnabled())
-            getLog().trace("***** Entered TestTimeoutException." +
-                "testLockTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntitiesOption()");
+        if (getLog().isTraceEnabled()) {
+            getLog().trace("***** Entered TestTimeoutException."
+                    + "testLockTimeOutExceptionWhileQueryingWithLocksOnAlreadyLockedEntitiesOption()");
+        }
         EntityManager em1 = emf.createEntityManager();
         EntityManager em2 = emf.createEntityManager();
         assertNotSame(em1, em2);
@@ -114,13 +116,16 @@ public class TestTimeoutException extends SingleEMFTestCase {
         em2.getTransaction().begin();
         Timeout timeout = Timeout.milliseconds(1000);
         try {
-            em2.find(entityClass, emf.getPersistenceUnitUtil().getIdentifier(entity), LockModeType.PESSIMISTIC_WRITE, timeout);
+            em2.find(
+                    entityClass,
+                    emf.getPersistenceUnitUtil().getIdentifier(entity),
+                    LockModeType.PESSIMISTIC_WRITE,
+                    timeout);
             fail("Expected " + LockTimeoutException.class.getName());
         } catch (Throwable t) {
             assertError(t, LockTimeoutException.class);
             assertTrue(em2.getTransaction().isActive());
-        }
-        finally {
+        } finally {
             em1.getTransaction().rollback();
             em1.close();
             em2.getTransaction().rollback();
@@ -130,9 +135,10 @@ public class TestTimeoutException extends SingleEMFTestCase {
 
     @Test
     void lockTimeOutExceptionWhileLockingAlreadyLockedEntities() {
-        if (getLog().isTraceEnabled())
-            getLog().trace("***** Entered TestTimeoutException." +
-                "testLockTimeOutExceptionWhileLockingAlreadyLockedEntities()");
+        if (getLog().isTraceEnabled()) {
+            getLog().trace("***** Entered TestTimeoutException."
+                    + "testLockTimeOutExceptionWhileLockingAlreadyLockedEntities()");
+        }
         EntityManager em1 = emf.createEntityManager();
         final EntityManager em2 = emf.createEntityManager();
         assertNotSame(em1, em2);
@@ -147,13 +153,13 @@ public class TestTimeoutException extends SingleEMFTestCase {
         final Object entity2 = em2.find(entityClass, oid);
         final long timeout = 1000;
         try {
-            Map<String,Object> hint = new HashMap<>();
+            Map<String, Object> hint = new HashMap<>();
             hint.put("jakarta.persistence.lock.timeout", timeout);
             em2.lock(entity2, LockModeType.PESSIMISTIC_WRITE, hint);
             fail("Expected " + PessimisticLockException.class.getName());
         } catch (Throwable t) {
-           assertError(t, PessimisticLockException.class);
-           assertTrue(em2.getTransaction().isActive());
+            assertError(t, PessimisticLockException.class);
+            assertTrue(em2.getTransaction().isActive());
         } finally {
             em1.getTransaction().rollback();
             em1.close();
@@ -165,9 +171,10 @@ public class TestTimeoutException extends SingleEMFTestCase {
     @Test
     void queryTimeOutExceptionWhileFindWithLocksOnAlreadyLockedEntities() {
         final int timeout = 1000;
-        if (getLog().isTraceEnabled())
-            getLog().trace("***** Entered TestTimeoutException." +
-                "testQueryTimeOutExceptionWhileFindWithLocksOnAlreadyLockedEntities()");
+        if (getLog().isTraceEnabled()) {
+            getLog().trace("***** Entered TestTimeoutException."
+                    + "testQueryTimeOutExceptionWhileFindWithLocksOnAlreadyLockedEntities()");
+        }
         EntityManager em1 = emf.createEntityManager();
         EntityManager em2 = emf.createEntityManager();
         assertNotSame(em1, em2);
@@ -180,9 +187,9 @@ public class TestTimeoutException extends SingleEMFTestCase {
 
         em2.getTransaction().begin();
         try {
-            Map<String,Object> hint = new HashMap<>();
+            Map<String, Object> hint = new HashMap<>();
             hint.put("jakarta.persistence.lock.timeout", timeout);
-            //em2.setProperty("jakarta.persistence.lock.timeout", timeout);
+            // em2.setProperty("jakarta.persistence.lock.timeout", timeout);
 
             em2.find(entityClass, oid, LockModeType.PESSIMISTIC_WRITE, hint);
             fail("Expected " + LockTimeoutException.class.getName());
@@ -207,7 +214,6 @@ public class TestTimeoutException extends SingleEMFTestCase {
         return id;
     }
 
-
     /**
      * Assert that an exception of proper type has been thrown.
      * Also checks that that the exception has populated the failed object.
@@ -217,7 +223,7 @@ public class TestTimeoutException extends SingleEMFTestCase {
     void assertError(Throwable actual, Class<? extends Throwable> expected) {
         if (!expected.isAssignableFrom(actual.getClass())) {
             getLog().error("TestTimeoutException.assertError() - unexpected exception type", actual);
-            //actual.printStackTrace();
+            // actual.printStackTrace();
             print(actual, 0);
             fail(actual.getClass().getName() + " was raised but expected " + expected.getName());
         }
@@ -245,18 +251,21 @@ public class TestTimeoutException extends SingleEMFTestCase {
     }
 
     void print(Throwable t, int tab) {
-        if (t == null) return;
+        if (t == null) {
+            return;
+        }
         StringBuilder str = new StringBuilder(80);
-        for (int i=0; i<tab*4;i++)
+        for (int i = 0; i < tab * 4; i++) {
             str.append(" ");
-        String sqlState = (t instanceof SQLException) ?
-            "(SQLState=" + ((SQLException)t).getSQLState() + ":"
-                + t.getMessage() + ")" : "";
+        }
+        String sqlState = (t instanceof SQLException)
+                ? "(SQLState=" + ((SQLException) t).getSQLState() + ":" + t.getMessage() + ")"
+                : "";
         str.append(t.getClass().getName() + sqlState);
         getLog().error(str);
-        if (t.getCause() == t)
+        if (t.getCause() == t) {
             return;
-        print(t.getCause(), tab+1);
+        }
+        print(t.getCause(), tab + 1);
     }
-
 }

@@ -39,26 +39,25 @@ import org.apache.openjpa.persistence.jdbc.common.apps.BuildSchemaPC;
 import org.apache.regexp.REUtil;
 import org.junit.jupiter.api.Test;
 
-
 class TestBuildSchema extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @Test
-    void schema()
-        throws Exception {
+    void schema() throws Exception {
         StringWriter out = new StringWriter();
 
-        MappingTool tool = new MappingTool((JDBCConfiguration)
-            getConfiguration(), MappingTool.ACTION_BUILD_SCHEMA, false);
-        tool.setMappingWriter(new StringWriter());    // throw away
+        MappingTool tool =
+                new MappingTool((JDBCConfiguration) getConfiguration(), MappingTool.ACTION_BUILD_SCHEMA, false);
+        tool.setMappingWriter(new StringWriter()); // throw away
         tool.setSchemaWriter(out);
         tool.run(BuildSchemaPC.class);
         tool.record();
 
-        BufferedReader in = new BufferedReader(new InputStreamReader
-            (getClass().getResourceAsStream("TestBuildSchema-schema.rsrc")));
+        BufferedReader in = new BufferedReader(
+                new InputStreamReader(getClass().getResourceAsStream("TestBuildSchema-schema.rsrc")));
         StringBuilder buf = new StringBuilder();
-        for (int ch; (ch = in.read()) != -1;)
+        for (int ch; (ch = in.read()) != -1; ) {
             buf.append((char) ch);
+        }
         in.close();
 
         // the <schema> sometimes has a name (depending on whether the database
@@ -66,16 +65,13 @@ class TestBuildSchema extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDB
         // <scheme name="something">, then replace it with <schema> so
         // the match is successful.
         String schema = out.toString();
-        schema = REUtil.createRE
-            ("<schema name=\"*\">").subst(schema, "<schema>");
+        schema = REUtil.createRE("<schema name=\"*\">").subst(schema, "<schema>");
 
         // convert CRLF to CR so we pass on Windows
-        assertEquals(fixNewline(buf.toString()).trim(),
-            fixNewline(schema).trim());
+        assertEquals(fixNewline(buf.toString()).trim(), fixNewline(schema).trim());
     }
 
     private String fixNewline(String str) {
         return str.replaceAll("\r\n", "\n");
     }
-
 }

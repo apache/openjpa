@@ -21,8 +21,10 @@ package org.apache.openjpa.persistence.models.company;
 public interface IPartTimeEmployee extends IEmployee {
 
     void setWage(float wage);
+
     float getWage();
 
     void setWeeklyHours(int weeklyHours);
+
     int getWeeklyHours();
 }

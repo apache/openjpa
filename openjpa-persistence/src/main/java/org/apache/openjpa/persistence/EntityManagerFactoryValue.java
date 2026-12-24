@@ -29,8 +29,7 @@ import org.apache.openjpa.lib.conf.PluginValue;
  *
  * @since 0.4.1
  */
-public class EntityManagerFactoryValue
-    extends PluginValue {
+public class EntityManagerFactoryValue extends PluginValue {
 
     /**
      * Configuration property key.
@@ -47,10 +46,11 @@ public class EntityManagerFactoryValue
     public static OpenJPAEntityManagerFactory newFactory(BrokerFactory bf) {
         OpenJPAConfiguration conf = bf.getConfiguration();
         PluginValue val = (PluginValue) conf.getValue(KEY);
-        if (val == null)
+        if (val == null) {
             return null;
-        EntityManagerFactoryImpl emf = (EntityManagerFactoryImpl) val.
-            instantiate(EntityManagerFactoryImpl.class, conf, true);
+        }
+        EntityManagerFactoryImpl emf =
+                (EntityManagerFactoryImpl) val.instantiate(EntityManagerFactoryImpl.class, conf, true);
         emf.setBrokerFactory(bf);
         return emf;
     }

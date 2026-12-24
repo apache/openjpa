@@ -49,9 +49,8 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterStringClassMatch() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name", AllFieldTypes.class);
         Parameter<String> p = q.getParameter("name", String.class);
         assertNotNull(p);
         assertEquals("name", p.getName());
@@ -65,9 +64,8 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterStringClassMismatch() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name", AllFieldTypes.class);
         try {
             q.getParameter("name", List.class);
             fail("Expected IllegalArgumentException for type mismatch");
@@ -83,8 +81,7 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterIntClassMatch() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = ?1");
+        Query q = em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = ?1");
         q.setParameter(1, "test");
         Parameter<String> p = q.getParameter(1, String.class);
         assertNotNull(p);
@@ -98,8 +95,7 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterIntClassMismatch() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = ?1");
+        Query q = em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = ?1");
         q.setParameter(1, "test");
         try {
             q.getParameter(1, List.class);
@@ -117,9 +113,8 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterValueParameterUnbound() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name", AllFieldTypes.class);
         Parameter<?> p = q.getParameter("name");
         try {
             q.getParameterValue(p);
@@ -137,9 +132,8 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void getParameterValueStringUnbound() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name", AllFieldTypes.class);
         try {
             q.getParameterValue("name");
             fail("Expected IllegalStateException for unbound parameter");
@@ -156,12 +150,10 @@ class TestQueryParameterAPI extends SingleEMFTestCase {
     @Test
     void setParameterFromDifferentQuery() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<AllFieldTypes> q1 = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name1",
-            AllFieldTypes.class);
-        TypedQuery<AllFieldTypes> q2 = em.createQuery(
-            "SELECT o FROM AllFieldTypes o WHERE o.stringField = :name2",
-            AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q1 =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name1", AllFieldTypes.class);
+        TypedQuery<AllFieldTypes> q2 =
+                em.createQuery("SELECT o FROM AllFieldTypes o WHERE o.stringField = :name2", AllFieldTypes.class);
         // Get parameter from q2
         @SuppressWarnings("unchecked")
         Parameter<String> p2 = (Parameter<String>) q2.getParameter("name2");

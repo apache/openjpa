@@ -34,8 +34,7 @@ import java.util.zip.ZipFile;
  *
  * @author Abe White
  */
-public class ZipFileMetaDataIterator
-    implements MetaDataIterator, MetaDataFilter.Resource {
+public class ZipFileMetaDataIterator implements MetaDataIterator, MetaDataFilter.Resource {
 
     private final ZipFile _file;
     private final MetaDataFilter _filter;
@@ -46,8 +45,7 @@ public class ZipFileMetaDataIterator
     /**
      * Constructor; supply zip/jar URL and optional file filter.
      */
-    public ZipFileMetaDataIterator(URL url, MetaDataFilter filter)
-        throws IOException {
+    public ZipFileMetaDataIterator(URL url, MetaDataFilter filter) throws IOException {
         if (url == null) {
             _file = null;
         } else {
@@ -70,22 +68,25 @@ public class ZipFileMetaDataIterator
 
     @Override
     public boolean hasNext() throws IOException {
-        if (_entries == null)
+        if (_entries == null) {
             return false;
+        }
 
         // search for next metadata file
         while (_entry == null && _entries.hasMoreElements()) {
             _entry = _entries.nextElement();
-            if (_filter != null && !_filter.matches(this))
+            if (_filter != null && !_filter.matches(this)) {
                 _entry = null;
+            }
         }
         return _entry != null;
     }
 
     @Override
     public String next() throws IOException {
-        if (!hasNext())
+        if (!hasNext()) {
             throw new NoSuchElementException();
+        }
         String ret = _entry.getName();
         _last = _entry;
         _entry = null;
@@ -94,23 +95,26 @@ public class ZipFileMetaDataIterator
 
     @Override
     public InputStream getInputStream() throws IOException {
-        if (_last == null)
+        if (_last == null) {
             throw new IllegalStateException();
+        }
         return _file.getInputStream(_last);
     }
 
     @Override
     public File getFile() {
-        if (_last == null)
+        if (_last == null) {
             throw new IllegalStateException();
+        }
         return null;
     }
 
     @Override
     public void close() {
         try {
-           if (_file != null)
-               _file.close();
+            if (_file != null) {
+                _file.close();
+            }
         } catch (IOException ioe) {
         }
     }
@@ -127,22 +131,22 @@ public class ZipFileMetaDataIterator
     @Override
     public byte[] getContent() throws IOException {
         long size = _entry.getSize();
-        if (size == 0)
+        if (size == 0) {
             return new byte[0];
+        }
 
         InputStream in = _file.getInputStream(_entry);
         byte[] content;
         if (size < 0) {
             ByteArrayOutputStream bout = new ByteArrayOutputStream();
             byte[] buf = new byte[1024];
-            for (int r; (r = in.read(buf)) != -1; bout.write(buf, 0, r)) ;
+            for (int r; (r = in.read(buf)) != -1; bout.write(buf, 0, r)) {}
             content = bout.toByteArray();
         } else {
             content = new byte[(int) size];
             int offset = 0;
             int read;
-            while (offset < size &&
-                (read = in.read(content, offset, (int) size - offset)) != -1) {
+            while (offset < size && (read = in.read(content, offset, (int) size - offset)) != -1) {
                 offset += read;
             }
         }
@@ -150,4 +154,3 @@ public class ZipFileMetaDataIterator
         return content;
     }
 }
-

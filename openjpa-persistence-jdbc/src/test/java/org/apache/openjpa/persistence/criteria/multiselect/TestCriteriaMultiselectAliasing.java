@@ -39,7 +39,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class TestCriteriaMultiselectAliasing extends SQLListenerTestCase {
-	private static final Logger logger = Logger.getLogger(TestCriteriaMultiselectAliasing.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestCriteriaMultiselectAliasing.class.getCanonicalName());
 
     CriteriaQuery<Tuple> critQuery;
     String critQueryString;
@@ -55,10 +55,13 @@ public class TestCriteriaMultiselectAliasing extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(DimDay.class, FactWorkAssignment.class
-            ,"openjpa.Log","SQL=TRACE,Tests=TRACE", "openjpa.ConnectionFactoryProperties",
-            "PrintParameters=true, PrettyPrint=true, PrettyPrintLineLength=72"
-            );
+        super.setUp(
+                DimDay.class,
+                FactWorkAssignment.class,
+                "openjpa.Log",
+                "SQL=TRACE,Tests=TRACE",
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true, PrettyPrint=true, PrettyPrintLineLength=72");
 
         critQuery = createCriteriaBuilder();
         critQueryString = critQuery.toString();
@@ -67,13 +70,11 @@ public class TestCriteriaMultiselectAliasing extends SQLListenerTestCase {
 
     @Test
     void test() {
-        if ("true".equals(doCB)){
+        if ("true".equals(doCB)) {
             this.ttestCriteriaQuery();
-        }
-        else{
+        } else {
             this.ttestGeneratedCriteriaQueryString();
         }
-
     }
     /**
      * This method produce wrong query like (note the extra T_DIM_DAY t3):
@@ -111,63 +112,64 @@ public class TestCriteriaMultiselectAliasing extends SQLListenerTestCase {
      *   T_FACT_WORK_ASGNMT t2 WHERE (t2.CLNT_OBJ_ID = ? AND
      *   t1.MNTH_STRT_DAY_KY = ?)))
      */
-    public void ttestGeneratedCriteriaQueryString(){
-        if (!"true".equals(doCB)){
-        EntityManager em = emf.createEntityManager();
-        logger.fine("NOT doing CB");
-        resetSQL();
-        em.createQuery(critQueryString).getResultList();
-        assertNotSQL(".*T_DIM_DAY t3.*");
-        assertSQL(".*T_DIM_DAY t1.*");
-        em.close();
+    public void ttestGeneratedCriteriaQueryString() {
+        if (!"true".equals(doCB)) {
+            EntityManager em = emf.createEntityManager();
+            logger.fine("NOT doing CB");
+            resetSQL();
+            em.createQuery(critQueryString).getResultList();
+            assertNotSQL(".*T_DIM_DAY t3.*");
+            assertSQL(".*T_DIM_DAY t1.*");
+            em.close();
         }
     }
 
-    public CriteriaQuery<Tuple> createCriteriaBuilder(){
-            EntityManager em = emf.createEntityManager();
+    public CriteriaQuery<Tuple> createCriteriaBuilder() {
+        EntityManager em = emf.createEntityManager();
 
-            List<Predicate> predicates = new ArrayList<>();
-            CriteriaBuilder cb = em.getCriteriaBuilder();
-            CriteriaQuery<Tuple> cq = cb.createTupleQuery();
-            Root<DimDay> day = cq.from(DimDay.class);
+        List<Predicate> predicates = new ArrayList<>();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Tuple> cq = cb.createTupleQuery();
+        Root<DimDay> day = cq.from(DimDay.class);
 
-            Root<FactWorkAssignment> wa =  cq.from(FactWorkAssignment.class);
+        Root<FactWorkAssignment> wa = cq.from(FactWorkAssignment.class);
 
-            predicates.add(cb.equal(wa.get(FactWorkAssignment_.orgOID), "dummy1"));
-            predicates.add(cb.equal(day.get(DimDay_.roll13MonthInd), 1));
+        predicates.add(cb.equal(wa.get(FactWorkAssignment_.orgOID), "dummy1"));
+        predicates.add(cb.equal(day.get(DimDay_.roll13MonthInd), 1));
 
-            Subquery<String> subQuery = cq.subquery(String.class);
+        Subquery<String> subQuery = cq.subquery(String.class);
 
-            Root<FactWorkAssignment> wa1 = subQuery.from(FactWorkAssignment.class);
+        Root<FactWorkAssignment> wa1 = subQuery.from(FactWorkAssignment.class);
 
-            subQuery.select(wa1.get(FactWorkAssignment_.personObjId));
-            List<Predicate> subQueryPredicates = new ArrayList<>();
-            subQueryPredicates.add(cb.equal(wa1.get(FactWorkAssignment_.orgOID), "dummy1"));
+        subQuery.select(wa1.get(FactWorkAssignment_.personObjId));
+        List<Predicate> subQueryPredicates = new ArrayList<>();
+        subQueryPredicates.add(cb.equal(wa1.get(FactWorkAssignment_.orgOID), "dummy1"));
 
-            //Removing this seem to "fix" the issue....I think the fact that we use 'day' from
-            //the 'outer' query has an affect....is it OK to use 'day' from the outer query??   I'm
-            //assuming so since 'testGeneratedCriteriaQueryString' generates the expected SQL.
-//            subQueryPredicates.add(cb.greaterThanOrEqualTo(day.get(DimDay_.monthStrtDate), new Long(20150201L)));
-            subQueryPredicates.add(cb.equal(day.get(DimDay_.monthStrtDate), 20150201L));
+        // Removing this seem to "fix" the issue....I think the fact that we use 'day' from
+        // the 'outer' query has an affect....is it OK to use 'day' from the outer query??   I'm
+        // assuming so since 'testGeneratedCriteriaQueryString' generates the expected SQL.
+        //            subQueryPredicates.add(cb.greaterThanOrEqualTo(day.get(DimDay_.monthStrtDate), new
+        // Long(20150201L)));
+        subQueryPredicates.add(cb.equal(day.get(DimDay_.monthStrtDate), 20150201L));
 
-            //Doing this places the 'T_DIM_DAY t3' in the 'inner'/sub query.  Is this the proper solution??  Or just a
-            //hacky work around?
-            //Root<DimDay> day2 =  subQuery.from(DimDay.class);
-            //subQueryPredicates.add(cb.greaterThanOrEqualTo(day2.get(DimDay_.monthStrtDate), new Long(20150201L)));
+        // Doing this places the 'T_DIM_DAY t3' in the 'inner'/sub query.  Is this the proper solution??  Or just a
+        // hacky work around?
+        // Root<DimDay> day2 =  subQuery.from(DimDay.class);
+        // subQueryPredicates.add(cb.greaterThanOrEqualTo(day2.get(DimDay_.monthStrtDate), new Long(20150201L)));
 
-            subQuery.where(subQueryPredicates.toArray(new Predicate[] {}));
+        subQuery.where(subQueryPredicates.toArray(new Predicate[] {}));
 
-            Predicate predicate = wa.get(FactWorkAssignment_.personObjId).in(subQuery);
+        Predicate predicate = wa.get(FactWorkAssignment_.personObjId).in(subQuery);
 
-            predicates.add(predicate);
+        predicates.add(predicate);
 
-            List<Selection<?>> selections = new ArrayList<>();
+        List<Selection<?>> selections = new ArrayList<>();
 
-            Expression<Integer> expHC = wa.get(FactWorkAssignment_.employeeCount);
-            selections.add(expHC);
+        Expression<Integer> expHC = wa.get(FactWorkAssignment_.employeeCount);
+        selections.add(expHC);
 
-            cq.multiselect(selections).where(predicates.toArray(new Predicate[] {}));
+        cq.multiselect(selections).where(predicates.toArray(new Predicate[] {}));
 
-            return cq;
-        }
+        return cq;
+    }
 }

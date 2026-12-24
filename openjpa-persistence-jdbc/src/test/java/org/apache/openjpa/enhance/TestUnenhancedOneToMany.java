@@ -39,10 +39,8 @@ class TestUnenhancedOneToMany extends SingleEMTestCase {
 
     @Test
     void oneToMany() throws Exception {
-        assertFalse(PersistenceCapable.class.isAssignableFrom(
-            UnenhancedOne.class));
-        assertFalse(PersistenceCapable.class.isAssignableFrom(
-            UnenhancedMany.class));
+        assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedOne.class));
+        assertFalse(PersistenceCapable.class.isAssignableFrom(UnenhancedMany.class));
 
         em.getTransaction().begin();
 

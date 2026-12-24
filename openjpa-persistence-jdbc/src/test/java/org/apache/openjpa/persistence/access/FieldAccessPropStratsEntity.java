@@ -96,7 +96,7 @@ public class FieldAccessPropStratsEntity {
         ver = version;
     }
 
-    @ManyToOne(cascade=CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
     @Access(AccessType.PROPERTY)
     public PropAccess getManyToOne() {
         return m2one;
@@ -106,7 +106,7 @@ public class FieldAccessPropStratsEntity {
         m2one = pa;
     }
 
-    @OneToMany(cascade=CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
     @Access(AccessType.PROPERTY)
     public Collection<FieldAccess> getOneToMany() {
         return one2m;
@@ -116,7 +116,7 @@ public class FieldAccessPropStratsEntity {
         one2m = c;
     }
 
-    @OneToOne(cascade=CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     @Access(AccessType.PROPERTY)
     public PropAccess getOneToOne() {
         return one2one;
@@ -126,7 +126,7 @@ public class FieldAccessPropStratsEntity {
         one2one = pa;
     }
 
-    @ManyToMany(cascade=CascadeType.ALL)
+    @ManyToMany(cascade = CascadeType.ALL)
     @Access(AccessType.PROPERTY)
     public Collection<PropAccess> getManyToMany() {
         return m2m;

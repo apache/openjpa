@@ -25,8 +25,7 @@ import org.apache.openjpa.kernel.PCData;
  *
  * @author Patrick Linskey
  */
-public interface DataCachePCData
-    extends PCData {
+public interface DataCachePCData extends PCData {
 
     /**
      * Whether this data is timed out.

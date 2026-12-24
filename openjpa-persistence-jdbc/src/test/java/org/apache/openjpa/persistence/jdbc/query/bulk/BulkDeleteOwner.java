@@ -49,24 +49,22 @@ public class BulkDeleteOwner {
     private String name;
 
     @ElementCollection
-    @CollectionTable(name = "BULK_OWNER_NICKNAMES",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "BULK_OWNER_NICKNAMES", joinColumns = @JoinColumn(name = "OWNER_ID"))
     private Set<String> nicknames = new HashSet<>();
 
     @OneToMany
-    @JoinTable(name = "BULK_OWNER_ITEMS",
-        joinColumns = @JoinColumn(name = "OWNER_ID"),
-        inverseJoinColumns = @JoinColumn(name = "ITEM_ID"))
+    @JoinTable(
+            name = "BULK_OWNER_ITEMS",
+            joinColumns = @JoinColumn(name = "OWNER_ID"),
+            inverseJoinColumns = @JoinColumn(name = "ITEM_ID"))
     private Set<BulkDeleteItem> items = new HashSet<>();
 
     @ElementCollection
-    @CollectionTable(name = "BULK_OWNER_ADDRESSES",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "BULK_OWNER_ADDRESSES", joinColumns = @JoinColumn(name = "OWNER_ID"))
     private List<BulkDeleteAddress> addresses = new ArrayList<>();
 
     @ElementCollection
-    @CollectionTable(name = "BULK_OWNER_ALIASES",
-        joinColumns = @JoinColumn(name = "OWNER_ID"))
+    @CollectionTable(name = "BULK_OWNER_ALIASES", joinColumns = @JoinColumn(name = "OWNER_ID"))
     @MapKeyColumn(name = "ALIAS")
     private Map<String, BulkDeleteAddress> aliases = new HashMap<>();
 

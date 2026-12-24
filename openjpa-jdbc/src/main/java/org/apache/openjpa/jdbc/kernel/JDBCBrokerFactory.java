@@ -59,8 +59,7 @@ import org.apache.openjpa.util.UserException;
 public class JDBCBrokerFactory extends AbstractBrokerFactory {
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (JDBCBrokerFactory.class);
+    private static final Localizer _loc = Localizer.forPackage(JDBCBrokerFactory.class);
 
     /**
      * The mapping tool action that validates the schema against the mappings
@@ -88,8 +87,9 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         Map<String, Object> props = cp.getProperties();
         Object key = toPoolKey(props);
         JDBCBrokerFactory factory = (JDBCBrokerFactory) getPooledFactoryForKey(key);
-        if (factory != null)
+        if (factory != null) {
             return factory;
+        }
 
         // The creation of all BrokerFactories should be driven through Bootstrap.
         factory = (JDBCBrokerFactory) Bootstrap.newBrokerFactory(cp, loader);
@@ -106,9 +106,9 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     }
 
     @Override
-    public Map<String,Object> getProperties() {
+    public Map<String, Object> getProperties() {
         // add platform property
-        Map<String,Object> props = super.getProperties();
+        Map<String, Object> props = super.getProperties();
         String db = "Unknown";
         try {
             JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
@@ -135,8 +135,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         if (scriptsAction != 0
                 || conf.getCreateScriptTargetWriter() != null
                 || conf.getDropScriptTargetWriter() != null) {
-            synchronizeMappings(Thread.currentThread().getContextClassLoader(),
-                conf);
+            synchronizeMappings(Thread.currentThread().getContextClassLoader(), conf);
             _synchronizedMappings = true;
         }
     }
@@ -184,17 +183,21 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     @Override
     public void createPersistenceStructure(boolean createSchemas) {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        String baseAction = createSchemas ? "createDB, add": MappingTool.ACTION_ADD;
-        synchronizeMappings(schemaManagementClassLoader(), conf,
-            String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
+        String baseAction = createSchemas ? "createDB, add" : MappingTool.ACTION_ADD;
+        synchronizeMappings(
+                schemaManagementClassLoader(),
+                conf,
+                String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
     }
 
     @Override
     public void dropPersistenceStructure(boolean dropSchemas) {
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        String baseAction = dropSchemas ? "drop, dropDB": MappingTool.ACTION_DROP;
-        synchronizeMappings(schemaManagementClassLoader(), conf,
-            String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
+        String baseAction = dropSchemas ? "drop, dropDB" : MappingTool.ACTION_DROP;
+        synchronizeMappings(
+                schemaManagementClassLoader(),
+                conf,
+                String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
     }
 
     @Override
@@ -211,8 +214,10 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         if (conf.getLoadScriptSource() != null) {
             baseAction = appendAction(baseAction, MappingTool.ACTION_SCRIPT_LOAD);
         }
-        synchronizeMappings(schemaManagementClassLoader(), conf,
-            String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
+        synchronizeMappings(
+                schemaManagementClassLoader(),
+                conf,
+                String.format("buildSchema(ForeignKeys=true,schemaAction='%s')", baseAction));
     }
 
     protected boolean synchronizeMappings(ClassLoader loader, JDBCConfiguration conf) {
@@ -237,19 +242,20 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
      * Synchronize the mappings of the classes listed in the configuration.
      */
     protected boolean synchronizeMappings(ClassLoader loader, JDBCConfiguration conf, String action) {
-        if (StringUtil.isEmpty(action))
+        if (StringUtil.isEmpty(action)) {
             return false;
+        }
 
         MappingRepository repo = conf.getMappingRepositoryInstance();
         Collection<Class<?>> classes = repo.loadPersistentTypes(false, loader);
-        if (classes.isEmpty())
+        if (classes.isEmpty()) {
             return false;
+        }
 
         String props = Configurations.getProperties(action);
         action = Configurations.getClassName(action);
         MappingTool tool = new MappingTool(conf, action, false, loader);
-        Configurations.configureInstance(tool, conf, props,
-            "SynchronizeMappings");
+        Configurations.configureInstance(tool, conf, props, "SynchronizeMappings");
 
         // Check for ExcludeTypes to skip specific entity classes during
         // schema synchronization. Supports both the parenthesized form
@@ -269,8 +275,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
             try {
                 tool.run(cls);
             } catch (IllegalArgumentException iae) {
-                throw new UserException(_loc.get("bad-synch-mappings",
-                    action, Arrays.asList(MappingTool.ACTIONS)));
+                throw new UserException(_loc.get("bad-synch-mappings", action, Arrays.asList(MappingTool.ACTIONS)));
             } catch (MetaDataException mde) {
                 // non-entity classes (DTOs, listeners, ID classes) may be
                 // listed in persistence.xml <class> elements; skip them
@@ -281,8 +286,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
                     throw mde;
                 }
                 // see MetamodelImpl for why such a class is skipped
-                conf.getLog("openjpa.jdbc.Schema").warn(
-                    _loc.get("skip-unmanaged-class", cls.getName()));
+                conf.getLog("openjpa.jdbc.Schema").warn(_loc.get("skip-unmanaged-class", cls.getName()));
             }
         }
         tool.record();
@@ -299,8 +303,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
         // properties. EMFs without schema gen (plain buildSchema) must
         // preserve tracking from prior generateSchema() calls.
         int databaseAction = conf.getDatabaseActionConstant();
-        if ((databaseAction != 0 && databaseAction != VALIDATE)
-                || conf.getScriptsActionConstant() != 0) {
+        if ((databaseAction != 0 && databaseAction != VALIDATE) || conf.getScriptsActionConstant() != 0) {
             SchemaTool.clearDroppedTables(conf);
         }
         String actions = "";
@@ -324,8 +327,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
             } else if (scriptsAction == DROP) {
                 actions = appendAction(actions, SchemaTool.ACTION_DROP);
             } else if (scriptsAction == DROP_AND_CREATE) {
-                actions = appendAction(actions, SchemaTool.ACTION_DROP
-                    + "," + SchemaTool.ACTION_BUILD);
+                actions = appendAction(actions, SchemaTool.ACTION_DROP + "," + SchemaTool.ACTION_BUILD);
             }
         }
 
@@ -342,8 +344,7 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
             // configured buildSchema or refresh is not run. The validation
             // itself is run by synchronizeMappings(ClassLoader, JDBCConfiguration).
             conf.setSynchronizeMappings(null);
-        } else if (conf.isSchemaGenerationExplicit()
-                && conf.isSpecCompliantSchemaGeneration()) {
+        } else if (conf.isSchemaGenerationExplicit() && conf.isSpecCompliantSchemaGeneration()) {
             // In spec-compliant mode (e.g. TCK), clear SynchronizeMappings
             // when JPA schema gen properties are present but resolve to no
             // actions (e.g. database.action=none). This prevents auto-
@@ -397,14 +398,12 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     }
 
     private String generateSchemaCreation(JDBCConfiguration conf) {
-        if (conf.getCreateScriptTarget() != null
-                || conf.getCreateScriptTargetWriter() != null) {
+        if (conf.getCreateScriptTarget() != null || conf.getCreateScriptTargetWriter() != null) {
             return SchemaTool.ACTION_BUILD;
         } else {
             int createSource = conf.getCreateSourceConstant();
             if (createSource == SchemaGenerationSource.NONE
-                    && (conf.getCreateScriptSource() != null
-                        || conf.getCreateScriptSourceReader() != null)) {
+                    && (conf.getCreateScriptSource() != null || conf.getCreateScriptSourceReader() != null)) {
                 createSource = SCRIPT;
             } else if (createSource == SchemaGenerationSource.NONE) {
                 createSource = METADATA;
@@ -414,14 +413,12 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     }
 
     private String generateSchemaDrop(JDBCConfiguration conf) {
-        if (conf.getDropScriptTarget() != null
-                || conf.getDropScriptTargetWriter() != null) {
+        if (conf.getDropScriptTarget() != null || conf.getDropScriptTargetWriter() != null) {
             return SchemaTool.ACTION_DROP;
         } else {
             int dropSource = conf.getDropSourceConstant();
             if (dropSource == SchemaGenerationSource.NONE
-                    && (conf.getDropScriptSource() != null
-                        || conf.getDropScriptSourceReader() != null)) {
+                    && (conf.getDropScriptSource() != null || conf.getDropScriptSourceReader() != null)) {
                 dropSource = SCRIPT;
             } else if (dropSource == SchemaGenerationSource.NONE) {
                 dropSource = METADATA;
@@ -431,15 +428,16 @@ public class JDBCBrokerFactory extends AbstractBrokerFactory {
     }
 
     private String generateSchemaDropCreate(JDBCConfiguration conf) {
-        boolean hasCreateTarget = conf.getCreateScriptTarget() != null
-            || conf.getCreateScriptTargetWriter() != null;
-        boolean hasDropTarget = conf.getDropScriptTarget() != null
-            || conf.getDropScriptTargetWriter() != null;
+        boolean hasCreateTarget = conf.getCreateScriptTarget() != null || conf.getCreateScriptTargetWriter() != null;
+        boolean hasDropTarget = conf.getDropScriptTarget() != null || conf.getDropScriptTargetWriter() != null;
         if (hasCreateTarget && hasDropTarget) {
             return SchemaTool.ACTION_BUILD + "," + SchemaTool.ACTION_DROP;
         } else {
-            return mapGenerationStrategyActions(conf.getDropSourceConstant(), SchemaTool.ACTION_DROP, MappingTool.ACTION_SCRIPT_DROP) + "," +
-                   mapGenerationStrategyActions(conf.getCreateSourceConstant(), SchemaTool.ACTION_ADD, MappingTool.ACTION_SCRIPT_CREATE);
+            return mapGenerationStrategyActions(
+                            conf.getDropSourceConstant(), SchemaTool.ACTION_DROP, MappingTool.ACTION_SCRIPT_DROP)
+                    + ","
+                    + mapGenerationStrategyActions(
+                            conf.getCreateSourceConstant(), SchemaTool.ACTION_ADD, MappingTool.ACTION_SCRIPT_CREATE);
         }
     }
 

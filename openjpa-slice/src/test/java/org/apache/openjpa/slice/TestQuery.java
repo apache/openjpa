@@ -28,6 +28,7 @@ import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +51,8 @@ class TestQuery extends SliceTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, Person.class, Address.class, Country.class,
-                Car.class, Manufacturer.class,
-        		CLEAR_TABLES);
+        super.setUp(
+                PObject.class, Person.class, Address.class, Country.class, Car.class, Manufacturer.class, CLEAR_TABLES);
         int count = count(PObject.class);
         if (count == 0) {
             create(POBJECT_COUNT);
@@ -62,12 +62,12 @@ class TestQuery extends SliceTestCase {
     void create(int N) {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        for (int i=0;i<POBJECT_COUNT;i++) {
+        for (int i = 0; i < POBJECT_COUNT; i++) {
             PObject pc = new PObject();
             pc.setValue(VALUE_MIN + i);
             em.persist(pc);
             String slice = SlicePersistence.getSlice(pc);
-            String expected = (pc.getValue()%2 == 0) ? "Even" : "Odd";
+            String expected = (pc.getValue() % 2 == 0) ? "Even" : "Odd";
             assertEquals(expected, slice);
         }
         Person p1 = new Person();
@@ -92,15 +92,14 @@ class TestQuery extends SliceTestCase {
     void orderedQueryResultWhenOrderableItemSelected() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query = em.createQuery(
-                "SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
+        Query query = em.createQuery("SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
         List result = query.getResultList();
         assertValidResult(result);
         Integer old = Integer.MIN_VALUE;
         for (Object row : result) {
-            Object[] line = (Object[])row;
+            Object[] line = (Object[]) row;
             int value = (Integer) line[0];
-            PObject pc = (PObject)line[1];
+            PObject pc = (PObject) line[1];
             assertTrue(value >= old);
             old = value;
             assertEquals(value, pc.getValue());
@@ -112,8 +111,7 @@ class TestQuery extends SliceTestCase {
     void orderedQueryResultWhenOrderableItemNotSelected() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query =
-            em.createQuery("SELECT p FROM PObject p ORDER BY p.value ASC");
+        Query query = em.createQuery("SELECT p FROM PObject p ORDER BY p.value ASC");
         List<PObject> result = query.getResultList();
         assertValidResult(result);
         Integer old = Integer.MIN_VALUE;
@@ -129,8 +127,7 @@ class TestQuery extends SliceTestCase {
     void orderedQueryResultWhenNavigatedOrderableItemNotSelected() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query = em.createQuery(
-     "SELECT p FROM Person p JOIN p.address a ORDER BY a.zip ASC, a.city DESC");
+        Query query = em.createQuery("SELECT p FROM Person p JOIN p.address a ORDER BY a.zip ASC, a.city DESC");
         List<Person> result = query.getResultList();
         assertValidResult(result);
         Integer oldZip = Integer.MIN_VALUE;
@@ -150,26 +147,20 @@ class TestQuery extends SliceTestCase {
     void aggregateQuery() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Object count = em.createQuery("SELECT COUNT(p) FROM PObject p")
+        Object count = em.createQuery("SELECT COUNT(p) FROM PObject p").getSingleResult();
+        Object max = em.createQuery("SELECT MAX(p.value) FROM PObject p").getSingleResult();
+        Object min = em.createQuery("SELECT MIN(p.value) FROM PObject p").getSingleResult();
+        Object sum = em.createQuery("SELECT SUM(p.value) FROM PObject p").getSingleResult();
+        Object minmax = em.createQuery("SELECT MIN(p.value),MAX(p.value) FROM PObject p")
                 .getSingleResult();
-        Object max = em.createQuery("SELECT MAX(p.value) FROM PObject p")
-                .getSingleResult();
-        Object min = em.createQuery("SELECT MIN(p.value) FROM PObject p")
-                .getSingleResult();
-        Object sum = em.createQuery("SELECT SUM(p.value) FROM PObject p")
-                .getSingleResult();
-        Object minmax = em.createQuery(
-                "SELECT MIN(p.value),MAX(p.value) FROM PObject p")
-                .getSingleResult();
-        Object min1 = ((Object[])minmax)[0];
-        Object max1 = ((Object[])minmax)[1];
+        Object min1 = ((Object[]) minmax)[0];
+        Object max1 = ((Object[]) minmax)[1];
         em.getTransaction().rollback();
 
-        assertEquals(POBJECT_COUNT, ((Number)count).intValue());
-        assertEquals(VALUE_MAX, ((Number)max).intValue());
-        assertEquals(VALUE_MIN, ((Number)min).intValue());
-        assertEquals((VALUE_MIN + VALUE_MAX) * POBJECT_COUNT,
-                2 * ((Number)sum).intValue());
+        assertEquals(POBJECT_COUNT, ((Number) count).intValue());
+        assertEquals(VALUE_MAX, ((Number) max).intValue());
+        assertEquals(VALUE_MIN, ((Number) min).intValue());
+        assertEquals((VALUE_MIN + VALUE_MAX) * POBJECT_COUNT, 2 * ((Number) sum).intValue());
         assertEquals(min, min1);
         assertEquals(max, max1);
     }
@@ -178,12 +169,11 @@ class TestQuery extends SliceTestCase {
     void aggregateQueryWithMissingValueFromSlice() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Object max = em.createQuery(
-                "SELECT MAX(p.value) FROM PObject p WHERE MOD(p.value,2)=0")
+        Object max = em.createQuery("SELECT MAX(p.value) FROM PObject p WHERE MOD(p.value,2)=0")
                 .getSingleResult();
         em.getTransaction().rollback();
 
-        assertEquals(VALUE_MAX, ((Number)max).intValue());
+        assertEquals(VALUE_MAX, ((Number) max).intValue());
     }
 
     @Test
@@ -191,9 +181,9 @@ class TestQuery extends SliceTestCase {
         EntityManager em = emf.createEntityManager();
         int limit = 3;
         em.getTransaction().begin();
-        List<PObject> result =
-            em.createQuery("SELECT p FROM PObject p ORDER BY p.value ASC")
-                .setMaxResults(limit).getResultList();
+        List<PObject> result = em.createQuery("SELECT p FROM PObject p ORDER BY p.value ASC")
+                .setMaxResults(limit)
+                .getResultList();
         assertValidResult(result);
         Integer old = Integer.MIN_VALUE;
         for (PObject pc : result) {
@@ -241,8 +231,7 @@ class TestQuery extends SliceTestCase {
     void inMemoryOrderBy() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query =
-            em.createQuery("SELECT p FROM PObject p ORDER BY p.value");
+        Query query = em.createQuery("SELECT p FROM PObject p ORDER BY p.value");
         List result = query.getResultList();
         em.getTransaction().rollback();
     }
@@ -251,9 +240,8 @@ class TestQuery extends SliceTestCase {
     void queryParameter() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Query query = em.createQuery(
-                "SELECT p FROM PObject p WHERE p.value > :v")
-        	    .setParameter("v", 200);
+        Query query =
+                em.createQuery("SELECT p FROM PObject p WHERE p.value > :v").setParameter("v", 200);
         List result = query.getResultList();
         em.getTransaction().rollback();
     }
@@ -262,14 +250,13 @@ class TestQuery extends SliceTestCase {
     void queryParameterEntity() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        Address a = (Address)em.createQuery(
-                "select a from Address a where a.city = :city")
-        	    .setParameter("city", "Rome").getSingleResult();
+        Address a = (Address) em.createQuery("select a from Address a where a.city = :city")
+                .setParameter("city", "Rome")
+                .getSingleResult();
         assertNotNull(a);
         assertEquals("Odd", SlicePersistence.getSlice(a));
         Query query =
-            em.createQuery("SELECT p FROM Person p WHERE p.address = :a")
-            .setParameter("a", a);
+                em.createQuery("SELECT p FROM Person p WHERE p.address = :a").setParameter("a", a);
         List<Person> result = query.getResultList();
         assertEquals(1, result.size());
         Person p = result.get(0);
@@ -312,15 +299,16 @@ class TestQuery extends SliceTestCase {
         // Verify that all cars are stored in "Even" slice
         List cars = em.createQuery("select c from Car c").getResultList();
         assertFalse(cars.isEmpty());
-        for (Object c : cars)
+        for (Object c : cars) {
             assertEquals("Even", SlicePersistence.getSlice(c));
+        }
 
         // While all Manufacturers are stored in "Odd" slice.
-        List makers =
-            em.createQuery("select m from Manufacturer m").getResultList();
+        List makers = em.createQuery("select m from Manufacturer m").getResultList();
         assertFalse(makers.isEmpty());
-        for (Object m : makers)
+        for (Object m : makers) {
             assertEquals("Odd", SlicePersistence.getSlice(m));
+        }
         em.clear();
 
         // Now query for cars. The related manufacturer will be fetched
@@ -329,8 +317,9 @@ class TestQuery extends SliceTestCase {
         // Car and Manufacturer rather than a single SQL with JOIN.
         cars = em.createQuery("select c from Car c").getResultList();
         assertFalse(cars.isEmpty());
-        for (Object c : cars)
-            assertNotNull(((Car)c).getMaker());
+        for (Object c : cars) {
+            assertNotNull(((Car) c).getMaker());
+        }
     }
 
     void assertValidResult(List result) {

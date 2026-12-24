@@ -33,11 +33,9 @@ import org.apache.openjpa.lib.util.Localizer;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public abstract class AbstractRemoteCommitProvider
-    implements RemoteCommitProvider, Configurable {
+public abstract class AbstractRemoteCommitProvider implements RemoteCommitProvider, Configurable {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractRemoteCommitProvider.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractRemoteCommitProvider.class);
 
     protected RemoteCommitEventManager eventManager;
     protected Log log;
@@ -48,12 +46,10 @@ public abstract class AbstractRemoteCommitProvider
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
     public void setRemoteCommitEventManager(RemoteCommitEventManager mgr) {
@@ -65,11 +61,13 @@ public abstract class AbstractRemoteCommitProvider
      */
     protected void fireEvent(RemoteCommitEvent event) {
         Exception[] es = eventManager.fireEvent(event);
-        if (es.length > 0 && log.isWarnEnabled())
+        if (es.length > 0 && log.isWarnEnabled()) {
             log.warn(_loc.get("remote-listener-ex", Arrays.asList(es)));
-        if (log.isTraceEnabled())
+        }
+        if (log.isTraceEnabled()) {
             for (Exception e : es) {
                 log.trace(e);
             }
+        }
     }
 }

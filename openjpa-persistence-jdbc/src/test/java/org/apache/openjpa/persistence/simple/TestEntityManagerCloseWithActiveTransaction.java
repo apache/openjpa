@@ -18,9 +18,9 @@
  */
 package org.apache.openjpa.persistence.simple;
 
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +28,7 @@ import java.util.Map;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -44,11 +45,9 @@ class TestEntityManagerCloseWithActiveTransaction {
     void closeWithActiveTransactionDoesNotThrow() {
         Map<String, Object> props = new HashMap<>();
         props.put("openjpa.jdbc.SynchronizeMappings", "buildSchema");
-        props.put("openjpa.MetaDataFactory",
-            "jpa(Types=" + AllFieldTypes.class.getName() + ")");
+        props.put("openjpa.MetaDataFactory", "jpa(Types=" + AllFieldTypes.class.getName() + ")");
 
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory(
-            "test", props);
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("test", props);
         EntityManager em = emf.createEntityManager();
 
         try {
@@ -59,8 +58,7 @@ class TestEntityManagerCloseWithActiveTransaction {
             em.close();
 
             // Transaction is still active (close is deferred)
-            assertTrue(em.getTransaction().isActive(),
-                "Transaction should still be active after deferred close");
+            assertTrue(em.getTransaction().isActive(), "Transaction should still be active after deferred close");
 
             // Roll back to complete the transaction and allow deferred close
             em.getTransaction().rollback();
@@ -73,11 +71,9 @@ class TestEntityManagerCloseWithActiveTransaction {
     void methodsThrowAfterCloseWithActiveTransaction() {
         Map<String, Object> props = new HashMap<>();
         props.put("openjpa.jdbc.SynchronizeMappings", "buildSchema");
-        props.put("openjpa.MetaDataFactory",
-            "jpa(Types=" + AllFieldTypes.class.getName() + ")");
+        props.put("openjpa.MetaDataFactory", "jpa(Types=" + AllFieldTypes.class.getName() + ")");
 
-        EntityManagerFactory emf = Persistence.createEntityManagerFactory(
-            "test", props);
+        EntityManagerFactory emf = Persistence.createEntityManagerFactory("test", props);
         EntityManager em = emf.createEntityManager();
 
         try {
@@ -100,8 +96,7 @@ class TestEntityManagerCloseWithActiveTransaction {
             }
 
             // getTransaction() should still work after close (per spec)
-            assertNotNull(em.getTransaction(),
-                "getTransaction() should work after close");
+            assertNotNull(em.getTransaction(), "getTransaction() should work after close");
 
             // Roll back to complete the transaction and allow deferred close
             em.getTransaction().rollback();

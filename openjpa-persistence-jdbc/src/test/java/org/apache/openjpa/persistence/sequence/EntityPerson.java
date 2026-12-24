@@ -32,21 +32,20 @@ import jakarta.persistence.Table;
  * @since 2.0.0
  */
 @Entity
-@Table(name="ENTPERSON")
+@Table(name = "ENTPERSON")
 public class EntityPerson implements Serializable {
 
     private static final long serialVersionUID = 3772049669261731520L;
 
     @Id
-    @SequenceGenerator(name="SeqPerson", sequenceName="test_native_sequence")
-    @GeneratedValue(strategy=GenerationType.SEQUENCE, generator="SeqPerson")
+    @SequenceGenerator(name = "SeqPerson", sequenceName = "test_native_sequence")
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SeqPerson")
     private int id;
+
     private String firstName;
     private String lastName;
 
-
-    public EntityPerson() {
-    }
+    public EntityPerson() {}
 
     public EntityPerson(String firstName, String lastName) {
         this.firstName = firstName;
@@ -79,20 +78,16 @@ public class EntityPerson implements Serializable {
 
     @Override
     public String toString() {
-        return "EntityPerson: Person id: " + getId() +
-               " firstName: " + getFirstName() +
-               " lastName: " + getLastName();
+        return "EntityPerson: Person id: " + getId() + " firstName: " + getFirstName() + " lastName: " + getLastName();
     }
 
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result
-            + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
+        result = prime * result + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
         result = prime * result + getId();
-        result = prime * result
-            + ((getLastName() == null) ? 0 : getLastName().hashCode());
+        result = prime * result + ((getLastName() == null) ? 0 : getLastName().hashCode());
         return result;
     }
 
@@ -115,16 +110,14 @@ public class EntityPerson implements Serializable {
             if (other.getFirstName() != null) {
                 return false;
             }
-        }
-        else if (!getFirstName().equals(other.getFirstName())) {
+        } else if (!getFirstName().equals(other.getFirstName())) {
             return false;
         }
         if (getLastName() == null) {
             if (other.getLastName() != null) {
                 return false;
             }
-        }
-        else if (!getLastName().equals(other.getLastName())) {
+        } else if (!getLastName().equals(other.getLastName())) {
             return false;
         }
         return true;

@@ -28,7 +28,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_PHN")
+@Table(name = "CR_PHN")
 public class Phone {
     @Id
     @GeneratedValue
@@ -37,7 +37,7 @@ public class Phone {
     @ManyToMany
     private Collection<Employee> employees = new ArrayList<>();
 
-	private String vendor;
+    private String vendor;
 
     public int getId() {
         return id;

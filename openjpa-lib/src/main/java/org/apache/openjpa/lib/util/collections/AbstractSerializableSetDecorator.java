@@ -28,8 +28,7 @@ import java.util.Set;
  * @param <E> the type of the elements in this set
  * @since 3.1
  */
-public abstract class AbstractSerializableSetDecorator<E>
-        extends AbstractSetDecorator<E> {
+public abstract class AbstractSerializableSetDecorator<E> extends AbstractSetDecorator<E> {
 
     /** Serialization version */
     private static final long serialVersionUID = 1229469966212206107L;
@@ -44,7 +43,7 @@ public abstract class AbstractSerializableSetDecorator<E>
         super(set);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Write the set out using a custom routine.
      *
@@ -68,5 +67,4 @@ public abstract class AbstractSerializableSetDecorator<E>
         in.defaultReadObject();
         setCollection((Collection<E>) in.readObject());
     }
-
 }

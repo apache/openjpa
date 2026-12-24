@@ -31,67 +31,79 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Version;
+
 @Entity
 public class Customer {
 
     @Embeddable
     public static class CustomerKey implements Serializable {
-        
+
         private static final long serialVersionUID = 1L;
         public String countryCode;
         public int id;
 
-        public CustomerKey(){}
+        public CustomerKey() {}
 
-        public  CustomerKey(String cc, int id){
-            countryCode=cc;
-            this.id=id;
+        public CustomerKey(String cc, int id) {
+            countryCode = cc;
+            this.id = id;
         }
 
         @Override
         public String toString() {
-            return countryCode+"/"+id;
+            return countryCode + "/" + id;
         }
 
         @Override
-        public boolean equals(Object obj){
-            if (obj==this) return true;
-            if ( ! (obj instanceof CustomerKey) ) return false;
-            CustomerKey key = (CustomerKey)obj;
-            if (key.countryCode.equals(this.countryCode) &&
-                    key.id==this.id) return true;
+        public boolean equals(Object obj) {
+            if (obj == this) {
+                return true;
+            }
+            if (!(obj instanceof CustomerKey)) {
+                return false;
+            }
+            CustomerKey key = (CustomerKey) obj;
+            if (key.countryCode.equals(this.countryCode) && key.id == this.id) {
+                return true;
+            }
             return false;
         }
 
         @Override
         public int hashCode() {
-            return this.countryCode.hashCode()
-            ^ this.id;
+            return this.countryCode.hashCode() ^ this.id;
         }
     }
 
-    public enum CreditRating { POOR, GOOD, EXCELLENT }
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 
     @EmbeddedId
     CustomerKey cid;
-    @Column(length=30)
-    @Basic(fetch=FetchType.LAZY)
+
+    @Column(length = 30)
+    @Basic(fetch = FetchType.LAZY)
     String name;
+
     @Enumerated
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     CreditRating creditRating;
+
     @Version
     long version;
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="customer", orphanRemoval=true)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "customer", orphanRemoval = true)
     private Collection<Order> orders = new ArrayList<>();
 
     public Customer() {}
 
-    public Customer(CustomerKey cid, String name, CreditRating rating){
-        this.cid=cid;
-        this.name=name;
-        this.creditRating=rating;
+    public Customer(CustomerKey cid, String name, CreditRating rating) {
+        this.cid = cid;
+        this.name = name;
+        this.creditRating = rating;
     }
 
     public String getName() {
@@ -120,7 +132,7 @@ public class Customer {
 
     @Override
     public String toString() {
-        return "Customer:"+cid+" name:"+name;
+        return "Customer:" + cid + " name:" + name;
     }
 
     public CustomerKey getCid() {
@@ -131,4 +143,3 @@ public class Customer {
         this.cid = cid;
     }
 }
-

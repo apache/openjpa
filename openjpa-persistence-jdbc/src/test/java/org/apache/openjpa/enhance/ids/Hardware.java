@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
-@Table(name="ID_HWTBL")
+@Table(name = "ID_HWTBL")
 @IdClass(HardwareId.class)
 @Entity
 public class Hardware {
@@ -36,8 +36,7 @@ public class Hardware {
 
     private String description;
 
-    public Hardware() {
-    }
+    public Hardware() {}
 
     public void setSerial(String serial) {
         this.serial = serial;

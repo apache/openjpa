@@ -54,12 +54,12 @@ class TestNoSchemaManualDelimitedJoinAnnotations extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityC.class,
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD.class,
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD3.class,
-            org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD4.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityC.class,
+                org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD.class,
+                org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD3.class,
+                org.apache.openjpa.persistence.delimited.identifiers.noschema.EntityD4.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -137,44 +137,30 @@ class TestNoSchemaManualDelimitedJoinAnnotations extends SQLListenerTestCase {
     }
 
     private void queryJoinTable() {
-        String query =
-            "SELECT c " +
-            "FROM EntityC c JOIN c.entityDs d " +
-            "WHERE d.name = 'ed'";
+        String query = "SELECT c " + "FROM EntityC c JOIN c.entityDs d " + "WHERE d.name = 'ed'";
         Query q = em.createQuery(query);
-        List<EntityC> results = (List<EntityC>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityC> results = (List<EntityC>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryJoinColumn() {
-        String query =
-            "SELECT c " +
-            "FROM EntityC c JOIN c.entityD2 d2 " +
-            "WHERE d2.name = 'ed2'";
+        String query = "SELECT c " + "FROM EntityC c JOIN c.entityD2 d2 " + "WHERE d2.name = 'ed2'";
         Query q = em.createQuery(query);
-        List<EntityC> results = (List<EntityC>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityC> results = (List<EntityC>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void querySecondaryTableValue() {
-        String query =
-            "SELECT c " +
-            "FROM EntityC c " +
-            "WHERE c.secName = 'secName1'";
+        String query = "SELECT c " + "FROM EntityC c " + "WHERE c.secName = 'secName1'";
         Query q = em.createQuery(query);
-        List<EntityC> results = (List<EntityC>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityC> results = (List<EntityC>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     private void queryMapValue() {
-        String query =
-            "SELECT c " +
-            "FROM EntityC c, IN(c.map2) m " +
-            "WHERE m.name = 'ed3'";
+        String query = "SELECT c " + "FROM EntityC c, IN(c.map2) m " + "WHERE m.name = 'ed3'";
         Query q = em.createQuery(query);
-        List<EntityC> results = (List<EntityC>)q.getResultList();
-        assertEquals(1,results.size());
+        List<EntityC> results = (List<EntityC>) q.getResultList();
+        assertEquals(1, results.size());
     }
-
-
 }

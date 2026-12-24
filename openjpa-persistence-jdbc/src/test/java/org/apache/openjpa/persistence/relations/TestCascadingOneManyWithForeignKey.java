@@ -113,16 +113,16 @@ class TestCascadingOneManyWithForeignKey extends SingleEMFTestCase {
 
     private void assertRemoved(EntityManager em, long id) {
         assertNull(em.find(CascadingOneManyParent.class, id));
-        List res = em.createQuery("select c from CascadingOneManyChild c").
-            getResultList();
+        List res = em.createQuery("select c from CascadingOneManyChild c").getResultList();
         assertEquals(0, res.size());
     }
 
     @Test
     void foreignKey() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        if (!conf.getDBDictionaryInstance().supportsForeignKeys)
+        if (!conf.getDBDictionaryInstance().supportsForeignKeys) {
             return;
+        }
 
         CascadingOneManyParent parent = new CascadingOneManyParent();
         parent.setName("parent");
@@ -140,8 +140,7 @@ class TestCascadingOneManyWithForeignKey extends SingleEMFTestCase {
         long id = parent.getId();
         em.close();
 
-        OpenJPAEntityManager oem = (OpenJPAEntityManager) emf.
-            createEntityManager();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) emf.createEntityManager();
         parent = oem.find(CascadingOneManyParent.class, id);
         assertNotNull(parent);
         assertEquals(2, parent.getChildren().size());

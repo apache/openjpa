@@ -26,11 +26,9 @@ package org.apache.openjpa.persistence.query;
  */
 public class DistinctExpression extends UnaryOperatorExpression {
 
-	
     private static final long serialVersionUID = 1L;
 
     public DistinctExpression(Expression expr) {
-		super(expr, UnaryFunctionalOperator.DISTINCT);
-	}
-
+        super(expr, UnaryFunctionalOperator.DISTINCT);
+    }
 }

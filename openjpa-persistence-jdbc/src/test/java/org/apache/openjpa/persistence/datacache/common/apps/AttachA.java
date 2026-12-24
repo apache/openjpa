@@ -27,11 +27,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="L2_AttachA")
-public class AttachA
-    implements Serializable {
+@Table(name = "L2_AttachA")
+public class AttachA implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private String astr;
     private int aint;
@@ -79,13 +77,11 @@ public class AttachA
         return this.attachEArray;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.defaultWriteObject();
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         in.defaultReadObject();
     }
 }

@@ -32,25 +32,23 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="ORCL_POBJECT")
+@Table(name = "ORCL_POBJECT")
 public class PObject {
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
 
-	private String name;
+    private String name;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String s) {
-		this.name = s;
-	}
-
-
+    public void setName(String s) {
+        this.name = s;
+    }
 }

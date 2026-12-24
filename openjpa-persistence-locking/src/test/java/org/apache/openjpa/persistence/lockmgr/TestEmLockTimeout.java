@@ -38,9 +38,7 @@ class TestEmLockTimeout extends SequencedActionsTest {
 
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
         emf.close();
     }
@@ -50,13 +48,10 @@ class TestEmLockTimeout extends SequencedActionsTest {
      */
     @Test
     void setJavaxLockTimeoutAtProviderCreateEmf() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            , "jakarta.persistence.lock.timeout", "13"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed", "jakarta.persistence.lock.timeout", "13");
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
 
         int lockTmo1 = fPlan.getLockTimeout();
@@ -70,18 +65,22 @@ class TestEmLockTimeout extends SequencedActionsTest {
      * Test setting lock.timeout at the createEntityManagerFactory,
      * with multiple equivalent entries.
      */
-    @AllowFailure(message = "OPENJPA-??? - Provider.createEntityManagerFactory" +
-        " does not suppport multiple equivalent properties.")
+    @AllowFailure(
+            message = "OPENJPA-??? - Provider.createEntityManagerFactory"
+                    + " does not suppport multiple equivalent properties.")
     @Test
     void setLockTimeoutsAtProviderCreateEmf() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            , "openjpa.LockTimeout", 122
-            , "jakarta.persistence.lock.timeout", "133"
-            );
+        setUp(
+                LockEmployee.class,
+                "openjpa.LockManager",
+                "mixed",
+                "openjpa.LockTimeout",
+                122,
+                "jakarta.persistence.lock.timeout",
+                "133");
 
         EntityManager em = emf.createEntityManager();
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
 
         int lockTmo1 = fPlan.getLockTimeout();
@@ -97,18 +96,15 @@ class TestEmLockTimeout extends SequencedActionsTest {
      */
     @Test
     void setJavaxLockTimeoutAtFind() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-            , "jakarta.persistence.lock.timeout", "13"
-            );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed", "jakarta.persistence.lock.timeout", "13");
 
         EntityManager em = emf.createEntityManager();
 
-        Map<String,Object> props2 = new HashMap<>();
+        Map<String, Object> props2 = new HashMap<>();
         props2.put("jakarta.persistence.lock.timeout", 3333);
         em.find(LockEmployee.class, 1, props2);
 
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em.getDelegate();
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em.getDelegate();
         JDBCFetchPlan fPlan = (JDBCFetchPlan) oem.getFetchPlan();
         int lockTmo3 = fPlan.getLockTimeout();
         assertEquals(13, lockTmo3);

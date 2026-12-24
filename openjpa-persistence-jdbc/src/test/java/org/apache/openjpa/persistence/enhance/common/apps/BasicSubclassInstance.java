@@ -27,8 +27,7 @@ import jakarta.persistence.Version;
  * @see TestPCSubclasser
  */
 @Entity
-public class BasicSubclassInstance
-    implements SubclassTestInstance {
+public class BasicSubclassInstance implements SubclassTestInstance {
 
     private long id;
     private int version;

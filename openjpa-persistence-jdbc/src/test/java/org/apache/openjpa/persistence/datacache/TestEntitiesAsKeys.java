@@ -37,8 +37,15 @@ public class TestEntitiesAsKeys extends AbstractPersistenceTestCase {
 
     @BeforeEach
     void setUp() throws Exception {
-        emf = createEMF(MapHolder.class, MapEmbeddable.class, "openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm", "openjpa.RuntimeUnenhancedClasses", "unsupported");
+        emf = createEMF(
+                MapHolder.class,
+                MapEmbeddable.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                "openjpa.RuntimeUnenhancedClasses",
+                "unsupported");
         populate();
     }
 
@@ -74,11 +81,19 @@ public class TestEntitiesAsKeys extends AbstractPersistenceTestCase {
         assertNotNull(mh);
 
         for (Object o : mh.getEmbeddableMap().keySet()) {
-            assertInstanceOf(MapEmbeddable.class, o, "Expected key to be instanceof MapEmbeddable but was " + o.getClass().getCanonicalName());
+            assertInstanceOf(
+                    MapEmbeddable.class,
+                    o,
+                    "Expected key to be instanceof MapEmbeddable but was "
+                            + o.getClass().getCanonicalName());
         }
 
         for (Object o : mh.getEmbeddableMap().values()) {
-            assertInstanceOf(MapEmbeddable.class, o, "Expected value to be instanceof MapEmbeddable but was " + o.getClass().getCanonicalName());
+            assertInstanceOf(
+                    MapEmbeddable.class,
+                    o,
+                    "Expected value to be instanceof MapEmbeddable but was "
+                            + o.getClass().getCanonicalName());
         }
         em.close();
     }

@@ -38,13 +38,18 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestProviderUtil extends SingleEMFTestCase{
+class TestProviderUtil extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, EagerEntity.class, LazyEmbed.class,
-            LazyEntity.class, EagerEmbed.class, EagerEmbedRel.class,
-            RelEntity.class);
+        setUp(
+                CLEAR_TABLES,
+                EagerEntity.class,
+                LazyEmbed.class,
+                LazyEntity.class,
+                EagerEmbed.class,
+                EagerEmbedRel.class,
+                RelEntity.class);
     }
 
     /*
@@ -83,7 +88,6 @@ class TestProviderUtil extends SingleEMFTestCase{
         verifyIsLoadedEagerState(LoadState.NOT_LOADED);
     }
 
-
     private void verifyIsLoadedEagerState(LoadState state) {
         ProviderUtil pu = getProviderUtil();
         EntityManager em = emf.createEntityManager();
@@ -91,42 +95,31 @@ class TestProviderUtil extends SingleEMFTestCase{
 
         // Vfy LoadState is unknown for the unmanaged entity
         assertEquals(LoadState.UNKNOWN, pu.isLoaded(ee));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee,
-            "id"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee,
-            "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee, "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee, "id"));
 
         em.getTransaction().begin();
         em.persist(ee);
         em.getTransaction().commit();
         em.clear();
 
-        if (state == LoadState.LOADED)
+        if (state == LoadState.LOADED) {
             ee = em.find(EagerEntity.class, ee.getId());
-        else
+        } else {
             ee = em.getReference(EagerEntity.class, ee.getId());
+        }
 
         assertEquals(state, pu.isLoaded(ee));
-        assertEquals(state, pu.isLoadedWithReference(ee,
-            "id"));
-        assertEquals(state, pu.isLoadedWithoutReference(ee,
-            "id"));
-        assertEquals(state, pu.isLoadedWithReference(ee,
-            "name"));
-        assertEquals(state, pu.isLoadedWithoutReference(ee,
-            "name"));
-        assertEquals(state, pu.isLoadedWithReference(ee,
-            "eagerEmbed"));
-        assertEquals(state, pu.isLoadedWithoutReference(ee,
-            "eagerEmbed"));
-        assertEquals(state, pu.isLoadedWithReference(ee,
-            "eagerEmbedColl"));
-        assertEquals(state, pu.isLoadedWithoutReference(ee,
-            "eagerEmbedColl"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee,
-            "transField"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee,
-            "transField"));
+        assertEquals(state, pu.isLoadedWithReference(ee, "id"));
+        assertEquals(state, pu.isLoadedWithoutReference(ee, "id"));
+        assertEquals(state, pu.isLoadedWithReference(ee, "name"));
+        assertEquals(state, pu.isLoadedWithoutReference(ee, "name"));
+        assertEquals(state, pu.isLoadedWithReference(ee, "eagerEmbed"));
+        assertEquals(state, pu.isLoadedWithoutReference(ee, "eagerEmbed"));
+        assertEquals(state, pu.isLoadedWithReference(ee, "eagerEmbedColl"));
+        assertEquals(state, pu.isLoadedWithoutReference(ee, "eagerEmbedColl"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee, "transField"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee, "transField"));
 
         em.close();
     }
@@ -138,10 +131,8 @@ class TestProviderUtil extends SingleEMFTestCase{
 
         // Vfy LoadState is unknown for the unmanaged entity
         assertEquals(LoadState.UNKNOWN, pu.isLoaded(le));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(le,
-            "id"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(le,
-            "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(le, "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(le, "id"));
 
         em.getTransaction().begin();
         em.persist(le);
@@ -149,34 +140,25 @@ class TestProviderUtil extends SingleEMFTestCase{
         em.clear();
 
         // Use find or getReference based upon expected state
-        if (state == LoadState.LOADED)
+        if (state == LoadState.LOADED) {
             le = em.find(LazyEntity.class, le.getId());
-        else
+        } else {
             le = em.getReference(LazyEntity.class, le.getId());
+        }
 
         assertEquals(state, pu.isLoaded(le));
-        assertEquals(state, pu.isLoadedWithReference(le,
-            "id"));
-        assertEquals(state, pu.isLoadedWithoutReference(le,
-            "id"));
+        assertEquals(state, pu.isLoadedWithReference(le, "id"));
+        assertEquals(state, pu.isLoadedWithoutReference(le, "id"));
         // Name is lazy fetch so it should not be loaded
-        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithReference(le,
-            "name"));
-        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithoutReference(le,
-            "name"));
-        assertEquals(state, pu.isLoadedWithReference(le,
-            "lazyEmbed"));
-        assertEquals(state, pu.isLoadedWithoutReference(le,
-            "lazyEmbed"));
+        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithReference(le, "name"));
+        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithoutReference(le, "name"));
+        assertEquals(state, pu.isLoadedWithReference(le, "lazyEmbed"));
+        assertEquals(state, pu.isLoadedWithoutReference(le, "lazyEmbed"));
         // lazyEmbedColl is lazy fetch so it should not be loaded
-        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithReference(le,
-            "lazyEmbedColl"));
-        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithoutReference(le,
-            "lazyEmbedColl"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(le,
-            "transField"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(le,
-            "transField"));
+        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithReference(le, "lazyEmbedColl"));
+        assertEquals(LoadState.NOT_LOADED, pu.isLoadedWithoutReference(le, "lazyEmbedColl"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(le, "transField"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(le, "transField"));
 
         em.close();
     }
@@ -222,10 +204,8 @@ class TestProviderUtil extends SingleEMFTestCase{
         Eager ee = new EagerEntity();
 
         assertEquals(LoadState.UNKNOWN, pu.isLoaded(ee));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee,
-            "id"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee,
-            "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ee, "id"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ee, "id"));
     }
 
     private EagerEntity createEagerEntity(boolean createRels) {
@@ -302,29 +282,18 @@ class TestProviderUtil extends SingleEMFTestCase{
         return al;
     }
 
-    private void assertEagerLoadState(ProviderUtil pu, Object ent,
-        LoadState state) {
+    private void assertEagerLoadState(ProviderUtil pu, Object ent, LoadState state) {
         assertEquals(state, pu.isLoaded(ent));
-        assertEquals(state, pu.isLoadedWithReference(ent,
-            "id"));
-        assertEquals(state, pu.isLoadedWithoutReference(ent,
-            "id"));
-        assertEquals(state, pu.isLoadedWithReference(ent,
-            "name"));
-        assertEquals(state, pu.isLoadedWithoutReference(ent,
-            "name"));
-        assertEquals(state, pu.isLoadedWithReference(ent,
-            "eagerEmbed"));
-        assertEquals(state, pu.isLoadedWithoutReference(ent,
-            "eagerEmbed"));
-        assertEquals(state, pu.isLoadedWithReference(ent,
-            "eagerEmbedRel"));
-        assertEquals(state, pu.isLoadedWithoutReference(ent,
-            "eagerEmbedRel"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ent,
-            "transField"));
-        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ent,
-            "transField"));
+        assertEquals(state, pu.isLoadedWithReference(ent, "id"));
+        assertEquals(state, pu.isLoadedWithoutReference(ent, "id"));
+        assertEquals(state, pu.isLoadedWithReference(ent, "name"));
+        assertEquals(state, pu.isLoadedWithoutReference(ent, "name"));
+        assertEquals(state, pu.isLoadedWithReference(ent, "eagerEmbed"));
+        assertEquals(state, pu.isLoadedWithoutReference(ent, "eagerEmbed"));
+        assertEquals(state, pu.isLoadedWithReference(ent, "eagerEmbedRel"));
+        assertEquals(state, pu.isLoadedWithoutReference(ent, "eagerEmbedRel"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithReference(ent, "transField"));
+        assertEquals(LoadState.UNKNOWN, pu.isLoadedWithoutReference(ent, "transField"));
     }
 
     private ProviderUtil getProviderUtil() {
@@ -332,5 +301,4 @@ class TestProviderUtil extends SingleEMFTestCase{
         ProviderUtil pu = pp.getProviderUtil();
         return pu;
     }
-
 }

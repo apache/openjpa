@@ -68,15 +68,12 @@ class TestSerializedFactory extends SingleEMFTestCase {
         ObjectOutputStream oos = new ObjectOutputStream(baos);
         oos.writeObject(emf);
         EntityManagerFactory emf2 =
-                (EntityManagerFactory) new ObjectInputStream(
-                new ByteArrayInputStream(baos.toByteArray())).readObject();
+                (EntityManagerFactory) new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray())).readObject();
 
         // use the deserialized entity manager factory
-        assertTrue(emf2.isOpen(),
-                "The deserialized entity manager factory is not open");
+        assertTrue(emf2.isOpen(), "The deserialized entity manager factory is not open");
         EntityManager em = emf2.createEntityManager();
-        assertTrue(em.isOpen(),
-                "The newly created entity manager is not open");
+        assertTrue(em.isOpen(), "The newly created entity manager is not open");
 
         // exercise the entity manager produced from the deserialized EMF
         em.getTransaction().begin();
@@ -89,10 +86,10 @@ class TestSerializedFactory extends SingleEMFTestCase {
 
         // clean up any committed records, etc.
         clear(emf2);
-        if (emf2.isOpen())
+        if (emf2.isOpen()) {
             emf2.close();
-        assertFalse(emf2.isOpen(),
-                "The entity manager factory is not closed");
+        }
+        assertFalse(emf2.isOpen(), "The entity manager factory is not closed");
         emf2 = null;
         oos.close();
     }

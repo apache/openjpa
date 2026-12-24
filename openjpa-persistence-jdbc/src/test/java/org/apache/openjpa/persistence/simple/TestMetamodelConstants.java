@@ -48,24 +48,27 @@ class TestMetamodelConstants extends SingleEMFTestCase {
 
     @Test
     void queryConstantsExist() {
-        assertEquals("MetamodelConstantsEntity.findAll",
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
-        assertEquals("MetamodelConstantsEntity.findByName",
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME);
-        assertEquals("MetamodelConstantsEntity.findNative",
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_NATIVE);
+        assertEquals(
+                "MetamodelConstantsEntity.findAll",
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
+        assertEquals(
+                "MetamodelConstantsEntity.findByName",
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME);
+        assertEquals(
+                "MetamodelConstantsEntity.findNative",
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_NATIVE);
     }
 
     @Test
     void resultSetMappingConstantExists() {
-        assertEquals("MetamodelConstantsEntity.resultMapping",
-            MetamodelConstantsEntity_.MAPPING_METAMODEL_CONSTANTS_ENTITY_RESULT_MAPPING);
+        assertEquals(
+                "MetamodelConstantsEntity.resultMapping",
+                MetamodelConstantsEntity_.MAPPING_METAMODEL_CONSTANTS_ENTITY_RESULT_MAPPING);
     }
 
     @Test
     void queryConstantsArePublicStaticFinal() throws Exception {
-        Field f = MetamodelConstantsEntity_.class
-            .getDeclaredField("QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL");
+        Field f = MetamodelConstantsEntity_.class.getDeclaredField("QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL");
         int mod = f.getModifiers();
         assertTrue(Modifier.isPublic(mod), "Should be public");
         assertTrue(Modifier.isStatic(mod), "Should be static");
@@ -77,7 +80,7 @@ class TestMetamodelConstants extends SingleEMFTestCase {
     void graphConstantNamesGraphOfField() {
         emf.getMetamodel();
         EntityGraph<?> graph = emf.getNamedEntityGraphs(MetamodelConstantsEntity.class)
-            .get(MetamodelConstantsEntity_.GRAPH_METAMODEL_CONSTANTS_ENTITY_WITH_NAME);
+                .get(MetamodelConstantsEntity_.GRAPH_METAMODEL_CONSTANTS_ENTITY_WITH_NAME);
         assertNotNull(graph);
         assertSame(graph, MetamodelConstantsEntity_._MetamodelConstantsEntity_withName);
     }
@@ -85,17 +88,21 @@ class TestMetamodelConstants extends SingleEMFTestCase {
     @Test
     void namedReferenceFieldsArePopulated() {
         emf.getMetamodel();
-        assertEquals("MetamodelConstantsEntity.findAll",
-            MetamodelConstantsEntity_._MetamodelConstantsEntity_findAll_.getName());
-        assertEquals("MetamodelConstantsEntity.findByName",
-            MetamodelConstantsEntity_._MetamodelConstantsEntity_findByName_.getName());
-        assertEquals(MetamodelConstantsEntity.class,
-            MetamodelConstantsEntity_._MetamodelConstantsEntity_findNative_.getResultType());
+        assertEquals(
+                "MetamodelConstantsEntity.findAll",
+                MetamodelConstantsEntity_._MetamodelConstantsEntity_findAll_.getName());
+        assertEquals(
+                "MetamodelConstantsEntity.findByName",
+                MetamodelConstantsEntity_._MetamodelConstantsEntity_findByName_.getName());
+        assertEquals(
+                MetamodelConstantsEntity.class,
+                MetamodelConstantsEntity_._MetamodelConstantsEntity_findNative_.getResultType());
         EntityGraph<MetamodelConstantsEntity> graph = MetamodelConstantsEntity_._MetamodelConstantsEntity_withName;
         assertNotNull(graph);
         assertEquals("MetamodelConstantsEntity.withName", graph.getName());
-        assertSame(emf.getNamedEntityGraphs(MetamodelConstantsEntity.class)
-            .get("MetamodelConstantsEntity.withName"), graph);
+        assertSame(
+                emf.getNamedEntityGraphs(MetamodelConstantsEntity.class).get("MetamodelConstantsEntity.withName"),
+                graph);
     }
 
     @Test
@@ -113,8 +120,9 @@ class TestMetamodelConstants extends SingleEMFTestCase {
         EntityType<MetamodelConstantsEntity> type = emf.getMetamodel().entity(MetamodelConstantsEntity.class);
         assertSame(type, MetamodelConstantsEntity_.class_);
         assertSame(type.getAttribute("name"), MetamodelConstantsEntity_.name);
-        assertEquals("MetamodelConstantsEntity.findAll",
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
+        assertEquals(
+                "MetamodelConstantsEntity.findAll",
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL);
     }
 
     @Test
@@ -130,13 +138,12 @@ class TestMetamodelConstants extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         TypedQuery<MetamodelConstantsEntity> q = em.createNamedQuery(
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL,
-            MetamodelConstantsEntity.class);
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_ALL, MetamodelConstantsEntity.class);
         assertEquals(1, q.getResultList().size());
 
         q = em.createNamedQuery(
-            MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME,
-            MetamodelConstantsEntity.class);
+                MetamodelConstantsEntity_.QUERY_METAMODEL_CONSTANTS_ENTITY_FIND_BY_NAME,
+                MetamodelConstantsEntity.class);
         q.setParameter("name", "test");
         assertEquals(1, q.getResultList().size());
         em.close();

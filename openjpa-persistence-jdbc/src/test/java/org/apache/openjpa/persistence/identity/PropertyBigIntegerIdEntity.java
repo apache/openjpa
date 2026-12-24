@@ -38,8 +38,7 @@ public class PropertyBigIntegerIdEntity implements java.io.Serializable {
     protected BigInteger id;
     private BigInteger bigInteger;
 
-    public PropertyBigIntegerIdEntity() {
-    }
+    public PropertyBigIntegerIdEntity() {}
 
     public PropertyBigIntegerIdEntity(BigInteger id, BigInteger bigInteger) {
         this.id = id;

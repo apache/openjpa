@@ -74,30 +74,33 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
     /**
      * A predicate of given operator with given arguments.
      */
-    protected PredicateImpl(BooleanOperator op, Predicate...restrictions) {
+    protected PredicateImpl(BooleanOperator op, Predicate... restrictions) {
         this(op);
-        if (restrictions == null || restrictions.length == 0) return;
+        if (restrictions == null || restrictions.length == 0) {
+            return;
+        }
 
-    	for (Predicate p : restrictions) {
-   			add(p);
-    	}
+        for (Predicate p : restrictions) {
+            add(p);
+        }
     }
 
     /**
      * Adds the given predicate expression.
      */
     public PredicateImpl add(Expression<Boolean> s) {
-    	synchronized (_exps) {
-        	_exps.add((Predicate)s); // all boolean expressions are Predicate
-		}
+        synchronized (_exps) {
+            _exps.add((Predicate) s); // all boolean expressions are Predicate
+        }
         return this;
     }
 
     @Override
     public List<Expression<Boolean>> getExpressions() {
         List<Expression<Boolean>> result = new CopyOnWriteArrayList<>();
-        if (_exps.isEmpty())
+        if (_exps.isEmpty()) {
             return result;
+        }
         result.addAll(_exps);
         return result;
     }
@@ -151,19 +154,19 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
     }
 
     public static Predicate TRUE() {
-    	if (TRUE == null) {
-    	    ExpressionImpl<Integer> ONE  = new Expressions.Constant<>(1);
-    		TRUE = new Expressions.Equal(ONE, ONE);
-    	}
-    	return TRUE;
+        if (TRUE == null) {
+            ExpressionImpl<Integer> ONE = new Expressions.Constant<>(1);
+            TRUE = new Expressions.Equal(ONE, ONE);
+        }
+        return TRUE;
     }
 
     public static Predicate FALSE() {
-    	if (FALSE == null) {
-    	    ExpressionImpl<Integer> ONE  = new Expressions.Constant<>(1);
-    		FALSE = new Expressions.NotEqual(ONE, ONE);
-    	}
-    	return FALSE;
+        if (FALSE == null) {
+            ExpressionImpl<Integer> ONE = new Expressions.Constant<>(1);
+            FALSE = new Expressions.NotEqual(ONE, ONE);
+        }
+        return FALSE;
     }
 
     @Override
@@ -178,29 +181,30 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
     org.apache.openjpa.kernel.exps.Expression toKernelExpression(ExpressionFactory factory, CriteriaQueryImpl<?> q) {
         if (_exps.isEmpty()) {
             Predicate nil = _op == BooleanOperator.AND ? TRUE() : FALSE();
-            return ((PredicateImpl)nil).toKernelExpression(factory, q);
+            return ((PredicateImpl) nil).toKernelExpression(factory, q);
         }
         if (_exps.size() == 1) {
             Predicate e0 = _exps.get(0);
-            if (isNegated())
+            if (isNegated()) {
                 e0 = e0.not();
-            return ((PredicateImpl)e0).toKernelExpression(factory, q);
+            }
+            return ((PredicateImpl) e0).toKernelExpression(factory, q);
         }
 
-        ExpressionImpl<?> e1 = (ExpressionImpl<?>)_exps.get(0);
-        ExpressionImpl<?> e2 = (ExpressionImpl<?>)_exps.get(1);
+        ExpressionImpl<?> e1 = (ExpressionImpl<?>) _exps.get(0);
+        ExpressionImpl<?> e2 = (ExpressionImpl<?>) _exps.get(1);
         // each operand is a predicate of its own for TREAT: it is false for an instance
         // that a treated path in it does not narrow to
         org.apache.openjpa.kernel.exps.Expression ke1 = q.toRestrictedExpression(factory, e1);
         org.apache.openjpa.kernel.exps.Expression ke2 = q.toRestrictedExpression(factory, e2);
-        org.apache.openjpa.kernel.exps.Expression result = _op == BooleanOperator.AND
-            ? factory.and(ke1,ke2) : factory.or(ke1, ke2);
+        org.apache.openjpa.kernel.exps.Expression result =
+                _op == BooleanOperator.AND ? factory.and(ke1, ke2) : factory.or(ke1, ke2);
 
         for (int i = 2; i < _exps.size(); i++) {
-            PredicateImpl p = (PredicateImpl)_exps.get(i);
+            PredicateImpl p = (PredicateImpl) _exps.get(i);
             result = _op == BooleanOperator.AND
-              ? factory.and(result, q.toRestrictedExpression(factory, p))
-              : factory.or(result, q.toRestrictedExpression(factory, p));
+                    ? factory.and(result, q.toRestrictedExpression(factory, p))
+                    : factory.or(result, q.toRestrictedExpression(factory, p));
         }
         return _negated ? factory.not(result) : result;
     }
@@ -213,12 +217,15 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
     @Override
     public StringBuilder asValue(AliasContext q) {
         boolean braces = _exps.size() > 1;
-        StringBuilder buffer =  Expressions.asValue(q, _exps.toArray(new Expression<?>[_exps.size()]), " " +_op + " ");
-        if (braces) buffer.insert(0, "(").append(")");
-        if (isNegated()) buffer.insert(0, "NOT ");
+        StringBuilder buffer = Expressions.asValue(q, _exps.toArray(new Expression<?>[_exps.size()]), " " + _op + " ");
+        if (braces) {
+            buffer.insert(0, "(").append(")");
+        }
+        if (isNegated()) {
+            buffer.insert(0, "NOT ");
+        }
         return buffer;
     }
-    
 
     /**
      * Concrete AND predicate.
@@ -230,7 +237,7 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
             add(x).add(y);
         }
 
-        public And(Predicate...restrictions) {
+        public And(Predicate... restrictions) {
             super(BooleanOperator.AND, restrictions);
         }
     }
@@ -245,7 +252,7 @@ abstract class PredicateImpl extends ExpressionImpl<Boolean> implements Predicat
             add(x).add(y);
         }
 
-        public Or(Predicate...restrictions) {
+        public Or(Predicate... restrictions) {
             super(BooleanOperator.OR, restrictions);
         }
     }

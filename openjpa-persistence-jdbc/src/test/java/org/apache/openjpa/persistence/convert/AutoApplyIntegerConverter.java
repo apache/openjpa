@@ -26,8 +26,7 @@ import jakarta.persistence.Converter;
  * database and subtracts it when loading.
  */
 @Converter(autoApply = true)
-public class AutoApplyIntegerConverter
-        implements AttributeConverter<Integer, Integer> {
+public class AutoApplyIntegerConverter implements AttributeConverter<Integer, Integer> {
 
     @Override
     public Integer convertToDatabaseColumn(Integer attribute) {

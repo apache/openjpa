@@ -25,8 +25,7 @@ import org.apache.openjpa.enhance.FieldManager;
  *
  * @author Abe White
  */
-class TransferFieldManager
-    implements FieldManager {
+class TransferFieldManager implements FieldManager {
 
     protected double dblval = 0;
     protected long longval = 0;

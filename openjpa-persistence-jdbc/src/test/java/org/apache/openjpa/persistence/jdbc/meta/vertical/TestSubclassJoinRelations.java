@@ -46,7 +46,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.Relations;
 import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.junit.jupiter.api.Test;
 
-
 public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     private String _outer = "OUTER";
     private Object _oid = null;
@@ -54,17 +53,17 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     @Override
     public void setUpTestCase() {
         // make sure all classes are registered
-        Class[] reg = new Class[]{
-            Base.class, BaseSub1.class, BaseSub2.class,
-            BaseSub1Sub1.class, BaseSub1Sub2.class,
+        Class[] reg = new Class[] {
+            Base.class, BaseSub1.class, BaseSub2.class, BaseSub1Sub1.class, BaseSub1Sub2.class,
         };
 
-        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().
-            joinSyntax == JoinSyntaxes.SYNTAX_DATABASE)
+        if (((JDBCConfiguration) getConfiguration()).getDBDictionaryInstance().joinSyntax
+                == JoinSyntaxes.SYNTAX_DATABASE) {
             _outer = "(+)";
+        }
 
-       deleteAll(Relations.class);
-       deleteAll(Base.class);
+        deleteAll(Relations.class);
+        deleteAll(Base.class);
 
         Relations rel = new Relations();
         BaseSub2 sub2 = new BaseSub2();
@@ -93,7 +92,7 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
 
         rel.getBaseSub1Sub2List().add(sub1sub2);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(rel);
         endTx(pm);
@@ -102,9 +101,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void nullOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void nullOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -118,9 +116,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerNullOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerNullOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("nullBase");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -135,9 +132,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void emptyBaseList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void emptyBaseList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -152,9 +148,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerEmptyBaseList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerEmptyBaseList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("emptyBaseList");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -169,9 +164,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void baseOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -189,9 +183,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerBaseOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerBaseOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("base");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -209,9 +202,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -229,9 +221,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerLeafOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerLeafOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("baseSub1Sub2");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -249,9 +240,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void midOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void midOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -269,9 +259,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerMidOneOne()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerMidOneOne() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("baseSub1");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -289,9 +278,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void baseList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void baseList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -314,9 +302,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerBaseList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerBaseList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("baseList");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -339,9 +326,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void leafList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void leafList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -361,9 +347,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerLeafList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerLeafList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("baseSub1Sub2List");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -383,9 +368,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void midList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void midList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         Relations rel = (Relations) pm.getObjectId(_oid);
 
         assertEquals(1, sql.size());
@@ -409,9 +393,8 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void eagerMidList()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+    void eagerMidList() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getFetchPlan().addFetchGroup("baseSub1List");
         Relations rel = (Relations) pm.getObjectId(_oid);
 
@@ -435,17 +418,16 @@ public class TestSubclassJoinRelations extends TestSQLListenerTestCase {
     }
 
     @Test
-    void projections()
-        throws Exception {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",Relations.class);
-        //FIXME jthomas
+    void projections() throws Exception {
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", Relations.class);
+        // FIXME jthomas
         /*
         q.setResult("base, baseSub1, baseSub1Sub2");
         q.setUnique(true);
         Object[] res = (Object[]) q.execute();
          */
-        Object[] res=null;
+        Object[] res = null;
         assertNotNull(res);
         assertEquals(3, res.length);
 

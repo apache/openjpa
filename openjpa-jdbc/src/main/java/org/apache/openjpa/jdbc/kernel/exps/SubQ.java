@@ -40,11 +40,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public class SubQ
-    extends AbstractVal
-    implements Subquery {
+public class SubQ extends AbstractVal implements Subquery {
 
-    
     private static final long serialVersionUID = 1L;
     private final ClassMapping _candidate;
     private final boolean _subs;
@@ -64,8 +61,9 @@ public class SubQ
         _candidate = candidate;
         _subs = subs;
         _subqAlias = alias;
-        _select = (((JDBCConfiguration) candidate.getMappingRepository().
-            getConfiguration()).getSQLFactoryInstance().newSelect());
+        _select = (((JDBCConfiguration) candidate.getMappingRepository().getConfiguration())
+                .getSQLFactoryInstance()
+                .newSelect());
         _cons.setSubselect(_select);
     }
 
@@ -98,18 +96,21 @@ public class SubQ
     @Override
     public Class getType() {
         if (_exps != null && _type == null) {
-            if (_exps.projections.length == 0)
+            if (_exps.projections.length == 0) {
                 return _candidate.getDescribedType();
-            if (_exps.projections.length == 1)
+            }
+            if (_exps.projections.length == 1) {
                 return _exps.projections[0].getType();
+            }
         }
         return _type;
     }
 
     @Override
     public void setImplicitType(Class type) {
-        if (_exps != null && _exps.projections.length == 1)
+        if (_exps != null && _exps.projections.length == 1) {
             _exps.projections[0].setImplicitType(type);
+        }
         _type = type;
     }
 
@@ -145,26 +146,23 @@ public class SubQ
     }
 
     @Override
-    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state,
-        Object val) {
-        if (_exps.projections.length == 0)
-            return _candidate.toDataStoreValue(val,
-                _candidate.getPrimaryKeyColumns(), ctx.store);
-        if (_exps.projections.length == 1)
-            return ((Val) _exps.projections[0]).toDataStoreValue(sel, ctx,
-                state, val);
+    public Object toDataStoreValue(Select sel, ExpContext ctx, ExpState state, Object val) {
+        if (_exps.projections.length == 0) {
+            return _candidate.toDataStoreValue(val, _candidate.getPrimaryKeyColumns(), ctx.store);
+        }
+        if (_exps.projections.length == 1) {
+            return ((Val) _exps.projections[0]).toDataStoreValue(sel, ctx, state, val);
+        }
         return val;
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         selectColumns(sel, ctx, state, pks);
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -174,8 +172,7 @@ public class SubQ
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -186,30 +183,24 @@ public class SubQ
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
-        return Filters.convert(res.getObject(this,
-            JavaSQLTypes.JDBC_DEFAULT, null), getType());
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
+        return Filters.convert(res.getObject(this, JavaSQLTypes.JDBC_DEFAULT, null), getType());
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         Value[] projs = _exps.projections;
         for (Value proj : projs) {
             if (proj instanceof GeneralCaseExpression) {
                 ((GeneralCaseExpression) proj).setOtherPath(other);
                 ((GeneralCaseExpression) proj).setOtherState(otherState);
-            }
-            else if (proj instanceof SimpleCaseExpression) {
+            } else if (proj instanceof SimpleCaseExpression) {
                 ((SimpleCaseExpression) proj).setOtherPath(other);
                 ((SimpleCaseExpression) proj).setOtherState(otherState);
-            }
-            else if (proj instanceof NullIfExpression) {
+            } else if (proj instanceof NullIfExpression) {
                 ((NullIfExpression) proj).setOtherPath(other);
                 ((NullIfExpression) proj).setOtherState(otherState);
-            }
-            else if (proj instanceof CoalesceExpression) {
+            } else if (proj instanceof CoalesceExpression) {
                 ((CoalesceExpression) proj).setOtherPath(other);
                 ((CoalesceExpression) proj).setOtherState(otherState);
             }
@@ -222,57 +213,57 @@ public class SubQ
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         appendTo(sel, ctx, state, sql, index, false);
     }
 
-    private void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index, boolean size) {
+    private void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index, boolean size) {
         QueryExpressionsState substate = new QueryExpressionsState();
         Select sub = _cons.evaluate(ctx, sel, _subqAlias, _exps, substate);
-        _cons.select(sub, ctx, _candidate, _subs, _exps, substate,
-            EagerFetchModes.EAGER_NONE);
+        _cons.select(sub, ctx, _candidate, _subs, _exps, substate, EagerFetchModes.EAGER_NONE);
 
-        if (size)
+        if (size) {
             sql.appendCount(sub, ctx.fetch);
-        else
+        } else {
             sql.append(sub, ctx.fetch);
+        }
     }
 
     @Override
-    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append("NOT EXISTS ");
         appendTo(sel, ctx, state, sql, 0);
     }
 
     @Override
-    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendIsNotEmpty(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         sql.append("EXISTS ");
         appendTo(sel, ctx, state, sql, 0);
     }
 
     @Override
-    public void appendSize(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql) {
+    public void appendSize(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql) {
         appendTo(sel, ctx, state, sql, 0, true);
     }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
         visitor.enter(this);
-        for (int i = 0; i < _exps.projections.length; i++)
+        for (int i = 0; i < _exps.projections.length; i++) {
             _exps.projections[i].acceptVisit(visitor);
-        if (_exps.filter != null)
+        }
+        if (_exps.filter != null) {
             _exps.filter.acceptVisit(visitor);
-        for (int i = 0; i < _exps.grouping.length; i++)
+        }
+        for (int i = 0; i < _exps.grouping.length; i++) {
             _exps.grouping[i].acceptVisit(visitor);
-        if (_exps.having != null)
+        }
+        if (_exps.having != null) {
             _exps.having.acceptVisit(visitor);
-        for (int i = 0; i < _exps.ordering.length; i++)
+        }
+        for (int i = 0; i < _exps.ordering.length; i++) {
             _exps.ordering[i].acceptVisit(visitor);
+        }
         visitor.exit(this);
     }
 }

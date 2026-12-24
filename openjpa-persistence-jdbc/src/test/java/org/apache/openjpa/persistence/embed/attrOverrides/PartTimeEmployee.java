@@ -28,24 +28,21 @@ import jakarta.persistence.Table;
 
 @Entity
 @AssociationOverrides({
-	@AssociationOverride(
-		name="address",
-		joinColumns=@JoinColumn(name="ADDR_ID")),
-
-	@AssociationOverride(
-		name="projects",
-		joinColumns={},
-    	joinTable=@JoinTable(
-       		name="PART_EMP_PROJECTS",
-       		joinColumns=@JoinColumn(name="PART_EMP"),
-       		inverseJoinColumns=@JoinColumn(name="PROJECT_ID")))
+    @AssociationOverride(name = "address", joinColumns = @JoinColumn(name = "ADDR_ID")),
+    @AssociationOverride(
+            name = "projects",
+            joinColumns = {},
+            joinTable =
+                    @JoinTable(
+                            name = "PART_EMP_PROJECTS",
+                            joinColumns = @JoinColumn(name = "PART_EMP"),
+                            inverseJoinColumns = @JoinColumn(name = "PROJECT_ID")))
 })
-
-@Table(name="PART_EMP_ASSOC")
+@Table(name = "PART_EMP_ASSOC")
 public class PartTimeEmployee extends AbstractEmployee {
 
-	@Column(name="WAGE")
-	protected Float wage;
+    @Column(name = "WAGE")
+    protected Float wage;
 
     public Float getHourlyWage() {
         return wage;

@@ -35,10 +35,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Catalina Wei
  */
-public class CoalesceExpression
-    extends AbstractVal {
+public class CoalesceExpression extends AbstractVal {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val[] _vals;
     private ClassMetaData _meta = null;
@@ -59,13 +57,16 @@ public class CoalesceExpression
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         Class type = _vals[0].getType();
-        for (int i = 1; i < _vals.length; i++)
+        for (int i = 1; i < _vals.length; i++) {
             type = Filters.promote(type, _vals[i].getType());
-        if (type == Raw.class)
+        }
+        if (type == Raw.class) {
             return String.class;
+        }
         return type;
     }
 
@@ -75,16 +76,16 @@ public class CoalesceExpression
         Joins joins = null;
         for (int i = 0; i < _vals.length; i++) {
             states[i] = _vals[i].initialize(sel, ctx, flags);
-            if (joins == null)
+            if (joins == null) {
                 joins = states[i].joins;
-            else
+            } else {
                 joins = sel.and(joins, states[i].joins);
+            }
         }
         return new CoalesceExpState(joins, states);
     }
 
-    private static class CoalesceExpState
-        extends ExpState {
+    private static class CoalesceExpState extends ExpState {
 
         public ExpState[] states;
 
@@ -95,15 +96,15 @@ public class CoalesceExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
         CoalesceExpState cstate = (CoalesceExpState) state;
 
         buf.append(" COALESCE("); // MySQL does not like space before bracket
 
         for (int i = 0; i < _vals.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 buf.append(",");
+            }
             _vals[i].appendTo(sel, ctx, cstate.states[i], buf, 0);
         }
 
@@ -111,12 +112,12 @@ public class CoalesceExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         CoalesceExpState cstate = (CoalesceExpState) state;
 
-        for (int i = 0; i < _vals.length; i++)
+        for (int i = 0; i < _vals.length; i++) {
             _vals[i].selectColumns(sel, ctx, cstate.states[i], pks);
+        }
     }
 
     @Override
@@ -134,11 +135,11 @@ public class CoalesceExpression
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         CoalesceExpState cstate = (CoalesceExpState) state;
-        for (int i = 0; i < _vals.length; i++)
+        for (int i = 0; i < _vals.length; i++) {
             _vals[i].calculateValue(sel, ctx, cstate.states[i], other, otherState);
+        }
     }
 
     @Override
@@ -152,26 +153,24 @@ public class CoalesceExpression
     }
 
     private SQLBuffer newSQLBuffer(Select sel, ExpContext ctx, ExpState state) {
-        calculateValue(sel, ctx, state, (Val)other, otherState);
+        calculateValue(sel, ctx, state, (Val) other, otherState);
         SQLBuffer buf = new SQLBuffer(ctx.store.getDBDictionary());
         appendTo(sel, ctx, state, buf, 0);
         return buf;
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         return Filters.convert(res.getObject(this, getLoadTypeCode(), null), getType());
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks){
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
     }
 
@@ -206,4 +205,3 @@ public class CoalesceExpression
         return otherState;
     }
 }
-

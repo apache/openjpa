@@ -61,12 +61,22 @@ public class TckMktDept4 implements java.io.Serializable {
     }
 
     @Column(name = "ID")
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 
     @Column(name = "NAME")
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 
     @ElementCollection(targetClass = TckMktEmbEmp.class)
     @CollectionTable(name = "TCK_EMP2", joinColumns = @JoinColumn(name = "FK_DEPT5"))
@@ -76,6 +86,11 @@ public class TckMktDept4 implements java.io.Serializable {
     })
     @MapKeyColumn(name = "THEDATE")
     @MapKeyTemporal(TemporalType.DATE)
-    public Map<Date, TckMktEmbEmp> getLastNameEmployees() { return lastNameEmployees; }
-    public void setLastNameEmployees(Map<Date, TckMktEmbEmp> m) { this.lastNameEmployees = m; }
+    public Map<Date, TckMktEmbEmp> getLastNameEmployees() {
+        return lastNameEmployees;
+    }
+
+    public void setLastNameEmployees(Map<Date, TckMktEmbEmp> m) {
+        this.lastNameEmployees = m;
+    }
 }

@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestAttachConstructedCopy
-    extends SingleEMFTestCase {
+class TestAttachConstructedCopy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -71,4 +70,3 @@ class TestAttachConstructedCopy
         em.close();
     }
 }
-

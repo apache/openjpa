@@ -85,5 +85,5 @@ public interface ChangeTracker {
      * proxy stops tracking changes. For ordered proxies, it is set to the
      * proxy's size when the proxy starts tracking changes again.
      */
-    void setNextSequence (int seq);
+    void setNextSequence(int seq);
 }

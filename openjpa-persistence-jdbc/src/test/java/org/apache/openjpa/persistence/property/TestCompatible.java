@@ -47,10 +47,12 @@ class TestCompatible extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EntityContact.class,
-              EmbeddableAddress.class,
-              "openjpa.Compatibility", "PrivatePersistentProperties=true",
-              DROP_TABLES);
+        setUp(
+                EntityContact.class,
+                EmbeddableAddress.class,
+                "openjpa.Compatibility",
+                "PrivatePersistentProperties=true",
+                DROP_TABLES);
     }
 
     @Test

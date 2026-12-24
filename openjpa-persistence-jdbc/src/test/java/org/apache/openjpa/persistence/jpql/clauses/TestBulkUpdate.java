@@ -43,7 +43,7 @@ public class TestBulkUpdate extends AbstractTestCase {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { 1, 2, 3, 4 })
+    @ValueSource(ints = {1, 2, 3, 4})
     void simpleBulkUpdate(int num) {
         deleteAll(Entity1.class);
 
@@ -58,19 +58,19 @@ public class TestBulkUpdate extends AbstractTestCase {
         // test update
         startTx(em);
         Query updateQuery1 = em.createQuery("update Entity1 e"
-            + " set e.stringField = 'value2', e.intField = 2"
-            + " where e.stringField = :val").
-            setParameter("val", "value1");
+                        + " set e.stringField = 'value2', e.intField = 2"
+                        + " where e.stringField = :val")
+                .setParameter("val", "value1");
         assertEquals(num, updateQuery1.executeUpdate());
         assertEquals(0, updateQuery1.executeUpdate()); // should be updated
         endTx(em);
 
         // test update with parameter
         startTx(em);
-        Query updateQuery2 = em.createQuery("update Entity1 e"
-            + " set e.stringField = :newval where e.stringField = :val").
-            setParameter("val", "value2").
-            setParameter("newval", "value3");
+        Query updateQuery2 = em.createQuery(
+                        "update Entity1 e" + " set e.stringField = :newval where e.stringField = :val")
+                .setParameter("val", "value2")
+                .setParameter("newval", "value3");
         assertEquals(num, updateQuery2.executeUpdate());
         assertEquals(0, updateQuery2.executeUpdate()); // should be updated
         endTx(em);
@@ -78,10 +78,10 @@ public class TestBulkUpdate extends AbstractTestCase {
         // test update with 2 parameters
         startTx(em);
         Query updateQuery3 = em.createQuery("update Entity1 e"
-            + " set e.stringField = :newval, e.intField = 999"
-            + " where e.stringField = :val").
-            setParameter("val", "value3").
-            setParameter("newval", "value4");
+                        + " set e.stringField = :newval, e.intField = 999"
+                        + " where e.stringField = :val")
+                .setParameter("val", "value3")
+                .setParameter("newval", "value4");
         assertEquals(num, updateQuery3.executeUpdate());
         assertEquals(0, updateQuery3.executeUpdate()); // should be updated
         endTx(em);
@@ -89,12 +89,12 @@ public class TestBulkUpdate extends AbstractTestCase {
         // test update with null value
         startTx(em);
         Query updateQuery4 = em.createQuery("update Entity1 e"
-            + " set e.stringField = :nullval, e.intField = :intval"
-            + " where e.stringField = :val"
-            + " and e.intField = 999").
-            setParameter("val", "value4").
-            setParameter("intval", 987).
-            setParameter("nullval", null);
+                        + " set e.stringField = :nullval, e.intField = :intval"
+                        + " where e.stringField = :val"
+                        + " and e.intField = 999")
+                .setParameter("val", "value4")
+                .setParameter("intval", 987)
+                .setParameter("nullval", null);
         assertEquals(num, updateQuery4.executeUpdate());
         assertEquals(0, updateQuery4.executeUpdate()); // should be updated
         endTx(em);
@@ -102,15 +102,13 @@ public class TestBulkUpdate extends AbstractTestCase {
         // test update with field refernece in update value
         // ### this seems to not be working
         startTx(em);
-        Query updateFieldValue = em.createQuery("update Entity1 e"
-            + " set e.intField = e.intField + 1");
+        Query updateFieldValue = em.createQuery("update Entity1 e" + " set e.intField = e.intField + 1");
         assertEquals(num, updateFieldValue.executeUpdate());
         endTx(em);
 
         startTx(em);
-        Query deleteQuery = em.createQuery
-            ("delete from Entity1 e where e.stringField = :val").
-            setParameter("val", null);
+        Query deleteQuery = em.createQuery("delete from Entity1 e where e.stringField = :val")
+                .setParameter("val", null);
         assertEquals(num, deleteQuery.executeUpdate());
         assertEquals(0, deleteQuery.executeUpdate());
         endTx(em);
@@ -118,4 +116,3 @@ public class TestBulkUpdate extends AbstractTestCase {
         endEm(em);
     }
 }
-

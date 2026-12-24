@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.Filters;
 /**
  * Take the absolute value of a number.
  */
-class Abs
-    extends UnaryMathVal {
+class Abs extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,12 +41,13 @@ class Abs
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
         if (wrap == Integer.class
-            || wrap == Float.class
-            || wrap == Double.class
-            || wrap == Long.class
-            || wrap == BigDecimal.class
-            || wrap == BigInteger.class)
+                || wrap == Float.class
+                || wrap == Double.class
+                || wrap == Long.class
+                || wrap == BigDecimal.class
+                || wrap == BigInteger.class) {
             return Filters.unwrap(c);
+        }
         return int.class;
     }
 
@@ -58,18 +57,24 @@ class Abs
             return null;
         }
         c = Filters.wrap(c);
-        if (c == Integer.class)
+        if (c == Integer.class) {
             return Math.abs(((Number) o).intValue());
-        if (c == Float.class)
+        }
+        if (c == Float.class) {
             return Math.abs(((Number) o).floatValue());
-        if (c == Double.class)
+        }
+        if (c == Double.class) {
             return Math.abs(((Number) o).doubleValue());
-        if (c == Long.class)
+        }
+        if (c == Long.class) {
             return Math.abs(((Number) o).longValue());
-        if (c == BigDecimal.class)
+        }
+        if (c == BigDecimal.class) {
             return ((BigDecimal) o).abs();
-        if (c == BigInteger.class)
+        }
+        if (c == BigInteger.class) {
             return ((BigInteger) o).abs();
+        }
 
         // default to int
         return Math.abs(((Number) o).intValue());

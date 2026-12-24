@@ -33,8 +33,9 @@ public class LockScopesHelper {
      * Translates jakarta.persistence LockModeType to internal lock level.
      */
     public static int toLockScope(PessimisticLockScope scope) {
-        if (scope == null || scope == PessimisticLockScope.NORMAL)
+        if (scope == null || scope == PessimisticLockScope.NORMAL) {
             return LockScopes.LOCKSCOPE_NORMAL;
+        }
         return LockScopes.LOCKSCOPE_EXTENDED;
     }
 
@@ -42,8 +43,9 @@ public class LockScopesHelper {
      * Translates internal lock level to jakarta.persistence LockModeType.
      */
     public static PessimisticLockScope fromLockScope(int level) {
-        if (level < LockScopes.LOCKSCOPE_EXTENDED)
+        if (level < LockScopes.LOCKSCOPE_EXTENDED) {
             return PessimisticLockScope.NORMAL;
+        }
         return PessimisticLockScope.EXTENDED;
     }
 }

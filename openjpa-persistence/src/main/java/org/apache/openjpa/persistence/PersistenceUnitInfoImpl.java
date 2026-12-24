@@ -40,6 +40,7 @@ import jakarta.persistence.SharedCacheMode;
 import jakarta.persistence.ValidationMode;
 import jakarta.persistence.spi.ClassTransformer;
 import jakarta.persistence.spi.PersistenceUnitInfo;
+
 import javax.sql.DataSource;
 
 import org.apache.openjpa.lib.conf.Configuration;
@@ -57,19 +58,15 @@ import org.apache.openjpa.util.ClassResolver;
  * when parsing persistence configuration information.
  *
  */
-public class PersistenceUnitInfoImpl
-    implements PersistenceUnitInfo, SourceTracker {
+public class PersistenceUnitInfoImpl implements PersistenceUnitInfo, SourceTracker {
 
     public static final String PERSISTENCE_VERSION = "PersistenceVersion";
 
-
-    private static final Localizer s_loc = Localizer.forPackage
-        (PersistenceUnitInfoImpl.class);
+    private static final Localizer s_loc = Localizer.forPackage(PersistenceUnitInfoImpl.class);
 
     private String _name;
-    private final HashMap<Object,Object> _props = new HashMap<>();
-    private PersistenceUnitTransactionType _transType =
-        PersistenceUnitTransactionType.RESOURCE_LOCAL;
+    private final HashMap<Object, Object> _props = new HashMap<>();
+    private PersistenceUnitTransactionType _transType = PersistenceUnitTransactionType.RESOURCE_LOCAL;
 
     private String _providerClassName;
     private List<String> _mappingFileNames;
@@ -108,7 +105,7 @@ public class PersistenceUnitInfoImpl
 
     @Override
     public ClassLoader getNewTempClassLoader() {
-    	return new TemporaryClassLoader(Thread.currentThread().getContextClassLoader());
+        return new TemporaryClassLoader(Thread.currentThread().getContextClassLoader());
     }
 
     @Override
@@ -136,8 +133,9 @@ public class PersistenceUnitInfoImpl
     @Override
     @SuppressWarnings("removal")
     public jakarta.persistence.spi.PersistenceUnitTransactionType getTransactionType() {
-        return _transType == null ? null
-            : jakarta.persistence.spi.PersistenceUnitTransactionType.valueOf(_transType.name());
+        return _transType == null
+                ? null
+                : jakarta.persistence.spi.PersistenceUnitTransactionType.valueOf(_transType.name());
     }
 
     public void setTransactionType(PersistenceUnitTransactionType transType) {
@@ -171,8 +169,9 @@ public class PersistenceUnitInfoImpl
 
     public void setJtaDataSourceName(String jta) {
         _jtaDataSourceName = jta;
-        if (jta != null)
+        if (jta != null) {
             _jtaDataSource = null;
+        }
     }
 
     @Override
@@ -182,8 +181,9 @@ public class PersistenceUnitInfoImpl
 
     public void setJtaDataSource(DataSource ds) {
         _jtaDataSource = ds;
-        if (ds != null)
+        if (ds != null) {
             _jtaDataSourceName = null;
+        }
     }
 
     public String getNonJtaDataSourceName() {
@@ -192,8 +192,9 @@ public class PersistenceUnitInfoImpl
 
     public void setNonJtaDataSourceName(String nonJta) {
         _nonJtaDataSourceName = nonJta;
-        if (nonJta != null)
+        if (nonJta != null) {
             _nonJtaDataSource = null;
+        }
     }
 
     @Override
@@ -203,8 +204,9 @@ public class PersistenceUnitInfoImpl
 
     public void setNonJtaDataSource(DataSource ds) {
         _nonJtaDataSource = ds;
-        if (ds != null)
+        if (ds != null) {
             _nonJtaDataSourceName = null;
+        }
     }
 
     @Override
@@ -227,27 +229,31 @@ public class PersistenceUnitInfoImpl
 
     @Override
     public List<String> getMappingFileNames() {
-        if (_mappingFileNames == null)
+        if (_mappingFileNames == null) {
             return Collections.emptyList();
+        }
         return _mappingFileNames;
     }
 
     public void addMappingFileName(String name) {
-        if (_mappingFileNames == null)
+        if (_mappingFileNames == null) {
             _mappingFileNames = new ArrayList<>();
+        }
         _mappingFileNames.add(name);
     }
 
     @Override
     public List<URL> getJarFileUrls() {
-        if (_jarFiles == null)
+        if (_jarFiles == null) {
             return Collections.emptyList();
+        }
         return _jarFiles;
     }
 
     public void addJarFile(URL jar) {
-        if (_jarFiles == null)
+        if (_jarFiles == null) {
             _jarFiles = new ArrayList<>();
+        }
         _jarFiles.add(jar);
     }
 
@@ -290,16 +296,17 @@ public class PersistenceUnitInfoImpl
         // jar file is not a resource; check classpath
         String classPath = null;
 
-        //first check if the classpath is set from ant class loader
+        // first check if the classpath is set from ant class loader
         if (contextClassLoader instanceof MultiClassLoader) {
-            for (ClassLoader classLoader : ((MultiClassLoader) contextClassLoader).getClassLoaders()){
+            for (ClassLoader classLoader : ((MultiClassLoader) contextClassLoader).getClassLoaders()) {
                 try {
-                    Method getClassPathMethod = classLoader.getClass().getMethod("getClasspath", new Class[]{});
-                    classPath = (String) getClassPathMethod.invoke(classLoader, new Object[]{});
-                    if (classPath != null)
+                    Method getClassPathMethod = classLoader.getClass().getMethod("getClasspath", new Class[] {});
+                    classPath = (String) getClassPathMethod.invoke(classLoader, new Object[] {});
+                    if (classPath != null) {
                         break;
+                    }
                 } catch (Exception e) {
-                    //do nothing
+                    // do nothing
                 }
             }
         }
@@ -310,8 +317,7 @@ public class PersistenceUnitInfoImpl
         String[] cp = classPath.split(J2DoPrivHelper.getPathSeparator());
 
         for (String s : cp) {
-            if (s.equals(name)
-                    || s.endsWith(File.separatorChar + name)) {
+            if (s.equals(name) || s.endsWith(File.separatorChar + name)) {
                 try {
                     addJarFile(new File(s).toURI().toURL());
                     return;
@@ -320,20 +326,21 @@ public class PersistenceUnitInfoImpl
                 }
             }
         }
-        throw new IllegalArgumentException(s_loc.get("bad-jar-name", name).
-            getMessage());
+        throw new IllegalArgumentException(s_loc.get("bad-jar-name", name).getMessage());
     }
 
     @Override
     public List<String> getManagedClassNames() {
-        if (_entityClassNames == null)
+        if (_entityClassNames == null) {
             return Collections.emptyList();
+        }
         return _entityClassNames;
     }
 
     public void addManagedClassName(String name) {
-        if (_entityClassNames == null)
+        if (_entityClassNames == null) {
             _entityClassNames = new ArrayList<>();
+        }
         _entityClassNames.add(name);
     }
 
@@ -372,21 +379,23 @@ public class PersistenceUnitInfoImpl
      * unit.
      */
     public void fromUserProperties(Map map) {
-        if (map == null)
+        if (map == null) {
             return;
+        }
 
         Object key;
         Object val;
         for (Object o : map.entrySet()) {
             key = ((Map.Entry) o).getKey();
             val = ((Map.Entry) o).getValue();
-            if (JPAProperties.PROVIDER.equals(key))
+            if (JPAProperties.PROVIDER.equals(key)) {
                 setPersistenceProviderClassName((String) val);
-            else if (JPAProperties.TRANSACTION_TYPE.equals(key)) {
+            } else if (JPAProperties.TRANSACTION_TYPE.equals(key)) {
                 // accept the deprecated SPI enum as well
-                setTransactionType(val instanceof Enum
-                    ? toTransactionType((Enum<?>) val)
-                    : JPAProperties.getEnumValue(PersistenceUnitTransactionType.class, val));
+                setTransactionType(
+                        val instanceof Enum
+                                ? toTransactionType((Enum<?>) val)
+                                : JPAProperties.getEnumValue(PersistenceUnitTransactionType.class, val));
             } else if (JPAProperties.DATASOURCE_JTA.equals(key)) {
                 if (val instanceof String) {
                     setJtaDataSourceName((String) val);
@@ -430,10 +439,11 @@ public class PersistenceUnitInfoImpl
      * persistence unit info.
      */
     public static Map toOpenJPAProperties(PersistenceUnitInfo info) {
-        Map map = new HashMap<String,Object>();
+        Map map = new HashMap<String, Object>();
         Set<String> added = new HashSet<>();
-        if (transactionTypeOf(info) == PersistenceUnitTransactionType.JTA)
+        if (transactionTypeOf(info) == PersistenceUnitTransactionType.JTA) {
             replaceAsOpenJPAProperty(map, added, "TransactionMode", "managed");
+        }
 
         boolean hasJta = false;
         DataSource ds = info.getJtaDataSource();
@@ -442,32 +452,34 @@ public class PersistenceUnitInfoImpl
             replaceAsOpenJPAProperty(map, added, "ConnectionFactoryMode", "managed");
             hasJta = true;
         } else if (info instanceof PersistenceUnitInfoImpl
-            && ((PersistenceUnitInfoImpl) info).getJtaDataSourceName() != null){
-            replaceAsOpenJPAProperty(map, added, "ConnectionFactoryName",
-                    ((PersistenceUnitInfoImpl)info).getJtaDataSourceName());
+                && ((PersistenceUnitInfoImpl) info).getJtaDataSourceName() != null) {
+            replaceAsOpenJPAProperty(
+                    map, added, "ConnectionFactoryName", ((PersistenceUnitInfoImpl) info).getJtaDataSourceName());
             replaceAsOpenJPAProperty(map, added, "ConnectionFactoryMode", "managed");
             hasJta = true;
         }
 
         ds = info.getNonJtaDataSource();
         if (ds != null) {
-             replaceAsOpenJPAProperty(map, added, hasJta ? "ConnectionFactory2" : "ConnectionFactory", ds);
+            replaceAsOpenJPAProperty(map, added, hasJta ? "ConnectionFactory2" : "ConnectionFactory", ds);
         } else if (info instanceof PersistenceUnitInfoImpl
-            && ((PersistenceUnitInfoImpl) info).getNonJtaDataSourceName() != null) {
+                && ((PersistenceUnitInfoImpl) info).getNonJtaDataSourceName() != null) {
             String nonJtaName = ((PersistenceUnitInfoImpl) info).getNonJtaDataSourceName();
-            replaceAsOpenJPAProperty(map, added, hasJta ? "ConnectionFactory2Name" : "ConnectionFactoryName",
-                    nonJtaName);
+            replaceAsOpenJPAProperty(
+                    map, added, hasJta ? "ConnectionFactory2Name" : "ConnectionFactoryName", nonJtaName);
         }
 
-        if (info.getClassLoader() != null)
+        if (info.getClassLoader() != null) {
             replaceAsOpenJPAProperty(map, added, "ClassResolver", new ClassResolverImpl(info.getClassLoader()));
+        }
 
         Properties props = info.getProperties();
         if (props != null) {
             // remove any of the things that were set above
             for (String key : added) {
-                if (Configurations.containsProperty(key, props))
+                if (Configurations.containsProperty(key, props)) {
                     Configurations.removeProperty(key, props);
+                }
             }
 
             // add all the non-conflicting props in the <properties> section
@@ -477,49 +489,52 @@ public class PersistenceUnitInfoImpl
             map.remove(PersistenceProviderImpl.CLASS_TRANSFORMER_OPTIONS);
         }
 
-        if (!Configurations.containsProperty("Id", map))
+        if (!Configurations.containsProperty("Id", map)) {
             map.put("openjpa.Id", info.getPersistenceUnitName());
+        }
 
         Properties metaFactoryProps = new Properties();
-        if (info.getManagedClassNames() != null
-            && !info.getManagedClassNames().isEmpty()) {
+        if (info.getManagedClassNames() != null && !info.getManagedClassNames().isEmpty()) {
             StringBuilder types = new StringBuilder();
             for (String type : info.getManagedClassNames()) {
-                if (types.length() > 0)
+                if (types.length() > 0) {
                     types.append(';');
+                }
                 types.append(type);
             }
             metaFactoryProps.put("Types", types.toString());
         }
         if (info.getJarFileUrls() != null && !info.getJarFileUrls().isEmpty()
-            || (!info.excludeUnlistedClasses()
-            && info.getPersistenceUnitRootUrl() != null)) {
+                || (!info.excludeUnlistedClasses() && info.getPersistenceUnitRootUrl() != null)) {
             StringBuilder jars = new StringBuilder();
             String file = null;
-            if (!info.excludeUnlistedClasses()
-                && info.getPersistenceUnitRootUrl() != null) {
+            if (!info.excludeUnlistedClasses() && info.getPersistenceUnitRootUrl() != null) {
                 URL url = info.getPersistenceUnitRootUrl();
-                if ("file".equals(url.getProtocol())) // exploded jar?
+                if ("file".equals(url.getProtocol())) { // exploded jar?
                     file = URLDecoder.decode(url.getPath());
-                else
+                } else {
                     jars.append(url);
+                }
             }
             for (URL jar : info.getJarFileUrls()) {
-                if (jars.length() > 0)
+                if (jars.length() > 0) {
                     jars.append(';');
+                }
                 jars.append(jar);
             }
-            if (file != null)
+            if (file != null) {
                 metaFactoryProps.put("Files", file);
-            if (jars.length() != 0)
+            }
+            if (jars.length() != 0) {
                 metaFactoryProps.put("URLs", jars.toString());
+            }
         }
-        if (info.getMappingFileNames() != null
-            && !info.getMappingFileNames().isEmpty()) {
+        if (info.getMappingFileNames() != null && !info.getMappingFileNames().isEmpty()) {
             StringBuilder rsrcs = new StringBuilder();
             for (String rsrc : info.getMappingFileNames()) {
-                if (rsrcs.length() > 0)
+                if (rsrcs.length() > 0) {
                     rsrcs.append(';');
+                }
                 rsrcs.append(rsrc);
             }
             metaFactoryProps.put("Resources", rsrcs.toString());
@@ -528,19 +543,22 @@ public class PersistenceUnitInfoImpl
         // set persistent class locations as properties of metadata factory,
         // combining them with any existing metadata factory props
         if (!metaFactoryProps.isEmpty()) {
-            String key = ProductDerivations.getConfigurationKey
-                ("MetaDataFactory", map);
-            map.put(key, Configurations.combinePlugins((String) map.get(key),
-                Configurations.serializeProperties(metaFactoryProps)));
+            String key = ProductDerivations.getConfigurationKey("MetaDataFactory", map);
+            map.put(
+                    key,
+                    Configurations.combinePlugins(
+                            (String) map.get(key), Configurations.serializeProperties(metaFactoryProps)));
         }
 
         // always record provider name for product derivations to access
-        if (info.getPersistenceProviderClassName() != null)
+        if (info.getPersistenceProviderClassName() != null) {
             map.put(JPAProperties.PROVIDER, info.getPersistenceProviderClassName());
+        }
 
         // convert validation-mode enum to a StringValue
-        if (info.getValidationMode() != null)
+        if (info.getValidationMode() != null) {
             map.put(JPAProperties.VALIDATE_MODE, info.getValidationMode());
+        }
 
         if (info.getPersistenceXMLSchemaVersion() != null) {
             map.put(PERSISTENCE_VERSION, info.getPersistenceXMLSchemaVersion());
@@ -566,8 +584,9 @@ public class PersistenceUnitInfoImpl
 
     @Override
     public File getSourceFile() {
-        if (_persistenceXmlFile == null)
+        if (_persistenceXmlFile == null) {
             return null;
+        }
 
         try {
             return new File(_persistenceXmlFile.toURI());
@@ -604,8 +623,7 @@ public class PersistenceUnitInfoImpl
     /**
      * Simple class resolver built around the persistence unit loader.
      */
-    public static class ClassResolverImpl
-        implements ClassResolver {
+    public static class ClassResolverImpl implements ClassResolver {
 
         private final ClassLoader _loader;
 
@@ -617,7 +635,7 @@ public class PersistenceUnitInfoImpl
         public ClassLoader getClassLoader(Class ctx, ClassLoader env) {
             return _loader;
         }
-	}
+    }
 
     @Override
     public String getPersistenceXMLSchemaVersion() {
@@ -645,78 +663,80 @@ public class PersistenceUnitInfoImpl
     public void setSharedCacheMode(SharedCacheMode mode) {
         _sharedCacheMode = mode;
     }
-    
+
     public void setScopeAnnotationName(String scopeAnnotationName) {
-    	_scopeAnnotationName = scopeAnnotationName;
+        _scopeAnnotationName = scopeAnnotationName;
     }
 
-	@Override
-	public String getScopeAnnotationName() {
-    	return _scopeAnnotationName;
-	}
-	
-	public void addQualifierAnnotationNames(String qualifierAnnotationName) {
-		if (_qualifierAnnotationNames == null) {
-			_qualifierAnnotationNames = new ArrayList<String>();
-		}
-		_qualifierAnnotationNames.add(qualifierAnnotationName);
-	}
+    @Override
+    public String getScopeAnnotationName() {
+        return _scopeAnnotationName;
+    }
 
-	@Override
-	public List<String> getQualifierAnnotationNames() {
-		if (_qualifierAnnotationNames == null) {
-			return List.of();
-		}
-    	return _qualifierAnnotationNames;
-	}
-	
-	/**
-	 * Converts the given configuration into a persistence unit info. The given
-	 * configuration is left untouched; use {@link #toProperties(PersistenceConfiguration)}
-	 * to obtain the matching user properties.
-	 */
-	public static PersistenceUnitInfoImpl convert(PersistenceConfiguration config) {
-		PersistenceUnitInfoImpl pinfo = new PersistenceUnitInfoImpl();
-		pinfo.setJtaDataSourceName(config.jtaDataSource());
-		pinfo.setNonJtaDataSourceName(config.nonJtaDataSource());
-		pinfo.setPersistenceProviderClassName(config.provider());
-		pinfo.setPersistenceUnitName(config.name());
-		pinfo.setSharedCacheMode(config.sharedCacheMode());
-		pinfo.setTransactionType(config.transactionType());
-		pinfo.setValidationMode(config.validationMode());
-		for (Class<?> managedClass : config.managedClasses()) {
-			pinfo.addManagedClassName(managedClass.getName());
-		}
-		for (String mappingFile : config.mappingFiles()) {
-			pinfo.addMappingFileName(mappingFile);
-		}
-		return pinfo;
-	}
+    public void addQualifierAnnotationNames(String qualifierAnnotationName) {
+        if (_qualifierAnnotationNames == null) {
+            _qualifierAnnotationNames = new ArrayList<String>();
+        }
+        _qualifierAnnotationNames.add(qualifierAnnotationName);
+    }
 
-	/**
-	 * Returns a copy of the properties of the given configuration, completed with
-	 * the OpenJPA specific properties derived from it. The given configuration is
-	 * left untouched.
-	 */
-	public static Map<String, Object> toProperties(PersistenceConfiguration config) {
-		Map<String, Object> props = new HashMap<>(config.properties());
-		Properties metaFactoryProps = new Properties();
-		if (!config.managedClasses().isEmpty()) {
-			metaFactoryProps.put("Types", config.managedClasses().stream().map(Class::getName)
-					.collect(Collectors.joining(";")));
-		}
-		if (!config.mappingFiles().isEmpty()) {
-			metaFactoryProps.put("Resources", String.join(";", config.mappingFiles()));
-		}
-		if (!metaFactoryProps.isEmpty()) {
-			// the user properties take precedence over the ones derived from the unit info,
-			// so merge the locations into any user provided metadata factory
-			String key = ProductDerivations.getConfigurationKey("MetaDataFactory", props);
-			Object old = props.get(key);
-			props.put(key, Configurations.combinePlugins(old == null ? null : old.toString(),
-					Configurations.serializeProperties(metaFactoryProps)));
-		}
-		return props;
-	}
-	
+    @Override
+    public List<String> getQualifierAnnotationNames() {
+        if (_qualifierAnnotationNames == null) {
+            return List.of();
+        }
+        return _qualifierAnnotationNames;
+    }
+
+    /**
+     * Converts the given configuration into a persistence unit info. The given
+     * configuration is left untouched; use {@link #toProperties(PersistenceConfiguration)}
+     * to obtain the matching user properties.
+     */
+    public static PersistenceUnitInfoImpl convert(PersistenceConfiguration config) {
+        PersistenceUnitInfoImpl pinfo = new PersistenceUnitInfoImpl();
+        pinfo.setJtaDataSourceName(config.jtaDataSource());
+        pinfo.setNonJtaDataSourceName(config.nonJtaDataSource());
+        pinfo.setPersistenceProviderClassName(config.provider());
+        pinfo.setPersistenceUnitName(config.name());
+        pinfo.setSharedCacheMode(config.sharedCacheMode());
+        pinfo.setTransactionType(config.transactionType());
+        pinfo.setValidationMode(config.validationMode());
+        for (Class<?> managedClass : config.managedClasses()) {
+            pinfo.addManagedClassName(managedClass.getName());
+        }
+        for (String mappingFile : config.mappingFiles()) {
+            pinfo.addMappingFileName(mappingFile);
+        }
+        return pinfo;
+    }
+
+    /**
+     * Returns a copy of the properties of the given configuration, completed with
+     * the OpenJPA specific properties derived from it. The given configuration is
+     * left untouched.
+     */
+    public static Map<String, Object> toProperties(PersistenceConfiguration config) {
+        Map<String, Object> props = new HashMap<>(config.properties());
+        Properties metaFactoryProps = new Properties();
+        if (!config.managedClasses().isEmpty()) {
+            metaFactoryProps.put(
+                    "Types",
+                    config.managedClasses().stream().map(Class::getName).collect(Collectors.joining(";")));
+        }
+        if (!config.mappingFiles().isEmpty()) {
+            metaFactoryProps.put("Resources", String.join(";", config.mappingFiles()));
+        }
+        if (!metaFactoryProps.isEmpty()) {
+            // the user properties take precedence over the ones derived from the unit info,
+            // so merge the locations into any user provided metadata factory
+            String key = ProductDerivations.getConfigurationKey("MetaDataFactory", props);
+            Object old = props.get(key);
+            props.put(
+                    key,
+                    Configurations.combinePlugins(
+                            old == null ? null : old.toString(), Configurations.serializeProperties(metaFactoryProps)));
+        }
+        return props;
+    }
 }

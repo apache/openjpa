@@ -53,9 +53,8 @@ public class EmbedId {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedId) {
-            EmbedId eid = (EmbedId)obj;
-            return getId() == eid.getId() &&
-                getCode().equals(eid.getCode());
+            EmbedId eid = (EmbedId) obj;
+            return getId() == eid.getId() && getCode().equals(eid.getCode());
         }
         return false;
     }

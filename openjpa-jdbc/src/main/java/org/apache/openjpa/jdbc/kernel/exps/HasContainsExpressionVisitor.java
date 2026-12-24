@@ -26,14 +26,14 @@ import org.apache.openjpa.kernel.exps.Expression;
  *
  * @author Abe White
  */
-class HasContainsExpressionVisitor
-    extends AbstractExpressionVisitor {
+class HasContainsExpressionVisitor extends AbstractExpressionVisitor {
 
     private boolean _found = false;
 
     public static boolean hasContains(Expression exp) {
-        if (exp == null)
+        if (exp == null) {
             return false;
+        }
         HasContainsExpressionVisitor v = new HasContainsExpressionVisitor();
         exp.acceptVisit(v);
         return v._found;
@@ -41,8 +41,8 @@ class HasContainsExpressionVisitor
 
     @Override
     public void enter(Expression exp) {
-        if (!_found)
-            _found = exp instanceof ContainsExpression
-                || exp instanceof BindVariableAndExpression;
+        if (!_found) {
+            _found = exp instanceof ContainsExpression || exp instanceof BindVariableAndExpression;
+        }
     }
 }

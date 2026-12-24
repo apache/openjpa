@@ -61,7 +61,7 @@ public class DependentFieldsPC {
     private DependentFieldsPC relation = null;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
-    //@ForeignKey(deleteAction=ForeignKeyAction.RESTRICT)
+    // @ForeignKey(deleteAction=ForeignKeyAction.RESTRICT)
     @ForeignKey
     private DependentFieldsPC owner = null;
 
@@ -94,8 +94,7 @@ public class DependentFieldsPC {
     @KeyColumn(name = "depmap")
     private Map<String, DependentFieldsPC> dependentMap = new HashMap();
 
-    public DependentFieldsPC() {
-    }
+    public DependentFieldsPC() {}
 
     public long getPK() {
         return this.pk;

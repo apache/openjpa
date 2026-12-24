@@ -40,15 +40,15 @@ import org.junit.jupiter.api.Test;
 
 class TestOpenResultsCommit extends BaseKernelTest {
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
 
         deleteAll(RuntimeTest1.class);
 
         OpenJPAEntityManager pm = getPM();
         startTx(pm);
-        for (int i = 0; i < 50; i++)
+        for (int i = 0; i < 50; i++) {
             pm.persist(new RuntimeTest1("open results #" + i, i));
+        }
         endTx(pm);
         endEm(pm);
     }
@@ -58,10 +58,14 @@ class TestOpenResultsCommit extends BaseKernelTest {
         try {
             commitWithOpenResults("transaction");
         } catch (Exception e) {
-            bug(EnumSet.of(AbstractTestCase.Platform.POINTBASE,
-                AbstractTestCase.Platform.INFORMIX,
-                AbstractTestCase.Platform.EMPRESS), 718, e,
-                "Cannot keep results open across commit");
+            bug(
+                    EnumSet.of(
+                            AbstractTestCase.Platform.POINTBASE,
+                            AbstractTestCase.Platform.INFORMIX,
+                            AbstractTestCase.Platform.EMPRESS),
+                    718,
+                    e,
+                    "Cannot keep results open across commit");
         }
     }
 
@@ -70,10 +74,14 @@ class TestOpenResultsCommit extends BaseKernelTest {
         try {
             commitWithOpenResults("persistence-manager");
         } catch (Exception e) {
-            bug(EnumSet.of(AbstractTestCase.Platform.POINTBASE,
-                AbstractTestCase.Platform.INFORMIX,
-                AbstractTestCase.Platform.EMPRESS), 718, e,
-                "Cannot keep results open across commit");
+            bug(
+                    EnumSet.of(
+                            AbstractTestCase.Platform.POINTBASE,
+                            AbstractTestCase.Platform.INFORMIX,
+                            AbstractTestCase.Platform.EMPRESS),
+                    718,
+                    e,
+                    "Cannot keep results open across commit");
         }
     }
 
@@ -82,10 +90,14 @@ class TestOpenResultsCommit extends BaseKernelTest {
         try {
             commitWithOpenResults("on-demand");
         } catch (Exception e) {
-            bug(EnumSet.of(AbstractTestCase.Platform.POINTBASE,
-                AbstractTestCase.Platform.INFORMIX,
-                AbstractTestCase.Platform.EMPRESS), 718, e,
-                "Cannot keep results open across commit");
+            bug(
+                    EnumSet.of(
+                            AbstractTestCase.Platform.POINTBASE,
+                            AbstractTestCase.Platform.INFORMIX,
+                            AbstractTestCase.Platform.EMPRESS),
+                    718,
+                    e,
+                    "Cannot keep results open across commit");
         }
     }
 
@@ -95,18 +107,17 @@ class TestOpenResultsCommit extends BaseKernelTest {
         props.put("openjpa.DefaultFetchThreshold", 1 + "");
         props.put("openjpa.ConnectionRetainMode", crm);
 
-        OpenJPAEntityManagerFactory pmf =
-            (OpenJPAEntityManagerFactory) getEmf(props);
+        OpenJPAEntityManagerFactory pmf = (OpenJPAEntityManagerFactory) getEmf(props);
         OpenJPAEntityManager pm = pmf.createEntityManager();
 
         startTx(pm);
-        Iterator results =
-            pm.createExtent(RuntimeTest1.class, false).iterator();
+        Iterator results = pm.createExtent(RuntimeTest1.class, false).iterator();
         results.next();
         ((RuntimeTest1) results.next()).setStringField("changed name");
         endTx(pm);
-        while (results.hasNext())
+        while (results.hasNext()) {
             results.next();
+        }
         endEm(pm);
     }
 }

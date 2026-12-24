@@ -37,22 +37,20 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 public class TestLazySchemaFactory extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     private SchemaGroup _group = null;
     private boolean _fks = true;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         // see if the dict supports foreign keys; mysql can support them, but
         // can't detect keys added through alter table commands, which is what
         // kodo uses
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
         _fks = conf.getDBDictionaryInstance().supportsForeignKeys
-            && getCurrentPlatform() != AbstractTestCase.Platform.MYSQL
-            && getCurrentPlatform() != AbstractTestCase.Platform.MARIADB;
+                && getCurrentPlatform() != AbstractTestCase.Platform.MYSQL
+                && getCurrentPlatform() != AbstractTestCase.Platform.MARIADB;
 
         LazySchemaFactory factory = new LazySchemaFactory();
         factory.setConfiguration(conf);
@@ -73,18 +71,20 @@ public class TestLazySchemaFactory extends org.apache.openjpa.persistence.jdbc.k
         int expectedColumns = 2;
 
         // Sybase has an extra "UNQ_INDEX" column.
-        if (getCurrentPlatform() == AbstractTestCase.Platform.SYBASE)
+        if (getCurrentPlatform() == AbstractTestCase.Platform.SYBASE) {
             expectedColumns++;
+        }
 
         assertEquals(expectedColumns, table.getColumns().length);
-        if (_fks)
+        if (_fks) {
             assertEquals(1, table.getForeignKeys().length);
+        }
 
         table2 = _group.findTable("T2");
         assertNotNull(table2);
-        if (_fks)
-            assertSame(table.getForeignKeys()[0].getPrimaryKeyColumns()[0].
-                getTable(), table2);
+        if (_fks) {
+            assertSame(table.getForeignKeys()[0].getPrimaryKeyColumns()[0].getTable(), table2);
+        }
 
         assertNull(table.getSchema().getTable("T3"));
 
@@ -92,15 +92,14 @@ public class TestLazySchemaFactory extends org.apache.openjpa.persistence.jdbc.k
         Table table3 = _group.findTable("T3");
         assertNotNull(table3);
         assertSame(table.getSchema().getTable("T3"), table3);
-        if (_fks)
-            assertSame(table3.getForeignKeys()[0].getPrimaryKeyColumns()[0].
-                getTable(), table);
+        if (_fks) {
+            assertSame(table3.getForeignKeys()[0].getPrimaryKeyColumns()[0].getTable(), table);
+        }
 
         assertNull(table3.getSchema().getTable("T4"));
     }
 
     public static void main(String[] args) {
-        //main(TestLazySchemaFactory.class);
+        // main(TestLazySchemaFactory.class);
     }
-
 }

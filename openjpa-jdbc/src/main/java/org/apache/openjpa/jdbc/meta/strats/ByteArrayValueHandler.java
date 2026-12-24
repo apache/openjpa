@@ -30,13 +30,10 @@ import org.apache.openjpa.jdbc.sql.DBDictionary;
  * Handler for byte array values.
  *
  */
-public class ByteArrayValueHandler
-    extends AbstractValueHandler {
+public class ByteArrayValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final ByteArrayValueHandler _instance =
-        new ByteArrayValueHandler();
+    private static final ByteArrayValueHandler _instance = new ByteArrayValueHandler();
 
     /**
      * Singleton instance.
@@ -50,25 +47,22 @@ public class ByteArrayValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaSQLTypes.BYTES);
         col.setSize(-1);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         return PrimitiveWrapperArrays.toByteArray(val);
     }
 

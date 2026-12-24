@@ -35,8 +35,7 @@ public class UnenhancedOne implements Serializable, Cloneable {
     @OneToMany
     Collection<UnenhancedMany> many = new HashSet<>();
 
-    public UnenhancedOne() {
-    }
+    public UnenhancedOne() {}
 
     public UnenhancedOne(int id) {
         this.id = id;
@@ -52,9 +51,15 @@ public class UnenhancedOne implements Serializable, Cloneable {
 
     @Override
     public boolean equals(Object o) {
-        if (o == this) return true;
-        if (o == null) return false;
-        if (!getClass().isAssignableFrom(o.getClass())) return false;
+        if (o == this) {
+            return true;
+        }
+        if (o == null) {
+            return false;
+        }
+        if (!getClass().isAssignableFrom(o.getClass())) {
+            return false;
+        }
 
         return id == ((UnenhancedOne) o).id;
     }

@@ -64,8 +64,10 @@ class TestInsertOrder extends SQLListenerTestCase {
         em.getTransaction().commit();
         em.close();
 
-        assertAllSQLInOrder("INSERT INTO " + empTableName + ".*", "INSERT INTO "
-            + taskTableName + ".*", "INSERT INTO " + storyTableName + ".*");
+        assertAllSQLInOrder(
+                "INSERT INTO " + empTableName + ".*",
+                "INSERT INTO " + taskTableName + ".*",
+                "INSERT INTO " + storyTableName + ".*");
     }
 
     /**
@@ -81,10 +83,11 @@ class TestInsertOrder extends SQLListenerTestCase {
         em.getTransaction().commit();
         em.close();
 
-        assertAllSQLInOrder("INSERT INTO " + empTableName + ".*", "INSERT INTO "
-            + taskTableName + ".*", "INSERT INTO " + storyTableName + ".*");
+        assertAllSQLInOrder(
+                "INSERT INTO " + empTableName + ".*",
+                "INSERT INTO " + taskTableName + ".*",
+                "INSERT INTO " + storyTableName + ".*");
     }
-
 
     /**
      * Helper to create a tree of entities

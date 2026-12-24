@@ -31,11 +31,11 @@ import jakarta.persistence.Version;
 
 @Entity
 public class SerializableDetachedStateManager implements Serializable {
-    
+
     private static final long serialVersionUID = 80701492251635740L;
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     int id;
 
     @Version

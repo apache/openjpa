@@ -26,16 +26,18 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="DEP3_MBI")
+@Table(name = "DEP3_MBI")
 public class Dependent3 {
     @EmbeddedId
     DependentId3 id;
 
     @MapsId("empPK")
-    @ManyToOne Employee3 emp;
+    @ManyToOne
+    Employee3 emp;
 
     @MapsId("parentPK")
-    @OneToOne Parent3 parent;
+    @OneToOne
+    Parent3 parent;
 
     public Employee3 getEmp() {
         return emp;
@@ -63,17 +65,31 @@ public class Dependent3 {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null) return false;
-        if (!(o instanceof Dependent3)) return false;
-        Dependent3 d0 = (Dependent3)o;
+        if (o == null) {
+            return false;
+        }
+        if (!(o instanceof Dependent3)) {
+            return false;
+        }
+        Dependent3 d0 = (Dependent3) o;
         DependentId3 id0 = d0.getId();
-        if (!id.equals(id0)) return false;
+        if (!id.equals(id0)) {
+            return false;
+        }
         Employee3 e0 = d0.getEmp();
-        if (emp != null && !emp.equals(e0)) return false;
-        if (emp == null && e0 != null) return false;
+        if (emp != null && !emp.equals(e0)) {
+            return false;
+        }
+        if (emp == null && e0 != null) {
+            return false;
+        }
         Parent3 p0 = d0.getParent();
-        if (parent != null && !parent.equals(p0)) return false;
-        if (parent == null && p0 != null) return false;
+        if (parent != null && !parent.equals(p0)) {
+            return false;
+        }
+        if (parent == null && p0 != null) {
+            return false;
+        }
         return true;
     }
 
@@ -85,5 +101,4 @@ public class Dependent3 {
         ret = ret * 31 + parent.hashCode();
         return ret;
     }
-
 }

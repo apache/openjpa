@@ -27,8 +27,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class AppIdSubC
-    extends AppIdSubB {
+public class AppIdSubC extends AppIdSubB {
 
     private long pk1c;
     private String pk2c;
@@ -57,5 +56,4 @@ public class AppIdSubC
     public String getStringFieldC() {
         return this.stringFieldC;
     }
-
 }

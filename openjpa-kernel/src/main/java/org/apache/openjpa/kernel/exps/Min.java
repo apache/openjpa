@@ -25,10 +25,8 @@ import java.util.Collection;
  *
  * @author Abe White
  */
-class Min
-    extends AggregateVal {
+class Min extends AggregateVal {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -49,8 +47,9 @@ class Min
         Comparable cur;
         for (Object o : os) {
             cur = (Comparable) o;
-            if (cur != null && (min == null || min.compareTo(cur) > 0))
+            if (cur != null && (min == null || min.compareTo(cur) > 0)) {
                 min = cur;
+            }
         }
         return min;
     }

@@ -18,14 +18,13 @@
  */
 package org.apache.openjpa.persistence.compat;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="C_U1M_Map_FK")
+@Table(name = "C_U1M_Map_FK")
 public class EntityC_U1M_Map_FK {
 
     @Id
@@ -48,15 +47,21 @@ public class EntityC_U1M_Map_FK {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EntityC_U1M_Map_FK)) return false;
-        EntityC_U1M_Map_FK c = (EntityC_U1M_Map_FK)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
+        if (!(o instanceof EntityC_U1M_Map_FK)) {
+            return false;
+        }
+        EntityC_U1M_Map_FK c = (EntityC_U1M_Map_FK) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
         return true;
     }
 }

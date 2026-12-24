@@ -22,19 +22,18 @@ package org.apache.openjpa.persistence.inheritance.entities.idmsc.jointable.intd
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.
-    LeafD2;
+import org.apache.openjpa.persistence.inheritance.entities.testinterfaces.LeafD2;
 
 @Entity
 @DiscriminatorValue("9")
-public class PIdJTIDMSCLeafD2
-extends PIdJTIDMSCEntityD implements LeafD2 {
+public class PIdJTIDMSCLeafD2 extends PIdJTIDMSCEntityD implements LeafD2 {
     private String leafD2Data;
 
     @Override
     public String getLeafD2Data() {
         return leafD2Data;
     }
+
     @Override
     public void setLeafD2Data(String leafD2Data) {
         this.leafD2Data = leafD2Data;

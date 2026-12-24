@@ -27,14 +27,12 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 
-@NamedQuery(name="FindXTwo", query="select s from simple2 s where s.name = :fname")
-
-@NamedQueries( {
-    @NamedQuery(name="FindOne", query="select s from simple2 s where s.name = :fname"),
-    @NamedQuery(name="Find2One", query="select s from simple2 s where s.name = :fname"),
-    @NamedQuery(name="Find2All", query="select s from simple2 s")
+@NamedQuery(name = "FindXTwo", query = "select s from simple2 s where s.name = :fname")
+@NamedQueries({
+    @NamedQuery(name = "FindOne", query = "select s from simple2 s where s.name = :fname"),
+    @NamedQuery(name = "Find2One", query = "select s from simple2 s where s.name = :fname"),
+    @NamedQuery(name = "Find2All", query = "select s from simple2 s")
 })
-
 @Entity(name = "simple2")
 @Table(name = "SIMPLE_ENTITY2")
 public class SimpleEntity2 {
@@ -52,8 +50,7 @@ public class SimpleEntity2 {
     @Column(name = "VALUE")
     private String value;
 
-    public SimpleEntity2() {
-    }
+    public SimpleEntity2() {}
 
     public SimpleEntity2(String name, String value) {
         this();
@@ -85,4 +82,3 @@ public class SimpleEntity2 {
         this.value = value;
     }
 }
-

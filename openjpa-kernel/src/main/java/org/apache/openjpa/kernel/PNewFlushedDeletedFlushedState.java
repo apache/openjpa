@@ -29,8 +29,7 @@ class PNewFlushedDeletedFlushedState extends PNewFlushedDeletedState {
     private static final long serialVersionUID = 1L;
 
     @Override
-    void initialize(StateManagerImpl context, PCState previous) {
-    }
+    void initialize(StateManagerImpl context, PCState previous) {}
 
     @Override
     PCState persist(StateManagerImpl context) {

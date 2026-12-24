@@ -30,10 +30,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
 
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 public class ManyOneEntity implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -42,7 +41,7 @@ public class ManyOneEntity implements Serializable {
 
     private String name;
 
-    @ManyToOne(cascade=CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
     private ManyOneEntity rel;
 
     @Version

@@ -45,8 +45,7 @@ public class Exceptions {
 
     private static final OutputStream DEV_NULL = new OutputStream() {
         @Override
-        public void write(int b) {
-        }
+        public void write(int b) {}
     };
 
     /**
@@ -59,13 +58,15 @@ public class Exceptions {
      * @return true if the object will be able to be serialized
      */
     private static boolean isSerializable(Object ob) {
-        if (!(ob instanceof Serializable))
+        if (!(ob instanceof Serializable)) {
             return false;
+        }
 
         // don't serialize persistent objects exceptions to prevent
         // reading in all the state
-        if (!ImplHelper.isManagedType(null, ob.getClass()))
+        if (!ImplHelper.isManagedType(null, ob.getClass())) {
             return false;
+        }
 
         // now do an actual test to see if we will be
         // able to perform the serialization
@@ -81,16 +82,18 @@ public class Exceptions {
      * Safely stringify the given object.
      */
     public static String toString(Object ob) {
-        if (ob == null)
+        if (ob == null) {
             return "null";
+        }
 
         // don't take oid of new objects since it can cause a flush if auto-inc
         // and the id is meaningless anyway
         Object oid = getObjectId(ob);
 
         if (oid != null) {
-            if (oid instanceof Id)
+            if (oid instanceof Id) {
                 return oid.toString();
+            }
             String oidString = oid.toString();
             // some oids stringify their class names. Some do not.
             if (oidString.indexOf(ob.getClass().getName()) == -1) {
@@ -109,14 +112,14 @@ public class Exceptions {
             // will not end up in this code, which is ok since they
             // don't do lazy loading anyways, so they will stringify
             // safely.
-            return ob.getClass().getName() + "@"
-                + Integer.toHexString(System.identityHashCode(ob));
+            return ob.getClass().getName() + "@" + Integer.toHexString(System.identityHashCode(ob));
         }
 
         try {
             String s = ob.toString();
-            if (s.indexOf(ob.getClass().getName()) == -1)
+            if (s.indexOf(ob.getClass().getName()) == -1) {
                 s += " [" + ob.getClass().getName() + "]";
+            }
             return s;
         } catch (Throwable t) {
             return ob.getClass().getName();
@@ -129,10 +132,11 @@ public class Exceptions {
     public static String toString(Collection failed) {
         StringBuilder buf = new StringBuilder();
         buf.append("[");
-        for (Iterator itr = failed.iterator(); itr.hasNext();) {
+        for (Iterator itr = failed.iterator(); itr.hasNext(); ) {
             buf.append(Exceptions.toString(itr.next()));
-            if (itr.hasNext())
+            if (itr.hasNext()) {
                 buf.append(", ");
+            }
         }
         buf.append("]");
         return buf.toString();
@@ -144,23 +148,26 @@ public class Exceptions {
     public static String toString(ExceptionInfo e) {
         int type = e.getType();
         StringBuilder buf = new StringBuilder();
-        buf.append("<").
-            append(OpenJPAVersion.VERSION_ID).
-            append(' ').
-            append(e.isFatal() ? "fatal " : "nonfatal ").
-            append (type == ExceptionInfo.GENERAL ? "general error" :
-                type == ExceptionInfo.INTERNAL ? "internal error" :
-                type == ExceptionInfo.STORE ? "store error" :
-                type == ExceptionInfo.UNSUPPORTED ? "unsupported error" :
-                type == ExceptionInfo.USER ? "user error" :
-                (type + " error")).
-            append("> ");
-        buf.append(e.getClass().getName()).append(": ").
-            append(e.getMessage());
+        buf.append("<")
+                .append(OpenJPAVersion.VERSION_ID)
+                .append(' ')
+                .append(e.isFatal() ? "fatal " : "nonfatal ")
+                .append(
+                        type == ExceptionInfo.GENERAL
+                                ? "general error"
+                                : type == ExceptionInfo.INTERNAL
+                                        ? "internal error"
+                                        : type == ExceptionInfo.STORE
+                                                ? "store error"
+                                                : type == ExceptionInfo.UNSUPPORTED
+                                                        ? "unsupported error"
+                                                        : type == ExceptionInfo.USER ? "user error" : (type + " error"))
+                .append("> ");
+        buf.append(e.getClass().getName()).append(": ").append(e.getMessage());
         Object failed = e.getFailedObject();
-        if (failed != null)
-            buf.append(SEP).append("FailedObject: ").
-                append(toString(failed));
+        if (failed != null) {
+            buf.append(SEP).append("FailedObject: ").append(toString(failed));
+        }
         return buf.toString();
     }
 
@@ -176,10 +183,12 @@ public class Exceptions {
         int i = (JavaVersions.VERSION >= 4) ? 1 : 0;
         if (i < nested.length) {
             out.println("NestedThrowables:");
-            for (; i < nested.length; i++)
+            for (; i < nested.length; i++) {
                 // guard against a nasty null in the array
-                if (nested[i] != null)
+                if (nested[i] != null) {
                     nested[i].printStackTrace(out);
+                }
+            }
         }
     }
 
@@ -195,10 +204,12 @@ public class Exceptions {
         int i = (JavaVersions.VERSION >= 4) ? 1 : 0;
         if (i < nested.length) {
             out.println("NestedThrowables:");
-            for (; i < nested.length; i++)
+            for (; i < nested.length; i++) {
                 // guard against a nasty null in the array
-                if (nested[i] != null)
+                if (nested[i] != null) {
                     nested[i].printStackTrace(out);
+                }
+            }
         }
     }
 
@@ -218,16 +229,19 @@ public class Exceptions {
      * @return some serialized representation of the object
      */
     public static Object replaceFailedObject(Object ob) {
-        if (ob == null)
+        if (ob == null) {
             return null;
-        if (isSerializable(ob))
+        }
+        if (isSerializable(ob)) {
             return ob;
+        }
 
         // don't take oid of new objects since it can cause a flush if auto-inc
         // and the id is meaningless anyway
         Object oid = getObjectId(ob);
-        if (oid != null && isSerializable(oid))
+        if (oid != null && isSerializable(oid)) {
             return oid;
+        }
 
         // last ditch: stringify the object
         return toString(ob);
@@ -239,20 +253,23 @@ public class Exceptions {
      * be converted into a Exception with the original message.
      */
     public static Throwable[] replaceNestedThrowables(Throwable[] nested) {
-        if (nested == null || nested.length == 0)
+        if (nested == null || nested.length == 0) {
             return nested;
-        if (isSerializable(nested))
+        }
+        if (isSerializable(nested)) {
             return nested;
+        }
 
         Throwable[] newNested = new Throwable[nested.length];
         for (int i = 0; i < nested.length; i++) {
-            if (isSerializable(nested[i]))
+            if (isSerializable(nested[i])) {
                 newNested[i] = nested[i];
-            else
+            } else {
                 // guard against a nasty null in the array by using valueOf
                 // instead of toString to prevent throwing yet another
                 // exception
                 newNested[i] = new Exception(String.valueOf(nested[i]));
+            }
         }
         return newNested;
     }
@@ -262,25 +279,32 @@ public class Exceptions {
      * <code>null</code> otherwise.
      */
     private static Object getObjectId(Object ob) {
-        if (!ImplHelper.isManageable(ob))
+        if (!ImplHelper.isManageable(ob)) {
             return null;
+        }
 
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(ob, null);
-        if (pc == null || pc.pcIsNew())
+        if (pc == null || pc.pcIsNew()) {
             return null;
-        else
+        } else {
             return pc.pcFetchObjectId();
-	}
+        }
+    }
 
     public static String toClassName(Class<?> cls) {
-        if (cls == null) return "";
-        if (cls.isArray())
-            return toClassName(cls.getComponentType())+"[]";
+        if (cls == null) {
+            return "";
+        }
+        if (cls.isArray()) {
+            return toClassName(cls.getComponentType()) + "[]";
+        }
         return cls.getName();
     }
 
     public static String toClassNames(Collection<? extends Class<?>> classes) {
-        if (classes == null) return "";
+        if (classes == null) {
+            return "";
+        }
         StringBuilder buffer = new StringBuilder();
         for (Class<?> cls : classes) {
             buffer.append("\r\n").append(toClassName(cls));

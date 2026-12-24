@@ -31,10 +31,8 @@ import org.apache.openjpa.util.UnsupportedException;
  *
  * @author Marc Prud'hommeaux
  */
-class All
-    extends UnaryMathVal {
+class All extends UnaryMathVal {
 
-    
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(All.class);
 
@@ -46,12 +44,13 @@ class All
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
         if (wrap == Integer.class
-            || wrap == Float.class
-            || wrap == Double.class
-            || wrap == Long.class
-            || wrap == BigDecimal.class
-            || wrap == BigInteger.class)
+                || wrap == Float.class
+                || wrap == Double.class
+                || wrap == Long.class
+                || wrap == BigDecimal.class
+                || wrap == BigInteger.class) {
             return c;
+        }
         return int.class;
     }
 
@@ -60,4 +59,3 @@ class All
         throw new UnsupportedException(_loc.get("in-mem-subquery"));
     }
 }
-

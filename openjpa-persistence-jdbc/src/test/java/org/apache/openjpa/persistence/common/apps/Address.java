@@ -27,74 +27,72 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 
 @Entity
-public class Address
-{
-	@Basic
-	@Column(length=50)
-	private String streetAd;
+public class Address {
+    @Basic
+    @Column(length = 50)
+    private String streetAd;
 
-	@Basic
-	@Column(length=50)
-	private String city;
+    @Basic
+    @Column(length = 50)
+    private String city;
 
-	@Basic
-	@Column(length=50)
-	private String country;
+    @Basic
+    @Column(length = 50)
+    private String country;
 
-	@Basic
-	@Column(length=25)
-	private String zipcode;
+    @Basic
+    @Column(length = 25)
+    private String zipcode;
 
-	@OneToOne(mappedBy="address")
-	private CompUser user;
+    @OneToOne(mappedBy = "address")
+    private CompUser user;
 
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private int id;
 
-	public Address(){}
+    public Address() {}
 
-    public Address(String streetAd, String city, String country, String zipcode)
-	{
-		this.streetAd = streetAd;
-		this.city = city;
-		this.country = country;
-		this.zipcode = zipcode;
-	}
+    public Address(String streetAd, String city, String country, String zipcode) {
+        this.streetAd = streetAd;
+        this.city = city;
+        this.country = country;
+        this.zipcode = zipcode;
+    }
 
-	public String getCity() {
-		return city;
-	}
+    public String getCity() {
+        return city;
+    }
 
-	public void setCity(String city) {
-		this.city = city;
-	}
+    public void setCity(String city) {
+        this.city = city;
+    }
 
-	public String getCountry() {
-		return country;
-	}
+    public String getCountry() {
+        return country;
+    }
 
-	public void setCountry(String country) {
-		this.country = country;
-	}
+    public void setCountry(String country) {
+        this.country = country;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public String getStreetAd() {
-		return streetAd;
-	}
+    public String getStreetAd() {
+        return streetAd;
+    }
 
-	public void setStreetAd(String streetAd) {
-		this.streetAd = streetAd;
-	}
+    public void setStreetAd(String streetAd) {
+        this.streetAd = streetAd;
+    }
 
-	public String getZipcode() {
-		return zipcode;
-	}
+    public String getZipcode() {
+        return zipcode;
+    }
 
-	public void setZipcode(String zipcode) {
-		this.zipcode = zipcode;
-	}
+    public void setZipcode(String zipcode) {
+        this.zipcode = zipcode;
+    }
 }

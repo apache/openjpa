@@ -78,12 +78,9 @@ class TestTraversableResolver {
 
     private void createEMF(String pu, String schemaAction) {
         Map<String, Object> map = new HashMap<>();
-        map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true,"
-            + schemaAction);
-        emf = (OpenJPAEntityManagerFactorySPI)OpenJPAPersistence.createEntityManagerFactory(
-            pu,
-            "org/apache/openjpa/integration/validation/persistence.xml",
-            map);
+        map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true," + schemaAction);
+        emf = (OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.createEntityManagerFactory(
+                pu, "org/apache/openjpa/integration/validation/persistence.xml", map);
         assertNotNull(emf);
         log = emf.getConfiguration().getLog("Tests");
     }
@@ -272,6 +269,4 @@ class TestTraversableResolver {
         }
         return node;
     }
-
 }
-

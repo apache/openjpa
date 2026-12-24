@@ -29,8 +29,7 @@ import org.apache.openjpa.kernel.StoreContext;
  * @author Abe White
  * @author Patrick Linskey
  */
-public interface AggregateListener
-    extends Serializable {
+public interface AggregateListener extends Serializable {
 
     /**
      * Return the tag that this listener listens for.
@@ -59,8 +58,7 @@ public interface AggregateListener
      * @throws org.apache.openjpa.util.UserException if this aggregate does not
      * support in-memory operation
      */
-    Object evaluate(Collection args, Class[] argClasses,
-        Collection candidates, StoreContext ctx);
+    Object evaluate(Collection args, Class[] argClasses, Collection candidates, StoreContext ctx);
 
     /**
      * Return the expected type of the result of this listener.

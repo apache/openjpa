@@ -32,8 +32,7 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@NamedQuery(name = "setParam1",
-    query = "SELECT o FROM Entity1 o WHERE o.pk LIKE :pk")
+@NamedQuery(name = "setParam1", query = "SELECT o FROM Entity1 o WHERE o.pk LIKE :pk")
 public class TestEJBQueryInterface extends AbstractTestCase {
 
     public TestEJBQueryInterface() {
@@ -54,7 +53,7 @@ public class TestEJBQueryInterface extends AbstractTestCase {
 
         startTx(em);
 
-        //create and persist multiple entity1 instances
+        // create and persist multiple entity1 instances
         for (int i = 0; i < instNum; i++) {
             Entity1 ent = new Entity1(i, "string" + i, i + 2);
             Entity2 ent2 = new Entity2(i * 2, "ent2" + i, i);
@@ -69,8 +68,7 @@ public class TestEJBQueryInterface extends AbstractTestCase {
     @Test
     void resultList() {
         EntityManager em = currentEntityManager();
-        List list = em.createQuery("Select object(o) from Entity1 o")
-            .getResultList();
+        List list = em.createQuery("Select object(o) from Entity1 o").getResultList();
 
         assertEquals(10, list.size());
 
@@ -82,9 +80,8 @@ public class TestEJBQueryInterface extends AbstractTestCase {
         EntityManager em = currentEntityManager();
         String curr = 2 + "";
 
-        Entity1 ret =
-            (Entity1) em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = 2")
-                .getSingleResult();
+        Entity1 ret = (Entity1)
+                em.createQuery("SELECT o FROM Entity1 o WHERE o.pk = 2").getSingleResult();
 
         assertNotNull(ret);
         assertEquals("string2", ret.getStringField());
@@ -98,13 +95,11 @@ public class TestEJBQueryInterface extends AbstractTestCase {
 
         EntityManager em = currentEntityManager();
         startTx(em);
-        int ret = em.createQuery("Delete FROM Entity1 o WHERE o.pk = 2")
-            .executeUpdate();
+        int ret = em.createQuery("Delete FROM Entity1 o WHERE o.pk = 2").executeUpdate();
 
         assertEquals(1, ret);
 
-        int ret2 = em.createQuery("Delete FROM Entity1 o WHERE o.pk = 22")
-            .executeUpdate();
+        int ret2 = em.createQuery("Delete FROM Entity1 o WHERE o.pk = 22").executeUpdate();
 
         assertEquals(0, ret2);
 
@@ -117,8 +112,8 @@ public class TestEJBQueryInterface extends AbstractTestCase {
         EntityManager em = currentEntityManager();
 
         List l = em.createQuery("Select object(o) from Entity1 o")
-            .setMaxResults(5)
-            .getResultList();
+                .setMaxResults(5)
+                .getResultList();
 
         assertNotNull(l);
         assertEquals(5, l.size());
@@ -131,8 +126,8 @@ public class TestEJBQueryInterface extends AbstractTestCase {
         EntityManager em = currentEntityManager();
 
         List l = em.createQuery("Select object(o) from Entity1 o order by o.pk")
-            .setFirstResult(3)
-            .getResultList();
+                .setFirstResult(3)
+                .getResultList();
 
         Entity1 ent = (Entity1) l.get(0);
 
@@ -151,15 +146,13 @@ public class TestEJBQueryInterface extends AbstractTestCase {
         String curr = 2 + "";
 
         List ret = em.createQuery("SELECT o FROM Entity1 o WHERE o.pk LIKE :pk")
-            .setParameter("pk", curr)
-            .getResultList();
+                .setParameter("pk", curr)
+                .getResultList();
 
         assertNotNull(ret);
         assertEquals(1, ret.size());
 
-        ret = em.createNamedQuery("setParam1")
-            .setParameter("pk", curr)
-            .getResultList();
+        ret = em.createNamedQuery("setParam1").setParameter("pk", curr).getResultList();
 
         assertNotNull(ret);
         assertEquals(1, ret.size());

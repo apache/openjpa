@@ -43,14 +43,13 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MappingTest2;
 import org.apache.openjpa.persistence.jdbc.common.apps.MappingTest5;
 import org.junit.jupiter.api.Test;
 
-
 class TestJoinToBaseClass extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @Test
     void mapping() {
-        ClassMapping mapping = ((JDBCConfiguration) getConfiguration()).
-            getMappingRepositoryInstance().
-            getMapping(MappingTest5.class, null, true);
+        ClassMapping mapping = ((JDBCConfiguration) getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(MappingTest5.class, null, true);
 
         Table supTable = mapping.getPCSuperclassMapping().getTable();
         assertNotSame(mapping.getTable(), supTable);
@@ -66,16 +65,16 @@ class TestJoinToBaseClass extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
     @Test
     void constraintAnalysis() {
-        //FIXME jthomas
-        //PersistenceManagerFactory factory = getPMFactory(new String[]{
-          //  "openjpa.jdbc.SchemaFactory", "native(ForeignKeys=true)",
-        //});
-        OpenJPAEntityManagerFactory factory=null;
+        // FIXME jthomas
+        // PersistenceManagerFactory factory = getPMFactory(new String[]{
+        //  "openjpa.jdbc.SchemaFactory", "native(ForeignKeys=true)",
+        // });
+        OpenJPAEntityManagerFactory factory = null;
         OpenJPAEntityManager pm = factory.createEntityManager();
         startTx(pm);
 
-       deleteAll( MappingTest1.class,pm);
-       deleteAll( MappingTest2.class,pm);
+        deleteAll(MappingTest1.class, pm);
+        deleteAll(MappingTest2.class, pm);
         endTx(pm);
         pm.close();
 
@@ -99,7 +98,7 @@ class TestJoinToBaseClass extends org.apache.openjpa.persistence.jdbc.kernel.Bas
 
         pm = factory.createEntityManager();
         startTx(pm);
-        deleteAll(MappingTest2.class,pm);
+        deleteAll(MappingTest2.class, pm);
         endTx(pm);
         pm.close();
     }

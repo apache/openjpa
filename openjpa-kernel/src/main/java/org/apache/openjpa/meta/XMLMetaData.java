@@ -31,6 +31,7 @@ public interface XMLMetaData extends Serializable {
      * JAXB XML binding default name
      */
     String defaultName = "##default";
+
     int XMLTYPE = 0;
     int ELEMENT = 1;
     int ATTRIBUTE = 2;

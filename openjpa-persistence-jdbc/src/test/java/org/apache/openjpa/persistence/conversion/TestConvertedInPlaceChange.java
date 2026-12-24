@@ -60,8 +60,9 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("changed",
-                em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
+            assertEquals(
+                    "changed",
+                    em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
         }
     }
 
@@ -73,8 +74,12 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("changed",
-                em.find(InPlaceConvertedEntity.class, 1L).getItemsByKey().get("a").getName());
+            assertEquals(
+                    "changed",
+                    em.find(InPlaceConvertedEntity.class, 1L)
+                            .getItemsByKey()
+                            .get("a")
+                            .getName());
         }
     }
 
@@ -100,10 +105,12 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("second",
-                em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
-            assertEquals("changed",
-                em.find(InPlaceConvertedEntity.class, 2L).getItems().get(0).getName());
+            assertEquals(
+                    "second",
+                    em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
+            assertEquals(
+                    "changed",
+                    em.find(InPlaceConvertedEntity.class, 2L).getItems().get(0).getName());
         }
     }
 
@@ -134,7 +141,9 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
     void unchangedConvertedListIsNotWritten() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals("one", em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
+            assertEquals(
+                    "one",
+                    em.find(InPlaceConvertedEntity.class, 1L).getItems().get(0).getName());
             resetSQL();
             em.getTransaction().commit();
         }
@@ -149,7 +158,9 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("changed", em.find(InPlaceConvertedEntity.class, 1L).getItem().getName());
+            assertEquals(
+                    "changed",
+                    em.find(InPlaceConvertedEntity.class, 1L).getItem().getName());
         }
     }
 
@@ -205,7 +216,7 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
      */
     @Test
     void elementOfConvertedListRestoredOnRollback() {
-        for (boolean flush : new boolean[] { false, true }) {
+        for (boolean flush : new boolean[] {false, true}) {
             try (EntityManager em = emf.createEntityManager()) {
                 OpenJPAEntityManager oem = OpenJPAPersistence.cast(em);
                 oem.setRestoreState(RestoreStateType.ALL);
@@ -268,7 +279,7 @@ class TestConvertedInPlaceChange extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             em.createNativeQuery("INSERT INTO ReadOnlyConvertedEntity (id, ITEMS) VALUES (5, 'one')")
-                .executeUpdate();
+                    .executeUpdate();
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {

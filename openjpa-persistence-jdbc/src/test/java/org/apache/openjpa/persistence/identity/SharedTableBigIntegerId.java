@@ -40,8 +40,7 @@ public class SharedTableBigIntegerId {
     @Column(name = "THEVALUE")
     private BigInteger value;
 
-    public SharedTableBigIntegerId() {
-    }
+    public SharedTableBigIntegerId() {}
 
     public SharedTableBigIntegerId(BigInteger id, BigInteger value) {
         this.id = id;

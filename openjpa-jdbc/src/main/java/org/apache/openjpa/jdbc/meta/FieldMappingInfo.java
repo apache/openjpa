@@ -50,14 +50,11 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @author Pinaki Poddar
  */
-public class FieldMappingInfo
-    extends MappingInfo
-    implements Commentable {
+public class FieldMappingInfo extends MappingInfo implements Commentable {
 
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (FieldMappingInfo.class);
+    private static final Localizer _loc = Localizer.forPackage(FieldMappingInfo.class);
 
     private DBIdentifier _tableName = DBIdentifier.NULL;
     private String _tableOptions = null;
@@ -140,8 +137,7 @@ public class FieldMappingInfo
      * @since 4.3.0
      */
     public CheckConstraint[] getTableCheckConstraints() {
-        return (_tableChecks == null) ? new CheckConstraint[0]
-            : _tableChecks.toArray(new CheckConstraint[0]);
+        return (_tableChecks == null) ? new CheckConstraint[0] : _tableChecks.toArray(new CheckConstraint[0]);
     }
 
     /**
@@ -203,36 +199,40 @@ public class FieldMappingInfo
     /**
      * Return the table for the given field, or null if no table given.
      */
-    public Table getTable(final FieldMapping field, boolean create,
-        boolean adapt) {
-        if (DBIdentifier.isNull(_tableName) && !create)
+    public Table getTable(final FieldMapping field, boolean create, boolean adapt) {
+        if (DBIdentifier.isNull(_tableName) && !create) {
             return null;
+        }
 
         Table table = field.getDefiningMapping().getTable();
-        DBIdentifier schemaName = (table == null) ? DBIdentifier.NULL
-            : table.getSchema().getIdentifier();
+        DBIdentifier schemaName =
+                (table == null) ? DBIdentifier.NULL : table.getSchema().getIdentifier();
 
         // if we have no join columns defined, there may be class-level join
         // information with a more fully-qualified name for our table
         DBIdentifier tableName = _tableName;
-        if (!DBIdentifier.isNull(tableName) && getColumns().isEmpty())
-            tableName = field.getDefiningMapping().getMappingInfo().
-                getSecondaryTableIdentifier(tableName);
+        if (!DBIdentifier.isNull(tableName) && getColumns().isEmpty()) {
+            tableName = field.getDefiningMapping().getMappingInfo().getSecondaryTableIdentifier(tableName);
+        }
 
-        Table created = createTable(field, new TableDefaults() {
-            @Override
-            public String get(Schema schema) {
-                // delay this so that we don't do schema reflection for unique
-                // table name unless necessary
-                return field.getMappingRepository().getMappingDefaults().
-                    getTableName(field, schema);
-            }
-            @Override
-            public DBIdentifier getIdentifier(Schema schema) {
-                return field.getMappingRepository().getMappingDefaults().
-                    getTableIdentifier(field, schema);
-            }
-        }, schemaName, tableName, adapt);
+        Table created = createTable(
+                field,
+                new TableDefaults() {
+                    @Override
+                    public String get(Schema schema) {
+                        // delay this so that we don't do schema reflection for unique
+                        // table name unless necessary
+                        return field.getMappingRepository().getMappingDefaults().getTableName(field, schema);
+                    }
+
+                    @Override
+                    public DBIdentifier getIdentifier(Schema schema) {
+                        return field.getMappingRepository().getMappingDefaults().getTableIdentifier(field, schema);
+                    }
+                },
+                schemaName,
+                tableName,
+                adapt);
         if (created != null) {
             if (_tableOptions != null) {
                 created.setOptions(_tableOptions);
@@ -249,8 +249,7 @@ public class FieldMappingInfo
         return created;
     }
 
-    public ForeignKey getJoinForeignKey (final FieldMapping field, Table table,
-        boolean adapt) {
+    public ForeignKey getJoinForeignKey(final FieldMapping field, Table table, boolean adapt) {
         if (field.isUni1ToMFK()) {
             List<Column> cols = field.getElementMapping().getValueInfo().getColumns();
             return getJoin(field, table, adapt, cols);
@@ -261,39 +260,37 @@ public class FieldMappingInfo
     /**
      * Return the join from the field table to the owning class table.
      */
-    public ForeignKey getJoin(final FieldMapping field, Table table,
-        boolean adapt) {
+    public ForeignKey getJoin(final FieldMapping field, Table table, boolean adapt) {
         // if we have no join columns defined, check class-level join
-    	// if the given field is embedded then consider primary table of owner
+        // if the given field is embedded then consider primary table of owner
         return getJoin(field, table, adapt, getColumns());
     }
 
-    public ForeignKey getJoin(final FieldMapping field, Table table,
-            boolean adapt, List<Column> cols) {
+    public ForeignKey getJoin(final FieldMapping field, Table table, boolean adapt, List<Column> cols) {
         // the foreign key given for the secondary table of the field, if any
         ForeignKey secondaryFk = null;
         if (cols.isEmpty()) {
-        	ClassMapping mapping;
-        	if (field.isEmbedded() &&
-                    field.getDeclaringMapping().getEmbeddingMapping() != null) {
-                mapping = field.getDeclaringMapping().getEmbeddingMapping()
-        			.getFieldMapping().getDeclaringMapping();
-        	} else {
-        		mapping = field.getDefiningMapping();
-        	}
+            ClassMapping mapping;
+            if (field.isEmbedded() && field.getDeclaringMapping().getEmbeddingMapping() != null) {
+                mapping = field.getDeclaringMapping()
+                        .getEmbeddingMapping()
+                        .getFieldMapping()
+                        .getDeclaringMapping();
+            } else {
+                mapping = field.getDefiningMapping();
+            }
             ClassMappingInfo cinfo = mapping.getMappingInfo();
             cols = cinfo.getSecondaryTableJoinColumns(_tableName);
             if (!DBIdentifier.isNull(_tableName)) {
-                secondaryFk = cinfo.getSecondaryTableForeignKey(
-                    cinfo.getSecondaryTableIdentifier(_tableName));
+                secondaryFk = cinfo.getSecondaryTableForeignKey(cinfo.getSecondaryTableIdentifier(_tableName));
             }
         }
         final ForeignKey secondaryTemplate = secondaryFk;
         ForeignKeyDefaults def = new ForeignKeyDefaults() {
             @Override
             public ForeignKey get(Table local, Table foreign, boolean inverse) {
-                ForeignKey fk = field.getMappingRepository().getMappingDefaults().
-                    getJoinForeignKey(field, local, foreign);
+                ForeignKey fk =
+                        field.getMappingRepository().getMappingDefaults().getJoinForeignKey(field, local, foreign);
                 if (secondaryTemplate == null) {
                     return fk;
                 }
@@ -309,23 +306,23 @@ public class FieldMappingInfo
             }
 
             @Override
-            public void populate(Table local, Table foreign, Column col,
-                Object target, boolean inverse, int pos, int cols) {
-                field.getMappingRepository().getMappingDefaults().
-                    populateJoinColumn(field, local, foreign, col, target,
-                        pos, cols);
+            public void populate(
+                    Table local, Table foreign, Column col, Object target, boolean inverse, int pos, int cols) {
+                field.getMappingRepository()
+                        .getMappingDefaults()
+                        .populateJoinColumn(field, local, foreign, col, target, pos, cols);
             }
         };
         ClassMapping cls = getDefiningMapping(field);
-        return createForeignKey(field, "join", cols, def, table, cls, cls,
-            false, adapt);
+        return createForeignKey(field, "join", cols, def, table, cls, cls, false, adapt);
     }
 
     private ClassMapping getDefiningMapping(FieldMapping field) {
         ClassMapping clm = field.getDefiningMapping();
-        ValueMappingImpl value = (ValueMappingImpl)clm.getEmbeddingMetaData();
-        if (value == null)
+        ValueMappingImpl value = (ValueMappingImpl) clm.getEmbeddingMetaData();
+        if (value == null) {
             return clm;
+        }
         FieldMapping field1 = value.getFieldMapping();
         return getDefiningMapping(field1);
     }
@@ -333,16 +330,18 @@ public class FieldMappingInfo
     /**
      * Unique constraint on the field join.
      */
-    public Unique getJoinUnique(FieldMapping field, boolean def,
-        boolean adapt) {
+    public Unique getJoinUnique(FieldMapping field, boolean def, boolean adapt) {
         ForeignKey fk = field.getJoinForeignKey();
-        if (fk == null)
+        if (fk == null) {
             return null;
+        }
 
         Unique unq = null;
-        if (fk.getColumns().length > 0)
-            unq = field.getMappingRepository().getMappingDefaults().
-                getJoinUnique(field, fk.getTable(), fk.getColumns());
+        if (fk.getColumns().length > 0) {
+            unq = field.getMappingRepository()
+                    .getMappingDefaults()
+                    .getJoinUnique(field, fk.getTable(), fk.getColumns());
+        }
         return createUnique(field, "join", unq, fk.getColumns(), adapt);
     }
 
@@ -350,37 +349,37 @@ public class FieldMappingInfo
      * Add Unique Constraint to the Join Table.
      */
     public void addJoinTableUnique(Unique u) {
-    	if (_joinTableUniques == null)
-    		_joinTableUniques = new ArrayList<>();
-    	_joinTableUniques.add(u);
+        if (_joinTableUniques == null) {
+            _joinTableUniques = new ArrayList<>();
+        }
+        _joinTableUniques.add(u);
     }
 
     /**
      * Get the unique constraints associated with the Sequence table.
      */
-    public Unique[] getJoinTableUniques(FieldMapping field, boolean def,
-    		boolean adapt) {
+    public Unique[] getJoinTableUniques(FieldMapping field, boolean def, boolean adapt) {
         return getUniques(field, _joinTableUniques, def, adapt);
     }
 
-    private Unique[] getUniques(FieldMapping field, List<Unique> uniques,
-    		boolean def, boolean adapt) {
-        if (uniques == null || uniques.isEmpty())
+    private Unique[] getUniques(FieldMapping field, List<Unique> uniques, boolean def, boolean adapt) {
+        if (uniques == null || uniques.isEmpty()) {
             return new Unique[0];
+        }
         Collection<Unique> result = new ArrayList<>();
         for (Unique template : uniques) {
             Column[] templateColumns = template.getColumns();
             Column[] uniqueColumns = new Column[templateColumns.length];
             Table table = getTable(field, true, adapt);
-            for (int i=0; i<uniqueColumns.length; i++) {
+            for (int i = 0; i < uniqueColumns.length; i++) {
                 DBIdentifier columnName = templateColumns[i].getIdentifier();
                 Column uniqueColumn = table.getColumn(columnName);
                 uniqueColumns[i] = uniqueColumn;
             }
-            Unique unique = createUnique(field, "unique", template,
-                uniqueColumns, adapt);
-            if (unique != null)
+            Unique unique = createUnique(field, "unique", template, uniqueColumns, adapt);
+            if (unique != null) {
                 result.add(unique);
+            }
         }
         return result.toArray(new Unique[result.size()]);
     }
@@ -418,16 +417,15 @@ public class FieldMappingInfo
             for (int i = 0; i < cols.length; i++) {
                 DBIdentifier columnName = templateColumns[i].getIdentifier();
                 if (!table.containsColumn(columnName)) {
-                    throw new UserException(_loc.get("index-missing-column",
-                        new Object[]{ field, columnName, table.getIdentifier(),
-                        Arrays.toString(table.getColumnNames()) }));
+                    throw new UserException(_loc.get("index-missing-column", new Object[] {
+                        field, columnName, table.getIdentifier(), Arrays.toString(table.getColumnNames())
+                    }));
                 }
                 cols[i] = table.getColumn(columnName);
             }
 
             // use an existing index of the same name or on the same columns
-            Index idx = DBIdentifier.isNull(template.getIdentifier()) ? null
-                : table.getIndex(template.getIdentifier());
+            Index idx = DBIdentifier.isNull(template.getIdentifier()) ? null : table.getIndex(template.getIdentifier());
             if (idx == null) {
                 for (Index exist : table.getIndexes()) {
                     if (exist.columnsMatch(cols)) {
@@ -461,61 +459,65 @@ public class FieldMappingInfo
         return result.toArray(new Index[0]);
     }
 
-   /**
+    /**
      * Index on the field join.
      */
     public Index getJoinIndex(FieldMapping field, boolean adapt) {
         ForeignKey fk = field.getJoinForeignKey();
-        if (fk == null)
+        if (fk == null) {
             return null;
+        }
 
         Index idx = null;
-        if (fk.getColumns().length > 0)
-            idx = field.getMappingRepository().getMappingDefaults().
-                getJoinIndex(field, fk.getTable(), fk.getColumns());
+        if (fk.getColumns().length > 0) {
+            idx = field.getMappingRepository().getMappingDefaults().getJoinIndex(field, fk.getTable(), fk.getColumns());
+        }
         return createIndex(field, "join", idx, fk.getColumns(), adapt);
     }
 
     /**
      * Return the ordering column for this field, or null if none.
      */
-    public Column getOrderColumn(FieldMapping field, Table table,
-        boolean adapt) {
-        if (_orderCol != null && field.getOrderDeclaration() != null)
+    public Column getOrderColumn(FieldMapping field, Table table, boolean adapt) {
+        if (_orderCol != null && field.getOrderDeclaration() != null) {
             throw new MetaDataException(_loc.get("order-conflict", field));
+        }
 
         // reset IO
         setColumnIO(null);
 
         // has user has explicitly turned ordering off?
-        if (!_canOrderCol || field.getOrderDeclaration() != null)
+        if (!_canOrderCol || field.getOrderDeclaration() != null) {
             return null;
+        }
 
         // if no defaults return null
-        MappingDefaults def = field.getMappingRepository().
-            getMappingDefaults();
-        if (_orderCol == null && (!adapt && !def.defaultMissingInfo()))
+        MappingDefaults def = field.getMappingRepository().getMappingDefaults();
+        if (_orderCol == null && (!adapt && !def.defaultMissingInfo())) {
             return null;
+        }
 
         Column tmplate = new Column();
         // Compatibility option determines what should be used for
         // the default order column name
         DBDictionary dict = field.getMappingRepository().getDBDictionary();
         boolean delimit = dict.delimitAll();
-        if (field.getMappingRepository().getConfiguration()
-            .getCompatibilityInstance().getUseJPA2DefaultOrderColumnName()) {
+        if (field.getMappingRepository()
+                .getConfiguration()
+                .getCompatibilityInstance()
+                .getUseJPA2DefaultOrderColumnName()) {
             // Use the same strategy as column to build the field name
             DBIdentifier sName = dict.normalize(DBIdentifier.newColumn(field.getName(), delimit));
-            sName = DBIdentifier.append(sName,"_ORDER");
+            sName = DBIdentifier.append(sName, "_ORDER");
             tmplate.setIdentifier(sName);
         } else {
             tmplate.setIdentifier(DBIdentifier.newColumn("ordr", delimit));
         }
 
         tmplate.setJavaType(JavaTypes.INT);
-        if (!def.populateOrderColumns(field, table, new Column[]{ tmplate })
-            && _orderCol == null)
+        if (!def.populateOrderColumns(field, table, new Column[] {tmplate}) && _orderCol == null) {
             return null;
+        }
 
         if (_orderCol != null) {
             ColumnIO io = new ColumnIO();
@@ -526,8 +528,7 @@ public class FieldMappingInfo
             setColumnIO(io);
         }
 
-        return mergeColumn(field, "order", tmplate, true, _orderCol, table,
-            adapt, def.defaultMissingInfo());
+        return mergeColumn(field, "order", tmplate, true, _orderCol, table, adapt, def.defaultMissingInfo());
     }
 
     /**
@@ -537,15 +538,15 @@ public class FieldMappingInfo
     public void syncWith(FieldMapping field) {
         clear(false);
 
-        if (field.getJoinForeignKey() != null)
-            _tableName = field.getMappingRepository().getDBDictionary().
-                getFullIdentifier(field.getTable(), true);
+        if (field.getJoinForeignKey() != null) {
+            _tableName = field.getMappingRepository().getDBDictionary().getFullIdentifier(field.getTable(), true);
+        }
 
         ClassMapping def = field.getDefiningMapping();
         setColumnIO(field.getJoinColumnIO());
-        if (field.getJoinForeignKey() != null && def.getTable() != null)
-            syncForeignKey(field, field.getJoinForeignKey(),
-                field.getTable(), def.getTable());
+        if (field.getJoinForeignKey() != null && def.getTable() != null) {
+            syncForeignKey(field, field.getJoinForeignKey(), field.getTable(), def.getTable());
+        }
         _outer = field.isJoinOuter();
 
         syncIndex(field, field.getJoinIndex());
@@ -560,50 +561,48 @@ public class FieldMappingInfo
      */
     public void syncStrategy(FieldMapping field) {
         setStrategy(null);
-        if (field.getHandler() != null || field.getStrategy() == null)
+        if (field.getHandler() != null || field.getStrategy() == null) {
             return;
+        }
 
         // explicit strategy if the strategy isn't the expected default
-        Strategy strat = field.getMappingRepository().defaultStrategy
-            (field, false);
-        if (strat == null || !strat.getAlias().equals(field.getAlias()))
+        Strategy strat = field.getMappingRepository().defaultStrategy(field, false);
+        if (strat == null || !strat.getAlias().equals(field.getAlias())) {
             setStrategy(field.getAlias());
+        }
     }
 
     /**
      * Synchronize internal order column information with the given field.
      */
     public void syncOrderColumn(FieldMapping field) {
-        if (field.getOrderColumn() != null)
-            _orderCol = syncColumn(field, field.getOrderColumn(), 1, false,
-                field.getTable(), null, null, false);
-        else
+        if (field.getOrderColumn() != null) {
+            _orderCol = syncColumn(field, field.getOrderColumn(), 1, false, field.getTable(), null, null, false);
+        } else {
             _orderCol = null;
+        }
     }
 
     /**
      * Sets internal constraint information to match given mapped constraint.
      */
-    protected void syncJoinTableUniques(MetaDataContext context, Unique[] unqs)
-    {
+    protected void syncJoinTableUniques(MetaDataContext context, Unique[] unqs) {
         if (unqs == null) {
             _joinTableUniques = null;
             return;
         }
         _joinTableUniques = new ArrayList<>();
-        for (Unique unique:unqs) {
-        	Unique copy = new Unique();
-        	copy.setIdentifier(unique.getIdentifier());
-        	copy.setDeferred(unique.isDeferred());
-        	_joinTableUniques.add(unique);
+        for (Unique unique : unqs) {
+            Unique copy = new Unique();
+            copy.setIdentifier(unique.getIdentifier());
+            copy.setDeferred(unique.isDeferred());
+            _joinTableUniques.add(unique);
         }
     }
 
-
     @Override
     public boolean hasSchemaComponents() {
-        return super.hasSchemaComponents() || !DBIdentifier.isNull(_tableName)
-            || _orderCol != null;
+        return super.hasSchemaComponents() || !DBIdentifier.isNull(_tableName) || _orderCol != null;
     }
 
     @Override
@@ -611,15 +610,17 @@ public class FieldMappingInfo
         super.clear(canFlags);
         _tableName = DBIdentifier.NULL;
         _orderCol = null;
-        if (canFlags)
+        if (canFlags) {
             _canOrderCol = true;
+        }
     }
 
     @Override
     public void copy(MappingInfo info) {
         super.copy(info);
-        if (!(info instanceof FieldMappingInfo))
+        if (!(info instanceof FieldMappingInfo)) {
             return;
+        }
 
         FieldMappingInfo finfo = (FieldMappingInfo) info;
         if (DBIdentifier.isNull(_tableName)) {
@@ -634,16 +635,19 @@ public class FieldMappingInfo
                 _tableChecks = new ArrayList<>(finfo._tableChecks);
             }
         }
-        if (!_outer)
+        if (!_outer) {
             _outer = finfo.isJoinOuter();
+        }
         if (_joinTableIndexes == null && finfo._joinTableIndexes != null) {
             _joinTableIndexes = new ArrayList<>(finfo._joinTableIndexes);
         }
-        if (_canOrderCol && _orderCol == null)
+        if (_canOrderCol && _orderCol == null) {
             _canOrderCol = finfo.canOrderColumn();
+        }
         if (_canOrderCol && finfo.getOrderColumn() != null) {
-            if (_orderCol == null)
+            if (_orderCol == null) {
                 _orderCol = new Column();
+            }
             _orderCol.copy(finfo.getOrderColumn());
         }
     }

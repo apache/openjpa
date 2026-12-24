@@ -88,15 +88,14 @@ class TestWildCardCount extends SQLListenerTestCase {
     }
 
     boolean getWildCardForCount() {
-        return ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance().useWildCardForCount;
+        return ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().useWildCardForCount;
     }
 
     void setWildCardForCount(boolean flag) {
-        ((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance().useWildCardForCount = flag;
+        ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance().useWildCardForCount = flag;
     }
 
     boolean usesWildCardForCount(String sql) {
         return sql.contains("COUNT(*)");
     }
-
 }

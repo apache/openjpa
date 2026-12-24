@@ -31,8 +31,7 @@ public class ValidationUnavailableException extends OpenJPAException {
         super(msg, e);
     }
 
-    public ValidationUnavailableException(String msg, RuntimeException e,
-        boolean fatal) {
+    public ValidationUnavailableException(String msg, RuntimeException e, boolean fatal) {
         super(msg, e);
         setFatal(fatal);
     }

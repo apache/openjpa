@@ -33,8 +33,7 @@ public class UnenhancedBulkDeletePropertyPerson {
 
     private int age;
 
-    public UnenhancedBulkDeletePropertyPerson() {
-    }
+    public UnenhancedBulkDeletePropertyPerson() {}
 
     public UnenhancedBulkDeletePropertyPerson(long id, String name, int age) {
         this.id = id;

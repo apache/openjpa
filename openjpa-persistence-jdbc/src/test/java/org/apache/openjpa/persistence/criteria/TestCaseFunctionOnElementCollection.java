@@ -29,6 +29,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.MapJoin;
 import jakarta.persistence.criteria.Root;
+
 import org.apache.openjpa.persistence.embed.Item1;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -131,14 +132,16 @@ class TestCaseFunctionOnElementCollection extends CriteriaTest {
     }
 
     @ParameterizedTest
-    @CsvSource(delimiter = '|', value = {
-        "select p.name from Person p join p.nickNames n where lower(n) like '%stein%' | Albert",
-        "select p.name from Person p join p.nickNames n where upper(n) = 'NEWTON' | Isaac",
-        "select lower(n) from Person p join p.nickNames n where p.name = 'Isaac' | newton",
-        "select upper(VALUE(m)) from Item1 i join i.images m where lower(KEY(m)) = 'front' | FRONT.PNG",
-        "select lower(KEY(m)) from Item1 i join i.images m where upper(VALUE(m)) = 'BACK.PNG' | back",
-        "select upper(m) from Item1 i join i.images m where lower(m) like 'back%' | BACK.PNG"
-    })
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "select p.name from Person p join p.nickNames n where lower(n) like '%stein%' | Albert",
+                "select p.name from Person p join p.nickNames n where upper(n) = 'NEWTON' | Isaac",
+                "select lower(n) from Person p join p.nickNames n where p.name = 'Isaac' | newton",
+                "select upper(VALUE(m)) from Item1 i join i.images m where lower(KEY(m)) = 'front' | FRONT.PNG",
+                "select lower(KEY(m)) from Item1 i join i.images m where upper(VALUE(m)) = 'BACK.PNG' | back",
+                "select upper(m) from Item1 i join i.images m where lower(m) like 'back%' | BACK.PNG"
+            })
     void lowerAndUpperOfElementInJPQL(String jpql, String expected) {
         assertEquals(List.of(expected), em.createQuery(jpql, String.class).getResultList());
     }

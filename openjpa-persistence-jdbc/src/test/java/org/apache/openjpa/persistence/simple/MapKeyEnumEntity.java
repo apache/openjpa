@@ -53,19 +53,15 @@ public class MapKeyEnumEntity implements java.io.Serializable {
     private String name;
 
     @ElementCollection(targetClass = MapValueEmbeddable.class)
-    @CollectionTable(name = "MKE_EMP_ENUM",
-        joinColumns = @JoinColumn(name = "FK_DEPT"))
+    @CollectionTable(name = "MKE_EMP_ENUM", joinColumns = @JoinColumn(name = "FK_DEPT"))
     @AttributeOverrides({
-        @AttributeOverride(name = "employeeId",
-            column = @Column(name = "EMP_ID")),
-        @AttributeOverride(name = "employeeName",
-            column = @Column(name = "EMP_NAME"))
+        @AttributeOverride(name = "employeeId", column = @Column(name = "EMP_ID")),
+        @AttributeOverride(name = "employeeName", column = @Column(name = "EMP_NAME"))
     })
     @MapKeyEnumerated(EnumType.STRING)
     private Map<MapKeyEnum, MapValueEmbeddable> lastNameEmployees;
 
-    public MapKeyEnumEntity() {
-    }
+    public MapKeyEnumEntity() {}
 
     public MapKeyEnumEntity(int id, String name) {
         this.id = id;
@@ -92,8 +88,7 @@ public class MapKeyEnumEntity implements java.io.Serializable {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<MapKeyEnum, MapValueEmbeddable> lastNameEmployees) {
+    public void setLastNameEmployees(Map<MapKeyEnum, MapValueEmbeddable> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

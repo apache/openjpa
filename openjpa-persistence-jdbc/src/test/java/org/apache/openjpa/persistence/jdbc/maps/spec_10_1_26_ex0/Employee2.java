@@ -27,7 +27,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T6E2")
+@Table(name = "T6E2")
 public class Employee2 {
     EmployeePK2 empPK;
 
@@ -49,7 +49,7 @@ public class Employee2 {
     }
 
     @ManyToOne
-    @JoinColumn(name="dept_id")
+    @JoinColumn(name = "dept_id")
     public Department2 getDepartment() {
         return department;
     }

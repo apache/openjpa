@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.enhance;
 
+import static java.util.Arrays.asList;
+
 import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.IllegalClassFormatException;
 import java.security.ProtectionDomain;
@@ -36,20 +38,15 @@ import org.apache.xbean.asm9.ClassReader;
 import org.apache.xbean.asm9.ClassVisitor;
 import org.apache.xbean.asm9.Opcodes;
 
-import static java.util.Arrays.asList;
-
-
 /**
  * Transformer that makes persistent classes implement the
  * {@link PersistenceCapable} interface at runtime.
  *
  * @author Abe White
  */
-public class PCClassFileTransformer
-    implements ClassFileTransformer {
+public class PCClassFileTransformer implements ClassFileTransformer {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PCClassFileTransformer.class);
+    private static final Localizer _loc = Localizer.forPackage(PCClassFileTransformer.class);
 
     private final MetaDataRepository _repos;
     private final PCEnhancer.Flags _flags;
@@ -65,8 +62,7 @@ public class PCClassFileTransformer
      * @param loader temporary class loader for loading intermediate classes
      */
     public PCClassFileTransformer(MetaDataRepository repos, Options opts, ClassLoader loader) {
-        this(repos, toFlags(opts), loader, opts.removeBooleanProperty
-            ("scanDevPath", "ScanDevPath", false));
+        this(repos, toFlags(opts), loader, opts.removeBooleanProperty("scanDevPath", "ScanDevPath", false));
     }
 
     /**
@@ -74,12 +70,10 @@ public class PCClassFileTransformer
      */
     private static PCEnhancer.Flags toFlags(Options opts) {
         PCEnhancer.Flags flags = new PCEnhancer.Flags();
-        flags.addDefaultConstructor = opts.removeBooleanProperty
-            ("addDefaultConstructor", "AddDefaultConstructor",
-                flags.addDefaultConstructor);
-        flags.enforcePropertyRestrictions = opts.removeBooleanProperty
-            ("enforcePropertyRestrictions", "EnforcePropertyRestrictions",
-                flags.enforcePropertyRestrictions);
+        flags.addDefaultConstructor = opts.removeBooleanProperty(
+                "addDefaultConstructor", "AddDefaultConstructor", flags.addDefaultConstructor);
+        flags.enforcePropertyRestrictions = opts.removeBooleanProperty(
+                "enforcePropertyRestrictions", "EnforcePropertyRestrictions", flags.enforcePropertyRestrictions);
         return flags;
     }
 
@@ -92,32 +86,34 @@ public class PCClassFileTransformer
      * @param devscan whether to scan the dev classpath for persistent types
      * if none are configured
      */
-    public PCClassFileTransformer(MetaDataRepository repos, PCEnhancer.Flags flags, ClassLoader tmpLoader, boolean devscan) {
+    public PCClassFileTransformer(
+            MetaDataRepository repos, PCEnhancer.Flags flags, ClassLoader tmpLoader, boolean devscan) {
         _repos = repos;
         _tmpLoader = tmpLoader;
 
-        _log = repos.getConfiguration().
-            getLog(OpenJPAConfiguration.LOG_ENHANCE);
+        _log = repos.getConfiguration().getLog(OpenJPAConfiguration.LOG_ENHANCE);
         _flags = flags;
 
         _names = repos.getPersistentTypeNames(devscan, tmpLoader);
-        if (_names == null && _log.isInfoEnabled())
+        if (_names == null && _log.isInfoEnabled()) {
             _log.info(_loc.get("runtime-enhance-pcclasses"));
+        }
     }
 
-    public static PCClassFileTransformer newInstance(final MetaDataRepository repos, final Options parseProperties,
-                                                     final ClassLoader tmpLoader) {
-        return parseProperties != null && parseProperties.getBooleanProperty("Reentrant") ?
-                new PCClassFileTransformer.Reentrant(repos, parseProperties, tmpLoader) :
-                new PCClassFileTransformer(repos, parseProperties, tmpLoader);
+    public static PCClassFileTransformer newInstance(
+            final MetaDataRepository repos, final Options parseProperties, final ClassLoader tmpLoader) {
+        return parseProperties != null && parseProperties.getBooleanProperty("Reentrant")
+                ? new PCClassFileTransformer.Reentrant(repos, parseProperties, tmpLoader)
+                : new PCClassFileTransformer(repos, parseProperties, tmpLoader);
     }
 
     @Override
     public byte[] transform(ClassLoader loader, String className, Class redef, ProtectionDomain domain, byte[] bytes)
-        throws IllegalClassFormatException {
+            throws IllegalClassFormatException {
 
-        if (loader == _tmpLoader)
+        if (loader == _tmpLoader) {
             return null;
+        }
 
         // JDK bug -- OPENJPA-1676
         if (className == null) {
@@ -131,17 +127,17 @@ public class PCClassFileTransformer
      * ClassCircularityError when executing method using pure-JIT JVMs
      * such as JRockit.
      */
-    protected byte[] transform0(String className, Class redef, byte[] bytes)
-        throws IllegalClassFormatException {
+    protected byte[] transform0(String className, Class redef, byte[] bytes) throws IllegalClassFormatException {
 
         byte[] returnBytes = null;
         try {
             Boolean enhance = needsEnhance(className, redef, bytes);
-            if (enhance != null && _log.isTraceEnabled())
-                _log.trace(_loc.get("needs-runtime-enhance", className,
-                    enhance));
-            if (enhance != Boolean.TRUE)
+            if (enhance != null && _log.isTraceEnabled()) {
+                _log.trace(_loc.get("needs-runtime-enhance", className, enhance));
+            }
+            if (enhance != Boolean.TRUE) {
                 return null;
+            }
 
             ClassLoader oldLoader = Thread.currentThread().getContextClassLoader();
             Thread.currentThread().setContextClassLoader(_tmpLoader);
@@ -150,15 +146,15 @@ public class PCClassFileTransformer
                 final ClassNodeTracker bc = project.loadClass(bytes, _tmpLoader);
                 PCEnhancer enhancer = new PCEnhancer(_repos.getConfiguration(), bc, _repos);
                 enhancer.setAddDefaultConstructor(_flags.addDefaultConstructor);
-                enhancer.setEnforcePropertyRestrictions
-                        (_flags.enforcePropertyRestrictions);
+                enhancer.setEnforcePropertyRestrictions(_flags.enforcePropertyRestrictions);
 
-                if (enhancer.run() == PCEnhancer.ENHANCE_NONE)
+                if (enhancer.run() == PCEnhancer.ENHANCE_NONE) {
                     return null;
+                }
                 ClassNodeTracker cnt = enhancer.getPCBytecode();
                 return AsmHelper.toByteArray(cnt);
             } finally {
-            	Thread.currentThread().setContextClassLoader(oldLoader);
+                Thread.currentThread().setContextClassLoader(oldLoader);
             }
         } catch (Throwable t) {
             // During retransformClasses, another transformer (e.g.
@@ -170,15 +166,17 @@ public class PCClassFileTransformer
                 return null;
             }
             _log.warn(_loc.get("cft-exception-thrown", className), t);
-            if (t instanceof RuntimeException)
+            if (t instanceof RuntimeException) {
                 throw (RuntimeException) t;
-            if (t instanceof IllegalClassFormatException)
+            }
+            if (t instanceof IllegalClassFormatException) {
                 throw (IllegalClassFormatException) t;
+            }
             throw new GeneralException(t);
         } finally {
-            if (returnBytes != null && _log.isTraceEnabled())
-                _log.trace(_loc.get("runtime-enhance-complete", className,
-                    bytes.length, returnBytes.length));
+            if (returnBytes != null && _log.isTraceEnabled()) {
+                _log.trace(_loc.get("runtime-enhance-complete", className, bytes.length, returnBytes.length));
+            }
         }
     }
 
@@ -193,8 +191,9 @@ public class PCClassFileTransformer
         }
 
         if (_names != null) {
-            if (_names.contains(clsName.replace('/', '.')))
+            if (_names.contains(clsName.replace('/', '.'))) {
                 return !isEnhanced(bytes);
+            }
             return null;
         }
 
@@ -203,10 +202,11 @@ public class PCClassFileTransformer
         // the defining loader, and the JVM would abort the definition with a
         // "duplicate class definition" LinkageError.
         // Framework classes can never be persistent classes anyway.
-        if (clsName.startsWith("java/") || clsName.startsWith("javax/")
-            || clsName.startsWith("jakarta/") || clsName.startsWith("sun/")
-            || clsName.startsWith("jdk/"))
-        {
+        if (clsName.startsWith("java/")
+                || clsName.startsWith("javax/")
+                || clsName.startsWith("jakarta/")
+                || clsName.startsWith("sun/")
+                || clsName.startsWith("jdk/")) {
             return null;
         }
 
@@ -240,29 +240,35 @@ public class PCClassFileTransformer
      * {@link PersistenceCapable}.
      */
     private static boolean isEnhanced(byte[] b) {
-        if (b == null)
-        {
+        if (b == null) {
             return false;
         }
         final ClassReader cr = new ClassReader(b);
-        try
-        {
-            cr.accept(new ClassVisitor(Opcodes.ASM9)
-            {
-                @Override
-                public void visit(final int i, final int i1,
-                                  final String name, final String s,
-                                  final String parent, final String[] interfaces)
-                {
-                    boolean enhanced = interfaces != null && interfaces.length > 0 &&
-                            asList(interfaces).contains("org/apache/openjpa/enhance/PersistenceCapable");
-                    if (!enhanced && name != null && parent != null &&
-                            !"java/lang/Object".equals(parent) && !name.equals(parent)) {
-                        enhanced = isEnhanced(AsmHelper.getClassBytes(parent));
-                    }
-                    throw new EnhancedStatusException(enhanced);
-                }
-            }, 0);
+        try {
+            cr.accept(
+                    new ClassVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visit(
+                                final int i,
+                                final int i1,
+                                final String name,
+                                final String s,
+                                final String parent,
+                                final String[] interfaces) {
+                            boolean enhanced = interfaces != null
+                                    && interfaces.length > 0
+                                    && asList(interfaces).contains("org/apache/openjpa/enhance/PersistenceCapable");
+                            if (!enhanced
+                                    && name != null
+                                    && parent != null
+                                    && !"java/lang/Object".equals(parent)
+                                    && !name.equals(parent)) {
+                                enhanced = isEnhanced(AsmHelper.getClassBytes(parent));
+                            }
+                            throw new EnhancedStatusException(enhanced);
+                        }
+                    },
+                    0);
             return false;
         } catch (final EnhancedStatusException e) {
             return e.status;
@@ -281,14 +287,21 @@ public class PCClassFileTransformer
         }
         final ClassReader cr = new ClassReader(b);
         try {
-            cr.accept(new ClassVisitor(Opcodes.ASM9) {
-                @Override
-                public void visit(int version, int access, String name, String signature,
-                                  String superName, String[] interfaces)
-                {
-                    throw new EnhancedStatusException((access & (Opcodes.ACC_ENUM | Opcodes.ACC_ANNOTATION)) != 0);
-                }
-            }, 0);
+            cr.accept(
+                    new ClassVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visit(
+                                int version,
+                                int access,
+                                String name,
+                                String signature,
+                                String superName,
+                                String[] interfaces) {
+                            throw new EnhancedStatusException(
+                                    (access & (Opcodes.ACC_ENUM | Opcodes.ACC_ANNOTATION)) != 0);
+                        }
+                    },
+                    0);
             return false;
         } catch (EnhancedStatusException e) {
             return e.status;
@@ -314,8 +327,11 @@ public class PCClassFileTransformer
             super(repos, opts, loader);
         }
 
-        public Reentrant(final MetaDataRepository repos, final PCEnhancer.Flags flags,
-                         final ClassLoader tmpLoader, final boolean devscan) {
+        public Reentrant(
+                final MetaDataRepository repos,
+                final PCEnhancer.Flags flags,
+                final ClassLoader tmpLoader,
+                final boolean devscan) {
             super(repos, flags, tmpLoader, devscan);
         }
 

@@ -28,38 +28,38 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public enum UnaryFunctionalOperator {
-	ABS("ABS"),
-	ALL("ALL"),
-	ANY("ANY"),
-	AVG("AVG"),
-	CONCAT("CONCAT"),
-	COUNT("COUNT"),
-	DISTINCT("DISTINCT"),
-	EXISTS("EXISTS"),
-	INDEX("INDEX"),
-	LENGTH("LENGTH"),
-	LOCATE("LOCATE"),
-	LOWER("LOWER"),
-	MAX("MAX"),
-	MIN("MIN"),
-	MINUS("-"),
-	SIZE("SIZE"),
-	SOME("SOME"),
-	SQRT("SQRT"),
-	SUBSTR("SUBSTRING"),
-	SUM("SUM"),
-	TRIM("TRIM"),
-	TYPE("TYPE"),
-	UPPER("UPPER");
+    ABS("ABS"),
+    ALL("ALL"),
+    ANY("ANY"),
+    AVG("AVG"),
+    CONCAT("CONCAT"),
+    COUNT("COUNT"),
+    DISTINCT("DISTINCT"),
+    EXISTS("EXISTS"),
+    INDEX("INDEX"),
+    LENGTH("LENGTH"),
+    LOCATE("LOCATE"),
+    LOWER("LOWER"),
+    MAX("MAX"),
+    MIN("MIN"),
+    MINUS("-"),
+    SIZE("SIZE"),
+    SOME("SOME"),
+    SQRT("SQRT"),
+    SUBSTR("SUBSTRING"),
+    SUM("SUM"),
+    TRIM("TRIM"),
+    TYPE("TYPE"),
+    UPPER("UPPER");
 
-	private final String _symbol;
+    private final String _symbol;
 
-	UnaryFunctionalOperator(String symbol) {
-		_symbol = symbol;
-	}
+    UnaryFunctionalOperator(String symbol) {
+        _symbol = symbol;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return _symbol;
-	}
+        return _symbol;
+    }
 }

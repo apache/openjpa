@@ -72,8 +72,9 @@ public class TestPostRemove extends SingleEMFTestCase {
         em.flush();
         em.remove(pc);
         wrapper.commit();
-        assertTrue(isPostRemovedInvoked(pc)
-                && pc.getPostRemoveTime() <= System.nanoTime(), "PostRemove not called after commit");
+        assertTrue(
+                isPostRemovedInvoked(pc) && pc.getPostRemoveTime() <= System.nanoTime(),
+                "PostRemove not called after commit");
         em.close();
     }
 
@@ -139,7 +140,6 @@ public class TestPostRemove extends SingleEMFTestCase {
         assertTrue(pc.getPostRemoveTime() <= System.nanoTime(), "PostRemove not called after commit");
         em.close();
     }
-
 
     @Test
     void postRemoveNotInvokedAfterDatabaseInsert() {

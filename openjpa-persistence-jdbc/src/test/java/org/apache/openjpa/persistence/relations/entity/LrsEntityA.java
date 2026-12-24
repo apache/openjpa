@@ -41,11 +41,12 @@ public class LrsEntityA implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     Integer id;
 
     @Column(length = 30)
     String name;
+
     @Basic(fetch = FetchType.LAZY)
     int age;
 
@@ -97,5 +98,4 @@ public class LrsEntityA implements Serializable {
     public void setName(String name) {
         this.name = name;
     }
-
 }

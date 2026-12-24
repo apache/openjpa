@@ -43,9 +43,8 @@ public class XMLSuperFieldEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLSuperFieldEntity) {
-            XMLSuperFieldEntity sfe = (XMLSuperFieldEntity)obj;
-            return id == sfe.getId() &&
-                   name.equals(sfe.getName());
+            XMLSuperFieldEntity sfe = (XMLSuperFieldEntity) obj;
+            return id == sfe.getId() && name.equals(sfe.getName());
         }
         return false;
     }

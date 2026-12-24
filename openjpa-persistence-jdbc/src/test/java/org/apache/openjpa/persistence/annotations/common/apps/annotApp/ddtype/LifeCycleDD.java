@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.persistence.annotations.common.apps.annotApp.ddtype;
 
-public interface LifeCycleDD
-{
-}
+public interface LifeCycleDD {}

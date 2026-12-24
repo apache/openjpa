@@ -69,11 +69,8 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
      */
     @Test
     void jpa1CompatibilityOptions() {
-        OpenJPAEntityManagerFactorySPI emf1 =
-        (OpenJPAEntityManagerFactorySPI)
-            createContainerEMF("persistence_1_0",
-                "org/apache/openjpa/persistence/compat/" +
-                "persistence_1_0.xml", null);
+        OpenJPAEntityManagerFactorySPI emf1 = (OpenJPAEntityManagerFactorySPI) createContainerEMF(
+                "persistence_1_0", "org/apache/openjpa/persistence/compat/" + "persistence_1_0.xml", null);
 
         Compatibility compat = emf1.getConfiguration().getCompatibilityInstance();
         assertTrue(compat.getFlushBeforeDetach());
@@ -89,7 +86,6 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         assertEquals(1, spec.getVersion());
 
         closeEMF(emf1);
-
     }
 
     /*
@@ -221,7 +217,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
 
     // non default
     public void crudUni1MFK(EntityManager em) {
-        //create
+        // create
         Uni_1ToM_FK u = new Uni_1ToM_FK();
         u.setName("u");
         List<EntityC_U1MFK> cs = new ArrayList<>();
@@ -234,7 +230,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = u.getEntityCs();
         u.setName("newName");
@@ -257,18 +253,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_1ToM_FK u where u.name = 'newName'");
-        Uni_1ToM_FK u1 = (Uni_1ToM_FK)q.getSingleResult();
+        Uni_1ToM_FK u1 = (Uni_1ToM_FK) q.getSingleResult();
         assertEquals(u, u1);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_1ToM_FK findU1 = em.find(Uni_1ToM_FK.class, id);
         assertEquals(findU1, u1);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(findU1);
         em.getTransaction().commit();
@@ -289,7 +285,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = u.getEntityCs();
         u.setName("newName");
@@ -300,25 +296,25 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_1ToM_JT u");
-        Uni_1ToM_JT u1 = (Uni_1ToM_JT)q.getSingleResult();
+        Uni_1ToM_JT u1 = (Uni_1ToM_JT) q.getSingleResult();
         assertEquals(u, u1);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_1ToM_JT u2 = em.find(Uni_1ToM_JT.class, id);
         assertEquals(u, u2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(u2);
         em.getTransaction().commit();
         em.clear();
     }
 
-    //default
+    // default
     public void crudBi1MFK(EntityManager em) {
         Bi_1ToM_FK b = new Bi_1ToM_FK();
         b.setName("b");
@@ -333,7 +329,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = b.getEntityCs();
         b.setName("newName");
@@ -345,18 +341,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT b FROM Bi_1ToM_FK b");
-        Bi_1ToM_FK b1 = (Bi_1ToM_FK)q.getSingleResult();
+        Bi_1ToM_FK b1 = (Bi_1ToM_FK) q.getSingleResult();
         assertEquals(b, b1);
         em.clear();
 
-        //find
+        // find
         long id = b1.getId();
         Bi_1ToM_FK b2 = em.find(Bi_1ToM_FK.class, id);
         assertEquals(b, b2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(b2);
         em.getTransaction().commit();
@@ -377,7 +373,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = b.getEntityCs();
         b.setName("newName");
@@ -389,24 +385,24 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT b FROM Bi_1ToM_JT b where b.name = 'newName'");
-        Bi_1ToM_JT b1 = (Bi_1ToM_JT)q.getSingleResult();
+        Bi_1ToM_JT b1 = (Bi_1ToM_JT) q.getSingleResult();
         assertEquals(b, b1);
         em.clear();
 
-        //query
+        // query
         q = em.createQuery("SELECT c FROM EntityC_B1MJT c");
         List<EntityC_B1MJT> cs1 = q.getResultList();
         assertEquals(2, cs1.size());
         em.clear();
 
-        //find
+        // find
         long id = b1.getId();
         Bi_1ToM_JT b2 = em.find(Bi_1ToM_JT.class, id);
         assertEquals(b, b2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(b2);
         em.getTransaction().commit();
@@ -464,13 +460,15 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
     void legacyDefaultMapKeyColumnName() {
         List<Class<?>> types = new ArrayList<>();
         types.add(Uni_Map_KeyCol.class);
-        Map<String,Object> props = new HashMap<>();
+        Map<String, Object> props = new HashMap<>();
         props.put("openjpa.Compatibility", "UseSpecDefaultMapKeyColumnName=false");
 
         try (EntityManagerFactory emf = createEMF2_0(types, props);
-        		EntityManager em = emf.createEntityManager();){
-            assertFalse(((OpenJPAEntityManagerFactorySPI) emf).getConfiguration().getCompatibilityInstance().
-                getUseSpecDefaultMapKeyColumnName());
+                EntityManager em = emf.createEntityManager(); ) {
+            assertFalse(((OpenJPAEntityManagerFactorySPI) emf)
+                    .getConfiguration()
+                    .getCompatibilityInstance()
+                    .getUseSpecDefaultMapKeyColumnName());
 
             // trigger table creation
             em.getTransaction().begin();
@@ -488,16 +486,14 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
             }
             assertNotNull(ddl, "No CREATE TABLE for the collection table in " + sql);
             assertTrue(ddl.contains("UNIMAPKEYCOL_ID"), ddl);
-            assertTrue(ddl.matches(".*\\bKEY0?\\b.*"),
-                "The legacy map key column name was not used: " + ddl);
+            assertTrue(ddl.matches(".*\\bKEY0?\\b.*"), "The legacy map key column name was not used: " + ddl);
             // the spec default must not appear
-            assertFalse(ddl.contains("ATTRIBUTES_KEY"),
-                "The spec default map key column name was used: " + ddl);
+            assertFalse(ddl.contains("ATTRIBUTES_KEY"), "The spec default map key column name was used: " + ddl);
         }
     }
 
     public void crudUni1MMapFK(EntityManager em) {
-        //create
+        // create
         Uni_1ToM_Map_FK u = new Uni_1ToM_Map_FK();
         u.setName("u");
         Map<String, EntityC_U1M_Map_FK> cs = new HashMap<>();
@@ -515,7 +511,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update by adding a new C
+        // update by adding a new C
         cs = u.getEntityCs();
         u.setName("newName");
         EntityC_U1M_Map_FK c3 = new EntityC_U1M_Map_FK();
@@ -539,18 +535,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_1ToM_Map_FK u where u.name='newName'");
-        Uni_1ToM_Map_FK u1 = (Uni_1ToM_Map_FK)q.getSingleResult();
+        Uni_1ToM_Map_FK u1 = (Uni_1ToM_Map_FK) q.getSingleResult();
         assertEquals(u, u1);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_1ToM_Map_FK findU = em.find(Uni_1ToM_Map_FK.class, id);
         assertEquals(u, findU);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(findU);
         em.getTransaction().commit();
@@ -570,7 +566,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = b.getEntityCs();
         b.setName("newName");
@@ -582,9 +578,9 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT b FROM Bi_1ToM_Map_JT b");
-        Bi_1ToM_Map_JT b1 = (Bi_1ToM_Map_JT)q.getSingleResult();
+        Bi_1ToM_Map_JT b1 = (Bi_1ToM_Map_JT) q.getSingleResult();
         assertEquals(b, b1);
         em.clear();
 
@@ -594,19 +590,19 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         assertEquals(2, cs.size());
         em.clear();
 
-        //find
+        // find
         long id = b1.getId();
         Bi_1ToM_Map_JT b2 = em.find(Bi_1ToM_Map_JT.class, id);
         assertEquals(b, b2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(b2);
         em.getTransaction().commit();
     }
 
     public void crudUni1MMapRelKeyFK(EntityManager em) {
-        //create
+        // create
         Uni_1ToM_Map_RelKey_FK u = new Uni_1ToM_Map_RelKey_FK();
         u.setName("u");
         Map<EntityC, EntityC_U1M_Map_RelKey_FK> cs = new HashMap<>();
@@ -630,7 +626,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update by adding a new C
+        // update by adding a new C
         em.getTransaction().begin();
         cs = u.getEntityCs();
         u.setName("newName");
@@ -656,18 +652,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_1ToM_Map_RelKey_FK u where u.name='newName'");
-        Uni_1ToM_Map_RelKey_FK u1 = (Uni_1ToM_Map_RelKey_FK)q.getSingleResult();
+        Uni_1ToM_Map_RelKey_FK u1 = (Uni_1ToM_Map_RelKey_FK) q.getSingleResult();
         assertEquals(u, u1);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_1ToM_Map_RelKey_FK findU = em.find(Uni_1ToM_Map_RelKey_FK.class, id);
         assertEquals(u, findU);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(findU);
         em.getTransaction().commit();
@@ -690,7 +686,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         cs = b.getEntityCs();
         b.setName("newName");
@@ -705,24 +701,24 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT b FROM Bi_1ToM_Map_RelKey_JT b");
-        Bi_1ToM_Map_RelKey_JT b1 = (Bi_1ToM_Map_RelKey_JT)q.getSingleResult();
+        Bi_1ToM_Map_RelKey_JT b1 = (Bi_1ToM_Map_RelKey_JT) q.getSingleResult();
         assertEquals(b, b1);
         em.clear();
 
         // query the owner
         q = em.createQuery("SELECT c FROM EntityC_B1M_Map_RelKey_JT c where c.name = 'c'");
-        EntityC_B1M_Map_RelKey_JT newC = (EntityC_B1M_Map_RelKey_JT)q.getSingleResult();
+        EntityC_B1M_Map_RelKey_JT newC = (EntityC_B1M_Map_RelKey_JT) q.getSingleResult();
         assertEquals(newC, c);
         em.clear();
 
-        //find
+        // find
         long id = b1.getId();
         Bi_1ToM_Map_RelKey_JT b2 = em.find(Bi_1ToM_Map_RelKey_JT.class, id);
         assertEquals(b, b2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(b2);
         em.getTransaction().commit();
@@ -752,7 +748,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
     }
 
     public void crudUniM1JT(EntityManager em) {
-        //create
+        // create
         Uni_MTo1_JT u = new Uni_MTo1_JT();
         u.setName("u");
 
@@ -770,7 +766,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update by changing the many-to-one value
+        // update by changing the many-to-one value
         em.getTransaction().begin();
         u.setName("u_new");
         EntityC c3 = new EntityC();
@@ -784,18 +780,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         u.setEntityC(null);
         em.getTransaction().commit();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_MTo1_JT u where u.name='u_new'");
-        Uni_MTo1_JT queryU = (Uni_MTo1_JT)q.getSingleResult();
+        Uni_MTo1_JT queryU = (Uni_MTo1_JT) q.getSingleResult();
         assertEquals(u, queryU);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_MTo1_JT findU = em.find(Uni_MTo1_JT.class, id);
         assertEquals(u1, findU);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(findU);
         em.getTransaction().commit();
@@ -841,7 +837,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().begin();
         em.getTransaction().commit();
 
-        //update by setting to a new C
+        // update by setting to a new C
         em.getTransaction().begin();
         u.setName("uni1mjt_new");
         EntityC_U11JT newC = new EntityC_U11JT();
@@ -856,18 +852,18 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         em.getTransaction().commit();
         em.clear();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Uni_1To1_JT u where u.name = 'uni1mjt_new'");
-        Uni_1To1_JT u1 = (Uni_1To1_JT)q.getSingleResult();
+        Uni_1To1_JT u1 = (Uni_1To1_JT) q.getSingleResult();
         assertEquals(u, u1);
         em.clear();
 
-        //find
+        // find
         long id = u1.getId();
         Uni_1To1_JT findU1 = em.find(Uni_1To1_JT.class, id);
         assertEquals(u, findU1);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(findU1);
         em.getTransaction().commit();
@@ -880,7 +876,7 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         EntityC_B11JT c = new EntityC_B11JT();
         c.setName("c");
         b.setEntityC(c);
-        //c.setBi11jt(b);
+        // c.setBi11jt(b);
 
         em.persist(b);
         em.persist(c);
@@ -892,19 +888,19 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         b.setEntityC(null);
         em.getTransaction().commit();
 
-        //update
+        // update
         em.getTransaction().begin();
         b.setName("newName");
         EntityC_B11JT c1 = new EntityC_B11JT();
         c1.setName("c1");
         b.setEntityC(c1);
-        //c1.setBi11jt(b);
+        // c1.setBi11jt(b);
         em.persist(c1);
         em.getTransaction().commit();
 
-        //query
+        // query
         Query q = em.createQuery("SELECT u FROM Bi_1To1_JT u");
-        Bi_1To1_JT b1 = (Bi_1To1_JT)q.getSingleResult();
+        Bi_1To1_JT b1 = (Bi_1To1_JT) q.getSingleResult();
         assertEquals(b, b1);
         em.clear();
 
@@ -914,49 +910,45 @@ public class TestContainerSpecCompatibilityOptions extends ContainerEMFTest {
         assertEquals(2, cs1.size());
         em.clear();
 
-        //find
+        // find
         long id = b1.getId();
         Bi_1To1_JT b2 = em.find(Bi_1To1_JT.class, id);
         assertEquals(b, b2);
 
-        //remove
+        // remove
         em.getTransaction().begin();
         em.remove(b2);
         em.getTransaction().commit();
     }
 
     private OpenJPAEntityManagerFactorySPI createEMF2_0(List<Class<?>> types) {
-        return createEMF2_0(types, new HashMap<String,Object>());
+        return createEMF2_0(types, new HashMap<String, Object>());
     }
 
-    private OpenJPAEntityManagerFactorySPI createEMF2_0(List<Class<?>> types, Map<String,Object> props) {
-        Map<String,Object> map = new HashMap<>(props);
-        map.put("openjpa.jdbc.JDBCListeners",
-                new JDBCListener[] {
-                    this.new Listener()
-                });
-        map.put("openjpa.jdbc.SynchronizeMappings",
-            "buildSchema(ForeignKeys=true,SchemaAction='drop,add')");
+    private OpenJPAEntityManagerFactorySPI createEMF2_0(List<Class<?>> types, Map<String, Object> props) {
+        Map<String, Object> map = new HashMap<>(props);
+        map.put("openjpa.jdbc.JDBCListeners", new JDBCListener[] {this.new Listener()});
+        map.put("openjpa.jdbc.SynchronizeMappings", "buildSchema(ForeignKeys=true,SchemaAction='drop,add')");
 
         map.put(PERSISTENT_CLASS_LIST, types);
-        return (OpenJPAEntityManagerFactorySPI)
-                createContainerEMF("persistence_2_0",
-                    "org/apache/openjpa/persistence/compat/" +
-                    "persistence_2_0.xml", map);
+        return (OpenJPAEntityManagerFactorySPI) createContainerEMF(
+                "persistence_2_0", "org/apache/openjpa/persistence/compat/" + "persistence_2_0.xml", map);
     }
 
     void assertSQLFragnments(List<String> list, String... keys) {
-        if (SQLSniffer.matches(list, keys))
+        if (SQLSniffer.matches(list, keys)) {
             return;
-        fail("None of the following " + sql.size() + " SQL \r\n" +
-                toString(sql) + "\r\n contains all keys \r\n"
+        }
+        fail("None of the following " + sql.size() + " SQL \r\n" + toString(sql)
+                + "\r\n contains all keys \r\n"
                 + toString(Arrays.asList(keys)));
     }
 
     public String toString(List<String> list) {
         StringBuilder buf = new StringBuilder();
-        for (String s : list)
+        for (String s : list) {
             buf.append(s).append("\r\n");
+        }
         return buf.toString();
     }
 

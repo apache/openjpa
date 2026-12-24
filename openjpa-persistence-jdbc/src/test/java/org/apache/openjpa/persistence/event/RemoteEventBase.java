@@ -56,51 +56,52 @@ public class RemoteEventBase extends AbstractTestCase {
 
     @AfterEach
     public void tearDown() throws Exception {
-        ((OpenJPAEntityManagerSPI) OpenJPAPersistence
-            .cast(currentEntityManager())).getConfiguration()
-            .getRemoteCommitEventManager().close();
+        ((OpenJPAEntityManagerSPI) OpenJPAPersistence.cast(currentEntityManager()))
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .close();
         super.tearDown();
     }
 
-    protected void doTest(Class providerClass, String classProps1,
-        String classProps2) {
+    protected void doTest(Class providerClass, String classProps1, String classProps2) {
         String transmit = "TransmitPersistedObjectIds=true";
-        if (classProps1 == null || classProps1.length() == 0)
+        if (classProps1 == null || classProps1.isEmpty()) {
             classProps1 = transmit;
-        else
+        } else {
             classProps1 += "," + transmit;
+        }
 
         Map propsMap = new HashMap();
-        propsMap.put("openjpa.RemoteCommitProvider",
-            Configurations.getPlugin(providerClass.getName(), classProps1));
+        propsMap.put("openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps1));
         propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup1");
         propsMap.put("openjpa.DataCache", "true");
         OpenJPAEntityManagerFactory factory1 = getEmf(propsMap);
 
-        TriggerRemoteCommitListener listener1 =
-            new TriggerRemoteCommitListener();
-        ((OpenJPAEntityManagerFactorySPI) factory1).getConfiguration()
-            .getRemoteCommitEventManager().addListener(listener1);
+        TriggerRemoteCommitListener listener1 = new TriggerRemoteCommitListener();
+        ((OpenJPAEntityManagerFactorySPI) factory1)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listener1);
 
-        if (classProps2 == null || classProps2.length() == 0)
+        if (classProps2 == null || classProps2.isEmpty()) {
             classProps2 = transmit;
-        else
+        } else {
             classProps2 += ", " + transmit;
+        }
 
         propsMap = new HashMap();
-        propsMap.put("openjpa.RemoteCommitProvider",
-            Configurations.getPlugin(providerClass.getName(), classProps2));
+        propsMap.put("openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps2));
         propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup2");
         propsMap.put("openjpa.DataCache", "true");
         OpenJPAEntityManagerFactory factory2 = getEmf(propsMap);
 
-        RemoteCommitListenerTestImpl listener2 =
-            new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) factory2).getConfiguration()
-            .getRemoteCommitEventManager().addListener(listener2);
+        RemoteCommitListenerTestImpl listener2 = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) factory2)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listener2);
 
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) factory1.createEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) factory1.createEntityManager();
         datacatch = pm.getEntityManagerFactory().getStoreCache();
         // get an object id
         RuntimeTest1 t1 = new RuntimeTest1("foo", 5);
@@ -113,8 +114,7 @@ public class RemoteEventBase extends AbstractTestCase {
         try {
             Thread.currentThread();
             Thread.sleep(250);
-        }
-        catch (InterruptedException ie) {
+        } catch (InterruptedException ie) {
         }
 
         // ensure that the commit info was not propagated to factory1.
@@ -130,7 +130,7 @@ public class RemoteEventBase extends AbstractTestCase {
         for (Object item : listener2.added) {
             Id roid = Id.newInstance(RuntimeTest1.class, oid);
             Id it = (Id) item;
-            //FixMe --det. why it.equals(roid) fails when the are actually equal
+            // FixMe --det. why it.equals(roid) fails when the are actually equal
             if (it.toString().equals(roid.toString())) {
                 pass = true;
                 break;
@@ -148,8 +148,7 @@ public class RemoteEventBase extends AbstractTestCase {
         try {
             Thread.currentThread();
             Thread.sleep(250);
-        }
-        catch (InterruptedException ie) {
+        } catch (InterruptedException ie) {
         }
 
         // ensure that the commit info was not propagated to factory1.
@@ -181,8 +180,7 @@ public class RemoteEventBase extends AbstractTestCase {
         try {
             Thread.currentThread();
             Thread.sleep(250);
-        }
-        catch (InterruptedException ie) {
+        } catch (InterruptedException ie) {
         }
 
         // ensure that the commit info was not propagated to factory1.
@@ -207,8 +205,7 @@ public class RemoteEventBase extends AbstractTestCase {
         assertEquals(0, listener2.updated.size());
     }
 
-    protected static class RemoteCommitListenerTestImpl implements
-        RemoteCommitListener {
+    protected static class RemoteCommitListenerTestImpl implements RemoteCommitListener {
 
         transient Collection added;
 
@@ -224,12 +221,10 @@ public class RemoteEventBase extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 
-    protected static class TriggerRemoteCommitListener
-        implements RemoteCommitListener {
+    protected static class TriggerRemoteCommitListener implements RemoteCommitListener {
 
         boolean commitNotificationReceived = false;
 
@@ -239,8 +234,7 @@ public class RemoteEventBase extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
     }
 }
 // looks like this might be creating another factory that is

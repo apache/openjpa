@@ -29,7 +29,7 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 
 @Entity
-@NamedQueries( { @NamedQuery(name = "query", query = "SELECT p FROM MdrTestEntity p") })
+@NamedQueries({@NamedQuery(name = "query", query = "SELECT p FROM MdrTestEntity p")})
 public class MdrTestEntity {
     @Id
     int id;

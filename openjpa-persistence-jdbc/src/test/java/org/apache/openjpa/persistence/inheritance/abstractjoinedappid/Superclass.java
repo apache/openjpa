@@ -28,19 +28,29 @@ import jakarta.persistence.Table;
 
 @Entity
 @IdClass(SuperID.class)
-@Table(name="SUPER")
-@Inheritance(strategy=InheritanceType.JOINED)
+@Table(name = "SUPER")
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Superclass {
 
-	private Integer id;
-	private String attr1;
+    private Integer id;
+    private String attr1;
 
-	@Id
-	@Column(name="ID")
-	public Integer getId() { return id; }
-	public void setId(Integer id) {	this.id = id; }
+    @Id
+    @Column(name = "ID")
+    public Integer getId() {
+        return id;
+    }
 
-	@Column(name="ATTR1")
-	public String getAttr1() { return attr1; }
-	public void setAttr1(String attr1) { this.attr1 = attr1; }
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    @Column(name = "ATTR1")
+    public String getAttr1() {
+        return attr1;
+    }
+
+    public void setAttr1(String attr1) {
+        this.attr1 = attr1;
+    }
 }

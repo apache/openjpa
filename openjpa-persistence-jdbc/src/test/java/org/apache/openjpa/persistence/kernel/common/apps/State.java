@@ -42,9 +42,14 @@ import org.apache.openjpa.persistence.FetchGroups;
  *
  */
 @Entity
-@FetchGroups( {
-        @FetchGroup(name = "State_OutgoingTransitions", attributes = { @FetchAttribute(name = "outgoingTransitions") }),
-        @FetchGroup(name = "State_IncomingTransitions", attributes = { @FetchAttribute(name = "incomingTransitions")})})
+@FetchGroups({
+    @FetchGroup(
+            name = "State_OutgoingTransitions",
+            attributes = {@FetchAttribute(name = "outgoingTransitions")}),
+    @FetchGroup(
+            name = "State_IncomingTransitions",
+            attributes = {@FetchAttribute(name = "incomingTransitions")})
+})
 public class State implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -55,10 +60,14 @@ public class State implements Serializable {
     @Column(length = 64)
     private String name;
 
-    @OneToMany(mappedBy = "fromState", cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH })
+    @OneToMany(
+            mappedBy = "fromState",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     private List<Transition> outgoingTransitions;
 
-    @OneToMany(mappedBy = "toState", cascade = { CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH })
+    @OneToMany(
+            mappedBy = "toState",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.REFRESH})
     private List<Transition> incomingTransitions;
 
     public Long getId() {
@@ -78,8 +87,9 @@ public class State implements Serializable {
     }
 
     public void addOutgoingTransitions(Transition outgoingTransition) {
-        if (outgoingTransitions == null)
+        if (outgoingTransitions == null) {
             outgoingTransitions = new ArrayList<>();
+        }
         outgoingTransitions.add(outgoingTransition);
     }
 
@@ -88,8 +98,9 @@ public class State implements Serializable {
     }
 
     public void addIncomingTransitions(Transition incomingTransition) {
-        if (incomingTransitions == null)
+        if (incomingTransitions == null) {
             incomingTransitions = new ArrayList<>();
+        }
         incomingTransitions.add(incomingTransition);
     }
 }

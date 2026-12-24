@@ -29,137 +29,116 @@ import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.SqlResultSetMappings;
 import jakarta.persistence.Table;
 
-
 /** This simple domain class without any relationship is for testing basic
  * SQL Result Set mapping functionality.
  * This class uses Application Identity.
  * The annotation specified herein examplifies test cases of accessing
  * with or without identity fields, aliased column names etc.
  */
-@SqlResultSetMappings(value = {
-	/**
-	 *  This mapping is the same as the native query that
-	 *  takes a class argument.
-	 *  <code>SELECT id,name,price FROM ITEM WHERE name='WINE'</code>
-	 */
-	@SqlResultSetMapping(name = "MappingEquivalentToClassQuery",
-		entities = { @EntityResult(entityClass = SQLMapItem.class)
-	}),
+@SqlResultSetMappings(
+        value = {
+            /**
+             *  This mapping is the same as the native query that
+             *  takes a class argument.
+             *  <code>SELECT id,name,price FROM ITEM WHERE name='WINE'</code>
+             */
+            @SqlResultSetMapping(
+                    name = "MappingEquivalentToClassQuery",
+                    entities = {@EntityResult(entityClass = SQLMapItem.class)}),
 
-	/**
-     * This mapping is similar to the native query that takes a class argument
-	 * but the query specifies aliases for the projection columns.
-	 *  <code>SELECT id AS ITEM_ID,name AS ITEM_NAME FROM ITEM
-	 *  WHERE NAME='WINE'</code>
-	 */
-	@SqlResultSetMapping(name = "MappingWithAliasedColumnName",
-		entities = { @EntityResult(entityClass = SQLMapItem.class,
-			fields = {
-				@FieldResult(name = "id",   column = "ITEM_ID"),
-                @FieldResult(name = "name", column = "ITEM_NAME") })
-			}),
+            /**
+             * This mapping is similar to the native query that takes a class argument
+             * but the query specifies aliases for the projection columns.
+             *  <code>SELECT id AS ITEM_ID,name AS ITEM_NAME FROM ITEM
+             *  WHERE NAME='WINE'</code>
+             */
+            @SqlResultSetMapping(
+                    name = "MappingWithAliasedColumnName",
+                    entities = {
+                        @EntityResult(
+                                entityClass = SQLMapItem.class,
+                                fields = {
+                                    @FieldResult(name = "id", column = "ITEM_ID"),
+                                    @FieldResult(name = "name", column = "ITEM_NAME")
+                                })
+                    }),
 
-	/**
-	 * This mapping specifes only few fields of the application class.
-	 *
-	 */
-	@SqlResultSetMapping(name="MappingWithPartialFields",
-		entities={@EntityResult(entityClass=SQLMapItem.class,
-			fields={
-				@FieldResult(name="id", column="id")
-			})
-		}),
-
-	@SqlResultSetMapping(name="MappingWithPartialFieldsExcludingIdField",
-		entities={@EntityResult(entityClass=SQLMapItem.class,
-			fields={
-				@FieldResult(name="name", column="name")
-				})
-
-		})
-})
-
+            /**
+             * This mapping specifes only few fields of the application class.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "MappingWithPartialFields",
+                    entities = {
+                        @EntityResult(
+                                entityClass = SQLMapItem.class,
+                                fields = {@FieldResult(name = "id", column = "id")})
+                    }),
+            @SqlResultSetMapping(
+                    name = "MappingWithPartialFieldsExcludingIdField",
+                    entities = {
+                        @EntityResult(
+                                entityClass = SQLMapItem.class,
+                                fields = {@FieldResult(name = "name", column = "name")})
+                    })
+        })
 @Entity
 @Table(name = "SQLMAP_ITEM")
-public class SQLMapItem
-	implements Serializable
-{
+public class SQLMapItem implements Serializable {
 
-	
     private static final long serialVersionUID = 1L;
     private int id;
-	private String name;
-	private float  price;
+    private String name;
+    private float price;
 
+    protected SQLMapItem() {}
 
-	protected SQLMapItem()
-	{
-	}
+    public SQLMapItem(int id) {
+        this.id = id;
+    }
 
+    public SQLMapItem(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
 
-	public SQLMapItem(int id)
-	{
-		this.id = id;
-	}
+    public SQLMapItem(int id, String name, int price) {
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
 
+    @Override
+    public String toString() {
+        return getId() + ":" + getName();
+        // System.identityHashCode(this) + ":[" + id + "." + name + "]";
+    }
 
-	public SQLMapItem(int id, String name)
-	{
-		this.id = id;
-		this.name = name;
-	}
+    @Id
+    @Column(name = "ID")
+    public int getId() {
+        return id;
+    }
 
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public SQLMapItem(int id, String name, int price)
-	{
-		this.id = id;
-		this.name = name;
-		this.price = price;
-	}
+    @Column(name = "NAME")
+    public String getName() {
+        return name;
+    }
 
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	@Override
-    public String toString()
-	{
-		return getId() + ":"+getName();
-		//System.identityHashCode(this) + ":[" + id + "." + name + "]";
-	}
+    @Column(name = "PRICE")
+    public float getPrice() {
+        return price;
+    }
 
-
-	@Id
-	@Column(name="ID")
-	public int getId()
-	{
-		return id;
-	}
-
-	public void setId(int id)
-	{
-		this.id = id;
-	}
-
-	@Column(name="NAME")
-	public String getName()
-	{
-		return name;
-	}
-
-
-	public void setName(String name)
-	{
-		this.name = name;
-	}
-
-
-	@Column(name="PRICE")
-	public float getPrice()
-	{
-		return price;
-	}
-
-
-	public void setPrice(float price)
-	{
-		this.price = price;
-	}
+    public void setPrice(float price) {
+        this.price = price;
+    }
 }

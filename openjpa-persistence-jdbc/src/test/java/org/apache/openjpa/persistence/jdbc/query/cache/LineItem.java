@@ -15,6 +15,7 @@
  *  limitations under the License.
  */
 package org.apache.openjpa.persistence.jdbc.query.cache;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
@@ -27,13 +28,13 @@ public class LineItem {
 
     @Id
     private String id;
+
     private int quantity;
 
     @ManyToOne
     private Invoice invoice;
 
-    public LineItem() {
-    }
+    public LineItem() {}
 
     public LineItem(String id, int quantity) {
         this.id = id;
@@ -64,4 +65,3 @@ public class LineItem {
         this.invoice = invoice;
     }
 }
-

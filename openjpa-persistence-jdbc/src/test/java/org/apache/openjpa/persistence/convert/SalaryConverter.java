@@ -26,8 +26,7 @@ import jakarta.persistence.Converter;
  * Mirrors TCK SalaryConverter.
  */
 @Converter
-public class SalaryConverter
-        implements AttributeConverter<String, Float> {
+public class SalaryConverter implements AttributeConverter<String, Float> {
 
     @Override
     public Float convertToDatabaseColumn(String attribute) {

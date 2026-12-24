@@ -21,8 +21,7 @@ package org.apache.openjpa.persistence.meta.common.apps;
 import jakarta.persistence.Entity;
 
 @Entity
-public class MetaTest6
-    extends MetaTest5 {
+public class MetaTest6 extends MetaTest5 {
 
     private String name;
 }

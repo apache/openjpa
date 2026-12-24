@@ -46,4 +46,3 @@ public class CustomerFullName {
         this.firstName = firstName;
     }
 }
-

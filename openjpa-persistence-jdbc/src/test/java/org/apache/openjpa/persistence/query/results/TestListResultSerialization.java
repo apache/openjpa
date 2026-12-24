@@ -53,7 +53,7 @@ class TestListResultSerialization extends SQLListenerTestCase {
         list.add("xxx");
         list.add("yyy");
         ResultList resultList = new ListResultList(list);
-        EntityManagerImpl em = (EntityManagerImpl)emf.createEntityManager();
+        EntityManagerImpl em = (EntityManagerImpl) emf.createEntityManager();
         em.close();
         RuntimeExceptionTranslator trans = PersistenceExceptions.getRollbackTranslator(em);
         DistinctResultList distinctResultList = new DistinctResultList(resultList, trans);

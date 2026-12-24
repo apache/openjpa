@@ -30,7 +30,6 @@ import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 /**
  * <p>Test the use of the {@link MapKey} annotation.  Note that we have
  * more thorough Kodo core tests for the mappings themselves.  See
@@ -39,61 +38,56 @@ import org.junit.jupiter.api.Test;
  * @author Abe White
  */
 @DynamicEnhancementTest
-public class TestMapKey extends AnnotationTestCase
-{
+public class TestMapKey extends AnnotationTestCase {
 
-	public TestMapKey()
-	{
-		super("annotationcactusapp");
-	}
+    public TestMapKey() {
+        super("annotationcactusapp");
+    }
 
-    //private ClassMapping _mapping;
+    // private ClassMapping _mapping;
 
     @BeforeEach
-    void setUp()
-    {
+    void setUp() {
         deleteAll(Flat1.class);
         deleteAll(AnnoTest2.class);
         deleteAll(AnnoTest1.class);
-//        _mapping = ((JDBCConfiguration) getConfiguration()).
-//            getMappingRepositoryInstance().getMapping(AnnoTest1.class,
-//            null, true);
+        //        _mapping = ((JDBCConfiguration) getConfiguration()).
+        //            getMappingRepositoryInstance().getMapping(AnnoTest1.class,
+        //            null, true);
     }
 
     /**
-
-            @Test
-            void defaultMapKeyMapping() {
-                  FieldMapping fm = _mapping.getFieldMapping("defaultMapKey");
-                  assertTrue(fm.getStrategy() instanceof RelationMapTableFieldStrategy);
-                  assertEquals("pk", fm.getKey().getValueMappedBy());
-                  assertEquals(_mapping.getRepository().getMetaData(Flat1.class, null,
-                      true).getField("pk"), fm.getKey().getValueMappedByMetaData());
-              }
-
-              @Test
-              void namedMapKeyMapping() {
-                  FieldMapping fm = _mapping.getFieldMapping("namedMapKey");
-                  assertTrue(fm.getStrategy() instanceof RelationMapTableFieldStrategy);
-                  assertEquals("basic", fm.getKey().getValueMappedBy());
-                  assertEquals(_mapping.getRepository().getMetaData(Flat1.class, null,
-                      true).getField("basic"), fm.getKey().getValueMappedByMetaData());
-              }
-
-              @Test
-              void inverseOwnerMapKeyMapping() {
-                  FieldMapping fm = _mapping.getFieldMapping("inverseOwnerMapKey");
-                  assertTrue(fm.getStrategy() instanceof
-                      RelationMapInverseKeyFieldStrategy);
-                  assertEquals("basic", fm.getKey().getValueMappedBy());
-                  assertEquals(_mapping.getRepository().getMetaData(AnnoTest2.class,
-                      null, true).getField("basic"), fm.getKey().
-                      getValueMappedByMetaData());
-              }**/
-
+     *
+     * @Test
+     * void defaultMapKeyMapping() {
+     * FieldMapping fm = _mapping.getFieldMapping("defaultMapKey");
+     * assertTrue(fm.getStrategy() instanceof RelationMapTableFieldStrategy);
+     * assertEquals("pk", fm.getKey().getValueMappedBy());
+     * assertEquals(_mapping.getRepository().getMetaData(Flat1.class, null,
+     * true).getField("pk"), fm.getKey().getValueMappedByMetaData());
+     * }
+     *
+     * @Test
+     * void namedMapKeyMapping() {
+     * FieldMapping fm = _mapping.getFieldMapping("namedMapKey");
+     * assertTrue(fm.getStrategy() instanceof RelationMapTableFieldStrategy);
+     * assertEquals("basic", fm.getKey().getValueMappedBy());
+     * assertEquals(_mapping.getRepository().getMetaData(Flat1.class, null,
+     * true).getField("basic"), fm.getKey().getValueMappedByMetaData());
+     * }
+     *
+     * @Test
+     * void inverseOwnerMapKeyMapping() {
+     * FieldMapping fm = _mapping.getFieldMapping("inverseOwnerMapKey");
+     * assertTrue(fm.getStrategy() instanceof
+     * RelationMapInverseKeyFieldStrategy);
+     * assertEquals("basic", fm.getKey().getValueMappedBy());
+     * assertEquals(_mapping.getRepository().getMetaData(AnnoTest2.class,
+     * null, true).getField("basic"), fm.getKey().
+     * getValueMappedByMetaData());
+     * }**/
     @Test
-    void insertAndRetrieve()
-    {
+    void insertAndRetrieve() {
 
         Flat1 f1 = new Flat1(1);
         f1.setBasic(100);
@@ -115,9 +109,9 @@ public class TestMapKey extends AnnotationTestCase
         a2.setOneManyOwner(pc);
 
         OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
-       startTx(em);
-        em.persistAll(new Object[]{ pc, f1, f2, a1, a2 });
-       endTx(em);
+        startTx(em);
+        em.persistAll(new Object[] {pc, f1, f2, a1, a2});
+        endTx(em);
         endEm(em);
 
         em = (OpenJPAEntityManager) currentEntityManager();
@@ -129,10 +123,8 @@ public class TestMapKey extends AnnotationTestCase
         assertEquals(100, pc.getNamedMapKey().get(100).getBasic());
         assertEquals(200, pc.getNamedMapKey().get(200).getBasic());
         assertEquals(2, pc.getInverseOwnerMapKey().size());
-        assertEquals("100", pc.getInverseOwnerMapKey().get("100").
-            getBasic());
-        assertEquals("200", pc.getInverseOwnerMapKey().get("200").
-            getBasic());
+        assertEquals("100", pc.getInverseOwnerMapKey().get("100").getBasic());
+        assertEquals("200", pc.getInverseOwnerMapKey().get("200").getBasic());
         endEm(em);
     }
 }

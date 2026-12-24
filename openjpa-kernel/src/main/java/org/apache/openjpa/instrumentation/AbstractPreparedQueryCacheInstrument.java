@@ -32,7 +32,7 @@ import org.apache.openjpa.lib.instrumentation.InstrumentationLevel;
  * prepared query cache.
  */
 public abstract class AbstractPreparedQueryCacheInstrument extends AbstractInstrument
-    implements PreparedQueryCacheInstrument {
+        implements PreparedQueryCacheInstrument {
 
     public static final long NO_STATS = -1;
 
@@ -61,103 +61,116 @@ public abstract class AbstractPreparedQueryCacheInstrument extends AbstractInstr
     }
 
     private QueryStatistics<String> getStatistics() {
-        if (_qc == null)
+        if (_qc == null) {
             return null;
+        }
         return _qc.getStatistics();
     }
 
     @Override
     public long getExecutionCount() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getExecutionCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getExecutionCount(String query) {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getExecutionCount(query);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalExecutionCount() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalExecutionCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalExecutionCount(String query) {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalExecutionCount(query);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getHitCount() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getHitCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getHitCount(String query) {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getHitCount(query);
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalHitCount() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalHitCount();
+        }
         return NO_STATS;
     }
 
     @Override
     public long getTotalHitCount(String query) {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.getTotalHitCount(query);
+        }
         return NO_STATS;
     }
 
     @Override
     public void reset() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             stats.reset();
+        }
     }
 
     @Override
     public Date sinceDate() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.since();
+        }
         return null;
     }
 
     @Override
     public Date startDate() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.start();
+        }
         return null;
     }
 
     @Override
     public Set<String> queries() {
         QueryStatistics<String> stats = getStatistics();
-        if (stats != null)
+        if (stats != null) {
             return stats.keys();
+        }
         return null;
     }
 

@@ -35,7 +35,7 @@ public class ObOcEntity {
     private int id;
 
     @OrderBy("ASC")
-    @OrderColumn(name="myCol")
+    @OrderColumn(name = "myCol")
     @ElementCollection
     private List<Integer> intList;
 

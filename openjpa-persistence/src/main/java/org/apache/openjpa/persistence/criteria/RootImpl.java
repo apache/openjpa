@@ -41,7 +41,7 @@ import org.apache.openjpa.persistence.meta.Types;
  *
  * @since 2.0.0
  */
-class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
+class RootImpl<X> extends FromImpl<X, X> implements Root<X> {
     private final Types.Entity<X> _entity;
 
     public RootImpl(Types.Entity<X> type) {
@@ -50,7 +50,7 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
     }
 
     @Override
-    public  EntityType<X> getModel() {
+    public EntityType<X> getModel() {
         return _entity;
     }
 
@@ -61,8 +61,9 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
         Context currContext = q.ctx();
         currContext.addSchema(alias, _entity.meta);
         currContext.addVariable(alias, var);
-        if (currContext.schemaAlias == null)
+        if (currContext.schemaAlias == null) {
             currContext.schemaAlias = alias;
+        }
     }
 
     /**
@@ -74,8 +75,9 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
         Path var = null;
         Value val = null;
         String alias = c.getAlias(this);
-        if (c.ctx() != null && !alias.equalsIgnoreCase(c.ctx().schemaAlias)
-            && (val = c.getRegisteredRootVariable(this)) != null) {
+        if (c.ctx() != null
+                && !alias.equalsIgnoreCase(c.ctx().schemaAlias)
+                && (val = c.getRegisteredRootVariable(this)) != null) {
             // this is cross join
             var = factory.newPath(val);
         } else if (inSubquery(subquery)) {
@@ -95,24 +97,27 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
      */
     @Override
     public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-        ExpressionFactory factory, CriteriaQueryImpl<?> c) {
+            ExpressionFactory factory, CriteriaQueryImpl<?> c) {
         Value path = toValue(factory, c);
-        Value var = factory.newBoundVariable(c.getAlias(this),
-             _entity.meta.getDescribedType());
+        Value var = factory.newBoundVariable(c.getAlias(this), _entity.meta.getDescribedType());
         return factory.bindVariable(var, path);
     }
 
     @Override
     public StringBuilder asValue(AliasContext q) {
         Value v = q.getRegisteredRootVariable(this);
-        if (v != null)
+        if (v != null) {
             return new StringBuilder(v.getAlias());
+        }
         v = q.getRegisteredValue(this);
-        if (v != null)
+        if (v != null) {
             return new StringBuilder(v.getAlias());
-        if (q.isRegistered(this))
+        }
+        if (q.isRegistered(this)) {
             return new StringBuilder(q.getRegisteredValue(this).getName());
-        return new StringBuilder().append(Character.toLowerCase(_entity.getName().charAt(0)));
+        }
+        return new StringBuilder()
+                .append(Character.toLowerCase(_entity.getName().charAt(0)));
     }
 
     @Override
@@ -173,8 +178,9 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
             SubqueryImpl<?> subquery = c.getDelegator();
             Path var = null;
             Value val = null;
-            if (c.ctx() != null && !alias.equalsIgnoreCase(c.ctx().schemaAlias)
-                && (val = c.getRegisteredRootVariable(_original)) != null) {
+            if (c.ctx() != null
+                    && !alias.equalsIgnoreCase(c.ctx().schemaAlias)
+                    && (val = c.getRegisteredRootVariable(_original)) != null) {
                 var = factory.newPath(val);
             } else if (inSubquery(subquery)) {
                 Subquery subQ = subquery.getSubQ();
@@ -190,11 +196,10 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
 
         @Override
         public org.apache.openjpa.kernel.exps.Expression toKernelExpression(
-            ExpressionFactory factory, CriteriaQueryImpl<?> c) {
+                ExpressionFactory factory, CriteriaQueryImpl<?> c) {
             Value path = toValue(factory, c);
             Types.Entity<T> entity = (Types.Entity<T>) getModel();
-            Value var = factory.newBoundVariable(c.getAlias(_original),
-                 entity.meta.getDescribedType());
+            Value var = factory.newBoundVariable(c.getAlias(_original), entity.meta.getDescribedType());
             return factory.bindVariable(var, path);
         }
 
@@ -208,5 +213,4 @@ class RootImpl<X> extends FromImpl<X,X> implements Root<X> {
             return new StringBuilder(getModel().getName()).append(" ").append(asValue(q));
         }
     }
-
 }

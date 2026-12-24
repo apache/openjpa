@@ -23,10 +23,8 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-class NotEqualExpression
-    extends CompareExpression {
+class NotEqualExpression extends CompareExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -38,8 +36,6 @@ class NotEqualExpression
 
     @Override
     protected boolean compare(Object o1, Object o2) {
-        return (o1 == null && o2 != null)
-            || (o1 != null && !o1.equals(o2));
+        return (o1 == null && o2 != null) || (o1 != null && !o1.equals(o2));
     }
 }
-

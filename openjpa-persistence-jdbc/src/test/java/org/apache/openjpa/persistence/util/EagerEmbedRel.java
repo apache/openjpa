@@ -29,10 +29,10 @@ import jakarta.persistence.OneToMany;
 @Embeddable
 public class EagerEmbedRel {
 
-    @ElementCollection(fetch=FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER)
     private Set<Integer> intVals;
 
-    @OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private Set<EagerEntity> eagerEnts;
 
     public void setIntVals(Set<Integer> intVals) {
@@ -42,7 +42,6 @@ public class EagerEmbedRel {
     public Set<Integer> getIntVals() {
         return intVals;
     }
-
 
     public void setEagerEnts(Set<EagerEntity> eagerEnts) {
         this.eagerEnts = eagerEnts;

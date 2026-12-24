@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.tools.maven;
 
-
 import java.io.File;
 
 import org.apache.maven.plugin.MojoExecutionException;
@@ -34,7 +33,10 @@ import org.apache.openjpa.lib.util.Options;
  * @version $Id$
  * @since 1.0
  */
-@Mojo(name="sql", defaultPhase=LifecyclePhase.PROCESS_CLASSES, requiresDependencyResolution=ResolutionScope.COMPILE,
+@Mojo(
+        name = "sql",
+        defaultPhase = LifecyclePhase.PROCESS_CLASSES,
+        requiresDependencyResolution = ResolutionScope.COMPILE,
         threadSafe = true)
 public class OpenJpaSqlMojo extends AbstractOpenJpaMappingToolMojo {
 
@@ -55,7 +57,7 @@ public class OpenJpaSqlMojo extends AbstractOpenJpaMappingToolMojo {
      * split it for the plugin to allow different actions for generating the mapping
      * and generating the SQL files.
      */
-    @Parameter(defaultValue="build")
+    @Parameter(defaultValue = "build")
     protected String sqlAction;
     /**
      * internally the options is named 'schemaAction'!
@@ -68,7 +70,7 @@ public class OpenJpaSqlMojo extends AbstractOpenJpaMappingToolMojo {
      * of "build" to generate a script that recreates the schema for the
      * current mappings, even if the schema already exists.
      */
-    @Parameter(defaultValue="${project.build.directory}/database.sql")
+    @Parameter(defaultValue = "${project.build.directory}/database.sql")
     protected File sqlFile;
     /**
      * used for passing the sqlFile parameter to the mapping tool
@@ -80,9 +82,8 @@ public class OpenJpaSqlMojo extends AbstractOpenJpaMappingToolMojo {
      * the database. If this is set, the sqlFile setting (if any) will
      * be ignored.
      */
-    @Parameter(defaultValue="false")
+    @Parameter(defaultValue = "false")
     protected boolean modifyDatabase;
-
 
     /**
      * @return Options filled with all necessary plugin parameters
@@ -91,7 +92,6 @@ public class OpenJpaSqlMojo extends AbstractOpenJpaMappingToolMojo {
     protected Options getOptions() throws MojoExecutionException {
         // options
         Options opts = createOptions();
-
 
         if (!modifyDatabase) {
 

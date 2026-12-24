@@ -33,8 +33,8 @@ import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.Metamodel;
 import jakarta.persistence.metamodel.SingularAttribute;
-import javax.swing.JPanel;
 
+import javax.swing.JPanel;
 
 /**
  * Graphical View of a JPA 2.0 Metamodel.
@@ -62,10 +62,10 @@ public class MetamodelView extends JPanel implements Maze {
     @SuppressWarnings("unchecked")
     public MetamodelView(Metamodel model) {
         super(true);
-        FlowLayout layout = (FlowLayout)getLayout();
+        FlowLayout layout = (FlowLayout) getLayout();
         layout.setHgap(80);
         layout.setVgap(80);
-//        getInsets(new Insets(100,100,100,100));
+        //        getInsets(new Insets(100,100,100,100));
         Set<EntityType<?>> types = model.getEntities();
         List<EntityType<?>> sorted = new ArrayList<>(types);
         Collections.sort(sorted, new MetamodelHelper.EntityComparator());
@@ -76,11 +76,12 @@ public class MetamodelView extends JPanel implements Maze {
     }
 
     EntityTypeView<?> findViewByType(EntityType<?> type) {
-        if (type == null)
+        if (type == null) {
             return null;
+        }
         for (Component c : getComponents()) {
             if (c instanceof EntityTypeView) {
-                EntityTypeView<?> view = (EntityTypeView<?>)c;
+                EntityTypeView<?> view = (EntityTypeView<?>) c;
                 if (view.getEntityType().equals(type)) {
                     return view;
                 }
@@ -96,30 +97,30 @@ public class MetamodelView extends JPanel implements Maze {
             if (c instanceof EntityTypeView == false) {
                 continue;
             }
-            EntityTypeView<?> view = (EntityTypeView<?>)c;
-            for (SingularAttribute<?,?> id : MetamodelHelper.getIdAttributes(view.getEntityType())) {
+            EntityTypeView<?> view = (EntityTypeView<?>) c;
+            for (SingularAttribute<?, ?> id : MetamodelHelper.getIdAttributes(view.getEntityType())) {
                 EntityTypeView<?> target = findViewByType(MetamodelHelper.getParentType(id));
-                if (target == null)
+                if (target == null) {
                     continue;
+                }
 
                 PathFinder runner = new PathFinder(this);
                 Point start = getConnectLocation(view, id);
                 Point finish = target.getLocation();
-                List<Point> path = runner.findPath(start.x/GRID, start.y/GRID,
-                        finish.x/GRID, finish.y/GRID);
-                if (path.isEmpty())
+                List<Point> path = runner.findPath(start.x / GRID, start.y / GRID, finish.x / GRID, finish.y / GRID);
+                if (path.isEmpty()) {
                     continue;
+                }
                 Point p1 = path.get(0);
                 Point p2 = null;
                 for (int i = 1; i < path.size(); i++) {
                     p2 = path.get(i);
-                    g.drawLine(p1.x*GRID, p1.y*GRID, p2.x*GRID, p2.y*GRID);
+                    g.drawLine(p1.x * GRID, p1.y * GRID, p2.x * GRID, p2.y * GRID);
                     p1 = p2;
                 }
                 g.setColor(Color.BLACK);
                 int r = 4;
-                g.fillOval(p1.x*GRID -r, p1.y*GRID - r, 2*r, 2*r);
-
+                g.fillOval(p1.x * GRID - r, p1.y * GRID - r, 2 * r, 2 * r);
             }
         }
     }
@@ -127,7 +128,7 @@ public class MetamodelView extends JPanel implements Maze {
     /**
      * Gets the position of the attribute in the entity view relative to this panel.
      */
-    Point getConnectLocation(EntityTypeView<?> a, Attribute<?,?> attr) {
+    Point getConnectLocation(EntityTypeView<?> a, Attribute<?, ?> attr) {
         Point p1 = a.getLocation();
         Point p2 = a.getPosition(attr);
         return new Point(p1.x + p2.x, p1.y + p2.y);
@@ -138,10 +139,11 @@ public class MetamodelView extends JPanel implements Maze {
     public boolean isReachable(int x, int y) {
         for (Component view : getComponents()) {
             Rectangle r = view.getBounds();
-            int px = x*GRID;
-            int py = y*GRID;
-            if (r.contains(px, py))
+            int px = x * GRID;
+            int py = y * GRID;
+            if (r.contains(px, py)) {
                 return false;
+            }
         }
         return true;
     }

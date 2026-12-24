@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 /**
  * <p>Kodo 3.x callback.</p>
  *

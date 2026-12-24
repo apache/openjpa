@@ -69,8 +69,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @param <X> the
  */
-public abstract class AbstractManagedType<X> extends Types.BaseType<X>
-    implements ManagedType<X> {
+public abstract class AbstractManagedType<X> extends Types.BaseType<X> implements ManagedType<X> {
 
     private static final long serialVersionUID = 1L;
     private static final Localizer _loc = Localizer.forPackage(AbstractManagedType.class);
@@ -92,7 +91,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         this.meta = null;
         declaredAttributeFilter = null;
         singularAttributeFilter = null;
-        pluralAttributeFilter   = null;
+        pluralAttributeFilter = null;
     }
 
     /**
@@ -110,122 +109,122 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         for (FieldMetaData f : fmds) {
             int decCode = f.getDeclaredTypeCode();
             switch (decCode) {
-            case JavaTypes.BOOLEAN:
-            case JavaTypes.BOOLEAN_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Boolean>(this, f));
-                break;
-            case JavaTypes.BYTE:
-            case JavaTypes.BYTE_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Byte>(this, f));
-                break;
-            case JavaTypes.CHAR:
-            case JavaTypes.CHAR_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Character>(this, f));
-                break;
-            case JavaTypes.DOUBLE:
-            case JavaTypes.DOUBLE_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Double>(this, f));
-                break;
-            case JavaTypes.FLOAT:
-            case JavaTypes.FLOAT_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Float>(this, f));
-                break;
-            case JavaTypes.INT:
-            case JavaTypes.INT_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Integer>(this, f));
-                break;
-            case JavaTypes.LONG:
-            case JavaTypes.LONG_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Long>(this, f));
-                break;
-            case JavaTypes.SHORT:
-            case JavaTypes.SHORT_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, Short>(this, f));
-                break;
-            case JavaTypes.STRING:
-                attrs.add(new Members.SingularAttributeImpl<X, String>(this, f));
-                break;
-            case JavaTypes.NUMBER:
-                attrs.add(new Members.SingularAttributeImpl<X, Number>(this, f));
-                break;
-            case JavaTypes.DATE:
-                attrs.add(new Members.SingularAttributeImpl<X, Date>(this, f));
-                break;
-            case JavaTypes.LOCAL_DATE:
-                attrs.add(new Members.SingularAttributeImpl<X, LocalDate>(this, f));
-                break;
-            case JavaTypes.LOCAL_TIME:
-                attrs.add(new Members.SingularAttributeImpl<X, LocalTime>(this, f));
-                break;
-            case JavaTypes.LOCAL_DATETIME:
-                attrs.add(new Members.SingularAttributeImpl<X, LocalDateTime>(this, f));
-                break;
-            case JavaTypes.OFFSET_TIME:
-                attrs.add(new Members.SingularAttributeImpl<X, OffsetTime>(this, f));
-                break;
-            case JavaTypes.OFFSET_DATETIME:
-                attrs.add(new Members.SingularAttributeImpl<X, OffsetDateTime>(this, f));
-                break;
-            case JavaTypes.INSTANT:
-                attrs.add(new Members.SingularAttributeImpl<X, Instant>(this, f));
-                break;
-            case JavaTypes.YEAR:
-                attrs.add(new Members.SingularAttributeImpl<X, Year>(this, f));
-                break;
-            case JavaTypes.CALENDAR:
-                attrs.add(new Members.SingularAttributeImpl<X, Calendar>(this, f));
-                break;
-            case JavaTypes.BIGDECIMAL:
-                attrs.add(new Members.SingularAttributeImpl<X, BigDecimal>(this, f));
-                break;
-            case JavaTypes.BIGINTEGER:
-                attrs.add(new Members.SingularAttributeImpl<X, BigInteger>(this, f));
-                break;
-            case JavaTypes.LOCALE:
-                attrs.add(new Members.SingularAttributeImpl<X, Locale>(this, f));
-                break;
-            case JavaTypes.UUID_OBJ:
-                attrs.add(new Members.SingularAttributeImpl<X, UUID>(this, f));
-                break;
-            case JavaTypes.OBJECT:
-            case JavaTypes.OID:
-            case JavaTypes.PC:
-            case JavaTypes.PC_UNTYPED:
-            case JavaTypes.INPUT_READER:
-            case JavaTypes.INPUT_STREAM:
-                attrs.add(new Members.SingularAttributeImpl(this, f));
-                break;
-            case JavaTypes.ARRAY:
-                Compatibility compat = meta.getRepository().getConfiguration().getCompatibilityInstance();
-                if(compat.getUseListAttributeForArrays() || f.isPersistentCollection()) {
-                    attrs.add(new Members.ListAttributeImpl(this, f));
-                }
-                else {
+                case JavaTypes.BOOLEAN:
+                case JavaTypes.BOOLEAN_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Boolean>(this, f));
+                    break;
+                case JavaTypes.BYTE:
+                case JavaTypes.BYTE_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Byte>(this, f));
+                    break;
+                case JavaTypes.CHAR:
+                case JavaTypes.CHAR_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Character>(this, f));
+                    break;
+                case JavaTypes.DOUBLE:
+                case JavaTypes.DOUBLE_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Double>(this, f));
+                    break;
+                case JavaTypes.FLOAT:
+                case JavaTypes.FLOAT_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Float>(this, f));
+                    break;
+                case JavaTypes.INT:
+                case JavaTypes.INT_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Integer>(this, f));
+                    break;
+                case JavaTypes.LONG:
+                case JavaTypes.LONG_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Long>(this, f));
+                    break;
+                case JavaTypes.SHORT:
+                case JavaTypes.SHORT_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, Short>(this, f));
+                    break;
+                case JavaTypes.STRING:
+                    attrs.add(new Members.SingularAttributeImpl<X, String>(this, f));
+                    break;
+                case JavaTypes.NUMBER:
+                    attrs.add(new Members.SingularAttributeImpl<X, Number>(this, f));
+                    break;
+                case JavaTypes.DATE:
+                    attrs.add(new Members.SingularAttributeImpl<X, Date>(this, f));
+                    break;
+                case JavaTypes.LOCAL_DATE:
+                    attrs.add(new Members.SingularAttributeImpl<X, LocalDate>(this, f));
+                    break;
+                case JavaTypes.LOCAL_TIME:
+                    attrs.add(new Members.SingularAttributeImpl<X, LocalTime>(this, f));
+                    break;
+                case JavaTypes.LOCAL_DATETIME:
+                    attrs.add(new Members.SingularAttributeImpl<X, LocalDateTime>(this, f));
+                    break;
+                case JavaTypes.OFFSET_TIME:
+                    attrs.add(new Members.SingularAttributeImpl<X, OffsetTime>(this, f));
+                    break;
+                case JavaTypes.OFFSET_DATETIME:
+                    attrs.add(new Members.SingularAttributeImpl<X, OffsetDateTime>(this, f));
+                    break;
+                case JavaTypes.INSTANT:
+                    attrs.add(new Members.SingularAttributeImpl<X, Instant>(this, f));
+                    break;
+                case JavaTypes.YEAR:
+                    attrs.add(new Members.SingularAttributeImpl<X, Year>(this, f));
+                    break;
+                case JavaTypes.CALENDAR:
+                    attrs.add(new Members.SingularAttributeImpl<X, Calendar>(this, f));
+                    break;
+                case JavaTypes.BIGDECIMAL:
+                    attrs.add(new Members.SingularAttributeImpl<X, BigDecimal>(this, f));
+                    break;
+                case JavaTypes.BIGINTEGER:
+                    attrs.add(new Members.SingularAttributeImpl<X, BigInteger>(this, f));
+                    break;
+                case JavaTypes.LOCALE:
+                    attrs.add(new Members.SingularAttributeImpl<X, Locale>(this, f));
+                    break;
+                case JavaTypes.UUID_OBJ:
+                    attrs.add(new Members.SingularAttributeImpl<X, UUID>(this, f));
+                    break;
+                case JavaTypes.OBJECT:
+                case JavaTypes.OID:
+                case JavaTypes.PC:
+                case JavaTypes.PC_UNTYPED:
+                case JavaTypes.INPUT_READER:
+                case JavaTypes.INPUT_STREAM:
                     attrs.add(new Members.SingularAttributeImpl(this, f));
-                }
-                break;
-            case JavaTypes.COLLECTION:
-                switch (MetamodelImpl.categorizeCollection(f.getDeclaredType())) {
-                case COLLECTION:
-                    attrs.add(new Members.CollectionAttributeImpl(this, f));
                     break;
-                case LIST:
-                    attrs.add(new Members.ListAttributeImpl(this, f));
+                case JavaTypes.ARRAY:
+                    Compatibility compat =
+                            meta.getRepository().getConfiguration().getCompatibilityInstance();
+                    if (compat.getUseListAttributeForArrays() || f.isPersistentCollection()) {
+                        attrs.add(new Members.ListAttributeImpl(this, f));
+                    } else {
+                        attrs.add(new Members.SingularAttributeImpl(this, f));
+                    }
                     break;
-                case SET:
-                    attrs.add(new Members.SetAttributeImpl(this, f));
+                case JavaTypes.COLLECTION:
+                    switch (MetamodelImpl.categorizeCollection(f.getDeclaredType())) {
+                        case COLLECTION:
+                            attrs.add(new Members.CollectionAttributeImpl(this, f));
+                            break;
+                        case LIST:
+                            attrs.add(new Members.ListAttributeImpl(this, f));
+                            break;
+                        case SET:
+                            attrs.add(new Members.SetAttributeImpl(this, f));
+                            break;
+                    }
                     break;
-                }
-                break;
-            case JavaTypes.MAP:
-                attrs.add(new Members.MapAttributeImpl(this, f));
-                break;
-            case JavaTypes.ENUM:
-                attrs.add(new Members.SingularAttributeImpl(this, f));
-                break;
-            default:
-                throw new IllegalStateException(_loc.get("field-unrecognized",
-                        f.getFullName(false), decCode).getMessage());
+                case JavaTypes.MAP:
+                    attrs.add(new Members.MapAttributeImpl(this, f));
+                    break;
+                case JavaTypes.ENUM:
+                    attrs.add(new Members.SingularAttributeImpl(this, f));
+                    break;
+                default:
+                    throw new IllegalStateException(_loc.get("field-unrecognized", f.getFullName(false), decCode)
+                            .getMessage());
             }
         }
         declaredAttributeFilter = new DeclaredAttributeFilter<>(this);
@@ -248,8 +247,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public java.util.Set<Attribute<X, ?>> getDeclaredAttributes() {
-        return filter(attrs, new TreeSet<>(),
-                declaredAttributeFilter);
+        return filter(attrs, new TreeSet<>(), declaredAttributeFilter);
     }
 
     /**
@@ -258,8 +256,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public java.util.Set<SingularAttribute<? super X, ?>> getSingularAttributes() {
-        return filter(attrs, new TreeSet<>(),
-                singularAttributeFilter);
+        return filter(attrs, new TreeSet<>(), singularAttributeFilter);
     }
 
     /**
@@ -268,9 +265,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public java.util.Set<SingularAttribute<X, ?>> getDeclaredSingularAttributes() {
-        return filter(attrs, new TreeSet<>(),
-                declaredAttributeFilter,
-                singularAttributeFilter);
+        return filter(attrs, new TreeSet<>(), declaredAttributeFilter, singularAttributeFilter);
     }
 
     /**
@@ -279,13 +274,12 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * @throws IllegalArgumentException  if no such attribute exists
      */
     public <Y> Attribute<? super X, Y> getAttribute(String name, Class<Y> type) {
-        Attribute<? super X, ?> result = pick(attrs,
-                new AttributeNameFilter<>(name),
-                new AttributeTypeFilter<>(type));
-        if (result == null)
+        Attribute<? super X, ?> result = pick(attrs, new AttributeNameFilter<>(name), new AttributeTypeFilter<>(type));
+        if (result == null) {
             notFoundException("attr-not-found", name, type);
+        }
 
-        return (Attribute<? super X, Y>)result;
+        return (Attribute<? super X, Y>) result;
     }
 
     /**
@@ -295,12 +289,11 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <Y> SingularAttribute<? super X, Y> getSingularAttribute(String name, Class<Y> type) {
-        Attribute<? super X, ?> result = pick(attrs,
-                new AttributeNameFilter<>(name),
-                new AttributeTypeFilter<>(type),
-                singularAttributeFilter);
-        if (result == null)
+        Attribute<? super X, ?> result =
+                pick(attrs, new AttributeNameFilter<>(name), new AttributeTypeFilter<>(type), singularAttributeFilter);
+        if (result == null) {
             notFoundException("attr-not-found-single", name, type);
+        }
 
         return (SingularAttribute<? super X, Y>) result;
     }
@@ -311,12 +304,11 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * @throws IllegalArgumentException  if no such attribute exists
      */
     public <Y> Attribute<X, Y> getDeclaredAttribute(String name, Class<Y> type) {
-        Attribute<? super X, ?> result = pick(attrs,
-                new AttributeNameFilter<>(name),
-                new AttributeTypeFilter<>(type),
-                declaredAttributeFilter);
-        if (result == null)
-            notFoundException("attr-not-found-decl-single",name, type);
+        Attribute<? super X, ?> result =
+                pick(attrs, new AttributeNameFilter<>(name), new AttributeTypeFilter<>(type), declaredAttributeFilter);
+        if (result == null) {
+            notFoundException("attr-not-found-decl-single", name, type);
+        }
 
         return (Attribute<X, Y>) result;
     }
@@ -328,13 +320,15 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <Y> SingularAttribute<X, Y> getDeclaredSingularAttribute(String name, Class<Y> type) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 new AttributeNameFilter<>(name),
                 new AttributeTypeFilter<>(type),
                 declaredAttributeFilter,
                 singularAttributeFilter);
-        if (result == null)
-            notFoundException("attr-not-found-decl-single",name, type);
+        if (result == null) {
+            notFoundException("attr-not-found-decl-single", name, type);
+        }
 
         return (SingularAttribute<X, Y>) result;
     }
@@ -345,8 +339,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public java.util.Set<PluralAttribute<? super X, ?, ?>> getPluralAttributes() {
-        return filter(attrs, new HashSet<>(),
-                pluralAttributeFilter);
+        return filter(attrs, new HashSet<>(), pluralAttributeFilter);
     }
 
     /**
@@ -355,9 +348,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public java.util.Set<PluralAttribute<X, ?, ?>> getDeclaredPluralAttributes() {
-        return filter(attrs, new HashSet<>(),
-                declaredAttributeFilter,
-                pluralAttributeFilter);
+        return filter(attrs, new HashSet<>(), declaredAttributeFilter, pluralAttributeFilter);
     }
 
     /**
@@ -368,12 +359,14 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <E> CollectionAttribute<? super X, E> getCollection(String name, Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 new PluralCategoryFilter<>(CollectionType.COLLECTION),
                 new ElementTypeFilter<>(elementType),
                 new AttributeNameFilter<>(name));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-coll", name, elementType);
+        }
 
         return (CollectionAttribute<? super X, E>) result;
     }
@@ -386,12 +379,14 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <E> SetAttribute<? super X, E> getSet(String name, Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 new PluralCategoryFilter<>(CollectionType.SET),
                 new ElementTypeFilter<>(elementType),
                 new AttributeNameFilter<>(name));
-        if (result == null)
-            notFoundException("attr-not-found-set",name, elementType);
+        if (result == null) {
+            notFoundException("attr-not-found-set", name, elementType);
+        }
 
         return (SetAttribute<? super X, E>) result;
     }
@@ -404,12 +399,14 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <E> ListAttribute<? super X, E> getList(String name, Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 new PluralCategoryFilter<>(CollectionType.LIST),
                 new ElementTypeFilter<>(elementType),
                 new AttributeNameFilter<>(name));
-        if (result == null)
-            notFoundException("attr-not-found-list",name, elementType);
+        if (result == null) {
+            notFoundException("attr-not-found-list", name, elementType);
+        }
 
         return (ListAttribute<? super X, E>) result;
     }
@@ -421,14 +418,15 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * @throws IllegalArgumentException  if no such attribute exists
      */
     @Override
-    public <K, V> MapAttribute<? super X, K, V> getMap(String name, Class<K> keyType,
-        Class<V> valueType) {
-        Attribute<? super X, ?> result = pick(attrs,
+    public <K, V> MapAttribute<? super X, K, V> getMap(String name, Class<K> keyType, Class<V> valueType) {
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 new AttributeNameFilter<>(name),
                 new PluralCategoryFilter<>(CollectionType.MAP),
                 new EntryTypeFilter<>(keyType, valueType));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-map", name, keyType, valueType);
+        }
 
         return (MapAttribute<? super X, K, V>) result;
     }
@@ -440,14 +438,16 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * @throws IllegalArgumentException  if no such attribute exists
      */
     @Override
-    public <E> CollectionAttribute<X, E> getDeclaredCollection(String name,  Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+    public <E> CollectionAttribute<X, E> getDeclaredCollection(String name, Class<E> elementType) {
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 declaredAttributeFilter,
                 new PluralCategoryFilter<>(CollectionType.COLLECTION),
                 new ElementTypeFilter<>(elementType),
                 new AttributeNameFilter<>(name));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-decl-coll", name, elementType);
+        }
 
         return (CollectionAttribute<X, E>) result;
     }
@@ -460,12 +460,14 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <E> SetAttribute<X, E> getDeclaredSet(String name, Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 declaredAttributeFilter,
                 new PluralCategoryFilter<>(CollectionType.SET),
                 new AttributeNameFilter<>(name));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-decl-set", name, elementType);
+        }
 
         return (SetAttribute<X, E>) result;
     }
@@ -478,13 +480,15 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      */
     @Override
     public <E> ListAttribute<X, E> getDeclaredList(String name, Class<E> elementType) {
-        Attribute<? super X, ?> result = pick(attrs,
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 declaredAttributeFilter,
                 new PluralCategoryFilter<>(CollectionType.LIST),
                 new ElementTypeFilter<>(elementType),
                 new AttributeNameFilter<>(name));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-decl-list", name, elementType);
+        }
 
         return (ListAttribute<X, E>) result;
     }
@@ -496,15 +500,16 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * @throws IllegalArgumentException  if no such attribute exists
      */
     @Override
-    public <K, V> MapAttribute<X, K, V> getDeclaredMap(String name, Class<K> keyType,
-        Class<V> valueType) {
-        Attribute<? super X, ?> result = pick(attrs,
+    public <K, V> MapAttribute<X, K, V> getDeclaredMap(String name, Class<K> keyType, Class<V> valueType) {
+        Attribute<? super X, ?> result = pick(
+                attrs,
                 declaredAttributeFilter,
                 new AttributeNameFilter<>(name),
                 new PluralCategoryFilter<>(CollectionType.MAP),
                 new EntryTypeFilter<>(keyType, valueType));
-        if (result == null)
+        if (result == null) {
             notFoundException("attr-not-found-decl-map", name, keyType, valueType);
+        }
 
         return (MapAttribute<X, K, V>) result;
     }
@@ -633,20 +638,20 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         return getDeclaredMap(name, null, null);
     }
 
-    //--------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
     // Primary Key and Version Attribute related functions
-    //--------------------------------------------------------------------------
+    // --------------------------------------------------------------------------
     /**
      *   Returns the attributes corresponding to the id class of the identifiable type.
      *
      *   @throws IllegalArgumentException if the this type is not using an id class
      */
     public final java.util.Set<SingularAttribute<? super X, ?>> getIdClassAttributes() {
-        if (meta.isOpenJPAIdentity())
-            throw new IllegalArgumentException(meta + " does not use IdClass. Object Id type = " +
-                meta.getObjectIdType() + " Identity Type = " + meta.getIdentityType());
-        return filter(attrs, new HashSet<>(),
-                new IdAttributeFilter<>());
+        if (meta.isOpenJPAIdentity()) {
+            throw new IllegalArgumentException(meta + " does not use IdClass. Object Id type = "
+                    + meta.getObjectIdType() + " Identity Type = " + meta.getIdentityType());
+        }
+        return filter(attrs, new HashSet<>(), new IdAttributeFilter<>());
     }
 
     /**
@@ -655,64 +660,62 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      *
      *  @throws IllegalArgumentException if no such attribute exists
      */
-     public final <Y> SingularAttribute<? super X, Y> getId(Class<Y> type) {
-         // For IdClass entities with multiple ID attributes, iterate all
-         // and find the one matching the requested type.
-         IdAttributeFilter<X> idFilter = new IdAttributeFilter<>();
-         for (Attribute<? super X, ?> attr : attrs) {
-             if (idFilter.selects(attr) && isStrictTypeMatch(attr, type))
-                 return (SingularAttribute<? super X, Y>) attr;
-         }
-         throw new IllegalArgumentException();
-     }
+    public final <Y> SingularAttribute<? super X, Y> getId(Class<Y> type) {
+        // For IdClass entities with multiple ID attributes, iterate all
+        // and find the one matching the requested type.
+        IdAttributeFilter<X> idFilter = new IdAttributeFilter<>();
+        for (Attribute<? super X, ?> attr : attrs) {
+            if (idFilter.selects(attr) && isStrictTypeMatch(attr, type)) {
+                return (SingularAttribute<? super X, Y>) attr;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
 
-     /**
-      *  Returns the declared attribute of given type that corresponds to the id attribute of this
-      *  identifiable managed type.
-      *
-      *  @throws IllegalArgumentException if no such attribute exists
-      */
-     public final <Y> SingularAttribute<X, Y> getDeclaredId(Class<Y> type) {
-         IdAttributeFilter<X> idFilter = new IdAttributeFilter<>();
-         for (Attribute<? super X, ?> attr : attrs) {
-             if (declaredAttributeFilter.selects(attr)
-                     && idFilter.selects(attr)
-                     && isStrictTypeMatch(attr, type))
-                 return (SingularAttribute<X, Y>) attr;
-         }
-         throw new IllegalArgumentException();
-     }
+    /**
+     *  Returns the declared attribute of given type that corresponds to the id attribute of this
+     *  identifiable managed type.
+     *
+     *  @throws IllegalArgumentException if no such attribute exists
+     */
+    public final <Y> SingularAttribute<X, Y> getDeclaredId(Class<Y> type) {
+        IdAttributeFilter<X> idFilter = new IdAttributeFilter<>();
+        for (Attribute<? super X, ?> attr : attrs) {
+            if (declaredAttributeFilter.selects(attr) && idFilter.selects(attr) && isStrictTypeMatch(attr, type)) {
+                return (SingularAttribute<X, Y>) attr;
+            }
+        }
+        throw new IllegalArgumentException();
+    }
 
-     /**
-      *  Returns the attribute of given type that corresponds to the version attribute of this
-      *  managed type.
-      *
-      *  @throws IllegalArgumentException if no such attribute exists
-      */
-     public <Y> SingularAttribute<? super X, Y> getVersion(Class<Y> type) {
-         Attribute<? super X, ?> result = pick(attrs,
-                 new VersionAttributeFilter<>(),
-                 new AttributeTypeFilter<>(type));
-         if (result == null)
-             notFoundException("version-not-found", "", type);
-         return (SingularAttribute<? super X, Y>)result;
-     }
+    /**
+     *  Returns the attribute of given type that corresponds to the version attribute of this
+     *  managed type.
+     *
+     *  @throws IllegalArgumentException if no such attribute exists
+     */
+    public <Y> SingularAttribute<? super X, Y> getVersion(Class<Y> type) {
+        Attribute<? super X, ?> result = pick(attrs, new VersionAttributeFilter<>(), new AttributeTypeFilter<>(type));
+        if (result == null) {
+            notFoundException("version-not-found", "", type);
+        }
+        return (SingularAttribute<? super X, Y>) result;
+    }
 
-     /**
-      *  Returns the declared attribute of given type that corresponds to the version attribute of
-      *  this managed type.
-      *
-      *  @throws IllegalArgumentException if no such attribute exists
-      */
-     public <Y> SingularAttribute<X, Y> getDeclaredVersion(Class<Y> type) {
-         Attribute<? super X, ?> result = pick(attrs,
-                 declaredAttributeFilter,
-                 new VersionAttributeFilter<>(),
-                 new AttributeTypeFilter<>(type));
-         if (result == null)
-             notFoundException("decl-version-not-found", "", type);
-         return (SingularAttribute<X, Y>)result;
-     }
+    /**
+     *  Returns the declared attribute of given type that corresponds to the version attribute of
+     *  this managed type.
+     *
+     *  @throws IllegalArgumentException if no such attribute exists
+     */
+    public <Y> SingularAttribute<X, Y> getDeclaredVersion(Class<Y> type) {
+        Attribute<? super X, ?> result =
+                pick(attrs, declaredAttributeFilter, new VersionAttributeFilter<>(), new AttributeTypeFilter<>(type));
+        if (result == null) {
+            notFoundException("decl-version-not-found", "", type);
+        }
+        return (SingularAttribute<X, Y>) result;
+    }
 
     // =====================================================================
     // Support functions
@@ -757,58 +760,61 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      *                if any of the validation fails.
      *
      */
-    FieldMetaData getField(String name, Class<?> type, Class<?> elementType,
-            Class<?> keyType, boolean decl) {
-        FieldMetaData fmd = decl ? meta.getDeclaredField(name) : meta
-                .getField(name);
+    FieldMetaData getField(String name, Class<?> type, Class<?> elementType, Class<?> keyType, boolean decl) {
+        FieldMetaData fmd = decl ? meta.getDeclaredField(name) : meta.getField(name);
 
         if (fmd == null) {
             if (decl && meta.getField(name) != null) {
-                throw new IllegalArgumentException(_loc.get("field-not-decl",
-                        name, cls, meta.getField(name).getDeclaringType())
+                throw new IllegalArgumentException(_loc.get(
+                                "field-not-decl", name, cls, meta.getField(name).getDeclaringType())
                         .getMessage());
             } else {
-                throw new IllegalArgumentException(_loc.get("field-missing",
-                        name, meta.getDescribedType(),
-                        Arrays.toString(meta.getFieldNames())).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get("field-missing", name, meta.getDescribedType(), Arrays.toString(meta.getFieldNames()))
+                                .getMessage());
             }
         }
         assertType("field-type-mismatch", fmd, fmd.getDeclaredType(), type);
-        assertType("field-element-type-mismatch", fmd, fmd.getElement()
-                .getDeclaredType(), elementType);
-        assertType("field-key-type-mismatch", fmd, fmd.getKey()
-                .getDeclaredType(), keyType);
+        assertType("field-element-type-mismatch", fmd, fmd.getElement().getDeclaredType(), elementType);
+        assertType("field-key-type-mismatch", fmd, fmd.getKey().getDeclaredType(), keyType);
         return fmd;
     }
 
-    void assertType(String msg, FieldMetaData fmd, Class<?> actual,
-            Class<?> expected) {
+    void assertType(String msg, FieldMetaData fmd, Class<?> actual, Class<?> expected) {
         if (expected != null && !expected.isAssignableFrom(actual)) {
             if (wrap(expected) != wrap(actual)) {
-                throw new IllegalArgumentException(_loc.get(msg, fmd.getName(),
-                        actual, expected).getMessage());
+                throw new IllegalArgumentException(
+                        _loc.get(msg, fmd.getName(), actual, expected).getMessage());
             }
         }
     }
 
     Class<?> wrap(Class<?> c) {
         if (c.isPrimitive()) {
-            if (c == int.class)
+            if (c == int.class) {
                 return Integer.class;
-            if (c == long.class)
+            }
+            if (c == long.class) {
                 return Long.class;
-            if (c == boolean.class)
+            }
+            if (c == boolean.class) {
                 return Boolean.class;
-            if (c == byte.class)
+            }
+            if (c == byte.class) {
                 return Byte.class;
-            if (c == char.class)
+            }
+            if (c == char.class) {
                 return Character.class;
-            if (c == double.class)
+            }
+            if (c == double.class) {
                 return Double.class;
-            if (c == float.class)
+            }
+            if (c == float.class) {
                 return Float.class;
-            if (c == short.class)
+            }
+            if (c == short.class) {
                 return Short.class;
+            }
         }
         return c;
     }
@@ -818,13 +824,14 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
     // -------------------------------------------------------------------------
     private void notFoundException(String msg, String name, Class<?> t1) {
         throw new IllegalArgumentException(
-            _loc.get(msg, name, (t1 == null ? "any" : t1.getName()), meta).getMessage());
+                _loc.get(msg, name, (t1 == null ? "any" : t1.getName()), meta).getMessage());
     }
 
     private void notFoundException(String msg, String name, Class<?> t1, Class<?> t2) {
-        throw new IllegalArgumentException(
-            _loc.get(msg, new Object[]{name, (t1 == null ? "any" : t1.getName()),
-                    (t2 == null ? "any" : t1.getName()), meta}).getMessage());
+        throw new IllegalArgumentException(_loc.get(msg, new Object[] {
+                    name, (t1 == null ? "any" : t1.getName()), (t2 == null ? "any" : t1.getName()), meta
+                })
+                .getMessage());
     }
     // --------------------------------------------------------------------------
     // Attribute filtering
@@ -839,20 +846,21 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         Filter<T> inverse();
     }
 
-
     /**
      * Applies chain of filters ANDed on the given collection to populate the given result.
      * A null filter evaluates always TRUE.
      * The arguments are not passed as variable argument list to suppress warnings in in the caller
      * for generic varargs array construction.
      */
-
-    public static <T, C extends java.util.Collection<E>, E> C filter(Collection<T> original,
-        C result, Filter<T> f1, Filter<T> f2, Filter<T> f3, Filter<T> f4) {
+    public static <T, C extends java.util.Collection<E>, E> C filter(
+            Collection<T> original, C result, Filter<T> f1, Filter<T> f2, Filter<T> f3, Filter<T> f4) {
         for (T t : original) {
-            if ((f1 == null || f1.selects(t)) && (f2 == null || f2.selects(t))
-             && (f3 == null || f3.selects(t)) && (f4 == null || f4.selects(t)))
+            if ((f1 == null || f1.selects(t))
+                    && (f2 == null || f2.selects(t))
+                    && (f3 == null || f3.selects(t))
+                    && (f4 == null || f4.selects(t))) {
                 result.add((E) t);
+            }
         }
         return result;
     }
@@ -863,28 +871,29 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * The arguments are not passed as variable argument list to suppress warnings in in the caller
      * for generic varargs array construction.
      */
-    public static <T> T pick(Collection<T> original, Filter<T> f1, Filter<T> f2, Filter<T> f3,
-        Filter<T> f4) {
+    public static <T> T pick(Collection<T> original, Filter<T> f1, Filter<T> f2, Filter<T> f3, Filter<T> f4) {
         for (T t : original) {
-            if ((f1 == null || f1.selects(t)) && (f2 == null || f2.selects(t))
-             && (f3 == null || f3.selects(t)) && (f4 == null || f4.selects(t)))
+            if ((f1 == null || f1.selects(t))
+                    && (f2 == null || f2.selects(t))
+                    && (f3 == null || f3.selects(t))
+                    && (f4 == null || f4.selects(t))) {
                 return t;
+            }
         }
         return null;
     }
 
-    static <T, C extends java.util.Collection<E>, E> C filter(Collection<T> original,
-            C result, Filter<T> f1) {
+    static <T, C extends java.util.Collection<E>, E> C filter(Collection<T> original, C result, Filter<T> f1) {
         return filter(original, result, f1, null, null, null);
     }
 
-    static <T, C extends java.util.Collection<E>, E> C filter(Collection<T> original,
-            C result, Filter<T> f1, Filter<T> f2) {
+    static <T, C extends java.util.Collection<E>, E> C filter(
+            Collection<T> original, C result, Filter<T> f1, Filter<T> f2) {
         return filter(original, result, f1, f2, null, null);
     }
 
-    static <T, C extends java.util.Collection<E>, E> C filter(Collection<T> original,
-            C result, Filter<T> f1, Filter<T> f2, Filter<T> f3) {
+    static <T, C extends java.util.Collection<E>, E> C filter(
+            Collection<T> original, C result, Filter<T> f1, Filter<T> f2, Filter<T> f3) {
         return filter(original, result, f1, f2, f3, null);
     }
 
@@ -900,13 +909,11 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         return pick(original, f1, f2, f3, null);
     }
 
-
     /**
      * Affirms if the given attribute is a Singular attribute.
      *
      */
-    public static final class SingularAttributeFilter<X> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class SingularAttributeFilter<X> implements Filter<Attribute<? super X, ?>> {
         private final boolean _invert;
 
         public SingularAttributeFilter() {
@@ -928,8 +935,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
-    public static final class DeclaredAttributeFilter<X> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class DeclaredAttributeFilter<X> implements Filter<Attribute<? super X, ?>> {
         private final ManagedType<X> owner;
         private final boolean _invert;
 
@@ -982,8 +988,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
-    public static final class AttributeNameFilter<X> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class AttributeNameFilter<X> implements Filter<Attribute<? super X, ?>> {
         private final String _name;
         private final boolean _invert;
 
@@ -1007,8 +1012,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
-    public static final class PluralCategoryFilter<X> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class PluralCategoryFilter<X> implements Filter<Attribute<? super X, ?>> {
         private final CollectionType _category;
         private final boolean _invert;
 
@@ -1038,7 +1042,6 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * Selects plural attribute of given element type.
      * null element type imply <em>any</em> element type.
      */
-
     public static final class ElementTypeFilter<X, E> implements Filter<Attribute<? super X, ?>> {
         private final Class<E> _elementType;
         private final boolean _invert;
@@ -1056,8 +1059,10 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         public boolean selects(Attribute<? super X, ?> attr) {
             boolean result = (attr instanceof PluralAttribute<?, ?, ?>)
                     && (_elementType == null
-                    || ((PluralAttribute<?, ?, ?>) attr).getElementType().getJavaType()
-                         == _elementType);
+                            || ((PluralAttribute<?, ?, ?>) attr)
+                                            .getElementType()
+                                            .getJavaType()
+                                    == _elementType);
             return _invert != result;
         }
 
@@ -1067,8 +1072,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
-    public static final class EntryTypeFilter<X, K, V> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class EntryTypeFilter<X, K, V> implements Filter<Attribute<? super X, ?>> {
         private final Class<K> _keyType;
         private final Class<V> _valueType;
         private final boolean _invert;
@@ -1087,9 +1091,9 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         public boolean selects(Attribute<? super X, ?> attr) {
             boolean result = (attr instanceof MapAttribute<?, ?, ?>)
                     && (_keyType == null
-                    || ((MapAttribute<?, ?, ?>) attr).getKeyType().getJavaType() == _keyType)
+                            || ((MapAttribute<?, ?, ?>) attr).getKeyType().getJavaType() == _keyType)
                     && (_valueType == null
-                    || ((MapAttribute<?, ?, ?>) attr).getElementType().getJavaType() == _valueType);
+                            || ((MapAttribute<?, ?, ?>) attr).getElementType().getJavaType() == _valueType);
             return _invert != result;
         }
 
@@ -1099,8 +1103,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
         }
     }
 
-    public static final class IdAttributeFilter<X> implements
-            Filter<Attribute<? super X, ?>> {
+    public static final class IdAttributeFilter<X> implements Filter<Attribute<? super X, ?>> {
         private final boolean _invert;
 
         public IdAttributeFilter() {
@@ -1151,12 +1154,12 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * Writes this type as its metamodel and Java class, see {@link SerializedType}.
      */
     protected Object writeReplace() {
-        return new SerializedType(model, getJavaType(), this instanceof Types.PseudoEntity<?>,
-            getPersistenceType());
+        return new SerializedType(model, getJavaType(), this instanceof Types.PseudoEntity<?>, getPersistenceType());
     }
 
     private void readObject(ObjectInputStream in) throws InvalidObjectException {
-        throw new InvalidObjectException(_loc.get("serial-proxy-required", getClass().getName()).getMessage());
+        throw new InvalidObjectException(
+                _loc.get("serial-proxy-required", getClass().getName()).getMessage());
     }
 
     /**
@@ -1164,7 +1167,7 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
      * deserialized metamodel.
      */
     private record SerializedType(MetamodelImpl model, Class<?> cls, boolean pseudo, PersistenceType kind)
-        implements Serializable {
+            implements Serializable {
         private Object readResolve() throws ObjectStreamException {
             Object type = null;
             try {
@@ -1181,7 +1184,8 @@ public abstract class AbstractManagedType<X> extends Types.BaseType<X>
                 // reported below
             }
             if (type == null) {
-                throw new InvalidObjectException(_loc.get("serial-no-type", cls.getName()).getMessage());
+                throw new InvalidObjectException(
+                        _loc.get("serial-no-type", cls.getName()).getMessage());
             }
             return type;
         }

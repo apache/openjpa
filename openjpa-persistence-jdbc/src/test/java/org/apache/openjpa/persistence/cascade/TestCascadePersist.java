@@ -28,8 +28,11 @@ import org.junit.jupiter.api.Test;
 class TestCascadePersist extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(DROP_TABLES, CascadePersistEntity.class, "openjpa.Compatibility",
-            "CheckDatabaseForCascadePersistToDetachedEntity=false");
+        setUp(
+                DROP_TABLES,
+                CascadePersistEntity.class,
+                "openjpa.Compatibility",
+                "CheckDatabaseForCascadePersistToDetachedEntity=false");
     }
 
     @Test
@@ -78,25 +81,25 @@ class TestCascadePersist extends SQLListenerTestCase {
      * Prior to OPENJPA-1986, an extra SELECT was executed in this scenario.
      */
     @Test
-    void cascaseExtraneousSQL(){
+    void cascaseExtraneousSQL() {
         long id = System.currentTimeMillis();
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
         CascadePersistEntity cpe = new CascadePersistEntity(id);
-        CascadePersistEntity cpe2 = new CascadePersistEntity(id+1);
+        CascadePersistEntity cpe2 = new CascadePersistEntity(id + 1);
         cpe.setOther(cpe2);
 
-        //Clear all SQL statements to make sure that during
-        //the persist we don't execute a select.
+        // Clear all SQL statements to make sure that during
+        // the persist we don't execute a select.
         resetSQL();
         em.persist(cpe);
 
         em.getTransaction().commit();
         em.close();
 
-        //There should be no selects at this point, only
-        //inserts.
+        // There should be no selects at this point, only
+        // inserts.
         assertNotSQL("SELECT .*");
     }
 }

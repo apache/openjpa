@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.jdbc.meta;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -42,4 +43,3 @@ public class EntityBool {
         return id;
     }
 }
-

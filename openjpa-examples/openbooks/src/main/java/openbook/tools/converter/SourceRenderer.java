@@ -39,9 +39,9 @@ import openbook.tools.parser.JavaParser;
  *
  */
 public abstract class SourceRenderer {
-    public final static char FORWARD_SLASH = '/';
-    public final static String DOT         = ".";
-    public final static String CURRENT_DIRECTORY = ".";
+    public static final char FORWARD_SLASH = '/';
+    public static final String DOT = ".";
+    public static final String CURRENT_DIRECTORY = ".";
 
     private File _sourceDir, _destinationDir;
 
@@ -74,7 +74,6 @@ public abstract class SourceRenderer {
      *
      * @throws Exception
      */
-
     protected final void run(String[] args) throws Exception {
         CommandProcessor options = new CommandProcessor();
         options.register(true, "-sourcepath").setDefault(CURRENT_DIRECTORY);
@@ -85,7 +84,7 @@ public abstract class SourceRenderer {
 
         String[] inputs = options.setFrom(args);
 
-        _sourceDir  = new File(options.getValue("-sourcepath"));
+        _sourceDir = new File(options.getValue("-sourcepath"));
         _destinationDir = new File(options.getValue("-d"));
         verbose = "true".equalsIgnoreCase(options.getValue("-verbose"));
         for (String path : inputs) {
@@ -116,10 +115,13 @@ public abstract class SourceRenderer {
     public File getDestinationDirectory() {
         return _destinationDir;
     }
+
     public File getSourceDirectory() {
         return _sourceDir;
     }
+
     public abstract void registerOptions(CommandProcessor options);
+
     public abstract TokenRenderer createRenderer(CommandProcessor options, File outFile);
 
     private void render(InputStream is, TokenRenderer renderer, PrintStream out) throws Exception {
@@ -155,11 +157,12 @@ public abstract class SourceRenderer {
     /**
      * Gets the output stream to write to.
      */
-    private FileOutputStream createOutput(File file)  {
+    private FileOutputStream createOutput(File file) {
         try {
             file.getParentFile().mkdirs();
-            if (!file.exists())
+            if (!file.exists()) {
                 file.createNewFile();
+            }
             file.setWritable(true);
             FileOutputStream out = new FileOutputStream(file);
             verbose("Output " + file.toURI());
@@ -170,21 +173,25 @@ public abstract class SourceRenderer {
         return null;
     }
 
-
     private String suffix(String s, String suffix) {
-        if (suffix == null || suffix.isEmpty())
+        if (suffix == null || suffix.isEmpty()) {
             return s;
-        if (suffix.startsWith("."))
+        }
+        if (suffix.startsWith(".")) {
             return s + suffix;
+        }
         return s + "." + suffix;
     }
 
     protected void verbose(String s) {
-        if (verbose)
-            System.err.println(s);
+        if (verbose) {
+            warn(s);
+        }
     }
 
     protected void warn(String s) {
+        // spotless:off
         System.err.println(s);
+        // spotless:on
     }
 }

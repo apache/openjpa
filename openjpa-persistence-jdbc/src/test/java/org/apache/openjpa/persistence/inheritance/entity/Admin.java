@@ -28,11 +28,10 @@ import jakarta.persistence.OneToMany;
 @Entity
 @DiscriminatorValue("admin")
 public class Admin extends ComputerUser {
-	@OneToMany(mappedBy = "admin")
-	protected Set<RegularUser> regularUsers = new HashSet<>();
+    @OneToMany(mappedBy = "admin")
+    protected Set<RegularUser> regularUsers = new HashSet<>();
 
-	public boolean addRegularUser(RegularUser version) {
-		return regularUsers.add(version);
-	}
-
+    public boolean addRegularUser(RegularUser version) {
+        return regularUsers.add(version);
+    }
 }

@@ -43,8 +43,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         deleteAll(RuntimeTest2.class);
         deleteAll(Entity1.class);
 
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         runt1 = new RuntimeTest1(1);
@@ -65,8 +64,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
 
     @Test
     void update1() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         RuntimeTest1 ret = em.find(RuntimeTest1.class, em.getObjectId(runt1));
@@ -75,13 +73,11 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         assertEquals("runt1", ret.getStringField());
         assertNotNull(ret.getSelfOneOne());
 
-        String ejbqlUpdate =
-            "UPDATE RuntimeTest1 x SET x.stringField = :strngfld " +
-            "WHERE x.stringField = :stdfield";
+        String ejbqlUpdate = "UPDATE RuntimeTest1 x SET x.stringField = :strngfld " + "WHERE x.stringField = :stdfield";
         int updatedEntities = em.createQuery(ejbqlUpdate)
-            .setParameter("strngfld", "runner13")
-            .setParameter("stdfield", "runt1")
-            .executeUpdate();
+                .setParameter("strngfld", "runner13")
+                .setParameter("stdfield", "runt1")
+                .executeUpdate();
 
         assertEquals(1, updatedEntities);
 
@@ -98,8 +94,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
 
     @Test
     void update2() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         RuntimeTest1 run = em.find(RuntimeTest1.class, em.getObjectId(runt1));
@@ -107,13 +102,12 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbqlUpdate = "UPDATE RuntimeTest1 x " +
-            "SET x.stringField = :strngfld " +
-            "WHERE x.stringField = :field";
+        String ejbqlUpdate =
+                "UPDATE RuntimeTest1 x " + "SET x.stringField = :strngfld " + "WHERE x.stringField = :field";
         int upEntities = em.createQuery(ejbqlUpdate)
-            .setParameter("strngfld", "upd")
-            .setParameter("field", "runt1")
-            .executeUpdate();
+                .setParameter("strngfld", "upd")
+                .setParameter("field", "runt1")
+                .executeUpdate();
 
         assertEquals(1, upEntities);
 
@@ -134,8 +128,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
 
     @Test
     void delete1() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         RuntimeTest1 run = em.find(RuntimeTest1.class, em.getObjectId(runt1));
@@ -143,11 +136,9 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbdelUpdate = "DELETE  FROM RuntimeTest1 s " +
-            "WHERE s.stringField = :strngfld";
-        int delEntity = em.createQuery(ejbdelUpdate)
-            .setParameter("strngfld", "runt1")
-            .executeUpdate();
+        String ejbdelUpdate = "DELETE  FROM RuntimeTest1 s " + "WHERE s.stringField = :strngfld";
+        int delEntity =
+                em.createQuery(ejbdelUpdate).setParameter("strngfld", "runt1").executeUpdate();
 
         assertEquals(1, delEntity);
 
@@ -161,8 +152,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
 
     @Test
     void delete2() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         RuntimeTest1 run = em.find(RuntimeTest1.class, em.getObjectId(runt1));
@@ -170,8 +160,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         assertEquals("runt1", run.getStringField());
         assertNotNull(run.getSelfOneOne());
 
-        String ejbdelUpdate =
-            "DELETE  FROM RuntimeTest1 r WHERE r.stringField = ?1";
+        String ejbdelUpdate = "DELETE  FROM RuntimeTest1 r WHERE r.stringField = ?1";
         Query query = em.createQuery(ejbdelUpdate);
 
         query.setParameter(1, "runt1");
@@ -185,8 +174,7 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
 
     @Test
     void update3() {
-        OpenJPAEntityManager em =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
 
         Entity1 ent = em.find(Entity1.class, 23);
@@ -194,9 +182,8 @@ class TestEJBDeleteUpdateImpl extends BaseQueryTest {
         assertNotNull(ent);
         assertEquals("UPDATEST", ent.getStringField());
 
-        int upd = em.createQuery(
-            "UPDATE Entity1 e SET e.stringField = \'UPDATEFAILED\' WHERE " +
-                "e.pk = 23").executeUpdate();
+        int upd = em.createQuery("UPDATE Entity1 e SET e.stringField = \'UPDATEFAILED\' WHERE " + "e.pk = 23")
+                .executeUpdate();
 
         assertEquals(1, upd);
 

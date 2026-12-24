@@ -29,10 +29,8 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class NumberVersionStrategy
-    extends ColumnVersionStrategy {
+public class NumberVersionStrategy extends ColumnVersionStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
     public static final String ALIAS = "version-number";
@@ -72,15 +70,16 @@ public class NumberVersionStrategy
 
     @Override
     protected Object nextVersion(Object version) {
-        if (version == null)
+        if (version == null) {
             return _initial;
+        }
         return ((Number) version).intValue() + 1;
     }
 
     @Override
-    public Map<Column,String> getBulkUpdateValues() {
+    public Map<Column, String> getBulkUpdateValues() {
         Column[] cols = vers.getColumns();
-        Map<Column,String> map = new HashMap<>(cols.length);
+        Map<Column, String> map = new HashMap<>(cols.length);
         for (Column col : cols) {
             map.put(col, col.getName() + " + 1");
         }

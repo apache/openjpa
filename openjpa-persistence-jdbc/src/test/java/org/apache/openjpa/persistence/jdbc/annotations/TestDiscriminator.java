@@ -34,52 +34,49 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestDiscriminator
-    extends SingleEMFTestCase {
+class TestDiscriminator extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(AnnoTest1.class, AnnoTest2.class, Flat1.class,
-            CLEAR_TABLES);
+        super.setUp(AnnoTest1.class, AnnoTest2.class, Flat1.class, CLEAR_TABLES);
         // Commented out since OpenJPA does not have Entity1 and Entity2.
         // These tests should be ported to use classes that are available
         // in OpenJPA.
-//        setUp(Entity1.class, Entity2.class, AnnoTest1.class, CLEAR_TABLES);
+        //        setUp(Entity1.class, Entity2.class, AnnoTest1.class, CLEAR_TABLES);
     }
 
-//    @Test void noDefaultJoinedDiscriminatorWithoutColumn() {
-//        JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-//        ClassMapping cls = conf.getMappingRepositoryInstance().
-//            getMapping(Entity1.class, null, true);
-//        if (conf.getDBDictionaryInstance().joinSyntax
-//            != JoinSyntaxes.SYNTAX_TRADITIONAL) {
-//            assertTrue(cls.getDiscriminator().getStrategy()
-//                instanceof SubclassJoinDiscriminatorStrategy);
-//        } else {
-//            assertEquals(NoneDiscriminatorStrategy.getInstance(),
-//                cls.getDiscriminator().getStrategy());
-//        }
-//        assertEquals(0, cls.getDiscriminator().getColumns().length);
-//    }
+    //    @Test void noDefaultJoinedDiscriminatorWithoutColumn() {
+    //        JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
+    //        ClassMapping cls = conf.getMappingRepositoryInstance().
+    //            getMapping(Entity1.class, null, true);
+    //        if (conf.getDBDictionaryInstance().joinSyntax
+    //            != JoinSyntaxes.SYNTAX_TRADITIONAL) {
+    //            assertTrue(cls.getDiscriminator().getStrategy()
+    //                instanceof SubclassJoinDiscriminatorStrategy);
+    //        } else {
+    //            assertEquals(NoneDiscriminatorStrategy.getInstance(),
+    //                cls.getDiscriminator().getStrategy());
+    //        }
+    //        assertEquals(0, cls.getDiscriminator().getColumns().length);
+    //    }
 
     @Test
     void joinedDiscriminatorWithColumn() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
         MappingRepository repo = conf.getMappingRepositoryInstance();
-        ClassMapping cls = repo.getMapping(AnnoTest1.class,
-            null, true);
-        assertInstanceOf(ValueMapDiscriminatorStrategy.class, cls.getDiscriminator().getStrategy());
+        ClassMapping cls = repo.getMapping(AnnoTest1.class, null, true);
+        assertInstanceOf(
+                ValueMapDiscriminatorStrategy.class, cls.getDiscriminator().getStrategy());
         assertEquals(1, cls.getDiscriminator().getColumns().length);
-        assertEquals("ANNOCLS", cls.getDiscriminator().getColumns()[0].
-            getName());
+        assertEquals("ANNOCLS", cls.getDiscriminator().getColumns()[0].getName());
     }
 
-//    @Test void defaultFlatDiscriminator() {
-//        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration()).
-//            getMappingRepositoryInstance().getMapping(Entity2.class,
-//            null, true);
-//        assertTrue(cls.getDiscriminator().getStrategy()
-//            instanceof ValueMapDiscriminatorStrategy);
-//        assertEquals(1, cls.getDiscriminator().getColumns().length);
-//    }
+    //    @Test void defaultFlatDiscriminator() {
+    //        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration()).
+    //            getMappingRepositoryInstance().getMapping(Entity2.class,
+    //            null, true);
+    //        assertTrue(cls.getDiscriminator().getStrategy()
+    //            instanceof ValueMapDiscriminatorStrategy);
+    //        assertEquals(1, cls.getDiscriminator().getColumns().length);
+    //    }
 }

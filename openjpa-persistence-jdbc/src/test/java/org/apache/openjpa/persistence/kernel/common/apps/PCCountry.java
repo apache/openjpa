@@ -55,8 +55,9 @@ public class PCCountry {
     }
 
     public static Object reflect(PCCountry instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCCountry.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

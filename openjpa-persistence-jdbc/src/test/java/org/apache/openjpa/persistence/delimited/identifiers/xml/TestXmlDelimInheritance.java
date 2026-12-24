@@ -48,10 +48,10 @@ class TestXmlDelimInheritance extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.xml.Car.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.Pontiac.class,
-            org.apache.openjpa.persistence.delimited.identifiers.xml.Chevrolet.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.xml.Car.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.Pontiac.class,
+                org.apache.openjpa.persistence.delimited.identifiers.xml.Chevrolet.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -107,23 +107,17 @@ class TestXmlDelimInheritance extends SQLListenerTestCase {
     }
 
     private void queryChevrolet() {
-        String query =
-            "SELECT DISTINCT c " +
-            "FROM Car c " +
-            "WHERE c.model = 'Malibu'";
+        String query = "SELECT DISTINCT c " + "FROM Car c " + "WHERE c.model = 'Malibu'";
         Query q = em.createQuery(query);
-        List<Car> results = (List<Car>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Car> results = (List<Car>) q.getResultList();
+        assertEquals(1, results.size());
     }
 
     // Use native query
     private void queryPontiac() {
-        String query =
-            "SELECT * " +
-            "FROM \"XICar\" c " +
-            "WHERE c.\"discr col\" = 'Pontiac'";
+        String query = "SELECT * " + "FROM \"XICar\" c " + "WHERE c.\"discr col\" = 'Pontiac'";
         Query q = em.createNativeQuery(query);
-        List<Car> results = (List<Car>)q.getResultList();
-        assertEquals(1,results.size());
+        List<Car> results = (List<Car>) q.getResultList();
+        assertEquals(1, results.size());
     }
 }

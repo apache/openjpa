@@ -47,9 +47,10 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(SimpleEntity.class, "openjpa.Compatibility", "ConvertPositionalParametersToNamed=true"
-//        ,"openjpa.Log","SQL=trace"
-        );
+        super.setUp(
+                SimpleEntity.class, "openjpa.Compatibility", "ConvertPositionalParametersToNamed=true"
+                //        ,"openjpa.Log","SQL=trace"
+                );
         _em = emf.createEntityManager();
 
         _em.getTransaction().begin();
@@ -85,9 +86,11 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
 
     @Test
     void namedPositionalStartAtNonOne() {
-        SimpleEntity se =
-            _em.createNamedQuery("SelectWithPositionalParameterNonOneStart", SimpleEntity.class)
-                .setParameter(900, _id1).setParameter(2, _name1).setParameter(54, _val1).getSingleResult();
+        SimpleEntity se = _em.createNamedQuery("SelectWithPositionalParameterNonOneStart", SimpleEntity.class)
+                .setParameter(900, _id1)
+                .setParameter(2, _name1)
+                .setParameter(54, _val1)
+                .getSingleResult();
         assertNotNull(se);
     }
 
@@ -96,10 +99,13 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
         int idPos = 7;
         int namePos = 908;
         int valPos = 578;
-        SimpleEntity se =
-            _em.createQuery(
-                "Select s FROM simple s where s.id=?" + idPos + " and s.name=?" + namePos + " and s.value=?" + valPos,
-                SimpleEntity.class).setParameter(idPos, _id1).setParameter(namePos, _name1).setParameter(valPos, _val1)
+        SimpleEntity se = _em.createQuery(
+                        "Select s FROM simple s where s.id=?" + idPos + " and s.name=?" + namePos + " and s.value=?"
+                                + valPos,
+                        SimpleEntity.class)
+                .setParameter(idPos, _id1)
+                .setParameter(namePos, _name1)
+                .setParameter(valPos, _val1)
                 .getSingleResult();
         assertNotNull(se);
     }
@@ -109,11 +115,13 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
         int idPos = 7;
         int namePos = 908;
         int valPos = 578;
-        SimpleEntity se =
-            _em.createQuery(
-                "Select s FROM simple s where s.id = ?" + idPos
-                    + " and (SELECT se.value FROM simple se where se.name=?" + namePos + ")=?" + valPos,
-                SimpleEntity.class).setParameter(idPos, _id1).setParameter(namePos, _name1).setParameter(valPos, _val1)
+        SimpleEntity se = _em.createQuery(
+                        "Select s FROM simple s where s.id = ?" + idPos
+                                + " and (SELECT se.value FROM simple se where se.name=?" + namePos + ")=?" + valPos,
+                        SimpleEntity.class)
+                .setParameter(idPos, _id1)
+                .setParameter(namePos, _name1)
+                .setParameter(valPos, _val1)
                 .getSingleResult();
         assertNotNull(se);
     }
@@ -124,19 +132,24 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
         int namePos = 23;
         int valPos = 42;
         String jpql =
-            "Select s FROM simple s where s.id=?" + idPos + " and s.name=?" + namePos + " and s.value=?" + valPos;
+                "Select s FROM simple s where s.id=?" + idPos + " and s.name=?" + namePos + " and s.value=?" + valPos;
 
-        Query q =
-            _em.createQuery(jpql).setParameter(idPos, _id1).setParameter(namePos, _name1).setParameter(valPos, _val1);
+        Query q = _em.createQuery(jpql)
+                .setParameter(idPos, _id1)
+                .setParameter(namePos, _name1)
+                .setParameter(valPos, _val1);
         SimpleEntity se = (SimpleEntity) q.getSingleResult();
         assertNotNull(se);
         assertEquals(JPQLParser.LANG_JPQL, OpenJPAPersistence.cast(q).getLanguage());
 
-        Query q2 =
-            _em.createQuery(jpql).setParameter(idPos, _id2).setParameter(namePos, _name2).setParameter(valPos, _val2);
+        Query q2 = _em.createQuery(jpql)
+                .setParameter(idPos, _id2)
+                .setParameter(namePos, _name2)
+                .setParameter(valPos, _val2);
         SimpleEntity se2 = (SimpleEntity) q2.getSingleResult();
         assertNotNull(se2);
-        assertEquals(QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
+        assertEquals(
+                QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
     }
 
     @Test
@@ -144,23 +157,24 @@ class TestQueryConvertPositionalParameters extends SingleEMFTestCase {
         int idPos = 7;
         int namePos = 908;
         int valPos = 352;
-        String jpql =
-            "Select s FROM simple s where s.id = ?" + idPos + " and (SELECT se.value FROM simple se where se.name=?"
-                + namePos + ")=?" + valPos;
-        Query q =
-            _em.createQuery(jpql, SimpleEntity.class).setParameter(idPos, _id1).setParameter(namePos, _name1)
+        String jpql = "Select s FROM simple s where s.id = ?" + idPos
+                + " and (SELECT se.value FROM simple se where se.name=?" + namePos + ")=?" + valPos;
+        Query q = _em.createQuery(jpql, SimpleEntity.class)
+                .setParameter(idPos, _id1)
+                .setParameter(namePos, _name1)
                 .setParameter(valPos, _val1);
 
         SimpleEntity se = (SimpleEntity) q.getSingleResult();
         assertNotNull(se);
         assertEquals(JPQLParser.LANG_JPQL, OpenJPAPersistence.cast(q).getLanguage());
 
-        Query q2 =
-            _em.createQuery(jpql, SimpleEntity.class).setParameter(idPos, _id2).setParameter(namePos, _name2)
+        Query q2 = _em.createQuery(jpql, SimpleEntity.class)
+                .setParameter(idPos, _id2)
+                .setParameter(namePos, _name2)
                 .setParameter(valPos, _val2);
         SimpleEntity se2 = (SimpleEntity) q2.getSingleResult();
         assertNotNull(se2);
-        assertEquals(QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
-
+        assertEquals(
+                QueryLanguages.LANG_PREPARED_SQL, OpenJPAPersistence.cast(q2).getLanguage());
     }
 }

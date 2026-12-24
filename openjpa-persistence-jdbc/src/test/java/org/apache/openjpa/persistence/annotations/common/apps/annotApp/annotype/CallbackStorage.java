@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,42 +26,37 @@ import java.util.List;
  * @author aokeke
  *
  */
-public class CallbackStorage
-{
-	private static CallbackStorage store = new CallbackStorage();
+public class CallbackStorage {
+    private static CallbackStorage store = new CallbackStorage();
 
-	private static List<String> clist = new ArrayList<>();
+    private static List<String> clist = new ArrayList<>();
 
-	private CallbackStorage()
-	{}
+    private CallbackStorage() {}
 
-	public static CallbackStorage getInstance()
-	{
-		if(store == null)
-			store = new CallbackStorage();
-		return store;
-	}
+    public static CallbackStorage getInstance() {
+        if (store == null) {
+            store = new CallbackStorage();
+        }
+        return store;
+    }
 
-	public List<String> getClist() {
-		return clist;
-	}
+    public List<String> getClist() {
+        return clist;
+    }
 
-	public void setClist(List<String> clist) {
-		CallbackStorage.clist = clist;
-	}
+    public void setClist(List<String> clist) {
+        CallbackStorage.clist = clist;
+    }
 
-	public static void clearStore()
-	{
-		clist = new ArrayList<>();
-	}
+    public static void clearStore() {
+        clist = new ArrayList<>();
+    }
 
-	public static boolean isEmpty()
-	{
-		return clist.isEmpty();
-	}
+    public static boolean isEmpty() {
+        return clist.isEmpty();
+    }
 
-	public static int size()
-	{
-		return clist.size();
-	}
+    public static int size() {
+        return clist.size();
+    }
 }

@@ -21,35 +21,33 @@ package org.apache.openjpa.cdi;
 import org.apache.openjpa.event.BeanWrapper;
 
 /**
- * Factory that controls production and cache of EntityListeners 
+ * Factory that controls production and cache of EntityListeners
  * and AttributeConverters.
  */
 public interface BeanWrapperFactory {
-	
-	/**
-	 * Indicates if there is a BeanManager available during runtiime.
-	 * 
-	 * @return true, if there is a BeanManager available; false, otherwise.
-	 */
-	boolean isBeanManagerAvailable();
-	
-	/**
-	 * Gives access to the BeanManager. 
-	 * The interface returns Object to keep cdi-api optional.
-	 *  
-	 * @return the jakarta.enterprise.inject.spi.BeanManager, if available; null, otherwise
-	 */
-	Object getBeanManager();
 
-	<T> BeanWrapper<T> getListenerWrapper(Class<T> listenerClass);
-	
-	<T> BeanWrapper<T> getConverterWrapper(Class<T> converterClass);
-	
-	<T> void dropCachedConverter(Class<T> converterClass);
-	
-	<T> void dropCachedListener(Class<T> converterClass);
+    /**
+     * Indicates if there is a BeanManager available during runtiime.
+     *
+     * @return true, if there is a BeanManager available; false, otherwise.
+     */
+    boolean isBeanManagerAvailable();
 
-	default void dispose() {
-	}
-	
+    /**
+     * Gives access to the BeanManager.
+     * The interface returns Object to keep cdi-api optional.
+     *
+     * @return the jakarta.enterprise.inject.spi.BeanManager, if available; null, otherwise
+     */
+    Object getBeanManager();
+
+    <T> BeanWrapper<T> getListenerWrapper(Class<T> listenerClass);
+
+    <T> BeanWrapper<T> getConverterWrapper(Class<T> converterClass);
+
+    <T> void dropCachedConverter(Class<T> converterClass);
+
+    <T> void dropCachedListener(Class<T> converterClass);
+
+    default void dispose() {}
 }

@@ -34,11 +34,10 @@ public class BlobTest {
     private int id;
 
     @Column(name = "blobtab")
-    @OneToOne(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private Object blob;
 
-    public BlobTest() {
-    }
+    public BlobTest() {}
 
     public void setBlob(Object blob) {
         this.blob = blob;
@@ -52,4 +51,3 @@ public class BlobTest {
         return this.id;
     }
 }
-

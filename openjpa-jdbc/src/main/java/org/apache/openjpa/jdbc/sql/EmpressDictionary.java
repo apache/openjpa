@@ -53,8 +53,7 @@ import org.apache.openjpa.jdbc.schema.Table;
  * <li>Certain aggregate functions are not supported.</li>
  * </ul>
  */
-public class EmpressDictionary
-    extends DBDictionary {
+public class EmpressDictionary extends DBDictionary {
 
     /**
      * This setting inserts "BYPASS" after every "SELECT". This
@@ -95,9 +94,8 @@ public class EmpressDictionary
         doubleTypeName = "SMALLINT";
         bitTypeName = "SMALLINT";
 
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
-            "TEXT", "BULK", "LONGFLOAT", "INTEGER64", "SHORTINTEGER",
-            "LONGINTEGER",
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {
+            "TEXT", "BULK", "LONGFLOAT", "INTEGER64", "SHORTINTEGER", "LONGINTEGER",
         }));
     }
 
@@ -107,30 +105,44 @@ public class EmpressDictionary
     }
 
     @Override
-    public SQLBuffer toSelect(SQLBuffer selects, JDBCFetchConfiguration fetch,
-        SQLBuffer from, SQLBuffer where, SQLBuffer group,
-        SQLBuffer having, SQLBuffer order,
-        boolean distinct, boolean forUpdate, long startIdx, long endIdx) {
-        if (!allowConcurrentRead)
-            return super.toSelect(selects, fetch, from, where, group,
-                having, order, distinct, forUpdate, startIdx, endIdx);
+    public SQLBuffer toSelect(
+            SQLBuffer selects,
+            JDBCFetchConfiguration fetch,
+            SQLBuffer from,
+            SQLBuffer where,
+            SQLBuffer group,
+            SQLBuffer having,
+            SQLBuffer order,
+            boolean distinct,
+            boolean forUpdate,
+            long startIdx,
+            long endIdx) {
+        if (!allowConcurrentRead) {
+            return super.toSelect(
+                    selects, fetch, from, where, group, having, order, distinct, forUpdate, startIdx, endIdx);
+        }
 
         // override to allow a "BYPASS" to be inserted post-"select"
         // depending on allowConcurrentRead setting
         SQLBuffer buf = new SQLBuffer(this);
         buf.append("SELECT BYPASS ");
-        if (distinct)
+        if (distinct) {
             buf.append("DISTINCT ");
+        }
         buf.append(selects).append(" FROM ").append(from);
 
-        if (where != null && !where.isEmpty())
+        if (where != null && !where.isEmpty()) {
             buf.append(" WHERE ").append(where);
-        if (group != null && !group.isEmpty())
+        }
+        if (group != null && !group.isEmpty()) {
             buf.append(" GROUP BY ").append(group);
-        if (having != null && !having.isEmpty())
+        }
+        if (having != null && !having.isEmpty()) {
             buf.append(" HAVING ").append(having);
-        if (order != null && !order.isEmpty())
+        }
+        if (order != null && !order.isEmpty()) {
             buf.append(" ORDER BY ").append(order);
+        }
         return buf;
     }
 
@@ -138,43 +150,35 @@ public class EmpressDictionary
     public String[] getDropColumnSQL(Column column) {
         // empress wants dropped columns in the form: ALTER TABLE foo
         // DELETE columnToDrop
-        return new String[]{ "ALTER TABLE "
-            + getFullName(column.getTable(), false) + " DELETE " +
-            getColumnDBName(column) };
+        return new String[] {
+            "ALTER TABLE " + getFullName(column.getTable(), false) + " DELETE " + getColumnDBName(column)
+        };
     }
 
     @Override
-    public void setFloat(PreparedStatement stmnt, int idx, float val,
-        Column col)
-        throws SQLException {
+    public void setFloat(PreparedStatement stmnt, int idx, float val, Column col) throws SQLException {
         // empress seems to allow INFINITY to be stored, but not retrieved,
         // which can prove to be difficult to handle
         if (val == Float.POSITIVE_INFINITY) {
             val = Float.MAX_VALUE;
-            storageWarning(Float.POSITIVE_INFINITY,
-                    val);
+            storageWarning(Float.POSITIVE_INFINITY, val);
         } else if (val == Float.NEGATIVE_INFINITY) {
             val = Float.MIN_VALUE + 1;
-            storageWarning(Float.NEGATIVE_INFINITY,
-                    val);
+            storageWarning(Float.NEGATIVE_INFINITY, val);
         }
         super.setFloat(stmnt, idx, val, col);
     }
 
     @Override
-    public void setDouble(PreparedStatement stmnt, int idx, double val,
-        Column col)
-        throws SQLException {
+    public void setDouble(PreparedStatement stmnt, int idx, double val, Column col) throws SQLException {
         // empress seems to allow INFINITY to be stored, but not retrieved,
         // which can prove to be difficult to handle
         if (val == Double.POSITIVE_INFINITY) {
             val = Double.MAX_VALUE;
-            storageWarning(Double.POSITIVE_INFINITY,
-                    val);
+            storageWarning(Double.POSITIVE_INFINITY, val);
         } else if (val == Double.NEGATIVE_INFINITY) {
             val = Double.MIN_VALUE + 1;
-            storageWarning(Double.NEGATIVE_INFINITY,
-                    val);
+            storageWarning(Double.NEGATIVE_INFINITY, val);
         }
         super.setDouble(stmnt, idx, val, col);
     }

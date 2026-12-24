@@ -18,6 +18,10 @@
  */
 package org.apache.openjpa.persistence.event;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.logging.Logger;
+
 import jakarta.jms.JMSException;
 import jakarta.jms.Message;
 import jakarta.jms.MessageListener;
@@ -28,8 +32,6 @@ import jakarta.jms.TopicConnection;
 import jakarta.jms.TopicConnectionFactory;
 import jakarta.jms.TopicSession;
 import jakarta.jms.TopicSubscriber;
-
-import java.util.logging.Logger;
 
 import javax.naming.Context;
 import javax.naming.InitialContext;
@@ -45,7 +47,7 @@ import org.junit.jupiter.api.Test;
  */
 public class JMSRemoteEventsTest extends RemoteEventBase {
 
-	private static final Logger logger = Logger.getLogger(JMSRemoteEventsTest.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(JMSRemoteEventsTest.class.getCanonicalName());
 
     @BeforeEach
     public void setUp() {
@@ -54,36 +56,30 @@ public class JMSRemoteEventsTest extends RemoteEventBase {
 
     @Test
     void jmsEvents() {
-        doTest(JMSRemoteCommitProvider.class,
-            "Topic=topic/KodoCommitProviderTopic",
-            "Topic=topic/KodoCommitProviderTopic");
+        doTest(
+                JMSRemoteCommitProvider.class,
+                "Topic=topic/KodoCommitProviderTopic",
+                "Topic=topic/KodoCommitProviderTopic");
     }
 
-    public static void main(String[] args)
-        throws Exception {
+    public static void main(String[] args) throws Exception {
         Context ctx = new InitialContext();
-        TopicConnectionFactory tcf =
-            (TopicConnectionFactory) ctx.lookup("java:/ConnectionFactory");
+        TopicConnectionFactory tcf = (TopicConnectionFactory) ctx.lookup("java:/ConnectionFactory");
         Topic topic = (Topic) ctx.lookup("topic/KodoCommitProviderTopic");
         ctx.close();
 
         TopicConnection connection = tcf.createTopicConnection();
 
         // false == not transacted.
-        TopicSession session = connection.createTopicSession
-            (false, Session.AUTO_ACKNOWLEDGE);
+        TopicSession session = connection.createTopicSession(false, Session.AUTO_ACKNOWLEDGE);
 
         // create a subscriber.
-        TopicSubscriber s = session.createSubscriber(topic, null,
-            /* noLocal: */ false);
+        TopicSubscriber s = session.createSubscriber(topic, null, /* noLocal: */ false);
         s.setMessageListener(new DebugMessageListener());
         connection.start();
-        System.out.println
-            ("started listening on topic/KodoCommitProviderTopic");
     }
 
-    private static class DebugMessageListener
-        implements MessageListener {
+    private static class DebugMessageListener implements MessageListener {
 
         @Override
         public void onMessage(Message m) {
@@ -92,12 +88,12 @@ public class JMSRemoteEventsTest extends RemoteEventBase {
                     ObjectMessage om = (ObjectMessage) m;
                     logger.fine("received object: " + om.getObject());
                 } else {
-                	logger.fine("received bad message: " + m);
+                    logger.fine("received bad message: " + m);
                 }
-            }
-            catch (JMSException e) {
-            	logger.fine("Exception while processing message");
-                e.printStackTrace(System.err);
+            } catch (JMSException e) {
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logger.fine("Exception while processing message: " + sw.toString());
             }
         }
     }

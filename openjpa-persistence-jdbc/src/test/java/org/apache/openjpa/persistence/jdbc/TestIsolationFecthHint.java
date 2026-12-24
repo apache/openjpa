@@ -32,19 +32,18 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestIsolationFecthHint extends SQLListenerTestCase{
+class TestIsolationFecthHint extends SQLListenerTestCase {
 
     @BeforeEach
-    public void setUp(){
+    public void setUp() {
         setUp(AllFieldTypes.class, CLEAR_TABLES);
     }
 
     @Test
-    void fetchPlanIsolationURHint(){
+    void fetchPlanIsolationURHint() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
         try {
-            DBDictionary dict = ((JDBCConfiguration) em.getConfiguration())
-                    .getDBDictionaryInstance();
+            DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
             if (dict instanceof DB2Dictionary) {
                 AllFieldTypes allFieldTypes = new AllFieldTypes();
                 allFieldTypes.setStringField("testString");

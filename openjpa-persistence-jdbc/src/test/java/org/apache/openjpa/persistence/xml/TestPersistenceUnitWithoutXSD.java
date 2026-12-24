@@ -29,9 +29,8 @@ class TestPersistenceUnitWithoutXSD extends AbstractCachedEMFTestCase {
 
     @Test
     void persistenceUnitWithoutXSD() {
-        EntityManagerFactory emf = OpenJPAPersistence
-            .createEntityManagerFactory("incorrect-ordering-and-no-xsd",
-            "org/apache/openjpa/persistence/xml/persistence-without-xsd.xml");
+        EntityManagerFactory emf = OpenJPAPersistence.createEntityManagerFactory(
+                "incorrect-ordering-and-no-xsd", "org/apache/openjpa/persistence/xml/persistence-without-xsd.xml");
         emf.createEntityManager().close();
         emf.close();
     }
@@ -39,9 +38,7 @@ class TestPersistenceUnitWithoutXSD extends AbstractCachedEMFTestCase {
     @Test
     void enhancer() {
         PCEnhancer.main(new String[] {
-            "-p",
-            "org/apache/openjpa/persistence/xml/persistence-without-xsd.xml",
-            SimpleXmlEntity.class.getName()
+            "-p", "org/apache/openjpa/persistence/xml/persistence-without-xsd.xml", SimpleXmlEntity.class.getName()
         });
     }
 }

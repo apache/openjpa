@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ALIAS_TABLE")
+@Table(name = "ALIAS_TABLE")
 public class ResWordEntity {
 
     private int id;
@@ -35,6 +35,7 @@ public class ResWordEntity {
     public void setId(int id) {
         this.id = id;
     }
+
     @Id
     public int getId() {
         return id;
@@ -43,7 +44,8 @@ public class ResWordEntity {
     public void setAlias(String alias) {
         this.alias = alias;
     }
-    @Column(name="ALIAS")
+
+    @Column(name = "ALIAS")
     public String getAlias() {
         return alias;
     }
@@ -51,6 +53,7 @@ public class ResWordEntity {
     public int getBoolean() {
         return Boolean;
     }
+
     public void setBoolean(int Boolean) {
         this.Boolean = Boolean;
     }
@@ -58,6 +61,7 @@ public class ResWordEntity {
     public Integer getType() {
         return type;
     }
+
     public void setType(Integer type) {
         this.type = type;
     }

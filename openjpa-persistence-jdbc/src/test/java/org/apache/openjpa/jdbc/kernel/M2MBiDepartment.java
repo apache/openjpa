@@ -30,15 +30,15 @@ import jakarta.persistence.Version;
 @Entity
 public class M2MBiDepartment {
 
-	@Id
-	private String deptid;
+    @Id
+    private String deptid;
 
-	String name;
+    String name;
 
-	@ManyToMany(mappedBy="departments", fetch=FetchType.EAGER)
+    @ManyToMany(mappedBy = "departments", fetch = FetchType.EAGER)
     public Collection<M2MBiEmployee> employees = new ArrayList<>();
 
-	@Version
+    @Version
     private int version;
 
     private String costCode;
@@ -76,12 +76,10 @@ public class M2MBiDepartment {
     }
 
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
-
-
+    public void setName(String name) {
+        this.name = name;
+    }
 }

@@ -105,7 +105,8 @@ class TestConvertedBean extends SQLListenerTestCase {
         }
         try (EntityManager em = emf.createEntityManager()) {
             ConvertedBeanEntity e = em.find(ConvertedBeanEntity.class, 1L);
-            assertEquals(2, ((StaticSettings) e.getHolder().getSettings()).getUsers().size());
+            assertEquals(
+                    2, ((StaticSettings) e.getHolder().getSettings()).getUsers().size());
         }
     }
 
@@ -130,9 +131,14 @@ class TestConvertedBean extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals("second", em.find(ConvertedBeanEntity.class, 1L).getSettings().getCriteria());
-            assertEquals(0,
-                ((StaticSettings) em.find(ConvertedBeanEntity.class, 2L).getSettings()).getUsers().size());
+            assertEquals(
+                    "second",
+                    em.find(ConvertedBeanEntity.class, 1L).getSettings().getCriteria());
+            assertEquals(
+                    0,
+                    ((StaticSettings) em.find(ConvertedBeanEntity.class, 2L).getSettings())
+                            .getUsers()
+                            .size());
         }
     }
 
@@ -140,7 +146,8 @@ class TestConvertedBean extends SQLListenerTestCase {
     void unchangedValueIsNotWritten() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            assertEquals("crit", em.find(ConvertedBeanEntity.class, 1L).getSettings().getCriteria());
+            assertEquals(
+                    "crit", em.find(ConvertedBeanEntity.class, 1L).getSettings().getCriteria());
             resetSQL();
             em.getTransaction().commit();
         }
@@ -204,8 +211,11 @@ class TestConvertedBean extends SQLListenerTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(2, ((StaticSettings) em.find(ConvertedBeanEntity.class, 1L).getSettings())
-                .getUsers().size());
+            assertEquals(
+                    2,
+                    ((StaticSettings) em.find(ConvertedBeanEntity.class, 1L).getSettings())
+                            .getUsers()
+                            .size());
         }
     }
 
@@ -251,7 +261,7 @@ class TestConvertedBean extends SQLListenerTestCase {
      */
     @Test
     void valueChangedInPlaceRestoredOnRollback() {
-        for (boolean flush : new boolean[] { false, true }) {
+        for (boolean flush : new boolean[] {false, true}) {
             ConvertedBeanEntity e = changeInPlaceAndRollback(RestoreStateType.ALL, flush);
             assertSettings(e.getSettings(), "crit", "user1");
             assertEquals(1, e.getPoint().getX());

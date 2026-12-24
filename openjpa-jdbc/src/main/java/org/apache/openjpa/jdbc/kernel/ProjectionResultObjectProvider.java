@@ -30,8 +30,7 @@ import org.apache.openjpa.kernel.exps.QueryExpressions;
  *
  * @author Abe White
  */
-class ProjectionResultObjectProvider
-    extends SelectResultObjectProvider {
+class ProjectionResultObjectProvider extends SelectResultObjectProvider {
 
     private final QueryExpressions[] _exps;
     private final QueryExpressionsState[] _state;
@@ -45,10 +44,9 @@ class ProjectionResultObjectProvider
      * @param states the query expression states
      * @param ctx the query execution context
      */
-    public ProjectionResultObjectProvider(SelectExecutor sel,
-        QueryExpressions exps, QueryExpressionsState state, ExpContext ctx) {
-        this(sel, new QueryExpressions[]{ exps },
-            new QueryExpressionsState[]{ state }, ctx);
+    public ProjectionResultObjectProvider(
+            SelectExecutor sel, QueryExpressions exps, QueryExpressionsState state, ExpContext ctx) {
+        this(sel, new QueryExpressions[] {exps}, new QueryExpressionsState[] {state}, ctx);
     }
 
     /**
@@ -59,8 +57,8 @@ class ProjectionResultObjectProvider
      * @param states the query expression states
      * @param ctx the query execution context
      */
-    public ProjectionResultObjectProvider(SelectExecutor sel,
-        QueryExpressions[] exps, QueryExpressionsState[] state, ExpContext ctx){
+    public ProjectionResultObjectProvider(
+            SelectExecutor sel, QueryExpressions[] exps, QueryExpressionsState[] state, ExpContext ctx) {
         super(sel, ctx.store, ctx.fetch);
         _exps = exps;
         _state = state;
@@ -68,16 +66,15 @@ class ProjectionResultObjectProvider
     }
 
     @Override
-    public Object getResultObject()
-        throws Exception {
+    public Object getResultObject() throws Exception {
         Result res = getResult();
         // for a projection, Result has no base mapping
         res.setBaseMapping(null);
         int idx = res.indexOf();
         Object[] arr = new Object[_exps[idx].projections.length];
-        for (int i = 0; i < _exps[idx].projections.length; i++)
-            arr[i] = ((Val) _exps[idx].projections[i]).load(_ctx,
-                _state[idx].projections[i], res);
+        for (int i = 0; i < _exps[idx].projections.length; i++) {
+            arr[i] = ((Val) _exps[idx].projections[i]).load(_ctx, _state[idx].projections[i], res);
+        }
         return arr;
     }
 }

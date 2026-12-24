@@ -136,5 +136,5 @@ public interface DynamicStorage {
     /**
      * Ensure object capacity
      */
-    void initialize ();
+    void initialize();
 }

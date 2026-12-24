@@ -53,8 +53,7 @@ public interface Joins {
      * @param outer whether to make an outer join
      * @since 4.3.0
      */
-    default Joins entityJoin(Table localTable, Table foreignTable,
-        boolean outer) {
+    default Joins entityJoin(Table localTable, Table foreignTable, boolean outer) {
         return crossJoin(localTable, foreignTable);
     }
 
@@ -72,15 +71,15 @@ public interface Joins {
      * Join the columns of the given foreign key, which represents a relation
      * via the given field name.
      */
-    Joins joinRelation(String name, ForeignKey fk, ClassMapping target,
-        int subclasses, boolean inverse, boolean toMany);
+    Joins joinRelation(
+            String name, ForeignKey fk, ClassMapping target, int subclasses, boolean inverse, boolean toMany);
 
     /**
      * Join the columns of the given foreign key, which represents a relation
      * via the given field name.
      */
-    Joins outerJoinRelation(String name, ForeignKey fk,
-        ClassMapping target, int subclasses, boolean inverse, boolean toMany);
+    Joins outerJoinRelation(
+            String name, ForeignKey fk, ClassMapping target, int subclasses, boolean inverse, boolean toMany);
 
     /**
      * Set the variable name being traversed into with the next join.

@@ -31,10 +31,8 @@ import java.util.List;
  * @author faywang
  *
  */
-
-
 public class EntityA_Coll_Embed_EmbedXml implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     Integer id;
@@ -77,4 +75,3 @@ public class EntityA_Coll_Embed_EmbedXml implements Serializable {
         embeds.add(embed);
     }
 }
-

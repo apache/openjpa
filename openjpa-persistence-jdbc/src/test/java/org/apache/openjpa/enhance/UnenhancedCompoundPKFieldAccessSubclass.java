@@ -22,11 +22,9 @@ import jakarta.persistence.IdClass;
 
 @Entity
 @IdClass(UnenhancedCompoundPKFieldAccessSubclass.PK.class)
-public class UnenhancedCompoundPKFieldAccessSubclass
-    extends UnenhancedCompoundPKFieldAccessSuperclass {
+public class UnenhancedCompoundPKFieldAccessSubclass extends UnenhancedCompoundPKFieldAccessSuperclass {
 
-    public UnenhancedCompoundPKFieldAccessSubclass() {
-    }
+    public UnenhancedCompoundPKFieldAccessSubclass() {}
 
     public UnenhancedCompoundPKFieldAccessSubclass(int i0, int i1) {
         super(i0, i1);

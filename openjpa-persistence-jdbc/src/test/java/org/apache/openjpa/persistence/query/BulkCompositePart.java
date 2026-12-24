@@ -48,8 +48,7 @@ public class BulkCompositePart {
 
     private String name;
 
-    public BulkCompositePart() {
-    }
+    public BulkCompositePart() {}
 
     public BulkCompositePart(long region, long number, int quantity) {
         this.region = region;

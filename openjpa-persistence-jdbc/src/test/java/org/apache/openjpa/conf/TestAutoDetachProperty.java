@@ -44,8 +44,7 @@ class TestAutoDetachProperty {
         // possible to testing props in persistence.xml
         HashMap props = new HashMap(System.getProperties());
         props.put("openjpa.AutoDetach", "commit,close,nontx-read");
-        emf = (OpenJPAEntityManagerFactory) Persistence
-                .createEntityManagerFactory("test", props);
+        emf = (OpenJPAEntityManagerFactory) Persistence.createEntityManagerFactory("test", props);
 
         em = emf.createEntityManager();
     }
@@ -60,37 +59,31 @@ class TestAutoDetachProperty {
 
     @Test
     void testIsAutoDetachingOnClose() {
-        assertTrue(isAutoDetachingOnClose(),
-                "not autodetaching on close as expected");
+        assertTrue(isAutoDetachingOnClose(), "not autodetaching on close as expected");
     }
 
     @Test
     void testIsAutoDetachingOnCommit() {
-        assertTrue(isAutoDetachingOnCommit(),
-                "not autodetaching on commit as expected");
+        assertTrue(isAutoDetachingOnCommit(), "not autodetaching on commit as expected");
     }
 
     @Test
     void testIsAutoDetachingOnNonTxRead() {
-        assertTrue(isAutoDetachingOnNonTxRead(),
-                "not autodetaching on nontransactional read as expected");
+        assertTrue(isAutoDetachingOnNonTxRead(), "not autodetaching on nontransactional read as expected");
     }
 
     private boolean isAutoDetachingOnClose() {
-        EnumSet<AutoDetachType> autoDetachFlags =
-            OpenJPAPersistence.cast(em).getAutoDetach();
+        EnumSet<AutoDetachType> autoDetachFlags = OpenJPAPersistence.cast(em).getAutoDetach();
         return autoDetachFlags.contains(AutoDetachType.CLOSE);
     }
 
     private boolean isAutoDetachingOnCommit() {
-        EnumSet<AutoDetachType> autoDetachFlags =
-            OpenJPAPersistence.cast(em).getAutoDetach();
+        EnumSet<AutoDetachType> autoDetachFlags = OpenJPAPersistence.cast(em).getAutoDetach();
         return autoDetachFlags.contains(AutoDetachType.COMMIT);
     }
 
     private boolean isAutoDetachingOnNonTxRead() {
-        EnumSet<AutoDetachType> autoDetachFlags =
-            OpenJPAPersistence.cast(em).getAutoDetach();
+        EnumSet<AutoDetachType> autoDetachFlags = OpenJPAPersistence.cast(em).getAutoDetach();
         return autoDetachFlags.contains(AutoDetachType.NON_TRANSACTIONAL_READ);
     }
 }

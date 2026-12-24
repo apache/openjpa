@@ -33,9 +33,10 @@ class TestDetachReloadProp extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(org.apache.openjpa.persistence.detach.IntVersionEntity.class,
-            org.apache.openjpa.persistence.detach.TimestampVersionEntity.class,
-            org.apache.openjpa.persistence.detach.NoVersionEntity.class);
+        setUp(
+                org.apache.openjpa.persistence.detach.IntVersionEntity.class,
+                org.apache.openjpa.persistence.detach.TimestampVersionEntity.class,
+                org.apache.openjpa.persistence.detach.NoVersionEntity.class);
         compat = emf.getConfiguration().getCompatibilityInstance();
         id++;
         create(id);
@@ -95,6 +96,5 @@ class TestDetachReloadProp extends SQLListenerTestCase {
         noVer = em.find(NoVersionEntity.class, id);
         em.getTransaction().commit();
         em.close();
-
     }
 }

@@ -31,8 +31,7 @@ public class RemoveProduct {
 
     private String sku;
 
-    public RemoveProduct() {
-    }
+    public RemoveProduct() {}
 
     public RemoveProduct(long id, String sku) {
         this.id = id;

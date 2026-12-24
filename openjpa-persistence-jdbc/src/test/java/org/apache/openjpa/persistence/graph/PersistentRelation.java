@@ -51,7 +51,7 @@ import jakarta.persistence.OneToOne;
  *
  */
 @Entity
-public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable {
+public class PersistentRelation<V1, V2> implements Relation<V1, V2>, Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
@@ -64,15 +64,19 @@ public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable 
     /**
      * A Relation must have a non-null vertex as source.
      */
-    @OneToOne(optional=false, targetEntity=Entity.class,
-            cascade={CascadeType.PERSIST,CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
+    @OneToOne(
+            optional = false,
+            targetEntity = Entity.class,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
     private V1 source;
 
     /**
      * A Relation may have a non-null vertex as target.
      */
-    @OneToOne(optional=true, targetEntity=Entity.class,
-            cascade={CascadeType.PERSIST,CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
+    @OneToOne(
+            optional = true,
+            targetEntity = Entity.class,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH})
     private V2 target;
 
     /**
@@ -102,14 +106,15 @@ public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable 
      * <code>Map<String,Object> attrs;</code>
      * This leads to the whole map being serialized as a single blob of data.
      */
-    @ManyToMany(cascade={CascadeType.ALL},fetch=FetchType.LAZY)
+    @ManyToMany(
+            cascade = {CascadeType.ALL},
+            fetch = FetchType.LAZY)
     private Properties attrs;
 
     /**
      * Special constructor for byte code enhancement.
      */
-    protected PersistentRelation() {
-    }
+    protected PersistentRelation() {}
 
     /**
      * A relation is immutable in terms of two vertices it connects.
@@ -118,8 +123,9 @@ public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable 
      * @param t target vertex may or may not be null.
      */
     public PersistentRelation(V1 s, V2 t) {
-        if (s == null)
+        if (s == null) {
             throw new NullPointerException("Can not create relation from a null source vertex");
+        }
         source = s;
         target = t;
         attrs = new Properties();
@@ -178,7 +184,7 @@ public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable 
      * @return the same relation for fluent method-chaining
      */
     @Override
-    public Relation<V1,V2> addAttribute(String attr, Object v) {
+    public Relation<V1, V2> addAttribute(String attr, Object v) {
         attrs.put(attr, v);
         return this;
     }
@@ -190,7 +196,7 @@ public class PersistentRelation<V1,V2> implements Relation<V1,V2>, Serializable 
      * distinguish whether the attribute was set to a null value or the attribute was absent.
      */
     @Override
-    public Relation<V1,V2> removeAttribute(String attr) {
+    public Relation<V1, V2> removeAttribute(String attr) {
         attrs.remove(attr);
         return this;
     }

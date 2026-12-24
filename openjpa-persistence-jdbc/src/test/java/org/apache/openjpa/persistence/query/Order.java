@@ -33,70 +33,79 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="TODR")
+@Table(name = "TODR")
 public class Order {
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	 int oid;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    int oid;
 
-	 double amount;
-	 boolean delivered;
+    double amount;
+    boolean delivered;
 
-	@ManyToOne (fetch=FetchType.EAGER)
-	 Customer customer;
+    @ManyToOne(fetch = FetchType.EAGER)
+    Customer customer;
 
-	@OneToMany (fetch=FetchType.EAGER , mappedBy="order")
-	 Collection<OrderItem> lineitems = new ArrayList<>();
-	@Version
-	long version;
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "order")
+    Collection<OrderItem> lineitems = new ArrayList<>();
+
+    @Version
+    long version;
 
     Timestamp orderTs;
 
-    public Order(){}
+    public Order() {}
 
-	public Order(  double amt, boolean delivered, Customer c){
-		amount=amt;
-		this.delivered=delivered;
-		customer=c;
-		if (c!=null) c.getOrders().add(this);
-	}
+    public Order(double amt, boolean delivered, Customer c) {
+        amount = amt;
+        this.delivered = delivered;
+        customer = c;
+        if (c != null) {
+            c.getOrders().add(this);
+        }
+    }
 
-	public double getAmount() {
-		return amount;
-	}
-	public void setAmount(double amount) {
-		this.amount = amount;
-	}
-	public Customer getCustomer() {
-		return customer;
-	}
-	public void setCustomer(Customer customer) {
-		this.customer = customer;
-	}
-	public boolean isDelivered() {
-		return delivered;
-	}
-	public void setDelivered(boolean delivered) {
-		this.delivered = delivered;
-	}
-	public int getOid() {
-		return oid;
-	}
+    public double getAmount() {
+        return amount;
+    }
 
-	@Override
-    public String toString(){
+    public void setAmount(double amount) {
+        this.amount = amount;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public boolean isDelivered() {
+        return delivered;
+    }
+
+    public void setDelivered(boolean delivered) {
+        this.delivered = delivered;
+    }
+
+    public int getOid() {
+        return oid;
+    }
+
+    @Override
+    public String toString() {
         return "Order:" + oid + " amount:" + amount
-            + " delivered:" + delivered
-            + " customer:" + ( customer != null ? customer.getCid() : -1 );
-	}
+                + " delivered:" + delivered
+                + " customer:" + (customer != null ? customer.getCid() : -1);
+    }
 
-	public Collection<OrderItem> getLineitems() {
-		return lineitems;
-	}
+    public Collection<OrderItem> getLineitems() {
+        return lineitems;
+    }
 
-	public void setLineitems(Collection<OrderItem> lineitems) {
-		this.lineitems = lineitems;
-	}
+    public void setLineitems(Collection<OrderItem> lineitems) {
+        this.lineitems = lineitems;
+    }
 
     public Timestamp getOrderTs() {
         return orderTs;

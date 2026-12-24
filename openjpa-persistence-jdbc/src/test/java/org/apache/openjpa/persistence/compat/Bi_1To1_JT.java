@@ -37,12 +37,9 @@ public class Bi_1To1_JT {
     // A JoinTable annotation is specified on the owning side of the association
     @OneToOne
     @JoinTable(
-        name="Bi11JT_C",
-        joinColumns=
-          @JoinColumn(name="B_ID", referencedColumnName="ID"),
-        inverseJoinColumns=
-          @JoinColumn(name="C_ID", referencedColumnName="ID")
-    )
+            name = "Bi11JT_C",
+            joinColumns = @JoinColumn(name = "B_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "ID"))
     private EntityC_B11JT entityC;
 
     public long getId() {
@@ -67,17 +64,27 @@ public class Bi_1To1_JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Bi_1To1_JT)) return false;
-        Bi_1To1_JT b = (Bi_1To1_JT)o;
-        if (!b.name.equals(name)) return false;
-        if (b.id != id) return false;
-        if (b.entityC == null && entityC == null) return true;
-        if (b.entityC.getId() != entityC.getId()) return false;
+        if (!(o instanceof Bi_1To1_JT)) {
+            return false;
+        }
+        Bi_1To1_JT b = (Bi_1To1_JT) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.id != id) {
+            return false;
+        }
+        if (b.entityC == null && entityC == null) {
+            return true;
+        }
+        if (b.entityC.getId() != entityC.getId()) {
+            return false;
+        }
         return true;
     }
 }

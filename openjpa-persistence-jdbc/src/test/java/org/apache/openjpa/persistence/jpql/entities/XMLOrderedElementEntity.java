@@ -23,7 +23,6 @@ import java.util.List;
 
 public class XMLOrderedElementEntity implements IOrderedElements, java.io.Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private int id;
@@ -52,7 +51,7 @@ public class XMLOrderedElementEntity implements IOrderedElements, java.io.Serial
 
     @Override
     public void addListElements(String element) {
-        if( elements == null) {
+        if (elements == null) {
             elements = new ArrayList<>();
         }
         elements.add(element);
@@ -61,7 +60,7 @@ public class XMLOrderedElementEntity implements IOrderedElements, java.io.Serial
     @Override
     public String removeListElements(int location) {
         String rtnVal = null;
-        if( elements != null) {
+        if (elements != null) {
             rtnVal = elements.remove(location);
         }
         return rtnVal;
@@ -69,7 +68,7 @@ public class XMLOrderedElementEntity implements IOrderedElements, java.io.Serial
 
     @Override
     public void insertListElements(int location, String name) {
-        if( elements == null) {
+        if (elements == null) {
             elements = new ArrayList<>();
         }
         elements.add(location, name);

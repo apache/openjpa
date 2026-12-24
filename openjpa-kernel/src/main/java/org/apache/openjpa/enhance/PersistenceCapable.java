@@ -75,8 +75,7 @@ public interface PersistenceCapable {
 
     PersistenceCapable pcNewInstance(StateManager sm, boolean clear);
 
-    PersistenceCapable pcNewInstance(StateManager sm, Object obj,
-        boolean clear);
+    PersistenceCapable pcNewInstance(StateManager sm, Object obj, boolean clear);
 
     Object pcNewObjectIdInstance();
 

@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.StoreContext;
  * @author Abe White
  * @author Paulo Cristovão Filho
  */
-class VersionVal
-    extends Val {
+class VersionVal extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -46,12 +44,10 @@ class VersionVal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         return ctx.getVersion(_val.eval(candidate, orig, ctx, params));
     }
 

@@ -32,47 +32,47 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="J_ADDRESS")
+@Table(name = "J_ADDRESS")
 public class Address {
-	@Id
-	private String phone;
+    @Id
+    private String phone;
 
-	private String city;
-	private int zip;
+    private String city;
+    private int zip;
 
     @ManyToOne
-    @JoinColumn(table="J_PERSON_ADDRESSES", referencedColumnName="SSN")
+    @JoinColumn(table = "J_PERSON_ADDRESSES", referencedColumnName = "SSN")
     private Person person;
 
-	public String getPhone() {
-		return phone;
-	}
+    public String getPhone() {
+        return phone;
+    }
 
-	public void setPhone(String phone) {
-		this.phone = phone;
-	}
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
-	public String getCity() {
-		return city;
-	}
+    public String getCity() {
+        return city;
+    }
 
-	public void setCity(String city) {
-		this.city = city;
-	}
+    public void setCity(String city) {
+        this.city = city;
+    }
 
-	public int getZip() {
-		return zip;
-	}
+    public int getZip() {
+        return zip;
+    }
 
-	public void setZip(int zip) {
-		this.zip = zip;
-	}
+    public void setZip(int zip) {
+        this.zip = zip;
+    }
 
-	public Person getPerson() {
-		return person;
-	}
+    public Person getPerson() {
+        return person;
+    }
 
-	public void setPerson(Person person) {
-		this.person = person;
-	}
+    public void setPerson(Person person) {
+        this.person = person;
+    }
 }

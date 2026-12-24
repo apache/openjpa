@@ -35,12 +35,11 @@ import org.apache.openjpa.slice.jdbc.DistributedJDBCBrokerFactory;
  * @author Pinaki Poddar
  *
  */
-public class ProductDerivation extends AbstractProductDerivation implements
-		OpenJPAProductDerivation {
+public class ProductDerivation extends AbstractProductDerivation implements OpenJPAProductDerivation {
     /**
      * Prefix for all Slice-specific configuration properties.
      */
-    public static final String PREFIX_SLICE   = "openjpa.slice";
+    public static final String PREFIX_SLICE = "openjpa.slice";
 
     /**
      * Hint key <code>openjpa.hint.slice.Target </code> to specify a subset of
@@ -48,23 +47,23 @@ public class ProductDerivation extends AbstractProductDerivation implements
      * list of slice identifiers.
      *
      */
-    public static final String HINT_TARGET  = "openjpa.hint.slice.Target";
+    public static final String HINT_TARGET = "openjpa.hint.slice.Target";
 
-	@Override
+    @Override
     @SuppressWarnings("unchecked")
-	public void putBrokerFactoryAliases(Map m) {
-		m.put("slice", DistributedJDBCBrokerFactory.class.getName());
-	}
+    public void putBrokerFactoryAliases(Map m) {
+        m.put("slice", DistributedJDBCBrokerFactory.class.getName());
+    }
 
-	@Override
+    @Override
     public String getConfigurationPrefix() {
-		return PREFIX_SLICE;
-	}
+        return PREFIX_SLICE;
+    }
 
-	@Override
+    @Override
     public int getType() {
-		return TYPE_STORE;
-	}
+        return TYPE_STORE;
+    }
 
     @Override
     public Set<String> getSupportedQueryHints() {

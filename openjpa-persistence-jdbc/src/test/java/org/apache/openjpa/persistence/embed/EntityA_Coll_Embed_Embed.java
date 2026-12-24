@@ -31,18 +31,18 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="TBL1A")
+@Table(name = "TBL1A")
 public class EntityA_Coll_Embed_Embed implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
 
     @Id
     Integer id;
 
-    @Column(length=30)
+    @Column(length = 30)
     String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     int age;
 
     @ElementCollection
@@ -84,4 +84,3 @@ public class EntityA_Coll_Embed_Embed implements Serializable {
         embeds.add(embed);
     }
 }
-

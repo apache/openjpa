@@ -84,7 +84,8 @@ public interface ResultObjectProvider extends Closeable {
     /**
      * Free the resources associated with this provider.
      */
-    @Override void close() throws Exception;
+    @Override
+    void close() throws Exception;
 
     /**
      * Any checked exceptions that are thrown will be passed to this method.

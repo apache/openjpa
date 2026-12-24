@@ -93,7 +93,8 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
      * the already-created Query.
      */
     CriteriaUpdateImpl<T> snapshot() {
-        CriteriaUpdateImpl<T> copy = new CriteriaUpdateImpl<>(_model, _targetClass, _internalQuery.getTranslationLock());
+        CriteriaUpdateImpl<T> copy =
+                new CriteriaUpdateImpl<>(_model, _targetClass, _internalQuery.getTranslationLock());
         // Share the same root
         copy._root = this._root;
         // Add the root to the copy's internal query (for alias context)
@@ -145,8 +146,9 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
 
     @Override
     public <Y, X extends Y> CriteriaUpdate<T> set(Path<Y> attribute, X value) {
-        _updates.add(new SetItem((ExpressionImpl<?>) attribute,
-            value == null ? new Expressions.Constant<>(Object.class, null) : new Expressions.Constant<>(value)));
+        _updates.add(new SetItem(
+                (ExpressionImpl<?>) attribute,
+                value == null ? new Expressions.Constant<>(Object.class, null) : new Expressions.Constant<>(value)));
         return this;
     }
 
@@ -159,8 +161,9 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
     @Override
     public CriteriaUpdate<T> set(String attributeName, Object value) {
         Path<?> path = _root.get(attributeName);
-        _updates.add(new SetItem((ExpressionImpl<?>) path,
-            value == null ? new Expressions.Constant<>(Object.class, null) : new Expressions.Constant<>(value)));
+        _updates.add(new SetItem(
+                (ExpressionImpl<?>) path,
+                value == null ? new Expressions.Constant<>(Object.class, null) : new Expressions.Constant<>(value)));
         return this;
     }
 
@@ -228,8 +231,8 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
         // Filter
         org.apache.openjpa.kernel.exps.Expression filter = null;
         for (Join<?, ?> join : _root.getJoins()) {
-            filter = Expressions.and(factory,
-                ((ExpressionImpl<?>) join).toKernelExpression(factory, _internalQuery), filter);
+            filter = Expressions.and(
+                    factory, ((ExpressionImpl<?>) join).toKernelExpression(factory, _internalQuery), filter);
         }
         PredicateImpl where = _internalQuery.getRestriction();
         if (where != null) {
@@ -243,7 +246,7 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
         // SET assignments
         for (SetItem item : _updates) {
             org.apache.openjpa.kernel.exps.Path path =
-                (org.apache.openjpa.kernel.exps.Path) item.path.toValue(factory, _internalQuery);
+                    (org.apache.openjpa.kernel.exps.Path) item.path.toValue(factory, _internalQuery);
             Value val = item.value.toValue(factory, _internalQuery);
             exps.putUpdate(path, val);
         }
@@ -275,7 +278,9 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
         if (!_updates.isEmpty()) {
             sb.append(" SET ");
             for (int i = 0; i < _updates.size(); i++) {
-                if (i > 0) sb.append(", ");
+                if (i > 0) {
+                    sb.append(", ");
+                }
                 SetItem item = _updates.get(i);
                 sb.append(item.path.asValue(_internalQuery));
                 sb.append(" = ");
@@ -290,8 +295,7 @@ class CriteriaUpdateImpl<T> implements CriteriaUpdate<T>, Serializable {
     }
 
     /**
-         * Internal record for a SET assignment pair.
-         */
-        private record SetItem(ExpressionImpl<?> path, ExpressionImpl<?> value) implements Serializable {
-    }
+     * Internal record for a SET assignment pair.
+     */
+    private record SetItem(ExpressionImpl<?> path, ExpressionImpl<?> value) implements Serializable {}
 }

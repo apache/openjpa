@@ -52,181 +52,184 @@ import org.apache.openjpa.persistence.jdbc.OrderColumn;
 @Entity
 @DetachedState
 public class TreeNode implements Serializable {
-	
+
     private static final long serialVersionUID = 1L;
 
     @Id
-	@GeneratedValue
-	private long id;
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-	@ElementJoinColumn(name = "ParentID")
-	@OrderColumn(name = "Sequence")
-	@ElementDependent
-	private List<TreeNode> childern = new ArrayList<>();
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ElementJoinColumn(name = "ParentID")
+    @OrderColumn(name = "Sequence")
+    @ElementDependent
+    private List<TreeNode> childern = new ArrayList<>();
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	/**
-	 * Add a child node at the end of the current list of children.
-	 */
-	public void addNode(TreeNode node) {
-		addNode(node, childern.size());
-	}
+    /**
+     * Add a child node at the end of the current list of children.
+     */
+    public void addNode(TreeNode node) {
+        addNode(node, childern.size());
+    }
 
-	/**
+    /**
      * Insert a child node at the specified position in the list of children.
-	 */
-	public void addNode(TreeNode node, int position) {
-		checkSequenceRange(position);
-		childern.add(position, node);
-	}
+     */
+    public void addNode(TreeNode node, int position) {
+        checkSequenceRange(position);
+        childern.add(position, node);
+    }
 
-	public boolean removeNode(TreeNode node) {
-		return childern.remove(node);
-	}
+    public boolean removeNode(TreeNode node) {
+        return childern.remove(node);
+    }
 
-	public TreeNode removeNode(int sequence) {
-		checkSequenceRange(sequence);
-		return childern.remove(sequence);
-	}
+    public TreeNode removeNode(int sequence) {
+        checkSequenceRange(sequence);
+        return childern.remove(sequence);
+    }
 
-	public TreeNode getNode(int sequence) {
-		checkSequenceRange(sequence);
-		return childern.get(sequence);
-	}
+    public TreeNode getNode(int sequence) {
+        checkSequenceRange(sequence);
+        return childern.get(sequence);
+    }
 
-	public List<TreeNode> getNodes() {
-		return childern;
-	}
+    public List<TreeNode> getNodes() {
+        return childern;
+    }
 
-	public void clearNodes() {
-		childern.clear();
-	}
+    public void clearNodes() {
+        childern.clear();
+    }
 
-	public boolean isLeaf() {
-		return childern.isEmpty();
-	}
+    public boolean isLeaf() {
+        return childern.isEmpty();
+    }
 
-	protected void checkSequenceRange(int sequence)
-			throws IllegalArgumentException {
-		int size = childern.size();
-		if (sequence < 0 || sequence > size)
-            throw new IllegalArgumentException("Sequence number is beyond "
-					+ "range of 0 to " + size + ".");
-	}
+    protected void checkSequenceRange(int sequence) throws IllegalArgumentException {
+        int size = childern.size();
+        if (sequence < 0 || sequence > size) {
+            throw new IllegalArgumentException("Sequence number is beyond " + "range of 0 to " + size + ".");
+        }
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 
-	/**
+    /**
      * Create a uniform subtree below the receiver. Uniform subtree implies that
      * each child at a level L has equal number of grand children at level L+1.
-	 *
-	 * @param fanOuts
-	 *            array of fan outs for children at every level.
-	 */
-	public void createTree(int[] fanOuts) {
-		if (fanOuts.length == 0)
-			return;
-		int[] nextFanOuts = new int[fanOuts.length];
+     *
+     * @param fanOuts
+     *            array of fan outs for children at every level.
+     */
+    public void createTree(int[] fanOuts) {
+        if (fanOuts.length == 0) {
+            return;
+        }
+        int[] nextFanOuts = new int[fanOuts.length];
         System.arraycopy(fanOuts, 1, nextFanOuts, 0, fanOuts.length - 1);
-		for (int j = 0; j < fanOuts[0]; j++) {
-			TreeNode child = new TreeNode();
-			child.setName(getName() + "." + j);
-			addNode(child);
-			child.createTree(nextFanOuts);
-		}
-	}
+        for (int j = 0; j < fanOuts[0]; j++) {
+            TreeNode child = new TreeNode();
+            child.setName(getName() + "." + j);
+            addNode(child);
+            child.createTree(nextFanOuts);
+        }
+    }
 
-	/**
-	 * Add or remove subtree of the receiver to match the given fanOut.
-	 */
-	public void modify(int[] fanOuts) {
-		if (fanOuts == null || fanOuts.length == 0)
-			return;
-		int n = fanOuts[0];
-		int[] nextFanOuts = new int[fanOuts.length];
+    /**
+     * Add or remove subtree of the receiver to match the given fanOut.
+     */
+    public void modify(int[] fanOuts) {
+        if (fanOuts == null || fanOuts.length == 0) {
+            return;
+        }
+        int n = fanOuts[0];
+        int[] nextFanOuts = new int[fanOuts.length];
         System.arraycopy(fanOuts, 1, nextFanOuts, 0, fanOuts.length - 1);
-		List<TreeNode> children = getNodes();
-		int diff = children.size() - n;
-		if (diff < 0) {
-			for (int i = 0; i < -diff; i++) {
-				TreeNode newChild = new TreeNode();
-				int position = getNodes().size();
-				newChild.setName(getName() + "." + position);
-				addNode(newChild);
-			}
-		} else if (diff > 0) {
-			for (int i = 0; i < diff; i++) {
-				int position = getNodes().size() - 1;
-				removeNode(position);
-			}
-		}
-		children = getNodes();
-		for (TreeNode child : children) {
-			child.modify(nextFanOuts);
-		}
-	}
+        List<TreeNode> children = getNodes();
+        int diff = children.size() - n;
+        if (diff < 0) {
+            for (int i = 0; i < -diff; i++) {
+                TreeNode newChild = new TreeNode();
+                int position = getNodes().size();
+                newChild.setName(getName() + "." + position);
+                addNode(newChild);
+            }
+        } else if (diff > 0) {
+            for (int i = 0; i < diff; i++) {
+                int position = getNodes().size() - 1;
+                removeNode(position);
+            }
+        }
+        children = getNodes();
+        for (TreeNode child : children) {
+            child.modify(nextFanOuts);
+        }
+    }
 
-	/**
-	 * Get the fan outs of the given receiver. Assumes that the subtree is
-	 * uniform. Otherwise throws exception.
-	 */
-	public int[] getFanOuts() {
-		return getFanOuts(new int[] {});
-	}
+    /**
+     * Get the fan outs of the given receiver. Assumes that the subtree is
+     * uniform. Otherwise throws exception.
+     */
+    public int[] getFanOuts() {
+        return getFanOuts(new int[] {});
+    }
 
-	private int[] getFanOuts(int[] list) {
-		List<TreeNode> children = getNodes();
-		if (children.isEmpty())
-			return list;
-		int[] fanOuts = new int[children.size()];
-		int i = 0;
-		for (TreeNode child : children) {
-			fanOuts[i++] = child.getNodes().size();
-		}
-		for (int j = 0; j < fanOuts.length - 1; j++)
-			if (fanOuts[j] != fanOuts[j + 1])
-                throw new RuntimeException("non-uniform fanouts for children "
-						+ " of " + getName());
+    private int[] getFanOuts(int[] list) {
+        List<TreeNode> children = getNodes();
+        if (children.isEmpty()) {
+            return list;
+        }
+        int[] fanOuts = new int[children.size()];
+        int i = 0;
+        for (TreeNode child : children) {
+            fanOuts[i++] = child.getNodes().size();
+        }
+        for (int j = 0; j < fanOuts.length - 1; j++) {
+            if (fanOuts[j] != fanOuts[j + 1]) {
+                throw new RuntimeException("non-uniform fanouts for children " + " of " + getName());
+            }
+        }
 
-		int[] newList = new int[list.length + 1];
-		System.arraycopy(list, 0, newList, 0, list.length);
-		newList[list.length] = children.size();
-		return children.get(0).getFanOuts(newList);
-	}
+        int[] newList = new int[list.length + 1];
+        System.arraycopy(list, 0, newList, 0, list.length);
+        newList[list.length] = children.size();
+        return children.get(0).getFanOuts(newList);
+    }
 
-	/**
-	 * Prints this receiver and its subtree.
-	 */
-	public void print(PrintStream out) {
-		print(2, out);
-	}
+    /**
+     * Prints this receiver and its subtree.
+     */
+    public void print(PrintStream out) {
+        print(2, out);
+    }
 
-	private void print(int tab, PrintStream out) {
-		for (int i = 0; i < tab; i++)
-			out.print(" ");
-		out.println(getName());
-		for (TreeNode child : getNodes()) {
-			child.print(tab + 2, out);
-		}
-	}
-
+    private void print(int tab, PrintStream out) {
+        for (int i = 0; i < tab; i++) {
+            out.print(" ");
+        }
+        out.println(getName());
+        for (TreeNode child : getNodes()) {
+            child.print(tab + 2, out);
+        }
+    }
 }

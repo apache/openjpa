@@ -23,20 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import io.fabric8.kubernetes.api.model.Pod;
-import io.fabric8.kubernetes.api.model.PodBuilder;
-import io.fabric8.kubernetes.api.model.PodCondition;
-import io.fabric8.kubernetes.api.model.PodList;
-import io.fabric8.kubernetes.api.model.PodStatusBuilder;
-import io.fabric8.kubernetes.client.KubernetesClient;
-import io.fabric8.kubernetes.client.KubernetesClientException;
-import io.fabric8.kubernetes.client.server.mock.EnableKubernetesMockClient;
-import io.fabric8.kubernetes.client.server.mock.KubernetesMockServer;
-
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+
 import org.apache.openjpa.event.TCPRemoteCommitProvider;
 import org.apache.openjpa.lib.conf.Configuration;
 import org.apache.openjpa.lib.log.SLF4JLogFactory;
@@ -46,6 +37,16 @@ import org.jmock.junit5.JUnit5Mockery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+
+import io.fabric8.kubernetes.api.model.Pod;
+import io.fabric8.kubernetes.api.model.PodBuilder;
+import io.fabric8.kubernetes.api.model.PodCondition;
+import io.fabric8.kubernetes.api.model.PodList;
+import io.fabric8.kubernetes.api.model.PodStatusBuilder;
+import io.fabric8.kubernetes.client.KubernetesClient;
+import io.fabric8.kubernetes.client.KubernetesClientException;
+import io.fabric8.kubernetes.client.server.mock.EnableKubernetesMockClient;
+import io.fabric8.kubernetes.client.server.mock.KubernetesMockServer;
 
 @EnableKubernetesMockClient(https = true, crud = true)
 public class KubernetesTCPRemoteCommitProviderTest {
@@ -57,8 +58,7 @@ public class KubernetesTCPRemoteCommitProviderTest {
     private static final int REFRESH_MILLIS = 100;
 
     private static List<String> getAddresses(final KubernetesTCPRemoteCommitProvider rcp)
-            throws NoSuchFieldException, IllegalArgumentException, IllegalAccessException
-    {
+            throws NoSuchFieldException, IllegalArgumentException, IllegalAccessException {
         Field _addresses = TCPRemoteCommitProvider.class.getDeclaredField("_addresses");
         _addresses.setAccessible(true);
         // copy original list to avoid ConcurrentModificationException
@@ -95,46 +95,60 @@ public class KubernetesTCPRemoteCommitProviderTest {
         condition.setType("Ready");
         condition.setStatus("True");
 
-        pod1 = new PodBuilder().
-                withNewMetadata().
-                withName("pod1").
-                addToLabels(LABEL, "value1").
-                endMetadata().
-                withStatus(new PodStatusBuilder().withPodIP("1.1.1.1").withConditions(condition).build()).
-                build();
+        pod1 = new PodBuilder()
+                .withNewMetadata()
+                .withName("pod1")
+                .addToLabels(LABEL, "value1")
+                .endMetadata()
+                .withStatus(new PodStatusBuilder()
+                        .withPodIP("1.1.1.1")
+                        .withConditions(condition)
+                        .build())
+                .build();
         client.pods().inNamespace(NAMESPACE).resource(pod1).create();
 
-        pod2 = new PodBuilder().
-                withNewMetadata().
-                withName("pod2").
-                addToLabels(LABEL, "value2").
-                endMetadata().
-                withStatus(new PodStatusBuilder().withPodIP("2.2.2.2").withConditions(condition).build()).
-                build();
+        pod2 = new PodBuilder()
+                .withNewMetadata()
+                .withName("pod2")
+                .addToLabels(LABEL, "value2")
+                .endMetadata()
+                .withStatus(new PodStatusBuilder()
+                        .withPodIP("2.2.2.2")
+                        .withConditions(condition)
+                        .build())
+                .build();
         client.pods().inNamespace(NAMESPACE).resource(pod2).create();
 
-        pod3 = new PodBuilder().
-                withNewMetadata().
-                withName("pod3").
-                endMetadata().
-                withStatus(new PodStatusBuilder().withPodIP("3.3.3.3").withConditions(condition).build()).
-                build();
+        pod3 = new PodBuilder()
+                .withNewMetadata()
+                .withName("pod3")
+                .endMetadata()
+                .withStatus(new PodStatusBuilder()
+                        .withPodIP("3.3.3.3")
+                        .withConditions(condition)
+                        .build())
+                .build();
         client.pods().inNamespace("ns2").resource(pod3).create();
 
-        pod4 = new PodBuilder().
-                withNewMetadata().
-                withName("pod4").
-                addToLabels("other", "value1").
-                endMetadata().
-                withStatus(new PodStatusBuilder().withPodIP("4.4.4.4").withConditions(condition).build()).
-                build();
+        pod4 = new PodBuilder()
+                .withNewMetadata()
+                .withName("pod4")
+                .addToLabels("other", "value1")
+                .endMetadata()
+                .withStatus(new PodStatusBuilder()
+                        .withPodIP("4.4.4.4")
+                        .withConditions(condition)
+                        .build())
+                .build();
         client.pods().inNamespace(NAMESPACE).resource(pod4).create();
 
         PodList podList = client.pods().inNamespace(NAMESPACE).withLabel(LABEL).list();
         assertNotNull(podList);
         assertEquals(2, podList.getItems().size());
-        assertTrue(podList.getItems().stream().anyMatch(pod -> "pod1".equals(pod.getMetadata().getName())));
-        assertTrue(podList.getItems().stream().anyMatch(pod -> "pod2".equals(pod.getMetadata().getName())));
+        assertTrue(podList.getItems().stream()
+                .anyMatch(pod -> "pod1".equals(pod.getMetadata().getName())));
+        assertTrue(podList.getItems().stream()
+                .anyMatch(pod -> "pod2".equals(pod.getMetadata().getName())));
     }
 
     @Test

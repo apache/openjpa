@@ -44,8 +44,7 @@ import org.apache.openjpa.lib.util.Localizer;
  * @author Pinaki Poddar
  * @since 0.4.1
  */
-public class FetchPlanImpl
-	implements FetchPlan {
+public class FetchPlanImpl implements FetchPlan {
 
     private static final Localizer _loc = Localizer.forPackage(FetchPlanImpl.class);
 
@@ -60,34 +59,41 @@ public class FetchPlanImpl
     /**
      * Structure holds one or more converters for a user-specified hint value.
      */
-    protected static Map<String,HintValueConverter[]> _hints = new HashMap<>();
+    protected static Map<String, HintValueConverter[]> _hints = new HashMap<>();
 
     /**
      * Statically registers supported hint keys with their ranking and converters.
      */
     static {
-        registerHint(new String[]{"openjpa.FetchPlan.ExtendedPathLookup"},
-                new HintValueConverter.StringToBoolean());
-        registerHint(new String[]{"openjpa.FetchBatchSize", "openjpa.FetchPlan.FetchBatchSize"},
+        registerHint(new String[] {"openjpa.FetchPlan.ExtendedPathLookup"}, new HintValueConverter.StringToBoolean());
+        registerHint(
+                new String[] {"openjpa.FetchBatchSize", "openjpa.FetchPlan.FetchBatchSize"},
                 new HintValueConverter.StringToInteger());
-        registerHint(new String[]{"openjpa.MaxFetchDepth", "openjpa.FetchPlan.MaxFetchDepth"},
+        registerHint(
+                new String[] {"openjpa.MaxFetchDepth", "openjpa.FetchPlan.MaxFetchDepth"},
                 new HintValueConverter.StringToInteger());
-        registerHint(new String[]{"openjpa.LockTimeout", "openjpa.FetchPlan.LockTimeout",
-                "jakarta.persistence.lock.timeout"}, new HintValueConverter.StringToInteger());
-        registerHint(new String[]{"openjpa.QueryTimeout", "openjpa.FetchPlan.QueryTimeout",
-                "jakarta.persistence.query.timeout"}, new HintValueConverter.StringToInteger());
-        registerHint(new String[]{"openjpa.FlushBeforeQueries", "openjpa.FetchPlan.FlushBeforeQueries"},
-                new HintValueConverter.StringToInteger(
-                   new String[] {"0", "1", "2"},
-                   new int[]{QueryFlushModes.FLUSH_TRUE, QueryFlushModes.FLUSH_FALSE,
-                           QueryFlushModes.FLUSH_WITH_CONNECTION}));
-        registerHint(new String[]{"openjpa.ReadLockMode", "openjpa.FetchPlan.ReadLockMode"},
-                new MixedLockLevelsHelper());
-        registerHint(new String[]{"openjpa.ReadLockLevel", "openjpa.FetchPlan.ReadLockLevel"},
-                new MixedLockLevelsHelper());
-        registerHint(new String[]{"openjpa.WriteLockMode", "openjpa.FetchPlan.WriteLockMode"},
-                new MixedLockLevelsHelper());
-        registerHint(new String[]{"openjpa.WriteLockLevel", "openjpa.FetchPlan.WriteLockLevel"},
+        registerHint(
+                new String[] {"openjpa.LockTimeout", "openjpa.FetchPlan.LockTimeout", "jakarta.persistence.lock.timeout"
+                },
+                new HintValueConverter.StringToInteger());
+        registerHint(
+                new String[] {
+                    "openjpa.QueryTimeout", "openjpa.FetchPlan.QueryTimeout", "jakarta.persistence.query.timeout"
+                },
+                new HintValueConverter.StringToInteger());
+        registerHint(
+                new String[] {"openjpa.FlushBeforeQueries", "openjpa.FetchPlan.FlushBeforeQueries"},
+                new HintValueConverter.StringToInteger(new String[] {"0", "1", "2"}, new int[] {
+                    QueryFlushModes.FLUSH_TRUE, QueryFlushModes.FLUSH_FALSE, QueryFlushModes.FLUSH_WITH_CONNECTION
+                }));
+        registerHint(
+                new String[] {"openjpa.ReadLockMode", "openjpa.FetchPlan.ReadLockMode"}, new MixedLockLevelsHelper());
+        registerHint(
+                new String[] {"openjpa.ReadLockLevel", "openjpa.FetchPlan.ReadLockLevel"}, new MixedLockLevelsHelper());
+        registerHint(
+                new String[] {"openjpa.WriteLockMode", "openjpa.FetchPlan.WriteLockMode"}, new MixedLockLevelsHelper());
+        registerHint(
+                new String[] {"openjpa.WriteLockLevel", "openjpa.FetchPlan.WriteLockLevel"},
                 new MixedLockLevelsHelper());
     }
 
@@ -104,9 +110,9 @@ public class FetchPlanImpl
             _hints.put(key, converters);
         }
         if (keys.length > 1) {
-            for (int i = 0; i < keys.length-1; i++) {
-                List<String> list = new ArrayList<>(keys.length-i-1);
-                for (int j = i+1; j < keys.length; j++) {
+            for (int i = 0; i < keys.length - 1; i++) {
+                List<String> list = new ArrayList<>(keys.length - i - 1);
+                for (int j = i + 1; j < keys.length; j++) {
                     list.add(keys[j]);
                 }
                 _precedence.put(keys[i], list);
@@ -320,8 +326,9 @@ public class FetchPlanImpl
     }
 
     private static Collection toFieldNames(Class cls, Collection fields) {
-        if (fields.isEmpty())
+        if (fields.isEmpty()) {
             return fields;
+        }
         Collection names = new ArrayList(fields);
         for (Object field : fields) {
             names.add(toFieldName(cls, (String) field));
@@ -420,13 +427,15 @@ public class FetchPlanImpl
      */
     @Override
     public void setHint(String key, Object value) {
-        if (!isRecognizedHint(key))
+        if (!isRecognizedHint(key)) {
             return;
+        }
         if (_precedence.containsKey(key)) {
             List<String> higherKeys = _precedence.get(key);
             for (String higherKey : higherKeys) {
-                if (_fetch.isHintSet(higherKey))
+                if (_fetch.isHintSet(higherKey)) {
                     return;
+                }
             }
         }
         Object newValue = convertHintValue(key, value);
@@ -437,7 +446,7 @@ public class FetchPlanImpl
         if (hints == null || hints.isEmpty()) {
             return;
         }
-        for (Map.Entry<String,Object> hint : hints.entrySet()) {
+        for (Map.Entry<String, Object> hint : hints.entrySet()) {
             setHint(hint.getKey(), hint.getValue());
         }
     }
@@ -449,17 +458,20 @@ public class FetchPlanImpl
 
     @Override
     public int hashCode() {
-        return ((_fetch == null) ? 0  : _fetch.hashCode());
+        return ((_fetch == null) ? 0 : _fetch.hashCode());
     }
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_fetch == null)
-        	return false;
+        }
+        if (_fetch == null) {
+            return false;
+        }
 
         return _fetch.equals(((FetchPlanImpl) other)._fetch);
     }
@@ -487,11 +499,13 @@ public class FetchPlanImpl
     }
 
     Object convertHintValue(String key, Object value) {
-        if (value == null)
+        if (value == null) {
             return null;
+        }
         HintValueConverter[] converters = _hints.get(key);
-        if (converters == null)
+        if (converters == null) {
             return value;
+        }
         for (HintValueConverter converter : converters) {
             if (converter.canConvert(value.getClass())) {
                 return converter.convert(value);
@@ -501,19 +515,23 @@ public class FetchPlanImpl
     }
 
     boolean isRecognizedHint(String key) {
-        if (key == null)
+        if (key == null) {
             return false;
-        if (_hints.containsKey(key))
+        }
+        if (_hints.containsKey(key)) {
             return true;
+        }
         return key.startsWith("openjpa.");
     }
 
     boolean intersects(Collection<String> keys, Collection<String> b) {
-        if (keys == null || keys.isEmpty() || b == null || b.isEmpty())
+        if (keys == null || keys.isEmpty() || b == null || b.isEmpty()) {
             return false;
+        }
         for (String key : keys) {
-            if (b.contains(key))
+            if (b.contains(key)) {
                 return true;
+            }
         }
         return false;
     }

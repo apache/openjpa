@@ -39,14 +39,11 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class ClassNameDiscriminatorStrategy
-    extends InValueDiscriminatorStrategy {
+public class ClassNameDiscriminatorStrategy extends InValueDiscriminatorStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassNameDiscriminatorStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassNameDiscriminatorStrategy.class);
 
     public static final String ALIAS = "class-name";
 
@@ -66,15 +63,13 @@ public class ClassNameDiscriminatorStrategy
     }
 
     @Override
-    protected Class getClass(Object val, JDBCStore store)
-        throws ClassNotFoundException {
+    protected Class getClass(Object val, JDBCStore store) throws ClassNotFoundException {
         ClassLoader loader = getClassLoader(store);
         return Class.forName((String) val, true, loader);
     }
 
     @Override
-    public void loadSubclasses(JDBCStore store)
-        throws SQLException, ClassNotFoundException {
+    public void loadSubclasses(JDBCStore store) throws SQLException, ClassNotFoundException {
         if (isFinal) {
             disc.setSubclassesLoaded(true);
             return;
@@ -83,13 +78,23 @@ public class ClassNameDiscriminatorStrategy
         Column col = disc.getColumns()[0];
         DBDictionary dict = store.getDBDictionary();
         JDBCFetchConfiguration fetch = store.getFetchConfiguration();
-        SQLBuffer select = dict.toSelect(new SQLBuffer(dict).append(col),
-            fetch, new SQLBuffer(dict).append(col.getTable()), null, null,
-            null, null, true, false, 0, Long.MAX_VALUE);
+        SQLBuffer select = dict.toSelect(
+                new SQLBuffer(dict).append(col),
+                fetch,
+                new SQLBuffer(dict).append(col.getTable()),
+                null,
+                null,
+                null,
+                null,
+                true,
+                false,
+                0,
+                Long.MAX_VALUE);
 
         Log log = disc.getMappingRepository().getLog();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("load-subs", col.getTable().getFullName()));
+        }
 
         ClassLoader loader = getClassLoader(store);
         Connection conn = store.getConnection();
@@ -102,23 +107,26 @@ public class ClassNameDiscriminatorStrategy
             String className;
             while (rs.next()) {
                 className = dict.getString(rs, 1);
-                if (StringUtil.isEmpty(className))
-                    throw new ClassNotFoundException(_loc.get("no-class-name",
-                        disc.getClassMapping(), col).getMessage());
+                if (StringUtil.isEmpty(className)) {
+                    throw new ClassNotFoundException(_loc.get("no-class-name", disc.getClassMapping(), col)
+                            .getMessage());
+                }
                 Class.forName(className, true, loader);
             }
             disc.setSubclassesLoaded(true);
         } finally {
-            if (rs != null)
+            if (rs != null) {
                 try {
                     rs.close();
                 } catch (SQLException se) {
                 }
-            if (stmnt != null)
+            }
+            if (stmnt != null) {
                 try {
                     stmnt.close();
                 } catch (SQLException se) {
                 }
+            }
             try {
                 conn.close();
             } catch (SQLException se) {
@@ -130,8 +138,10 @@ public class ClassNameDiscriminatorStrategy
      * Return the class loader to use for loading class names.
      */
     private ClassLoader getClassLoader(JDBCStore store) {
-        return store.getConfiguration().getClassResolverInstance().
-            getClassLoader(disc.getClassMapping().getDescribedType(),
-                store.getContext().getClassLoader());
+        return store.getConfiguration()
+                .getClassResolverInstance()
+                .getClassLoader(
+                        disc.getClassMapping().getDescribedType(),
+                        store.getContext().getClassLoader());
     }
 }

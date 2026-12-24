@@ -22,14 +22,15 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+
 @Entity
-@Table(name="COUNTRY1")
+@Table(name = "COUNTRY1")
 public class Country {
     @Id
-    @Column(name="COUNTRY_ID")
+    @Column(name = "COUNTRY_ID")
     private long id;
 
-    @Column(name="NAME")
+    @Column(name = "NAME")
     private String name;
 
     public Country() {
@@ -54,4 +55,3 @@ public class Country {
         this.name = name;
     }
 }
-

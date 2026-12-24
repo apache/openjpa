@@ -33,21 +33,20 @@ import jakarta.persistence.OneToMany;
 public class Employee4 {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", insertable = false, updatable = false,
-            nullable = false)
-	private long id;
+    @Column(name = "id", insertable = false, updatable = false, nullable = false)
+    private long id;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "parent")
-	private List<Dependent4> children = new ArrayList<>();
+    private List<Dependent4> children = new ArrayList<>();
 
     private int age;
 
     public int getAge() {
-    	return age;
+        return age;
     }
 
     public void setAge(int age) {
-    	this.age = age;
+        this.age = age;
     }
 
     public long getId() {

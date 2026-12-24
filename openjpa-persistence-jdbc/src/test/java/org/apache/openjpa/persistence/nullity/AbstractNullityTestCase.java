@@ -30,14 +30,12 @@ public abstract class AbstractNullityTestCase extends SingleEMFTestCase {
     /**
      * Asserts that the given instance can not be committed.
      */
-    void assertCommitFails(Object pc, boolean isNew,
-        Class<? extends Exception> expected) {
+    void assertCommitFails(Object pc, boolean isNew, Class<? extends Exception> expected) {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         if (isNew) {
             em.persist(pc);
-        }
-        else {
+        } else {
             em.merge(pc);
         }
         try {
@@ -53,10 +51,11 @@ public abstract class AbstractNullityTestCase extends SingleEMFTestCase {
     void assertCommitSucceeds(Object pc, boolean isNew) {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        if (isNew)
+        if (isNew) {
             em.persist(pc);
-        else
+        } else {
             em.merge(pc);
+        }
 
         em.getTransaction().commit();
     }

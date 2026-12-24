@@ -35,8 +35,7 @@ public class BigIntegerEntity {
 
     private BigInteger amount;
 
-    public BigIntegerEntity() {
-    }
+    public BigIntegerEntity() {}
 
     public BigIntegerEntity(BigInteger id, BigInteger amount) {
         this.id = id;

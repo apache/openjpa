@@ -40,14 +40,13 @@ import org.apache.openjpa.persistence.jdbc.common.apps.StateImagePC3;
 import org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase;
 import org.junit.jupiter.api.Test;
 
-
 public class TestStateImage extends TestSQLListenerTestCase {
     private Object _oid = null;
 
     @Override
     public void setUpTestCase() {
-       deleteAll(StateImagePC2.class);
-       deleteAll(StateImagePC3.class);
+        deleteAll(StateImagePC2.class);
+        deleteAll(StateImagePC3.class);
 
         StateImagePC2 pc = new StateImagePC2();
         pc.setStringField("string1");
@@ -57,7 +56,7 @@ public class TestStateImage extends TestSQLListenerTestCase {
         pc2.setIntField(2);
         pc.setStateImage(pc2);
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         pm.getTransaction().begin();
         pm.persist(pc);
         _oid = pm.getObjectId(pc);
@@ -116,7 +115,7 @@ public class TestStateImage extends TestSQLListenerTestCase {
         pm1.close();
         pm2.close();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         StateImagePC2 pc = (StateImagePC2) pm.getObjectId(_oid);
         assertNull(pc.getStateImage());
         assertEquals(7, pc.getIntField());
@@ -159,20 +158,18 @@ public class TestStateImage extends TestSQLListenerTestCase {
 
         // have to load via query or extent where we're selecting the vertical
         // field in the initial SELECT
-        OpenJPAQuery q1 = (OpenJPAQuery) pm1.createNativeQuery("",StateImagePC2.class);
-        //FIXME  jthomas
-        //q1.setOrdering("intField ascending");
-        StateImagePC2 pc1 =
-            (StateImagePC2) ((Collection) q1.getCandidateCollection()).
-            iterator().next();
+        OpenJPAQuery q1 = (OpenJPAQuery) pm1.createNativeQuery("", StateImagePC2.class);
+        // FIXME  jthomas
+        // q1.setOrdering("intField ascending");
+        StateImagePC2 pc1 = (StateImagePC2)
+                ((Collection) q1.getCandidateCollection()).iterator().next();
         q1.closeAll();
 
-        OpenJPAQuery q2 = (OpenJPAQuery) pm2.createNativeQuery("",StateImagePC2.class);
-        //FIXME jthomas
-        //q2.setOrdering("intField ascending");
-        StateImagePC2 pc2 =
-            (StateImagePC2) ((Collection) q2.getCandidateCollection()).
-            iterator().next();
+        OpenJPAQuery q2 = (OpenJPAQuery) pm2.createNativeQuery("", StateImagePC2.class);
+        // FIXME jthomas
+        // q2.setOrdering("intField ascending");
+        StateImagePC2 pc2 = (StateImagePC2)
+                ((Collection) q2.getCandidateCollection()).iterator().next();
         q2.closeAll();
 
         pm1.getTransaction().begin();
@@ -196,7 +193,7 @@ public class TestStateImage extends TestSQLListenerTestCase {
         pm1.close();
         pm2.close();
 
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         StateImagePC2 pc = (StateImagePC2) pm.getObjectId(_oid);
         assertNull(pc.getStateImage());
         assertEquals("changed2", pc.getStringField());
@@ -204,8 +201,7 @@ public class TestStateImage extends TestSQLListenerTestCase {
     }
 
     @Test
-    void lockGroup()
-        throws Exception {
+    void lockGroup() throws Exception {
         OpenJPAEntityManager pm = getEm(true, true);
         pm.getTransaction().begin();
         StateImagePC3 pc = new StateImagePC3();
@@ -225,10 +221,11 @@ public class TestStateImage extends TestSQLListenerTestCase {
 
     public static void main(String[] args) {
 
-        //FIXME
-        //main(TestStateImage.class);
+        // FIXME
+        // main(TestStateImage.class);
     }
-    private OpenJPAEntityManager getEm(boolean optimistic,boolean retainValues){
+
+    private OpenJPAEntityManager getEm(boolean optimistic, boolean retainValues) {
         OpenJPAEntityManager em = currentEntityManager();
         em.setNontransactionalRead(true);
         em.setRetainState(retainValues);

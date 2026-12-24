@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class KeyExpression extends OperatorPath {
-	
+
     private static final long serialVersionUID = 1L;
 
     public KeyExpression(AbstractDomainObject expr) {
-		super(expr, PathOperator.KEY);
-	}
+        super(expr, PathOperator.KEY);
+    }
 }

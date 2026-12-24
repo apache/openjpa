@@ -37,8 +37,12 @@ class TestCollectionFetchJoinWithManagedEntitiesCompat extends SingleEMFTestCase
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES, FetchJoinDepartment.class, FetchJoinEmployee.class,
-            "openjpa.Compatibility", "FetchJoinRootOnce=false");
+        setUp(
+                CLEAR_TABLES,
+                FetchJoinDepartment.class,
+                FetchJoinEmployee.class,
+                "openjpa.Compatibility",
+                "FetchJoinRootOnce=false");
     }
 
     @Test
@@ -50,7 +54,8 @@ class TestCollectionFetchJoinWithManagedEntitiesCompat extends SingleEMFTestCase
             em.persist(new FetchJoinEmployee(11, "Frechette", department));
             em.persist(new FetchJoinEmployee(12, "McGowan", department));
             em.getTransaction().commit();
-            List<FetchJoinDepartment> result = em.createQuery("""
+            List<FetchJoinDepartment> result =
+                    em.createQuery("""
                 SELECT d FROM FetchJoinDepartment d LEFT JOIN FETCH d.employeesByLastName
                 WHERE d.id = 1""", FetchJoinDepartment.class).getResultList();
             assertEquals(List.of(department, department), result);

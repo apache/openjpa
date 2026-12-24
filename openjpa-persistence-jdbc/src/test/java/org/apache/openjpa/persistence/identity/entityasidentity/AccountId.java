@@ -27,9 +27,7 @@ public class AccountId implements java.io.Serializable {
 
     private Integer hashcode = null;
 
-    public AccountId() {
-
-    }
+    public AccountId() {}
 
     public Integer getAccountId() {
         return accountId;
@@ -38,7 +36,6 @@ public class AccountId implements java.io.Serializable {
     public void setAccountId(Integer accountId) {
         this.accountId = accountId;
     }
-
 
     public Integer getGroupId() {
         return groupId;
@@ -64,9 +61,9 @@ public class AccountId implements java.io.Serializable {
 
         if (o instanceof AccountId) {
             AccountId oId = (AccountId) o;
-            if (    oId.accountId.equals(this.accountId) &&
-                    oId.accountHolder.equals(this.accountHolder) &&
-                    oId.groupId.equals(this.groupId)) {
+            if (oId.accountId.equals(this.accountId)
+                    && oId.accountHolder.equals(this.accountHolder)
+                    && oId.groupId.equals(this.groupId)) {
                 return true;
             }
         }
@@ -82,5 +79,4 @@ public class AccountId implements java.io.Serializable {
         }
         return hashcode;
     }
-
 }

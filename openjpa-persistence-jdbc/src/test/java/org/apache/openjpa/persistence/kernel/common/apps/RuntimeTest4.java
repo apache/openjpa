@@ -27,12 +27,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="RuntimeTest4k")
+@Table(name = "RuntimeTest4k")
 public class RuntimeTest4 {
 
     private String name;
 
-    @OneToMany(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private Collection<RuntimeTest5> runtimeTest5s = new ArrayList();
 
     protected RuntimeTest4() {

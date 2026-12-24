@@ -33,10 +33,8 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Marc Prud'hommeaux
  */
-class CurrentDate
-    extends Const {
+class CurrentDate extends Const {
 
-    
     private static final long serialVersionUID = 1L;
     private final Class<? extends Date> _type;
 
@@ -50,8 +48,7 @@ class CurrentDate
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
     public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {

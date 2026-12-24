@@ -54,72 +54,63 @@ public class SQLExceptions {
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(SQLException se,
-        DBDictionary dict) {
+    public static OpenJPAException getStore(SQLException se, DBDictionary dict) {
         return getStore(se.getMessage(), se, dict);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(SQLException se,
-        DBDictionary dict, int level) {
+    public static OpenJPAException getStore(SQLException se, DBDictionary dict, int level) {
         return getStore(se.getMessage(), se, dict, level);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(SQLException se, Object failed,
-        DBDictionary dict) {
+    public static OpenJPAException getStore(SQLException se, Object failed, DBDictionary dict) {
         return getStore(se.getMessage(), se, failed, dict, -1);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(SQLException se, Object failed,
-        DBDictionary dict, int level) {
+    public static OpenJPAException getStore(SQLException se, Object failed, DBDictionary dict, int level) {
         return getStore(se.getMessage(), se, failed, dict, level);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(Message msg, SQLException se,
-        DBDictionary dict) {
+    public static OpenJPAException getStore(Message msg, SQLException se, DBDictionary dict) {
         return getStore(msg.getMessage(), se, null, dict, -1);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(Message msg, SQLException se,
-        DBDictionary dict, int level) {
+    public static OpenJPAException getStore(Message msg, SQLException se, DBDictionary dict, int level) {
         return getStore(msg.getMessage(), se, null, dict, level);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(String msg, SQLException se,
-        DBDictionary dict) {
+    public static OpenJPAException getStore(String msg, SQLException se, DBDictionary dict) {
         return getStore(msg, se, null, dict, -1);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(String msg, SQLException se,
-        DBDictionary dict, int level) {
+    public static OpenJPAException getStore(String msg, SQLException se, DBDictionary dict, int level) {
         return getStore(msg, se, null, dict, level);
     }
 
     /**
      * Convert the specified exception into a {@link StoreException}.
      */
-    public static OpenJPAException getStore(String msg, SQLException se,
-        Object failed, DBDictionary dict) {
+    public static OpenJPAException getStore(String msg, SQLException se, Object failed, DBDictionary dict) {
         return getStore(msg, se, failed, dict, -1);
     }
 
@@ -127,11 +118,13 @@ public class SQLExceptions {
      * Convert the specified exception into a {@link StoreException}.
      */
     public static OpenJPAException getStore(String msg, SQLException se, Object failed, DBDictionary dict, int level) {
-        if (msg == null)
+        if (msg == null) {
             msg = se.getClass().getName();
+        }
         SQLException[] ses = getSQLExceptions(se);
-        OpenJPAException storeEx = (dict == null) ? new StoreException(msg).setFailedObject(failed)
-                .setNestedThrowables(ses) : dict.newStoreException(msg, ses, failed);
+        OpenJPAException storeEx = (dict == null)
+                ? new StoreException(msg).setFailedObject(failed).setNestedThrowables(ses)
+                : dict.newStoreException(msg, ses, failed);
         if (level != -1 && storeEx.getSubtype() == StoreException.LOCK) {
             LockException lockEx = (LockException) storeEx;
             lockEx.setLockLevel(level);
@@ -144,8 +137,9 @@ public class SQLExceptions {
      * exception.
      */
     private static SQLException[] getSQLExceptions(SQLException se) {
-        if (se == null)
+        if (se == null) {
             return EMPTY_EXCEPS;
+        }
 
         List<SQLException> errs = new LinkedList<>();
         while (se != null && !errs.contains(se)) {

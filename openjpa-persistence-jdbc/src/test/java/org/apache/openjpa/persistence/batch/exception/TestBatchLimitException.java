@@ -29,7 +29,6 @@ import jakarta.persistence.EntityManagerFactory;
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.MariaDBDictionary;
-import org.apache.openjpa.jdbc.sql.MySQLDictionary;
 import org.apache.openjpa.jdbc.sql.OracleDictionary;
 import org.apache.openjpa.jdbc.sql.PostgresDictionary;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
@@ -38,12 +37,12 @@ import org.apache.openjpa.util.ExceptionInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-//This test was created for OPENJPA-1550.  In this issue the user was
-//not able to get the 'failed object' (the object causing the failure) when
-//batch limit was -1 or a value greater than 1.  Also, they found that the
-//'params' listed in the prepared statement were missing.  This test will set
-//various batch limits and verify that with the fix to 1550, the correct
-//'failed object' and prepared statement is returned.
+// This test was created for OPENJPA-1550.  In this issue the user was
+// not able to get the 'failed object' (the object causing the failure) when
+// batch limit was -1 or a value greater than 1.  Also, they found that the
+// 'params' listed in the prepared statement were missing.  This test will set
+// various batch limits and verify that with the fix to 1550, the correct
+// 'failed object' and prepared statement is returned.
 public class TestBatchLimitException extends AbstractPersistenceTestCase {
 
     static Ent1 expectedFailedObject;
@@ -59,18 +58,19 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
     static boolean isMariaDB = false;
 
     final String expectedFailureMsg =
-        "INSERT INTO Ent1 (pk, name) VALUES (?, ?) [params=(int) 200, (String) twohundred]";
-    final String expectedFailureMsg18 =
-        "INSERT INTO Ent1 (pk, name) VALUES (?, ?) [params=(int) 18, (String) name18]";
+            "INSERT INTO Ent1 (pk, name) VALUES (?, ?) [params=(int) 200, (String) twohundred]";
+    final String expectedFailureMsg18 = "INSERT INTO Ent1 (pk, name) VALUES (?, ?) [params=(int) 18, (String) name18]";
     String expectedFailureMsgOracle = expectedFailureMsg18;
 
     public EntityManagerFactory newEmf(String batchLimit) {
-        OpenJPAEntityManagerFactorySPI emf =
-            createEMF(Ent1.class,
+        OpenJPAEntityManagerFactorySPI emf = createEMF(
+                Ent1.class,
                 "openjpa.jdbc.SynchronizeMappings",
                 "buildSchema(ForeignKeys=true)",
-                "openjpa.jdbc.DBDictionary", batchLimit,
-                "openjpa.ConnectionFactoryProperties", "PrintParameters=true",
+                "openjpa.jdbc.DBDictionary",
+                batchLimit,
+                "openjpa.ConnectionFactoryProperties",
+                "PrintParameters=true",
                 CLEAR_TABLES);
 
         assertNotNull(emf, "Unable to create EntityManagerFactory");
@@ -123,8 +123,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             fail("Should have thrown exception because of the duplicate key");
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
             }
@@ -158,8 +157,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             em2.getTransaction().commit();
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
             }
@@ -207,8 +205,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             em2.getTransaction().commit();
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
             }
@@ -224,8 +221,8 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
     // indexing into the batch containing the 'failed object' is correct.
     @Test
     void exceptionInThirdBatch() throws Throwable {
-        final int batchLimit=9;
-        EntityManagerFactory emf = newEmf("batchLimit="+batchLimit);
+        final int batchLimit = 9;
+        EntityManagerFactory emf = newEmf("batchLimit=" + batchLimit);
         EntityManager em = emf.createEntityManager();
 
         em.getTransaction().begin();
@@ -240,22 +237,22 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
 
         // Persist 21 objects/rows....as such we will have two 'full'
         // batches (9*2=18) and 3 (21-18=3) objects/rows in the 3rd batch.
-        int i=0;
-        for (; i < 2*batchLimit; i++) {
+        int i = 0;
+        for (; i < 2 * batchLimit; i++) {
             em2.persist(new Ent1(i, "name" + i));
         }
 
         // manually create third batch, due to how Oracle returns all statements in the batch
         expectedFailedObjectOracle = new Ent1(i, "name" + i++);
         expectedFailureMsgOracle = expectedFailureMsg18;
-        em2.persist(expectedFailedObjectOracle);    // 18
-        em2.persist(new Ent1(i, "name" + i++));     // 19
-        em2.persist(new Ent1(i, "name" + i++));     // 20
-        em2.persist(new Ent1(i, "name" + i++));     // 21
+        em2.persist(expectedFailedObjectOracle); // 18
+        em2.persist(new Ent1(i, "name" + i++)); // 19
+        em2.persist(new Ent1(i, "name" + i++)); // 20
+        em2.persist(new Ent1(i, "name" + i++)); // 21
         // Put the duplicate row in the 3rd batch.
         em2.persist(new Ent1(200, "twohundred"));
         // Put a few more objects into the batch.
-        for (i = 22; i < 4*batchLimit; i++) {
+        for (i = 22; i < 4 * batchLimit; i++) {
             em2.persist(new Ent1(i, "name" + i));
         }
 
@@ -263,8 +260,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             em2.getTransaction().commit();
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
             }
@@ -279,7 +275,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
     // some way 're-used' between the two commits as far as the indexes go.
     @Test
     void secondExceptionHasRightIndex() throws Throwable {
-        final int batchLimit=9;
+        final int batchLimit = 9;
 
         exceptionInThirdBatch();
 
@@ -288,7 +284,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
 
         em.getTransaction().begin();
 
-        for (int i = 4*batchLimit; i < 5*batchLimit; i++) {
+        for (int i = 4 * batchLimit; i < 5 * batchLimit; i++) {
             em.persist(new Ent1(i, "name" + i));
         }
 
@@ -297,7 +293,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
         expectedFailureMsgOracle = expectedFailureMsg;
         em.persist(expectedFailedObjectOracle);
 
-        for (int i = 5*batchLimit; i < 7*batchLimit; i++) {
+        for (int i = 5 * batchLimit; i < 7 * batchLimit; i++) {
             em.persist(new Ent1(i, "name" + i));
         }
 
@@ -305,8 +301,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             em.getTransaction().commit();
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
@@ -349,8 +344,7 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             em2.getTransaction().commit();
         } catch (Throwable excp) {
             verifyExDetails(excp);
-        }
-        finally {
+        } finally {
             if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
             }
@@ -381,13 +375,13 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
             } else if (isOracle || isMariaDB) {
                 // Oracle 18 and MariaDB 11.8 both vary between per-row and
                 // first-row-of-batch reporting across versions, so accept either.
-                assertTrue(failedObject.equals(expectedFailedObject) || failedObject.equals(expectedFailedObjectOracle));
+                assertTrue(
+                        failedObject.equals(expectedFailedObject) || failedObject.equals(expectedFailedObjectOracle));
             } else {
                 // special case, as Postgres returns all statements in the batch
                 assertEquals(expectedFailedObjectOracle, failedObject);
             }
-        }
-        else {
+        } else {
             throw excp;
         }
     }
@@ -395,17 +389,18 @@ public class TestBatchLimitException extends AbstractPersistenceTestCase {
     public void verifyExMsg(String msg) {
         assertNotNull(msg, "Exception message was null.");
         if (!isOracle && !isPostgres && !isMariaDB) {
-            assertTrue(msg.contains(expectedFailureMsg),
-                "Did not see expected text in message. Expected <" + expectedFailureMsg + "> but was " + msg);
+            assertTrue(
+                    msg.contains(expectedFailureMsg),
+                    "Did not see expected text in message. Expected <" + expectedFailureMsg + "> but was " + msg);
         } else if (isOracle || isMariaDB) {
             // Oracle 18 and MariaDB 11.8 both vary between per-row and
             // first-row-of-batch reporting across versions, so accept either.
             assertTrue(msg.contains(expectedFailureMsg) || msg.contains(expectedFailureMsgOracle));
         } else {
             // special case, as Postgres returns all statements in the batch
-            assertTrue(msg.contains(expectedFailureMsgOracle),
-                "Did not see expected text in message. Expected <" + expectedFailureMsgOracle + "> but was " + msg);
+            assertTrue(
+                    msg.contains(expectedFailureMsgOracle),
+                    "Did not see expected text in message. Expected <" + expectedFailureMsgOracle + "> but was " + msg);
         }
     }
 }
-

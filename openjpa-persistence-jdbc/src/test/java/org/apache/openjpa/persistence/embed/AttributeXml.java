@@ -19,26 +19,25 @@
 package org.apache.openjpa.persistence.embed;
 
 public class AttributeXml {
-	private String name;
+    private String name;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String id) {
-		this.name = id;
-	}
+    public void setName(String id) {
+        this.name = id;
+    }
 
-	private String value;
+    private String value;
 
-	public String getValue() {
-		return value;
-	}
+    public String getValue() {
+        return value;
+    }
 
-	public void setValue(String value) {
-		this.value = value;
-	}
+    public void setValue(String value) {
+        this.value = value;
+    }
 
-	public AttributeXml() {
-	}
+    public AttributeXml() {}
 }

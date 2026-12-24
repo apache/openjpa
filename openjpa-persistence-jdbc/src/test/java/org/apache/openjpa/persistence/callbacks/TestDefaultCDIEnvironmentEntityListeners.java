@@ -22,30 +22,30 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openwebbeans.junit5.Cdi;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-
 @Cdi(disableDiscovery = true, classes = CDIBean.class)
 public class TestDefaultCDIEnvironmentEntityListeners extends SingleEMFTestCase {
-	
-	@Inject
-	private CDIBean bean;
+
+    @Inject
+    private CDIBean bean;
 
     @BeforeEach
     public void setUp() {
         setUp(CLEAR_TABLES);
         CDIBean.reset();
     }
-    
+
     @AfterEach
     public void after() {
-    	CDIBean.reset();
+        CDIBean.reset();
     }
 
     @Override
@@ -55,18 +55,17 @@ public class TestDefaultCDIEnvironmentEntityListeners extends SingleEMFTestCase 
 
     @Test
     void cacheableAndNonCacheableEntityListeners() {
-    	// CDI is avaiable
-    	assertNotNull(bean);
-        try (EntityManager em = emf.createEntityManager()){
+        // CDI is avaiable
+        assertNotNull(bean);
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity entity = new CDIListenedEntity();
             assertNull(entity.getId());
-            
+
             em.persist(entity);
             assertEquals(0, CDIBean.getCount());
             assertNull(entity.getValue());
             em.getTransaction().commit();
         }
     }
-    
 }

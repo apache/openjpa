@@ -80,4 +80,3 @@ class PNonTransDirtyState extends PCState {
         return "Persistent-Notransactional-Dirty";
     }
 }
-

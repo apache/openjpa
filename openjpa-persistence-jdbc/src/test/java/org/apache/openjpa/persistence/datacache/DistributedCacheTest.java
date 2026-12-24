@@ -61,22 +61,26 @@ public class DistributedCacheTest extends CacheTest {
 
     protected String[] getConfs(boolean confs1) {
         String fullProvider = provider;
-        String props = Configurations.getProperties
-            (System.getProperty("openjpa.RemoteCommitProvider"));
-        if (props == null || props.length() == 0)
+        String props = Configurations.getProperties(System.getProperty("openjpa.RemoteCommitProvider"));
+        if (props == null || props.isEmpty()) {
             props = Configurations.getProperties(provider);
-        else
+        } else {
             fullProvider = Configurations.getPlugin(provider, props);
-        if (props == null || props.length() == 0)
-            throw new IllegalStateException
-                ("must specify -Dopenjpa.RemoteCommitProvider=?");
+        }
+        if (props == null || props.isEmpty()) {
+            throw new IllegalStateException("must specify -Dopenjpa.RemoteCommitProvider=?");
+        }
 
-        return new String[]{
+        return new String[] {
             // use this property to differentiate factory
-            "openjpa.DataCache", cache + ", true(Name=" + confs1 + ")",
-            "openjpa.QueryCache", queryCache,
-            "openjpa.RemoteCommitProvider", fullProvider,
-            "openjpa.BrokerImpl", CacheTestBroker.class.getName(),
+            "openjpa.DataCache",
+            cache + ", true(Name=" + confs1 + ")",
+            "openjpa.QueryCache",
+            queryCache,
+            "openjpa.RemoteCommitProvider",
+            fullProvider,
+            "openjpa.BrokerImpl",
+            CacheTestBroker.class.getName(),
         };
     }
 }

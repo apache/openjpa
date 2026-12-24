@@ -40,8 +40,7 @@ public class SharedColDeptString {
 
     private long id;
     private String name;
-    private Map<SharedColOffices, SharedColEmpString> employees =
-        new HashMap<>();
+    private Map<SharedColOffices, SharedColEmpString> employees = new HashMap<>();
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
@@ -68,8 +67,7 @@ public class SharedColDeptString {
         return employees;
     }
 
-    public void setEmployees(
-            Map<SharedColOffices, SharedColEmpString> employees) {
+    public void setEmployees(Map<SharedColOffices, SharedColEmpString> employees) {
         this.employees = employees;
     }
 }

@@ -43,7 +43,7 @@ import org.apache.openjpa.util.Proxy;
  * add and remove operations to occur on an unloaded collection.  Operations
  * that require a load will trigger a load.
  */
-@SuppressWarnings({"rawtypes","unchecked"})
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, DelayedProxy {
     private transient OpenJPAStateManager sm;
     private transient int field;
@@ -58,8 +58,7 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
     private transient int _delayedField;
     private transient boolean _detached = false;
 
-    public DelayedTreeSetProxy() {
-    }
+    public DelayedTreeSetProxy() {}
 
     public DelayedTreeSetProxy(Comparator paramComparator) {
         super(paramComparator);
@@ -74,31 +73,30 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
     }
 
     @Override
-    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager, int paramInt)
-    {
-      // If clearing the owner of this proxy, store away what is necessary for
-      // delayed loading
-      if (sm != null && detaching(paramOpenJPAStateManager, paramInt)) {
-          _detached = true;
-          _delayedSm = sm;
-          _delayedField = field;
-      } else {
-          _detached = false;
-      }
+    public void setOwner(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
+        // If clearing the owner of this proxy, store away what is necessary for
+        // delayed loading
+        if (sm != null && detaching(paramOpenJPAStateManager, paramInt)) {
+            _detached = true;
+            _delayedSm = sm;
+            _delayedField = field;
+        } else {
+            _detached = false;
+        }
 
-      this.sm = paramOpenJPAStateManager;
-      if (sm != null && sm.getPersistenceCapable() != null) {
-          _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable().pcGetStateManager();
-      }
-      this.field = paramInt;
-      if (sm != null && sm.getContext() != null) {
-          _brokerFactory = sm.getContext().getBroker().getBrokerFactory();
-      }
+        this.sm = paramOpenJPAStateManager;
+        if (sm != null && sm.getPersistenceCapable() != null) {
+            _ownerSm = (OpenJPAStateManager) sm.getPersistenceCapable().pcGetStateManager();
+        }
+        this.field = paramInt;
+        if (sm != null && sm.getContext() != null) {
+            _brokerFactory = sm.getContext().getBroker().getBrokerFactory();
+        }
     }
 
     private boolean detaching(OpenJPAStateManager paramOpenJPAStateManager, int paramInt) {
-        if ((paramOpenJPAStateManager == null && paramInt == -1) ||
-            (paramOpenJPAStateManager != null && paramOpenJPAStateManager instanceof DetachedStateManager)) {
+        if ((paramOpenJPAStateManager == null && paramInt == -1)
+                || (paramOpenJPAStateManager != null && paramOpenJPAStateManager instanceof DetachedStateManager)) {
             return true;
         }
         return false;
@@ -138,15 +136,13 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
     }
 
     @Override
-    public ProxyCollection newInstance(Class paramClass,
-            Comparator paramComparator, boolean paramBoolean1,
-            boolean paramBoolean2) {
-        DelayedTreeSetProxy localproxy = new DelayedTreeSetProxy(
-                paramComparator);
+    public ProxyCollection newInstance(
+            Class paramClass, Comparator paramComparator, boolean paramBoolean1, boolean paramBoolean2) {
+        DelayedTreeSetProxy localproxy = new DelayedTreeSetProxy(paramComparator);
         localproxy.elementType = paramClass;
-        if (paramBoolean1)
-            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(
-                    localproxy, false, false, paramBoolean2);
+        if (paramBoolean1) {
+            localproxy.changeTracker = new DelayedCollectionChangeTrackerImpl(localproxy, false, false, paramBoolean2);
+        }
         return localproxy;
     }
 
@@ -162,7 +158,6 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
         localProxy.setOwner(null, 0);
         return localProxy;
     }
-
 
     protected Object writeReplace() throws ObjectStreamException {
         if (isDelayLoad()) {
@@ -211,12 +206,12 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
 
     @Override
     public Broker getBroker() {
-      if (_broker == null || _broker.isClosed()) {
-          if (_brokerFactory != null) {
-              _broker = _brokerFactory.newBroker();
-          }
-      }
-      return _broker;
+        if (_broker == null || _broker.isClosed()) {
+            if (_brokerFactory != null) {
+                _broker = _brokerFactory.newBroker();
+            }
+        }
+        return _broker;
     }
 
     @Override
@@ -230,7 +225,7 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
 
     @Override
     public OpenJPAStateManager getOwnerStateManager() {
-      return _ownerSm;
+        return _ownerSm;
     }
 
     @Override
@@ -467,8 +462,7 @@ public class DelayedTreeSetProxy extends TreeSet implements ProxyCollection, Del
     }
 
     @Override
-    public NavigableSet subSet(Object fromElement, boolean fromInclusive,
-            Object toElement, boolean toInclusive) {
+    public NavigableSet subSet(Object fromElement, boolean fromInclusive, Object toElement, boolean toInclusive) {
         if (!_directAccess && isDelayLoad()) {
             load();
         }

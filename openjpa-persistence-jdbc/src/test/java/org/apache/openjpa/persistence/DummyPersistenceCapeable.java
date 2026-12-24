@@ -42,8 +42,14 @@ public class DummyPersistenceCapeable implements PersistenceCapable {
     static {
         Class aclass[] = new Class[0];
         pcFieldTypes = aclass;
-        PCRegistry.register(DummyPersistenceCapeable.class, pcFieldNames, pcFieldTypes, pcFieldFlags, pcPCSuperclass,
-            "DummyPersistenceCapeable", new DummyPersistenceCapeable());
+        PCRegistry.register(
+                DummyPersistenceCapeable.class,
+                pcFieldNames,
+                pcFieldTypes,
+                pcFieldFlags,
+                pcPCSuperclass,
+                "DummyPersistenceCapeable",
+                new DummyPersistenceCapeable());
     }
 
     @Override
@@ -57,25 +63,19 @@ public class DummyPersistenceCapeable implements PersistenceCapable {
     }
 
     @Override
-    public void pcCopyFields(Object fromObject, int[] fields) {
-
-    }
+    public void pcCopyFields(Object fromObject, int[] fields) {}
 
     @Override
-    public void pcCopyKeyFieldsFromObjectId(FieldConsumer consumer, Object obj) {
-    }
+    public void pcCopyKeyFieldsFromObjectId(FieldConsumer consumer, Object obj) {}
 
     @Override
-    public void pcCopyKeyFieldsToObjectId(FieldSupplier supplier, Object obj) {
-    }
+    public void pcCopyKeyFieldsToObjectId(FieldSupplier supplier, Object obj) {}
 
     @Override
-    public void pcCopyKeyFieldsToObjectId(Object obj) {
-    }
+    public void pcCopyKeyFieldsToObjectId(Object obj) {}
 
     @Override
-    public void pcDirty(String fieldName) {
-    }
+    public void pcDirty(String fieldName) {}
 
     @Override
     public Object pcFetchObjectId() {
@@ -148,35 +148,22 @@ public class DummyPersistenceCapeable implements PersistenceCapable {
     }
 
     @Override
-    public void pcProvideField(int fieldIndex) {
-
-    }
+    public void pcProvideField(int fieldIndex) {}
 
     @Override
-    public void pcProvideFields(int[] fieldIndices) {
-
-    }
+    public void pcProvideFields(int[] fieldIndices) {}
 
     @Override
-    public void pcReplaceField(int fieldIndex) {
-
-    }
+    public void pcReplaceField(int fieldIndex) {}
 
     @Override
-    public void pcReplaceFields(int[] fieldIndex) {
-
-    }
+    public void pcReplaceFields(int[] fieldIndex) {}
 
     @Override
-    public void pcReplaceStateManager(StateManager sm) {
-
-    }
+    public void pcReplaceStateManager(StateManager sm) {}
 
     @Override
-    public void pcSetDetachedState(Object state) {
+    public void pcSetDetachedState(Object state) {}
 
-    }
-
-    public DummyPersistenceCapeable() {
-    }
+    public DummyPersistenceCapeable() {}
 }

@@ -34,12 +34,16 @@ import jakarta.persistence.SqlResultSetMapping;
 
 @Entity
 @NamedQueries({
-    @NamedQuery(name = "MetamodelItem.byName", query = "SELECT i FROM MetamodelItem i WHERE i.name = :name",
-        resultClass = MetamodelItem.class),
+    @NamedQuery(
+            name = "MetamodelItem.byName",
+            query = "SELECT i FROM MetamodelItem i WHERE i.name = :name",
+            resultClass = MetamodelItem.class),
     @NamedQuery(name = "MetamodelItem.all", query = "SELECT i FROM MetamodelItem i")
 })
-@NamedNativeQuery(name = "MetamodelItem.native", query = "SELECT NAME FROM MetamodelItem",
-    resultSetMapping = "MetamodelItem.names")
+@NamedNativeQuery(
+        name = "MetamodelItem.native",
+        query = "SELECT NAME FROM MetamodelItem",
+        resultSetMapping = "MetamodelItem.names")
 @SqlResultSetMapping(name = "MetamodelItem.names", columns = @ColumnResult(name = "NAME"))
 @NamedEntityGraph(name = "MetamodelItem.withTags", attributeNodes = @NamedAttributeNode("tags"))
 public class MetamodelItem extends MetamodelBase {

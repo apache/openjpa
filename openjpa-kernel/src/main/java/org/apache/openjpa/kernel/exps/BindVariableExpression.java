@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class BindVariableExpression
-    extends Exp {
+class BindVariableExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final BoundVariable _var;
     private final Val _val;
@@ -53,8 +51,7 @@ class BindVariableExpression
     /**
      * Return the possible values that variable can take.
      */
-    public Collection getVariableValues(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    public Collection getVariableValues(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object values = _val.eval(candidate, orig, ctx, params);
         return getCollection(values);
     }
@@ -69,23 +66,23 @@ class BindVariableExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         // if the collection is empty no possible variable evals to true
         Collection vals = getVariableValues(candidate, orig, ctx, params);
-        if (vals == null || vals.isEmpty())
+        if (vals == null || vals.isEmpty()) {
             return false;
+        }
         return true;
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
-        if (candidates == null || candidates.isEmpty())
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
+        if (candidates == null || candidates.isEmpty()) {
             return false;
+        }
         Object obj = candidates.iterator().next();
         return eval(obj, obj, ctx, params);
-	}
+    }
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {
@@ -95,4 +92,3 @@ class BindVariableExpression
         visitor.exit(this);
     }
 }
-

@@ -36,7 +36,7 @@ public interface MetaDataFilter {
     /**
      * Information about a metadata resource.
      */
-    public interface Resource {
+    interface Resource {
 
         /**
          * The name of the resource.

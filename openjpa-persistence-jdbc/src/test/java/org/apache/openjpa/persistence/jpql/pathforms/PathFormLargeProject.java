@@ -24,8 +24,7 @@ import jakarta.persistence.Entity;
 public class PathFormLargeProject extends PathFormProject {
     private int budget;
 
-    public PathFormLargeProject() {
-    }
+    public PathFormLargeProject() {}
 
     public PathFormLargeProject(int id, String name, int budget) {
         super(id, name);

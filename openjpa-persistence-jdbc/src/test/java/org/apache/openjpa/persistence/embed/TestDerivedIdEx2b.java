@@ -39,10 +39,7 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            DID2bEmployee.class,
-            DID2bDependent.class,
-            DID2bDependentId.class);
+        setUp(DROP_TABLES, DID2bEmployee.class, DID2bDependent.class, DID2bDependentId.class);
     }
 
     @Test
@@ -52,16 +49,15 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
         DID2bEmployeeId eId1 = new DID2bEmployeeId("Java", "Duke");
         DID2bEmployee emp1 = new DID2bEmployee(eId1);
-        DID2bDependent dep1 = new DID2bDependent(
-            new DID2bDependentId("Obama", eId1), emp1);
+        DID2bDependent dep1 = new DID2bDependent(new DID2bDependentId("Obama", eId1), emp1);
 
         em.persist(emp1);
         em.persist(dep1);
         em.flush();
 
         // Find by composite EmbeddedId
-        DID2bDependent found = em.find(DID2bDependent.class,
-            new DID2bDependentId("Obama", new DID2bEmployeeId("Java", "Duke")));
+        DID2bDependent found =
+                em.find(DID2bDependent.class, new DID2bDependentId("Obama", new DID2bEmployeeId("Java", "Duke")));
         assertNotNull(found, "Should find dependent by EmbeddedId key");
 
         em.getTransaction().commit();
@@ -75,8 +71,7 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
         DID2bEmployeeId eId1 = new DID2bEmployeeId("Java", "Duke");
         DID2bEmployee emp1 = new DID2bEmployee(eId1);
-        DID2bDependent dep1 = new DID2bDependent(
-            new DID2bDependentId("Obama", eId1), emp1);
+        DID2bDependent dep1 = new DID2bDependent(new DID2bDependentId("Obama", eId1), emp1);
 
         em.persist(emp1);
         em.persist(dep1);
@@ -84,8 +79,8 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
         // Query via relationship: d.emp.firstName
         List depList = em.createQuery(
-            "Select d from DID2bDependent d where d.id.name='Obama' and d.emp.firstName='Java'")
-            .getResultList();
+                        "Select d from DID2bDependent d where d.id.name='Obama' and d.emp.firstName='Java'")
+                .getResultList();
         assertTrue(depList.size() > 0, "Query via relation should return results");
 
         em.getTransaction().commit();
@@ -99,8 +94,7 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
         DID2bEmployeeId eId1 = new DID2bEmployeeId("Java", "Duke");
         DID2bEmployee emp1 = new DID2bEmployee(eId1);
-        DID2bDependent dep1 = new DID2bDependent(
-            new DID2bDependentId("Obama", eId1), emp1);
+        DID2bDependent dep1 = new DID2bDependent(new DID2bDependentId("Obama", eId1), emp1);
 
         em.persist(emp1);
         em.persist(dep1);
@@ -108,8 +102,8 @@ class TestDerivedIdEx2b extends SingleEMFTestCase {
 
         // Query navigating into the embedded id: d.id.empPK.firstName
         List depList = em.createQuery(
-            "Select d from DID2bDependent d where d.id.name='Obama' and d.id.empPK.firstName='Java'")
-            .getResultList();
+                        "Select d from DID2bDependent d where d.id.name='Obama' and d.id.empPK.firstName='Java'")
+                .getResultList();
         assertTrue(depList.size() > 0, "Query via embedded id path should return results");
 
         em.getTransaction().commit();

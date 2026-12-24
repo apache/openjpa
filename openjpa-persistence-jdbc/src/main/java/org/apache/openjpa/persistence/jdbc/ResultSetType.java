@@ -29,7 +29,7 @@ import org.apache.openjpa.persistence.OpenJPAEnum;
  * @since 1.0.0
  * @published
  */
-public enum ResultSetType implements OpenJPAEnum<ResultSetType>{
+public enum ResultSetType implements OpenJPAEnum<ResultSetType> {
     FORWARD_ONLY(ResultSet.TYPE_FORWARD_ONLY),
     SCROLL_INSENSITIVE(ResultSet.TYPE_SCROLL_INSENSITIVE),
     SCROLL_SENSITIVE(ResultSet.TYPE_SCROLL_SENSITIVE);
@@ -68,19 +68,23 @@ public enum ResultSetType implements OpenJPAEnum<ResultSetType>{
 
     @Override
     public int convertToKernelConstant(int i) {
-        if (i == FetchConfiguration.DEFAULT)
+        if (i == FetchConfiguration.DEFAULT) {
             return i;
+        }
         for (ResultSetType level : ResultSetType.values()) {
-            if (level.resultSetConstant == i)
+            if (level.resultSetConstant == i) {
                 return i;
+            }
         }
         throw new IllegalArgumentException(i + " is invalid value for ResultSetType");
     }
 
     public static int toKernelConstantFromString(String s) {
         for (ResultSetType level : ResultSetType.values()) {
-            if (level.name().equalsIgnoreCase(s) || String.valueOf(level.toKernelConstant()).equals(s))
+            if (level.name().equalsIgnoreCase(s)
+                    || String.valueOf(level.toKernelConstant()).equals(s)) {
                 return level.toKernelConstant();
+            }
         }
         throw new IllegalArgumentException(s + " is not a valid name for " + ResultSetType.class.getName());
     }

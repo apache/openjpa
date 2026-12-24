@@ -34,9 +34,12 @@ import jakarta.persistence.TableGenerator;
 public class EntityWithUnindexedTableGenerator {
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "IdxSharedGen")
-    @TableGenerator(name = "IdxSharedGen", table = "IDX_OWNER_GEN",
-        pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL",
-        pkColumnValue = "IDX_SHARED")
+    @TableGenerator(
+            name = "IdxSharedGen",
+            table = "IDX_OWNER_GEN",
+            pkColumnName = "GEN_NAME",
+            valueColumnName = "GEN_VAL",
+            pkColumnValue = "IDX_SHARED")
     private long id;
 
     public long getId() {

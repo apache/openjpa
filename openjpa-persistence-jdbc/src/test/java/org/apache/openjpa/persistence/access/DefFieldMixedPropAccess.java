@@ -30,15 +30,14 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Transient;
 import jakarta.persistence.Version;
 
-@Entity(name="DFMPA")
-@Access(value=FIELD)
-@NamedQueries( {
-    @NamedQuery(name="DFMPA.query",
-        query="SELECT df FROM DFMPA df WHERE " +
-        "df.id = :id AND df.stringField = :strVal"),
-    @NamedQuery(name="DFMPA.badQuery",
-        query="SELECT p FROM DFMPA p WHERE " +
-        "p.id = :id AND p.strField = :strVal") } )
+@Entity(name = "DFMPA")
+@Access(value = FIELD)
+@NamedQueries({
+    @NamedQuery(
+            name = "DFMPA.query",
+            query = "SELECT df FROM DFMPA df WHERE " + "df.id = :id AND df.stringField = :strVal"),
+    @NamedQuery(name = "DFMPA.badQuery", query = "SELECT p FROM DFMPA p WHERE " + "p.id = :id AND p.strField = :strVal")
+})
 public class DefFieldMixedPropAccess {
 
     @Id
@@ -71,7 +70,7 @@ public class DefFieldMixedPropAccess {
         this.setStrField(val);
     }
 
-    @Access(value=PROPERTY)
+    @Access(value = PROPERTY)
     public String getStringField() {
         return getStrField();
     }
@@ -79,9 +78,8 @@ public class DefFieldMixedPropAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof DefFieldMixedPropAccess) {
-            DefFieldMixedPropAccess fa = (DefFieldMixedPropAccess)obj;
-            return id == fa.getId() &&
-              getStrField().equals(fa.getStringField());
+            DefFieldMixedPropAccess fa = (DefFieldMixedPropAccess) obj;
+            return id == fa.getId() && getStrField().equals(fa.getStringField());
         }
         return false;
     }

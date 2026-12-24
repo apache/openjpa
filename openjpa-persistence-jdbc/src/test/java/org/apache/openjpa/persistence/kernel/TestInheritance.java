@@ -40,8 +40,7 @@ import org.junit.jupiter.api.Test;
 
 class TestInheritance extends BaseKernelTest {
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         super.setUp(RuntimeTest1.class, RuntimeTest2.class, RuntimeTest3.class);
 
         // create some instances to query on
@@ -99,9 +98,9 @@ class TestInheritance extends BaseKernelTest {
         OpenJPAQuery q = pm.createQuery("SELECT o FROM RuntimeTest1 o");
         q.setSubclasses(false);
 
-//        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest1.class);
-//        FIXME jthomas
-//        q.setCandidates(pm.getExtent(RuntimeTest1.class, false));
+        //        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest1.class);
+        //        FIXME jthomas
+        //        q.setCandidates(pm.getExtent(RuntimeTest1.class, false));
         Collection c = q.getResultList();
         assertEquals(1, c.size());
         endEm(pm);
@@ -116,9 +115,9 @@ class TestInheritance extends BaseKernelTest {
         OpenJPAQuery q = pm.createQuery("SELECT o FROM RuntimeTest2 o");
         q.setSubclasses(false);
 
-//        FIXME jthomas
-//        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest2.class);
-//        q.setCandidates(pm.createExtent(RuntimeTest2.class, false));
+        //        FIXME jthomas
+        //        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest2.class);
+        //        q.setCandidates(pm.createExtent(RuntimeTest2.class, false));
         Collection c = q.getResultList();
         assertEquals(1, c.size());
         endEm(pm);
@@ -133,9 +132,9 @@ class TestInheritance extends BaseKernelTest {
         OpenJPAQuery q = pm.createQuery("SELECT o FROM RuntimeTest3 o");
         q.setSubclasses(false);
 
-//      FIXME jthomas
-//        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest3.class);
-//        q.setCandidates(pm.getExtent(RuntimeTest3.class, false));
+        //      FIXME jthomas
+        //        OpenJPAQuery q = pm.createNativeQuery("",RuntimeTest3.class);
+        //        q.setCandidates(pm.getExtent(RuntimeTest3.class, false));
         Collection c = q.getResultList();
         assertEquals(1, c.size());
         endEm(pm);

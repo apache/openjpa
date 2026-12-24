@@ -28,7 +28,7 @@ import jakarta.persistence.Table;
  * Persistent class used in testing subquery.
  */
 @Entity
-@Table(name="ACCT")
+@Table(name = "ACCT")
 public class Account {
     @Id
     @GeneratedValue

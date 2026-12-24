@@ -32,7 +32,7 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestAssocOverrides  extends SQLListenerTestCase {
+public class TestAssocOverrides extends SQLListenerTestCase {
     public int numEmployees = 2;
     public int numPhoneNumbers = numEmployees + 1;
     public int numEmployeesPerPhoneNumber = 2;
@@ -47,10 +47,19 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(DROP_TABLES, Address.class, ContactInfo.class,
-            EmergencyContactInfo.class, Employee.class, JobInfo.class,
-            PhoneNumber.class, ProgramManager.class, Zipcode.class,
-            AbstractEmployee.class, PartTimeEmployee.class, Project.class);
+        super.setUp(
+                DROP_TABLES,
+                Address.class,
+                ContactInfo.class,
+                EmergencyContactInfo.class,
+                Employee.class,
+                JobInfo.class,
+                PhoneNumber.class,
+                ProgramManager.class,
+                Zipcode.class,
+                AbstractEmployee.class,
+                PartTimeEmployee.class,
+                Project.class);
     }
 
     /**
@@ -78,18 +87,19 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
         queryObj2();
         assertMappingOverrides("PART_EMP_ASSOC");
         assertMappingOverrides("PART_EMP_PROJECTS");
-   }
+    }
 
-	public void createObj1() {
-		EntityManager em = emf.createEntityManager();
-		EntityTransaction tran = em.getTransaction();
-		for (int i = 0; i < numEmployees; i++)
-		    createEmployee(em, empId++);
-		tran.begin();
-		em.flush();
-		tran.commit();
+    public void createObj1() {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tran = em.getTransaction();
+        for (int i = 0; i < numEmployees; i++) {
+            createEmployee(em, empId++);
+        }
+        tran.begin();
+        em.flush();
+        tran.commit();
         em.close();
-	}
+    }
 
     public Employee createEmployee(EntityManager em, int id) {
         Employee e = new Employee();
@@ -136,45 +146,45 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
         em.persist(eaddr);
 
         for (int i = 0; i < numJobsPerEmployee; i++) {
-        	JobInfo job = new JobInfo();
-        	job.setJobDescription("job_" + id + "_" + i);
-        	ProgramManager pm = new ProgramManager();
-        	pm.setId(pmId++);
-        	pm.addManage(e);
-        	em.persist(pm);
-        	job.setProgramManager(pm);
-        	e.addJobInfo(job);
+            JobInfo job = new JobInfo();
+            job.setJobDescription("job_" + id + "_" + i);
+            ProgramManager pm = new ProgramManager();
+            pm.setId(pmId++);
+            pm.addManage(e);
+            em.persist(pm);
+            job.setProgramManager(pm);
+            e.addJobInfo(job);
         }
         em.persist(e);
         return e;
     }
 
     public PhoneNumber createPhoneNumber(EntityManager em) {
-    	PhoneNumber p = new PhoneNumber();
-    	p.setPhNumber(phoneId++);
-    	em.persist(p);
-    	return p;
+        PhoneNumber p = new PhoneNumber();
+        p.setPhNumber(phoneId++);
+        em.persist(p);
+        return p;
     }
 
-	public void findObj1() {
+    public void findObj1() {
         EntityManager em = emf.createEntityManager();
- 	    Employee e = em.find(Employee.class, 1);
-	    assertEmployee(e);
-	    em.close();
-	}
+        Employee e = em.find(Employee.class, 1);
+        assertEmployee(e);
+        em.close();
+    }
 
-	public void queryObj1() {
-	    EntityManager em = emf.createEntityManager();
-	    EntityTransaction tran = em.getTransaction();
-	    tran.begin();
-	    Query q = em.createQuery("select e from Employee e");
-	    List<Employee> es = q.getResultList();
-	    for (Employee e : es){
-	        assertEmployee(e);
-	    }
-	    tran.commit();
-	    em.close();
-	}
+    public void queryObj1() {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tran = em.getTransaction();
+        tran.begin();
+        Query q = em.createQuery("select e from Employee e");
+        List<Employee> es = q.getResultList();
+        for (Employee e : es) {
+            assertEmployee(e);
+        }
+        tran.commit();
+        em.close();
+    }
 
     public void assertEmployee(Employee e) {
         int id = e.getEmpId();
@@ -183,8 +193,7 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
         for (PhoneNumber p : phones) {
             assertPhoneNumber(p, e.getEmpId());
         }
-        Collection<String> nickNames = c.getEmergencyContactInfo().
-            getNickNames();
+        Collection<String> nickNames = c.getEmergencyContactInfo().getNickNames();
         int i = 1;
         for (String nickName : nickNames) {
             assertEquals("nickName" + i, nickName);
@@ -195,7 +204,7 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
     public void assertPhoneNumber(PhoneNumber p, int empId) {
         int number = p.getPhNumber();
         Collection<Employee> es = p.getEmployees();
-        for (Employee e: es) {
+        for (Employee e : es) {
             assertEquals(empId, e.getEmpId());
         }
     }
@@ -203,8 +212,9 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
     public void createObj2() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tran = em.getTransaction();
-        for (int i = 0; i < numEmployees; i++)
+        for (int i = 0; i < numEmployees; i++) {
             createPartTimeEmployee(em, peId++);
+        }
         tran.begin();
         em.flush();
         tran.commit();
@@ -220,7 +230,7 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
         addr.setState("state_" + id);
         addr.setStreet("street_" + id);
         p.setAddress(addr);
-        p.setHourlyWage((float)100);
+        p.setHourlyWage((float) 100);
         Project project = new Project();
         project.setId(pId++);
         project.setDescription("p_" + project.getId());
@@ -234,7 +244,7 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
     public void findObj2() {
         EntityManager em = emf.createEntityManager();
         PartTimeEmployee p = em.find(PartTimeEmployee.class, 1);
-        assertEquals(p.getHourlyWage(), (float)100, 0.001f);
+        assertEquals(p.getHourlyWage(), (float) 100, 0.001f);
         em.close();
     }
 
@@ -257,32 +267,35 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
             String key = "CREATE TABLE " + tableName + " ";
             if (sqlStr.indexOf(key) != -1) {
                 if (tableName.equals("EMPPHONES")) {
-                    if (sqlStr.indexOf("EMP") == -1 ||
-                        sqlStr.indexOf("PHONE") == -1)
+                    if (sqlStr.indexOf("EMP") == -1 || sqlStr.indexOf("PHONE") == -1) {
                         fail();
+                    }
                     found = true;
                 } else if (tableName.equals("EMP_ATTROVER")) {
-                    if (sqlStr.indexOf("EMP_ADDR") == -1 ||
-                        sqlStr.indexOf("EMERGENCY_FNAME") == -1 ||
-                        sqlStr.indexOf("EMERGENCY_LNAME") == -1 ||
-                        sqlStr.indexOf("EMERGENCY_ADDR") == -1 ||
-                        sqlStr.indexOf("EMERGENCY_PHONE") == -1)
+                    if (sqlStr.indexOf("EMP_ADDR") == -1
+                            || sqlStr.indexOf("EMERGENCY_FNAME") == -1
+                            || sqlStr.indexOf("EMERGENCY_LNAME") == -1
+                            || sqlStr.indexOf("EMERGENCY_ADDR") == -1
+                            || sqlStr.indexOf("EMERGENCY_PHONE") == -1) {
                         fail();
+                    }
                     found = true;
                 } else if (tableName.equals("EMP_ATTROVER_jobInfos")) {
-                    if (sqlStr.indexOf("JOB_KEY") == -1 ||
-                        sqlStr.indexOf("JOB_DESC") == -1 ||
-                        sqlStr.indexOf("PROGRAM_MGR") == -1)
+                    if (sqlStr.indexOf("JOB_KEY") == -1
+                            || sqlStr.indexOf("JOB_DESC") == -1
+                            || sqlStr.indexOf("PROGRAM_MGR") == -1) {
                         fail();
+                    }
                     found = true;
                 } else if (tableName.equals("PART_EMP_ASSOC")) {
-                    if (sqlStr.indexOf("ADDR_ID") == -1)
+                    if (sqlStr.indexOf("ADDR_ID") == -1) {
                         fail();
+                    }
                     found = true;
                 } else if (tableName.equals("PART_EMP_PROJECTS")) {
-                    if (sqlStr.indexOf("PART_EMP") == -1 ||
-                        sqlStr.indexOf("PROJECT_ID") == -1)
+                    if (sqlStr.indexOf("PART_EMP") == -1 || sqlStr.indexOf("PROJECT_ID") == -1) {
                         fail();
+                    }
                     found = true;
                 }
                 break;
@@ -292,5 +305,4 @@ public class TestAssocOverrides  extends SQLListenerTestCase {
             fail();
         }
     }
-
 }

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.event;
 
-
 import org.apache.openjpa.event.SingleJVMRemoteCommitProvider;
 import org.apache.openjpa.persistence.event.common.apps.RuntimeTest1;
 import org.apache.openjpa.persistence.test.AllowFailure;

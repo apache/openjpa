@@ -74,12 +74,14 @@ public class DocTypeReader extends Reader {
     @Override
     public int read() throws IOException {
         int ch = readHeader();
-        if (ch != -1)
+        if (ch != -1) {
             return ch;
+        }
 
         ch = readDocType();
-        if (ch != -1)
+        if (ch != -1) {
             return ch;
+        }
 
         return _xml.read();
     }
@@ -130,8 +132,9 @@ public class DocTypeReader extends Reader {
     @Override
     public void close() throws IOException {
         _xml.close();
-        if (_docType != null)
+        if (_docType != null) {
             _docType.close();
+        }
     }
 
     /**
@@ -152,11 +155,12 @@ public class DocTypeReader extends Reader {
 
         while (true) {
             // read leading space
-            for (ch = xml.read(); ch != -1
-                && Character.isWhitespace((char) ch); ch = xml.read())
+            for (ch = xml.read(); ch != -1 && Character.isWhitespace((char) ch); ch = xml.read()) {
                 writer.write(ch);
-            if (ch == -1)
+            }
+            if (ch == -1) {
                 return headerOnly(writer.toString());
+            }
 
             // if not XML, finish
             if (ch != '<') {
@@ -201,23 +205,25 @@ public class DocTypeReader extends Reader {
             while ((ch = xml.read()) != -1) {
                 writer.write(ch);
 
-                if ((!comment && ch == '>')
-                    || (comment && ch == '>' && ch2 == '-' && ch3 == '-'))
+                if ((!comment && ch == '>') || (comment && ch == '>' && ch2 == '-' && ch3 == '-')) {
                     break;
+                }
 
                 // track last two chars so we can tell if comment is ending
                 ch3 = ch2;
                 ch2 = ch;
             }
-            if (ch == -1)
+            if (ch == -1) {
                 return headerOnly(writer.toString());
+            }
 
             // read the space after the declaration
-            for (ch = xml.read(); ch != -1
-                && Character.isWhitespace((char) ch); ch = xml.read())
+            for (ch = xml.read(); ch != -1 && Character.isWhitespace((char) ch); ch = xml.read()) {
                 writer.write(ch);
-            if (ch == -1)
+            }
+            if (ch == -1) {
                 return headerOnly(writer.toString());
+            }
             xml.unread(ch);
         }
     }
@@ -236,8 +242,9 @@ public class DocTypeReader extends Reader {
      * Return a single character from the buffered header, or -1 if none.
      */
     private int readHeader() {
-        if (_headerPos == _header.length)
+        if (_headerPos == _header.length) {
             return -1;
+        }
         return _header[_headerPos++];
     }
 
@@ -247,8 +254,9 @@ public class DocTypeReader extends Reader {
      */
     private int readHeader(char[] buf, int off, int len) {
         int read = 0;
-        for (; len > 0 && _headerPos < _header.length; read++, off++, len--)
+        for (; len > 0 && _headerPos < _header.length; read++, off++, len--) {
             buf[off] = _header[_headerPos++];
+        }
 
         return read;
     }
@@ -257,12 +265,14 @@ public class DocTypeReader extends Reader {
      * Return a single character from the doc type declaration, or -1 if none.
      */
     private int readDocType() throws IOException {
-        if (_docType == null)
+        if (_docType == null) {
             return -1;
+        }
 
         int ch = _docType.read();
-        if (ch == -1)
+        if (ch == -1) {
             _docType = null;
+        }
 
         return ch;
     }
@@ -272,14 +282,17 @@ public class DocTypeReader extends Reader {
      * number of characters read.
      */
     private int readDocType(char[] buf, int off, int len) throws IOException {
-        if (_docType == null)
+        if (_docType == null) {
             return 0;
+        }
 
         int read = _docType.read(buf, off, len);
-        if (read < len)
+        if (read < len) {
             _docType = null;
-        if (read == -1)
+        }
+        if (read == -1) {
             read = 0;
+        }
 
         return read;
     }

@@ -34,7 +34,7 @@ public class Story {
     @Version
     private int version;
 
-    @ManyToOne(cascade = { CascadeType.MERGE, CascadeType.PERSIST })
+    @ManyToOne(cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     private Task task;
 
     public int getId() {
@@ -56,5 +56,4 @@ public class Story {
     public int getVersion() {
         return version;
     }
-
 }

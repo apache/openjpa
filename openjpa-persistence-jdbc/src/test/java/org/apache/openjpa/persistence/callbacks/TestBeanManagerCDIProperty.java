@@ -29,6 +29,10 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import jakarta.enterprise.inject.spi.BeanManager;
+import jakarta.inject.Inject;
+import jakarta.persistence.EntityManager;
+
 import org.apache.openjpa.persistence.JPAProperties;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.apache.openjpa.persistence.common.utils.BufferedLogFactory;
@@ -38,33 +42,29 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import jakarta.enterprise.inject.spi.BeanManager;
-import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-
 @Cdi(disableDiscovery = true, classes = CDIBean.class)
 public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
-	
-	@Inject
-	private BeanManager beanManager;
-	
+
+    @Inject
+    private BeanManager beanManager;
+
     private final AtomicInteger counter = new AtomicInteger();
-	
-	private BeanManager spy;
+
+    private BeanManager spy;
 
     @BeforeEach
     public void setUp() {
-    	assertNotNull(beanManager);
-    	spy = spy(BeanManager.class, beanManager, counter);
+        assertNotNull(beanManager);
+        spy = spy(BeanManager.class, beanManager, counter);
         setUp(CLEAR_TABLES, JPAProperties.BEAN_MANAGER, spy);
         CDIBean.reset();
     }
-    
+
     @AfterEach
     public void afterEach() {
-    	CDIBean.reset();
+        CDIBean.reset();
     }
-    
+
     @Override
     protected String getPersistenceUnitName() {
         return "cdi-listener-pu";
@@ -72,15 +72,15 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
 
     @Test
     void checkBeanManagerRetrievedFromEnvironment() {
-    	assertEquals(0, counter.get());
-        try (EntityManager em = emf.createEntityManager()){
+        assertEquals(0, counter.get());
+        try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             CDIListenedEntity e1 = new CDIListenedEntity();
-            
+
             em.persist(e0);
             assertEquals(1, CDIBean.getCount());
-            
+
             em.persist(e1);
             assertEquals(2, CDIBean.getCount());
 
@@ -89,13 +89,13 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
             assertTrue(counter.get() > 3);
         }
     }
-    
+
     @Test
     void passedBeanManagerIsNotUsedWithoutCDIFactory() {
         int callsBefore = counter.get();
-        try (OpenJPAEntityManagerFactorySPI statelessEmf = createEMF(
-                "jakarta.persistence.bean.manager", spy, "openjpa.CDISupport", "none");
-             EntityManager em = statelessEmf.createEntityManager()) {
+        try (OpenJPAEntityManagerFactorySPI statelessEmf =
+                        createEMF("jakarta.persistence.bean.manager", spy, "openjpa.CDISupport", "none");
+                EntityManager em = statelessEmf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             em.persist(e0);
@@ -109,10 +109,9 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
     @Test
     void invalidPassedBeanManagerIsReported() {
         BufferedLogFactory logs = new BufferedLogFactory();
-        try (OpenJPAEntityManagerFactorySPI invalidEmf = createEMF(
-        		"jakarta.persistence.bean.manager", new Object(), 
-        		"openjpa.Log", logs);
-             EntityManager em = invalidEmf.createEntityManager()) {
+        try (OpenJPAEntityManagerFactorySPI invalidEmf =
+                        createEMF("jakarta.persistence.bean.manager", new Object(), "openjpa.Log", logs);
+                EntityManager em = invalidEmf.createEntityManager()) {
             em.getTransaction().begin();
             CDIListenedEntity e0 = new CDIListenedEntity();
             em.persist(e0);
@@ -121,16 +120,19 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
             assertEquals(0, CDIBean.getCount());
             assertNull(e0.getValue());
         }
-        assertTrue(logs.getBuffer().stream().anyMatch(m -> m.contains("jakarta.persistence.bean.manager")
-            && m.contains(Object.class.getName())), "No warning for the invalid BeanManager in " + logs.getBuffer());
+        assertTrue(
+                logs.getBuffer().stream()
+                        .anyMatch(m ->
+                                m.contains("jakarta.persistence.bean.manager") && m.contains(Object.class.getName())),
+                "No warning for the invalid BeanManager in " + logs.getBuffer());
     }
-    
+
     /**
      * Creates a Spy that delegates to the one of the running container and counts
      * all calls but hashCode, including equals and toString.
      */
     @SuppressWarnings("unchecked")
-	private <T> T spy(Class<T> clazz, final T bean, AtomicInteger counter) {
+    private <T> T spy(Class<T> clazz, final T bean, AtomicInteger counter) {
         InvocationHandler handler = new InvocationHandler() {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
@@ -152,6 +154,6 @@ public class TestBeanManagerCDIProperty extends SingleEMFTestCase {
                 }
             }
         };
-        return (T) Proxy.newProxyInstance(clazz.getClassLoader(), new Class<?>[] { clazz }, handler);
+        return (T) Proxy.newProxyInstance(clazz.getClassLoader(), new Class<?>[] {clazz}, handler);
     }
 }

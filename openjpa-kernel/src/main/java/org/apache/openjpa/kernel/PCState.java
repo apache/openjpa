@@ -160,15 +160,12 @@ public class PCState implements Serializable {
     /**
      * Called when this state is first assigned to the given state manager.
      */
-    void initialize(StateManagerImpl context, PCState previousState) {
-    }
+    void initialize(StateManagerImpl context, PCState previousState) {}
 
     /**
      * Called before the state is flushed.
      */
-    void beforeFlush(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
-    }
+    void beforeFlush(StateManagerImpl context, boolean logical, OpCallbacks call) {}
 
     /**
      * Perform any actions necessary and return the proper lifecycle
@@ -237,8 +234,7 @@ public class PCState implements Serializable {
      * Return the state to transition to after making no longer provisional.
      * Returns the <code>this</code> pointer by default.
      */
-    PCState nonprovisional(StateManagerImpl context, boolean logical,
-        OpCallbacks call) {
+    PCState nonprovisional(StateManagerImpl context, boolean logical, OpCallbacks call) {
         return this;
     }
 
@@ -350,8 +346,7 @@ public class PCState implements Serializable {
      * direct mutation on an SCO field.
      * Returns the <code>this</code> pointer by default.
      */
-    PCState beforeOptimisticWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeOptimisticWrite(StateManagerImpl context, int field, boolean mutate) {
         return this;
     }
 
@@ -362,8 +357,7 @@ public class PCState implements Serializable {
      * direct mutation on an SCO field.
      * Returns the <code>this</code> pointer by default.
      */
-    PCState beforeNontransactionalWrite(StateManagerImpl context, int field,
-        boolean mutate) {
+    PCState beforeNontransactionalWrite(StateManagerImpl context, int field, boolean mutate) {
         return this;
     }
 
@@ -437,57 +431,76 @@ public class PCState implements Serializable {
      * Throw an error with a localized message identified by the given key.
      */
     PCState error(String key, StateManagerImpl context) {
-        throw new InvalidStateException(_loc.get(key)).
-            setFailedObject(context.getManagedInstance());
+        throw new InvalidStateException(_loc.get(key)).setFailedObject(context.getManagedInstance());
     }
 
-    protected Object readResolve()
-        throws ObjectStreamException {
-        if (this instanceof PNewState)
+    protected Object readResolve() throws ObjectStreamException {
+        if (this instanceof PNewState) {
             return PNEW;
-        if (this instanceof PCleanState)
+        }
+        if (this instanceof PCleanState) {
             return PCLEAN;
-        if (this instanceof PDirtyState)
+        }
+        if (this instanceof PDirtyState) {
             return PDIRTY;
-        if (this instanceof PDeletedState)
+        }
+        if (this instanceof PDeletedState) {
             return PDELETED;
-        if (this instanceof PNewDeletedState)
+        }
+        if (this instanceof PNewDeletedState) {
             return PNEWDELETED;
-        if (this instanceof PNewProvisionalState)
+        }
+        if (this instanceof PNewProvisionalState) {
             return PNEWPROVISIONAL;
-        if (this instanceof PNonTransState)
+        }
+        if (this instanceof PNonTransState) {
             return PNONTRANS;
-        if (this instanceof PNonTransDirtyState)
+        }
+        if (this instanceof PNonTransDirtyState) {
             return PNONTRANSDIRTY;
-        if (this instanceof PNonTransNewState)
+        }
+        if (this instanceof PNonTransNewState) {
             return PNONTRANSNEW;
-        if (this instanceof PNonTransDeletedState)
+        }
+        if (this instanceof PNonTransDeletedState) {
             return PNONTRANSDELETED;
-        if (this instanceof HollowState)
+        }
+        if (this instanceof HollowState) {
             return HOLLOW;
-        if (this instanceof TransientState)
+        }
+        if (this instanceof TransientState) {
             return TRANSIENT;
-        if (this instanceof TCleanState)
+        }
+        if (this instanceof TCleanState) {
             return TCLEAN;
-        if (this instanceof TDirtyState)
+        }
+        if (this instanceof TDirtyState) {
             return TDIRTY;
-        if (this instanceof ECopyState)
+        }
+        if (this instanceof ECopyState) {
             return ECOPY;
-        if (this instanceof ECleanState)
+        }
+        if (this instanceof ECleanState) {
             return ECLEAN;
-        if (this instanceof EDirtyState)
+        }
+        if (this instanceof EDirtyState) {
             return EDIRTY;
-        if (this instanceof EDeletedState)
+        }
+        if (this instanceof EDeletedState) {
             return EDELETED;
-        if (this instanceof ENonTransState)
+        }
+        if (this instanceof ENonTransState) {
             return ENONTRANS;
-        if (this instanceof PNewFlushedDeletedState)
+        }
+        if (this instanceof PNewFlushedDeletedState) {
             return PNEWFLUSHEDDELETED;
-        if (this instanceof PNewFlushedDeletedFlushedState)
-			return PNEWFLUSHEDDELETEDFLUSHED;
-		if (this instanceof PDeletedFlushedState)
-			return PDELETEDFLUSHED;
-		throw new InternalException ();
-	}
+        }
+        if (this instanceof PNewFlushedDeletedFlushedState) {
+            return PNEWFLUSHEDDELETEDFLUSHED;
+        }
+        if (this instanceof PDeletedFlushedState) {
+            return PDELETEDFLUSHED;
+        }
+        throw new InternalException();
+    }
 }
-

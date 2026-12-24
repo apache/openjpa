@@ -28,32 +28,32 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="FieldAccessNoDetachedState")
+@Table(name = "FieldAccessNoDetachedState")
 public class NoDetachedStateEntityFieldAccess {
-	@Id
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	int id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    int id;
 
-	@Version
-	int version;
+    @Version
+    int version;
 
-	@Basic
-	String string;
+    @Basic
+    String string;
 
-	@ManyToOne
-	NoDetachedStateEntityPropertyAccess relationship;
+    @ManyToOne
+    NoDetachedStateEntityPropertyAccess relationship;
 
-	public NoDetachedStateEntityFieldAccess(){
+    public NoDetachedStateEntityFieldAccess() {}
 
-	}
+    public void setString(String s) {
+        string = s;
+    }
 
-	public void setString(String s){
-		string = s;
-	}
-	public void setRelationship(NoDetachedStateEntityPropertyAccess r){
-		relationship = r;
-	}
-	public NoDetachedStateEntityPropertyAccess getRelationship(){
-		return relationship;
-	}
+    public void setRelationship(NoDetachedStateEntityPropertyAccess r) {
+        relationship = r;
+    }
+
+    public NoDetachedStateEntityPropertyAccess getRelationship() {
+        return relationship;
+    }
 }

@@ -28,8 +28,7 @@ import org.apache.openjpa.kernel.exps.FilterListener;
  *
  * @author Abe White
  */
-public interface JDBCFilterListener
-    extends FilterListener {
+public interface JDBCFilterListener extends FilterListener {
 
     /**
      * Append the SQL for this expression or value.
@@ -42,6 +41,5 @@ public interface JDBCFilterListener
      * @param mapping the class mapping for the query's candidate class
      * @param store the store that owns the query
      */
-    void appendTo(SQLBuffer buf, FilterValue target, FilterValue[] args,
-        ClassMapping mapping, JDBCStore store);
+    void appendTo(SQLBuffer buf, FilterValue target, FilterValue[] args, ClassMapping mapping, JDBCStore store);
 }

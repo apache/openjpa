@@ -41,8 +41,7 @@ public class SubclassI extends AbstractClass {
 
     @Override
     public String toString() {
-        return super.toString() + ";classIName=" + classIName +
-        ";Version=" + version;
+        return super.toString() + ";classIName=" + classIName + ";Version=" + version;
     }
 
     @Override

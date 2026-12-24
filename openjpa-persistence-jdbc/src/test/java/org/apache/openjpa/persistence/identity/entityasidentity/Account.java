@@ -28,29 +28,27 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EAIAccount")
+@Table(name = "EAIAccount")
 @IdClass(AccountId.class)
 public class Account {
     @Id
-    @Column(name="account_id")
+    @Column(name = "account_id")
     private Integer accountId;
 
     @Id
-    @Column(name="group_id")
+    @Column(name = "group_id")
     private Integer groupId;
 
     @Id
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name="accountHolder_id")
+    @JoinColumn(name = "accountHolder_id")
     private Person accountHolder;
 
     private long balanceInDollars;
-    private int  balanceInCents;
+    private int balanceInCents;
     private boolean accountLocked;
 
-    public Account() {
-
-    }
+    public Account() {}
 
     public Integer getAccountId() {
         return accountId;
@@ -99,6 +97,4 @@ public class Account {
     public void setAccountLocked(boolean accountLocked) {
         this.accountLocked = accountLocked;
     }
-
-
 }

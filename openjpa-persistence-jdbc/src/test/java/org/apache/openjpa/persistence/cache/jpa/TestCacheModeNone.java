@@ -46,7 +46,7 @@ public class TestCacheModeNone extends AbstractCacheModeTestCase {
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
         if (emf == null) {
-            emf = createEntityManagerFactory("cache-mode-none",null);
+            emf = createEntityManagerFactory("cache-mode-none", null);
             assertEquals("false", emf.getConfiguration().getDataCache());
             assertNotNull(emf);
             cache = emf.getCache();
@@ -97,5 +97,4 @@ public class TestCacheModeNone extends AbstractCacheModeTestCase {
     protected Class<?>[] getExpectedNotInCache() {
         return expectedNotInCache;
     }
-
 }

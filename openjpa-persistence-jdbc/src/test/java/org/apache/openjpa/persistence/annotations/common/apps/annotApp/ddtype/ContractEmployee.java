@@ -29,39 +29,39 @@ import jakarta.persistence.PrePersist;
 @ExcludeSuperclassListeners
 @EntityListeners(LongNameValidator.class)
 public class ContractEmployee extends Employee {
-	private static final Logger logger = Logger.getLogger(ContractEmployee.class.getCanonicalName());
-	private int dailyRate;
-	private int term;
+    private static final Logger logger = Logger.getLogger(ContractEmployee.class.getCanonicalName());
+    private int dailyRate;
+    private int term;
 
-	public ContractEmployee(){}
+    public ContractEmployee() {}
 
-	public ContractEmployee(int id, String name, int dRate, int term) {
-		super(id, name);
-		this.dailyRate = dRate;
-		this.term = term;
-	}
+    public ContractEmployee(int id, String name, int dRate, int term) {
+        super(id, name);
+        this.dailyRate = dRate;
+        this.term = term;
+    }
 
-	@PrePersist
-	public void verifyTerm() {
+    @PrePersist
+    public void verifyTerm() {
         logger.finest(String.format("VerifyTerm of ContractEmployee running on %s", this));
 
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("contractemployee");
-	}
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("contractemployee");
+    }
 
-	public int getDailyRate() {
-		return dailyRate;
-	}
-	
-	public void setDailyRate(int dailyRate) {
-		this.dailyRate = dailyRate;
-	}
-	
-	public int getTerm() {
-		return term;
-	}
-	
-	public void setTerm(int term) {
-		this.term = term;
-	}
+    public int getDailyRate() {
+        return dailyRate;
+    }
+
+    public void setDailyRate(int dailyRate) {
+        this.dailyRate = dailyRate;
+    }
+
+    public int getTerm() {
+        return term;
+    }
+
+    public void setTerm(int term) {
+        this.term = term;
+    }
 }

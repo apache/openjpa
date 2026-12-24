@@ -44,8 +44,7 @@ public abstract class TestSQLListenerTestCase extends BaseJDBCTest {
     }
 
     @BeforeEach
-    public void setUp()
-        throws Exception {
+    public void setUp() throws Exception {
         setUpTestCase();
         sql.clear();
     }
@@ -53,12 +52,10 @@ public abstract class TestSQLListenerTestCase extends BaseJDBCTest {
     /**
      * Override for setUp() behavior.
      */
-    public void setUpTestCase() {
-    }
+    public void setUpTestCase() {}
 
     @AfterEach
-    public final void tearDown()
-        throws Exception {
+    public final void tearDown() throws Exception {
         super.tearDown();
         tearDownTestCase();
         sql.clear();
@@ -67,24 +64,22 @@ public abstract class TestSQLListenerTestCase extends BaseJDBCTest {
     /**
      * Override for tearDown() behavior.
      */
-    public void tearDownTestCase() {
-    }
+    public void tearDownTestCase() {}
 
     /**
      * Confirm that the specified SQL has been executed.
      *
      * @param sqlExp the SQL expression. E.g., "SELECT FOO .*"
      */
-    public void assertSQL(String sqlExp)
-        throws Exception {
+    public void assertSQL(String sqlExp) throws Exception {
         for (Object o : sql) {
             String statement = (String) o;
-            if (matches(sqlExp, statement))
+            if (matches(sqlExp, statement)) {
                 return;
+            }
         }
 
-        fail("Expected regular expression <" + sqlExp + "> to have"
-            + " existed in SQL statements: " + sql);
+        fail("Expected regular expression <" + sqlExp + "> to have" + " existed in SQL statements: " + sql);
     }
 
     /**
@@ -92,86 +87,84 @@ public abstract class TestSQLListenerTestCase extends BaseJDBCTest {
      *
      * @param sqlExp the SQL expression. E.g., "SELECT BADCOLUMN .*"
      */
-    public void assertNotSQL(String sqlExp)
-        throws Exception {
+    public void assertNotSQL(String sqlExp) throws Exception {
         boolean failed = false;
 
         for (Object o : sql) {
             String statement = (String) o;
-            if (matches(sqlExp, statement))
+            if (matches(sqlExp, statement)) {
                 failed = true;
+            }
         }
 
-        if (failed)
-            fail("Regular expression <" + sqlExp + ">"
-                + " should not have been executed in SQL statements: " + sql);
+        if (failed) {
+            fail("Regular expression <" + sqlExp + ">" + " should not have been executed in SQL statements: " + sql);
+        }
     }
-/*
+    /*
 
-    public KodoPersistenceManager getPM() {
-        KodoPersistenceManager pm = (KodoPersistenceManager) getPMFactory().
-            getPersistenceManager();
-        brokers.add(KodoJDOHelper.toBroker(pm));
-        return pm;
-    }
-
-    public KodoPersistenceManagerFactory getPMFactory() {
-        return getPMFactory(null);
-    }
-    public BrokerFactory getBrokerFactory(String[] props) {
-        String[] builtin = new String[]{
-            "openjpa.jdbc.JDBCListeners", Listener.class.getName()
-        };
-
-        if (props == null)
-            props = builtin;
-        else {
-            String[] tmp = new String[props.length + builtin.length];
-            System.arraycopy(props, 0, tmp, 0, props.length);
-            System.arraycopy(builtin, 0, tmp, props.length, builtin.length);
-            props = tmp;
+        public KodoPersistenceManager getPM() {
+            KodoPersistenceManager pm = (KodoPersistenceManager) getPMFactory().
+                getPersistenceManager();
+            brokers.add(KodoJDOHelper.toBroker(pm));
+            return pm;
         }
 
-        return super.getBrokerFactory(props);
-    }
-    public KodoPersistenceManagerFactory getPMFactory(String[] props) {
-        String[] builtin = new String[]{
-            "openjpa.jdbc.JDBCListeners", Listener.class.getName()
-        };
+        public KodoPersistenceManagerFactory getPMFactory() {
+            return getPMFactory(null);
+        }
+        public BrokerFactory getBrokerFactory(String[] props) {
+            String[] builtin = new String[]{
+                "openjpa.jdbc.JDBCListeners", Listener.class.getName()
+            };
 
-        if (props == null)
-            props = builtin;
-        else {
-            String[] tmp = new String[props.length + builtin.length];
-            System.arraycopy(props, 0, tmp, 0, props.length);
-            System.arraycopy(builtin, 0, tmp, props.length, builtin.length);
-            props = tmp;
+            if (props == null)
+                props = builtin;
+            else {
+                String[] tmp = new String[props.length + builtin.length];
+                System.arraycopy(props, 0, tmp, 0, props.length);
+                System.arraycopy(builtin, 0, tmp, props.length, builtin.length);
+                props = tmp;
+            }
+
+            return super.getBrokerFactory(props);
+        }
+        public KodoPersistenceManagerFactory getPMFactory(String[] props) {
+            String[] builtin = new String[]{
+                "openjpa.jdbc.JDBCListeners", Listener.class.getName()
+            };
+
+            if (props == null)
+                props = builtin;
+            else {
+                String[] tmp = new String[props.length + builtin.length];
+                System.arraycopy(props, 0, tmp, 0, props.length);
+                System.arraycopy(builtin, 0, tmp, props.length, builtin.length);
+                props = tmp;
+            }
+
+            return super.getPMFactory(props);
         }
 
-        return super.getPMFactory(props);
-    }
+        public Broker getBroker() {
+            Broker broker = getBrokerFactory().newBroker();
+            brokers.add(broker);
+            return broker;
+        }
 
-    public Broker getBroker() {
-        Broker broker = getBrokerFactory().newBroker();
-        brokers.add(broker);
-        return broker;
-    }
+        public BrokerFactory getBrokerFactory() {
+            return getBrokerFactory(null);
+        }
 
-    public BrokerFactory getBrokerFactory() {
-        return getBrokerFactory(null);
-    }
+    */
 
-*/
-
-
-
-    public static class Listener
-        extends AbstractJDBCListener {
+    public static class Listener extends AbstractJDBCListener {
 
         @Override
         public void beforeExecuteStatement(JDBCEvent event) {
-            if (event.getSQL() != null)
+            if (event.getSQL() != null) {
                 sql.add(event.getSQL());
-		}
-	}
+            }
+        }
+    }
 }

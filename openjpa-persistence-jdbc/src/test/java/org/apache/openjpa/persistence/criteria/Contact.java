@@ -26,11 +26,11 @@ import jakarta.persistence.OneToOne;
 
 @Embeddable
 public class Contact {
-	@OneToOne
-	private Address address;
+    @OneToOne
+    private Address address;
 
-	@OneToMany
-	private List<Phone> phones;
+    @OneToMany
+    private List<Phone> phones;
 
     public List<Phone> getPhones() {
         return phones;

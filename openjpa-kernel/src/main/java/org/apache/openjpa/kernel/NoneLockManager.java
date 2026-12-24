@@ -23,20 +23,17 @@ package org.apache.openjpa.kernel;
  *
  * @author Marc Prud'hommeaux
  */
-public class NoneLockManager
-    extends AbstractLockManager {
+public class NoneLockManager extends AbstractLockManager {
 
     @Override
-    public void lock(OpenJPAStateManager sm, int level, int timeout,
-        Object context) {
+    public void lock(OpenJPAStateManager sm, int level, int timeout, Object context) {
         // Duplicate code in the 2 lock methods to enforce proper action
         // and avoid unexpected behavior due to method override.
         sm.setLock(Boolean.TRUE);
     }
 
     @Override
-    public void refreshLock(OpenJPAStateManager sm, int level, int timeout,
-        Object context) {
+    public void refreshLock(OpenJPAStateManager sm, int level, int timeout, Object context) {
         sm.setLock(Boolean.TRUE);
     }
 

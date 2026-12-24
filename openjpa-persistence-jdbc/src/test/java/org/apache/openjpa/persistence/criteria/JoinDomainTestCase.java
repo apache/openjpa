@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.criteria;
+package org.apache.openjpa.persistence.criteria;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -26,7 +26,7 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
 import org.junit.jupiter.api.BeforeEach;
 
- public abstract class JoinDomainTestCase extends AbstractCriteriaTestCase {
+public abstract class JoinDomainTestCase extends AbstractCriteriaTestCase {
     protected static OpenJPAEntityManagerFactorySPI emf = null;
     protected static SQLAuditor auditor = null;
 
@@ -34,11 +34,11 @@ import org.junit.jupiter.api.BeforeEach;
     protected EntityManager em = null;
 
     protected Class<?>[] getDomainClasses() {
-        return new Class[]{A.class,B.class,C.class,D.class};
+        return new Class[] {A.class, B.class, C.class, D.class};
     }
 
-     @BeforeEach
-     public void setUp() throws Exception {
+    @BeforeEach
+    public void setUp() throws Exception {
         if (getEntityManagerFactory() == null) {
             auditor = new SQLAuditor();
             setEntityManagerFactory(createNamedEMF(getDomainClasses()));

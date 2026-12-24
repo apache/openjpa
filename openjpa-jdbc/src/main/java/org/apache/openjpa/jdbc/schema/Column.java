@@ -64,8 +64,8 @@ public class Column extends ReferenceCounter {
     private int _javaType = JavaTypes.OBJECT;
     private int _size = 0;
     private int _precision = -1;
-    private int _scale     = -1;
-    private int _radix     = 10;
+    private int _scale = -1;
+    private int _radix = 10;
     private int _decimals = 0;
     private int _secondPrecision = -1;
     private String _defaultStr = null;
@@ -92,8 +92,7 @@ public class Column extends ReferenceCounter {
     /**
      * Default constructor.
      */
-    public Column() {
-    }
+    public Column() {}
 
     /**
      * Constructor.
@@ -122,8 +121,9 @@ public class Column extends ReferenceCounter {
      */
     void remove() {
         Table table = getTable();
-        if (table == null)
+        if (table == null) {
             return;
+        }
 
         Schema schema = table.getSchema();
         if (schema != null && schema.getSchemaGroup() != null) {
@@ -139,41 +139,52 @@ public class Column extends ReferenceCounter {
                     for (ForeignKey fk : fks) {
                         cols = fk.getColumns();
                         pks = fk.getPrimaryKeyColumns();
-                        for (int l = 0; l < cols.length; l++)
-                            if (this.equals(cols[l]) || this.equals(pks[l]))
+                        for (int l = 0; l < cols.length; l++) {
+                            if (this.equals(cols[l]) || this.equals(pks[l])) {
                                 fk.removeJoin(cols[l]);
+                            }
+                        }
 
                         cols = fk.getConstantColumns();
-                        for (Column col : cols)
-                            if (this.equals(col))
+                        for (Column col : cols) {
+                            if (this.equals(col)) {
                                 fk.removeJoin(col);
+                            }
+                        }
 
                         pks = fk.getConstantPrimaryKeyColumns();
-                        for (Column pk : pks)
-                            if (this.equals(pk))
+                        for (Column pk : pks) {
+                            if (this.equals(pk)) {
                                 fk.removeJoin(pk);
+                            }
+                        }
 
-                        if (fk.getColumns().length == 0
-                                && fk.getConstantColumns().length == 0)
+                        if (fk.getColumns().length == 0 && fk.getConstantColumns().length == 0) {
                             tab.removeForeignKey(fk);
+                        }
                     }
                 }
             }
         }
 
         Index[] idxs = table.getIndexes();
-        for (Index idx : idxs)
-            if (idx.removeColumn(this) && idx.getColumns().length == 0)
+        for (Index idx : idxs) {
+            if (idx.removeColumn(this) && idx.getColumns().length == 0) {
                 table.removeIndex(idx);
+            }
+        }
 
         Unique[] unqs = table.getUniques();
-        for (Unique unq : unqs)
-            if (unq.removeColumn(this) && unq.getColumns().length == 0)
+        for (Unique unq : unqs) {
+            if (unq.removeColumn(this) && unq.getColumns().length == 0) {
                 table.removeUnique(unq);
+            }
+        }
 
         PrimaryKey pk = table.getPrimaryKey();
-        if (pk != null && pk.removeColumn(this) && pk.getColumns().length == 0)
+        if (pk != null && pk.removeColumn(this) && pk.getColumns().length == 0) {
             table.removePrimaryKey();
+        }
 
         _table = null;
     }
@@ -209,10 +220,11 @@ public class Column extends ReferenceCounter {
     }
 
     public void setTableIdentifier(DBIdentifier name) {
-      if (getTable() != null)
-          throw new IllegalStateException();
-      _tableName = name == null ? DBIdentifier.NULL : name;
-      _fullPath = null;
+        if (getTable() != null) {
+            throw new IllegalStateException();
+        }
+        _tableName = name == null ? DBIdentifier.NULL : name;
+        _fullPath = null;
     }
 
     /**
@@ -253,8 +265,9 @@ public class Column extends ReferenceCounter {
     }
 
     public void setSchemaIdentifier(DBIdentifier name) {
-        if (getTable() != null)
+        if (getTable() != null) {
             throw new IllegalStateException();
+        }
         _schemaName = name == null ? DBIdentifier.NULL : name;
     }
 
@@ -271,7 +284,6 @@ public class Column extends ReferenceCounter {
         return _name == null ? DBIdentifier.NULL : _name;
     }
 
-
     /**
      * Set the column's name. You can only call this method on columns
      * whose table object is not set.
@@ -283,8 +295,9 @@ public class Column extends ReferenceCounter {
     }
 
     public void setIdentifier(DBIdentifier name) {
-        if (getTable() != null)
+        if (getTable() != null) {
             throw new IllegalStateException();
+        }
         _name = name == null ? DBIdentifier.NULL : name;
         _fullPath = null;
     }
@@ -303,8 +316,8 @@ public class Column extends ReferenceCounter {
     }
 
     public QualifiedDBIdentifier getQualifiedPath() {
-        if (_fullPath  == null) {
-            _fullPath = QualifiedDBIdentifier.newPath(getTableIdentifier(), getIdentifier() );
+        if (_fullPath == null) {
+            _fullPath = QualifiedDBIdentifier.newPath(getTableIdentifier(), getIdentifier());
         }
         return _fullPath;
     }
@@ -335,7 +348,7 @@ public class Column extends ReferenceCounter {
     }
 
     public DBIdentifier getTypeIdentifier() {
-        return _typeName == null ? DBIdentifier.NULL : _typeName ;
+        return _typeName == null ? DBIdentifier.NULL : _typeName;
     }
 
     /**
@@ -418,6 +431,7 @@ public class Column extends ReferenceCounter {
     public void setScale(int s) {
         _scale = s;
     }
+
     public int getRadix() {
         return _radix;
     }
@@ -447,16 +461,17 @@ public class Column extends ReferenceCounter {
      * on the Java type set for this column.
      */
     public Object getDefault() {
-        if (_default != null)
+        if (_default != null) {
             return _default;
-        if (_defaultStr == null)
+        }
+        if (_defaultStr == null) {
             return null;
+        }
 
         switch (_javaType) {
             case JavaTypes.BOOLEAN:
             case JavaTypes.BOOLEAN_OBJ:
-                _default = ("true".equals(_defaultStr)) ? Boolean.TRUE
-                    : Boolean.FALSE;
+                _default = ("true".equals(_defaultStr)) ? Boolean.TRUE : Boolean.FALSE;
                 break;
             case JavaTypes.BYTE:
             case JavaTypes.BYTE_OBJ:
@@ -549,10 +564,15 @@ public class Column extends ReferenceCounter {
      */
     public void setNullability(short flag) {
         switch (flag) {
-            case DatabaseMetaData.columnNullableUnknown : _notNull = null; break;
-            case DatabaseMetaData.columnNullable : _notNull = false; break;
-            case DatabaseMetaData.columnNoNulls : _notNull = true; break;
-
+            case DatabaseMetaData.columnNullableUnknown:
+                _notNull = null;
+                break;
+            case DatabaseMetaData.columnNullable:
+                _notNull = false;
+                break;
+            case DatabaseMetaData.columnNoNulls:
+                _notNull = true;
+                break;
         }
     }
 
@@ -567,8 +587,9 @@ public class Column extends ReferenceCounter {
      * Whether this column is auto-incrementing.
      */
     public void setAutoAssigned(boolean autoAssign) {
-        if (autoAssign != _autoAssign && getTable() != null)
+        if (autoAssign != _autoAssign && getTable() != null) {
             getTable().changeAutoAssigned(this);
+        }
         _autoAssign = autoAssign;
     }
 
@@ -587,8 +608,9 @@ public class Column extends ReferenceCounter {
      * final identity of the relation before the column value is set.
      */
     public void setRelationId(boolean rel) {
-        if (rel != _rel && getTable() != null)
+        if (rel != _rel && getTable() != null) {
             getTable().changeRelationId(this);
+        }
         _rel = rel;
     }
 
@@ -629,8 +651,9 @@ public class Column extends ReferenceCounter {
      * The name of the field this column joins to, if any. Used for mapping.
      */
     public void setTargetField(String target) {
-        if (target != null && target.length() == 0)
+        if (target != null && target.isEmpty()) {
             target = null;
+        }
         _targetField = target;
     }
 
@@ -645,10 +668,11 @@ public class Column extends ReferenceCounter {
      * Flags are used for bookkeeping information. They are ignored at runtime.
      */
     public void setFlag(int flag, boolean on) {
-        if (on)
+        if (on) {
             _flags |= flag;
-        else
+        } else {
             _flags &= ~flag;
+        }
     }
 
     /**
@@ -669,8 +693,9 @@ public class Column extends ReferenceCounter {
      * Return the column's 0-based index in the owning table.
      */
     public int getIndex() {
-        if (getTable() != null)
+        if (getTable() != null) {
             getTable().indexColumns();
+        }
         return _index;
     }
 
@@ -701,10 +726,10 @@ public class Column extends ReferenceCounter {
      * Return true if this column is compatible with the given JDBC type
      * from {@link Types} and size.
      */
-    public boolean isCompatible(int type, String typeName, int size,
-        int decimals) {
-        if (type == Types.OTHER || getType() == Types.OTHER)
+    public boolean isCompatible(int type, String typeName, int size, int decimals) {
+        if (type == Types.OTHER || getType() == Types.OTHER) {
             return true;
+        }
 
         // note that the given size is currently ignored, but may be useful
         // to dynamically-populating subclasses
@@ -802,8 +827,8 @@ public class Column extends ReferenceCounter {
                         return false;
                 }
 
-            case Types.SQLXML:  // All XML Types
-            case 2007:          // Oracle-defined opaque type code for XMLType treated the same way
+            case Types.SQLXML: // All XML Types
+            case 2007: // Oracle-defined opaque type code for XMLType treated the same way
                 switch (type) {
                     case Types.CHAR:
                     case Types.LONGVARCHAR:
@@ -813,11 +838,9 @@ public class Column extends ReferenceCounter {
                     case Types.SQLXML:
                     case 2007:
                         return true;
-                     default:
-                         return false;
+                    default:
+                        return false;
                 }
-
-
 
             default:
                 return type == getType();
@@ -838,8 +861,7 @@ public class Column extends ReferenceCounter {
     public String getDescription() {
         StringBuilder buf = new StringBuilder();
         buf.append("Full Name: ").append(getFullName()).append("\n");
-        buf.append("Type: ").append(Schemas.getJDBCName(getType())).
-            append("\n");
+        buf.append("Type: ").append(Schemas.getJDBCName(getType())).append("\n");
         buf.append("Size: ").append(getSize()).append("\n");
         buf.append("Default: ").append(getDefaultString()).append("\n");
         buf.append("Not Null: ").append(isNotNull()).append("\n");
@@ -850,15 +872,17 @@ public class Column extends ReferenceCounter {
      * Tests compatibility.
      */
     public boolean equalsColumn(DBDictionary dict, Column col) {
-        if (col == this)
+        if (col == this) {
             return true;
-        if (col == null)
+        }
+        if (col == null) {
             return false;
+        }
 
-        if (!getQualifiedPath().equals(col.getQualifiedPath()))
+        if (!getQualifiedPath().equals(col.getQualifiedPath())) {
             return false;
-        if (!isCompatible(col.getType(), col.getTypeIdentifier().getName(), col.getSize(),
-            col.getDecimalDigits())) {
+        }
+        if (!isCompatible(col.getType(), col.getTypeIdentifier().getName(), col.getSize(), col.getDecimalDigits())) {
             // do an additional lookup in case the java.sql.Types are different but
             // they map to the same representation in the DB. Type names are
             // compared case-insensitively because the same native type may be
@@ -868,9 +892,9 @@ public class Column extends ReferenceCounter {
             }
             return false;
         }
-        if (getType() == Types.VARCHAR && getSize() > 0 && col.getSize() > 0
-            && getSize() != col.getSize())
+        if (getType() == Types.VARCHAR && getSize() > 0 && col.getSize() > 0 && getSize() != col.getSize()) {
             return false;
+        }
         return true;
     }
 
@@ -878,46 +902,64 @@ public class Column extends ReferenceCounter {
      * Copy information from the given column to this one.
      */
     public void copy(Column from) {
-        if (from == null)
+        if (from == null) {
             return;
+        }
         // checks and comments name or describe the original column, so they
         // do not carry over to a column given under another name
-        boolean sameName = DBIdentifier.isNull(getIdentifier())
-            || getIdentifier().equals(from.getIdentifier());
-        if (DBIdentifier.isNull(getIdentifier()))
+        boolean sameName =
+                DBIdentifier.isNull(getIdentifier()) || getIdentifier().equals(from.getIdentifier());
+        if (DBIdentifier.isNull(getIdentifier())) {
             setIdentifier(from.getIdentifier());
-        if (getType() == Types.OTHER)
+        }
+        if (getType() == Types.OTHER) {
             setType(from.getType());
-        if (DBIdentifier.isNull(getTypeIdentifier()))
+        }
+        if (DBIdentifier.isNull(getTypeIdentifier())) {
             setTypeIdentifier(from.getTypeIdentifier());
-        if (getJavaType() == JavaTypes.OBJECT)
+        }
+        if (getJavaType() == JavaTypes.OBJECT) {
             setJavaType(from.getJavaType());
-        if (getSize() == 0)
+        }
+        if (getSize() == 0) {
             setSize(from.getSize());
-        if (getDecimalDigits() == 0)
+        }
+        if (getDecimalDigits() == 0) {
             setDecimalDigits(from.getDecimalDigits());
-        if (getSecondPrecision() < 0)
+        }
+        if (getSecondPrecision() < 0) {
             setSecondPrecision(from.getSecondPrecision());
-        if (getDefaultString() == null)
+        }
+        if (getDefaultString() == null) {
             setDefaultString(from.getDefaultString());
-        if (!isNotNullExplicit() && from.isNotNullExplicit())
+        }
+        if (!isNotNullExplicit() && from.isNotNullExplicit()) {
             setNotNull(from.isNotNull());
-        if (!isAutoAssigned())
+        }
+        if (!isAutoAssigned()) {
             setAutoAssigned(from.isAutoAssigned());
-        if (!isRelationId())
+        }
+        if (!isRelationId()) {
             setRelationId(from.isRelationId());
-        if (!isImplicitRelation())
-        	setImplicitRelation(from.isRelationId());
-        if (DBIdentifier.isNull(getTargetIdentifier()))
+        }
+        if (!isImplicitRelation()) {
+            setImplicitRelation(from.isRelationId());
+        }
+        if (DBIdentifier.isNull(getTargetIdentifier())) {
             setTargetIdentifier(from.getTargetIdentifier());
-        if (getTargetField() == null)
+        }
+        if (getTargetField() == null) {
             setTargetField(from.getTargetField());
-        if (_flags == 0)
+        }
+        if (_flags == 0) {
             _flags = from._flags;
-        if (!isXML())
+        }
+        if (!isXML()) {
             setXML(from.isXML());
-        if (!isUni1MFK())
+        }
+        if (!isUni1MFK()) {
             setUni1MFK(from.isUni1MFK());
+        }
         if (sameName) {
             if (getComment() == null) {
                 setComment(from.getComment());
@@ -997,12 +1039,12 @@ public class Column extends ReferenceCounter {
     /**
      *  Affirms if this instance represents an implicit relation. For example, a
      *  relation expressed as the value of primary key of the related class and
-	 *  not as object reference.
+     *  not as object reference.
      *
      * @since 1.3.0
      */
     public boolean isImplicitRelation() {
-    	return _implicitRelation;
+        return _implicitRelation;
     }
 
     /**
@@ -1015,7 +1057,7 @@ public class Column extends ReferenceCounter {
      * @since 1.3.0
      */
     public void setImplicitRelation(boolean flag) {
-    	_implicitRelation |= flag;
+        _implicitRelation |= flag;
     }
 
     /**
@@ -1075,7 +1117,7 @@ public class Column extends ReferenceCounter {
         Set<T> result = new HashSet<>();
         for (Constraint c : _constraints) {
             if (c.getClass() == type) {
-                result.add((T)c);
+                result.add((T) c);
             }
         }
         return result;

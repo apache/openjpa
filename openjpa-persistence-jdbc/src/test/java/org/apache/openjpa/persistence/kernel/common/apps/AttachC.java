@@ -33,20 +33,18 @@ import org.apache.openjpa.persistence.FetchGroups;
 @Entity
 @DiscriminatorValue("ATTACH_C")
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "es", recursionDepth = 0)
-    })
-    })
-public class AttachC
-    extends AttachB {
+    @FetchGroup(
+            name = "all",
+            attributes = {@FetchAttribute(name = "es", recursionDepth = 0)})
+})
+public class AttachC extends AttachB {
 
-    
     private static final long serialVersionUID = 1L;
     private String cstr;
     private int cint;
     private double cdbl;
 
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<AttachE> es = new LinkedList(); // non-DFG
 
     public void setCstr(String cstr) {

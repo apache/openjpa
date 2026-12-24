@@ -36,12 +36,9 @@ public class Uni_MTo1_JT {
 
     @ManyToOne
     @JoinTable(
-        name="UniM1JT_C",
-        joinColumns=
-          @JoinColumn(name="U_ID", referencedColumnName="ID"),
-        inverseJoinColumns=
-          @JoinColumn(name="C_ID", referencedColumnName="ID")
-    )
+            name = "UniM1JT_C",
+            joinColumns = @JoinColumn(name = "U_ID", referencedColumnName = "ID"),
+            inverseJoinColumns = @JoinColumn(name = "C_ID", referencedColumnName = "ID"))
     private EntityC entityC;
 
     public long getId() {
@@ -66,17 +63,27 @@ public class Uni_MTo1_JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_MTo1_JT)) return false;
-        Uni_MTo1_JT c = (Uni_MTo1_JT)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
-        if (c.entityC == null && entityC == null) return true;
-        if (!c.entityC.equals(entityC)) return false;
+        if (!(o instanceof Uni_MTo1_JT)) {
+            return false;
+        }
+        Uni_MTo1_JT c = (Uni_MTo1_JT) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
+        if (c.entityC == null && entityC == null) {
+            return true;
+        }
+        if (!c.entityC.equals(entityC)) {
+            return false;
+        }
         return true;
     }
 }

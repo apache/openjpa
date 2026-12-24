@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.lib.util.Localizer.Message;
 import org.apache.openjpa.util.ExceptionInfo;
@@ -36,23 +35,19 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @since 0.4.0
  */
-public class TransactionRequiredException
-    extends jakarta.persistence.TransactionRequiredException
-    implements Serializable, ExceptionInfo {
+public class TransactionRequiredException extends jakarta.persistence.TransactionRequiredException
+        implements ExceptionInfo {
 
-    
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
     private transient Object _failed = null;
     private transient Throwable[] _nested = null;
 
-    public TransactionRequiredException(Message msg, Throwable[] nested,
-        Object failed, boolean fatal) {
+    public TransactionRequiredException(Message msg, Throwable[] nested, Object failed, boolean fatal) {
         this(msg.getMessage(), nested, failed, fatal);
     }
 
-    public TransactionRequiredException(String msg, Throwable[] nested,
-        Object failed, boolean fatal) {
+    public TransactionRequiredException(String msg, Throwable[] nested, Object failed, boolean fatal) {
         super(msg);
         _nested = nested;
         _failed = failed;
@@ -96,7 +91,9 @@ public class TransactionRequiredException
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override
@@ -111,18 +108,15 @@ public class TransactionRequiredException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
         _nested = (Throwable[]) in.readObject();
     }
 }
-

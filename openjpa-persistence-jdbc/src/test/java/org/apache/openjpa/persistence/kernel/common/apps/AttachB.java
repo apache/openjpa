@@ -37,28 +37,28 @@ import org.apache.openjpa.persistence.jdbc.KeyColumn;
 @Entity
 @DiscriminatorValue("ATTACH_B")
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "ds", recursionDepth = 0),
-@FetchAttribute(name = "stringIntMap", recursionDepth = 0)
-    })
-    })
+    @FetchGroup(
+            name = "all",
+            attributes = {
+                @FetchAttribute(name = "ds", recursionDepth = 0),
+                @FetchAttribute(name = "stringIntMap", recursionDepth = 0)
+            })
+})
 public class AttachB extends AttachA {
 
-    
     private static final long serialVersionUID = 1L;
     private String bstr;
     private int bint;
     private double bdbl;
 
-    @ManyToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<AttachD> ds = new HashSet();
 
     @PersistentMap
     @KeyColumn(name = "strngmap")
     private Map<String, Integer> stringIntMap = new TreeMap<>();
 
-    public AttachB() {
-    }
+    public AttachB() {}
 
     public void setBstr(String bstr) {
         this.bstr = bstr;

@@ -44,4 +44,3 @@ public interface OpenJPACriteriaQuery<T> extends CriteriaQuery<T> {
      */
     OpenJPACriteriaQuery<T> compile();
 }
-

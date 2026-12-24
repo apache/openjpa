@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.MissingResourceException;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.logging.Logger;
 
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
@@ -44,30 +45,34 @@ import org.apache.openjpa.lib.util.StringUtil;
  */
 public class ProductDerivations {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ProductDerivations.class);
+    // Uses default java.util.logging.Logging because the default Log factory will not be initialized in this point
+    private static final Logger log = Logger.getLogger(ProductDerivations.class.getName());
+
+    private static final Localizer _loc = Localizer.forPackage(ProductDerivations.class);
 
     private static final ProductDerivation[] _derivations;
     private static final String[] _derivationNames;
     private static final Throwable[] _derivationErrors;
     private static String[] _prefixes;
+
     static {
         MultiClassLoader l = new MultiClassLoader();
         l.addClassLoader(0, ProductDerivations.class.getClassLoader());
         l.addClassLoader(1, Thread.currentThread().getContextClassLoader());
         _derivationNames = Services.getImplementors(ProductDerivation.class, l);
         _derivationErrors = new Throwable[_derivationNames.length];
-        List<ProductDerivation> derivations =
-            new ArrayList<>(_derivationNames.length);
+        List<ProductDerivation> derivations = new ArrayList<>(_derivationNames.length);
         boolean errors = false;
         for (int i = 0; i < _derivationNames.length; i++) {
             try {
-                ProductDerivation d = (ProductDerivation) J2DoPrivHelper.newInstance(Class.forName(_derivationNames[i], true, l));
+                ProductDerivation d =
+                        (ProductDerivation) J2DoPrivHelper.newInstance(Class.forName(_derivationNames[i], true, l));
                 d.validate();
                 derivations.add(d);
             } catch (Throwable t) {
-                if (t instanceof PrivilegedActionException)
+                if (t instanceof PrivilegedActionException) {
                     t = ((PrivilegedActionException) t).getException();
+                }
                 _derivationErrors[i] = t;
                 errors = true;
             }
@@ -76,36 +81,36 @@ public class ProductDerivations {
         // must be at least one product derivation to define metadata factories,
         // etc.
         if (derivations.isEmpty()) {
-            throw new MissingResourceException(_loc.get
-                ("no-product-derivations", ProductDerivation.class.getName(),
-                derivationErrorsToString()).getMessage(),
-                ProductDerivations.class.getName(),"derivations");
+            throw new MissingResourceException(
+                    _loc.get("no-product-derivations", ProductDerivation.class.getName(), derivationErrorsToString())
+                            .getMessage(),
+                    ProductDerivations.class.getName(),
+                    "derivations");
         }
 
-        // START - ALLOW PRINT STATEMENTS
         // if some derivations weren't instantiable, warn
-        if (errors)
-            System.err.println(_loc.get("bad-product-derivations",
-                ProductDerivations.class.getName()));
+        if (errors) {
+            log.warning(() -> _loc.get("bad-product-derivations", ProductDerivations.class.getName())
+                    .toString());
+        }
         for (int i = 0; i < _derivationErrors.length; i++) {
-            if (_derivationErrors[i] == null)
+            if (_derivationErrors[i] == null) {
                 continue;
-            System.err.println(_derivationNames[i] + ":" +
-                    _derivationErrors[i]);
+            }
+            log.warning(_derivationNames[i] + ":" + _derivationErrors[i]);
             break;
         }
-        // STOP - ALLOW PRINT STATEMENTS
 
         Collections.sort(derivations, new ProductDerivationComparator());
-        _derivations =
-            derivations.toArray(new ProductDerivation[derivations.size()]);
+        _derivations = derivations.toArray(new ProductDerivation[derivations.size()]);
 
         List<String> prefixes = new ArrayList<>(2);
         prefixes.add("openjpa");
         for (ProductDerivation derivation : _derivations) {
             String prefix = derivation.getConfigurationPrefix();
-            if (prefix != null && !"openjpa".equals(prefix))
+            if (prefix != null && !"openjpa".equals(prefix)) {
                 prefixes.add(prefix);
+            }
         }
         _prefixes = prefixes.toArray(new String[prefixes.size()]);
     }
@@ -149,27 +154,26 @@ public class ProductDerivations {
      * @since 0.9.7
      */
     public static String getConfigurationKey(String partialKey, Map map) {
-        String firstKey = (map != null && map.containsKey(partialKey))
-            ? partialKey : null;
+        String firstKey = (map != null && map.containsKey(partialKey)) ? partialKey : null;
         for (int i = 0; map != null && i < _prefixes.length; i++) {
             String fullKey = _prefixes[i] + "." + partialKey;
             if (map.containsKey(fullKey)) {
-                if (firstKey == null)
+                if (firstKey == null) {
                     firstKey = fullKey;
-                else {
+                } else {
                     // if we've already found a property with a previous
                     // prefix, then this is a collision.
-                    throw new IllegalStateException(_loc.get(
-                        "dup-with-different-prefixes", firstKey, fullKey)
-                        .getMessage());
+                    throw new IllegalStateException(_loc.get("dup-with-different-prefixes", firstKey, fullKey)
+                            .getMessage());
                 }
             }
         }
 
-        if (firstKey == null)
+        if (firstKey == null) {
             return _prefixes[0] + "." + partialKey;
-        else
+        } else {
             return firstKey;
+        }
     }
 
     /**
@@ -181,12 +185,11 @@ public class ProductDerivations {
         for (ProductDerivation derivation : _derivations) {
             try {
                 derivation.beforeConfigurationConstruct(cp);
-            }
-            catch (BootstrapException be) {
-                if (be.isFatal())
+            } catch (BootstrapException be) {
+                if (be.isFatal()) {
                     throw be;
-            }
-            catch (Exception e) {
+                }
+            } catch (Exception e) {
                 // can't log; no configuration yet
                 e.printStackTrace();
             }
@@ -202,12 +205,11 @@ public class ProductDerivations {
         for (ProductDerivation derivation : _derivations) {
             try {
                 derivation.beforeConfigurationLoad(conf);
-            }
-            catch (BootstrapException be) {
-                if (be.isFatal())
+            } catch (BootstrapException be) {
+                if (be.isFatal()) {
                     throw be;
-            }
-            catch (Exception e) {
+                }
+            } catch (Exception e) {
                 // logging not configured yet
                 e.printStackTrace();
             }
@@ -223,12 +225,11 @@ public class ProductDerivations {
         for (ProductDerivation derivation : _derivations) {
             try {
                 derivation.afterSpecificationSet(conf);
-            }
-            catch (BootstrapException be) {
-                if (be.isFatal())
+            } catch (BootstrapException be) {
+                if (be.isFatal()) {
                     throw be;
-            }
-            catch (Exception e) {
+                }
+            } catch (Exception e) {
                 // logging not configured yet
                 e.printStackTrace();
             }
@@ -245,8 +246,7 @@ public class ProductDerivations {
         for (ProductDerivation derivation : _derivations) {
             try {
                 derivation.beforeConfigurationClose(conf);
-            }
-            catch (Exception e) {
+            } catch (Exception e) {
                 conf.getConfigurationLog().warn(_loc.get("before-close-ex"), e);
             }
         }
@@ -259,12 +259,13 @@ public class ProductDerivations {
      * @param anchor optional named anchor within a multiple-configuration
      * resource
      */
-    public static ConfigurationProvider load(String resource, String anchor,
-        ClassLoader loader) {
-        if (StringUtil.isEmpty(resource))
+    public static ConfigurationProvider load(String resource, String anchor, ClassLoader loader) {
+        if (StringUtil.isEmpty(resource)) {
             return null;
-        if (loader == null)
+        }
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         ConfigurationProvider provider = null;
         StringBuilder errs = null;
         // most specific to least
@@ -272,8 +273,9 @@ public class ProductDerivations {
         for (int i = _derivations.length - 1; i >= 0; i--) {
             try {
                 provider = _derivations[i].load(resource, anchor, loader);
-                if (provider != null)
+                if (provider != null) {
                     return provider;
+                }
             } catch (Throwable t) {
                 err = t;
                 errs = (errs == null) ? new StringBuilder() : errs.append("\n");
@@ -282,8 +284,7 @@ public class ProductDerivations {
         }
         reportErrors(errs, resource, err);
         String rsrc = resource + "#" + anchor;
-        MissingResourceException ex = new MissingResourceException(rsrc,
-                ProductDerivations.class.getName(), rsrc);
+        MissingResourceException ex = new MissingResourceException(rsrc, ProductDerivations.class.getName(), rsrc);
         ex.initCause(err);
         throw ex;
     }
@@ -294,12 +295,13 @@ public class ProductDerivations {
      *
      * @param anchor optional named anchor within a multiple-configuration file
      */
-    public static ConfigurationProvider load(File file, String anchor,
-        ClassLoader loader) {
-        if (file == null)
+    public static ConfigurationProvider load(File file, String anchor, ClassLoader loader) {
+        if (file == null) {
             return null;
-        if (loader == null)
+        }
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
         ConfigurationProvider provider = null;
         StringBuilder errs = null;
         Throwable err = null;
@@ -307,8 +309,9 @@ public class ProductDerivations {
         for (int i = _derivations.length - 1; i >= 0; i--) {
             try {
                 provider = _derivations[i].load(file, anchor);
-                if (provider != null)
+                if (provider != null) {
                     return provider;
+                }
             } catch (Throwable t) {
                 err = t;
                 errs = (errs == null) ? new StringBuilder() : errs.append("\n");
@@ -318,8 +321,7 @@ public class ProductDerivations {
         String aPath = file.getAbsolutePath();
         reportErrors(errs, aPath, err);
         String rsrc = aPath + "#" + anchor;
-        MissingResourceException ex = new MissingResourceException(rsrc,
-                ProductDerivations.class.getName(), rsrc);
+        MissingResourceException ex = new MissingResourceException(rsrc, ProductDerivations.class.getName(), rsrc);
         ex.initCause(err);
         throw ex;
     }
@@ -341,10 +343,10 @@ public class ProductDerivations {
     /**
      * Load a built-in resource location.
      */
-    private static ConfigurationProvider load(ClassLoader loader,
-       boolean globals) {
-        if (loader == null)
+    private static ConfigurationProvider load(ClassLoader loader, boolean globals) {
+        if (loader == null) {
             loader = Thread.currentThread().getContextClassLoader();
+        }
 
         ConfigurationProvider provider = null;
         StringBuilder errs = null;
@@ -353,10 +355,10 @@ public class ProductDerivations {
         // most specific to least
         for (int i = _derivations.length - 1; i >= 0; i--) {
             try {
-                provider = (globals) ? _derivations[i].loadGlobals(loader)
-                    : _derivations[i].loadDefaults(loader);
-                if (provider != null)
-                   return provider;
+                provider = (globals) ? _derivations[i].loadGlobals(loader) : _derivations[i].loadDefaults(loader);
+                if (provider != null) {
+                    return provider;
+                }
             } catch (Throwable t) {
                 err = t;
                 errs = (errs == null) ? new StringBuilder() : errs.append("\n");
@@ -370,12 +372,12 @@ public class ProductDerivations {
     /**
      * Thrown proper exception for given errors.
      */
-    private static void reportErrors(StringBuilder errs, String resource,
-        Throwable nested) {
-        if (errs == null)
+    private static void reportErrors(StringBuilder errs, String resource, Throwable nested) {
+        if (errs == null) {
             return;
-        MissingResourceException ex = new MissingResourceException(errs.toString(),
-                ProductDerivations.class.getName(), resource);
+        }
+        MissingResourceException ex =
+                new MissingResourceException(errs.toString(), ProductDerivations.class.getName(), resource);
         ex.initCause(nested);
         throw ex;
     }
@@ -389,8 +391,7 @@ public class ProductDerivations {
      *
      * @since 1.1.0
      */
-    public static List<String> getFullyQualifiedAnchorsInPropertiesLocation(
-        final String propertiesLocation) {
+    public static List<String> getFullyQualifiedAnchorsInPropertiesLocation(final String propertiesLocation) {
         List<String> fqAnchors = new ArrayList<>();
         StringBuilder errs = null;
         Throwable err = null;
@@ -398,25 +399,19 @@ public class ProductDerivations {
             try {
                 if (propertiesLocation == null) {
                     String loc = _derivations[i].getDefaultResourceLocation();
-                    addAll(fqAnchors, loc,
-                        _derivations[i].getAnchorsInResource(loc));
+                    addAll(fqAnchors, loc, _derivations[i].getAnchorsInResource(loc));
                     continue;
                 }
 
                 File f = new File(propertiesLocation);
                 if (f.isFile()) {
-                    addAll(fqAnchors, propertiesLocation,
-                        _derivations[i].getAnchorsInFile(f));
+                    addAll(fqAnchors, propertiesLocation, _derivations[i].getAnchorsInFile(f));
                 } else {
-                    f = new File("META-INF" + File.separatorChar
-                        + propertiesLocation);
+                    f = new File("META-INF" + File.separatorChar + propertiesLocation);
                     if (f.isFile()) {
-                        addAll(fqAnchors, propertiesLocation,
-                            _derivations[i].getAnchorsInFile(f));
+                        addAll(fqAnchors, propertiesLocation, _derivations[i].getAnchorsInFile(f));
                     } else {
-                        addAll(fqAnchors, propertiesLocation,
-                            _derivations[i].getAnchorsInResource(
-                                propertiesLocation));
+                        addAll(fqAnchors, propertiesLocation, _derivations[i].getAnchorsInResource(propertiesLocation));
                     }
                 }
             } catch (Throwable t) {
@@ -429,56 +424,53 @@ public class ProductDerivations {
         return fqAnchors;
     }
 
-    private static void addAll(Collection collection, String base,
-        Collection newMembers) {
-        if (newMembers == null || collection == null)
+    private static void addAll(Collection collection, String base, Collection newMembers) {
+        if (newMembers == null || collection == null) {
             return;
+        }
         for (Object newMember : newMembers) {
             String fqLoc = base + "#" + newMember;
-            if (!collection.contains(fqLoc))
+            if (!collection.contains(fqLoc)) {
                 collection.add(fqLoc);
+            }
         }
     }
-
 
     public static Set<String> getSupportedQueryHints() {
         Set<String> result = new TreeSet<>();
         // most specific to least
         for (int i = _derivations.length - 1; i >= 0; i--) {
             Set<String> members = _derivations[i].getSupportedQueryHints();
-            if (members != null && !members.isEmpty())
+            if (members != null && !members.isEmpty()) {
                 result.addAll(members);
+            }
         }
         return result;
     }
 
-
     /**
      * Compare {@link ProductDerivation}s.
      */
-    private static class ProductDerivationComparator
-        implements Comparator<ProductDerivation> {
+    private static class ProductDerivationComparator implements Comparator<ProductDerivation> {
 
         @Override
         public int compare(ProductDerivation o1, ProductDerivation o2) {
             int type1 = o1.getType();
             int type2 = o2.getType();
-            if (type1 != type2)
+            if (type1 != type2) {
                 return type1 - type2;
+            }
 
             // arbitrary but consistent order
-            return o1.getClass().getName().compareTo(o2.getClass().
-                getName());
-		}
-	}
+            return o1.getClass().getName().compareTo(o2.getClass().getName());
+        }
+    }
 
     /**
      * Prints product derivation information.
      */
     public static void main(String[] args) {
-        // START - ALLOW PRINT STATEMENTS
-        System.err.println(derivationErrorsToString());
-        // STOP - ALLOW PRINT STATEMENTS
+        log.warning(() -> derivationErrorsToString());
     }
 
     /**
@@ -488,14 +480,17 @@ public class ProductDerivations {
         StringBuilder buf = new StringBuilder();
         buf.append("ProductDerivations: ").append(_derivationNames.length);
         for (int i = 0; i < _derivationNames.length; i++) {
-            buf.append("\n").append(i + 1).append(". ").
-                append(_derivationNames[i]).append(": ");
-            if (_derivationErrors[i] == null)
+            buf.append("\n")
+                    .append(i + 1)
+                    .append(". ")
+                    .append(_derivationNames[i])
+                    .append(": ");
+            if (_derivationErrors[i] == null) {
                 buf.append("OK");
-            else
+            } else {
                 buf.append(_derivationErrors[i].toString());
+            }
         }
         return buf.toString();
     }
 }
-

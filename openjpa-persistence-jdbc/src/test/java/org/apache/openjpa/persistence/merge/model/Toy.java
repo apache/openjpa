@@ -37,9 +37,7 @@ public class Toy {
     @Version
     private long version;
 
-    public Toy() {
-
-    }
+    public Toy() {}
 
     public Toy(int id) {
         this.id = id;

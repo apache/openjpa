@@ -40,8 +40,7 @@ public class XgEmployee {
     @ManyToOne(fetch = FetchType.LAZY)
     private XgDepartment dept;
 
-    public XgEmployee() {
-    }
+    public XgEmployee() {}
 
     public XgEmployee(long id, String name, XgDepartment dept) {
         this.id = id;

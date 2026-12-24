@@ -55,8 +55,7 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class SchemaGenerator {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (SchemaGenerator.class);
+    private static final Localizer _loc = Localizer.forPackage(SchemaGenerator.class);
 
     private final DataSource _ds;
     private final DBDictionary _dict;
@@ -115,8 +114,9 @@ public class SchemaGenerator {
      * schema, maps the schema name to null.
      */
     private static Object[][] parseSchemasList(DBIdentifier[] args) {
-        if (args == null || args.length == 0)
+        if (args == null || args.length == 0) {
             return null;
+        }
 
         Map<DBIdentifier, Collection<DBIdentifier>> schemas = new HashMap<>();
         DBIdentifier schema = DBIdentifier.NULL, table = DBIdentifier.NULL;
@@ -127,9 +127,9 @@ public class SchemaGenerator {
             table = path.getIdentifier();
 
             // if just a schema name, map schema to null
-            if (DBIdentifier.isNull(table) && !schemas.containsKey(schema))
+            if (DBIdentifier.isNull(table) && !schemas.containsKey(schema)) {
                 schemas.put(schema, null);
-            else if (!DBIdentifier.isNull(table)) {
+            } else if (!DBIdentifier.isNull(table)) {
                 tables = schemas.computeIfAbsent(schema, k -> new LinkedList<>());
                 tables.add(table);
             }
@@ -143,8 +143,9 @@ public class SchemaGenerator {
             tables = entry.getValue();
 
             parsed[idx][0] = entry.getKey();
-            if (tables != null)
+            if (tables != null) {
                 parsed[idx][1] = tables.toArray(new DBIdentifier[tables.size()]);
+            }
             idx++;
         }
         return parsed;
@@ -226,8 +227,9 @@ public class SchemaGenerator {
      * Return the current schema group.
      */
     public SchemaGroup getSchemaGroup() {
-        if (_group == null)
+        if (_group == null) {
             _group = new SchemaGroup();
+        }
         return _group;
     }
 
@@ -243,18 +245,16 @@ public class SchemaGenerator {
      * calls {@link #generateIndexes}, {@link #generatePrimaryKeys}, and
      * {@link #generateForeignKeys} automatically.
      */
-    public void generateSchemas()
-        throws SQLException {
+    public void generateSchemas() throws SQLException {
         fireGenerationEvent(_loc.get("generating-schemas"));
-        generateSchemas((DBIdentifier[])null);
+        generateSchemas((DBIdentifier[]) null);
     }
 
     /**
      * @deprecated
      */
     @Deprecated
-    public void generateSchemas(String[] schemasAndTables)
-        throws SQLException {
+    public void generateSchemas(String[] schemasAndTables) throws SQLException {
         generateSchemas(DBIdentifier.toArray(schemasAndTables, DBIdentifierType.TABLE));
     }
 
@@ -270,10 +270,11 @@ public class SchemaGenerator {
         try {
             getConn();
             Object[][] schemaMap;
-            if (schemasAndTables == null || schemasAndTables.length == 0)
+            if (schemasAndTables == null || schemasAndTables.length == 0) {
                 schemaMap = _allowed;
-            else
+            } else {
                 schemaMap = parseSchemasList(schemasAndTables);
+            }
 
             if (schemaMap == null) {
                 generateSchema(DBIdentifier.NULL, (DBIdentifier[]) null);
@@ -282,14 +283,17 @@ public class SchemaGenerator {
                 // in order to estimate progress total for any listeners
                 int numTables = getTables(null).size();
                 _schemaObjects +=
-                    numTables + (_pks ? numTables : 0) + (_indexes ? numTables : 0) + (_fks ? numTables : 0);
+                        numTables + (_pks ? numTables : 0) + (_indexes ? numTables : 0) + (_fks ? numTables : 0);
 
-                if (_pks)
+                if (_pks) {
                     generatePrimaryKeys(DBIdentifier.NULL, null);
-                if (_indexes)
+                }
+                if (_indexes) {
                     generateIndexes(DBIdentifier.NULL, null);
-                if (_fks)
+                }
+                if (_fks) {
                     generateForeignKeys(DBIdentifier.NULL, null);
+                }
                 return;
             }
 
@@ -306,7 +310,9 @@ public class SchemaGenerator {
 
                 // estimate the number of schema objects we will need to visit
                 // in order to estimate progress total for any listeners
-                int numTables = (tableNames != null) ? tableNames.length : getTables(schemaName).size();
+                int numTables = (tableNames != null)
+                        ? tableNames.length
+                        : getTables(schemaName).size();
                 _schemaObjects +=
                         numTables + (_pks ? numTables : 0) + (_indexes ? numTables : 0) + (_fks ? numTables : 0);
 
@@ -331,10 +337,8 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateSchema(String name, String[] tableNames)
-        throws SQLException {
-        generateSchema(DBIdentifier.newSchema(name),
-            DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
+    public void generateSchema(String name, String[] tableNames) throws SQLException {
+        generateSchema(DBIdentifier.newSchema(name), DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
     }
 
     /**
@@ -348,19 +352,19 @@ public class SchemaGenerator {
      * @param tableNames a list of tables to generate in the schema, or null
      * to generate all tables
      */
-    public void generateSchema(DBIdentifier name, DBIdentifier[] tableNames)
-        throws SQLException {
+    public void generateSchema(DBIdentifier name, DBIdentifier[] tableNames) throws SQLException {
         fireGenerationEvent(_loc.get("generating-schema", name));
 
         // generate tables, including columns and primary keys
         DatabaseMetaData meta = _conn.getMetaData();
         try {
-            if (tableNames == null)
+            if (tableNames == null) {
                 generateTables(name, DBIdentifier.NULL, _conn, meta);
-            else
+            } else {
                 for (DBIdentifier tableName : tableNames) {
                     generateTables(name, tableName, _conn, meta);
                 }
+            }
 
             if (_seqs) {
                 generateSequences(name, DBIdentifier.NULL, _conn, meta);
@@ -383,12 +387,10 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generatePrimaryKeys(String schemaName, String[] tableNames)
-        throws SQLException {
-        generatePrimaryKeys(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
+    public void generatePrimaryKeys(String schemaName, String[] tableNames) throws SQLException {
+        generatePrimaryKeys(
+                DBIdentifier.newSchema(schemaName), DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
     }
-
 
     /**
      * Generate primary key information for the given schema. This method
@@ -397,18 +399,18 @@ public class SchemaGenerator {
      * tables array can be null to indicate that indexes should be generated
      * for all schemas and/or tables.
      */
-    public void generatePrimaryKeys(DBIdentifier schemaName, DBIdentifier[] tableNames)
-        throws SQLException {
+    public void generatePrimaryKeys(DBIdentifier schemaName, DBIdentifier[] tableNames) throws SQLException {
         fireGenerationEvent(_loc.get("generating-all-primaries", schemaName));
 
         DatabaseMetaData meta = _conn.getMetaData();
         try {
-            if (tableNames == null)
+            if (tableNames == null) {
                 generatePrimaryKeys(schemaName, null, _conn, meta);
-            else
+            } else {
                 for (DBIdentifier tableName : tableNames) {
                     generatePrimaryKeys(schemaName, tableName, _conn, meta);
                 }
+            }
         } finally {
             // some databases require a commit after metadata to release locks
             try {
@@ -427,10 +429,8 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateIndexes(String schemaName, String[] tableNames)
-        throws SQLException {
-        generateIndexes(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
+    public void generateIndexes(String schemaName, String[] tableNames) throws SQLException {
+        generateIndexes(DBIdentifier.newSchema(schemaName), DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
     }
 
     /**
@@ -440,18 +440,18 @@ public class SchemaGenerator {
      * tables array can be null to indicate that indexes should be generated
      * for all schemas and/or tables.
      */
-    public void generateIndexes(DBIdentifier schemaName, DBIdentifier[] tableNames)
-        throws SQLException {
+    public void generateIndexes(DBIdentifier schemaName, DBIdentifier[] tableNames) throws SQLException {
         fireGenerationEvent(_loc.get("generating-all-indexes", schemaName));
 
         DatabaseMetaData meta = _conn.getMetaData();
         try {
-            if (tableNames == null)
+            if (tableNames == null) {
                 generateIndexes(schemaName, null, _conn, meta);
-            else
+            } else {
                 for (DBIdentifier tableName : tableNames) {
                     generateIndexes(schemaName, tableName, _conn, meta);
                 }
+            }
         } finally {
             // some databases require a commit after metadata to release locks
             try {
@@ -470,12 +470,10 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateForeignKeys(String schemaName, String[] tableNames)
-        throws SQLException {
-        generateForeignKeys(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
+    public void generateForeignKeys(String schemaName, String[] tableNames) throws SQLException {
+        generateForeignKeys(
+                DBIdentifier.newSchema(schemaName), DBIdentifier.toArray(tableNames, DBIdentifierType.TABLE));
     }
-
 
     /**
      * Generate foreign key information for the given schema. This method
@@ -484,18 +482,18 @@ public class SchemaGenerator {
      * tables array can be null to indicate that indexes should be generated
      * for all schemas and/or tables.
      */
-    public void generateForeignKeys(DBIdentifier schemaName, DBIdentifier[] tableNames)
-        throws SQLException {
+    public void generateForeignKeys(DBIdentifier schemaName, DBIdentifier[] tableNames) throws SQLException {
         fireGenerationEvent(_loc.get("generating-all-foreigns", schemaName));
 
         DatabaseMetaData meta = _conn.getMetaData();
         try {
-            if (tableNames == null)
+            if (tableNames == null) {
                 generateForeignKeys(schemaName, null, _conn, meta);
-            else
+            } else {
                 for (DBIdentifier tableName : tableNames) {
                     generateForeignKeys(schemaName, tableName, _conn, meta);
                 }
+            }
         } finally {
             // some databases require a commit after metadata to release locks
             try {
@@ -509,27 +507,23 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateTables(String schemaName, String tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        generateTables(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newTable(tableName), conn, meta);
+    public void generateTables(String schemaName, String tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        generateTables(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName), conn, meta);
     }
 
     /**
      * Adds all tables matching the given name pattern to the schema.
      */
-    public void generateTables(DBIdentifier schemaName, DBIdentifier tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        fireGenerationEvent(_loc.get("generating-columns", schemaName,
-            tableName));
-        if (_log.isTraceEnabled())
+    public void generateTables(DBIdentifier schemaName, DBIdentifier tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        fireGenerationEvent(_loc.get("generating-columns", schemaName, tableName));
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("gen-tables", schemaName, tableName));
+        }
 
-        Column[] cols = _dict.getColumns(meta,
-            DBIdentifier.newCatalog(conn.getCatalog()), schemaName,
-            tableName, null, conn);
+        Column[] cols =
+                _dict.getColumns(meta, DBIdentifier.newCatalog(conn.getCatalog()), schemaName, tableName, null, conn);
 
         // when we want to get all the columns for all tables, we need to build
         // a list of tables to verify because some databases (e.g., Postgres)
@@ -537,14 +531,13 @@ public class SchemaGenerator {
         // distinguish the indexes from proper columns
         Set<DBIdentifier> tableNames = null;
         if (DBIdentifier.isNull(tableName) || "%".equals(tableName.getName())) {
-            Table[] tables = _dict.getTables(meta, DBIdentifier.newCatalog(conn.getCatalog()),
-                schemaName, tableName, conn);
+            Table[] tables =
+                    _dict.getTables(meta, DBIdentifier.newCatalog(conn.getCatalog()), schemaName, tableName, conn);
             tableNames = new HashSet<>();
             for (int i = 0; tables != null && i < tables.length; i++) {
                 if (cols == null) {
                     tableNames.add(tables[i].getIdentifier());
-                }
-                else {
+                } else {
                     DBIdentifier sName = DBIdentifier.toUpper(tables[i].getIdentifier());
                     tableNames.add(sName);
                 }
@@ -572,40 +565,45 @@ public class SchemaGenerator {
             }
             if (DBIdentifier.isNull(schemaName)) {
                 tableSchema = DBIdentifier.trimToNull(cols[i].getSchemaIdentifier());
-            }
-            else {
+            } else {
                 tableSchema = schemaName;
             }
 
             // ignore special tables
-            if (!_openjpaTables &&
-                (tableName.getName().toUpperCase(Locale.ENGLISH).startsWith("OPENJPA_")
-                    || tableName.getName().toUpperCase(Locale.ENGLISH).startsWith("JDO_"))) // legacy
+            if (!_openjpaTables
+                    && (tableName.getName().toUpperCase(Locale.ENGLISH).startsWith("OPENJPA_")
+                            || tableName.getName().toUpperCase(Locale.ENGLISH).startsWith("JDO_"))) { // legacy
                 continue;
-            if (_dict.isSystemTable(tableName, tableSchema, !DBIdentifier.isNull(schemaName)))
+            }
+            if (_dict.isSystemTable(tableName, tableSchema, !DBIdentifier.isNull(schemaName))) {
                 continue;
+            }
 
             // ignore tables not in list, or not allowed by schemas property
 
-            if (tableNames != null
-                && !tableNames.contains(DBIdentifier.toUpper(tableName)))
+            if (tableNames != null && !tableNames.contains(DBIdentifier.toUpper(tableName))) {
                 continue;
-            if (!isAllowedTable(tableSchema, tableName))
+            }
+            if (!isAllowedTable(tableSchema, tableName)) {
                 continue;
+            }
 
             schema = group.getSchema(tableSchema);
-            if (schema == null)
+            if (schema == null) {
                 schema = group.addSchema(tableSchema);
+            }
 
             table = schema.getTable(tableName);
             if (table == null) {
                 table = schema.addTable(tableName);
-                if (_log.isTraceEnabled())
+                if (_log.isTraceEnabled()) {
                     _log.trace(_loc.get("col-table", table));
+                }
             }
 
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("gen-column", cols[i].getIdentifier(), table));
+            }
 
             if (table.getColumn(cols[i].getIdentifier()) == null) {
                 table.importColumn(cols[i]);
@@ -617,8 +615,9 @@ public class SchemaGenerator {
      * Return whether the given table is allowed by the user's schema list.
      */
     private boolean isAllowedTable(DBIdentifier schema, DBIdentifier table) {
-        if (_allowed == null)
+        if (_allowed == null) {
             return true;
+        }
 
         // do case-insensitive comparison on allowed table and schema names
         DBIdentifier[] tables;
@@ -626,29 +625,38 @@ public class SchemaGenerator {
         for (Object[] objects : _allowed) {
             if (objects[0] == null) {
                 anySchemaTables = (DBIdentifier[]) objects[1];
-                if (schema == null)
+                if (schema == null) {
                     break;
+                }
                 continue;
             }
-            if (!schema.equals(objects[0]))
+            if (!schema.equals(objects[0])) {
                 continue;
+            }
 
-            if (table == null)
+            if (table == null) {
                 return true;
+            }
             tables = (DBIdentifier[]) objects[1];
-            if (tables == null)
+            if (tables == null) {
                 return true;
-            for (DBIdentifier dbIdentifier : tables)
-                if (table.equals(dbIdentifier))
+            }
+            for (DBIdentifier dbIdentifier : tables) {
+                if (table.equals(dbIdentifier)) {
                     return true;
+                }
+            }
         }
 
         if (anySchemaTables != null) {
-            if (table == null)
+            if (table == null) {
                 return true;
-            for (DBIdentifier anySchemaTable : anySchemaTables)
-                if (table.equals(anySchemaTable))
+            }
+            for (DBIdentifier anySchemaTable : anySchemaTables) {
+                if (table.equals(anySchemaTable)) {
                     return true;
+                }
+            }
         }
         return false;
     }
@@ -658,39 +666,37 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generatePrimaryKeys(String schemaName, String tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        generatePrimaryKeys(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName),
-            conn, meta);
+    public void generatePrimaryKeys(String schemaName, String tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        generatePrimaryKeys(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName), conn, meta);
     }
 
-    public void generatePrimaryKeys(DBIdentifier schemaName, DBIdentifier tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        fireGenerationEvent(_loc.get("generating-primary",
-            schemaName, tableName));
-        if (_log.isTraceEnabled())
+    public void generatePrimaryKeys(
+            DBIdentifier schemaName, DBIdentifier tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        fireGenerationEvent(_loc.get("generating-primary", schemaName, tableName));
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("gen-pks", schemaName, tableName));
+        }
 
         // if looking for a non-existant table, just return
         SchemaGroup group = getSchemaGroup();
-        if (tableName != null && !tableName.isNull() &&
-                group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null)
+        if (tableName != null
+                && !tableName.isNull()
+                && group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null) {
             return;
+        }
 
         // if the database can't use a table name wildcard, recurse on each
         // concrete table in the requested schema(s)
-        PrimaryKey[] pks = _dict.getPrimaryKeys(meta,
-            DBIdentifier.newCatalog(conn.getCatalog()),
-            schemaName, tableName, conn);
+        PrimaryKey[] pks =
+                _dict.getPrimaryKeys(meta, DBIdentifier.newCatalog(conn.getCatalog()), schemaName, tableName, conn);
         Table table;
         if (pks == null && tableName == null) {
             Collection<Table> tables = getTables(schemaName);
             for (Table value : tables) {
                 table = value;
-                generatePrimaryKeys(table.getSchemaIdentifier(),
-                        table.getIdentifier(), conn, meta);
+                generatePrimaryKeys(table.getSchemaIdentifier(), table.getIdentifier(), conn, meta);
             }
             return;
         }
@@ -702,20 +708,24 @@ public class SchemaGenerator {
         for (int i = 0; pks != null && i < pks.length; i++) {
             schemaName = DBIdentifier.trimToNull(pks[i].getSchemaIdentifier());
             schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 continue;
+            }
             table = schema.getTable(pks[i].getTableIdentifier());
-            if (table == null)
+            if (table == null) {
                 continue;
+            }
 
             colName = pks[i].getColumnIdentifier();
             name = pks[i].getIdentifier();
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("gen-pk", name, table, colName));
+            }
 
             pk = table.getPrimaryKey();
-            if (pk == null)
+            if (pk == null) {
                 pk = table.addPrimaryKey(name);
+            }
             pk.addColumn(table.getColumn(colName));
         }
     }
@@ -725,37 +735,34 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateIndexes(String schemaName, String tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        generateIndexes(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName),
-            conn, meta);
+    public void generateIndexes(String schemaName, String tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        generateIndexes(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName), conn, meta);
     }
 
-    public void generateIndexes(DBIdentifier schemaName, DBIdentifier tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        fireGenerationEvent(_loc.get("generating-indexes",
-            schemaName, tableName));
-        if (_log.isTraceEnabled())
+    public void generateIndexes(DBIdentifier schemaName, DBIdentifier tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        fireGenerationEvent(_loc.get("generating-indexes", schemaName, tableName));
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("gen-indexes", schemaName, tableName));
+        }
 
         // if looking for a non-existant table, just return
         SchemaGroup group = getSchemaGroup();
-        if (tableName != null && group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null)
+        if (tableName != null && group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null) {
             return;
+        }
 
         // if the database can't use a table name wildcard, recurse on each
         // concrete table in the requested schema(s)
-        Index[] idxs = _dict.getIndexInfo(meta, DBIdentifier.newCatalog(conn.getCatalog()),
-            schemaName, tableName, false, true, conn);
+        Index[] idxs = _dict.getIndexInfo(
+                meta, DBIdentifier.newCatalog(conn.getCatalog()), schemaName, tableName, false, true, conn);
         Table table;
         if (idxs == null && tableName == null) {
             Collection<Table> tables = getTables(schemaName);
             for (Table value : tables) {
                 table = value;
-                generateIndexes(table.getSchemaIdentifier(),
-                        table.getIdentifier(), conn, meta);
+                generateIndexes(table.getSchemaIdentifier(), table.getIdentifier(), conn, meta);
             }
             return;
         }
@@ -768,30 +775,36 @@ public class SchemaGenerator {
         for (int i = 0; idxs != null && i < idxs.length; i++) {
             schemaName = DBIdentifier.trimToNull(idxs[i].getSchemaIdentifier());
             schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 continue;
+            }
             table = schema.getTable(idxs[i].getTableIdentifier());
-            if (table == null)
+            if (table == null) {
                 continue;
+            }
 
-            if (table.getPrimaryKey() != null)
+            if (table.getPrimaryKey() != null) {
                 pkName = table.getPrimaryKey().getIdentifier();
-            else
+            } else {
                 pkName = null;
+            }
 
             // statistics don't have names; skip them
             name = idxs[i].getIdentifier();
             if (DBIdentifier.isEmpty(name)
-                || (pkName != null && name.equals(pkName))
-                || _dict.isSystemIndex(name, table))
+                    || (pkName != null && name.equals(pkName))
+                    || _dict.isSystemIndex(name, table)) {
                 continue;
+            }
 
             colName = idxs[i].getColumnIdentifier();
-            if (table.getColumn(colName) == null)
+            if (table.getColumn(colName) == null) {
                 continue;
+            }
 
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("gen-index", name, table, colName));
+            }
 
             // same index may have multiple rows for multiple cols
             idx = table.getIndex(name);
@@ -806,37 +819,35 @@ public class SchemaGenerator {
     /**
      * Generates table foreign keys.
      */
-    public void generateForeignKeys(String schemaName, String tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        generateForeignKeys(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName),
-            conn, meta);
+    public void generateForeignKeys(String schemaName, String tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        generateForeignKeys(DBIdentifier.newSchema(schemaName), DBIdentifier.newTable(tableName), conn, meta);
     }
 
-    public void generateForeignKeys(DBIdentifier schemaName, DBIdentifier tableName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        fireGenerationEvent(_loc.get("generating-foreign",
-            schemaName, tableName));
-        if (_log.isTraceEnabled())
+    public void generateForeignKeys(
+            DBIdentifier schemaName, DBIdentifier tableName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        fireGenerationEvent(_loc.get("generating-foreign", schemaName, tableName));
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("gen-fks", schemaName, tableName));
+        }
 
         // if looking for a non-existant table, just return
         SchemaGroup group = getSchemaGroup();
-        if (!DBIdentifier.isNull(tableName) && group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null)
+        if (!DBIdentifier.isNull(tableName) && group.findTable(QualifiedDBIdentifier.getPath(tableName)) == null) {
             return;
+        }
 
         // if the database can't use a table name wildcard, recurse on each
         // concrete table in the requested schema(s)
-        ForeignKey[] fks = _dict.getImportedKeys(meta, DBIdentifier.newCatalog(conn.getCatalog()),
-            schemaName, tableName, conn);
+        ForeignKey[] fks =
+                _dict.getImportedKeys(meta, DBIdentifier.newCatalog(conn.getCatalog()), schemaName, tableName, conn);
         Table table;
         if (fks == null && DBIdentifier.isNull(tableName)) {
             Collection<Table> tables = getTables(schemaName);
             for (Table value : tables) {
                 table = value;
-                generateForeignKeys(table.getSchemaIdentifier(),
-                        table.getIdentifier(), conn, meta);
+                generateForeignKeys(table.getSchemaIdentifier(), table.getIdentifier(), conn, meta);
             }
             return;
         }
@@ -855,35 +866,40 @@ public class SchemaGenerator {
         for (int i = 0; fks != null && i < fks.length; i++) {
             schemaName = DBIdentifier.trimToNull(fks[i].getSchemaIdentifier());
             schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 continue;
+            }
             table = schema.getTable(fks[i].getTableIdentifier());
-            if (table == null)
+            if (table == null) {
                 continue;
+            }
 
             name = fks[i].getIdentifier();
             fkColName = fks[i].getColumnIdentifier();
             pkColName = fks[i].getPrimaryKeyColumnIdentifier();
             seq = fks[i].getKeySequence();
-            if (seq == 0)
+            if (seq == 0) {
                 seqWas0 = true;
-            if (seqWas0)
+            }
+            if (seqWas0) {
                 seq++;
+            }
 
             // find pk table
             pkSchemaName = fks[i].getPrimaryKeySchemaIdentifier();
-            if(_dict.getTrimSchemaName()) {
-                pkSchemaName= DBIdentifier.trimToNull(pkSchemaName);
+            if (_dict.getTrimSchemaName()) {
+                pkSchemaName = DBIdentifier.trimToNull(pkSchemaName);
             }
             pkTableName = fks[i].getPrimaryKeyTableIdentifier();
-            if (_log.isTraceEnabled())
-                _log.trace(_loc.get("gen-fk", new Object[]{ name, table,
-                    fkColName, pkTableName, pkColName, seq + "" }));
+            if (_log.isTraceEnabled()) {
+                _log.trace(_loc.get("gen-fk", new Object[] {name, table, fkColName, pkTableName, pkColName, seq + ""}));
+            }
 
             pkTable = group.findTable(QualifiedDBIdentifier.newPath(pkSchemaName, pkTableName));
-            if (pkTable == null)
-                throw new SQLException(_loc.get("gen-nofktable",
-                    table, pkTableName).getMessage());
+            if (pkTable == null) {
+                throw new SQLException(
+                        _loc.get("gen-nofktable", table, pkTableName).getMessage());
+            }
 
             // this sucks, because it is *not* guaranteed to work;
             // the fk resultset is ordered by primary key table, then
@@ -906,16 +922,17 @@ public class SchemaGenerator {
                 try {
                     Column fkCol = table.getColumn(fkColName);
                     if (fkCol == null) {
-                        throw new IllegalArgumentException(_loc.get(
-                            "no-column", fkColName, table.getIdentifier())
-                            .getMessage());
+                        throw new IllegalArgumentException(_loc.get("no-column", fkColName, table.getIdentifier())
+                                .getMessage());
                     }
                     fk.join(fkCol, pkTable.getColumn(pkColName));
                 } catch (IllegalArgumentException iae) {
-                    if (_log.isWarnEnabled())
+                    if (_log.isWarnEnabled()) {
                         _log.warn(_loc.get("bad-join", iae.toString()));
-                    if (invalids == null)
+                    }
+                    if (invalids == null) {
                         invalids = new HashSet<>();
+                    }
                     invalids.add(fk);
                 }
             }
@@ -935,24 +952,23 @@ public class SchemaGenerator {
      * @deprecated
      */
     @Deprecated
-    public void generateSequences(String schemaName, String sequenceName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
-        generateSequences(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName), conn, meta);
+    public void generateSequences(String schemaName, String sequenceName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
+        generateSequences(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName), conn, meta);
     }
 
-    public void generateSequences(DBIdentifier schemaName, DBIdentifier sequenceName,
-        Connection conn, DatabaseMetaData meta)
-        throws SQLException {
+    public void generateSequences(
+            DBIdentifier schemaName, DBIdentifier sequenceName, Connection conn, DatabaseMetaData meta)
+            throws SQLException {
         fireGenerationEvent(_loc.get("generating-sequences", schemaName));
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _log.trace(_loc.get("gen-seqs", schemaName, sequenceName));
+        }
 
         // since all the sequences are generated under the default schema
         // therefore, we can use the null schemaname to search
-        Sequence[] seqs = _dict.getSequences(meta, DBIdentifier.newCatalog(conn.getCatalog()),
-            DBIdentifier.NULL, sequenceName, conn);
+        Sequence[] seqs = _dict.getSequences(
+                meta, DBIdentifier.newCatalog(conn.getCatalog()), DBIdentifier.NULL, sequenceName, conn);
 
         SchemaGroup group = getSchemaGroup();
         Schema schema;
@@ -963,15 +979,15 @@ public class SchemaGenerator {
 
             // ignore special tables
             String seqUpper = DBIdentifier.toUpper(sequenceName).getName();
-            if (!_openjpaTables &&
-                (seqUpper.startsWith("OPENJPA_")
-                    || seqUpper.startsWith("JDO_"))) // legacy
+            if (!_openjpaTables && (seqUpper.startsWith("OPENJPA_") || seqUpper.startsWith("JDO_"))) { // legacy
                 continue;
-            if (_dict.isSystemSequence(sequenceName, sequenceSchema,
-                schemaName != null, conn))
+            }
+            if (_dict.isSystemSequence(sequenceName, sequenceSchema, schemaName != null, conn)) {
                 continue;
-            if (!isAllowedTable(sequenceSchema, null))
+            }
+            if (!isAllowedTable(sequenceSchema, null)) {
                 continue;
+            }
 
             schema = group.getSchema(sequenceSchema);
             if (schema == null) {
@@ -987,18 +1003,19 @@ public class SchemaGenerator {
      * Notify any listeners that a schema object was generated. Returns
      * true if generation should continue.
      */
-    private void fireGenerationEvent(Object schemaObject)
-        throws SQLException {
-        if (schemaObject == null)
+    private void fireGenerationEvent(Object schemaObject) throws SQLException {
+        if (schemaObject == null) {
             return;
-        if (_listeners == null || _listeners.size() == 0)
+        }
+        if (_listeners == null || _listeners.isEmpty()) {
             return;
+        }
 
         Event e = new Event(schemaObject, _schemaObjects);
         for (Listener l : _listeners) {
-            if (!l.schemaObjectGenerated(e))
-                throw new SQLException(_loc.get("refresh-cancelled")
-                        .getMessage());
+            if (!l.schemaObjectGenerated(e)) {
+                throw new SQLException(_loc.get("refresh-cancelled").getMessage());
+            }
         }
     }
 
@@ -1008,8 +1025,9 @@ public class SchemaGenerator {
      * @param l the listener to add
      */
     public void addListener(Listener l) {
-        if (_listeners == null)
+        if (_listeners == null) {
             _listeners = new LinkedList<>();
+        }
         _listeners.add(l);
     }
 
@@ -1031,8 +1049,9 @@ public class SchemaGenerator {
         SchemaGroup group = getSchemaGroup();
         if (!DBIdentifier.isNull(schemaName)) {
             Schema schema = group.getSchema(schemaName);
-            if (schema == null)
+            if (schema == null) {
                 return Collections.emptyList();
+            }
             return Arrays.asList(schema.getTables());
         }
 
@@ -1076,8 +1095,8 @@ public class SchemaGenerator {
     }
 
     private void closeConn() throws SQLException {
-        if (_conn != null ) {
-            if(! _conn.isClosed()) {
+        if (_conn != null) {
+            if (!_conn.isClosed()) {
                 _conn.close();
             }
         }

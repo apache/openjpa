@@ -27,15 +27,14 @@ import jakarta.persistence.ManyToOne;
 @DiscriminatorValue("user")
 public class RegularUser extends ComputerUser {
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	private Admin admin;
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Admin admin;
 
-	public Admin getAdmin() {
-		return admin;
-	}
+    public Admin getAdmin() {
+        return admin;
+    }
 
-	public void setAdmin(Admin admin) {
-		this.admin = admin;
-	}
-
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
+    }
 }

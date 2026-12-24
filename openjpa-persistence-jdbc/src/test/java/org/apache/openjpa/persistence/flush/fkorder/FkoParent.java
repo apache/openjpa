@@ -29,8 +29,7 @@ public class FkoParent {
     @Id
     private String id;
 
-    public FkoParent() {
-    }
+    public FkoParent() {}
 
     public FkoParent(String id) {
         this.id = id;

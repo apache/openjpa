@@ -28,14 +28,14 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CRIT_RES_SHOP")
+@Table(name = "CRIT_RES_SHOP")
 public class Shop {
     @Id
     long id;
 
     String name;
 
-    @OneToMany(cascade=CascadeType.PERSIST)
+    @OneToMany(cascade = CascadeType.PERSIST)
     Set<Order> orders;
 
     public long getId() {

@@ -33,7 +33,7 @@ public class CascadeParent {
 
     private String name;
 
-    @OneToOne(cascade=CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     private CascadeChild child;
 
     public long getId() {

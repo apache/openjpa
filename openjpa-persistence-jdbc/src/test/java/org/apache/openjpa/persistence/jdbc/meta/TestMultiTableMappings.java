@@ -45,7 +45,6 @@ import org.apache.openjpa.persistence.jdbc.common.apps.MultiC;
 import org.apache.openjpa.persistence.jdbc.common.apps.MultiD;
 import org.junit.jupiter.api.Test;
 
-
 public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.kernel.TestSQLListenerTestCase {
     private Object aoid;
     private Object boid;
@@ -54,7 +53,7 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
 
     @Override
     public void setUpTestCase() {
-       deleteAll(MultiA.class);
+        deleteAll(MultiA.class);
 
         OpenJPAEntityManager pm = currentEntityManager();
         Collection os = new ArrayList();
@@ -82,7 +81,7 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
     }
 
     public void XXXtestUpdates() {
-        //TEST DISABLED ... not converted
+        // TEST DISABLED ... not converted
         /*
         PersistenceManager pm = getPM();
         Transaction t = pm.currentTransaction();
@@ -105,7 +104,7 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
     }
 
     public void XXXtestInserts() {
-        //TEST DISABLED ... not converted
+        // TEST DISABLED ... not converted
         /*
         PersistenceManager pm = getPM();
         assertEquals(2,
@@ -137,7 +136,7 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
     }
 
     public void XXXtestOneToOne() {
-        //TEST DISABLED ... not converted
+        // TEST DISABLED ... not converted
         /*
         PersistenceManager pm = getPM();
         MultiD d = (MultiD) pm.getObjectById(doid, true);
@@ -147,7 +146,7 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
     }
 
     public void XXXtestQueries() {
-        //TEST DISABLED ... not converted
+        // TEST DISABLED ... not converted
         /*
         PersistenceManager pm = getPM();
         Query q = pm.newQuery(pm.getExtent(MultiD.class, false),
@@ -167,39 +166,42 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
 
     @Test
     void verticalQueryModeQueries() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery<MultiA> q = (OpenJPAQuery<MultiA>) pm.createNativeQuery("",MultiA.class);
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery<MultiA> q = (OpenJPAQuery<MultiA>) pm.createNativeQuery("", MultiA.class);
         ((JDBCFetchPlan) q.getFetchPlan()).setSubclassFetchMode(FetchMode.PARALLEL);
         // we need ordering; otherwise kodo is smart enough to only run first
         // select until its results are exhausted
 
-        //FIXME jthomas
-        //q.setOrdering("string0 ascending");
+        // FIXME jthomas
+        // q.setOrdering("string0 ascending");
         sql.clear();
         assertEquals(0, sql.size(), sql.toString());
 
         Collection c = (Collection) q.getCandidateCollection();
 
         // account for the select distinct
-        if (((String) sql.get(0)).startsWith("SELECT DISTINCT"))
+        if (((String) sql.get(0)).startsWith("SELECT DISTINCT")) {
             assertEquals(5, sql.size(), sql.toString());
-        else
+        } else {
             assertEquals(4, sql.size(), sql.toString());
+        }
         sql.clear();
 
         assertEquals(6, c.size());
 
         // only check for counts sql if any was executed (some databases
         // might eagerly instantiate all the rows, such as pointbase)
-        if (sql.size() != 0)
+        if (sql.size() != 0) {
             assertEquals(4, sql.size(), sql.toString()); // select counts
+        }
         sql.clear();
 
         // walk through the results. This will cause individual
         // objects to be loaded, and therefore the dfgs to be loaded,
         // and therefore any additional SQL to be executed.
-        for (Iterator iter = c.iterator(); iter.hasNext();)
+        for (Iterator iter = c.iterator(); iter.hasNext(); ) {
             iter.next();
+        }
 
         assertEquals(0, sql.size(), sql.toString());
 
@@ -225,6 +227,4 @@ public class TestMultiTableMappings extends org.apache.openjpa.persistence.jdbc.
         changeB(d);
         d.setDString0(d.getDString0() + " changed");
     }
-
-
 }

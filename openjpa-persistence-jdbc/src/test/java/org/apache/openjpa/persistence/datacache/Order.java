@@ -27,7 +27,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="CACHE_EXC_ORDR")
+@Table(name = "CACHE_EXC_ORDR")
 public class Order {
 
     @Id

@@ -34,26 +34,25 @@ import jakarta.persistence.Table;
 @DiscriminatorColumn(name = "TYPE")
 public abstract class Employee {
 
-	@Id
-	private String ssn;
+    @Id
+    private String ssn;
 
-	@ManyToOne
-	private Department dept;
+    @ManyToOne
+    private Department dept;
 
-	public String getSsn() {
-		return ssn;
-	}
+    public String getSsn() {
+        return ssn;
+    }
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
-	}
+    public void setSsn(String ssn) {
+        this.ssn = ssn;
+    }
 
-	public Department getDept() {
-		return dept;
-	}
+    public Department getDept() {
+        return dept;
+    }
 
-	public void setDept(Department dept) {
-		this.dept = dept;
-	}
-
+    public void setDept(Department dept) {
+        this.dept = dept;
+    }
 }

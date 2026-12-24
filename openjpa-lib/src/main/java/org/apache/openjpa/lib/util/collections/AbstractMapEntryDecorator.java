@@ -53,7 +53,7 @@ public abstract class AbstractMapEntryDecorator<K, V> implements Map.Entry<K, V>
         return entry;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
 
     @Override
     public K getKey() {
@@ -87,5 +87,4 @@ public abstract class AbstractMapEntryDecorator<K, V> implements Map.Entry<K, V>
     public String toString() {
         return entry.toString();
     }
-
 }

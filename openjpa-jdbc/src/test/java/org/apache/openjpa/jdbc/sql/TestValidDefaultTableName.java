@@ -36,9 +36,16 @@ class TestValidDefaultTableName {
 
     @Test
     void defaultTableNamesAreNotChanged() throws Exception {
-        for (Class<? extends DBDictionary> cls : List.of(DBDictionary.class, DB2Dictionary.class, H2Dictionary.class,
-                HSQLDictionary.class, MariaDBDictionary.class, MySQLDictionary.class, OracleDictionary.class,
-                PostgresDictionary.class, SQLServerDictionary.class)) {
+        for (Class<? extends DBDictionary> cls : List.of(
+                DBDictionary.class,
+                DB2Dictionary.class,
+                H2Dictionary.class,
+                HSQLDictionary.class,
+                MariaDBDictionary.class,
+                MySQLDictionary.class,
+                OracleDictionary.class,
+                PostgresDictionary.class,
+                SQLServerDictionary.class)) {
             DBDictionary dict = cls.getDeclaredConstructor().newInstance();
             Configurations.configureInstance(dict, new JDBCConfigurationImpl(), (String) null, "DBDictionary");
             assertTrue(dict.getInvalidTableWordSet().isEmpty(), cls.getSimpleName());

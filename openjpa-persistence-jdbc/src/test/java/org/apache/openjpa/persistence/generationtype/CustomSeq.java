@@ -28,8 +28,9 @@ public class CustomSeq implements Seq {
 
     @Override
     public void setType(int type) {
-        if (type == Seq.TYPE_TRANSACTIONAL)
+        if (type == Seq.TYPE_TRANSACTIONAL) {
             throw new UnsupportedOperationException();
+        }
     }
 
     @Override
@@ -43,10 +44,8 @@ public class CustomSeq implements Seq {
     }
 
     @Override
-    public void allocate(int additional, StoreContext ctx, ClassMetaData cls) {
-    }
+    public void allocate(int additional, StoreContext ctx, ClassMetaData cls) {}
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 }

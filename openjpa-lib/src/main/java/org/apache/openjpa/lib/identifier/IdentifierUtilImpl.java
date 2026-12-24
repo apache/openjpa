@@ -32,14 +32,11 @@ import org.apache.openjpa.lib.util.StringUtil;
  */
 public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (IdentifierUtilImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(IdentifierUtilImpl.class);
 
     private IdentifierConfiguration _config = null;
 
-    public IdentifierUtilImpl() {
-
-    }
+    public IdentifierUtilImpl() {}
 
     public IdentifierUtilImpl(IdentifierConfiguration config) {
         _config = config;
@@ -70,13 +67,12 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
     }
 
     @Override
-    public String combineNames(IdentifierRule rule,
-        IdentifierRule[] rules, String[] names) {
+    public String combineNames(IdentifierRule rule, IdentifierRule[] rules, String[] names) {
         return combineNames(_config, rule, rules, names);
     }
 
-    public String combineNames(IdentifierConfiguration config, IdentifierRule rule,
-        IdentifierRule[] rules, String[] names) {
+    public String combineNames(
+            IdentifierConfiguration config, IdentifierRule rule, IdentifierRule[] rules, String[] names) {
         boolean delimited = false;
         StringBuilder combined = null;
         for (int i = 0; i < names.length; i++) {
@@ -87,8 +83,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
             }
             if (i == 0) {
                 combined = new StringBuilder(name);
-            }
-            else {
+            } else {
                 combined.append(config.getIdentifierConcatenator()).append(name);
             }
         }
@@ -125,8 +120,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
             }
             if (i == 0) {
                 combined = name;
-            }
-            else {
+            } else {
                 combined = combined + config.getIdentifierConcatenator() + name;
             }
         }
@@ -168,7 +162,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         StringBuilder combinedName = new StringBuilder();
         for (int i = 0; i < names.length; i++) {
             combinedName.append(delimit(rules[i], names[i]));
-            if (i < (names.length -1)) {
+            if (i < (names.length - 1)) {
                 combinedName.append(_config.getIdentifierDelimiter());
             }
         }
@@ -209,7 +203,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         for (int i = 0; i < names.length; i++) {
             if (names[i] != null) {
                 combinedName.append(delimit(config, rule, names[i], false));
-                if (i < (names.length -1)) {
+                if (i < (names.length - 1)) {
                     combinedName.append(delimiter);
                 }
             }
@@ -225,7 +219,6 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
     public String[] splitName(IdentifierRule nrule, String name) {
         return splitName(nrule, name, _config.getIdentifierDelimiter());
     }
-
 
     /**
      * Splits names using single naming rule and appropriate separators
@@ -285,7 +278,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
             } else if (c == td) {
                 dlvl--;
             } else if (c == nd) {
-                if (dlvl == 0  && sname.length() > 0) {
+                if (dlvl == 0 && sname.length() > 0) {
                     return sname.toString();
                 }
             }
@@ -301,14 +294,12 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         if (name == null || name.length() < 3) {
             return false;
         }
-        return name.startsWith(DOUBLE_QUOTE) &&
-               name.endsWith(DOUBLE_QUOTE);
+        return name.startsWith(DOUBLE_QUOTE) && name.endsWith(DOUBLE_QUOTE);
     }
 
     public String delimit(IdentifierConfiguration config, IdentifierRule rule, String name) {
         return delimit(config, rule, name, false);
     }
-
 
     @Override
     public String delimit(IdentifierRule rule, String name) {
@@ -337,29 +328,25 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
     }
 
     public boolean isDelimited(IdentifierConfiguration config, IdentifierRule rule, String name) {
-         if (name == null || name.length() < 3) {
+        if (name == null || name.length() < 3) {
             return false;
         }
-        return name.startsWith(config.getLeadingDelimiter()) &&
-            name.endsWith(config.getTrailingDelimiter());
+        return name.startsWith(config.getLeadingDelimiter()) && name.endsWith(config.getTrailingDelimiter());
     }
 
     @Override
-    public String removeDelimiters(IdentifierConfiguration config, String rule,
-        String name) {
-        return removeDelimiters(_config, getNamingRule(rule), name, _config.getLeadingDelimiter(),
-            _config.getTrailingDelimiter());
+    public String removeDelimiters(IdentifierConfiguration config, String rule, String name) {
+        return removeDelimiters(
+                _config, getNamingRule(rule), name, _config.getLeadingDelimiter(), _config.getTrailingDelimiter());
     }
 
     @Override
     public String removeDelimiters(IdentifierRule rule, String name) {
-        return removeDelimiters(_config, rule, name, _config.getLeadingDelimiter(),
-            _config.getTrailingDelimiter());
+        return removeDelimiters(_config, rule, name, _config.getLeadingDelimiter(), _config.getTrailingDelimiter());
     }
 
     public String removeDelimiters(IdentifierConfiguration config, IdentifierRule rule, String name) {
-        return removeDelimiters(config, rule, name, _config.getLeadingDelimiter(),
-            _config.getTrailingDelimiter());
+        return removeDelimiters(config, rule, name, _config.getLeadingDelimiter(), _config.getTrailingDelimiter());
     }
 
     @Override
@@ -399,15 +386,13 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         return isReservedWord(_config.getIdentifierRule(rule), name);
     }
 
-
-    protected String removeDelimiters(IdentifierConfiguration config, IdentifierRule rule, String name, String leading,
-        String trailing) {
+    protected String removeDelimiters(
+            IdentifierConfiguration config, IdentifierRule rule, String name, String leading, String trailing) {
         if (name == null) {
             return null;
         }
         if (isDelimited(config, rule, name)) {
-            String id = name.substring(leading.length(),
-                (name.length() - trailing.length()));
+            String id = name.substring(leading.length(), (name.length() - trailing.length()));
             return id;
         }
         return name;
@@ -498,8 +483,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         int newStart = 0;
 
         for (int i = 0; i < chname.length; i++) {
-            if (Character.isUpperCase(chname[i]))
-            {
+            if (Character.isUpperCase(chname[i])) {
                 newStart = i;
                 break;
             }
@@ -533,8 +517,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         IdentifierRule nrule = config.getIdentifierRule(rule);
         boolean delimit = isDelimited(config, orule, name);
         if (delimit) {
-            name = removeDelimiters(config, orule, name, config.getLeadingDelimiter(),
-                config.getTrailingDelimiter());
+            name = removeDelimiters(config, orule, name, config.getLeadingDelimiter(), config.getTrailingDelimiter());
             return delimit(getIdentifierConfiguration(), nrule, name, delimit);
         }
         return name;
@@ -556,8 +539,11 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
             return names[0];
         }
         // Join if multiple names
-        return joinNames(getIdentifierConfiguration(), config.getIdentifierRule(rule), names,
-            getIdentifierConfiguration().getIdentifierDelimiter());
+        return joinNames(
+                getIdentifierConfiguration(),
+                config.getIdentifierRule(rule),
+                names,
+                getIdentifierConfiguration().getIdentifierDelimiter());
     }
 
     public String combineFull(IdentifierConfiguration config, String rule, String fullName) {
@@ -574,10 +560,10 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
         return joinNames(config, config.getIdentifierRule(rule), names, config.getIdentifierDelimiter());
     }
 
-
     protected boolean needsConversion(IdentifierConfiguration config) {
-    	return (config != getIdentifierConfiguration())
-           && !(config.getConversionKey().equals(getIdentifierConfiguration().getConversionKey()));
+        return (config != getIdentifierConfiguration())
+                && !(config.getConversionKey()
+                        .equals(getIdentifierConfiguration().getConversionKey()));
     }
 
     private IdentifierRule[] getNamingRules(String[] rules) {
@@ -589,16 +575,13 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
     }
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     @Override
-    public void setConfiguration(Configuration conf) {
-    }
+    public void setConfiguration(Configuration conf) {}
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public boolean canSplit(String rule, String name) {
@@ -617,7 +600,7 @@ public class IdentifierUtilImpl implements IdentifierUtil, Configurable {
 
     @Override
     public boolean canSplit(IdentifierRule rule, String name, String delim) {
-        if (name == null || name.length() == 0) {
+        if (name == null || name.isEmpty()) {
             return false;
         }
         return name.contains(delim);

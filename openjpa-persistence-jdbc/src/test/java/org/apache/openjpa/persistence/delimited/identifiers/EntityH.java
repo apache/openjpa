@@ -36,37 +36,38 @@ import jakarta.persistence.SecondaryTable;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="entity ha", schema="delim id2")
-@SecondaryTable(name="ha sec join table", schema="delim id2",
-    pkJoinColumns=@PrimaryKeyJoinColumn(name="entity ha",
-        referencedColumnName="ha id"))
+@Table(name = "entity ha", schema = "delim id2")
+@SecondaryTable(
+        name = "ha sec join table",
+        schema = "delim id2",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "entity ha", referencedColumnName = "ha id"))
 public class EntityH {
     @Id
-    @Column(name="ha id")
+    @Column(name = "ha id")
     private int id;
+
     private String name;
 
-    @Column(table="ha sec join table")
+    @Column(table = "ha sec join table")
     private String secName;
 
     @ManyToMany
-    @JoinTable(name="ha i", schema="delim id2")
+    @JoinTable(name = "ha i", schema = "delim id2")
     private Collection<EntityI> entityIs = new HashSet<>();
 
     @OneToOne
-    @JoinColumn(name="enti2 id", referencedColumnName="entityI2 id", table="join column")
+    @JoinColumn(name = "enti2 id", referencedColumnName = "entityI2 id", table = "join column")
     private EntityI2 entityI2;
 
     @ManyToMany
-    @JoinTable(name="map3a join table", schema="delim id2")
-    @MapKeyJoinColumn(name="map_ei3", referencedColumnName="entityI3 id")
-    Map<EntityI3,EntityI4> map = new HashMap<>();
+    @JoinTable(name = "map3a join table", schema = "delim id2")
+    @MapKeyJoinColumn(name = "map_ei3", referencedColumnName = "entityI3 id")
+    Map<EntityI3, EntityI4> map = new HashMap<>();
 
     @ManyToMany
-    @JoinTable(name="map4 join table", schema="delim id2")
-    @MapKeyJoinColumn(name="map ei4",
-        referencedColumnName="entityI4 id", table="mk j col")
-    Map<EntityI4,EntityI3> map2 = new HashMap<>();
+    @JoinTable(name = "map4 join table", schema = "delim id2")
+    @MapKeyJoinColumn(name = "map ei4", referencedColumnName = "entityI4 id", table = "mk j col")
+    Map<EntityI4, EntityI3> map2 = new HashMap<>();
 
     public EntityH() {}
 
@@ -179,5 +180,4 @@ public class EntityH {
     public void addMap2Values(EntityI4 key, EntityI3 value) {
         map2.put(key, value);
     }
-
 }

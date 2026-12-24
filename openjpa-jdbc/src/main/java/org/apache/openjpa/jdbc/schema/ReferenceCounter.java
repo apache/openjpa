@@ -26,10 +26,8 @@ import java.io.Serializable;
  *
  * @author Abe White
  */
-class ReferenceCounter
-    implements Serializable {
+class ReferenceCounter implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     private int _count = 0;
 

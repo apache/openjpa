@@ -31,8 +31,7 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-public interface DiscriminatorStrategy
-    extends Strategy {
+public interface DiscriminatorStrategy extends Strategy {
 
     /**
      * Set the Discriminator that uses this strategy. This will be called
@@ -52,14 +51,12 @@ public interface DiscriminatorStrategy
     /**
      * Load all subclasses of the owning class mapping into the JVM.
      */
-    void loadSubclasses(JDBCStore store)
-        throws SQLException, ClassNotFoundException;
+    void loadSubclasses(JDBCStore store) throws SQLException, ClassNotFoundException;
 
     /**
      * Return the class for the current result row.
      */
-    Class<?> getClass(JDBCStore store, ClassMapping base, Result result)
-        throws SQLException, ClassNotFoundException;
+    Class<?> getClass(JDBCStore store, ClassMapping base, Result result) throws SQLException, ClassNotFoundException;
 
     /**
      * Whether any class conditions are necessary.
@@ -73,6 +70,5 @@ public interface DiscriminatorStrategy
      * given base class, and optionally its subclasses. The select and joins
      * instances are supplied in order to get column aliases.
      */
-    SQLBuffer getClassConditions(Select sel, Joins joins,
-        ClassMapping base, boolean subs);
+    SQLBuffer getClassConditions(Select sel, Joins joins, ClassMapping base, boolean subs);
 }

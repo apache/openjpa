@@ -32,11 +32,11 @@ public class Coordinates {
 
     @Basic
     String longitude;
+
     @Basic
     String latitude;
 
-    public Coordinates() {
-    }
+    public Coordinates() {}
 
     public Coordinates(String lon, String lat) {
         longitude = lon;

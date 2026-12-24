@@ -40,6 +40,7 @@ import java.util.concurrent.TimeoutException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -68,26 +69,30 @@ class TestQueryMultiThreaded extends SliceTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PObject.class, Person.class, Address.class, Country.class,
-                CLEAR_TABLES, "openjpa.Multithreaded", "true");
+        super.setUp(
+                PObject.class,
+                Person.class,
+                Address.class,
+                Country.class,
+                CLEAR_TABLES,
+                "openjpa.Multithreaded",
+                "true");
         int count = count(PObject.class);
         if (count == 0) {
             create(POBJECT_COUNT);
         }
-        group = new ThreadPoolExecutor(THREADS, THREADS,
-                60, TimeUnit.SECONDS,
-                new SynchronousQueue<>(), new ThreadFactory() {
+        group = new ThreadPoolExecutor(
+                THREADS, THREADS, 60, TimeUnit.SECONDS, new SynchronousQueue<>(), new ThreadFactory() {
                     @Override
                     public Thread newThread(Runnable r) {
                         return new Thread(r);
                     }
-
                 });
         futures = new Future[THREADS];
     }
 
     @AfterEach
-    public void tearDown()  throws Exception {
+    public void tearDown() throws Exception {
         group.shutdown();
         super.tearDown();
     }
@@ -125,8 +130,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
     void queryResultIsOrderedAcrossSlice() {
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        final Query query = em.createQuery(
-                "SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
+        final Query query = em.createQuery("SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -158,8 +162,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
         final Query maxQ = em.createQuery("SELECT MAX(p.value) FROM PObject p");
         final Query minQ = em.createQuery("SELECT MIN(p.value) FROM PObject p");
         final Query sumQ = em.createQuery("SELECT SUM(p.value) FROM PObject p");
-        final Query minmaxQ = em.createQuery(
-                "SELECT MIN(p.value),MAX(p.value) FROM PObject p");
+        final Query minmaxQ = em.createQuery("SELECT MIN(p.value),MAX(p.value) FROM PObject p");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -173,12 +176,10 @@ class TestQueryMultiThreaded extends SliceTestCase {
                     Object min1 = ((Object[]) minmax)[0];
                     Object max1 = ((Object[]) minmax)[1];
 
-
                     assertEquals(POBJECT_COUNT, ((Number) count).intValue());
                     assertEquals(VALUE_MAX, ((Number) max).intValue());
                     assertEquals(VALUE_MIN, ((Number) min).intValue());
-                    assertEquals((VALUE_MIN + VALUE_MAX) * POBJECT_COUNT,
-                            2 * ((Number) sum).intValue());
+                    assertEquals((VALUE_MIN + VALUE_MAX) * POBJECT_COUNT, 2 * ((Number) sum).intValue());
                     assertEquals(min, min1);
                     assertEquals(max, max1);
                     return null;
@@ -193,8 +194,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
     void aggregateQueryWithMissingValueFromSlice() {
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        final Query maxQ = em.createQuery(
-                "SELECT MAX(p.value) FROM PObject p WHERE MOD(p.value,2)=0");
+        final Query maxQ = em.createQuery("SELECT MAX(p.value) FROM PObject p WHERE MOD(p.value,2)=0");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -214,8 +214,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
         final EntityManager em = emf.createEntityManager();
         final int limit = 3;
         em.getTransaction().begin();
-        final Query q = em.createQuery(
-                "SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
+        final Query q = em.createQuery("SELECT p.value,p FROM PObject p ORDER BY p.value ASC");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -230,7 +229,6 @@ class TestQueryMultiThreaded extends SliceTestCase {
                     assertEquals(limit, result.size());
                     return null;
                 }
-
             });
         }
         waitForTermination();
@@ -246,9 +244,9 @@ class TestQueryMultiThreaded extends SliceTestCase {
                 public void run() {
                     EntityManager em = emf.createEntityManager();
                     em.getTransaction().begin();
-                    for (int j = 0; j < 10; j ++) {
+                    for (int j = 0; j < 10; j++) {
                         PObject pc = new PObject();
-                        pc.setValue((int)System.currentTimeMillis()%10);
+                        pc.setValue((int) System.currentTimeMillis() % 10);
                         em.persist(pc);
                     }
                     em.getTransaction().commit();
@@ -287,7 +285,6 @@ class TestQueryMultiThreaded extends SliceTestCase {
                     }
                     return null;
                 }
-
             });
         }
         waitForTermination();
@@ -298,8 +295,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
     void inMemoryOrderBy() {
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        final Query query =
-            em.createQuery("SELECT p FROM PObject p ORDER BY p.value");
+        final Query query = em.createQuery("SELECT p FROM PObject p ORDER BY p.value");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -317,8 +313,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
     void queryParameter() {
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        final Query query =
-            em.createQuery("SELECT p FROM PObject p WHERE p.value > :v");
+        final Query query = em.createQuery("SELECT p FROM PObject p WHERE p.value > :v");
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
@@ -327,7 +322,6 @@ class TestQueryMultiThreaded extends SliceTestCase {
                     List result = query.getResultList();
                     return null;
                 }
-
             });
         }
         waitForTermination();
@@ -338,17 +332,15 @@ class TestQueryMultiThreaded extends SliceTestCase {
     void queryParameterEntity() {
         final EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        final TypedQuery<Address> addressQ = em.createQuery(
-                "select a from Address a where a.city = :city", Address.class);
+        final TypedQuery<Address> addressQ =
+                em.createQuery("select a from Address a where a.city = :city", Address.class);
 
-        final TypedQuery<Person> personQ = em.createQuery(
-                "SELECT p FROM Person p WHERE p.address = :a", Person.class);
+        final TypedQuery<Person> personQ = em.createQuery("SELECT p FROM Person p WHERE p.address = :a", Person.class);
         for (int i = 0; i < THREADS; i++) {
             futures[i] = group.submit(new Callable<Object>() {
                 @Override
                 public Object call() {
-                    Address a = addressQ.setParameter("city", "Rome")
-                        .getSingleResult();
+                    Address a = addressQ.setParameter("city", "Rome").getSingleResult();
                     assertNotNull(a);
                     assertEquals("Odd", SlicePersistence.getSlice(a));
                     List<Person> result = personQ.setParameter("a", a).getResultList();
@@ -358,7 +350,6 @@ class TestQueryMultiThreaded extends SliceTestCase {
                     assertEquals("Rome", p.getAddress().getCity());
                     return null;
                 }
-
             });
         }
         waitForTermination();
@@ -367,7 +358,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
 
     void waitForTermination() {
         try {
-            for (Future f : futures)
+            for (Future f : futures) {
                 try {
                     f.get(MAX_TIMEOUT, TimeUnit.SECONDS);
                 } catch (TimeoutException te) {
@@ -375,6 +366,7 @@ class TestQueryMultiThreaded extends SliceTestCase {
                 } catch (ExecutionException e) {
                     fail("Failed " + "\r\n" + getStackDump(e.getCause()));
                 }
+            }
         } catch (InterruptedException e) {
 
         }
@@ -385,5 +377,4 @@ class TestQueryMultiThreaded extends SliceTestCase {
         t.printStackTrace(new PrintWriter(writer));
         return writer.toString();
     }
-
 }

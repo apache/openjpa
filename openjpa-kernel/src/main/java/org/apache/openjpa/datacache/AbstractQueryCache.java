@@ -53,18 +53,18 @@ import org.apache.openjpa.util.Id;
  * @author Patrick Linskey
  * @author Abe White
  */
-public abstract class AbstractQueryCache
-    extends AbstractConcurrentEventManager
-    implements QueryCache, Configurable {
+public abstract class AbstractQueryCache extends AbstractConcurrentEventManager implements QueryCache, Configurable {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer s_loc =
-        Localizer.forPackage(AbstractQueryCache.class);
+    private static final Localizer s_loc = Localizer.forPackage(AbstractQueryCache.class);
 
     private static final String TIMESTAMP = "timestamp";
-    public enum EvictPolicy {DEFAULT, TIMESTAMP}
+
+    public enum EvictPolicy {
+        DEFAULT,
+        TIMESTAMP
+    }
 
     /**
      * The configuration set by the system.
@@ -76,7 +76,7 @@ public abstract class AbstractQueryCache
      */
     protected Log log;
 
-    protected ConcurrentHashMap<String,Long> entityTimestampMap = null;
+    protected ConcurrentHashMap<String, Long> entityTimestampMap = null;
     private boolean _closed = false;
 
     private String _name = null;
@@ -87,10 +87,11 @@ public abstract class AbstractQueryCache
     private QueryStatistics<QueryKey> _stats;
     private boolean _statsEnabled = false;
 
-    public void setEnableStatistics(boolean enable){
+    public void setEnableStatistics(boolean enable) {
         _statsEnabled = enable;
     }
-    public boolean getEnableStatistics(){
+
+    public boolean getEnableStatistics() {
         return _statsEnabled;
     }
 
@@ -105,17 +106,18 @@ public abstract class AbstractQueryCache
             entityTimestampMap = new ConcurrentHashMap<>();
 
             // Get all persistence types to pre-load the entityTimestamp Map
-            Collection perTypes =
-                conf.getMetaDataRepositoryInstance().getPersistentTypeNames(
-                    false, Thread.currentThread().getContextClassLoader());
+            Collection perTypes = conf.getMetaDataRepositoryInstance()
+                    .getPersistentTypeNames(false, Thread.currentThread().getContextClassLoader());
 
-            if(perTypes == null)
+            if (perTypes == null) {
                 return;
+            }
 
             // Pre-load all the entity types into the HashMap to handle
             // synchronization on the map efficiently
-            for (Object o : perTypes)
-                entityTimestampMap.put((String)o, 0L);
+            for (Object o : perTypes) {
+                entityTimestampMap.put((String) o, 0L);
+            }
         }
     }
 
@@ -125,34 +127,36 @@ public abstract class AbstractQueryCache
             writeLock();
             Collection keys = null;
             try {
-                if (hasListeners())
+                if (hasListeners()) {
                     fireEvent(ev);
+                }
                 keys = keySet();
             } finally {
                 writeUnlock();
             }
 
             QueryKey qk;
-                List<QueryKey> removes = null;
-                for (Object o: keys) {
-                    qk = (QueryKey) o;
+            List<QueryKey> removes = null;
+            for (Object o : keys) {
+                qk = (QueryKey) o;
                 if (qk.changeInvalidatesQuery(ev.getTypes())) {
-                    if (removes == null)
+                    if (removes == null) {
                         removes = new ArrayList<>();
+                    }
                     removes.add(qk);
                 }
             }
-            if (removes != null)
+            if (removes != null) {
                 removeAllInternal(removes);
+            }
         } else {
             Collection changedTypes = ev.getTypes();
-            HashMap<String,Long> changedClasses =
-                new HashMap<>();
+            HashMap<String, Long> changedClasses = new HashMap<>();
             Long tstamp = System.currentTimeMillis();
-            for (Object o: changedTypes) {
+            for (Object o : changedTypes) {
                 String name = ((Class) o).getName();
-                if(!changedClasses.containsKey(name)) {
-                    changedClasses.put(name, tstamp );
+                if (!changedClasses.containsKey(name)) {
+                    changedClasses.put(name, tstamp);
                 }
             }
             // Now update entity timestamp map
@@ -169,18 +173,20 @@ public abstract class AbstractQueryCache
         if (o != null && o.isTimedOut()) {
             o = null;
             removeInternal(key);
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(s_loc.get("cache-timeout", key));
+            }
         }
 
         if (log.isTraceEnabled()) {
-            if (o == null)
+            if (o == null) {
                 log.trace(s_loc.get("cache-miss", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-hit", key));
+            }
         }
         if (_statsEnabled && o != null) {
-            ((Default<QueryKey>)_stats).recordHit(key);
+            ((Default<QueryKey>) _stats).recordHit(key);
         }
         return o;
     }
@@ -188,8 +194,9 @@ public abstract class AbstractQueryCache
     @Override
     public QueryResult put(QueryKey qk, QueryResult oids) {
         QueryResult o = putInternal(qk, oids);
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(s_loc.get("cache-put", qk));
+        }
         return (o == null || o.isTimedOut()) ? null : o;
     }
 
@@ -199,13 +206,15 @@ public abstract class AbstractQueryCache
         if (_statsEnabled) {
             _stats.recordEviction(key);
         }
-        if (o != null && o.isTimedOut())
+        if (o != null && o.isTimedOut()) {
             o = null;
+        }
         if (log.isTraceEnabled()) {
-            if (o == null)
+            if (o == null) {
                 log.trace(s_loc.get("cache-remove-miss", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-remove-hit", key));
+            }
         }
         return o;
     }
@@ -214,10 +223,11 @@ public abstract class AbstractQueryCache
     public boolean pin(QueryKey key) {
         boolean bool = pinInternal(key);
         if (log.isTraceEnabled()) {
-            if (bool)
+            if (bool) {
                 log.trace(s_loc.get("cache-pin-hit", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-pin-miss", key));
+            }
         }
         return bool;
     }
@@ -226,10 +236,11 @@ public abstract class AbstractQueryCache
     public boolean unpin(QueryKey key) {
         boolean bool = unpinInternal(key);
         if (log.isTraceEnabled()) {
-            if (bool)
+            if (bool) {
                 log.trace(s_loc.get("cache-unpin-hit", key));
-            else
+            } else {
                 log.trace(s_loc.get("cache-unpin-miss", key));
+            }
         }
         return bool;
     }
@@ -237,8 +248,9 @@ public abstract class AbstractQueryCache
     @Override
     public void clear() {
         clearInternal();
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(s_loc.get("cache-clear", "<query-cache>"));
+        }
         if (_statsEnabled) {
             _stats.clear();
         }
@@ -251,8 +263,9 @@ public abstract class AbstractQueryCache
 
     protected void close(boolean clear) {
         if (!_closed) {
-            if (clear)
+            if (clear) {
                 clearInternal();
+            }
             _closed = true;
         }
     }
@@ -279,48 +292,50 @@ public abstract class AbstractQueryCache
      * {@link #onTypesChanged}.
      */
     public void afterCommit(RemoteCommitEvent event) {
-        if (_closed)
+        if (_closed) {
             return;
+        }
 
         // drop all committed classes
-        Set classes = Caches.addTypesByName(conf,
-            event.getPersistedTypeNames(), null);
+        Set classes = Caches.addTypesByName(conf, event.getPersistedTypeNames(), null);
         if (event.getPayloadType() == RemoteCommitEvent.PAYLOAD_EXTENTS) {
-            classes = Caches.addTypesByName(conf, event.getUpdatedTypeNames(),
-                classes);
-            classes = Caches.addTypesByName(conf, event.getDeletedTypeNames(),
-                classes);
+            classes = Caches.addTypesByName(conf, event.getUpdatedTypeNames(), classes);
+            classes = Caches.addTypesByName(conf, event.getDeletedTypeNames(), classes);
         } else {
             classes = addTypes(event.getUpdatedObjectIds(), classes);
             classes = addTypes(event.getDeletedObjectIds(), classes);
         }
-        if (classes != null)
+        if (classes != null) {
             onTypesChanged(new TypesChangedEvent(this, classes));
+        }
     }
 
     /**
      * Build up a set of classes for the given oids.
      */
     private Set addTypes(Collection oids, Set classes) {
-        if (oids.isEmpty())
+        if (oids.isEmpty()) {
             return classes;
-        if (classes == null)
+        }
+        if (classes == null) {
             classes = new HashSet();
+        }
 
         MetaDataRepository repos = conf.getMetaDataRepositoryInstance();
         ClassMetaData meta;
         Object oid;
         for (Object o : oids) {
             oid = o;
-            if (oid instanceof Id)
+            if (oid instanceof Id) {
                 classes.add(((Id) oid).getType());
-            else {
+            } else {
                 // ok if no metadata for oid; that just means the pc type
                 // probably hasn't been loaded into this JVM yet, and therefore
                 // there's no chance that it's in the cache anyway
                 meta = repos.getMetaData(oid, null, false);
-                if (meta != null)
+                if (meta != null) {
                     classes.add(meta.getDescribedType());
+                }
             }
         }
         return classes;
@@ -383,13 +398,11 @@ public abstract class AbstractQueryCache
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
-        _stats = _statsEnabled ? new Default<>() :
-            new QueryStatistics.None<>();
+        _stats = _statsEnabled ? new Default<>() : new QueryStatistics.None<>();
     }
 
     // ---------- AbstractEventManager implementation ----------
@@ -401,8 +414,9 @@ public abstract class AbstractQueryCache
         try {
             listen.onTypesChanged(ev);
         } catch (Exception e) {
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(s_loc.get("exp-listener-ex"), e);
+            }
         }
     }
 
@@ -414,15 +428,16 @@ public abstract class AbstractQueryCache
     @Override
     protected Collection newListenerCollection() {
         return new ConcurrentReferenceHashSet(ReferenceStrength.WEAK);
-	}
+    }
 
     /**
      * Sets the eviction policy for the query cache
      * @param evictPolicy -- String value that specifies the eviction policy
      */
     public void setEvictPolicy(String evictPolicy) {
-        if (evictPolicy.equalsIgnoreCase(TIMESTAMP))
+        if (evictPolicy.equalsIgnoreCase(TIMESTAMP)) {
             this.evictPolicy = EvictPolicy.TIMESTAMP;
+        }
     }
 
     /**
@@ -438,10 +453,11 @@ public abstract class AbstractQueryCache
      * @param timestampMap -- a map that contains entityname and its last
      * updated timestamp
      */
-    protected void updateEntityTimestamp(Map<String,Long> timestampMap) {
-        if (entityTimestampMap != null)
+    protected void updateEntityTimestamp(Map<String, Long> timestampMap) {
+        if (entityTimestampMap != null) {
             entityTimestampMap.putAll(timestampMap);
-     }
+        }
+    }
 
     /**
      * Returns a list of timestamps in the form of Long objects
@@ -453,10 +469,11 @@ public abstract class AbstractQueryCache
     public List<Long> getAllEntityTimestamp(List<String> keyList) {
         ArrayList<Long> tmval = null;
         if (entityTimestampMap != null) {
-            for (String s: keyList) {
+            for (String s : keyList) {
                 if (entityTimestampMap.containsKey(s)) {
-                    if(tmval == null)
+                    if (tmval == null) {
                         tmval = new ArrayList<>();
+                    }
                     tmval.add(entityTimestampMap.get(s));
                 }
             }
@@ -492,12 +509,12 @@ public abstract class AbstractQueryCache
         private static final int CONCURRENCY = 16;
 
         private static final int ARRAY_SIZE = 3;
-        private static final int READ  = 0;
-        private static final int HIT   = 1;
+        private static final int READ = 0;
+        private static final int HIT = 1;
         private static final int EVICT = 2;
 
         private long[] astat = new long[ARRAY_SIZE];
-        private long[] stat  = new long[ARRAY_SIZE];
+        private long[] stat = new long[ARRAY_SIZE];
         private Map<T, long[]> stats;
         private Map<T, long[]> astats;
         private Date start = new Date();
@@ -508,13 +525,13 @@ public abstract class AbstractQueryCache
         }
 
         private void initializeMaps() {
-            ConcurrentReferenceHashMap statsMap =
-                new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
+            ConcurrentReferenceHashMap statsMap = new ConcurrentReferenceHashMap(
+                    ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
             statsMap.setMaxSize(FIXED_SIZE);
             stats = statsMap;
 
-            ConcurrentReferenceHashMap aStatsMap =
-                new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
+            ConcurrentReferenceHashMap aStatsMap = new ConcurrentReferenceHashMap(
+                    ReferenceStrength.HARD, ReferenceStrength.HARD, CONCURRENCY, LOAD_FACTOR);
             aStatsMap.setMaxSize(FIXED_SIZE);
             astats = aStatsMap;
         }
@@ -599,11 +616,11 @@ public abstract class AbstractQueryCache
         @Override
         @SuppressWarnings("unchecked")
         public synchronized void clear() {
-           astat = new long[ARRAY_SIZE];
-           stat  = new long[ARRAY_SIZE];
-           initializeMaps();
-           start  = new Date();
-           since  = start;
+            astat = new long[ARRAY_SIZE];
+            stat = new long[ARRAY_SIZE];
+            initializeMaps();
+            start = new Date();
+            since = start;
         }
 
         private void addSample(T query, int index) {
@@ -624,8 +641,9 @@ public abstract class AbstractQueryCache
 
         @Override
         public void recordExecution(T query) {
-            if (query == null)
+            if (query == null) {
                 return;
+            }
             addSample(query, READ);
         }
 
@@ -635,8 +653,9 @@ public abstract class AbstractQueryCache
 
         @Override
         public void recordEviction(T query) {
-            if (query == null)
+            if (query == null) {
                 return;
+            }
             addSample(query, EVICT);
         }
 
@@ -650,8 +669,7 @@ public abstract class AbstractQueryCache
                 out.println("\tTotal \t\tQuery");
             } else {
                 out.println(" last reset on " + since);
-                out.println("Total Query Execution since start " +
-                        toString(astat)  + " since reset " + toString(stat));
+                out.println("Total Query Execution since start " + toString(astat) + " since reset " + toString(stat));
                 out.println("\tSince Start \tSince Reset \t\tQuery");
             }
             int i = 0;
@@ -661,21 +679,21 @@ public abstract class AbstractQueryCache
                 if (since == start) {
                     out.println(i + ". \t" + toString(arow) + " \t" + key);
                 } else {
-                    long[] row  = stats.get(key);
-                    out.println(i + ". \t" + toString(arow) + " \t"  + toString(row) + " \t\t" + key);
+                    long[] row = stats.get(key);
+                    out.println(i + ". \t" + toString(arow) + " \t" + toString(row) + " \t\t" + key);
                 }
             }
         }
 
         long pct(long per, long cent) {
-            if (cent <= 0)
+            if (cent <= 0) {
                 return 0;
-            return (100*per)/cent;
+            }
+            return (100 * per) / cent;
         }
 
         String toString(long[] row) {
             return row[READ] + ":" + row[HIT] + "(" + pct(row[HIT], row[READ]) + "%)";
         }
     }
-
 }

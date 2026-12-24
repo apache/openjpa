@@ -28,13 +28,12 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MPTZZS")
+@Table(name = "MPTZZS")
 public class Part implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
-    @Column(name="NA_PT", length=20)
+    @Column(name = "NA_PT", length = 20)
     private String partName;
 
     @EmbeddedId

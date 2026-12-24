@@ -40,11 +40,16 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestDataCacheStoreManager extends SingleEMFTestCase {
-    Object[] p =
-        new Object[] { CLEAR_TABLES, CachedEntityStatistics.class,
-                "openjpa.DataCache", "true(EnableStatistics=true)",
-                "openjpa.QueryCache", "true",
-                "openjpa.DynamicDataStructs", "true"};
+    Object[] p = new Object[] {
+        CLEAR_TABLES,
+        CachedEntityStatistics.class,
+        "openjpa.DataCache",
+        "true(EnableStatistics=true)",
+        "openjpa.QueryCache",
+        "true",
+        "openjpa.DynamicDataStructs",
+        "true"
+    };
 
     private EntityManager em;
     private DataCacheStoreManager dsm;
@@ -57,9 +62,8 @@ class TestDataCacheStoreManager extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         dcm = emf.getConfiguration().getDataCacheManagerInstance();
-        dsm =
-            (DataCacheStoreManager) ((DelegatingStoreManager) ((EntityManagerImpl) em).getBroker().getStoreManager())
-                .getDelegate();
+        dsm = (DataCacheStoreManager)
+                ((DelegatingStoreManager) ((EntityManagerImpl) em).getBroker().getStoreManager()).getDelegate();
 
         em.getTransaction().begin();
         CachedEntityStatistics p = new CachedEntityStatistics();

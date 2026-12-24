@@ -31,7 +31,7 @@ public class TextProcessingUtility {
             char ch = txt.charAt(i);
             if (!inHyperlink) {
                 if (ch == '<') {
-                    String ahead  = txt.substring(i, Math.min(i+3, L));
+                    String ahead = txt.substring(i, Math.min(i + 3, L));
                     if (ahead.equalsIgnoreCase("<A ")) {
                         inHyperlink = true;
                         buf.append(ch);
@@ -44,7 +44,7 @@ public class TextProcessingUtility {
             } else { // inside a hyperlink tag. Do not translate characters
                 buf.append(ch);
                 if (ch == '>') {
-                    String lookback = txt.substring(Math.max(0, i-4), i);
+                    String lookback = txt.substring(Math.max(0, i - 4), i);
                     if (lookback.equalsIgnoreCase("</A")) {
                         inHyperlink = false;
                     }
@@ -53,5 +53,4 @@ public class TextProcessingUtility {
         }
         return buf.toString();
     }
-
 }

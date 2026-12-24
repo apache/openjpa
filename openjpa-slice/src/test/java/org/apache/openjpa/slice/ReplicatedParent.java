@@ -31,7 +31,7 @@ public class ReplicatedParent {
     @Id
     private String name;
 
-    @OneToMany(mappedBy="parent", cascade=CascadeType.ALL)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL)
     private Set<ReplicatedChild> children;
 
     public String getName() {
@@ -47,8 +47,9 @@ public class ReplicatedParent {
     }
 
     public void addChild(ReplicatedChild child) {
-        if (children == null)
+        if (children == null) {
             children = new HashSet<>();
+        }
         children.add(child);
         child.setParent(this);
     }

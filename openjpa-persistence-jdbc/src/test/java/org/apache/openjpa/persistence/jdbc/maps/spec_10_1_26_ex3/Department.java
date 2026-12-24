@@ -29,14 +29,14 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="A63Dept")
+@Table(name = "A63Dept")
 public class Department {
 
     @Id
     int deptId;
 
-    @OneToMany(cascade=CascadeType.ALL)
-    @MapKey(name="name")
+    @OneToMany(cascade = CascadeType.ALL)
+    @MapKey(name = "name")
     Map<EmployeeName, Employee> emps = new HashMap<>();
 
     public int getDeptId() {

@@ -49,30 +49,31 @@ import org.apache.openjpa.lib.util.Closeable;
  *
  * @author Abe White
  */
-public class DelegatingCallableStatement
-    implements CallableStatement, Closeable {
+public class DelegatingCallableStatement implements CallableStatement, Closeable {
 
     private final CallableStatement _stmnt;
     private final DelegatingCallableStatement _del;
     private final Connection _conn;
 
-    public DelegatingCallableStatement(CallableStatement stmnt,
-        Connection conn) {
+    public DelegatingCallableStatement(CallableStatement stmnt, Connection conn) {
         _conn = conn;
         _stmnt = stmnt;
-        if (_stmnt instanceof DelegatingCallableStatement)
+        if (_stmnt instanceof DelegatingCallableStatement) {
             _del = (DelegatingCallableStatement) _stmnt;
-        else
+        } else {
             _del = null;
+        }
     }
 
     protected ResultSet wrapResult(boolean wrap, ResultSet rs) {
-        if (!wrap)
+        if (!wrap) {
             return rs;
+        }
 
         // never wrap null
-        if (rs == null)
+        if (rs == null) {
             return null;
+        }
 
         return new DelegatingResultSet(rs, this);
     }
@@ -98,11 +99,12 @@ public class DelegatingCallableStatement
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingCallableStatement)
-            other = ((DelegatingCallableStatement) other).
-                getInnermostDelegate();
+        }
+        if (other instanceof DelegatingCallableStatement) {
+            other = ((DelegatingCallableStatement) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -114,8 +116,9 @@ public class DelegatingCallableStatement
     }
 
     protected void appendInfo(StringBuffer buf) {
-        if (_del != null)
+        if (_del != null) {
             _del.appendInfo(buf);
+        }
     }
 
     @Override
@@ -127,13 +130,13 @@ public class DelegatingCallableStatement
      * Execute the query, with the option of not wrapping it in a
      * {@link DelegatingResultSet}, which is the default.
      */
-    protected ResultSet executeQuery(String sql, boolean wrap)
-        throws SQLException {
+    protected ResultSet executeQuery(String sql, boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.executeQuery(sql, false);
-        else
+        } else {
             rs = _stmnt.executeQuery(sql);
+        }
 
         return wrapResult(wrap, rs);
     }
@@ -219,10 +222,11 @@ public class DelegatingCallableStatement
      */
     protected ResultSet getResultSet(boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.getResultSet(false);
-        else
+        } else {
             rs = _stmnt.getResultSet();
+        }
 
         return wrapResult(wrap, rs);
     }
@@ -298,10 +302,11 @@ public class DelegatingCallableStatement
      */
     protected ResultSet executeQuery(boolean wrap) throws SQLException {
         ResultSet rs;
-        if (_del != null)
+        if (_del != null) {
             rs = _del.executeQuery(false);
-        else
+        } else {
             rs = _stmnt.executeQuery();
+        }
 
         return wrapResult(wrap, rs);
     }
@@ -382,8 +387,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setAsciiStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setAsciiStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setAsciiStream(i1, is, i2);
     }
 
@@ -392,14 +396,12 @@ public class DelegatingCallableStatement
      */
     @Deprecated
     @Override
-    public void setUnicodeStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setUnicodeStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setUnicodeStream(i1, is, i2);
     }
 
     @Override
-    public void setBinaryStream(int i1, InputStream is, int i2)
-        throws SQLException {
+    public void setBinaryStream(int i1, InputStream is, int i2) throws SQLException {
         _stmnt.setBinaryStream(i1, is, i2);
     }
 
@@ -409,8 +411,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setObject(int i1, Object o, int i2, int i3)
-        throws SQLException {
+    public void setObject(int i1, Object o, int i2, int i3) throws SQLException {
         _stmnt.setObject(i1, o, i2, i3);
     }
 
@@ -435,8 +436,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setCharacterStream(int i1, Reader r, int i2)
-        throws SQLException {
+    public void setCharacterStream(int i1, Reader r, int i2) throws SQLException {
         _stmnt.setCharacterStream(i1, r, i2);
     }
 
@@ -476,8 +476,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setTimestamp(int i, Timestamp t, Calendar c)
-        throws SQLException {
+    public void setTimestamp(int i, Timestamp t, Calendar c) throws SQLException {
         _stmnt.setTimestamp(i, t, c);
     }
 
@@ -553,8 +552,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void registerOutParameter(int i1, int i2, int i3)
-        throws SQLException {
+    public void registerOutParameter(int i1, int i2, int i3) throws SQLException {
         _stmnt.registerOutParameter(i1, i2, i3);
     }
 
@@ -644,7 +642,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public Object getObject(int i, Map<String,Class<?>> m) throws SQLException {
+    public Object getObject(int i, Map<String, Class<?>> m) throws SQLException {
         return _stmnt.getObject(i, m);
     }
 
@@ -684,8 +682,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void registerOutParameter(int i1, int i2, String s)
-        throws SQLException {
+    public void registerOutParameter(int i1, int i2, String s) throws SQLException {
         _stmnt.registerOutParameter(i1, i2, s);
     }
 
@@ -697,14 +694,12 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void registerOutParameter(String s, int i1, int i2)
-        throws SQLException {
+    public void registerOutParameter(String s, int i1, int i2) throws SQLException {
         _stmnt.registerOutParameter(s, i1, i2);
     }
 
     @Override
-    public void registerOutParameter(String s1, int i, String s2)
-        throws SQLException {
+    public void registerOutParameter(String s1, int i, String s2) throws SQLException {
         _stmnt.registerOutParameter(s1, i, s2);
     }
 
@@ -794,20 +789,17 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setAsciiStream(String a, InputStream b, int c)
-        throws SQLException {
+    public void setAsciiStream(String a, InputStream b, int c) throws SQLException {
         _stmnt.setAsciiStream(a, b, c);
     }
 
     @Override
-    public void setBinaryStream(String a, InputStream b, int c)
-        throws SQLException {
+    public void setBinaryStream(String a, InputStream b, int c) throws SQLException {
         _stmnt.setBinaryStream(a, b, c);
     }
 
     @Override
-    public void setObject(String a, Object b, int c, int d)
-        throws SQLException {
+    public void setObject(String a, Object b, int c, int d) throws SQLException {
         _stmnt.setObject(a, b, c, d);
     }
 
@@ -822,8 +814,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setCharacterStream(String a, Reader b, int c)
-        throws SQLException {
+    public void setCharacterStream(String a, Reader b, int c) throws SQLException {
         _stmnt.setCharacterStream(a, b, c);
     }
 
@@ -838,8 +829,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public void setTimestamp(String a, Timestamp b, Calendar c)
-        throws SQLException {
+    public void setTimestamp(String a, Timestamp b, Calendar c) throws SQLException {
         _stmnt.setTimestamp(a, b, c);
     }
 
@@ -919,8 +909,7 @@ public class DelegatingCallableStatement
     }
 
     @Override
-    public Object getObject(String a, Map<String, Class<?>>b) throws
-            SQLException {
+    public Object getObject(String a, Map<String, Class<?>> b) throws SQLException {
         return _stmnt.getObject(a, b);
     }
 
@@ -968,10 +957,11 @@ public class DelegatingCallableStatement
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        if (isWrapperFor(iface))
+        if (isWrapperFor(iface)) {
             return (T) getDelegate();
-        else
+        } else {
             return null;
+        }
     }
 
     @Override
@@ -1242,22 +1232,22 @@ public class DelegatingCallableStatement
     // Java 7 methods follow
 
     @Override
-    public <T>T getObject(String columnLabel, Class<T> type) throws SQLException{
-    	throw new UnsupportedOperationException();
+    public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public <T>T getObject(int columnIndex, Class<T> type) throws SQLException{
-    	throw new UnsupportedOperationException();
+    public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public boolean isCloseOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public boolean isCloseOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 
     @Override
-    public void closeOnCompletion() throws SQLException{
-    	throw new UnsupportedOperationException();
+    public void closeOnCompletion() throws SQLException {
+        throw new UnsupportedOperationException();
     }
 }

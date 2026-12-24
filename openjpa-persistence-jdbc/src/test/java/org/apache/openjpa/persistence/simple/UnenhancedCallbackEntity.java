@@ -45,8 +45,7 @@ public class UnenhancedCallbackEntity implements CallbackTracker {
     @Transient
     private final List<String> callbackLog = new ArrayList<>();
 
-    public UnenhancedCallbackEntity() {
-    }
+    public UnenhancedCallbackEntity() {}
 
     public UnenhancedCallbackEntity(int id, String name) {
         this.id = id;

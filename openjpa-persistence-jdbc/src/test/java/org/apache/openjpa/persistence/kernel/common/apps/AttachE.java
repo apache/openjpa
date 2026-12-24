@@ -43,15 +43,13 @@ import org.apache.openjpa.persistence.FetchGroups;
 @Entity
 @DiscriminatorValue("ATTACH_E")
 @FetchGroups({
-@FetchGroup(name = "all", attributes = {
-@FetchAttribute(name = "b"),
-@FetchAttribute(name = "f")
-    })
-    })
-@Table(name="K_ATTACHE")
+    @FetchGroup(
+            name = "all",
+            attributes = {@FetchAttribute(name = "b"), @FetchAttribute(name = "f")})
+})
+@Table(name = "K_ATTACHE")
 public class AttachE implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -68,12 +66,15 @@ public class AttachE implements Serializable {
 
     private double edbl;
 
-    @ManyToOne(fetch = FetchType.LAZY,
-        cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @ManyToOne(
+            fetch = FetchType.LAZY,
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private AttachB b;
 
-    @OneToOne(fetch = FetchType.LAZY, mappedBy = "e",
-        cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @OneToOne(
+            fetch = FetchType.LAZY,
+            mappedBy = "e",
+            cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private AttachF f;
 
     @Temporal(TemporalType.DATE)

@@ -23,9 +23,7 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class Phone {
-    public Phone() {
-
-    }
+    public Phone() {}
 
     public Phone(String n, String t) {
         number = n;
@@ -34,6 +32,7 @@ public class Phone {
 
     @Basic
     private String number;
+
     @Basic
     private String type;
 

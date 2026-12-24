@@ -32,7 +32,7 @@ public class ManagedInterfaceOwner {
 
     private int intField;
 
-    @OneToOne(cascade=CascadeType.PERSIST)
+    @OneToOne(cascade = CascadeType.PERSIST)
     private ManagedInterfaceSup iface;
 
     @Embedded

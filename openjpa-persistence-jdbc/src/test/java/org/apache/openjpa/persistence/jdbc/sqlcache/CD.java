@@ -40,6 +40,7 @@ public class CD extends Merchandise {
         super();
         setLabel(label);
     }
+
     public String getLabel() {
         return label;
     }

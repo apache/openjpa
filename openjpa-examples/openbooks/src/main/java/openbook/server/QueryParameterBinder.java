@@ -32,22 +32,23 @@ public class QueryParameterBinder implements QueryDecorator {
     /**
      * Construct a parameter binder with the given parameters.
      */
-    public QueryParameterBinder(Object...params) {
+    public QueryParameterBinder(Object... params) {
         this.params = params;
     }
 
     @Override
     public void decorate(Query query) {
-        if (params == null)
+        if (params == null) {
             return;
+        }
         for (int i = 0; i < params.length; i += 2) {
             if (params[i] instanceof Integer) {
-                query.setParameter((Integer)params[i], params[i+1]);
+                query.setParameter((Integer) params[i], params[i + 1]);
             } else if (params[i] instanceof String) {
-                query.setParameter((String)params[i], params[i+1]);
+                query.setParameter((String) params[i], params[i + 1]);
             } else {
-                throw new IllegalArgumentException("Parameter index " + params[i] +
-                        " is neither and integer nor String");
+                throw new IllegalArgumentException(
+                        "Parameter index " + params[i] + " is neither and integer nor String");
             }
         }
     }

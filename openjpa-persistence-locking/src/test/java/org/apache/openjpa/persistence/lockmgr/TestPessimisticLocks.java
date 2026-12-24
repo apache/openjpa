@@ -35,6 +35,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.PessimisticLockException;
+import jakarta.persistence.Query;
+import jakarta.persistence.QueryTimeoutException;
+import jakarta.persistence.TypedQuery;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DB2Dictionary;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
@@ -49,13 +56,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.opentest4j.AssertionFailedError;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
-import jakarta.persistence.PessimisticLockException;
-import jakarta.persistence.Query;
-import jakarta.persistence.QueryTimeoutException;
-import jakarta.persistence.TypedQuery;
 
 /**
  * Test Pessimistic Lock and exception behavior against EntityManager and Query
@@ -133,8 +133,10 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         query.setHint("jakarta.persistence.query.timeout", lockWaitTime);
         List<Employee> employees = query.getResultList();
         assertEquals(1, employees.size(), "Expected 1 element with emplyee id=2");
-        assertTrue(employees.get(0).getFirstName().equals("first.1")
-                || employees.get(0).getFirstName().equals("first.2"), "Test Employee first name = 'first.1' or 'first.2'");
+        assertTrue(
+                employees.get(0).getFirstName().equals("first.1")
+                        || employees.get(0).getFirstName().equals("first.2"),
+                "Test Employee first name = 'first.1' or 'first.2'");
         int lockedId = employees.get(0).getId();
 
         em2.getTransaction().begin();
@@ -147,23 +149,27 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Throwable e) {
             assertError(e, PessimisticLockException.class, LockTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
 
         em1.getTransaction().begin();
-        TypedQuery<Department> query2 = em1.createQuery("select e.department from Employee e where e.id < 10",
-                Department.class).setFirstResult(1);
+        TypedQuery<Department> query2 = em1.createQuery(
+                        "select e.department from Employee e where e.id < 10", Department.class)
+                .setFirstResult(1);
         // Lock all selected Departments, skip the first one, i.e should
         // lock Department(20)
         query.setLockMode(LockModeType.PESSIMISTIC_READ);
         query.setHint("jakarta.persistence.query.timeout", lockWaitTime);
         List<Department> depts = query2.getResultList();
         assertEquals(1, depts.size(), "Expected 1 element with department id=20");
-        assertTrue(depts.get(0).getName().equals("D10")
-                || depts.get(0).getName().equals("D20"), "Test department name = 'D20'");
+        assertTrue(
+                depts.get(0).getName().equals("D10") || depts.get(0).getName().equals("D20"),
+                "Test department name = 'D20'");
 
         em2.getTransaction().begin();
         Map<String, Object> map = new HashMap<>();
@@ -177,10 +183,12 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Exception ex) {
             fail("Caught unexpected " + ex.getClass().getName() + ":" + ex.getMessage());
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
         em1.close();
         em2.close();
@@ -194,7 +202,8 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         EntityManager em1 = emf.createEntityManager();
         EntityManager em2 = emf.createEntityManager();
         em1.getTransaction().begin();
-        Query query = em1.createQuery("select e from Employee e where e.id < 10 order by e.id").setFirstResult(1);
+        Query query = em1.createQuery("select e from Employee e where e.id < 10 order by e.id")
+                .setFirstResult(1);
         // Lock all selected Employees, skip the first one, i.e should lock
         // Employee(2)
         query.setLockMode(LockModeType.PESSIMISTIC_READ);
@@ -214,10 +223,12 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Exception e) {
             assertError(e, PessimisticLockException.class, LockTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
 
         em1.getTransaction().begin();
@@ -241,15 +252,18 @@ class TestPessimisticLocks extends SQLListenerTestCase {
             assertNotNull(emp, "Query locks department only, therefore should find Employee.");
             assertEquals("first.1", emp.getFirstName(), "Test Employee first name = 'first.1'");
         } catch (Exception ex) {
-            if (!dict.supportsLockingWithOrderClause)
+            if (!dict.supportsLockingWithOrderClause) {
                 fail("Caught unexpected " + ex.getClass().getName() + ":" + ex.getMessage());
-            else
+            } else {
                 assertError(ex, LockTimeoutException.class);
+            }
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
         em1.close();
         em2.close();
@@ -270,22 +284,26 @@ class TestPessimisticLocks extends SQLListenerTestCase {
             em2.find(Employee.class, 1, LockModeType.PESSIMISTIC_READ, map);
 
             em1.getTransaction().begin();
-            Query query = em1.createQuery("select e.department from Employee e where e.id < 10").setFirstResult(1);
+            Query query = em1.createQuery("select e.department from Employee e where e.id < 10")
+                    .setFirstResult(1);
             query.setLockMode(LockModeType.PESSIMISTIC_READ);
             query.setHint("jakarta.persistence.query.timeout", lockWaitTime);
             // Lock all selected Department but skip the first, i.e. lock
             // Department(20), should query successfully.
             List<Department> q = query.getResultList();
             assertEquals(1, q.size(), "Expected 1 element with department id=20");
-            assertTrue(q.get(0).getName().equals("D10")
-                    || q.get(0).getName().equals("D20"), "Test department name = 'D20'");
+            assertTrue(
+                    q.get(0).getName().equals("D10") || q.get(0).getName().equals("D20"),
+                    "Test department name = 'D20'");
         } catch (Exception ex) {
             assertError(ex, QueryTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
 
         em2.getTransaction().begin();
@@ -297,7 +315,8 @@ class TestPessimisticLocks extends SQLListenerTestCase {
 
         em1.getTransaction().begin();
         // without ORDER BY the database may return Employee(2) first and skip it
-        Query query = em1.createQuery("select e from Employee e where e.id < 10 order by e.id").setFirstResult(1);
+        Query query = em1.createQuery("select e from Employee e where e.id < 10 order by e.id")
+                .setFirstResult(1);
         // Lock all selected Employees, skip the first one, i.e should lock
         // Employee(2)
         query.setLockMode(LockModeType.PESSIMISTIC_READ);
@@ -308,10 +327,12 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Exception e) {
             assertError(e, PessimisticLockException.class, QueryTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
         em1.close();
         em2.close();
@@ -344,10 +365,12 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Exception ex) {
             assertError(ex, QueryTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
 
         em2.getTransaction().begin();
@@ -358,7 +381,8 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         em2.find(Employee.class, 2, LockModeType.PESSIMISTIC_READ, map);
 
         em1.getTransaction().begin();
-        query = em1.createQuery("select e from Employee e where e.id < 10 order by e.department.id").setFirstResult(1);
+        query = em1.createQuery("select e from Employee e where e.id < 10 order by e.department.id")
+                .setFirstResult(1);
         // Lock all selected Employees, skip the first one, i.e should lock
         // Employee(2)
         query.setLockMode(LockModeType.PESSIMISTIC_READ);
@@ -369,10 +393,12 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         } catch (Exception e) {
             assertError(e, PessimisticLockException.class, QueryTimeoutException.class);
         } finally {
-            if (em1.getTransaction().isActive())
+            if (em1.getTransaction().isActive()) {
                 em1.getTransaction().rollback();
-            if (em2.getTransaction().isActive())
+            }
+            if (em2.getTransaction().isActive()) {
                 em2.getTransaction().rollback();
+            }
         }
         em1.close();
         em2.close();
@@ -390,8 +416,8 @@ class TestPessimisticLocks extends SQLListenerTestCase {
         Query q1 = em.createQuery(jpql);
         q1.setLockMode(LockModeType.PESSIMISTIC_WRITE);
         String firstName1 = (String) q1.getSingleResult();
-        //Expected sql for Derby is:
-        //SELECT t0.firstName FROM Employee t0 WHERE (t0.id = CAST(? AS BIGINT)) FOR UPDATE WITH RR
+        // Expected sql for Derby is:
+        // SELECT t0.firstName FROM Employee t0 WHERE (t0.id = CAST(? AS BIGINT)) FOR UPDATE WITH RR
         String SQL1 = getLastSQL(sql);
 
         // run the second time
@@ -419,15 +445,14 @@ class TestPessimisticLocks extends SQLListenerTestCase {
 
         // Only run this test on DB2 and Derby for now.  It could cause
         // the test to hang on other platforms.
-        if (!(dict instanceof DerbyDictionary ||
-              dict instanceof DB2Dictionary ||
-              dict instanceof InformixDictionary)) {
+        if (!(dict instanceof DerbyDictionary || dict instanceof DB2Dictionary || dict instanceof InformixDictionary)) {
             return;
         }
 
         // Informix currently requires the lock timeout to be set directly on the dictionary
         if (dict instanceof InformixDictionary) {
-            InformixDictionary ifxDict = (InformixDictionary)((JDBCConfiguration)emf.getConfiguration()).getDBDictionaryInstance();
+            InformixDictionary ifxDict =
+                    (InformixDictionary) ((JDBCConfiguration) emf.getConfiguration()).getDBDictionaryInstance();
             ifxDict.lockModeEnabled = true;
             ifxDict.lockWaitSeconds = 5;
         }
@@ -462,7 +487,7 @@ class TestPessimisticLocks extends SQLListenerTestCase {
                 wait(70000);
             }
             getLog().trace("Main: done waiting");
-            Map<String,Object> props = new HashMap<>();
+            Map<String, Object> props = new HashMap<>();
             // This property does not have any effect on Derby for the locking
             // condition produced by this test.  Instead, Derby uses the
             // lock timeout value specified in the config (pom.xml).  On Informix,
@@ -481,13 +506,15 @@ class TestPessimisticLocks extends SQLListenerTestCase {
             getLog().trace("Main: exception - " + t.getMessage(), t);
             assertInstanceOf(LockTimeoutException.class, t);
         } finally {
-            Assertions.assertDoesNotThrow(() -> {
-                // Wake the thread and wait for the thread to finish
-                synchronized (this) {
-                    this.notify();
-                }
-                result.get();
-            }, "Caught throwable waiting for thread finish: ");
+            Assertions.assertDoesNotThrow(
+                    () -> {
+                        // Wake the thread and wait for the thread to finish
+                        synchronized (this) {
+                            this.notify();
+                        }
+                        result.get();
+                    },
+                    "Caught throwable waiting for thread finish: ");
         }
     }
 
@@ -500,21 +527,21 @@ class TestPessimisticLocks extends SQLListenerTestCase {
      * @param expeceted
      *            type of the exception
      */
-    void assertError(Throwable actual, Class<? extends Throwable> ... expected) {
-		boolean matched = false;
-		String expectedNames = "";
-		for (Class<? extends Throwable> aExpected : expected) {
-			expectedNames += aExpected.getName() + ", ";
-			if (aExpected.isAssignableFrom(actual.getClass())) {
-				matched = true;
-			}
-		}
-		if (!matched) {
-			actual.printStackTrace();
-			throw new AssertionFailedError(actual.getClass().getName()
-					+ " was raised but expecting one of the following: ["
-					+ expectedNames.substring(0, expectedNames.length() - 2) + "]");
-		}
+    void assertError(Throwable actual, Class<? extends Throwable>... expected) {
+        boolean matched = false;
+        String expectedNames = "";
+        for (Class<? extends Throwable> aExpected : expected) {
+            expectedNames += aExpected.getName() + ", ";
+            if (aExpected.isAssignableFrom(actual.getClass())) {
+                matched = true;
+            }
+        }
+        if (!matched) {
+            actual.printStackTrace();
+            throw new AssertionFailedError(actual.getClass().getName()
+                    + " was raised but expecting one of the following: ["
+                    + expectedNames.substring(0, expectedNames.length() - 2) + "]");
+        }
 
         Object failed = getFailedObject(actual);
         assertNotNull(failed, "Failed object is null");
@@ -562,18 +589,18 @@ class TestPessimisticLocks extends SQLListenerTestCase {
                 assertSame(em.getLockMode(ve), LockModeType.PESSIMISTIC_FORCE_INCREMENT);
                 // Wake up the main thread
                 getLog().trace("Thread: wake up main thread");
-                synchronized(_monitor) {
+                synchronized (_monitor) {
                     _monitor.notify();
                 }
                 // Wait up to 120 seconds for main thread to complete.  The default derby timeout is 60 seconds.
                 try {
                     getLog().trace("Thread: waiting up to 120 secs for notify");
-                    synchronized(_monitor) {
+                    synchronized (_monitor) {
                         _monitor.wait(120000);
                     }
                     getLog().trace("Thread: done waiting");
                 } catch (Throwable t) {
-                    getLog().trace("Unexpected thread interrupt",t);
+                    getLog().trace("Unexpected thread interrupt", t);
                 }
 
                 em.getTransaction().commit();

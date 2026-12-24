@@ -27,34 +27,34 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MPSP_B")
+@Table(name = "MPSP_B")
 public class EntityB {
 
-	@Id
-	int id;
+    @Id
+    int id;
 
-	@Column(length=30)
-    @Basic(fetch=FetchType.LAZY)
-	String name;
+    @Column(length = 30)
+    @Basic(fetch = FetchType.LAZY)
+    String name;
 
-	@OneToOne
-	EntityA entityA;
+    @OneToOne
+    EntityA entityA;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
     public EntityA getEntityA() {
         return entityA;
@@ -63,7 +63,4 @@ public class EntityB {
     public void setEntityA(EntityA entityA) {
         this.entityA = entityA;
     }
-
-
 }
-

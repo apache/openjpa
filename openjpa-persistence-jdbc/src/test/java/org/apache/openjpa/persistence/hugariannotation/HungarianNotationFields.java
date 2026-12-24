@@ -48,6 +48,6 @@ public class HungarianNotationFields {
     @ManyToOne(targetEntity = OtherClass.class)
     private OtherClass m_clzFooBar6;
 
-    @Column(name="M_INTFOOBAR7_CUSTOM_NAME")
+    @Column(name = "M_INTFOOBAR7_CUSTOM_NAME")
     private int m_intFooBar7;
 }

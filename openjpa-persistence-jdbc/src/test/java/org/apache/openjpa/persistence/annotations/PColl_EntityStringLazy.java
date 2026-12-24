@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.annotations;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,7 +33,7 @@ public class PColl_EntityStringLazy {
     @Id
     private int id;
 
-    @PersistentCollection(fetch=FetchType.LAZY)
+    @PersistentCollection(fetch = FetchType.LAZY)
     private Set<String> collectionOfStrings = new HashSet<>();
 
     public int getId() {

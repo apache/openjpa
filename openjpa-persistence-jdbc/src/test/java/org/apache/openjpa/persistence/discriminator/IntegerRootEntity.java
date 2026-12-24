@@ -23,6 +23,4 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("10101")
-public class IntegerRootEntity extends IntegerAbstractEntity {
-
-}
+public class IntegerRootEntity extends IntegerAbstractEntity {}

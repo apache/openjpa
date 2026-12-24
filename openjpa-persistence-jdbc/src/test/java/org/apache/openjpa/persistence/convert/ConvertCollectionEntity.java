@@ -44,14 +44,12 @@ public class ConvertCollectionEntity {
     private String id;
 
     @ElementCollection
-    @CollectionTable(name = "CONV_TAGS",
-        joinColumns = @JoinColumn(name = "ENTITY_ID"))
+    @CollectionTable(name = "CONV_TAGS", joinColumns = @JoinColumn(name = "ENTITY_ID"))
     @Column(name = "TAG")
     @Convert(converter = CommaSepConverter.class)
     private List<String> tags = new ArrayList<>();
 
-    public ConvertCollectionEntity() {
-    }
+    public ConvertCollectionEntity() {}
 
     public ConvertCollectionEntity(String id) {
         this.id = id;

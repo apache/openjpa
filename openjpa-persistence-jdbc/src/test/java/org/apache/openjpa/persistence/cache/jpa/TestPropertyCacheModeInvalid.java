@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 
 public class TestPropertyCacheModeInvalid extends AbstractCacheTestCase {
 
-
     @BeforeEach
     public void setUp() {}
 
@@ -40,7 +39,7 @@ public class TestPropertyCacheModeInvalid extends AbstractCacheTestCase {
         try {
             Map<String, Object> propertyMap = new HashMap<>();
             propertyMap.put("jakarta.persistence.sharedCache.mode", "INVALID");
-            emf = createEntityManagerFactory("cache-mode-empty",propertyMap);
+            emf = createEntityManagerFactory("cache-mode-empty", propertyMap);
         } catch (Throwable e) {
             exceptionCaught = true;
             assertException(e, java.lang.IllegalArgumentException.class);
@@ -59,5 +58,4 @@ public class TestPropertyCacheModeInvalid extends AbstractCacheTestCase {
     public JDBCListener getListener() {
         return null;
     }
-
 }

@@ -35,8 +35,7 @@ public class TestEJBNoPersistentFieldsNholderEntity implements Serializable {
     @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private EJBNoPersistentFieldsNoPersistentFieldsPCEntity npf;
 
-    public TestEJBNoPersistentFieldsNholderEntity() {
-    }
+    public TestEJBNoPersistentFieldsNholderEntity() {}
 
     public TestEJBNoPersistentFieldsNholderEntity(EJBNoPersistentFieldsNoPersistentFieldsPCEntity npf, int idkey) {
         this.npf = npf;

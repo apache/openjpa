@@ -34,9 +34,7 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-abstract class UnaryOp
-    extends AbstractVal {
-
+abstract class UnaryOp extends AbstractVal {
 
     private static final long serialVersionUID = 1L;
     private final Val _val;
@@ -72,8 +70,9 @@ abstract class UnaryOp
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return getType(_val.getType());
     }
 
@@ -96,16 +95,15 @@ abstract class UnaryOp
     }
 
     @Override
-    public void select(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void select(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         sel.select(newSQLBuffer(sel, ctx, state), this);
-        if (isAggregate())
+        if (isAggregate()) {
             sel.setAggregate(true);
+        }
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         _val.selectColumns(sel, ctx, state, true);
     }
 
@@ -115,8 +113,7 @@ abstract class UnaryOp
     }
 
     @Override
-    public void orderBy(Select sel, ExpContext ctx, ExpState state,
-        boolean asc) {
+    public void orderBy(Select sel, ExpContext ctx, ExpState state, boolean asc) {
         sel.orderBy(newSQLBuffer(sel, ctx, state), asc, false, getSelectAs());
     }
 
@@ -128,8 +125,7 @@ abstract class UnaryOp
     }
 
     @Override
-    public Object load(ExpContext ctx, ExpState state, Result res)
-        throws SQLException {
+    public Object load(ExpContext ctx, ExpState state, Result res) throws SQLException {
         Class<?> type = getType();
         int typeCode = type != null ? JavaTypes.getTypeCode(type) : JavaSQLTypes.JDBC_DEFAULT;
         if (typeCode == JavaTypes.DATE) {
@@ -139,10 +135,9 @@ abstract class UnaryOp
 
         Object value = res.getObject(this, typeCode, null);
         if (value == null) {
-            if (nullableValue(ctx, state)) {  // OPENJPA-1794
+            if (nullableValue(ctx, state)) { // OPENJPA-1794
                 return null;
-            }
-            else if (type.isPrimitive() || Number.class.isAssignableFrom(type)) {
+            } else if (type.isPrimitive() || Number.class.isAssignableFrom(type)) {
                 value = Filters.getDefaultForNull(Filters.wrap(type));
             }
         }
@@ -150,8 +145,7 @@ abstract class UnaryOp
     }
 
     @Override
-    public void calculateValue(Select sel, ExpContext ctx, ExpState state,
-        Val other, ExpState otherState) {
+    public void calculateValue(Select sel, ExpContext ctx, ExpState state, Val other, ExpState otherState) {
         _val.calculateValue(sel, ctx, state, null, null);
     }
 
@@ -172,8 +166,7 @@ abstract class UnaryOp
         // In the case where _val is an Arg, when addCastForParam gets the
         // type, it will be getting the type of the Val (an Object) rather
         // the type of the Arg.
-        sql.addCastForParam(getOperator(),
-            (_val instanceof Args aVal) ? (aVal.getVals())[0] : _val);
+        sql.addCastForParam(getOperator(), (_val instanceof Args aVal) ? (aVal.getVals())[0] : _val);
         if (!_noParen) {
             sql.append(")");
         }
@@ -203,5 +196,4 @@ abstract class UnaryOp
     protected boolean nullableValue(ExpContext ctx, ExpState state) {
         return false;
     }
-
 }

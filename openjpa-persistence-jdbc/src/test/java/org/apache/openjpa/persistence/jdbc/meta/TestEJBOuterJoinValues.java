@@ -27,74 +27,69 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class TestEJBOuterJoinValues extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
-	public int oid = 0;
+    public int oid = 0;
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(OuterJoinValuePC.class);
+    void setUp() {
+        deleteAll(OuterJoinValuePC.class);
 
-		OuterJoinValuePC pc = new OuterJoinValuePC (10);
-		pc.setStringField ("pc");
-		pc.setValue1 (1);
-		pc.setValue2 (2);
+        OuterJoinValuePC pc = new OuterJoinValuePC(10);
+        pc.setStringField("pc");
+        pc.setValue1(1);
+        pc.setValue2(2);
 
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		pm.persist(pc);
-		endTx(pm);
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        pm.persist(pc);
+        endTx(pm);
 
-		oid = pc.getId();
-		endEm(pm);
-	}
-
-    @Test
-    void testNull()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
-
-		pc.setValue1 (0);
-		pc.setValue2 (0);
-		endTx(pm);
-		endEm(pm);
-
-		pm = currentEntityManager();
-		pc = pm.find(OuterJoinValuePC.class, oid);
-		assertEquals (0, pc.getValue1 ());
-		assertEquals (0, pc.getValue2 ());
-		endEm(pm);
-	}
+        oid = pc.getId();
+        endEm(pm);
+    }
 
     @Test
-    void update()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
-		pc.setValue1 (3);
-		pc.setValue2 (0);
-		endTx(pm);
-		endEm(pm);
+    void testNull() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
 
-		pm = currentEntityManager();
-		pc = pm.find(OuterJoinValuePC.class, oid);
-		assertEquals (3, pc.getValue1 ());
-		assertEquals (0, pc.getValue2 ());
-		endEm(pm);
-	}
+        pc.setValue1(0);
+        pc.setValue2(0);
+        endTx(pm);
+        endEm(pm);
+
+        pm = currentEntityManager();
+        pc = pm.find(OuterJoinValuePC.class, oid);
+        assertEquals(0, pc.getValue1());
+        assertEquals(0, pc.getValue2());
+        endEm(pm);
+    }
 
     @Test
-    void insert()
-	{
-		// just tests the values inserted in the setup method
-		EntityManager pm = currentEntityManager();
-		OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
-		assertEquals ("pc", pc.getStringField ());
-		assertEquals (1, pc.getValue1 ());
-		assertEquals (2, pc.getValue2 ());
-		endEm(pm);
-	}
+    void update() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
+        pc.setValue1(3);
+        pc.setValue2(0);
+        endTx(pm);
+        endEm(pm);
 
+        pm = currentEntityManager();
+        pc = pm.find(OuterJoinValuePC.class, oid);
+        assertEquals(3, pc.getValue1());
+        assertEquals(0, pc.getValue2());
+        endEm(pm);
+    }
+
+    @Test
+    void insert() {
+        // just tests the values inserted in the setup method
+        EntityManager pm = currentEntityManager();
+        OuterJoinValuePC pc = pm.find(OuterJoinValuePC.class, oid);
+        assertEquals("pc", pc.getStringField());
+        assertEquals(1, pc.getValue1());
+        assertEquals(2, pc.getValue2());
+        endEm(pm);
+    }
 }

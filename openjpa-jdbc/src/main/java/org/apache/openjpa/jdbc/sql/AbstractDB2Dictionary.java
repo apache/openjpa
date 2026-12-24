@@ -23,8 +23,7 @@ import org.apache.openjpa.jdbc.kernel.exps.FilterValue;
 /**
  * Base dictionary for the IBM DB2 family of databases.
  */
-public abstract class AbstractDB2Dictionary
-    extends DBDictionary {
+public abstract class AbstractDB2Dictionary extends DBDictionary {
 
     public int varcharCastLength = 1000;
 
@@ -39,8 +38,8 @@ public abstract class AbstractDB2Dictionary
         // DB2-based databases have restrictions on having uncast parameters
         // in string functions
         stringLengthFunction = "LENGTH({0})";
-        concatenateFunction = "(CAST({0} AS VARCHAR(" + varcharCastLength
-            + ")) || CAST({1} AS VARCHAR(" + varcharCastLength + ")))";
+        concatenateFunction =
+                "(CAST({0} AS VARCHAR(" + varcharCastLength + ")) || CAST({1} AS VARCHAR(" + varcharCastLength + ")))";
 
         trimLeadingFunction = "LTRIM({0})";
         trimTrailingFunction = "RTRIM({0})";
@@ -72,15 +71,12 @@ public abstract class AbstractDB2Dictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("LOCATE(CAST((");
         find.appendTo(buf);
-        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength))
-            .append(")), CAST((");
+        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength)).append(")), CAST((");
         str.appendTo(buf);
-        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength))
-            .append("))");
+        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength)).append("))");
         if (start != null) {
             buf.append(", CAST((");
             start.appendTo(buf);
@@ -90,12 +86,10 @@ public abstract class AbstractDB2Dictionary
     }
 
     @Override
-    public void substring(SQLBuffer buf, FilterValue str, FilterValue start,
-        FilterValue length) {
+    public void substring(SQLBuffer buf, FilterValue str, FilterValue start, FilterValue length) {
         buf.append("SUBSTR(CAST((");
         str.appendTo(buf);
-        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength))
-            .append(")), ");
+        buf.append(") AS VARCHAR(").append(Integer.toString(varcharCastLength)).append(")), ");
         if (start.getValue() instanceof Number) {
             buf.append(Long.toString(toLong(start)));
         } else {

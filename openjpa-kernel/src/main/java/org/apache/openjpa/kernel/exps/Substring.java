@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class Substring
-    extends Val {
+class Substring extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final Val _args;
@@ -48,12 +46,10 @@ class Substring
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object str = _val.eval(candidate, orig, ctx, params);
         Object arg = _args.eval(candidate, orig, ctx, params);
         if (arg instanceof Object[]) {

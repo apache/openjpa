@@ -29,7 +29,7 @@ import org.apache.openjpa.persistence.OpenJPAEnum;
  * @since 0.4.0
  * @published
  */
-public enum FetchMode implements OpenJPAEnum<FetchMode>{
+public enum FetchMode implements OpenJPAEnum<FetchMode> {
     NONE(EagerFetchModes.EAGER_NONE, "none"),
     JOIN(EagerFetchModes.EAGER_JOIN, "join"),
     PARALLEL(EagerFetchModes.EAGER_PARALLEL, "parallel");
@@ -70,20 +70,25 @@ public enum FetchMode implements OpenJPAEnum<FetchMode>{
 
     @Override
     public int convertToKernelConstant(int i) {
-        if (i == FetchConfiguration.DEFAULT)
+        if (i == FetchConfiguration.DEFAULT) {
             return i;
+        }
         for (FetchMode mode : FetchMode.values()) {
-            if (mode.eagerFetchConstant == i)
+            if (mode.eagerFetchConstant == i) {
                 return i;
+            }
         }
         throw new IllegalArgumentException(i + " is invalid value for FetchMode");
     }
 
     public static int toKernelConstantFromString(String s) {
         for (FetchMode level : FetchMode.values()) {
-            for (String name : level._names)
-               if (name.equalsIgnoreCase(s) || String.valueOf(level.toKernelConstant()).equals(s))
-                   return level.toKernelConstant();
+            for (String name : level._names) {
+                if (name.equalsIgnoreCase(s)
+                        || String.valueOf(level.toKernelConstant()).equals(s)) {
+                    return level.toKernelConstant();
+                }
+            }
         }
         throw new IllegalArgumentException(s + " is not a valid name for " + FetchMode.class.getName());
     }

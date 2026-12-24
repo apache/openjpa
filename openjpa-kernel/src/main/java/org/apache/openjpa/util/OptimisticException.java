@@ -29,13 +29,10 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @author Marc Prud'hommeaux
  * @since 0.2.5
  */
-public class OptimisticException
-    extends StoreException {
+public class OptimisticException extends StoreException {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final transient Localizer _loc = Localizer.forPackage
-        (OptimisticException.class);
+    private static final transient Localizer _loc = Localizer.forPackage(OptimisticException.class);
 
     public OptimisticException(Message msg) {
         super(msg);

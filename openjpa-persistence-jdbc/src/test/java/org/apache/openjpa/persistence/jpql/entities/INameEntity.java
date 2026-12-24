@@ -28,5 +28,6 @@ public interface INameEntity {
 
     void setName(String name);
 
-    @Override String toString();
+    @Override
+    String toString();
 }

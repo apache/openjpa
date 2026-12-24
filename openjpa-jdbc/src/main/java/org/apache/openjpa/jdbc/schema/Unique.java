@@ -30,8 +30,8 @@ public class Unique extends LocalConstraint {
     private static final long serialVersionUID = 1L;
 
     public Unique() {
-		super();
-	}
+        super();
+    }
 
     /**
      * Construct with given name.

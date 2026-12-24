@@ -24,10 +24,8 @@ import java.math.BigInteger;
  * @author <a href="mailto:mnachev@gmail.com">Miroslav Nachev</a>
  * @since 1.1.0
  */
-public class BigIntegerId
-    extends OpenJPAId {
+public class BigIntegerId extends OpenJPAId {
 
-    
     private static final long serialVersionUID = 1L;
     private final BigInteger key;
 
@@ -72,11 +70,9 @@ public class BigIntegerId
 
     @Override
     protected boolean idEquals(OpenJPAId other) {
-        if ((key == null) ||
-             (!BigIntegerId.class.isAssignableFrom(other.getClass()))) {
+        if ((key == null) || (!BigIntegerId.class.isAssignableFrom(other.getClass()))) {
             return false;
         }
-        return key.equals(((BigIntegerId)other).key);
+        return key.equals(((BigIntegerId) other).key);
     }
 }
-

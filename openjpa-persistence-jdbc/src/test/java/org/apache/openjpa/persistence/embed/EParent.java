@@ -25,7 +25,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EMBED_EPARENT")
+@Table(name = "EMBED_EPARENT")
 public class EParent {
     private Integer idParent = null;
     private EChild childTo = null;
@@ -34,6 +34,7 @@ public class EParent {
     public Integer getIdParent() {
         return this.idParent;
     }
+
     public void setIdParent(Integer idParent) {
         this.idParent = idParent;
     }
@@ -42,6 +43,7 @@ public class EParent {
     public EChild getChildTo() {
         return this.childTo;
     }
+
     public void setChildTo(EChild child) {
         this.childTo = child;
     }

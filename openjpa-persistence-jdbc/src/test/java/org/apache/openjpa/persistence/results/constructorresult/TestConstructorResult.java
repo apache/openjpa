@@ -67,9 +67,8 @@ class TestConstructorResult extends SQLListenerTestCase {
     void constructorResultWithInlineNativeQuery() {
         EntityManager em = emf.createEntityManager();
         try {
-            Query q = em.createNativeQuery(
-                "SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e ORDER BY e.ID",
-                "CrDtoMapping");
+            Query q =
+                    em.createNativeQuery("SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e ORDER BY e.ID", "CrDtoMapping");
             List<?> results = q.getResultList();
             assertEquals(2, results.size());
 
@@ -87,8 +86,7 @@ class TestConstructorResult extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             Query q = em.createNativeQuery(
-                "SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e WHERE e.ID = 1",
-                "CrDtoMapping");
+                    "SELECT e.ID, e.NAME, e.PRICE FROM CR_ENTITY e WHERE e.ID = 1", "CrDtoMapping");
             Object result = q.getSingleResult();
             assertNotNull(result);
             assertInstanceOf(CrDto.class, result);

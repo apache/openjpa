@@ -82,5 +82,4 @@ public class OptSelectEntity {
     public void setLazyOneToOneOwner(OptSelectEntity lazyOneToOneOwner) {
         this.lazyOneToOneOwner = lazyOneToOneOwner;
     }
-
 }

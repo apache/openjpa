@@ -44,11 +44,9 @@ import org.apache.openjpa.util.InternalException;
  *
  * @since 1.1.0
  */
-public class CacheMarshallerImpl
-    implements CacheMarshaller, Configurable {
+public class CacheMarshallerImpl implements CacheMarshaller, Configurable {
 
-    private static final Localizer _loc =
-        Localizer.forPackage(CacheMarshallerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(CacheMarshallerImpl.class);
 
     private String _id;
     private ValidationPolicy _validationPolicy;
@@ -72,8 +70,7 @@ public class CacheMarshallerImpl
         Object o = null;
         ObjectInputStream in = null;
         try {
-            in = new ObjectInputStream(new BufferedInputStream(
-                _inputURL.openStream()));
+            in = new ObjectInputStream(new BufferedInputStream(_inputURL.openStream()));
 
             o = in.readObject();
             o = _validationPolicy.getValidData(o);
@@ -87,23 +84,27 @@ public class CacheMarshallerImpl
                 configure(o);
             }
 
-            if (_log.isTraceEnabled())
-                _log.trace(_loc.get("cache-marshaller-loaded",
-                    o == null ? null : o.getClass().getName(), _inputURL));
+            if (_log.isTraceEnabled()) {
+                _log.trace(_loc.get(
+                        "cache-marshaller-loaded",
+                        o == null ? null : o.getClass().getName(),
+                        _inputURL));
+            }
         } catch (Exception e) {
             if (_consumeErrors) {
-                if (_log.isWarnEnabled())
-                    _log.warn(_loc.get("cache-marshaller-load-exception-ignore",
-                        _inputURL), e);
+                if (_log.isWarnEnabled()) {
+                    _log.warn(_loc.get("cache-marshaller-load-exception-ignore", _inputURL), e);
+                }
             } else {
-                throw new InternalException(
-                    _loc.get("cache-marshaller-load-exception-fatal",
-                        _inputURL),
-                    e);
+                throw new InternalException(_loc.get("cache-marshaller-load-exception-fatal", _inputURL), e);
             }
         } finally {
-            if (in != null)
-                try { in.close(); } catch (IOException e) { }
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (IOException e) {
+                }
+            }
         }
 
         return o;
@@ -126,29 +127,36 @@ public class CacheMarshallerImpl
         OutputStream out = null;
         try {
             out = new FileOutputStream(_outputFile);
-            ObjectOutputStream oos =
-                new ObjectOutputStream(new BufferedOutputStream(out));
+            ObjectOutputStream oos = new ObjectOutputStream(new BufferedOutputStream(out));
             Object toStore = _validationPolicy.getCacheableData(o);
             oos.writeObject(toStore);
             oos.flush();
             out.flush();
-            if (_log.isTraceEnabled())
-                _log.trace(_loc.get("cache-marshaller-stored",
-                    o.getClass().getName(), _outputFile));
+            if (_log.isTraceEnabled()) {
+                _log.trace(_loc.get("cache-marshaller-stored", o.getClass().getName(), _outputFile));
+            }
         } catch (Exception e) {
             if (_consumeErrors) {
-                if (_log.isWarnEnabled())
-                    _log.warn(_loc.get("cache-marshaller-store-exception",
-                        o.getClass().getName(), _outputFile), e);
+                if (_log.isWarnEnabled()) {
+                    _log.warn(
+                            _loc.get(
+                                    "cache-marshaller-store-exception",
+                                    o.getClass().getName(),
+                                    _outputFile),
+                            e);
+                }
             } else {
                 throw new InternalException(
-                    _loc.get("cache-marshaller-store-exception",
-                        o.getClass().getName(), _outputFile),
-                    e);
+                        _loc.get(
+                                "cache-marshaller-store-exception", o.getClass().getName(), _outputFile),
+                        e);
             }
         } finally {
             if (out != null) {
-                try { out.close(); } catch (IOException ioe) { }
+                try {
+                    out.close();
+                } catch (IOException ioe) {
+                }
             }
         }
     }
@@ -184,12 +192,10 @@ public class CacheMarshallerImpl
     }
 
     @Override
-    public void setValidationPolicy(String policy)
-        throws InstantiationException, IllegalAccessException {
+    public void setValidationPolicy(String policy) throws InstantiationException, IllegalAccessException {
         String name = Configurations.getClassName(policy);
         String props = Configurations.getProperties(policy);
-        _validationPolicy = (ValidationPolicy)
-            Configurations.newInstance(name, _conf, props, null);
+        _validationPolicy = (ValidationPolicy) Configurations.newInstance(name, _conf, props, null);
     }
 
     public ValidationPolicy getValidationPolicy() {
@@ -203,58 +209,63 @@ public class CacheMarshallerImpl
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
     public void endConfiguration() {
-        if (_inputResourceLocation != null && _inputURL != null)
-            throw new IllegalStateException(
-                _loc.get("cache-marshaller-input-url-and-resource-specified")
+        if (_inputResourceLocation != null && _inputURL != null) {
+            throw new IllegalStateException(_loc.get("cache-marshaller-input-url-and-resource-specified")
                     .getMessage());
-        if (_inputResourceLocation != null)
+        }
+        if (_inputResourceLocation != null) {
             setInputUrlFromResourceLocation();
+        }
 
-        if (_validationPolicy == null)
+        if (_validationPolicy == null) {
+            throw new IllegalStateException(_loc.get(
+                            "cache-marshaller-null-validation-policy",
+                            getClass().getName())
+                    .getMessage());
+        }
+        if (_id == null) {
             throw new IllegalStateException(
-                _loc.get("cache-marshaller-null-validation-policy",
-                    getClass().getName()).getMessage());
-        if (_id == null)
-            throw new IllegalStateException(
-                _loc.get("cache-marshaller-null-id",
-                    getClass().getName()).getMessage());
+                    _loc.get("cache-marshaller-null-id", getClass().getName()).getMessage());
+        }
     }
 
     private void setInputUrlFromResourceLocation() {
         try {
-            ClassLoader cl = _conf.getClassResolverInstance()
-                .getClassLoader(getClass(), null);
+            ClassLoader cl = _conf.getClassResolverInstance().getClassLoader(getClass(), null);
             List list = new ArrayList();
-            for (Enumeration e = cl.getResources(_inputResourceLocation);
-                e.hasMoreElements(); )
+            for (Enumeration e = cl.getResources(_inputResourceLocation); e.hasMoreElements(); ) {
                 list.add(e.nextElement());
+            }
 
             if (list.size() > 1) {
                 if (_consumeErrors) {
-                    if (_log.isWarnEnabled())
+                    if (_log.isWarnEnabled()) {
                         _log.warn(_loc.get(
-                            "cache-marshaller-multiple-resources-warn",
-                            getId(), _inputResourceLocation, list)
-                            .getMessage());
+                                        "cache-marshaller-multiple-resources-warn",
+                                        getId(),
+                                        _inputResourceLocation,
+                                        list)
+                                .getMessage());
+                    }
                 } else {
                     throw new IllegalStateException(
-                        _loc.get("cache-marshaller-multiple-resources",
-                            getId(), _inputResourceLocation, list)
-                            .getMessage());
+                            _loc.get("cache-marshaller-multiple-resources", getId(), _inputResourceLocation, list)
+                                    .getMessage());
                 }
             }
 
-            if (!list.isEmpty())
+            if (!list.isEmpty()) {
                 _inputURL = (URL) list.get(0);
+            }
         } catch (IOException ioe) {
             IllegalStateException ise = new IllegalStateException(
-                _loc.get("cache-marshaller-bad-url", getId(),
-                    _inputResourceLocation).getMessage(), ioe);
+                    _loc.get("cache-marshaller-bad-url", getId(), _inputResourceLocation)
+                            .getMessage(),
+                    ioe);
             throw ise;
         }
     }

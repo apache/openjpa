@@ -36,19 +36,26 @@ import org.apache.openjpa.kernel.TimeSeededSeq;
  *
  * @author Abe White
  */
-public class JDBCSeqValue
-    extends SeqValue {
+public class JDBCSeqValue extends SeqValue {
 
-    static final String[] ALIASES = new String[]{
-        SequenceMapping.IMPL_TABLE, TableJDBCSeq.class.getName(),
-        SequenceMapping.IMPL_VALUE_TABLE, ValueTableJDBCSeq.class.getName(),
-        SequenceMapping.IMPL_CLASS_TABLE, ClassTableJDBCSeq.class.getName(),
-        SequenceMapping.IMPL_NATIVE, NativeJDBCSeq.class.getName(),
-        SequenceMapping.IMPL_TIME, TimeSeededSeq.class.getName(),
+    static final String[] ALIASES = new String[] {
+        SequenceMapping.IMPL_TABLE,
+        TableJDBCSeq.class.getName(),
+        SequenceMapping.IMPL_VALUE_TABLE,
+        ValueTableJDBCSeq.class.getName(),
+        SequenceMapping.IMPL_CLASS_TABLE,
+        ClassTableJDBCSeq.class.getName(),
+        SequenceMapping.IMPL_NATIVE,
+        NativeJDBCSeq.class.getName(),
+        SequenceMapping.IMPL_TIME,
+        TimeSeededSeq.class.getName(),
         // deprecated aliases
-        "db", TableJDBCSeq.class.getName(),
-        "db-class", ClassTableJDBCSeq.class.getName(),
-        "sjvm", TimeSeededSeq.class.getName(),
+        "db",
+        TableJDBCSeq.class.getName(),
+        "db-class",
+        ClassTableJDBCSeq.class.getName(),
+        "sjvm",
+        TimeSeededSeq.class.getName(),
     };
 
     public JDBCSeqValue(String prop) {

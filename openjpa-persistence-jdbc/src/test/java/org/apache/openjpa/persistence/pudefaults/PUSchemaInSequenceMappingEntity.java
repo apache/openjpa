@@ -38,11 +38,15 @@ public class PUSchemaInSequenceMappingEntity implements Serializable {
     private static final long serialVersionUID = 2472845479260320080L;
 
     @Id
-    @SequenceGenerator(name = "Seq_4SequenceMappingSchema", sequenceName = "SeqName_4SequenceMappingSchema",
-                       schema = "schemaInSequenceAnnotation")
+    @SequenceGenerator(
+            name = "Seq_4SequenceMappingSchema",
+            sequenceName = "SeqName_4SequenceMappingSchema",
+            schema = "schemaInSequenceAnnotation")
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "Seq_4SequenceMappingSchema")
     @Column(name = "ID")
     private long id;
 
-    public long getId() { return id; }
+    public long getId() {
+        return id;
+    }
 }

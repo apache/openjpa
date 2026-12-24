@@ -30,8 +30,7 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestEmbeddedEnumSqlGeneration
-    extends AbstractTestCase {
+public class TestEmbeddedEnumSqlGeneration extends AbstractTestCase {
 
     private PCEnhancer.Flags flags = new PCEnhancer.Flags();
 
@@ -40,18 +39,17 @@ public class TestEmbeddedEnumSqlGeneration
     }
 
     @BeforeEach
-    void setUp() {
-    }
+    void setUp() {}
 
     @Test
-    void enumEnhancement()
-        throws Exception {
-        EntityManager em= currentEntityManager();
+    void enumEnhancement() throws Exception {
+        EntityManager em = currentEntityManager();
         OpenJPAEntityManager kem = OpenJPAPersistence.cast(em);
 
-        MappingTool tool = new MappingTool((JDBCConfiguration)
-                ((OpenJPAEntityManagerSPI) kem).getConfiguration(),
-                MappingTool.ACTION_REFRESH, false);
+        MappingTool tool = new MappingTool(
+                (JDBCConfiguration) ((OpenJPAEntityManagerSPI) kem).getConfiguration(),
+                MappingTool.ACTION_REFRESH,
+                false);
         tool.run(EntityWithEnum.class);
         tool.record();
     }

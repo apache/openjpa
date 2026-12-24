@@ -29,10 +29,10 @@ import java.sql.Ref;
 import java.sql.SQLException;
 import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.Year;
@@ -119,20 +119,17 @@ public class MergedResult implements Result {
     }
 
     @Override
-    public boolean supportsRandomAccess()
-        throws SQLException {
+    public boolean supportsRandomAccess() throws SQLException {
         return false;
     }
 
     @Override
-    public boolean absolute(int row)
-        throws SQLException {
+    public boolean absolute(int row) throws SQLException {
         throw new UnsupportedException();
     }
 
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         if (_pushedBack) {
             _pushedBack = false;
             return true;
@@ -140,8 +137,9 @@ public class MergedResult implements Result {
 
         if (_comp == null) {
             while (!_res[_idx].next()) {
-                if (_idx == _res.length - 1)
+                if (_idx == _res.length - 1) {
                     return false;
+                }
                 _idx++;
             }
             return true;
@@ -156,8 +154,9 @@ public class MergedResult implements Result {
                         hasValue = true;
                         _status[i] = CURRENT;
                         _order[i] = _comp.getOrderingValue(_res[i], i);
-                    } else
+                    } else {
                         _status[i] = DONE;
+                    }
                     break;
                 case CURRENT:
                     hasValue = true;
@@ -166,16 +165,18 @@ public class MergedResult implements Result {
         }
 
         // all results exhausted
-        if (!hasValue)
+        if (!hasValue) {
             return false;
+        }
 
         // for all results with values, find the 'least' one according to
         // the comparator
         int least = -1;
         Object orderVal = null;
         for (int i = 0; i < _order.length; i++) {
-            if (_status[i] != CURRENT)
+            if (_status[i] != CURRENT) {
                 continue;
+            }
             if (least == -1 || _comp.compare(_order[i], orderVal) < 0) {
                 least = i;
                 orderVal = _order[i];
@@ -191,14 +192,12 @@ public class MergedResult implements Result {
     }
 
     @Override
-    public void pushBack()
-        throws SQLException {
+    public void pushBack() throws SQLException {
         _pushedBack = true;
     }
 
     @Override
-    public int size()
-        throws SQLException {
+    public int size() throws SQLException {
         int size = 0;
         for (Result re : _res) {
             size += re.size();
@@ -207,26 +206,22 @@ public class MergedResult implements Result {
     }
 
     @Override
-    public boolean contains(Object obj)
-        throws SQLException {
+    public boolean contains(Object obj) throws SQLException {
         return _res[_idx].contains(obj);
     }
 
     @Override
-    public boolean containsAll(Object[] objs)
-        throws SQLException {
+    public boolean containsAll(Object[] objs) throws SQLException {
         return _res[_idx].containsAll(objs);
     }
 
     @Override
-    public boolean contains(Column col, Joins joins)
-        throws SQLException {
+    public boolean contains(Column col, Joins joins) throws SQLException {
         return _res[_idx].contains(col, joins);
     }
 
     @Override
-    public boolean containsAll(Column[] cols, Joins joins)
-        throws SQLException {
+    public boolean containsAll(Column[] cols, Joins joins) throws SQLException {
         return _res[_idx].containsAll(cols, joins);
     }
 
@@ -266,82 +261,68 @@ public class MergedResult implements Result {
     }
 
     @Override
-    public Object load(ClassMapping mapping, JDBCStore store,
-        JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch) throws SQLException {
         return _res[_idx].load(mapping, store, fetch);
     }
 
     @Override
-    public Object load(ClassMapping mapping, JDBCStore store,
-        JDBCFetchConfiguration fetch, Joins joins)
-        throws SQLException {
+    public Object load(ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Joins joins)
+            throws SQLException {
         return _res[_idx].load(mapping, store, fetch, joins);
     }
 
     @Override
-    public Array getArray(Object obj)
-        throws SQLException {
+    public Array getArray(Object obj) throws SQLException {
         return _res[_idx].getArray(obj);
     }
 
     @Override
-    public InputStream getAsciiStream(Object obj)
-        throws SQLException {
+    public InputStream getAsciiStream(Object obj) throws SQLException {
         return _res[_idx].getAsciiStream(obj);
     }
 
     @Override
-    public BigDecimal getBigDecimal(Object obj)
-        throws SQLException {
+    public BigDecimal getBigDecimal(Object obj) throws SQLException {
         return _res[_idx].getBigDecimal(obj);
     }
 
     @Override
-    public BigInteger getBigInteger(Object obj)
-        throws SQLException {
+    public BigInteger getBigInteger(Object obj) throws SQLException {
         return _res[_idx].getBigInteger(obj);
     }
 
     @Override
-    public InputStream getBinaryStream(Object obj)
-        throws SQLException {
+    public InputStream getBinaryStream(Object obj) throws SQLException {
         return _res[_idx].getBinaryStream(obj);
     }
 
     @Override
-    public InputStream getLOBStream(JDBCStore store, Object obj)
-        throws SQLException {
+    public InputStream getLOBStream(JDBCStore store, Object obj) throws SQLException {
         return _res[_idx].getLOBStream(store, obj);
     }
 
     @Override
-    public Blob getBlob(Object obj)
-        throws SQLException {
+    public Blob getBlob(Object obj) throws SQLException {
         return _res[_idx].getBlob(obj);
     }
 
     @Override
-    public boolean getBoolean(Object obj)
-        throws SQLException {
+    public boolean getBoolean(Object obj) throws SQLException {
         return _res[_idx].getBoolean(obj);
     }
 
     @Override
-    public byte getByte(Object obj)
-        throws SQLException {
+    public byte getByte(Object obj) throws SQLException {
         return _res[_idx].getByte(obj);
     }
 
     @Override
-    public byte[] getBytes(Object obj)
-        throws SQLException {
+    public byte[] getBytes(Object obj) throws SQLException {
         return _res[_idx].getBytes(obj);
     }
 
     @Override
-    public Calendar getCalendar(Object obj)
-        throws SQLException {
+    public Calendar getCalendar(Object obj) throws SQLException {
         return _res[_idx].getCalendar(obj);
     }
 
@@ -381,284 +362,237 @@ public class MergedResult implements Result {
     }
 
     @Override
-    public char getChar(Object obj)
-        throws SQLException {
+    public char getChar(Object obj) throws SQLException {
         return _res[_idx].getChar(obj);
     }
 
     @Override
-    public Reader getCharacterStream(Object obj)
-        throws SQLException {
+    public Reader getCharacterStream(Object obj) throws SQLException {
         return _res[_idx].getCharacterStream(obj);
     }
 
     @Override
-    public Clob getClob(Object obj)
-        throws SQLException {
+    public Clob getClob(Object obj) throws SQLException {
         return _res[_idx].getClob(obj);
     }
 
     @Override
-    public Date getDate(Object obj)
-        throws SQLException {
+    public Date getDate(Object obj) throws SQLException {
         return _res[_idx].getDate(obj);
     }
 
     @Override
-    public java.sql.Date getDate(Object obj, Calendar cal)
-        throws SQLException {
+    public java.sql.Date getDate(Object obj, Calendar cal) throws SQLException {
         return _res[_idx].getDate(obj, cal);
     }
 
     @Override
-    public double getDouble(Object obj)
-        throws SQLException {
+    public double getDouble(Object obj) throws SQLException {
         return _res[_idx].getDouble(obj);
     }
 
     @Override
-    public float getFloat(Object obj)
-        throws SQLException {
+    public float getFloat(Object obj) throws SQLException {
         return _res[_idx].getFloat(obj);
     }
 
     @Override
-    public int getInt(Object obj)
-        throws SQLException {
+    public int getInt(Object obj) throws SQLException {
         return _res[_idx].getInt(obj);
     }
 
     @Override
-    public Locale getLocale(Object obj)
-        throws SQLException {
+    public Locale getLocale(Object obj) throws SQLException {
         return _res[_idx].getLocale(obj);
     }
 
     @Override
-    public long getLong(Object obj)
-        throws SQLException {
+    public long getLong(Object obj) throws SQLException {
         return _res[_idx].getLong(obj);
     }
 
     @Override
-    public Number getNumber(Object obj)
-        throws SQLException {
+    public Number getNumber(Object obj) throws SQLException {
         return _res[_idx].getNumber(obj);
     }
 
     @Override
-    public Object getObject(Object obj, int metaType, Object arg)
-        throws SQLException {
+    public Object getObject(Object obj, int metaType, Object arg) throws SQLException {
         return _res[_idx].getObject(obj, metaType, arg);
     }
 
     @Override
-    public Object getSQLObject(Object obj, Map map)
-        throws SQLException {
+    public Object getSQLObject(Object obj, Map map) throws SQLException {
         return _res[_idx].getSQLObject(obj, map);
     }
 
     @Override
-    public Ref getRef(Object obj, Map map)
-        throws SQLException {
+    public Ref getRef(Object obj, Map map) throws SQLException {
         return _res[_idx].getRef(obj, map);
     }
 
     @Override
-    public short getShort(Object obj)
-        throws SQLException {
+    public short getShort(Object obj) throws SQLException {
         return _res[_idx].getShort(obj);
     }
 
     @Override
-    public String getString(Object obj)
-        throws SQLException {
+    public String getString(Object obj) throws SQLException {
         return _res[_idx].getString(obj);
     }
 
     @Override
-    public Time getTime(Object obj, Calendar cal)
-        throws SQLException {
+    public Time getTime(Object obj, Calendar cal) throws SQLException {
         return _res[_idx].getTime(obj, cal);
     }
 
     @Override
-    public Timestamp getTimestamp(Object obj, Calendar cal)
-        throws SQLException {
+    public Timestamp getTimestamp(Object obj, Calendar cal) throws SQLException {
         return _res[_idx].getTimestamp(obj, cal);
     }
 
     @Override
-    public Array getArray(Column col, Joins joins)
-        throws SQLException {
+    public Array getArray(Column col, Joins joins) throws SQLException {
         return _res[_idx].getArray(col, joins);
     }
 
     @Override
-    public InputStream getAsciiStream(Column col, Joins joins)
-        throws SQLException {
+    public InputStream getAsciiStream(Column col, Joins joins) throws SQLException {
         return _res[_idx].getAsciiStream(col, joins);
     }
 
     @Override
-    public BigDecimal getBigDecimal(Column col, Joins joins)
-        throws SQLException {
+    public BigDecimal getBigDecimal(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBigDecimal(col, joins);
     }
 
     @Override
-    public BigInteger getBigInteger(Column col, Joins joins)
-        throws SQLException {
+    public BigInteger getBigInteger(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBigInteger(col, joins);
     }
 
     @Override
-    public InputStream getBinaryStream(Column col, Joins joins)
-        throws SQLException {
+    public InputStream getBinaryStream(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBinaryStream(col, joins);
     }
 
     @Override
-    public Blob getBlob(Column col, Joins joins)
-        throws SQLException {
+    public Blob getBlob(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBlob(col, joins);
     }
 
     @Override
-    public boolean getBoolean(Column col, Joins joins)
-        throws SQLException {
+    public boolean getBoolean(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBoolean(col, joins);
     }
 
     @Override
-    public byte getByte(Column col, Joins joins)
-        throws SQLException {
+    public byte getByte(Column col, Joins joins) throws SQLException {
         return _res[_idx].getByte(col, joins);
     }
 
     @Override
-    public byte[] getBytes(Column col, Joins joins)
-        throws SQLException {
+    public byte[] getBytes(Column col, Joins joins) throws SQLException {
         return _res[_idx].getBytes(col, joins);
     }
 
     @Override
-    public Calendar getCalendar(Column col, Joins joins)
-        throws SQLException {
+    public Calendar getCalendar(Column col, Joins joins) throws SQLException {
         return _res[_idx].getCalendar(col, joins);
     }
 
     @Override
-    public char getChar(Column col, Joins joins)
-        throws SQLException {
+    public char getChar(Column col, Joins joins) throws SQLException {
         return _res[_idx].getChar(col, joins);
     }
 
     @Override
-    public Reader getCharacterStream(Column col, Joins joins)
-        throws SQLException {
+    public Reader getCharacterStream(Column col, Joins joins) throws SQLException {
         return _res[_idx].getCharacterStream(col, joins);
     }
 
     @Override
-    public Clob getClob(Column col, Joins joins)
-        throws SQLException {
+    public Clob getClob(Column col, Joins joins) throws SQLException {
         return _res[_idx].getClob(col, joins);
     }
 
     @Override
-    public Date getDate(Column col, Joins joins)
-        throws SQLException {
+    public Date getDate(Column col, Joins joins) throws SQLException {
         return _res[_idx].getDate(col, joins);
     }
 
     @Override
-    public java.sql.Date getDate(Column col, Calendar cal, Joins joins)
-        throws SQLException {
+    public java.sql.Date getDate(Column col, Calendar cal, Joins joins) throws SQLException {
         return _res[_idx].getDate(col, cal, joins);
     }
 
     @Override
-    public double getDouble(Column col, Joins joins)
-        throws SQLException {
+    public double getDouble(Column col, Joins joins) throws SQLException {
         return _res[_idx].getDouble(col, joins);
     }
 
     @Override
-    public float getFloat(Column col, Joins joins)
-        throws SQLException {
+    public float getFloat(Column col, Joins joins) throws SQLException {
         return _res[_idx].getFloat(col, joins);
     }
 
     @Override
-    public int getInt(Column col, Joins joins)
-        throws SQLException {
+    public int getInt(Column col, Joins joins) throws SQLException {
         return _res[_idx].getInt(col, joins);
     }
 
     @Override
-    public Locale getLocale(Column col, Joins joins)
-        throws SQLException {
+    public Locale getLocale(Column col, Joins joins) throws SQLException {
         return _res[_idx].getLocale(col, joins);
     }
 
     @Override
-    public long getLong(Column col, Joins joins)
-        throws SQLException {
+    public long getLong(Column col, Joins joins) throws SQLException {
         return _res[_idx].getLong(col, joins);
     }
 
     @Override
-    public Number getNumber(Column col, Joins joins)
-        throws SQLException {
+    public Number getNumber(Column col, Joins joins) throws SQLException {
         return _res[_idx].getNumber(col, joins);
     }
 
     @Override
-    public Object getObject(Column col, Object arg, Joins joins)
-        throws SQLException {
+    public Object getObject(Column col, Object arg, Joins joins) throws SQLException {
         return _res[_idx].getObject(col, arg, joins);
     }
 
     @Override
-    public Object getSQLObject(Column col, Map map, Joins joins)
-        throws SQLException {
+    public Object getSQLObject(Column col, Map map, Joins joins) throws SQLException {
         return _res[_idx].getSQLObject(col, map, joins);
     }
 
     @Override
-    public Ref getRef(Column col, Map map, Joins joins)
-        throws SQLException {
+    public Ref getRef(Column col, Map map, Joins joins) throws SQLException {
         return _res[_idx].getRef(col, map, joins);
     }
 
     @Override
-    public short getShort(Column col, Joins joins)
-        throws SQLException {
+    public short getShort(Column col, Joins joins) throws SQLException {
         return _res[_idx].getShort(col, joins);
     }
 
     @Override
-    public String getString(Column col, Joins joins)
-        throws SQLException {
+    public String getString(Column col, Joins joins) throws SQLException {
         return _res[_idx].getString(col, joins);
     }
 
     @Override
-    public Time getTime(Column col, Calendar cal, Joins joins)
-        throws SQLException {
+    public Time getTime(Column col, Calendar cal, Joins joins) throws SQLException {
         return _res[_idx].getTime(col, cal, joins);
     }
 
     @Override
-    public Timestamp getTimestamp(Column col, Calendar cal, Joins joins)
-        throws SQLException {
+    public Timestamp getTimestamp(Column col, Calendar cal, Joins joins) throws SQLException {
         return _res[_idx].getTimestamp(col, cal, joins);
     }
 
     @Override
-    public boolean wasNull()
-        throws SQLException {
+    public boolean wasNull() throws SQLException {
         return _res[_idx].wasNull();
     }
 
@@ -679,8 +613,7 @@ public class MergedResult implements Result {
     /**
      * Comparator for ordering result rows.
      */
-    public interface ResultComparator
-        extends Comparator {
+    public interface ResultComparator extends Comparator {
 
         /**
          * Return the ordering value of the current row of the given result.

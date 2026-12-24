@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.Exceptions;
@@ -34,11 +33,8 @@ import org.apache.openjpa.util.Exceptions;
  * @author Abe White
  * @since 0.4.0
  */
-public class RollbackException
-    extends jakarta.persistence.RollbackException
-    implements Serializable, ExceptionInfo {
+public class RollbackException extends jakarta.persistence.RollbackException implements ExceptionInfo {
 
-    
     private static final long serialVersionUID = 1L;
 
     private transient Object _failed = null;
@@ -47,7 +43,7 @@ public class RollbackException
 
     public RollbackException(Exception e) {
         super(e.getMessage());
-        _nested = new Throwable[]{ e };
+        _nested = new Throwable[] {e};
     }
 
     @Override
@@ -92,7 +88,9 @@ public class RollbackException
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override
@@ -107,14 +105,11 @@ public class RollbackException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _nested = (Throwable[]) in.readObject();
     }
 }
-

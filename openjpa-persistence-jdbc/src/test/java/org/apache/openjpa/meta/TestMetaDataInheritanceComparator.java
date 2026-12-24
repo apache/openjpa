@@ -37,10 +37,12 @@ class TestMetaDataInheritanceComparator extends SingleEMFTestCase {
     public void setUp() {
         setUp(A.class, B.class, C.class, AbstractThing.class);
     }
+
     private void inheritanceComparatorHelper(boolean base) {
         InheritanceComparator comp = new InheritanceComparator();
-        if (base)
+        if (base) {
             comp.setBase(AbstractThing.class);
+        }
 
         assertEquals(-1, comp.compare(A.class, B.class));
         assertEquals(-1, comp.compare(B.class, C.class));
@@ -58,14 +60,14 @@ class TestMetaDataInheritanceComparator extends SingleEMFTestCase {
 
     private void metaDataInheritanceComparatorHelper(boolean base) {
         InheritanceComparator comp = new MetaDataInheritanceComparator();
-        if (base)
+        if (base) {
             comp.setBase(AbstractThing.class);
+        }
 
         ClassMetaData a = JPAFacadeHelper.getMetaData(emf, A.class);
         ClassMetaData b = JPAFacadeHelper.getMetaData(emf, B.class);
         ClassMetaData c = JPAFacadeHelper.getMetaData(emf, C.class);
-        ClassMetaData at = JPAFacadeHelper.getMetaData(emf,
-            AbstractThing.class);
+        ClassMetaData at = JPAFacadeHelper.getMetaData(emf, AbstractThing.class);
 
         assertEquals(-1, comp.compare(a, b));
         assertEquals(-1, comp.compare(b, c));

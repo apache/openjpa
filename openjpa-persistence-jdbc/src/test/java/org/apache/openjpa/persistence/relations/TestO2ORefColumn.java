@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,11 +41,14 @@ import org.junit.jupiter.api.Test;
 class TestO2ORefColumn extends SingleEMFTestCase {
 
     @BeforeEach
-    public void setUp () {
-        setUp(CLEAR_TABLES,
-                ACase.class, AText.class, AEvident.class,
-                "openjpa.jdbc.MappingDefaults", "ForeignKeyDeleteAction=cascade,JoinForeignKeyDeleteAction=cascade"
-                );
+    public void setUp() {
+        setUp(
+                CLEAR_TABLES,
+                ACase.class,
+                AText.class,
+                AEvident.class,
+                "openjpa.jdbc.MappingDefaults",
+                "ForeignKeyDeleteAction=cascade,JoinForeignKeyDeleteAction=cascade");
     }
 
     @Test
@@ -60,16 +62,16 @@ class TestO2ORefColumn extends SingleEMFTestCase {
         aEvident.setAText(aText);
 
         ACase aCase = new ACase();
-        aCase.setName ("Case_A");
+        aCase.setName("Case_A");
         aCase.setAText(aText);
         aText.setACase(aCase);
 
-        EntityManager em = emf.createEntityManager ();
-        em.getTransaction().begin ();
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
         em.persist(aEvident);
         em.persist(aText);
         em.persist(aCase);
-        em.getTransaction ().commit ();
+        em.getTransaction().commit();
 
         verify(aCase, aText, aEvident);
 
@@ -80,7 +82,7 @@ class TestO2ORefColumn extends SingleEMFTestCase {
         AEvident fAEvident = fAText.getAEvidents().iterator().next();
         verify(fACase, fAText, fAEvident);
 
-        em.close ();
+        em.close();
     }
 
     private void verify(ACase aCase, AText aText, AEvident aEvident) {

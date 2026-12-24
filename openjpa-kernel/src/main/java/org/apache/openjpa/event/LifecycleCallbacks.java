@@ -25,8 +25,7 @@ import java.io.Serializable;
  *
  * @author Steve Kim
  */
-public interface LifecycleCallbacks
-    extends Serializable {
+public interface LifecycleCallbacks extends Serializable {
 
     /**
      * Return whether the given instance has a callback for the given
@@ -37,6 +36,5 @@ public interface LifecycleCallbacks
     /**
      * Invoke the callback for the given event type on the given instance.
      */
-    void makeCallback(Object obj, Object related, int eventType)
-        throws Exception;
+    void makeCallback(Object obj, Object related, int eventType) throws Exception;
 }

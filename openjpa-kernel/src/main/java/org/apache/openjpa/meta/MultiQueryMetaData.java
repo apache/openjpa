@@ -23,8 +23,6 @@ import java.util.List;
 
 import org.apache.openjpa.kernel.QueryLanguages;
 
-
-
 /**
  * Extends {@link QueryMetaData} to allow multiple {@link QueryMetaData#getResultType() result class} or
  * {@link QueryMetaData#getResultSetMappingName() mapping names}.
@@ -104,7 +102,6 @@ public class MultiQueryMetaData extends QueryMetaData {
         return part;
     }
 
-
     /**
      * Gets the component metadata at the given part index.
      * @param i a valid integer index
@@ -112,8 +109,7 @@ public class MultiQueryMetaData extends QueryMetaData {
      */
     public QueryMetaData getComponent(int i) {
         if (i < 0 || i >= _parts.size()) {
-            throw new ArrayIndexOutOfBoundsException("Invalid index " + i
-                    + ". Available " + _parts.size() + " parts");
+            throw new ArrayIndexOutOfBoundsException("Invalid index " + i + ". Available " + _parts.size() + " parts");
         }
         return _parts.get(i);
     }
@@ -141,13 +137,17 @@ public class MultiQueryMetaData extends QueryMetaData {
         return _params.size();
     }
 
-
     /**
      * A parameter
      *
      */
     public static class Parameter {
-        public enum Mode {IN,OUT,INOUT,CURSOR}
+        public enum Mode {
+            IN,
+            OUT,
+            INOUT,
+            CURSOR
+        }
 
         private final String name;
         private final Class<?> type;
@@ -184,7 +184,4 @@ public class MultiQueryMetaData extends QueryMetaData {
             return mode;
         }
     }
-
-
-
 }

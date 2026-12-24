@@ -48,11 +48,9 @@ public class ExpContext {
 
     public boolean isVerticalStrat = false;
 
-    public ExpContext() {
-    }
+    public ExpContext() {}
 
-    public ExpContext(JDBCStore store, Object[] params,
-        JDBCFetchConfiguration fetch) {
+    public ExpContext(JDBCStore store, Object[] params, JDBCFetchConfiguration fetch) {
         this.store = store;
         this.params = params;
         this.fetch = fetch;

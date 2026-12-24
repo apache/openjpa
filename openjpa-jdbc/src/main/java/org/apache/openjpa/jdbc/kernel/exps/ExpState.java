@@ -34,8 +34,7 @@ public class ExpState {
 
     public Joins joins;
 
-    public ExpState() {
-    }
+    public ExpState() {}
 
     public ExpState(Joins joins) {
         this.joins = joins;

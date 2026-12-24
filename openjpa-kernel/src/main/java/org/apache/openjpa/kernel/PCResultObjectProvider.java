@@ -28,15 +28,12 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
  * @author Patrick Linskey
  * @see AbstractPCResultObjectProvider
  */
-public interface PCResultObjectProvider
-    extends ResultObjectProvider {
+public interface PCResultObjectProvider extends ResultObjectProvider {
 
     /**
      * Initializes the state manager.
      *
      * @see StoreManager#initialize
      */
-    void initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch)
-        throws Exception;
+    void initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch) throws Exception;
 }

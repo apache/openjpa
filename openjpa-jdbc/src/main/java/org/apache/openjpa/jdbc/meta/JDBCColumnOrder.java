@@ -95,7 +95,8 @@ class JDBCColumnOrder implements JDBCOrder {
 
     @Override
     public void order(Select sel, ClassMapping elem, Joins joins) {
-        if (_col != null)
+        if (_col != null) {
             sel.orderBy(_col, true, joins, true);
+        }
     }
 }

@@ -51,8 +51,9 @@ public class DistinctResultList<E> implements List<E>, Serializable {
         _del = new ArrayList<>();
         _trans = trans;
         for (E e : list) {
-            if (!_del.contains(e))
+            if (!_del.contains(e)) {
                 _del.add(e);
+            }
         }
     }
 
@@ -231,9 +232,7 @@ public class DistinctResultList<E> implements List<E>, Serializable {
         return (_trans == null) ? re : _trans.translate(re);
     }
 
-    public Object writeReplace()
-        throws ObjectStreamException {
+    public Object writeReplace() throws ObjectStreamException {
         return _del;
     }
-
 }

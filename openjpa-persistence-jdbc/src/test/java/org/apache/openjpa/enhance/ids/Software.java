@@ -24,7 +24,7 @@ import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="ID_SWTBL")
+@Table(name = "ID_SWTBL")
 @IdClass(SoftwareId.class)
 public class Software {
 
@@ -37,9 +37,7 @@ public class Software {
     @Id
     private String idString;
 
-    public Software() {
-
-    }
+    public Software() {}
 
     public void setIdInteger(Integer idInteger) {
         this.idInteger = idInteger;
@@ -64,5 +62,4 @@ public class Software {
     public String getIdString() {
         return idString;
     }
-
 }

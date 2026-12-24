@@ -41,8 +41,7 @@ import org.junit.jupiter.api.Test;
 @DynamicEnhancementTest
 public class TestLibService extends SingleEMFTestCase implements TransactionalEntityManagerFactory {
 
-    private static EnumSet<AutoDetachType> txScope =
-            EnumSet.allOf(AutoDetachType.class);
+    private static EnumSet<AutoDetachType> txScope = EnumSet.allOf(AutoDetachType.class);
 
     private LibService service;
 
@@ -58,8 +57,7 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
     @BeforeEach
     public void setUp() {
         // declare the library model classes
-        super.setUp(DROP_TABLES, Book.class, Borrower.class, Subject.class,
-            Volunteer.class);
+        super.setUp(DROP_TABLES, Book.class, Borrower.class, Subject.class, Volunteer.class);
 
         // put golden data in database
         LibTestingService libTestingService = new LibTestingService();
@@ -88,34 +86,32 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
         String qTitle = "\"" + title + "\"";
         String bName = "Dick";
 
-        Assertions.assertDoesNotThrow(() -> {
-            // find the book
-            Book book = service.findBookByTitle(title);
-            assertNotNull(book, "could not find the book " + qTitle);
-            assertEquals(title, book.getTitle(),
-                "the book found was not the book " + qTitle);
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    // find the book
+                    Book book = service.findBookByTitle(title);
+                    assertNotNull(book, "could not find the book " + qTitle);
+                    assertEquals(title, book.getTitle(), "the book found was not the book " + qTitle);
 
-            // get the book's borrower
-            Borrower borrower = book.getBorrower();
-            assertNotNull(borrower, "could not find the borrower " + bName);
-            assertEquals(bName, borrower.getName(),
-                "the borrower found was not " + bName);
+                    // get the book's borrower
+                    Borrower borrower = book.getBorrower();
+                    assertNotNull(borrower, "could not find the borrower " + bName);
+                    assertEquals(bName, borrower.getName(), "the borrower found was not " + bName);
 
-            // get the borrower's volunteer status
-            Volunteer volunteer = borrower.getVolunteer();
-            assertNotNull(volunteer,
-                "could not find " + bName + "'s volunteer status");
-            assertSame(volunteer.getBorrower(), borrower,
-                "could not find the reference from " + bName
-                    + "'s volunteer status back to " + bName);
+                    // get the borrower's volunteer status
+                    Volunteer volunteer = borrower.getVolunteer();
+                    assertNotNull(volunteer, "could not find " + bName + "'s volunteer status");
+                    assertSame(
+                            volunteer.getBorrower(),
+                            borrower,
+                            "could not find the reference from " + bName + "'s volunteer status back to " + bName);
 
-            // get the book's subjects
-            List<Subject> subjects = book.getSubjects();
-            assertNotNull(subjects, "no subjects for the book " + qTitle);
-            assertEquals(
-                2, subjects.size(),
-                "unexpected number of subjects for the book " + qTitle);
-        }, "Unable to findBookByTitle");
+                    // get the book's subjects
+                    List<Subject> subjects = book.getSubjects();
+                    assertNotNull(subjects, "no subjects for the book " + qTitle);
+                    assertEquals(2, subjects.size(), "unexpected number of subjects for the book " + qTitle);
+                },
+                "Unable to findBookByTitle");
     }
 
     /**
@@ -125,12 +121,13 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
     @Test
     void findBorrowerByName() {
         String bName = "Harry";
-        Assertions.assertDoesNotThrow(() -> {
-            Borrower harry = service.findBorrowerByName(bName);
-            assertNotNull(harry, "Could not find " + bName);
-            assertEquals(bName, harry.getName(),
-                "the borrower found is not " + bName);
-        }, "Unable to find borrower by name");
+        Assertions.assertDoesNotThrow(
+                () -> {
+                    Borrower harry = service.findBorrowerByName(bName);
+                    assertNotNull(harry, "Could not find " + bName);
+                    assertEquals(bName, harry.getName(), "the borrower found is not " + bName);
+                },
+                "Unable to find borrower by name");
     }
 
     /**
@@ -151,8 +148,10 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
             Borrower borrower = service.findBorrowerByName(bName);
             assertNotNull(borrower, "Could not find " + bName);
             List<Book> books = borrower.getBooks();
-            assertEquals(1,
-                    (books == null ? 0 : borrower.getBooks().size()), bName + " has borrowed an unexpected number of books");
+            assertEquals(
+                    1,
+                    (books == null ? 0 : borrower.getBooks().size()),
+                    bName + " has borrowed an unexpected number of books");
 
             // find the book "Gone Visiting"
             Book book = service.findBookByTitle(title);
@@ -161,15 +160,13 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
             // have Tom borrow the book
             service.borrowBook(borrower, book);
             List<Book> borrowedBooks = borrower.getBooks();
-            assertEquals(2, borrowedBooks.size(),
-                    "Unexpected number of books borrowed");
+            assertEquals(2, borrowedBooks.size(), "Unexpected number of books borrowed");
 
             // Verify that the update is in the database
             borrower = service.findBorrowerByName(bName);
             assertNotNull(borrower, "Could not find " + bName);
             List<Book> booksBorrowed2 = borrower.getBooks();
-            assertEquals(2,
-                    booksBorrowed2.size(), bName + " has borrowed an unexpected number of books");
+            assertEquals(2, booksBorrowed2.size(), bName + " has borrowed an unexpected number of books");
         } catch (Exception e) {
             e.printStackTrace();
             fail("Unable to borrow a book");
@@ -188,8 +185,10 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
             Borrower borrower = service.findBorrowerByName(bName);
             assertNotNull(borrower, "Could not find " + bName);
             List<Book> books = borrower.getBooks();
-            assertEquals(1,
-                    (books == null ? 0 : borrower.getBooks().size()), bName + " has borrowed an unexpected number of books");
+            assertEquals(
+                    1,
+                    (books == null ? 0 : borrower.getBooks().size()),
+                    bName + " has borrowed an unexpected number of books");
 
             // find the one book Harry has borrowed
             Book book = borrower.getBooks().get(0);
@@ -198,8 +197,7 @@ public class TestLibService extends SingleEMFTestCase implements TransactionalEn
             // Verify that the update is in the database
             borrower = service.findBorrowerByName(bName);
             assertNotNull(borrower, "Could not find " + bName);
-            assertEquals(0,
-                    borrower.getBooks().size(), bName + " has borrowed an unexpected number of books");
+            assertEquals(0, borrower.getBooks().size(), bName + " has borrowed an unexpected number of books");
         } catch (Exception e) {
             e.printStackTrace();
             fail("Unable to return a book");

@@ -41,8 +41,7 @@ import org.apache.openjpa.meta.FieldMetaData;
  * @author Abe White
  * @since 0.4.0
  */
-public interface StoreQuery
-    extends QueryOperations, Serializable {
+public interface StoreQuery extends QueryOperations, Serializable {
 
     // linkedmap doesn't allow a size of 0, so use 1
     // This is deprecated
@@ -172,19 +171,17 @@ public interface StoreQuery
      */
     boolean supportsParameterDeclarations();
 
-    Object evaluate(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm);
+    Object evaluate(Object value, Object ob, Object[] params, OpenJPAStateManager sm);
 
     /**
      * A query result range.
      */
-    public static class Range {
+    class Range {
         public long start = 0L;
         public long end = Long.MAX_VALUE;
         public boolean lrs = false;
 
-        public Range() {
-        }
+        public Range() {}
 
         public Range(long start, long end) {
             this.start = start;
@@ -200,7 +197,7 @@ public interface StoreQuery
      *
      * @author Marc Prud'hommeaux
      */
-    public interface Executor {
+    interface Executor {
 
         /**
          * Return the result of executing this query with the given parameter
@@ -210,8 +207,7 @@ public interface StoreQuery
          *
          * @see #isPacking
          */
-        ResultObjectProvider executeQuery(StoreQuery q, Object[] params,
-            Range range);
+        ResultObjectProvider executeQuery(StoreQuery q, Object[] params, Range range);
 
         /**
          * Deleted the objects that result from the execution of the
@@ -229,8 +225,7 @@ public interface StoreQuery
          * Return a description of the commands that will be sent to
          * the datastore in order to execute the query.
          */
-        String[] getDataStoreActions(StoreQuery q, Object[] params,
-            Range range);
+        String[] getDataStoreActions(StoreQuery q, Object[] params, Range range);
 
         /**
          * Validate components of query.
@@ -254,8 +249,7 @@ public interface StoreQuery
          *
          * @see StoreQuery#supportsAbstractExecutors
          */
-        Object getOrderingValue(StoreQuery q, Object[] params,
-            Object resultObject, int orderIndex);
+        Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int orderIndex);
 
         /**
          * Return the ordering direction for all ordering clauses, or empty
@@ -328,7 +322,8 @@ public interface StoreQuery
          *
          * <B>Warning</B>: Deprecated. Use {@linkplain #getOrderedParameterTypes(StoreQuery)} instead.
          */
-        @Deprecated LinkedMap getParameterTypes(StoreQuery q);
+        @Deprecated
+        LinkedMap getParameterTypes(StoreQuery q);
 
         /**
          * Return an array from the given user parameter values.
@@ -342,7 +337,7 @@ public interface StoreQuery
          *
          * @since 2.0.0
          */
-        Object[] toParameterArray(StoreQuery q, Map<?,?> userParams);
+        Object[] toParameterArray(StoreQuery q, Map<?, ?> userParams);
 
         /**
          * Returns the result class, if any.
@@ -354,8 +349,8 @@ public interface StoreQuery
         /**
          * Return a map of {@link FieldMetaData} to update
          * {@link Constant}s, in cases where this query is for a bulk update.
-	 	 */
-		Map<FieldMetaData,Value> getUpdates (StoreQuery q);
+         */
+        Map<FieldMetaData, Value> getUpdates(StoreQuery q);
 
         /**
          * Return the parsed query expressions for our candidate types.
@@ -363,6 +358,6 @@ public interface StoreQuery
          *
          * @since 2.0.0
          */
-		QueryExpressions[] getQueryExpressions();
-	}
+        QueryExpressions[] getQueryExpressions();
+    }
 }

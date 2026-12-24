@@ -64,25 +64,33 @@ public class DependentId {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         DependentId other = (DependentId) obj;
         if (effDate == null) {
-            if (other.effDate != null)
+            if (other.effDate != null) {
                 return false;
-        } else if (!effDate.equals(other.effDate))
+            }
+        } else if (!effDate.equals(other.effDate)) {
             return false;
-        if (empid != other.empid)
+        }
+        if (empid != other.empid) {
             return false;
+        }
         if (name == null) {
-            if (other.name != null)
+            if (other.name != null) {
                 return false;
-        } else if (!name.equals(other.name))
+            }
+        } else if (!name.equals(other.name)) {
             return false;
+        }
         return true;
     }
 }

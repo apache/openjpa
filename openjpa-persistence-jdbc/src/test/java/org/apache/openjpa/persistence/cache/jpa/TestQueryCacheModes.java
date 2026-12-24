@@ -113,10 +113,8 @@ class TestQueryCacheModes extends SingleEMFTestCase {
     void invalidStringHintIsRejected() {
         try (EntityManager em = emf.createEntityManager()) {
             Query q = em.createQuery(JPQL);
-            assertThrows(IllegalArgumentException.class,
-                () -> q.setHint(JPAProperties.CACHE_RETRIEVE_MODE, "NOPE"));
-            assertThrows(IllegalArgumentException.class,
-                () -> q.setHint(JPAProperties.CACHE_STORE_MODE, "NOPE"));
+            assertThrows(IllegalArgumentException.class, () -> q.setHint(JPAProperties.CACHE_RETRIEVE_MODE, "NOPE"));
+            assertThrows(IllegalArgumentException.class, () -> q.setHint(JPAProperties.CACHE_STORE_MODE, "NOPE"));
             assertEquals(CacheRetrieveMode.USE, q.getCacheRetrieveMode());
             assertEquals(CacheStoreMode.USE, q.getCacheStoreMode());
         }
@@ -139,7 +137,8 @@ class TestQueryCacheModes extends SingleEMFTestCase {
 
             // change the row behind the back of the data cache
             em.getTransaction().begin();
-            em.createNativeQuery("UPDATE CacheableEntity SET NAME = 'b' WHERE ID = 1").executeUpdate();
+            em.createNativeQuery("UPDATE CacheableEntity SET NAME = 'b' WHERE ID = 1")
+                    .executeUpdate();
             em.getTransaction().commit();
         }
 

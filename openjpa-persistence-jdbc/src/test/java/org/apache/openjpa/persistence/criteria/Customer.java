@@ -33,31 +33,31 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_CUST")
+@Table(name = "CR_CUST")
 public class Customer {
     @Id
     @GeneratedValue
-	private long id;
+    private long id;
 
-	private String firstName;
-	private String lastName;
-	private String name;
+    private String firstName;
+    private String lastName;
+    private String name;
 
-	@OneToMany(mappedBy="customer")
-	private Set<Order> orders = new HashSet<>();
+    @OneToMany(mappedBy = "customer")
+    private Set<Order> orders = new HashSet<>();
 
-	private int status;
-	private int balanceOwed;
+    private int status;
+    private int balanceOwed;
 
-	@OneToOne
-	private Address address;
+    @OneToOne
+    private Address address;
 
-	private int filledOrderCount;
+    private int filledOrderCount;
 
     private long accountNum;
 
-	@OneToMany
-	private List<Account> accounts = new ArrayList<>();
+    @OneToMany
+    private List<Account> accounts = new ArrayList<>();
 
     @Enumerated
     @Basic
@@ -155,5 +155,9 @@ public class Customer {
         this.creditRating = rating;
     }
 
-    public enum CreditRating { POOR, GOOD, EXCELLENT }
+    public enum CreditRating {
+        POOR,
+        GOOD,
+        EXCELLENT
+    }
 }

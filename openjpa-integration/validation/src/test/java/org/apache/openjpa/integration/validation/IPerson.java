@@ -22,12 +22,18 @@ import jakarta.validation.constraints.NotNull;
 
 public interface IPerson {
 
-    @NotNull String getFirstName();
+    @NotNull
+    String getFirstName();
+
     void setFirstName(String firstName);
 
-    @NotNull String getLastName();
+    @NotNull
+    String getLastName();
+
     void setLastName(String lastName);
 
-    @NotNull IAddress getHomeAddress();
+    @NotNull
+    IAddress getHomeAddress();
+
     void setHomeAddress(IAddress homeAddress);
 }

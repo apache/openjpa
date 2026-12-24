@@ -70,16 +70,18 @@ class TestMySQLConstraintNames {
 
         String[] add = dict.getAddForeignKeySQL(fk);
         assertEquals(1, add.length);
-        assertEquals("ALTER TABLE CHILD ADD CONSTRAINT FK_PARENT FOREIGN KEY (PARENT_ID) REFERENCES PARENT (ID)",
-            add[0]);
+        assertEquals(
+                "ALTER TABLE CHILD ADD CONSTRAINT FK_PARENT FOREIGN KEY (PARENT_ID) REFERENCES PARENT (ID)", add[0]);
 
         String[] drop = dict.getDropForeignKeySQL(fk, null);
         assertEquals(1, drop.length);
         assertEquals("ALTER TABLE CHILD DROP FOREIGN KEY FK_PARENT", drop[0]);
 
         String create = dict.getCreateTableSQL(child)[0];
-        assertEquals("CREATE TABLE CHILD (ID INTEGER NOT NULL, PARENT_ID INTEGER, CONSTRAINT PK_CHILD PRIMARY KEY (ID), "
-            + "CONSTRAINT UQ_PARENT UNIQUE (PARENT_ID)) ENGINE = innodb", create);
+        assertEquals(
+                "CREATE TABLE CHILD (ID INTEGER NOT NULL, PARENT_ID INTEGER, CONSTRAINT PK_CHILD PRIMARY KEY (ID), "
+                        + "CONSTRAINT UQ_PARENT UNIQUE (PARENT_ID)) ENGINE = innodb",
+                create);
     }
 
     /**
@@ -90,10 +92,13 @@ class TestMySQLConstraintNames {
         dict.setConfiguration(new JDBCConfigurationImpl(false));
         ForeignKey fk = createSchema();
 
-        assertEquals("ALTER TABLE CHILD ADD FOREIGN KEY FK_PARENT (PARENT_ID) REFERENCES PARENT (ID)",
-            dict.getAddForeignKeySQL(fk)[0]);
-        assertEquals("CREATE TABLE CHILD (ID INTEGER NOT NULL, PARENT_ID INTEGER, PRIMARY KEY PK_CHILD (ID), "
-            + "UNIQUE UQ_PARENT (PARENT_ID)) ENGINE = innodb", dict.getCreateTableSQL(fk.getTable())[0]);
+        assertEquals(
+                "ALTER TABLE CHILD ADD FOREIGN KEY FK_PARENT (PARENT_ID) REFERENCES PARENT (ID)",
+                dict.getAddForeignKeySQL(fk)[0]);
+        assertEquals(
+                "CREATE TABLE CHILD (ID INTEGER NOT NULL, PARENT_ID INTEGER, PRIMARY KEY PK_CHILD (ID), "
+                        + "UNIQUE UQ_PARENT (PARENT_ID)) ENGINE = innodb",
+                dict.getCreateTableSQL(fk.getTable())[0]);
     }
 
     private static ForeignKey createSchema() {

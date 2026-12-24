@@ -88,7 +88,8 @@ class TestJPQLParser {
     @Test
     void simpleCastToStringOnSelect() {
         try {
-            String query = "SELECT CAST(u.birthYear AS string) FROM User AS u WHERE EXTRACT(year FROM u.dateOfBirth) = 1983";
+            String query =
+                    "SELECT CAST(u.birthYear AS string) FROM User AS u WHERE EXTRACT(year FROM u.dateOfBirth) = 1983";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
         } catch (ParseException ex) {
@@ -112,7 +113,8 @@ class TestJPQLParser {
     @Test
     void simpleCastToIntegerOnSelect() {
         try {
-            String query = "SELECT CAST(u.birthYear as Integer) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
+            String query =
+                    "SELECT CAST(u.birthYear as Integer) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
         } catch (ParseException ex) {
@@ -136,7 +138,8 @@ class TestJPQLParser {
     @Test
     void simpleCastToLongOnSelect() {
         try {
-            String query = "SELECT CAST(u.birthYear as long) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
+            String query =
+                    "SELECT CAST(u.birthYear as long) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
         } catch (ParseException ex) {
@@ -160,7 +163,8 @@ class TestJPQLParser {
     @Test
     void simpleCastToFloatOnSelect() {
         try {
-            String query = "SELECT CAST(u.birthYear as FLOAT) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
+            String query =
+                    "SELECT CAST(u.birthYear as FLOAT) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
         } catch (ParseException ex) {
@@ -184,7 +188,8 @@ class TestJPQLParser {
     @Test
     void simpleCastToDoubleOnSelect() {
         try {
-            String query = "SELECT CAST(u.birthYear as double) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
+            String query =
+                    "SELECT CAST(u.birthYear as double) FROM User AS u WHERE extract(year from u.dateOfBirth) = 1983";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -205,7 +210,6 @@ class TestJPQLParser {
             ex.printStackTrace();
         }
         fail();
-
     }
 
     @Test
@@ -219,13 +223,13 @@ class TestJPQLParser {
             ex.printStackTrace();
         }
         fail();
-
     }
 
     @Test
     void replaceStringFunction() {
         try {
-            String query = "SELECT REPLACE(u.name, 'John', u.lastName) FROM User u WHERE REPLACE(u.name, 'ohn', 'ack') = 'Jack'";
+            String query =
+                    "SELECT REPLACE(u.name, 'John', u.lastName) FROM User u WHERE REPLACE(u.name, 'ohn', 'ack') = 'Jack'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -395,7 +399,8 @@ class TestJPQLParser {
     @Test
     void union() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 UNION SELECT u FROM User AS u WHERE u.name = 'Admin'";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 UNION SELECT u FROM User AS u WHERE u.name = 'Admin'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -408,7 +413,8 @@ class TestJPQLParser {
     @Test
     void unionAll() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 UNION ALL SELECT u FROM User AS u WHERE u.name = 'Admin'";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 UNION ALL SELECT u FROM User AS u WHERE u.name = 'Admin'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -421,7 +427,8 @@ class TestJPQLParser {
     @Test
     void intersect() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 INTERSECT SELECT u FROM User AS u WHERE u.active = true";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 INTERSECT SELECT u FROM User AS u WHERE u.active = true";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -434,7 +441,8 @@ class TestJPQLParser {
     @Test
     void intersectAll() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 INTERSECT ALL SELECT u FROM User AS u WHERE u.active = true";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 INTERSECT ALL SELECT u FROM User AS u WHERE u.active = true";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -447,7 +455,8 @@ class TestJPQLParser {
     @Test
     void except() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 EXCEPT SELECT u FROM User AS u WHERE u.name = 'Admin'";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 EXCEPT SELECT u FROM User AS u WHERE u.name = 'Admin'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -460,7 +469,8 @@ class TestJPQLParser {
     @Test
     void exceptAll() {
         try {
-            String query = "SELECT u FROM User AS u WHERE u.age > 30 EXCEPT ALL SELECT u FROM User AS u WHERE u.name = 'Admin'";
+            String query =
+                    "SELECT u FROM User AS u WHERE u.age > 30 EXCEPT ALL SELECT u FROM User AS u WHERE u.name = 'Admin'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -474,8 +484,8 @@ class TestJPQLParser {
     void unionWithIntersect() {
         try {
             String query = "SELECT u FROM User AS u WHERE u.age > 30 "
-                + "UNION SELECT u FROM User AS u WHERE u.active = true "
-                + "INTERSECT SELECT u FROM User AS u WHERE u.name = 'Admin'";
+                    + "UNION SELECT u FROM User AS u WHERE u.active = true "
+                    + "INTERSECT SELECT u FROM User AS u WHERE u.name = 'Admin'";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -489,8 +499,8 @@ class TestJPQLParser {
     void parenthesizedUnion() {
         try {
             String query = "(SELECT u FROM User AS u WHERE u.age > 30 "
-                + "UNION SELECT u FROM User AS u WHERE u.name = 'Admin') "
-                + "INTERSECT SELECT u FROM User AS u WHERE u.active = true";
+                    + "UNION SELECT u FROM User AS u WHERE u.name = 'Admin') "
+                    + "INTERSECT SELECT u FROM User AS u WHERE u.active = true";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;
@@ -516,8 +526,7 @@ class TestJPQLParser {
     @Test
     void optionalIdentificationVariable() {
         try {
-            String query = "SELECT this FROM User"
-                + " WHERE this.age > 30";
+            String query = "SELECT this FROM User" + " WHERE this.age > 30";
             JPQLNode node = (JPQLNode) new JPQL(query).parseQuery();
             assertNotNull(node);
             return;

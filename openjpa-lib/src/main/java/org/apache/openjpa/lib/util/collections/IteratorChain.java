@@ -67,7 +67,7 @@ public class IteratorChain<E> implements Iterator<E> {
      */
     private boolean isLocked = false;
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Construct an IteratorChain with no Iterators.
      * <p>
@@ -147,7 +147,7 @@ public class IteratorChain<E> implements Iterator<E> {
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Add an Iterator to the end of the chain
      *
@@ -210,7 +210,7 @@ public class IteratorChain<E> implements Iterator<E> {
     protected void updateCurrentIterator() {
         if (currentIterator == null) {
             if (iteratorChain.isEmpty()) {
-                currentIterator = EmptyIterator.<E> emptyIterator();
+                currentIterator = EmptyIterator.<E>emptyIterator();
             } else {
                 currentIterator = iteratorChain.remove();
             }
@@ -224,7 +224,7 @@ public class IteratorChain<E> implements Iterator<E> {
         }
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Return true if any Iterator in the IteratorChain has a remaining element.
      *
@@ -276,5 +276,4 @@ public class IteratorChain<E> implements Iterator<E> {
         }
         lastUsedIterator.remove();
     }
-
 }

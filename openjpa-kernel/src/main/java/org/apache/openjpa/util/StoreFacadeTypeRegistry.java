@@ -40,10 +40,8 @@ public class StoreFacadeTypeRegistry {
      * {@link org.apache.openjpa.kernel.StoreManager} type, or null for generic
      * @param implType the class implementing the facade
      */
-    public void registerImplementation(Class facadeType, Class storeType,
-        Class implType) {
-        Object key = (storeType == null) ? (Object) facadeType
-            : new Key(facadeType, storeType);
+    public void registerImplementation(Class facadeType, Class storeType, Class implType) {
+        Object key = (storeType == null) ? (Object) facadeType : new Key(facadeType, storeType);
         _impls.put(key, implType);
     }
 
@@ -57,11 +55,11 @@ public class StoreFacadeTypeRegistry {
         // traverse store type hierarchy to store manager to find most specific
         // store avaialble
         Class impl;
-        for (; storeType != null && storeType != StoreManager.class;
-            storeType = storeType.getSuperclass()) {
+        for (; storeType != null && storeType != StoreManager.class; storeType = storeType.getSuperclass()) {
             impl = (Class) _impls.get(new Key(facadeType, storeType));
-            if (impl != null)
+            if (impl != null) {
                 return impl;
+            }
         }
         return (Class) _impls.get(facadeType);
     }
@@ -75,14 +73,15 @@ public class StoreFacadeTypeRegistry {
      * @param storeType the store's {@link org.apache.openjpa.kernel.StoreManager} type, or null for generic
      * @param defaultType class if no registered implementation is available.
      */
-    public Class getImplementation(Class facadeType, Class storeType,
-    	Class defaultType) {
-    	Class result = getImplementation(facadeType, storeType);
-    	if (result == null)
-    		result = defaultType;
-    	if (facadeType == null || !facadeType.isAssignableFrom(result))
-    		throw new InternalException();
-    	return result;
+    public Class getImplementation(Class facadeType, Class storeType, Class defaultType) {
+        Class result = getImplementation(facadeType, storeType);
+        if (result == null) {
+            result = defaultType;
+        }
+        if (facadeType == null || !facadeType.isAssignableFrom(result)) {
+            throw new InternalException();
+        }
+        return result;
     }
 
     /**
@@ -104,8 +103,9 @@ public class StoreFacadeTypeRegistry {
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
+            }
             Key k = (Key) other;
             return _facadeType == k._facadeType && _storeType == k._storeType;
         }

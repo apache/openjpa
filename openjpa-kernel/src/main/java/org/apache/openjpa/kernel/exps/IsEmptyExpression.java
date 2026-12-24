@@ -28,10 +28,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class IsEmptyExpression
-    extends Exp {
+class IsEmptyExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -43,31 +41,36 @@ class IsEmptyExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object obj = _val.eval(candidate, orig, ctx, params);
-        if (obj == null)
+        if (obj == null) {
             return true;
-        if (obj instanceof Collection)
+        }
+        if (obj instanceof Collection) {
             return ((Collection) obj).isEmpty();
-        if (obj instanceof Map)
+        }
+        if (obj instanceof Map) {
             return ((Map) obj).isEmpty();
+        }
         return false;
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         Collection c = _val.eval(candidates, null, ctx, params);
-        if (c == null || c.isEmpty())
+        if (c == null || c.isEmpty()) {
             return false;
+        }
         Object obj = c.iterator().next();
-        if (obj == null)
+        if (obj == null) {
             return true;
-        if (obj instanceof Collection)
+        }
+        if (obj instanceof Collection) {
             return ((Collection) obj).isEmpty();
-        if (obj instanceof Map)
+        }
+        if (obj instanceof Map) {
             return ((Map) obj).isEmpty();
+        }
         return false;
     }
 
@@ -78,4 +81,3 @@ class IsEmptyExpression
         visitor.exit(this);
     }
 }
-

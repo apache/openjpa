@@ -47,9 +47,7 @@ class TestEMProperties extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EntityContact.class,
-              EmbeddableAddress.class,
-              DROP_TABLES, "jakarta.persistence.query.timeout", 23456);
+        setUp(EntityContact.class, EmbeddableAddress.class, DROP_TABLES, "jakarta.persistence.query.timeout", 23456);
     }
 
     @Test

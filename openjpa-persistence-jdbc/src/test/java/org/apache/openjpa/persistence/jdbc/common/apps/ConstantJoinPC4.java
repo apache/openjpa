@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,68 +30,56 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CONJOINPC4")
-public class ConstantJoinPC4
-{
-	@Column(length=50)
-	private String name;
+@Table(name = "CONJOINPC4")
+public class ConstantJoinPC4 {
+    @Column(length = 50)
+    private String name;
 
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	@OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	private ConstantJoinPC5 oneToOne1;
-	@ManyToMany
-	private Set manyToMany = new HashSet ();
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    private ConstantJoinPC5 oneToOne1;
 
-	public ConstantJoinPC4()
-	{}
+    @ManyToMany
+    private Set manyToMany = new HashSet();
 
-	public ConstantJoinPC4 (String name, int id)
-	{
-		this.name = name;
-		this.id = id;
-	}
+    public ConstantJoinPC4() {}
 
+    public ConstantJoinPC4(String name, int id) {
+        this.name = name;
+        this.id = id;
+    }
 
-	public String getName ()
-	{
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
+    public void setOneToOne1(ConstantJoinPC5 val) {
+        oneToOne1 = val;
+    }
 
-	public void setOneToOne1 (ConstantJoinPC5 val)
-	{
-		oneToOne1 = val;
-	}
+    public ConstantJoinPC5 getOneToOne1() {
+        return oneToOne1;
+    }
 
+    public void setManyToMany(Set val) {
+        manyToMany = val;
+    }
 
-	public ConstantJoinPC5 getOneToOne1 ()
-	{
-		return oneToOne1;
-	}
+    public Set getManyToMany() {
+        return manyToMany;
+    }
 
+    public int getId() {
+        return id;
+    }
 
-	public void setManyToMany (Set val)
-	{
-		manyToMany = val;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-
-	public Set getManyToMany ()
-	{
-		return manyToMany;
-	}
-
-	public int getId() {
-		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

@@ -30,8 +30,7 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class RangeResultObjectProvider implements ResultObjectProvider {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (RangeResultObjectProvider.class);
+    private static final Localizer _loc = Localizer.forPackage(RangeResultObjectProvider.class);
 
     private final ResultObjectProvider _delegate;
     private final int _startIdx;
@@ -50,16 +49,18 @@ public class RangeResultObjectProvider implements ResultObjectProvider {
      * @param endIdx 0-based exclusive end index of the range to
      * present; must be &lt; Integer.MAX_VALUE, or Long.MAX_VALUE for no limit
      */
-    public RangeResultObjectProvider(ResultObjectProvider delegate,
-        long startIdx, long endIdx) {
+    public RangeResultObjectProvider(ResultObjectProvider delegate, long startIdx, long endIdx) {
         // use Integer.MAX_VALUE for no limit internally
-        if (endIdx == Long.MAX_VALUE)
+        if (endIdx == Long.MAX_VALUE) {
             endIdx = Integer.MAX_VALUE;
+        }
 
         _delegate = delegate;
-        if (startIdx > Integer.MAX_VALUE || endIdx > Integer.MAX_VALUE)
-            throw new IllegalArgumentException(_loc.get("range-too-high",
-                String.valueOf(startIdx), String.valueOf(endIdx)).getMessage());
+        if (startIdx > Integer.MAX_VALUE || endIdx > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                    _loc.get("range-too-high", String.valueOf(startIdx), String.valueOf(endIdx))
+                            .getMessage());
+        }
 
         _startIdx = (int) startIdx;
         _endIdx = (int) endIdx;
@@ -77,8 +78,9 @@ public class RangeResultObjectProvider implements ResultObjectProvider {
 
     @Override
     public Object getResultObject() throws Exception {
-        if (_idx < _startIdx || _idx >= _endIdx)
+        if (_idx < _startIdx || _idx >= _endIdx) {
             throw new NoSuchElementException(String.valueOf(_idx));
+        }
         return _delegate.getResultObject();
     }
 
@@ -88,18 +90,21 @@ public class RangeResultObjectProvider implements ResultObjectProvider {
         while (_idx < _startIdx - 1) {
             if (_delegate.supportsRandomAccess()) {
                 _idx = _startIdx - 1;
-                if (!_delegate.absolute(_startIdx - 1))
+                if (!_delegate.absolute(_startIdx - 1)) {
                     return false;
+                }
             } else {
                 _idx++;
-                if (!_delegate.next())
+                if (!_delegate.next()) {
                     return false;
+                }
             }
         }
 
         // make sure we're not falling off the end of the range
-        if (_idx >= _endIdx - 1)
+        if (_idx >= _endIdx - 1) {
             return false;
+        }
 
         _idx++;
         return _delegate.next();
@@ -108,16 +113,18 @@ public class RangeResultObjectProvider implements ResultObjectProvider {
     @Override
     public boolean absolute(int pos) throws Exception {
         _idx = pos + _startIdx;
-        if (_idx >= _endIdx)
+        if (_idx >= _endIdx) {
             return false;
+        }
         return _delegate.absolute(_idx);
     }
 
     @Override
     public int size() throws Exception {
         int size = _delegate.size();
-        if (size == Integer.MAX_VALUE)
+        if (size == Integer.MAX_VALUE) {
             return size;
+        }
         size = Math.min(_endIdx, size) - _startIdx;
         return (size < 0) ? 0 : size;
     }
@@ -142,4 +149,3 @@ public class RangeResultObjectProvider implements ResultObjectProvider {
         return _delegate;
     }
 }
-

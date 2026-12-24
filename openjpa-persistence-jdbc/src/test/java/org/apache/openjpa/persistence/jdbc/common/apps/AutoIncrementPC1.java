@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -31,69 +30,54 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  *    <p>Persistent type used in testing.</p>
  *
  *    @author        Abe White
  */
 @Entity
-@Table(name="AUTOINCPC1")
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-public class AutoIncrementPC1
-{
+@Table(name = "AUTOINCPC1")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+public class AutoIncrementPC1 {
 
-    private Set setField = new HashSet ();
+    private Set setField = new HashSet();
 
     @Id
     private int id;
 
-    @Column(name="strngfld", length=50)
+    @Column(name = "strngfld", length = 50)
     private String stringField = null;
 
-    @OneToOne(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
+    @OneToOne(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private AutoIncrementPC1 oneOne = null;
 
-    public AutoIncrementPC1()
-    {
-    }
+    public AutoIncrementPC1() {}
 
-    public AutoIncrementPC1(int key)
-    {
+    public AutoIncrementPC1(int key) {
         this.id = key;
     }
 
-    public Set getSetField ()
-    {
+    public Set getSetField() {
         return this.setField;
     }
 
-    public void setSetField (Set setField)
-    {
+    public void setSetField(Set setField) {
         this.setField = setField;
     }
 
-
-    public String getStringField ()
-    {
+    public String getStringField() {
         return this.stringField;
     }
 
-
-    public void setStringField (String stringField)
-    {
+    public void setStringField(String stringField) {
         this.stringField = stringField;
     }
 
-
-    public AutoIncrementPC1 getOneOne ()
-    {
+    public AutoIncrementPC1 getOneOne() {
         return this.oneOne;
     }
 
-
-    public void setOneOne (AutoIncrementPC1 oneOne)
-    {
+    public void setOneOne(AutoIncrementPC1 oneOne) {
         this.oneOne = oneOne;
     }
 

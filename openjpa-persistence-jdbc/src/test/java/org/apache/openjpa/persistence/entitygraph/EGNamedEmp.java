@@ -27,9 +27,10 @@ import jakarta.persistence.NamedEntityGraph;
 import jakarta.persistence.NamedSubgraph;
 
 @Entity
-@NamedEntityGraph(name = "EGNamedEmp.dept",
-    attributeNodes = @NamedAttributeNode(value = "dept", subgraph = "d"),
-    subgraphs = @NamedSubgraph(name = "d", type = EGNamedDept.class, attributeNodes = @NamedAttributeNode("id")))
+@NamedEntityGraph(
+        name = "EGNamedEmp.dept",
+        attributeNodes = @NamedAttributeNode(value = "dept", subgraph = "d"),
+        subgraphs = @NamedSubgraph(name = "d", type = EGNamedDept.class, attributeNodes = @NamedAttributeNode("id")))
 public class EGNamedEmp {
 
     @Id

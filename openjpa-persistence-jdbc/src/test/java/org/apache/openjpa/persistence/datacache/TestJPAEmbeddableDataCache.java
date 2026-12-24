@@ -30,8 +30,7 @@ import org.junit.jupiter.api.Test;
 public class TestJPAEmbeddableDataCache extends SingleEMFTestCase {
     @Override
     public void setUp(Object... props) {
-        super.setUp(Person.class, ContactInfo.class, Phone.class, "openjpa.DataCache", "true",
-            CLEAR_TABLES);
+        super.setUp(Person.class, ContactInfo.class, Phone.class, "openjpa.DataCache", "true", CLEAR_TABLES);
     }
 
     @Test
@@ -51,8 +50,9 @@ public class TestJPAEmbeddableDataCache extends SingleEMFTestCase {
             query.getSingleResult();
 
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }
@@ -86,8 +86,9 @@ public class TestJPAEmbeddableDataCache extends SingleEMFTestCase {
             em.getTransaction().commit();
 
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
 

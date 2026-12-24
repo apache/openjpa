@@ -31,24 +31,23 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="PUB_DOMAIN")
+@Table(name = "PUB_DOMAIN")
 public class Publisher {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public long getId() {
-		return id;
-	}
-
+    public long getId() {
+        return id;
+    }
 }

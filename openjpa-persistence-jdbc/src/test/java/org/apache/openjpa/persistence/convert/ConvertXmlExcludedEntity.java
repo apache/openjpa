@@ -55,8 +55,7 @@ public class ConvertXmlExcludedEntity {
     @ElementCollection
     private Map<Date, String> temporalKeys = new HashMap<>();
 
-    public ConvertXmlExcludedEntity() {
-    }
+    public ConvertXmlExcludedEntity() {}
 
     public ConvertXmlExcludedEntity(long id, ConvertColor color, Date created) {
         this.id = id;

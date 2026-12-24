@@ -39,12 +39,35 @@ public class TLineItem {
     @ManyToOne
     private TOrder order;
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
-    public int getQuantity() { return quantity; }
-    public void setQuantity(int quantity) { this.quantity = quantity; }
-    public TProduct getProduct() { return product; }
-    public void setProduct(TProduct product) { this.product = product; }
-    public TOrder getOrder() { return order; }
-    public void setOrder(TOrder order) { this.order = order; }
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
+    public TProduct getProduct() {
+        return product;
+    }
+
+    public void setProduct(TProduct product) {
+        this.product = product;
+    }
+
+    public TOrder getOrder() {
+        return order;
+    }
+
+    public void setOrder(TOrder order) {
+        this.order = order;
+    }
 }

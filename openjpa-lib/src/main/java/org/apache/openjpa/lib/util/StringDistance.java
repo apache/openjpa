@@ -34,10 +34,10 @@ public class StringDistance {
      *
      * @see #getClosestLevenshteinDistance(String,Collection,int)
      */
-    public static String getClosestLevenshteinDistance(String str,
-        String[] candidates) {
-        if (candidates == null)
+    public static String getClosestLevenshteinDistance(String str, String[] candidates) {
+        if (candidates == null) {
             return null;
+        }
         return getClosestLevenshteinDistance(str, Arrays.asList(candidates));
     }
 
@@ -47,10 +47,8 @@ public class StringDistance {
      *
      * @see #getClosestLevenshteinDistance(String,Collection,int)
      */
-    public static String getClosestLevenshteinDistance(String str,
-        Collection candidates) {
-        return getClosestLevenshteinDistance(str, candidates,
-            Integer.MAX_VALUE);
+    public static String getClosestLevenshteinDistance(String str, Collection candidates) {
+        return getClosestLevenshteinDistance(str, candidates, Integer.MAX_VALUE);
     }
 
     /**
@@ -59,12 +57,11 @@ public class StringDistance {
      *
      * @see #getClosestLevenshteinDistance(String,Collection,int)
      */
-    public static String getClosestLevenshteinDistance(String str,
-        String[] candidates, int threshold) {
-        if (candidates == null)
+    public static String getClosestLevenshteinDistance(String str, String[] candidates, int threshold) {
+        if (candidates == null) {
             return null;
-        return getClosestLevenshteinDistance(str, Arrays.asList(candidates),
-            threshold);
+        }
+        return getClosestLevenshteinDistance(str, Arrays.asList(candidates), threshold);
     }
 
     /**
@@ -74,13 +71,12 @@ public class StringDistance {
      *
      * @see #getClosestLevenshteinDistance(String,Collection,int)
      */
-    public static String getClosestLevenshteinDistance(String str,
-        String[] candidates, float thresholdPercentage) {
-        if (candidates == null)
+    public static String getClosestLevenshteinDistance(String str, String[] candidates, float thresholdPercentage) {
+        if (candidates == null) {
             return null;
+        }
 
-        return getClosestLevenshteinDistance(str, Arrays.asList(candidates),
-            thresholdPercentage);
+        return getClosestLevenshteinDistance(str, Arrays.asList(candidates), thresholdPercentage);
     }
 
     /**
@@ -90,16 +86,15 @@ public class StringDistance {
      *
      * @see #getClosestLevenshteinDistance(String,Collection,int)
      */
-    public static String getClosestLevenshteinDistance(String str,
-        Collection candidates, float thresholdPercentage) {
-        if (str == null)
+    public static String getClosestLevenshteinDistance(String str, Collection candidates, float thresholdPercentage) {
+        if (str == null) {
             return null;
+        }
 
         thresholdPercentage = Math.min(thresholdPercentage, 1.0f);
         thresholdPercentage = Math.max(thresholdPercentage, 0.0f);
 
-        return getClosestLevenshteinDistance(str, candidates,
-            (int) (str.length() * thresholdPercentage));
+        return getClosestLevenshteinDistance(str, candidates, (int) (str.length() * thresholdPercentage));
     }
 
     /**
@@ -111,15 +106,15 @@ public class StringDistance {
      * @param threshold the threshold distance a candidate must meet
      * @see #getLevenshteinDistance
      */
-    public static String getClosestLevenshteinDistance(String str,
-        Collection<String> candidates, int threshold) {
-        if (candidates == null || candidates.isEmpty())
+    public static String getClosestLevenshteinDistance(String str, Collection<String> candidates, int threshold) {
+        if (candidates == null || candidates.isEmpty()) {
             return null;
+        }
 
         String minString = null;
         int minValue = Integer.MAX_VALUE;
 
-        for(String candidate : candidates) {
+        for (String candidate : candidates) {
             int distance = getLevenshteinDistance(str, candidate);
             if (distance < minValue) {
                 minValue = distance;
@@ -128,10 +123,11 @@ public class StringDistance {
         }
 
         // return the lowest close string only if we surpass the threshhold
-        if (minValue <= threshold)
+        if (minValue <= threshold) {
             return minString;
-        else
+        } else {
             return null;
+        }
     }
 
     /**
@@ -146,19 +142,23 @@ public class StringDistance {
         int n = s.length();
         int m = t.length();
 
-        if (n == 0)
+        if (n == 0) {
             return m;
+        }
 
-        if (m == 0)
+        if (m == 0) {
             return n;
+        }
 
         int[][] matrix = new int[n + 1][m + 1];
 
-        for (int i = 0; i <= n; i++)
+        for (int i = 0; i <= n; i++) {
             matrix[i][0] = i;
+        }
 
-        for (int j = 0; j <= m; j++)
+        for (int j = 0; j <= m; j++) {
             matrix[0][j] = j;
+        }
 
         for (int i = 1; i <= n; i++) {
             int si = s.charAt(i - 1);
@@ -168,13 +168,13 @@ public class StringDistance {
 
                 int cost;
 
-                if (si == tj)
+                if (si == tj) {
                     cost = 0;
-                else
+                } else {
                     cost = 1;
+                }
 
-                matrix[i][j] = min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1,
-                    matrix[i - 1][j - 1] + cost);
+                matrix[i][j] = min(matrix[i - 1][j] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j - 1] + cost);
             }
         }
 
@@ -184,13 +184,14 @@ public class StringDistance {
     private static int min(int a, int b, int c) {
         int mi = a;
 
-        if (b < mi)
+        if (b < mi) {
             mi = b;
+        }
 
-        if (c < mi)
+        if (c < mi) {
             mi = c;
+        }
 
         return mi;
     }
 }
-

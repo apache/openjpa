@@ -47,8 +47,7 @@ import org.apache.openjpa.lib.util.StringUtil;
  * @since 2.0.0
  *
  */
-public class FinderCacheImpl
-    implements FinderCache<ClassMapping, SelectExecutor, Result> {
+public class FinderCacheImpl implements FinderCache<ClassMapping, SelectExecutor, Result> {
     private static final String PATTERN_SEPARATOR = "\\;";
     private static final String EXLUDED_BY_USER = "Excluded by user";
 
@@ -77,8 +76,9 @@ public class FinderCacheImpl
         try {
             Map<String, String> view = new TreeMap<>();
             for (ClassMapping mapping : _delegate.keySet()) {
-                view.put(mapping.getDescribedType().getName(),
-                    _delegate.get(mapping).getQueryString());
+                view.put(
+                        mapping.getDescribedType().getName(),
+                        _delegate.get(mapping).getQueryString());
             }
             return view;
         } finally {
@@ -105,8 +105,7 @@ public class FinderCacheImpl
      *
      */
     @Override
-    public FinderQuery<ClassMapping,SelectExecutor,Result>
-        get(ClassMapping mapping, FetchConfiguration fetch) {
+    public FinderQuery<ClassMapping, SelectExecutor, Result> get(ClassMapping mapping, FetchConfiguration fetch) {
         if (fetch.getReadLockLevel() != 0) {
             return null;
         }
@@ -146,8 +145,8 @@ public class FinderCacheImpl
      * @param fetch may contain hints to control cache operation
      */
     @Override
-    public FinderQuery<ClassMapping, SelectExecutor, Result> cache
-       (ClassMapping mapping, SelectExecutor select, FetchConfiguration fetch) {
+    public FinderQuery<ClassMapping, SelectExecutor, Result> cache(
+            ClassMapping mapping, SelectExecutor select, FetchConfiguration fetch) {
         lock();
         try {
             if (fetch.getReadLockLevel() != 0) {
@@ -177,7 +176,7 @@ public class FinderCacheImpl
      * If a new FinderQuery can not be created for the given Select (because
      * some Select are not cached), then the mapping is marked invalid.
      *
-    */
+     */
     private FinderQuery<ClassMapping, SelectExecutor, Result> put(ClassMapping mapping, SelectExecutor select) {
         FinderQuery<ClassMapping, SelectExecutor, Result> finder = FinderQueryImpl.newFinder(mapping, select);
         if (finder != null) {
@@ -201,8 +200,9 @@ public class FinderCacheImpl
      * any element.
      */
     private boolean isExcluded(String target) {
-        if (_exclusionPatterns != null && _exclusionPatterns.contains(target))
+        if (_exclusionPatterns != null && _exclusionPatterns.contains(target)) {
             return true;
+        }
         return getMatchedExclusionPattern(target) != null;
     }
 
@@ -214,13 +214,14 @@ public class FinderCacheImpl
     public void addExclusionPattern(String pattern) {
         lock();
         try {
-            if (_exclusionPatterns == null)
+            if (_exclusionPatterns == null) {
                 _exclusionPatterns = new ArrayList<>();
+            }
             _exclusionPatterns.add(pattern);
-            Collection<ClassMapping> invalidMappings = getMatchedKeys(pattern,
-                    _delegate.keySet());
-            for (ClassMapping invalidMapping : invalidMappings)
+            Collection<ClassMapping> invalidMappings = getMatchedKeys(pattern, _delegate.keySet());
+            for (ClassMapping invalidMapping : invalidMappings) {
                 markUncachable(invalidMapping, pattern);
+            }
         } finally {
             unlock();
         }
@@ -234,13 +235,14 @@ public class FinderCacheImpl
     public void removeExclusionPattern(String pattern) {
         lock();
         try {
-            if (_exclusionPatterns == null)
+            if (_exclusionPatterns == null) {
                 return;
+            }
             _exclusionPatterns.remove(pattern);
-            Collection<String> reborns = getMatchedKeys(pattern,
-                _uncachables.keySet());
-            for (String rebornKey : reborns)
+            Collection<String> reborns = getMatchedKeys(pattern, _uncachables.keySet());
+            for (String rebornKey : reborns) {
                 _uncachables.remove(rebornKey);
+            }
         } finally {
             unlock();
         }
@@ -250,11 +252,14 @@ public class FinderCacheImpl
      * Gets the pattern that matches the given identifier.
      */
     private String getMatchedExclusionPattern(String id) {
-        if (_exclusionPatterns == null || _exclusionPatterns.isEmpty())
+        if (_exclusionPatterns == null || _exclusionPatterns.isEmpty()) {
             return null;
-        for (String pattern : _exclusionPatterns)
-            if (matches(pattern, id))
+        }
+        for (String pattern : _exclusionPatterns) {
+            if (matches(pattern, id)) {
                 return pattern;
+            }
+        }
         return null;
     }
 
@@ -289,8 +294,7 @@ public class FinderCacheImpl
     }
 
     boolean matches(String pattern, String target) {
-        return target != null && (target.equals(pattern)
-          || target.matches(pattern));
+        return target != null && (target.equals(pattern) || target.matches(pattern));
     }
 
     @Override
@@ -316,8 +320,9 @@ public class FinderCacheImpl
         lock();
         try {
             boolean excludedByUser = _uncachables.get(cls) == EXLUDED_BY_USER;
-            if (!excludedByUser)
+            if (!excludedByUser) {
                 _uncachables.put(cls, reason);
+            }
             return _delegate.remove(searchMappingByName(cls));
         } finally {
             unlock();
@@ -329,8 +334,9 @@ public class FinderCacheImpl
         try {
             String cls = mapping.getDescribedType().getName();
             boolean excludedByUser = _uncachables.get(cls) == EXLUDED_BY_USER;
-            if (!excludedByUser)
+            if (!excludedByUser) {
                 _uncachables.put(cls, reason);
+            }
             return _delegate.remove(mapping);
         } finally {
             unlock();
@@ -338,23 +344,27 @@ public class FinderCacheImpl
     }
 
     ClassMapping searchMappingByName(String cls) {
-        for (ClassMapping mapping : _delegate.keySet())
-            if (matches(cls, mapping))
+        for (ClassMapping mapping : _delegate.keySet()) {
+            if (matches(cls, mapping)) {
                 return mapping;
+            }
+        }
         return null;
     }
-
 
     public void setExcludes(String excludes) {
         lock();
         try {
-            if (StringUtil.isEmpty(excludes))
+            if (StringUtil.isEmpty(excludes)) {
                 return;
-            if (_exclusionPatterns == null)
+            }
+            if (_exclusionPatterns == null) {
                 _exclusionPatterns = new ArrayList<>();
+            }
             String[] patterns = excludes.split(PATTERN_SEPARATOR);
-            for (String pattern : patterns)
+            for (String pattern : patterns) {
                 addExclusionPattern(pattern);
+            }
         } finally {
             unlock();
         }
@@ -363,26 +373,29 @@ public class FinderCacheImpl
     @Override
     @SuppressWarnings("unchecked")
     public List<String> getExcludes() {
-        return (List<String>)_exclusionPatterns == null
-            ? Collections.EMPTY_LIST
-            : Collections.unmodifiableList(_exclusionPatterns);
+        return (List<String>) _exclusionPatterns == null
+                ? Collections.EMPTY_LIST
+                : Collections.unmodifiableList(_exclusionPatterns);
     }
 
     boolean isHinted(FetchConfiguration fetch, String hint) {
-        if (fetch == null)
+        if (fetch == null) {
             return false;
+        }
         Object result = fetch.getHint(hint);
         return result != null && "true".equalsIgnoreCase(result.toString());
     }
 
     void lock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.lock();
+        }
     }
 
     void unlock() {
-        if (_lock != null && _lock.isLocked())
+        if (_lock != null && _lock.isLocked()) {
             _lock.unlock();
+        }
     }
 
     public void setEnableStats(boolean b) {
@@ -399,14 +412,11 @@ public class FinderCacheImpl
     //  Configuration contract
     // ----------------------------------------------------
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void setConfiguration(Configuration conf) {
-    }
+    public void setConfiguration(Configuration conf) {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 }

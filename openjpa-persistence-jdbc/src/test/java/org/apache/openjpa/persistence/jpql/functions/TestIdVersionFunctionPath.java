@@ -70,10 +70,12 @@ class TestIdVersionFunctionPath extends SingleEMFTestCase {
     @Test
     void versionOfAssociationPath() {
         try (EntityManager em = emf.createEntityManager()) {
-            Object expected = em.createQuery("SELECT VERSION(d) FROM Department d").getSingleResult();
+            Object expected =
+                    em.createQuery("SELECT VERSION(d) FROM Department d").getSingleResult();
             assertEquals(1, expected);
-            assertEquals(expected,
-                em.createQuery("SELECT VERSION(e.dept) FROM Employee e").getSingleResult());
+            assertEquals(
+                    expected,
+                    em.createQuery("SELECT VERSION(e.dept) FROM Employee e").getSingleResult());
         }
     }
 
@@ -81,11 +83,13 @@ class TestIdVersionFunctionPath extends SingleEMFTestCase {
     void idAndVersionOfAssociationPathInWhereClause() {
         try (EntityManager em = emf.createEntityManager()) {
             List<?> byId = em.createQuery("SELECT e.name FROM Employee e WHERE ID(e.dept) = :id")
-                .setParameter("id", 7).getResultList();
+                    .setParameter("id", 7)
+                    .getResultList();
             assertEquals(List.of("Ann"), byId);
 
             List<?> byVersion = em.createQuery("SELECT e.name FROM Employee e WHERE VERSION(e.dept) = :v")
-                .setParameter("v", 1).getResultList();
+                    .setParameter("v", 1)
+                    .getResultList();
             assertEquals(List.of("Ann"), byVersion);
         }
     }
@@ -98,7 +102,8 @@ class TestIdVersionFunctionPath extends SingleEMFTestCase {
             em.getTransaction().commit();
         }
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(2, em.createQuery("SELECT VERSION(e.dept) FROM Employee e").getSingleResult());
+            assertEquals(
+                    2, em.createQuery("SELECT VERSION(e.dept) FROM Employee e").getSingleResult());
         }
     }
 
@@ -123,10 +128,10 @@ class TestIdVersionFunctionPath extends SingleEMFTestCase {
      */
     private void assertRejected(String jpql, String function, String path) {
         try (EntityManager em = emf.createEntityManager()) {
-            RuntimeException e = assertThrows(RuntimeException.class,
-                () -> em.createQuery(jpql).getResultList());
+            RuntimeException e = assertThrows(
+                    RuntimeException.class, () -> em.createQuery(jpql).getResultList());
             String expected = "The argument \"" + path + "\" of " + function
-                + "() is not a one-to-one or many-to-one relationship field.";
+                    + "() is not a one-to-one or many-to-one relationship field.";
             assertTrue(e.getMessage().contains(expected), e.getMessage());
         }
     }

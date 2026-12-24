@@ -25,10 +25,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-abstract class UnaryMathVal
-    extends Val {
+abstract class UnaryMathVal extends Val {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
 
@@ -45,12 +43,10 @@ abstract class UnaryMathVal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object o1 = _val.eval(candidate, orig, ctx, params);
         return operate(o1, _val.getType());
     }

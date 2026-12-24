@@ -60,9 +60,9 @@ public class TestTimestampOptLockEx extends SingleEMFTestCase {
     @Test
     void update() {
         poplulate();
-        //This loop is necessary since we need a timestamp which has been rounded up
-        //by the database, or by OpenJPA such that the in-memory version of the Timestamp
-        //varies from that which is in the database.
+        // This loop is necessary since we need a timestamp which has been rounded up
+        // by the database, or by OpenJPA such that the in-memory version of the Timestamp
+        // varies from that which is in the database.
         for (int i = 0; i < 5000; i++) {
             EntityManager em = emf.createEntityManager();
             EntityTransaction tx = em.getTransaction();
@@ -92,8 +92,8 @@ public class TestTimestampOptLockEx extends SingleEMFTestCase {
 
             t = em.merge(t); // this results in a select of VersionTSEntity
 
-            //This 'fixes' the issue (but customer doesn't really want to add this):
-            //em.refresh(t);
+            // This 'fixes' the issue (but customer doesn't really want to add this):
+            // em.refresh(t);
 
             // Here is where things get interesting.....an error will happen here when the timestamp
             // has been rounded up, as I'll explain:
@@ -118,7 +118,7 @@ public class TestTimestampOptLockEx extends SingleEMFTestCase {
         }
     }
 
-    public void poplulate(){
+    public void poplulate() {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tx = em.getTransaction();
         tx.begin();

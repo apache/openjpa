@@ -26,5 +26,4 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "CHARSTORAGE")
-public class CharStorageEntity extends CharStorageBase {
-}
+public class CharStorageEntity extends CharStorageBase {}

@@ -31,7 +31,6 @@ import org.apache.openjpa.persistence.Persistent;
  * @author Ignacio Andreu
  * @since 1.1.0
  */
-
 @Entity
 public class InputStreamLobEntity implements LobEntity {
 

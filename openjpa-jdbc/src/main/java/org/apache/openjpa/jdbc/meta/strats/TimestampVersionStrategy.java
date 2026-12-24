@@ -62,14 +62,14 @@ public class TimestampVersionStrategy extends ColumnVersionStrategy {
      * unknown or not coarser.
      */
     private volatile int _precision = 0;
+
     private volatile boolean _precisionResolved = false;
 
     /**
      * The granularity resolved for a version column (0 if not coarser), by
      * column instance.
      */
-    private static final Map<Column, Integer> RESOLVED =
-        Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Column, Integer> RESOLVED = Collections.synchronizedMap(new WeakHashMap<>());
 
     @Override
     protected Object nextVersion(Object version) {
@@ -86,15 +86,13 @@ public class TimestampVersionStrategy extends ColumnVersionStrategy {
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         resolvePrecision(store);
         super.insert(sm, store, rm);
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         resolvePrecision(store);
         super.update(sm, store, rm);
     }
@@ -178,12 +176,20 @@ public class TimestampVersionStrategy extends ColumnVersionStrategy {
         Column found = null;
         Connection conn = store.getConnection();
         try {
-            Column[] dbCols = dict.getColumns(conn.getMetaData(), DBIdentifier.NULL,
-                table.getSchemaIdentifier(), table.getIdentifier(), col.getIdentifier(), conn);
+            Column[] dbCols = dict.getColumns(
+                    conn.getMetaData(),
+                    DBIdentifier.NULL,
+                    table.getSchemaIdentifier(),
+                    table.getIdentifier(),
+                    col.getIdentifier(),
+                    conn);
             for (int i = 0; dbCols != null && i < dbCols.length; i++) {
                 int d = dbCols[i].getDecimalDigits();
-                if (d < 0 || d > 9 || (found != null && (found.getDecimalDigits() != d
-                    || !found.getTypeIdentifier().equals(dbCols[i].getTypeIdentifier())))) {
+                if (d < 0
+                        || d > 9
+                        || (found != null
+                                && (found.getDecimalDigits() != d
+                                        || !found.getTypeIdentifier().equals(dbCols[i].getTypeIdentifier())))) {
                     // unusable or ambiguous (same table name in several schemas)
                     return null;
                 }

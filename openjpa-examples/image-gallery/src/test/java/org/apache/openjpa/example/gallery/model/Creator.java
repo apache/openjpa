@@ -39,10 +39,10 @@ public class Creator {
     @GeneratedValue
     private long id;
 
-    @NotNull(message="Photographer's first name must be specified.")
+    @NotNull(message = "Photographer's first name must be specified.")
     private String firstName;
 
-    @NotNull(message="Photographer's last name must be specified.")
+    @NotNull(message = "Photographer's last name must be specified.")
     private String lastName;
 
     @OneToMany

@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.StringTokenizer;
 
@@ -31,7 +30,7 @@ import jakarta.persistence.TableGenerator;
 
 @Entity
 // non-psql/ora dbs cause issues with SequenceGenerator in auto-mapping
-//@SequenceGenerator(name="seq", sequenceName="ejb_sequence")
+// @SequenceGenerator(name="seq", sequenceName="ejb_sequence")
 @TableGenerator(name = "tab")
 @IdClass(Generator.Oid.class)
 public class Generator {
@@ -81,8 +80,7 @@ public class Generator {
         public Integer pk2;
         public long pk3;
 
-        public Oid() {
-        }
+        public Oid() {}
 
         public Oid(String str) {
             StringTokenizer tok = new StringTokenizer(str, ",");
@@ -93,22 +91,25 @@ public class Generator {
 
         @Override
         public boolean equals(Object o) {
-            if (o == null || !(o instanceof Oid))
+            if (o == null || !(o instanceof Oid)) {
                 return false;
+            }
             Oid other = (Oid) o;
-            if (pk != other.pk)
+            if (pk != other.pk) {
                 return false;
-            if (pk3 != other.pk3)
+            }
+            if (pk3 != other.pk3) {
                 return false;
-            if (pk2 == null)
+            }
+            if (pk2 == null) {
                 return other.pk2 == null;
+            }
             return pk2.equals(other.pk2);
         }
 
         @Override
         public int hashCode() {
-            return pk + (pk2 == null ? 0 : pk2.hashCode())
-                + (int) (pk3 % Integer.MAX_VALUE);
+            return pk + (pk2 == null ? 0 : pk2.hashCode()) + (int) (pk3 % Integer.MAX_VALUE);
         }
 
         @Override

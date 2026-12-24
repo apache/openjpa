@@ -54,5 +54,4 @@ public class CompoundBooleanIdEntity {
     public void setBooleanId(boolean booleanId) {
         this.booleanId = booleanId;
     }
-
 }

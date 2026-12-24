@@ -26,8 +26,7 @@ import jakarta.persistence.Entity;
  * @author Abe White
  */
 @Entity
-public class MappingTest5
-    extends MappingTest2 {
+public class MappingTest5 extends MappingTest2 {
 
     private int vertValue = 0;
     private MappingTest5 vertRel = null;

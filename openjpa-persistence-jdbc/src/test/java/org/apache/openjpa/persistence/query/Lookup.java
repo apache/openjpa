@@ -30,11 +30,11 @@ public class Lookup {
     @Id
     @Column(name = "ruleid")
     private Integer id;
+
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
-    public Lookup() {
-    }
+    public Lookup() {}
 
     public Integer getId() {
         return this.id;

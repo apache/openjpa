@@ -21,5 +21,6 @@ package org.apache.openjpa.persistence.inheritance.entities.testinterfaces;
 
 public interface MSC {
     String getMappedSuperclassData();
+
     void setMappedSuperclassData(String mappedSuperclassData);
 }

@@ -26,10 +26,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @author Marc Prud'hommeaux
  * @since 0.2.5
  */
-public class UnsupportedException
-    extends OpenJPAException {
+public class UnsupportedException extends OpenJPAException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public UnsupportedException() {

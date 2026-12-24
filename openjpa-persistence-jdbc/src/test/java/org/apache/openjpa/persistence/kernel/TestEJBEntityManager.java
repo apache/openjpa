@@ -105,22 +105,23 @@ public class TestEJBEntityManager extends AbstractTestCase {
                 try {
                     em.close();
                     result.add(0);
-                }
-                catch (Throwable jdoe) {
+                } catch (Throwable jdoe) {
                     result.add(jdoe);
                 }
             }
         }.start();
 
-        while (result.size() == 0)
+        while (result.isEmpty()) {
             Thread.yield(); // wait for results
+        }
         Object ret = result.get(0);
 
-        if (ret instanceof Exception)
+        if (ret instanceof Exception) {
             return; // good
-
-        if (ret instanceof Throwable)
+        }
+        if (ret instanceof Throwable) {
             throw (Throwable) ret;
+        }
     }
 
     /**
@@ -137,8 +138,7 @@ public class TestEJBEntityManager extends AbstractTestCase {
         try {
             em.persist(a);
             fail("persist...");
-        }
-        catch (Exception ise) {
+        } catch (Exception ise) {
         }
 
         endEm(em);

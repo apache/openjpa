@@ -47,8 +47,7 @@ public class MapsIdJoinColBoss {
     @OneToOne(mappedBy = "boss")
     private MapsIdJoinColCar car;
 
-    public MapsIdJoinColBoss() {
-    }
+    public MapsIdJoinColBoss() {}
 
     public MapsIdJoinColBoss(long id, String bossName) {
         this.id = id;

@@ -45,8 +45,9 @@ public class DoubleValue extends Value {
         assertChangeable();
         double oldValue = this.value;
         this.value = value;
-        if (oldValue != value)
+        if (oldValue != value) {
             valueChanged();
+        }
     }
 
     /**
@@ -64,17 +65,19 @@ public class DoubleValue extends Value {
 
     @Override
     protected void setInternalString(String val) {
-        if (StringUtil.isEmpty(val))
+        if (StringUtil.isEmpty(val)) {
             set(0D);
-        else
+        } else {
             set(Double.parseDouble(val));
+        }
     }
 
     @Override
     protected void setInternalObject(Object obj) {
-        if (obj == null)
+        if (obj == null) {
             set(0D);
-        else
+        } else {
             set(((Number) obj).doubleValue());
+        }
     }
 }

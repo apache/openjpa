@@ -38,8 +38,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Gokhan Ergul
  */
-class TestNoCascadeOneToOneMerge
-    extends SingleEMFTestCase {
+class TestNoCascadeOneToOneMerge extends SingleEMFTestCase {
 
     private int a_id;
     private int b1_id;
@@ -47,10 +46,14 @@ class TestNoCascadeOneToOneMerge
 
     @BeforeEach
     public void setUp() {
-        setUp(SimpleA.class, SimpleRef.class, SimpleB.class, SimpleC.class,
-            "openjpa.Compatibility", "FlushBeforeDetach=true," +
-            "CopyOnDetach=true",
-            CLEAR_TABLES);
+        setUp(
+                SimpleA.class,
+                SimpleRef.class,
+                SimpleB.class,
+                SimpleC.class,
+                "openjpa.Compatibility",
+                "FlushBeforeDetach=true," + "CopyOnDetach=true",
+                CLEAR_TABLES);
         createEntities();
     }
 

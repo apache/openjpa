@@ -33,13 +33,13 @@ public class MixedGrpEntity {
     @NotNull
     private String defNotNull;
 
-    @NotNull(groups=ValGroup1.class)
+    @NotNull(groups = ValGroup1.class)
     private String vg1NotNull;
 
-    @NotNull(groups=ValGroup2.class)
+    @NotNull(groups = ValGroup2.class)
     private String vg2NotNull;
 
-    @NotNull(groups={ValGroup1.class, ValGroup2.class})
+    @NotNull(groups = {ValGroup1.class, ValGroup2.class})
     private String vg12NotNull;
 
     public void setDefNotNull(String defNotNull) {

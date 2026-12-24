@@ -128,9 +128,8 @@ public class IdentifierRule {
     }
 
     public void setReservedWords(Collection<String> reservedWords) {
-        _reservedWords = reservedWords.stream()
-                .map(w -> w.toUpperCase(Locale.ENGLISH))
-                .collect(Collectors.toSet());
+        _reservedWords =
+                reservedWords.stream().map(w -> w.toUpperCase(Locale.ENGLISH)).collect(Collectors.toSet());
     }
 
     public Set<String> getReservedWords() {
@@ -170,8 +169,7 @@ public class IdentifierRule {
         // Do not delimit single valued wildcards or "?" or names that have method-type
         // signatures (ex. getValue()).  These are considered special values in OpenJPA
         // and should not be delimited.
-        if (_wildcard.equals(identifier) || "?".equals(identifier) ||
-            identifier.endsWith("()")) {
+        if (_wildcard.equals(identifier) || "?".equals(identifier) || identifier.endsWith("()")) {
             return false;
         }
 

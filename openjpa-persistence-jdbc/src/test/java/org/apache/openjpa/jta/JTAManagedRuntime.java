@@ -23,6 +23,7 @@ import jakarta.transaction.SystemException;
 import jakarta.transaction.TransactionManager;
 
 import org.apache.openjpa.ee.ManagedRuntime;
+
 /**
  * An implementation of {@linkplain ManagedRuntime managed runtime} for testing
  * JTA resources in a JSE environment without a <em>real</em> and often heavy

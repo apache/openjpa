@@ -18,11 +18,11 @@
  */
 package org.apache.openjpa.persistence.jdbc;
 
-import jakarta.persistence.Persistence;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import jakarta.persistence.Persistence;
 
 import org.apache.openjpa.jdbc.identifier.Normalizer;
 import org.apache.openjpa.jdbc.meta.MappingRepository;
@@ -38,7 +38,8 @@ import org.junit.jupiter.api.Test;
 class TestFKColumnNames extends AbstractPersistenceTestCase {
     private String getName(Column col) {
         IdentifierConfiguration cfg = Normalizer.getNamingConfiguration();
-        return col.getIdentifier().getName()
+        return col.getIdentifier()
+                .getName()
                 .replace(cfg.getLeadingDelimiter(), "")
                 .replace(cfg.getTrailingDelimiter(), "")
                 .toUpperCase(Locale.ENGLISH);
@@ -57,18 +58,20 @@ class TestFKColumnNames extends AbstractPersistenceTestCase {
     @Test
     void sqlKeywords() {
         OpenJPAEntityManagerFactorySPI emf =
-            (OpenJPAEntityManagerFactorySPI) Persistence
-                    .createEntityManagerFactory("test");
-        MappingRepository repos =
-                (MappingRepository) emf.getConfiguration()
-                        .getMetaDataRepositoryInstance();
+                (OpenJPAEntityManagerFactorySPI) Persistence.createEntityManagerFactory("test");
+        MappingRepository repos = (MappingRepository) emf.getConfiguration().getMetaDataRepositoryInstance();
 
-        assertEquals("SELECT_ID", getName(repos.getMapping(FKColumnNamesInner1Entity.class, null, true)
-                .getFieldMapping("select").getColumns()[0]));
+        assertEquals(
+                "SELECT_ID",
+                getName(repos.getMapping(FKColumnNamesInner1Entity.class, null, true)
+                        .getFieldMapping("select")
+                        .getColumns()[0]));
 
-        assertEquals("FROM_ID", getName(repos.getMapping(FKColumnNamesInner2Entity.class, null, true)
-                .getFieldMapping("from").getColumns()[0]));
+        assertEquals(
+                "FROM_ID",
+                getName(repos.getMapping(FKColumnNamesInner2Entity.class, null, true)
+                        .getFieldMapping("from")
+                        .getColumns()[0]));
         closeEMF(emf);
     }
-
 }

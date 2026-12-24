@@ -24,8 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
-
-//import kodo.persistence.test.*;
 import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.EmbedOwner;
 import org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype.EmbedValue;
 import org.apache.openjpa.persistence.test.AllowFailure;
@@ -38,34 +36,31 @@ import org.junit.jupiter.api.Test;
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-@AllowFailure(message="excluded")
-public class TestEJBEmbedded extends AnnotationTestCase
-{
+@AllowFailure(message = "excluded")
+public class TestEJBEmbedded extends AnnotationTestCase {
 
-	public TestEJBEmbedded()
-	{
-		super("annotationcactusapp");
-	}
+    public TestEJBEmbedded() {
+        super("annotationcactusapp");
+    }
 
     private static final String CLOB;
 
     static {
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 1000; i++) {
             buf.append('a');
+        }
         CLOB = buf.toString();
     }
 
     @BeforeEach
-    void setUp()
-    {
-        deleteAll (EmbedOwner.class);
+    void setUp() {
+        deleteAll(EmbedOwner.class);
     }
 
     @Test
-    void embedded()
-    {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+    void embedded() {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         EmbedOwner owner = new EmbedOwner();
         owner.setBasic("foo");
@@ -80,7 +75,7 @@ public class TestEJBEmbedded extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         owner = em.find(EmbedOwner.class, pk);
         assertEquals("foo", owner.getBasic());
         embed = owner.getEmbed();
@@ -94,7 +89,7 @@ public class TestEJBEmbedded extends AnnotationTestCase
 
     @Test
     void testNull() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         EmbedOwner owner = new EmbedOwner();
         owner.setBasic("foo");
@@ -103,7 +98,7 @@ public class TestEJBEmbedded extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         owner = em.find(EmbedOwner.class, pk);
         assertEquals("foo", owner.getBasic());
         EmbedValue embed = owner.getEmbed();
@@ -114,31 +109,31 @@ public class TestEJBEmbedded extends AnnotationTestCase
         startTx(em);
     }
 
-//    @Test
-//    void mappingTransferAndOverride() {
-//        JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-//        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping
-//            (EmbedOwner.class, null, true);
-//        assertEquals("OWN_BASIC", cls.getFieldMapping("basic").
-//            getColumns()[0].getName());
-//        ClassMapping embed = cls.getFieldMapping("embed")
-//            .currentEntityManager()beddedMapping();
-//        assertEquals("EMB_BLOB", embed.getFieldMapping("blob").
-//            getColumns()[0].getName());
-//        assertEquals("OVER_BASIC", embed.getFieldMapping("basic").
-//            getColumns()[0].getName());
-//        assertEquals("OVER_OWNER", embed.getFieldMapping("owner").
-//            getColumns()[0].getName());
-//
-//        FieldMapping fm = embed.getFieldMapping("clob");
-//        DBDictionary dict = conf.getDBDictionaryInstance();
-//        if (dict.getPreferredType(Types.CLOB) == Types.CLOB) {
-//            if (dict.maxEmbeddedClobSize > 0)
-//                assertTrue(fm.getStrategy() instanceof
-//                    MaxEmbeddedClobFieldStrategy);
-//            else
-//                assertTrue(fm.getHandler() instanceof ClobValueHandler);
-//        } else
-//            assertTrue(fm.getStrategy() instanceof StringFieldStrategy);
-//    }
+    //    @Test
+    //    void mappingTransferAndOverride() {
+    //        JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
+    //        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping
+    //            (EmbedOwner.class, null, true);
+    //        assertEquals("OWN_BASIC", cls.getFieldMapping("basic").
+    //            getColumns()[0].getName());
+    //        ClassMapping embed = cls.getFieldMapping("embed")
+    //            .currentEntityManager()beddedMapping();
+    //        assertEquals("EMB_BLOB", embed.getFieldMapping("blob").
+    //            getColumns()[0].getName());
+    //        assertEquals("OVER_BASIC", embed.getFieldMapping("basic").
+    //            getColumns()[0].getName());
+    //        assertEquals("OVER_OWNER", embed.getFieldMapping("owner").
+    //            getColumns()[0].getName());
+    //
+    //        FieldMapping fm = embed.getFieldMapping("clob");
+    //        DBDictionary dict = conf.getDBDictionaryInstance();
+    //        if (dict.getPreferredType(Types.CLOB) == Types.CLOB) {
+    //            if (dict.maxEmbeddedClobSize > 0)
+    //                assertTrue(fm.getStrategy() instanceof
+    //                    MaxEmbeddedClobFieldStrategy);
+    //            else
+    //                assertTrue(fm.getHandler() instanceof ClobValueHandler);
+    //        } else
+    //            assertTrue(fm.getStrategy() instanceof StringFieldStrategy);
+    //    }
 }

@@ -23,34 +23,28 @@ import jakarta.persistence.Entity;
 
 @Entity
 @DiscriminatorValue("SUB")
-public class LifeCycleDDEntitySub extends LifeCycleDDEntity
-{
-	public LifeCycleDDEntitySub()
-	{}
+public class LifeCycleDDEntitySub extends LifeCycleDDEntity {
+    public LifeCycleDDEntitySub() {}
 
-	public LifeCycleDDEntitySub(String n, String sn)
-	{
-		super(n, sn);
-	}
-
-	@Override
-    public void verifyPrePersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("over-verifyprp");
-	}
-
-	@Override
-    public void verifyPostPersist()
-	{
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("over-verifypop");
-	}
+    public LifeCycleDDEntitySub(String n, String sn) {
+        super(n, sn);
+    }
 
     @Override
-    public void verifyPreRemove()
-    {
-		CallbackStorage store = CallbackStorage.getInstance();
-		store.getClist().add("over-verifyprr");
+    public void verifyPrePersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("over-verifyprp");
+    }
+
+    @Override
+    public void verifyPostPersist() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("over-verifypop");
+    }
+
+    @Override
+    public void verifyPreRemove() {
+        CallbackStorage store = CallbackStorage.getInstance();
+        store.getClist().add("over-verifyprr");
     }
 }

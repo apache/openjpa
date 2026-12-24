@@ -24,7 +24,7 @@ import org.apache.openjpa.persistence.test.AllowFailure;
  * Test data caching across multiple factories in the same JVM, using
  * the single-JVM commit provider to communicate updates..
  */
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestConcurrentDataCache extends CacheTest {
 
     public TestConcurrentDataCache() {
@@ -33,27 +33,33 @@ public class TestConcurrentDataCache extends CacheTest {
 
     @Override
     protected String[] getConfs() {
-        return new String[]{
+        return new String[] {
             // the second cache is there solely to differentiate between
             // this PMF and the PMF created from confs2 below
             "openjpa.DataCache",
             "concurrent, concurrent(Name=differentiatingProperty1)",
-            "openjpa.QueryCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.BrokerImpl", CacheTestBroker.class.getName(),
+            "openjpa.QueryCache",
+            "true",
+            "openjpa.RemoteCommitProvider",
+            "sjvm",
+            "openjpa.BrokerImpl",
+            CacheTestBroker.class.getName(),
         };
     }
 
     @Override
     protected String[] getConfs2() {
-        return new String[]{
+        return new String[] {
             // the second cache is there solely to differentiate between
             // this PMF and the PMF created from confs above
             "openjpa.DataCache",
             "concurrent, concurrent(Name=differentiatingProperty2)",
-            "openjpa.QueryCache", "concurrent",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            "openjpa.BrokerImpl", CacheTestBroker.class.getName(),
+            "openjpa.QueryCache",
+            "concurrent",
+            "openjpa.RemoteCommitProvider",
+            "sjvm",
+            "openjpa.BrokerImpl",
+            CacheTestBroker.class.getName(),
         };
     }
 }

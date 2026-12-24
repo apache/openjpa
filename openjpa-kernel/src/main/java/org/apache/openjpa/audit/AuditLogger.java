@@ -28,6 +28,7 @@ import org.apache.openjpa.kernel.Audited;
 import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.lib.conf.Configuration;
 
+// spotless:off
 /**
  * A default auditor that simply prints the audited instances.
  * The output could be directed to a file, defaults to <tt>System.out</tt>.
@@ -35,57 +36,59 @@ import org.apache.openjpa.lib.conf.Configuration;
  * @author Pinaki Poddar
  *
  */
+// spotless:on
 public class AuditLogger implements Auditor {
-	private PrintStream _out = System.out;
-	private String _file;
+    // spotless:off
+    private PrintStream _out = System.out;
+    // spotless:on
+    private String _file;
 
-	@Override
-	public void audit(Broker broker, Collection<Audited> newObjects, Collection<Audited> updates,
-			Collection<Audited> deletes) {
-		for (Audited audited : newObjects) {
-			_out.print(audited.getType() + ": [" + audited.getManagedObject() + "]");
-			_out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
-		}
-		for (Audited audited : updates) {
-			_out.print(audited.getType() + ": [" + audited.getOriginalObject() + "] to ["
-					+ audited.getManagedObject() + "]");
-			_out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
-		}
-		for (Audited audited : deletes) {
-			_out.print(audited.getType() + ": [" + audited.getOriginalObject() + "]");
-			_out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
-		}
-	}
+    @Override
+    public void audit(
+            Broker broker, Collection<Audited> newObjects, Collection<Audited> updates, Collection<Audited> deletes) {
+        for (Audited audited : newObjects) {
+            _out.print(audited.getType() + ": [" + audited.getManagedObject() + "]");
+            _out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
+        }
+        for (Audited audited : updates) {
+            _out.print(audited.getType() + ": [" + audited.getOriginalObject() + "] to [" + audited.getManagedObject()
+                    + "]");
+            _out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
+        }
+        for (Audited audited : deletes) {
+            _out.print(audited.getType() + ": [" + audited.getOriginalObject() + "]");
+            _out.println(" Fields:" + Arrays.toString(audited.getUpdatedFields()));
+        }
+    }
 
-	public void setFile(String file) throws FileNotFoundException {
-		_out = new PrintStream(new FileOutputStream(_file = file), true);
-	}
+    public void setFile(String file) throws FileNotFoundException {
+        _out = new PrintStream(new FileOutputStream(_file = file), true);
+    }
 
-	public String getFile() {
-		return _file;
-	}
+    public String getFile() {
+        return _file;
+    }
 
-	@Override
+    @Override
     public boolean isRollbackOnError() {
-		return false;
-	}
+        return false;
+    }
 
-	@Override
-	public void setConfiguration(Configuration conf) {
-	}
+    @Override
+    public void setConfiguration(Configuration conf) {}
 
-	@Override
-	public void startConfiguration() {
-	}
+    @Override
+    public void startConfiguration() {}
 
-	@Override
-	public void endConfiguration() {
-	}
+    @Override
+    public void endConfiguration() {}
 
-	@Override
-	public void close() throws Exception {
-		if (_out != System.out) {
-			_out.close();
-		}
-	}
+    @Override
+    public void close() throws Exception {
+        // spotless:off
+        if (_out != System.out) {
+            _out.close();
+        }
+        // spotless:on
+    }
 }

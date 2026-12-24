@@ -51,8 +51,7 @@ import org.apache.openjpa.util.UserException;
  */
 public class AttachManager {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AttachManager.class);
+    private static final Localizer _loc = Localizer.forPackage(AttachManager.class);
 
     private final BrokerImpl _broker;
     private final ProxyManager _proxy;
@@ -74,9 +73,13 @@ public class AttachManager {
         _proxy = broker.getConfiguration().getProxyManagerInstance();
         _call = call;
         _copyNew = copyNew;
-        _failFast = (broker.getConfiguration().getMetaDataRepositoryInstance().
-            getMetaDataFactory().getDefaults().getCallbackMode()
-            & CallbackModes.CALLBACK_FAIL_FAST) != 0;
+        _failFast = (broker.getConfiguration()
+                                .getMetaDataRepositoryInstance()
+                                .getMetaDataFactory()
+                                .getDefaults()
+                                .getCallbackMode()
+                        & CallbackModes.CALLBACK_FAIL_FAST)
+                != 0;
     }
 
     /**
@@ -97,8 +100,9 @@ public class AttachManager {
      * Return an attached version of the given instance.
      */
     public Object attach(Object pc) {
-        if (pc == null)
+        if (pc == null) {
             return null;
+        }
 
         CallbackException excep = null;
         try {
@@ -108,10 +112,11 @@ public class AttachManager {
             return null; // won't be reached as the exceps will be rethrown
         } finally {
             List exceps = null;
-            if (excep == null || !_failFast)
+            if (excep == null || !_failFast) {
                 exceps = invokeAfterAttach(null);
-            else
+            } else {
                 exceps = Collections.singletonList(excep);
+            }
             _attached.clear();
             throwExceptions(exceps, null, false);
         }
@@ -133,26 +138,27 @@ public class AttachManager {
                     attached[i] = attach(itr.next(), null, null, null, true);
                 } catch (OpenJPAException ke) {
                     // track exceptions and optimistic failed objects
-                    if (opt && !(ke instanceof OptimisticException))
+                    if (opt && !(ke instanceof OptimisticException)) {
                         opt = false;
-                    if (opt && ke.getFailedObject() != null)
+                    }
+                    if (opt && ke.getFailedObject() != null) {
                         failed = add(failed, ke.getFailedObject());
+                    }
                     exceps = add(exceps, ke);
 
                     if (ke instanceof CallbackException && _failFast) {
                         failFast = true;
                         break;
                     }
-                }
-                catch (RuntimeException re) {
+                } catch (RuntimeException re) {
                     exceps = add(exceps, re);
                 }
             }
         } finally {
             // invoke post callbacks unless all failed
-            if (!failFast && (exceps == null
-                || exceps.size() < instances.size()))
+            if (!failFast && (exceps == null || exceps.size() < instances.size())) {
                 exceps = invokeAfterAttach(exceps);
+            }
             _attached.clear();
         }
         throwExceptions(exceps, failed, opt);
@@ -170,16 +176,16 @@ public class AttachManager {
             Map.Entry entry = (Map.Entry) o;
             Object attached = entry.getValue();
             StateManagerImpl sm = _broker.getStateManagerImpl(attached, true);
-            if (sm.isNew())
+            if (sm.isNew()) {
                 continue;
-            try {
-                _broker.fireLifecycleEvent(attached, entry.getKey(),
-                        sm.getMetaData(), LifecycleEvent.AFTER_ATTACH);
             }
-            catch (RuntimeException re) {
+            try {
+                _broker.fireLifecycleEvent(attached, entry.getKey(), sm.getMetaData(), LifecycleEvent.AFTER_ATTACH);
+            } catch (RuntimeException re) {
                 exceps = add(exceps, re);
-                if (_failFast && re instanceof CallbackException)
+                if (_failFast && re instanceof CallbackException) {
                     break;
+                }
             }
         }
         return exceps;
@@ -189,8 +195,9 @@ public class AttachManager {
      * Add an object to the list.
      */
     private List add(List list, Object obj) {
-        if (list == null)
+        if (list == null) {
             list = new LinkedList();
+        }
         list.add(obj);
         return list;
     }
@@ -199,19 +206,21 @@ public class AttachManager {
      * Throw exception for failures.
      */
     private void throwExceptions(List exceps, List failed, boolean opt) {
-        if (exceps == null)
+        if (exceps == null) {
             return;
-        if (exceps.size() == 1)
+        }
+        if (exceps.size() == 1) {
             throw (RuntimeException) exceps.get(0);
+        }
 
-        Throwable[] t = (Throwable[]) exceps.toArray
-            (new Throwable[exceps.size()]);
-        if (opt && failed != null)
+        Throwable[] t = (Throwable[]) exceps.toArray(new Throwable[exceps.size()]);
+        if (opt && failed != null) {
             throw new OptimisticException(failed, t);
-        if (opt)
+        }
+        if (opt) {
             throw new OptimisticException(t);
-        throw new UserException(_loc.get("nested-exceps")).
-            setNestedThrowables(t);
+        }
+        throw new UserException(_loc.get("nested-exceps")).setNestedThrowables(t);
     }
 
     /**
@@ -223,35 +232,40 @@ public class AttachManager {
      * @param ownerMeta the field we traversed to find <code>toAttach</code>
      * @param explicit whether to make new instances explicitly persistent
      */
-    Object attach(Object toAttach, PersistenceCapable into,
-        OpenJPAStateManager owner, ValueMetaData ownerMeta, boolean explicit) {
-        if (toAttach == null)
+    Object attach(
+            Object toAttach,
+            PersistenceCapable into,
+            OpenJPAStateManager owner,
+            ValueMetaData ownerMeta,
+            boolean explicit) {
+        if (toAttach == null) {
             return null;
+        }
 
         // check if already attached
         Object attached = _attached.get(toAttach);
-        if (attached != null)
+        if (attached != null) {
             return attached;
-
-        //### need to handle ACT_CASCADE
-        int action = processArgument(toAttach);
-        if ((action & OpCallbacks.ACT_RUN) == 0 &&
-            (action & OpCallbacks.ACT_CASCADE) != 0) {
-            if(_visitedNodes.contains(_broker.getStateManager(toAttach)))
-                return toAttach;
-            return handleCascade(toAttach,owner);
         }
 
-        if ((action & OpCallbacks.ACT_RUN) == 0)
-            return toAttach;
+        // ### need to handle ACT_CASCADE
+        int action = processArgument(toAttach);
+        if ((action & OpCallbacks.ACT_RUN) == 0 && (action & OpCallbacks.ACT_CASCADE) != 0) {
+            if (_visitedNodes.contains(_broker.getStateManager(toAttach))) {
+                return toAttach;
+            }
+            return handleCascade(toAttach, owner);
+        }
 
-        //### need to handle ACT_RUN without also ACT_CASCADE
-        ClassMetaData meta = _broker.getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(
-                ImplHelper.getManagedInstance(toAttach).getClass(),
-                _broker.getClassLoader(), true);
-        return getStrategy(toAttach).attach(this, toAttach, meta, into,
-            owner, ownerMeta, explicit);
+        if ((action & OpCallbacks.ACT_RUN) == 0) {
+            return toAttach;
+        }
+
+        // ### need to handle ACT_RUN without also ACT_CASCADE
+        ClassMetaData meta = _broker.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(ImplHelper.getManagedInstance(toAttach).getClass(), _broker.getClassLoader(), true);
+        return getStrategy(toAttach).attach(this, toAttach, meta, into, owner, ownerMeta, explicit);
     }
 
     private Object handleCascade(Object toAttach, OpenJPAStateManager owner) {
@@ -277,34 +291,38 @@ public class AttachManager {
      * Determine the action to take on the given argument.
      */
     private int processArgument(Object obj) {
-        if (_call == null)
+        if (_call == null) {
             return OpCallbacks.ACT_RUN;
-        return _call.processArgument(OpCallbacks.OP_ATTACH, obj,
-            _broker.getStateManager(obj));
+        }
+        return _call.processArgument(OpCallbacks.OP_ATTACH, obj, _broker.getStateManager(obj));
     }
 
     /**
      * Calculate proper attach strategy for instance.
      */
     private AttachStrategy getStrategy(Object toAttach) {
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(toAttach,
-            getBroker().getConfiguration());
-        if (pc.pcGetStateManager() instanceof AttachStrategy)
+        PersistenceCapable pc =
+                ImplHelper.toPersistenceCapable(toAttach, getBroker().getConfiguration());
+        if (pc.pcGetStateManager() instanceof AttachStrategy) {
             return (AttachStrategy) pc.pcGetStateManager();
+        }
 
         Object obj = pc.pcGetDetachedState();
-        if (obj instanceof AttachStrategy)
+        if (obj instanceof AttachStrategy) {
             return (AttachStrategy) obj;
+        }
         if (obj == null || obj == PersistenceCapable.DESERIALIZED) {
             // new or detached without state
-            if (_version == null)
+            if (_version == null) {
                 _version = new VersionAttachStrategy();
+            }
             return _version;
         }
 
         // detached state
-        if (_detach == null)
+        if (_detach == null) {
             _detach = new DetachedStateAttachStrategy();
+        }
         return _detach;
     }
 
@@ -327,8 +345,7 @@ public class AttachManager {
      * the (cached) attached copy.
      */
     PersistenceCapable getAttachedCopy(Object pc) {
-        return ImplHelper.toPersistenceCapable(_attached.get(pc),
-            getBroker().getConfiguration());
+        return ImplHelper.toPersistenceCapable(_attached.get(pc), getBroker().getConfiguration());
     }
 
     /**
@@ -342,16 +359,16 @@ public class AttachManager {
      * Fire before-attach event.
      */
     void fireBeforeAttach(Object pc, ClassMetaData meta) {
-        _broker.fireLifecycleEvent(pc, null, meta,
-            LifecycleEvent.BEFORE_ATTACH);
+        _broker.fireLifecycleEvent(pc, null, meta, LifecycleEvent.BEFORE_ATTACH);
     }
 
     /**
      * Return the detached oid of the given instance.
      */
     Object getDetachedObjectId(Object pc) {
-        if (pc == null)
+        if (pc == null) {
             return null;
+        }
         return getStrategy(pc).getDetachedObjectId(this, pc);
     }
 
@@ -361,9 +378,9 @@ public class AttachManager {
      */
     StateManagerImpl assertManaged(Object obj) {
         StateManagerImpl sm = _broker.getStateManagerImpl(obj, true);
-        if (sm == null)
-            throw new UserException(_loc.get("not-managed",
-                Exceptions.toString(obj))).setFailedObject (obj);
-		return sm;
-	}
+        if (sm == null) {
+            throw new UserException(_loc.get("not-managed", Exceptions.toString(obj))).setFailedObject(obj);
+        }
+        return sm;
+    }
 }

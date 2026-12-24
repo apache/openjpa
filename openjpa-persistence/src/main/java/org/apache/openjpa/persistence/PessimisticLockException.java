@@ -45,7 +45,6 @@ public class PessimisticLockException extends jakarta.persistence.PessimisticLoc
         super(msg, nested == null ? null : nested[0], failed);
         _nested = nested;
         _failed = failed;
-
     }
 
     @Override
@@ -85,7 +84,9 @@ public class PessimisticLockException extends jakarta.persistence.PessimisticLoc
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override
@@ -100,18 +101,15 @@ public class PessimisticLockException extends jakarta.persistence.PessimisticLoc
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
         _nested = (Throwable[]) in.readObject();
     }
 }
-

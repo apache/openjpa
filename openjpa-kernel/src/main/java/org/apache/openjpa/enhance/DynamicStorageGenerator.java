@@ -42,7 +42,6 @@ import org.apache.xbean.asm9.tree.TableSwitchInsnNode;
 import org.apache.xbean.asm9.tree.TypeInsnNode;
 import org.apache.xbean.asm9.tree.VarInsnNode;
 
-
 /**
  * Factory for creating new {@link DynamicStorage} classes. Can be
  * extended to decorate/modify the generated instances behavior.
@@ -76,19 +75,19 @@ public class DynamicStorageGenerator {
     protected static final int POLICY_SILENT = 2;
 
     // wrappers for primitive types
-    private static final Class[][] WRAPPERS = new Class[][]{
-        { boolean.class, Boolean.class },
-        { byte.class, Byte.class },
-        { char.class, Character.class },
-        { int.class, Integer.class },
-        { short.class, Short.class },
-        { long.class, Long.class },
-        { float.class, Float.class },
-        { double.class, Double.class },
+    private static final Class[][] WRAPPERS = new Class[][] {
+        {boolean.class, Boolean.class},
+        {byte.class, Byte.class},
+        {char.class, Character.class},
+        {int.class, Integer.class},
+        {short.class, Short.class},
+        {long.class, Long.class},
+        {float.class, Float.class},
+        {double.class, Double.class},
     };
 
     // primitive types
-    private static final int[] TYPES = new int[]{
+    private static final int[] TYPES = new int[] {
         JavaTypes.BOOLEAN,
         JavaTypes.BYTE,
         JavaTypes.CHAR,
@@ -102,7 +101,8 @@ public class DynamicStorageGenerator {
 
     // the project/classloader for the classes.
     private final EnhancementProject _project = new EnhancementProject();
-    private final EnhancementClassLoader _loader = new EnhancementClassLoader(_project, DynamicStorage.class.getClassLoader());
+    private final EnhancementClassLoader _loader =
+            new EnhancementClassLoader(_project, DynamicStorage.class.getClassLoader());
 
     /**
      * Generate a generic {@link DynamicStorage} instance with the given
@@ -110,8 +110,9 @@ public class DynamicStorageGenerator {
      * the user key for generation.
      */
     public DynamicStorage generateStorage(int[] types, Object obj) {
-        if (obj == null)
+        if (obj == null) {
             return null;
+        }
 
         String name = getClassName(obj);
         ClassNodeTracker bc = _project.loadClass(name);
@@ -131,22 +132,17 @@ public class DynamicStorageGenerator {
     private void addDefaultConstructor(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
         // find the default constructor
-        final boolean hasDefaultCt = classNode.methods.stream()
-                .anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
+        final boolean hasDefaultCt =
+                classNode.methods.stream().anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
         if (!hasDefaultCt) {
-            MethodNode ctNode = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               "<init>",
-                                               Type.getMethodDescriptor(Type.VOID_TYPE),
-                                               null, null);
+            MethodNode ctNode =
+                    new MethodNode(Opcodes.ACC_PUBLIC, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
             ctNode.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName,
-                                                       "<init>", "()V"));
+            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName, "<init>", "()V"));
             ctNode.instructions.add(new InsnNode(Opcodes.RETURN));
             classNode.methods.add(ctNode);
         }
     }
-
-
 
     /**
      * Return a class name to use for the given user key. By default,
@@ -182,8 +178,7 @@ public class DynamicStorageGenerator {
     /**
      * Decorate the generated class.
      */
-    protected void decorate(Object obj, ClassNodeTracker cls, int[] types) {
-    }
+    protected void decorate(Object obj, ClassNodeTracker cls, int[] types) {}
 
     /**
      * Create a stub factory instance for the given class.
@@ -212,18 +207,18 @@ public class DynamicStorageGenerator {
      */
     private void addFactoryMethod(ClassNodeTracker bc) {
         final ClassNode classNode = bc.getClassNode();
-        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC,
-                                           "newInstance",
-                                           Type.getMethodDescriptor(Type.getType(DynamicStorage.class)),
-                                           null, null);
+        MethodNode method = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "newInstance",
+                Type.getMethodDescriptor(Type.getType(DynamicStorage.class)),
+                null,
+                null);
         classNode.methods.add(method);
         InsnList instructions = method.instructions;
         instructions.add(new TypeInsnNode(Opcodes.NEW, classNode.name));
         instructions.add(new InsnNode(Opcodes.DUP));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            classNode.name,
-                                            "<init>",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL, classNode.name, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE)));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
@@ -232,18 +227,14 @@ public class DynamicStorageGenerator {
      */
     private void addFieldCount(ClassNodeTracker bc, int[] types, int objectCount) {
         final ClassNode classNode = bc.getClassNode();
-        MethodNode getFc = new MethodNode(Opcodes.ACC_PUBLIC,
-                                           "getFieldCount",
-                                           Type.getMethodDescriptor(Type.INT_TYPE),
-                                           null, null);
+        MethodNode getFc = new MethodNode(
+                Opcodes.ACC_PUBLIC, "getFieldCount", Type.getMethodDescriptor(Type.INT_TYPE), null, null);
         classNode.methods.add(getFc);
         getFc.instructions.add(AsmHelper.getLoadConstantInsn(types.length));
         getFc.instructions.add(new InsnNode(Opcodes.IRETURN));
 
-        MethodNode getOc = new MethodNode(Opcodes.ACC_PUBLIC,
-                                          "getObjectCount",
-                                          Type.getMethodDescriptor(Type.INT_TYPE),
-                                          null, null);
+        MethodNode getOc = new MethodNode(
+                Opcodes.ACC_PUBLIC, "getObjectCount", Type.getMethodDescriptor(Type.INT_TYPE), null, null);
         classNode.methods.add(getOc);
         getOc.instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
         getOc.instructions.add(new InsnNode(Opcodes.IRETURN));
@@ -254,10 +245,8 @@ public class DynamicStorageGenerator {
      */
     private void addInitialize(ClassNodeTracker bc, int objectCount) {
         final ClassNode classNode = bc.getClassNode();
-        MethodNode initMeth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                          "initialize",
-                                          Type.getMethodDescriptor(Type.VOID_TYPE),
-                                          null, null);
+        MethodNode initMeth =
+                new MethodNode(Opcodes.ACC_PUBLIC, "initialize", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
         classNode.methods.add(initMeth);
         InsnList instructions = initMeth.instructions;
 
@@ -266,13 +255,15 @@ public class DynamicStorageGenerator {
             // if (objects == null)
             // 		objects = new Object[objectCount];
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
             lblEndIf = new LabelNode();
             instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblEndIf));
             instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
             instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, Type.getInternalName(Object.class)));
-            instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+            instructions.add(
+                    new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
         }
 
         if (lblEndIf != null) {
@@ -286,16 +277,18 @@ public class DynamicStorageGenerator {
      */
     private int declareFields(int[] types, ClassNodeTracker bc) {
         ClassNode classNode = bc.getClassNode();
-        classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, "objects", Type.getDescriptor(Object[].class), null, null));
+        classNode.fields.add(
+                new FieldNode(Opcodes.ACC_PRIVATE, "objects", Type.getDescriptor(Object[].class), null, null));
 
         int objectCount = 0;
         Class type;
         for (int i = 0; i < types.length; i++) {
             type = forType(types[i]);
-            if (type == Object.class)
+            if (type == Object.class) {
                 objectCount++;
-            else {
-                classNode.fields.add(new FieldNode(Opcodes.ACC_PRIVATE, getFieldName(i), Type.getDescriptor(type), null, null));
+            } else {
+                classNode.fields.add(
+                        new FieldNode(Opcodes.ACC_PRIVATE, getFieldName(i), Type.getDescriptor(type), null, null));
             }
         }
         return objectCount;
@@ -326,10 +319,12 @@ public class DynamicStorageGenerator {
         name = "set" + name;
 
         ClassNode classNode = bc.getClassNode();
-        MethodNode method = new MethodNode(Opcodes.ACC_PUBLIC,
-                                           name,
-                                           Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, Type.getType(type)),
-                                           null, null);
+        MethodNode method = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                name,
+                Type.getMethodDescriptor(Type.VOID_TYPE, Type.INT_TYPE, Type.getType(type)),
+                null,
+                null);
         classNode.methods.add(method);
         InsnList instructions = method.instructions;
 
@@ -339,7 +334,6 @@ public class DynamicStorageGenerator {
         LabelNode defLbl = new LabelNode();
         TableSwitchInsnNode switchNd = new TableSwitchInsnNode(0, types.length - 1, defLbl);
         instructions.add(switchNd);
-
 
         int objectCount = 0;
         for (int i = 0; i < types.length; i++) {
@@ -361,20 +355,23 @@ public class DynamicStorageGenerator {
                 // if (objects == null)
                 // 		objects = new Object[totalObjects];
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
 
                 LabelNode lblEndNonNull = new LabelNode();
                 instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblEndNonNull));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
                 instructions.add(AsmHelper.getLoadConstantInsn(totalObjects));
                 instructions.add(new TypeInsnNode(Opcodes.ANEWARRAY, Type.getInternalName(Object.class)));
-                instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.PUTFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
 
                 instructions.add(lblEndNonNull);
 
                 // objects[objectCount] = val;
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
                 instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param
                 instructions.add(new InsnNode(Opcodes.AASTORE));
@@ -383,12 +380,12 @@ public class DynamicStorageGenerator {
             } else {
                 // case i: fieldi = val;
                 instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(type), 2)); // 2nd param is primitive
-                instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, "field" + i, Type.getInternalName(type)));
+                instructions.add(
+                        new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, "field" + i, Type.getInternalName(type)));
             }
             // return
             instructions.add(new InsnNode(Opcodes.RETURN));
         }
-
 
         // default:
         instructions.add(defLbl);
@@ -400,8 +397,7 @@ public class DynamicStorageGenerator {
         if (handle == POLICY_SILENT) {
             defaultInsns = new InsnList();
             defaultInsns.add(new InsnNode(Opcodes.RETURN));
-        }
-        else {
+        } else {
             defaultInsns = AsmHelper.throwException(IllegalArgumentException.class);
         }
         return defaultInsns;
@@ -430,10 +426,8 @@ public class DynamicStorageGenerator {
         String name = "get" + (Object.class.equals(type) ? "Object" : StringUtil.capitalize(type.getName()));
 
         ClassNode classNode = bc.getClassNode();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         name,
-                                         Type.getMethodDescriptor(Type.getType(type), Type.INT_TYPE),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC, name, Type.getMethodDescriptor(Type.getType(type), Type.INT_TYPE), null, null);
         classNode.methods.add(meth);
         InsnList instructions = meth.instructions;
 
@@ -443,7 +437,6 @@ public class DynamicStorageGenerator {
         LabelNode defLbl = new LabelNode();
         TableSwitchInsnNode switchNd = new TableSwitchInsnNode(0, types.length - 1, defLbl);
         instructions.add(switchNd);
-
 
         int objectCount = 0;
         for (int i = 0; i < types.length; i++) {
@@ -465,7 +458,8 @@ public class DynamicStorageGenerator {
                 // 		return null;
                 // return objects[objectCount];
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
 
                 LabelNode lblEndNonNull = new LabelNode();
                 instructions.add(new JumpInsnNode(Opcodes.IFNONNULL, lblEndNonNull));
@@ -474,7 +468,8 @@ public class DynamicStorageGenerator {
 
                 instructions.add(lblEndNonNull);
                 instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
+                instructions.add(new FieldInsnNode(
+                        Opcodes.GETFIELD, classNode.name, "objects", Type.getDescriptor(Object[].class)));
                 instructions.add(AsmHelper.getLoadConstantInsn(objectCount));
                 instructions.add(new InsnNode(Opcodes.AALOAD));
                 instructions.add(new InsnNode(Opcodes.ARETURN));
@@ -482,7 +477,8 @@ public class DynamicStorageGenerator {
                 objectCount++;
             } else {
                 // case i: return fieldi;
-                instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "field" + i, Type.getInternalName(type)));
+                instructions.add(
+                        new FieldInsnNode(Opcodes.GETFIELD, classNode.name, "field" + i, Type.getInternalName(type)));
                 instructions.add(new InsnNode(AsmHelper.getReturnInsn(type)));
             }
         }
@@ -498,8 +494,7 @@ public class DynamicStorageGenerator {
             defaultInsns = new InsnList();
             defaultInsns.add(new InsnNode(Opcodes.ACONST_NULL));
             defaultInsns.add(new InsnNode(Opcodes.ARETURN));
-        }
-        else {
+        } else {
             defaultInsns = AsmHelper.throwException(IllegalArgumentException.class);
         }
         return defaultInsns;
@@ -528,29 +523,30 @@ public class DynamicStorageGenerator {
         // getter
         {
             String prefix = (type == boolean.class) ? "is" : "get";
-            MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                             prefix + name,
-                                             Type.getMethodDescriptor(Type.getType(type)),
-                                             null, null);
+            MethodNode meth = new MethodNode(
+                    Opcodes.ACC_PUBLIC, prefix + name, Type.getMethodDescriptor(Type.getType(type)), null, null);
             classNode.methods.add(meth);
             meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
-            meth.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, field.name, Type.getDescriptor(type)));
+            meth.instructions.add(
+                    new FieldInsnNode(Opcodes.GETFIELD, classNode.name, field.name, Type.getDescriptor(type)));
             meth.instructions.add(new InsnNode(AsmHelper.getReturnInsn(type)));
         }
 
         // setter
         {
-            MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                             "set" + name,
-                                             Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(type)),
-                                             null, null);
+            MethodNode meth = new MethodNode(
+                    Opcodes.ACC_PUBLIC,
+                    "set" + name,
+                    Type.getMethodDescriptor(Type.VOID_TYPE, Type.getType(type)),
+                    null,
+                    null);
             classNode.methods.add(meth);
 
             meth.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
             meth.instructions.add(new VarInsnNode(AsmHelper.getLoadInsn(type), 1)); // value parameter
-            meth.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, field.name, Type.getDescriptor(type)));
+            meth.instructions.add(
+                    new FieldInsnNode(Opcodes.PUTFIELD, classNode.name, field.name, Type.getDescriptor(type)));
             meth.instructions.add(new InsnNode(Opcodes.RETURN));
-
         }
         return field;
     }
@@ -559,8 +555,9 @@ public class DynamicStorageGenerator {
      * Return true if the given field type and storage type are compatible.
      */
     protected boolean isCompatible(int fieldType, int storageType) {
-        if (storageType == JavaTypes.OBJECT)
+        if (storageType == JavaTypes.OBJECT) {
             return fieldType >= JavaTypes.OBJECT;
+        }
         return fieldType == storageType;
     }
 

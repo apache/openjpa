@@ -46,15 +46,15 @@ public class PropAccessFieldStratsEntity {
     @Access(AccessType.FIELD)
     private String name;
 
-    @ManyToOne(cascade=CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL)
     @Access(AccessType.FIELD)
     private PropAccess m2one;
 
-    @OneToMany(cascade=CascadeType.ALL)
+    @OneToMany(cascade = CascadeType.ALL)
     @Access(AccessType.FIELD)
     private Collection<FieldAccess> one2m;
 
-    @OneToOne(cascade=CascadeType.ALL)
+    @OneToOne(cascade = CascadeType.ALL)
     @Access(AccessType.FIELD)
     private PropAccess one2one;
 
@@ -70,7 +70,7 @@ public class PropAccessFieldStratsEntity {
     @Access(AccessType.FIELD)
     private int ver;
 
-    @ManyToMany(cascade=CascadeType.ALL)
+    @ManyToMany(cascade = CascadeType.ALL)
     @Access(AccessType.FIELD)
     private Collection<PropAccess> m2m;
 

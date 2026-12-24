@@ -43,9 +43,11 @@ class TestXmlSequenceGeneratorDefaultName extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/sequence/default-sequence-name-orm.xml",
-            XmlSeqGenEntity.class, CLEAR_TABLES);
+        setUp(
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/sequence/default-sequence-name-orm.xml",
+                XmlSeqGenEntity.class,
+                CLEAR_TABLES);
     }
 
     @Test
@@ -55,8 +57,9 @@ class TestXmlSequenceGeneratorDefaultName extends SingleEMFTestCase {
         repos.getMetaData(XmlSeqGenEntity.class, null, true);
         SequenceMetaData meta = repos.getSequenceMetaData(XmlSeqGenEntity.GENERATOR, null, true);
         assertNotNull(meta);
-        assertTrue(XmlSeqGenEntity.GENERATOR.equalsIgnoreCase(meta.getSequence()),
-            "unexpected sequence name " + meta.getSequence());
+        assertTrue(
+                XmlSeqGenEntity.GENERATOR.equalsIgnoreCase(meta.getSequence()),
+                "unexpected sequence name " + meta.getSequence());
         assertTrue(meta.isDefaultSequence());
     }
 

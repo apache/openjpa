@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.util.List;
 
@@ -29,30 +28,29 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "Site")
-public class Site  extends Party implements java.io.Serializable {
+public class Site extends Party implements java.io.Serializable {
 
     private static final long serialVersionUID = 1L;
 
     private String SiteName;
     private String SiteDescription;
 
-    @OneToMany(mappedBy="site",  cascade=CascadeType.ALL, fetch=FetchType.LAZY,
-            targetEntity=Store.class)
-     private List<Store> stores;
-
+    @OneToMany(mappedBy = "site", cascade = CascadeType.ALL, fetch = FetchType.LAZY, targetEntity = Store.class)
+    private List<Store> stores;
 
     public List<Store> getStores() {
         return stores;
     }
 
-    public void setStores(List<Store> storeList){
+    public void setStores(List<Store> storeList) {
         this.stores = storeList;
     }
+
     public void setSiteName(String s) {
         this.SiteName = s;
     }
 
-    public String getSiteName(){
+    public String getSiteName() {
         return this.SiteName;
     }
 

@@ -31,35 +31,34 @@ import org.apache.openjpa.persistence.FetchGroup;
 import org.apache.openjpa.persistence.FetchGroups;
 
 @Entity
-@Table(name="EntityA_detach")
+@Table(name = "EntityA_detach")
 @FetchGroups({
-    @FetchGroup(name = "loadD", attributes = {
-    @FetchAttribute(name = "entityD", recursionDepth = 0)
-        })
-        })
+    @FetchGroup(
+            name = "loadD",
+            attributes = {@FetchAttribute(name = "entityD", recursionDepth = 0)})
+})
 public class EntityA {
     @Id
     private long id;
 
     private String name;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String description;
 
-    @OneToOne(cascade=(CascadeType.ALL))
+    @OneToOne(cascade = (CascadeType.ALL))
     EntityB entityB;
 
-    @OneToOne(cascade=(CascadeType.PERSIST))
+    @OneToOne(cascade = (CascadeType.PERSIST))
     EntityC entityC;
 
-    @OneToOne(cascade=(CascadeType.ALL), fetch=FetchType.LAZY)
+    @OneToOne(cascade = (CascadeType.ALL), fetch = FetchType.LAZY)
     EntityD entityD;
 
-    @OneToOne(cascade=(CascadeType.PERSIST), fetch=FetchType.LAZY)
+    @OneToOne(cascade = (CascadeType.PERSIST), fetch = FetchType.LAZY)
     EntityE entityE;
 
-    public EntityA() {
-    }
+    public EntityA() {}
 
     public EntityA(long id, String name, String description) {
         this.id = id;
@@ -152,5 +151,4 @@ public class EntityA {
     public void setEntityE(EntityE entityE) {
         this.entityE = entityE;
     }
-
 }

@@ -63,7 +63,7 @@ public class Employee implements Externalizable {
     }
 
     @ManyToOne
-    @JoinColumn(name="FK_DEPT")
+    @JoinColumn(name = "FK_DEPT")
     public Department getDepartment() {
         return department;
     }
@@ -75,14 +75,13 @@ public class Employee implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + "] first=" + getFirstName()
-            + ", last=" + getLastName();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + "] first=" + getFirstName()
+                + ", last=" + getLastName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         firstName = (String) in.readObject();
         lastName = (String) in.readObject();

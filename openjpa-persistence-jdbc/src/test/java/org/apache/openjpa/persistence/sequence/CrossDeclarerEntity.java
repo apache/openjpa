@@ -29,8 +29,11 @@ import jakarta.persistence.Table;
  */
 @Entity(name = CrossDeclarerEntity.ENTITY)
 @Table(name = "OJPA3149_CROSS_DECL")
-@SequenceGenerator(name = CrossTargetEntity.ENTITY, sequenceName = "OJPA3149_CROSS_SEQ",
-    initialValue = CrossTargetEntity.INITIAL, allocationSize = 1)
+@SequenceGenerator(
+        name = CrossTargetEntity.ENTITY,
+        sequenceName = "OJPA3149_CROSS_SEQ",
+        initialValue = CrossTargetEntity.INITIAL,
+        allocationSize = 1)
 public class CrossDeclarerEntity {
 
     public static final String ENTITY = "OJPA3149CrossDecl";

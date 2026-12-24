@@ -63,6 +63,5 @@ class TestLiteralInSQL extends SQLListenerTestCase {
         DBDictionary dict = getDBDictionary();
         String val = BooleanRepresentationFactory.BOOLEAN.equals(dict.getBooleanRepresentation()) ? "true" : "1";
         assertContainsSQL("booleanField = " + val);
-
     }
 }

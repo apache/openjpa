@@ -32,8 +32,7 @@ import org.apache.openjpa.util.RuntimeExceptionTranslator;
  *
  * @author Abe White
  */
-public class DelegatingSeq
-    implements Seq {
+public class DelegatingSeq implements Seq {
 
     private final Seq _seq;
     private final DelegatingSeq _del;
@@ -51,10 +50,11 @@ public class DelegatingSeq
      */
     public DelegatingSeq(Seq seq, RuntimeExceptionTranslator trans) {
         _seq = seq;
-        if (seq instanceof DelegatingSeq)
+        if (seq instanceof DelegatingSeq) {
             _del = (DelegatingSeq) seq;
-        else
+        } else {
             _del = null;
+        }
         _trans = trans;
     }
 
@@ -79,10 +79,12 @@ public class DelegatingSeq
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if (other instanceof DelegatingSeq)
+        }
+        if (other instanceof DelegatingSeq) {
             other = ((DelegatingSeq) other).getInnermostDelegate();
+        }
         return getInnermostDelegate().equals(other);
     }
 
@@ -135,6 +137,6 @@ public class DelegatingSeq
             _seq.close();
         } catch (RuntimeException re) {
             throw translate(re);
-		}
-	}
+        }
+    }
 }

@@ -63,9 +63,8 @@ public class MixedMappedSuper {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MixedMappedSuper) {
-            MixedMappedSuper ps = (MixedMappedSuper)obj;
-            return getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            MixedMappedSuper ps = (MixedMappedSuper) obj;
+            return getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

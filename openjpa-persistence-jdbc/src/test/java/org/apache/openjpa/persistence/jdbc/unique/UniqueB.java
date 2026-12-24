@@ -28,20 +28,24 @@ import jakarta.persistence.TableGenerator;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="UNIQUE_B",
-	   uniqueConstraints={@UniqueConstraint(columnNames={"f1","f2"})})
+@Table(
+        name = "UNIQUE_B",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"f1", "f2"})})
 public class UniqueB {
-	@Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="testGenerator")
-	@TableGenerator(name="testGenerator", table="UNIQUE_GENERATOR",
-			pkColumnName="GEN1", valueColumnName="GEN2",
-            uniqueConstraints={@UniqueConstraint(columnNames={"GEN1","GEN2"})})
-	private int bid;
+    @Id
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "testGenerator")
+    @TableGenerator(
+            name = "testGenerator",
+            table = "UNIQUE_GENERATOR",
+            pkColumnName = "GEN1",
+            valueColumnName = "GEN2",
+            uniqueConstraints = {@UniqueConstraint(columnNames = {"GEN1", "GEN2"})})
+    private int bid;
 
-	// Same named field in UniqueA also is defined as unique
-	@Column(unique=true, nullable=false)
-	private int f1;
+    // Same named field in UniqueA also is defined as unique
+    @Column(unique = true, nullable = false)
+    private int f1;
 
-	@Column(nullable=false)
-	private int f2;
+    @Column(nullable = false)
+    private int f2;
 }

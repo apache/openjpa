@@ -37,8 +37,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestEnumerated
-    extends SingleEMFTestCase {
+class TestEnumerated extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -47,9 +46,8 @@ class TestEnumerated
 
     @Test
     void mapping() {
-        ClassMapping cls = (ClassMapping) emf.getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(AnnoTest1.class,
-            null, true);
+        ClassMapping cls = (ClassMapping)
+                emf.getConfiguration().getMetaDataRepositoryInstance().getMetaData(AnnoTest1.class, null, true);
         FieldMapping fm = cls.getDeclaredFieldMapping("enumeration");
         assertNotNull(fm);
         assertEquals(FieldMetaData.MANAGE_PERSISTENT, fm.getManagement());
@@ -84,10 +82,8 @@ class TestEnumerated
         em = emf.createEntityManager();
         pc = em.find(AnnoTest1.class, 1L);
         assertEquals(InheritanceType.TABLE_PER_CLASS, pc.getEnumeration());
-        assertEquals(InheritanceType.TABLE_PER_CLASS,
-            pc.getOrdinalEnumeration());
-        assertEquals(InheritanceType.JOINED,
-            pc.getStringEnumeration());
+        assertEquals(InheritanceType.TABLE_PER_CLASS, pc.getOrdinalEnumeration());
+        assertEquals(InheritanceType.JOINED, pc.getStringEnumeration());
         em.getTransaction().begin();
         pc.setEnumeration(InheritanceType.JOINED);
         pc.setOrdinalEnumeration(InheritanceType.JOINED);
@@ -99,8 +95,7 @@ class TestEnumerated
         pc = em.find(AnnoTest1.class, 1L);
         assertEquals(InheritanceType.JOINED, pc.getEnumeration());
         assertEquals(InheritanceType.JOINED, pc.getOrdinalEnumeration());
-        assertEquals(InheritanceType.TABLE_PER_CLASS,
-            pc.getStringEnumeration());
+        assertEquals(InheritanceType.TABLE_PER_CLASS, pc.getStringEnumeration());
         em.close();
     }
 }

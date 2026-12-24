@@ -31,12 +31,14 @@ class PrimitiveWrapperArrays {
      * Convert the given primitive array to a wrapper array if needed.
      */
     public static Object toObjectValue(ValueMapping vm, char[] array) {
-        if (array == null)
+        if (array == null) {
             return null;
+        }
         if (vm.getType().getComponentType() == Character.class) {
             Character[] objectArray = new Character[array.length];
-            for (int i = 0; i < array.length; i++)
+            for (int i = 0; i < array.length; i++) {
                 objectArray[i] = array[i];
+            }
             return objectArray;
         }
         return array;
@@ -49,8 +51,9 @@ class PrimitiveWrapperArrays {
         if (ob instanceof Character[]) {
             Character[] charOb = (Character[]) ob;
             char[] chars = new char[charOb.length];
-            for (int i = 0; i < charOb.length; i++)
+            for (int i = 0; i < charOb.length; i++) {
                 chars[i] = charOb[i] == null ? 0 : charOb[i];
+            }
             return chars;
         }
         return (char[]) ob;
@@ -60,12 +63,14 @@ class PrimitiveWrapperArrays {
      * Convert the given primitive array to a wrapper array if needed.
      */
     public static Object toObjectValue(ValueMapping vm, byte[] array) {
-        if (array == null)
+        if (array == null) {
             return null;
+        }
         if (vm.getType().getComponentType() == Byte.class) {
             Byte[] objectArray = new Byte[array.length];
-            for (int i = 0; i < array.length; i++)
+            for (int i = 0; i < array.length; i++) {
                 objectArray[i] = array[i];
+            }
             return objectArray;
         }
         return array;
@@ -78,11 +83,11 @@ class PrimitiveWrapperArrays {
         if (ob instanceof Byte[]) {
             Byte[] byteOb = (Byte[]) ob;
             byte[] bytes = new byte[byteOb.length];
-            for (int i = 0; i < byteOb.length; i++)
+            for (int i = 0; i < byteOb.length; i++) {
                 bytes[i] = byteOb[i] == null ? 0 : byteOb[i];
+            }
             return bytes;
         }
         return (byte[]) ob;
     }
 }
-

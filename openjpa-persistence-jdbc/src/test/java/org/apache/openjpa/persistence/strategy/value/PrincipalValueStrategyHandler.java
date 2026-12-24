@@ -44,14 +44,13 @@ public class PrincipalValueStrategyHandler extends AbstractValueHandler {
     }
 
     @Override
-    public Column[] map(ValueMapping arg0, String name, ColumnIO arg2,
-                        boolean arg3) {
+    public Column[] map(ValueMapping arg0, String name, ColumnIO arg2, boolean arg3) {
 
         Column col = new Column();
         col.setName(name);
         col.setJavaType(JavaTypes.STRING);
 
-        return new Column[]{col};
+        return new Column[] {col};
     }
 
     @Override
@@ -73,9 +72,8 @@ public class PrincipalValueStrategyHandler extends AbstractValueHandler {
         return new TestPrincipal((String) val);
     }
 
-
     public static class TestPrincipal implements Principal, Serializable {
-        
+
         private static final long serialVersionUID = 1L;
         private final String name;
 

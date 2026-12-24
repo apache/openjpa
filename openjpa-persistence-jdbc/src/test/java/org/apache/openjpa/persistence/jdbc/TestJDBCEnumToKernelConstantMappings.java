@@ -31,140 +31,83 @@ class TestJDBCEnumToKernelConstantMappings {
 
     @Test
     void eagerFetchModes() {
-        assertEquals(EagerFetchModes.EAGER_NONE,
-            FetchMode.NONE.toKernelConstant());
-        assertEquals(FetchMode.NONE,
-            FetchMode.fromKernelConstant(
-                EagerFetchModes.EAGER_NONE));
-        assertEquals(FetchMode.NONE.toKernelConstant(),
-            FetchMode.NONE.ordinal());
+        assertEquals(EagerFetchModes.EAGER_NONE, FetchMode.NONE.toKernelConstant());
+        assertEquals(FetchMode.NONE, FetchMode.fromKernelConstant(EagerFetchModes.EAGER_NONE));
+        assertEquals(FetchMode.NONE.toKernelConstant(), FetchMode.NONE.ordinal());
 
-        assertEquals(EagerFetchModes.EAGER_JOIN,
-            FetchMode.JOIN.toKernelConstant());
-        assertEquals(FetchMode.JOIN,
-            FetchMode.fromKernelConstant(
-                EagerFetchModes.EAGER_JOIN));
-        assertEquals(FetchMode.JOIN.toKernelConstant(),
-            FetchMode.JOIN.ordinal());
+        assertEquals(EagerFetchModes.EAGER_JOIN, FetchMode.JOIN.toKernelConstant());
+        assertEquals(FetchMode.JOIN, FetchMode.fromKernelConstant(EagerFetchModes.EAGER_JOIN));
+        assertEquals(FetchMode.JOIN.toKernelConstant(), FetchMode.JOIN.ordinal());
 
-        assertEquals(EagerFetchModes.EAGER_PARALLEL,
-            FetchMode.PARALLEL.toKernelConstant());
-        assertEquals(FetchMode.PARALLEL,
-            FetchMode.fromKernelConstant(
-                EagerFetchModes.EAGER_PARALLEL));
-        assertEquals(FetchMode.PARALLEL.toKernelConstant(),
-            FetchMode.PARALLEL.ordinal());
+        assertEquals(EagerFetchModes.EAGER_PARALLEL, FetchMode.PARALLEL.toKernelConstant());
+        assertEquals(FetchMode.PARALLEL, FetchMode.fromKernelConstant(EagerFetchModes.EAGER_PARALLEL));
+        assertEquals(FetchMode.PARALLEL.toKernelConstant(), FetchMode.PARALLEL.ordinal());
 
-        assertEquals(getConstantCount(EagerFetchModes.class),
-            FetchMode.values().length);
+        assertEquals(getConstantCount(EagerFetchModes.class), FetchMode.values().length);
     }
 
     @Test
     void lrsSizeType() {
-        assertEquals(LRSSizes.SIZE_UNKNOWN,
-            LRSSizeAlgorithm.UNKNOWN.toKernelConstant());
-        assertEquals(LRSSizeAlgorithm.UNKNOWN,
-            LRSSizeAlgorithm.fromKernelConstant(
-                LRSSizes.SIZE_UNKNOWN));
-        assertEquals(LRSSizeAlgorithm.UNKNOWN.toKernelConstant(),
-            LRSSizeAlgorithm.UNKNOWN.ordinal());
+        assertEquals(LRSSizes.SIZE_UNKNOWN, LRSSizeAlgorithm.UNKNOWN.toKernelConstant());
+        assertEquals(LRSSizeAlgorithm.UNKNOWN, LRSSizeAlgorithm.fromKernelConstant(LRSSizes.SIZE_UNKNOWN));
+        assertEquals(LRSSizeAlgorithm.UNKNOWN.toKernelConstant(), LRSSizeAlgorithm.UNKNOWN.ordinal());
 
-        assertEquals(LRSSizes.SIZE_LAST,
-            LRSSizeAlgorithm.LAST.toKernelConstant());
-        assertEquals(LRSSizeAlgorithm.LAST,
-            LRSSizeAlgorithm.fromKernelConstant(
-                LRSSizes.SIZE_LAST));
-        assertEquals(LRSSizeAlgorithm.LAST.toKernelConstant(),
-            LRSSizeAlgorithm.LAST.ordinal());
+        assertEquals(LRSSizes.SIZE_LAST, LRSSizeAlgorithm.LAST.toKernelConstant());
+        assertEquals(LRSSizeAlgorithm.LAST, LRSSizeAlgorithm.fromKernelConstant(LRSSizes.SIZE_LAST));
+        assertEquals(LRSSizeAlgorithm.LAST.toKernelConstant(), LRSSizeAlgorithm.LAST.ordinal());
 
-        assertEquals(LRSSizes.SIZE_QUERY,
-            LRSSizeAlgorithm.QUERY.toKernelConstant());
-        assertEquals(LRSSizeAlgorithm.QUERY,
-            LRSSizeAlgorithm.fromKernelConstant(
-                LRSSizes.SIZE_QUERY));
-        assertEquals(LRSSizeAlgorithm.QUERY.toKernelConstant(),
-            LRSSizeAlgorithm.QUERY.ordinal());
+        assertEquals(LRSSizes.SIZE_QUERY, LRSSizeAlgorithm.QUERY.toKernelConstant());
+        assertEquals(LRSSizeAlgorithm.QUERY, LRSSizeAlgorithm.fromKernelConstant(LRSSizes.SIZE_QUERY));
+        assertEquals(LRSSizeAlgorithm.QUERY.toKernelConstant(), LRSSizeAlgorithm.QUERY.ordinal());
 
-        assertEquals(getConstantCount(LRSSizes.class),
-            LRSSizeAlgorithm.values().length);
+        assertEquals(getConstantCount(LRSSizes.class), LRSSizeAlgorithm.values().length);
     }
 
     @Test
     void joinSyntaxType() {
-        assertEquals(JoinSyntaxes.SYNTAX_SQL92,
-            JoinSyntax.SQL92.toKernelConstant());
-        assertEquals(JoinSyntax.SQL92,
-            JoinSyntax.fromKernelConstant(
-                JoinSyntaxes.SYNTAX_SQL92));
-        assertEquals(JoinSyntax.SQL92.toKernelConstant(),
-            JoinSyntax.SQL92.ordinal());
+        assertEquals(JoinSyntaxes.SYNTAX_SQL92, JoinSyntax.SQL92.toKernelConstant());
+        assertEquals(JoinSyntax.SQL92, JoinSyntax.fromKernelConstant(JoinSyntaxes.SYNTAX_SQL92));
+        assertEquals(JoinSyntax.SQL92.toKernelConstant(), JoinSyntax.SQL92.ordinal());
 
-        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL,
-            JoinSyntax.TRADITIONAL.toKernelConstant());
-        assertEquals(JoinSyntax.TRADITIONAL,
-            JoinSyntax.fromKernelConstant(
-                JoinSyntaxes.SYNTAX_TRADITIONAL));
-        assertEquals(JoinSyntax.TRADITIONAL.toKernelConstant(),
-            JoinSyntax.TRADITIONAL.ordinal());
+        assertEquals(JoinSyntaxes.SYNTAX_TRADITIONAL, JoinSyntax.TRADITIONAL.toKernelConstant());
+        assertEquals(JoinSyntax.TRADITIONAL, JoinSyntax.fromKernelConstant(JoinSyntaxes.SYNTAX_TRADITIONAL));
+        assertEquals(JoinSyntax.TRADITIONAL.toKernelConstant(), JoinSyntax.TRADITIONAL.ordinal());
 
-        assertEquals(JoinSyntaxes.SYNTAX_DATABASE,
-            JoinSyntax.DATABASE.toKernelConstant());
-        assertEquals(JoinSyntax.DATABASE,
-            JoinSyntax.fromKernelConstant(
-                JoinSyntaxes.SYNTAX_DATABASE));
-        assertEquals(JoinSyntax.DATABASE.toKernelConstant(),
-            JoinSyntax.DATABASE.ordinal());
+        assertEquals(JoinSyntaxes.SYNTAX_DATABASE, JoinSyntax.DATABASE.toKernelConstant());
+        assertEquals(JoinSyntax.DATABASE, JoinSyntax.fromKernelConstant(JoinSyntaxes.SYNTAX_DATABASE));
+        assertEquals(JoinSyntax.DATABASE.toKernelConstant(), JoinSyntax.DATABASE.ordinal());
 
-        assertEquals(getConstantCount(JoinSyntaxes.class),
-            JoinSyntax.values().length);
+        assertEquals(getConstantCount(JoinSyntaxes.class), JoinSyntax.values().length);
     }
 
     @Test
     void resultSetType() {
-        assertEquals(ResultSet.TYPE_FORWARD_ONLY,
-            ResultSetType.FORWARD_ONLY.toKernelConstant());
-        assertEquals(ResultSetType.FORWARD_ONLY,
-            ResultSetType.fromKernelConstant(
-                ResultSet.TYPE_FORWARD_ONLY));
+        assertEquals(ResultSet.TYPE_FORWARD_ONLY, ResultSetType.FORWARD_ONLY.toKernelConstant());
+        assertEquals(ResultSetType.FORWARD_ONLY, ResultSetType.fromKernelConstant(ResultSet.TYPE_FORWARD_ONLY));
 
-        assertEquals(ResultSet.TYPE_SCROLL_INSENSITIVE,
-            ResultSetType.SCROLL_INSENSITIVE.toKernelConstant());
-        assertEquals(ResultSetType.SCROLL_INSENSITIVE,
-            ResultSetType.fromKernelConstant(
-                ResultSet.TYPE_SCROLL_INSENSITIVE));
+        assertEquals(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSetType.SCROLL_INSENSITIVE.toKernelConstant());
+        assertEquals(
+                ResultSetType.SCROLL_INSENSITIVE, ResultSetType.fromKernelConstant(ResultSet.TYPE_SCROLL_INSENSITIVE));
 
-        assertEquals(ResultSet.TYPE_SCROLL_SENSITIVE,
-            ResultSetType.SCROLL_SENSITIVE.toKernelConstant());
-        assertEquals(ResultSetType.SCROLL_SENSITIVE,
-            ResultSetType.fromKernelConstant(
-                ResultSet.TYPE_SCROLL_SENSITIVE));
+        assertEquals(ResultSet.TYPE_SCROLL_SENSITIVE, ResultSetType.SCROLL_SENSITIVE.toKernelConstant());
+        assertEquals(ResultSetType.SCROLL_SENSITIVE, ResultSetType.fromKernelConstant(ResultSet.TYPE_SCROLL_SENSITIVE));
 
         assertEquals(3, ResultSetType.values().length);
     }
 
     @Test
     void fetchDirection() {
-        assertEquals(ResultSet.FETCH_FORWARD,
-            FetchDirection.FORWARD.toKernelConstant());
-        assertEquals(FetchDirection.FORWARD,
-            FetchDirection.fromKernelConstant(
-                ResultSet.FETCH_FORWARD));
+        assertEquals(ResultSet.FETCH_FORWARD, FetchDirection.FORWARD.toKernelConstant());
+        assertEquals(FetchDirection.FORWARD, FetchDirection.fromKernelConstant(ResultSet.FETCH_FORWARD));
 
-        assertEquals(ResultSet.FETCH_REVERSE,
-            FetchDirection.REVERSE.toKernelConstant());
-        assertEquals(FetchDirection.REVERSE,
-            FetchDirection.fromKernelConstant(
-                ResultSet.FETCH_REVERSE));
+        assertEquals(ResultSet.FETCH_REVERSE, FetchDirection.REVERSE.toKernelConstant());
+        assertEquals(FetchDirection.REVERSE, FetchDirection.fromKernelConstant(ResultSet.FETCH_REVERSE));
 
-        assertEquals(ResultSet.FETCH_UNKNOWN,
-            FetchDirection.UNKNOWN.toKernelConstant());
-        assertEquals(FetchDirection.UNKNOWN,
-            FetchDirection.fromKernelConstant(
-                ResultSet.FETCH_UNKNOWN));
+        assertEquals(ResultSet.FETCH_UNKNOWN, FetchDirection.UNKNOWN.toKernelConstant());
+        assertEquals(FetchDirection.UNKNOWN, FetchDirection.fromKernelConstant(ResultSet.FETCH_UNKNOWN));
 
         assertEquals(3, FetchDirection.values().length);
     }
-
 
     private int getConstantCount(Class cls) {
         return cls.getDeclaredFields().length;

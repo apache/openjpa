@@ -78,40 +78,60 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
 
     @Test
     void bigDecimalAndDouble() {
-        assertArithmetic(Double.valueOf(3.5), "n.decA + n.doubleA",
-            r -> cb.sum(r.<BigDecimal> get("decA"), r.<Double> get("doubleA")));
-        assertArithmetic(Double.valueOf(3.0), "n.doubleA * n.decA",
-            r -> cb.prod(r.<Double> get("doubleA"), r.<BigDecimal> get("decA")));
-        assertArithmetic(Double.valueOf(0.5), "n.decA - n.doubleA",
-            r -> cb.diff(r.<BigDecimal> get("decA"), r.<Double> get("doubleA")));
-        assertArithmetic(Double.valueOf(0.75), "n.doubleA / n.decA",
-            r -> cb.quot(r.<Double> get("doubleA"), r.<BigDecimal> get("decA")));
+        assertArithmetic(
+                Double.valueOf(3.5),
+                "n.decA + n.doubleA",
+                r -> cb.sum(r.<BigDecimal>get("decA"), r.<Double>get("doubleA")));
+        assertArithmetic(
+                Double.valueOf(3.0),
+                "n.doubleA * n.decA",
+                r -> cb.prod(r.<Double>get("doubleA"), r.<BigDecimal>get("decA")));
+        assertArithmetic(
+                Double.valueOf(0.5),
+                "n.decA - n.doubleA",
+                r -> cb.diff(r.<BigDecimal>get("decA"), r.<Double>get("doubleA")));
+        assertArithmetic(
+                Double.valueOf(0.75),
+                "n.doubleA / n.decA",
+                r -> cb.quot(r.<Double>get("doubleA"), r.<BigDecimal>get("decA")));
     }
 
     @Test
     void bigDecimalAndFloat() {
-        assertArithmetic(Float.valueOf(2.5f), "n.decA + n.floatA",
-            r -> cb.sum(r.<BigDecimal> get("decA"), r.<Float> get("floatA")));
-        assertArithmetic(Float.valueOf(1.0f), "n.floatA * n.decA",
-            r -> cb.prod(r.<Float> get("floatA"), r.<BigDecimal> get("decA")));
+        assertArithmetic(
+                Float.valueOf(2.5f),
+                "n.decA + n.floatA",
+                r -> cb.sum(r.<BigDecimal>get("decA"), r.<Float>get("floatA")));
+        assertArithmetic(
+                Float.valueOf(1.0f),
+                "n.floatA * n.decA",
+                r -> cb.prod(r.<Float>get("floatA"), r.<BigDecimal>get("decA")));
     }
 
     @Test
     void bigIntegerAndFloatingPoint() {
-        assertArithmetic(Double.valueOf(4.5), "n.bigIntA * n.doubleA",
-            r -> cb.prod(r.<BigInteger> get("bigIntA"), r.<Double> get("doubleA")));
-        assertArithmetic(Float.valueOf(3.5f), "n.floatA + n.bigIntA",
-            r -> cb.sum(r.<Float> get("floatA"), r.<BigInteger> get("bigIntA")));
+        assertArithmetic(
+                Double.valueOf(4.5),
+                "n.bigIntA * n.doubleA",
+                r -> cb.prod(r.<BigInteger>get("bigIntA"), r.<Double>get("doubleA")));
+        assertArithmetic(
+                Float.valueOf(3.5f),
+                "n.floatA + n.bigIntA",
+                r -> cb.sum(r.<Float>get("floatA"), r.<BigInteger>get("bigIntA")));
     }
 
     @Test
     void bigDecimalAndIntegralOperands() {
-        assertArithmetic(new BigDecimal("9"), "n.decA + n.intA",
-            r -> cb.sum(r.<BigDecimal> get("decA"), r.<Integer> get("intA")));
-        assertArithmetic(new BigDecimal("20"), "n.longA * n.decA",
-            r -> cb.prod(r.<Long> get("longA"), r.<BigDecimal> get("decA")));
-        assertArithmetic(new BigDecimal("5"), "n.decA + n.bigIntA",
-            r -> cb.sum(r.<BigDecimal> get("decA"), r.<BigInteger> get("bigIntA")));
+        assertArithmetic(
+                new BigDecimal("9"), "n.decA + n.intA", r -> cb.sum(r.<BigDecimal>get("decA"), r.<Integer>get("intA")));
+        assertArithmetic(
+                new BigDecimal("20"),
+                "n.longA * n.decA",
+                r -> cb.prod(r.<Long>get("longA"), r.<BigDecimal>get("decA")));
+        assertArithmetic(
+                new BigDecimal("5"),
+                "n.decA + n.bigIntA",
+                r -> cb.sum(r.<BigDecimal>get("decA"), r.<BigInteger>get("bigIntA")));
     }
 
     /**
@@ -121,14 +141,14 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
      */
     @Test
     void decimalLiteral() {
-        assertArithmetic(new BigDecimal("3.0"), "n.decA * 1.5",
-            r -> cb.prod(r.<BigDecimal> get("decA"), new BigDecimal("1.5")));
-        assertArithmetic(new BigDecimal("10.5"), "n.intA * 1.5BD",
-            r -> cb.prod(r.<Integer> get("intA"), new BigDecimal("1.5")));
-        assertArithmetic(Float.valueOf(0.75f), "n.floatA * 1.5BD",
-            r -> cb.prod(r.<Float> get("floatA"), new BigDecimal("1.5")));
-        assertArithmetic(Double.valueOf(4.0), "2.5BD + n.doubleA",
-            r -> cb.sum(new BigDecimal("2.5"), r.<Double> get("doubleA")));
+        assertArithmetic(
+                new BigDecimal("3.0"), "n.decA * 1.5", r -> cb.prod(r.<BigDecimal>get("decA"), new BigDecimal("1.5")));
+        assertArithmetic(
+                new BigDecimal("10.5"), "n.intA * 1.5BD", r -> cb.prod(r.<Integer>get("intA"), new BigDecimal("1.5")));
+        assertArithmetic(
+                Float.valueOf(0.75f), "n.floatA * 1.5BD", r -> cb.prod(r.<Float>get("floatA"), new BigDecimal("1.5")));
+        assertArithmetic(
+                Double.valueOf(4.0), "2.5BD + n.doubleA", r -> cb.sum(new BigDecimal("2.5"), r.<Double>get("doubleA")));
     }
 
     /**
@@ -137,7 +157,7 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
     @Test
     void comparison() {
         String jpql = "SELECT n.id FROM NumericOperands n WHERE n.decA > n.doubleA "
-            + "AND n.decA + n.doubleA = 3.5 AND n.floatA * 1.5 < n.decA";
+                + "AND n.decA + n.doubleA = 3.5 AND n.floatA * 1.5 < n.decA";
         assertEquals(List.of(1L), em.createQuery(jpql).getResultList());
         assertEquals(List.of(1L), inMemory(em.createQuery(jpql)).getResultList());
     }
@@ -147,8 +167,8 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
      * have the expected value and Java type, evaluated by the database and
      * evaluated in memory.
      */
-    private void assertArithmetic(Number expected, String jpql,
-        Function<Root<NumericOperands>, Expression<?>> criteria) {
+    private void assertArithmetic(
+            Number expected, String jpql, Function<Root<NumericOperands>, Expression<?>> criteria) {
         Query q = em.createQuery("SELECT " + jpql + " FROM NumericOperands n");
         assertValue("JPQL " + jpql, expected, q.getSingleResult());
         q = em.createQuery("SELECT " + jpql + " FROM NumericOperands n");
@@ -160,16 +180,17 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
         c.select(e);
         assertEquals(expected.getClass(), Filters.wrap(e.getJavaType()), "criteria type " + jpql);
         assertValue("criteria " + jpql, expected, em.createQuery(c).getSingleResult());
-        assertValue("criteria in memory " + jpql, expected,
-            inMemory(em.createQuery(c)).getSingleResult());
+        assertValue(
+                "criteria in memory " + jpql,
+                expected,
+                inMemory(em.createQuery(c)).getSingleResult());
     }
 
     private static void assertValue(String message, Number expected, Object actual) {
         assertNotNull(actual, message);
         assertEquals(expected.getClass(), actual.getClass(), message + " = " + actual);
         if (expected instanceof BigDecimal) {
-            assertEquals(0, ((BigDecimal) expected).compareTo((BigDecimal) actual),
-                message + " = " + actual);
+            assertEquals(0, ((BigDecimal) expected).compareTo((BigDecimal) actual), message + " = " + actual);
         } else {
             assertEquals(expected, actual, message);
         }
@@ -181,7 +202,7 @@ class TestArithmeticPromotionOrder extends SingleEMFTestCase {
     private Query inMemory(Query q) {
         List<?> candidates = em.createQuery("SELECT n FROM NumericOperands n").getResultList();
         ((QueryImpl) ((org.apache.openjpa.persistence.QueryImpl<?>) q).getDelegate())
-            .setCandidateCollection(candidates);
+                .setCandidateCollection(candidates);
         return q;
     }
 }

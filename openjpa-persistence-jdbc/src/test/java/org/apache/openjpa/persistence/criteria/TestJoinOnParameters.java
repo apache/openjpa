@@ -30,6 +30,7 @@ import jakarta.persistence.criteria.ParameterExpression;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.SetJoin;
 import jakarta.persistence.criteria.Subquery;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -109,8 +110,11 @@ class TestJoinOnParameters extends CriteriaTest {
         cq.select(c.get("name"));
 
         assertEquals(Set.of(city), cq.getParameters());
-        assertEquals(List.of("Alice"), em.createQuery(cq).setParameter("city", "Rome").getResultList());
-        assertEquals(List.of("Bob"), em.createQuery(cq).setParameter("city", "Oslo").getResultList());
+        assertEquals(
+                List.of("Alice"),
+                em.createQuery(cq).setParameter("city", "Rome").getResultList());
+        assertEquals(
+                List.of("Bob"), em.createQuery(cq).setParameter("city", "Oslo").getResultList());
     }
 
     @Test
@@ -123,8 +127,11 @@ class TestJoinOnParameters extends CriteriaTest {
         cq.select(c.get("name")).distinct(true);
         cq.orderBy(cb.asc(c.get("name")));
 
-        assertEquals(List.of("Alice"), em.createQuery(cq).setParameter("name", "big").getResultList());
-        assertEquals(List.of("Alice", "Bob"), em.createQuery(cq).setParameter("name", "small").getResultList());
+        assertEquals(
+                List.of("Alice"), em.createQuery(cq).setParameter("name", "big").getResultList());
+        assertEquals(
+                List.of("Alice", "Bob"),
+                em.createQuery(cq).setParameter("name", "small").getResultList());
     }
 
     @Test
@@ -136,7 +143,8 @@ class TestJoinOnParameters extends CriteriaTest {
         a.on(cb.equal(a.get("city"), city));
         cq.select(c.get("name"));
 
-        assertEquals(List.of("Bob"), em.createQuery(cq).setParameter(city, "Oslo").getResultList());
+        assertEquals(
+                List.of("Bob"), em.createQuery(cq).setParameter(city, "Oslo").getResultList());
     }
 
     @Test
@@ -150,8 +158,11 @@ class TestJoinOnParameters extends CriteriaTest {
         cq.select(o.get("name"));
         cq.orderBy(cb.asc(o.get("name")));
 
-        assertEquals(List.of("big", "small"), em.createQuery(cq).setParameter("name", "Alice").getResultList());
-        assertEquals(List.of("small"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
+        assertEquals(
+                List.of("big", "small"),
+                em.createQuery(cq).setParameter("name", "Alice").getResultList());
+        assertEquals(
+                List.of("small"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
     }
 
     @Test
@@ -179,7 +190,9 @@ class TestJoinOnParameters extends CriteriaTest {
         cq.select(c.get("name"));
 
         assertEquals(1, cq.getParameters().size());
-        assertEquals(List.of("Alice"), em.createQuery(cq).setParameter("city", "Rome").getResultList());
+        assertEquals(
+                List.of("Alice"),
+                em.createQuery(cq).setParameter("city", "Rome").getResultList());
     }
 
     @Test
@@ -191,11 +204,12 @@ class TestJoinOnParameters extends CriteriaTest {
         Join<Order, Customer> owner = so.join("customer");
         ParameterExpression<String> name = cb.parameter(String.class, "name");
         owner.on(cb.equal(owner.get("name"), name));
-        sq.select(owner.<Long> get("id"));
+        sq.select(owner.<Long>get("id"));
         cq.where(c.get("id").in(sq));
         cq.select(c.get("name"));
 
-        assertEquals(List.of("Bob"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
+        assertEquals(
+                List.of("Bob"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
     }
 
     @Test
@@ -207,13 +221,16 @@ class TestJoinOnParameters extends CriteriaTest {
         SetJoin<Customer, Order> o = cc.joinSet("orders");
         ParameterExpression<String> name = cb.parameter(String.class, "name");
         o.on(cb.equal(o.get("name"), name));
-        sq.select(o.<Integer> get("id"));
+        sq.select(o.<Integer>get("id"));
         cq.where(cb.exists(sq));
         cq.select(c.get("name"));
         cq.orderBy(cb.asc(c.get("name")));
 
-        assertEquals(List.of("Alice"), em.createQuery(cq).setParameter("name", "big").getResultList());
-        assertEquals(List.of("Alice", "Bob"), em.createQuery(cq).setParameter("name", "small").getResultList());
+        assertEquals(
+                List.of("Alice"), em.createQuery(cq).setParameter("name", "big").getResultList());
+        assertEquals(
+                List.of("Alice", "Bob"),
+                em.createQuery(cq).setParameter("name", "small").getResultList());
     }
 
     @Test
@@ -226,11 +243,12 @@ class TestJoinOnParameters extends CriteriaTest {
         Join<Order, Customer> owner = co.join("customer");
         ParameterExpression<String> name = cb.parameter(String.class, "name");
         owner.on(cb.equal(owner.get("name"), name));
-        sq.select(owner.<Long> get("id"));
+        sq.select(owner.<Long>get("id"));
         cq.where(cb.exists(sq));
         cq.select(c.get("name")).distinct(true);
 
         assertEquals(Set.of(name), cq.getParameters());
-        assertEquals(List.of("Bob"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
+        assertEquals(
+                List.of("Bob"), em.createQuery(cq).setParameter("name", "Bob").getResultList());
     }
 }

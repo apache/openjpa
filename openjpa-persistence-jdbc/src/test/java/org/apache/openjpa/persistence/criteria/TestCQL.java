@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -42,7 +43,7 @@ class TestCQL extends CriteriaTest {
         Predicate d = cb.equal(p.get(Person_.name), "D");
 
         // (a OR b) AND (c or D)
-        q.where(cb.or(a,b), cb.or(c,d));
+        q.where(cb.or(a, b), cb.or(c, d));
 
         String jpql = "";
         // The strings are compared for exact match so be careful about spaces and such...
@@ -51,19 +52,19 @@ class TestCQL extends CriteriaTest {
         assertEquals(jpql, q.toCQL());
 
         // (a OR b or C) AND D
-        q.where(cb.or(a,b,c), d);
+        q.where(cb.or(a, b, c), d);
         jpql = "SELECT p FROM Person p WHERE ((p.name = 'A' OR p.name = 'B' OR p.name = 'C') AND p.name = 'D')";
         assertEquivalence(q, jpql);
         assertEquals(jpql, q.toCQL());
 
         // a AND (b OR c) AND d
-        q.where(a, cb.or(b,c), d);
+        q.where(a, cb.or(b, c), d);
         jpql = "SELECT p FROM Person p WHERE (p.name = 'A' AND (p.name = 'B' OR p.name = 'C') AND p.name = 'D')";
         assertEquivalence(q, jpql);
         assertEquals(jpql, q.toCQL());
 
         // a OR (b AND (c OR d))
-        q.where(cb.or(a, cb.and(b, cb.or(c,d))));
+        q.where(cb.or(a, cb.and(b, cb.or(c, d))));
         jpql = "SELECT p FROM Person p WHERE (p.name = 'A' OR (p.name = 'B' AND (p.name = 'C' OR p.name = 'D')))";
         assertEquivalence(q, jpql);
         assertEquals(jpql, q.toCQL());

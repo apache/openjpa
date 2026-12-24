@@ -39,7 +39,8 @@ public interface StoreCache extends Cache {
     /**
      * Whether the cache contains data for the given oid.
      */
-    @Override boolean contains(Class cls, Object oid);
+    @Override
+    boolean contains(Class cls, Object oid);
 
     /**
      * Whether the cache contains data for the given oids.
@@ -84,7 +85,8 @@ public interface StoreCache extends Cache {
     /**
      * Remove data for the given oid from the cache.
      */
-    @Override void evict(Class cls, Object oid);
+    @Override
+    void evict(Class cls, Object oid);
     /**
      * Remove data for the given oids from the cache.
      */
@@ -98,7 +100,8 @@ public interface StoreCache extends Cache {
     /**
      * Clear the cache.
      */
-    @Override void evictAll();
+    @Override
+    void evictAll();
 
     /**
      * Gets the number of read/write/hit on this receiver in total and per
@@ -112,5 +115,6 @@ public interface StoreCache extends Cache {
      * @deprecated cast to {@link StoreCacheImpl} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated DataCache getDelegate();
+    @Deprecated
+    DataCache getDelegate();
 }

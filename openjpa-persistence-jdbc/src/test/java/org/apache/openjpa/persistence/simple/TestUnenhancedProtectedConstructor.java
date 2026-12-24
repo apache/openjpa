@@ -43,10 +43,12 @@ class TestUnenhancedProtectedConstructor extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            UnenhancedCoffeeEntity.class,
-            UnenhancedMappedSuperclass.class,
-            "openjpa.RuntimeUnenhancedClasses", "supported");
+        setUp(
+                DROP_TABLES,
+                UnenhancedCoffeeEntity.class,
+                UnenhancedMappedSuperclass.class,
+                "openjpa.RuntimeUnenhancedClasses",
+                "supported");
     }
 
     /**
@@ -82,20 +84,17 @@ class TestUnenhancedProtectedConstructor extends SingleEMFTestCase {
         assertEquals(Float.valueOf(1.0f), found.getPrice());
 
         // find returns null for non-existent PK (TCK entityAPITest2)
-        UnenhancedCoffeeEntity notFound =
-            em.find(UnenhancedCoffeeEntity.class, 99);
+        UnenhancedCoffeeEntity notFound = em.find(UnenhancedCoffeeEntity.class, 99);
         assertNull(notFound, "find() should return null for non-existent PK");
 
         // remove (TCK entityAPITest5)
         em.getTransaction().begin();
-        UnenhancedCoffeeEntity toRemove =
-            em.find(UnenhancedCoffeeEntity.class, 1);
+        UnenhancedCoffeeEntity toRemove = em.find(UnenhancedCoffeeEntity.class, 1);
         em.remove(toRemove);
         em.getTransaction().commit();
         em.clear();
 
-        assertNull(em.find(UnenhancedCoffeeEntity.class, 1),
-            "Removed entity should not be found");
+        assertNull(em.find(UnenhancedCoffeeEntity.class, 1), "Removed entity should not be found");
 
         em.close();
     }
@@ -113,8 +112,7 @@ class TestUnenhancedProtectedConstructor extends SingleEMFTestCase {
         em.clear();
 
         // detach and modify
-        UnenhancedCoffeeEntity detached =
-            em.find(UnenhancedCoffeeEntity.class, 10);
+        UnenhancedCoffeeEntity detached = em.find(UnenhancedCoffeeEntity.class, 10);
         em.detach(detached);
         detached.setBrandName("updated");
         detached.setPrice(9.99f);
@@ -125,8 +123,7 @@ class TestUnenhancedProtectedConstructor extends SingleEMFTestCase {
         em.getTransaction().commit();
         em.clear();
 
-        UnenhancedCoffeeEntity found =
-            em.find(UnenhancedCoffeeEntity.class, 10);
+        UnenhancedCoffeeEntity found = em.find(UnenhancedCoffeeEntity.class, 10);
         assertNotNull(found);
         assertEquals("updated", found.getBrandName());
         assertEquals(Float.valueOf(9.99f), found.getPrice());
@@ -149,13 +146,13 @@ class TestUnenhancedProtectedConstructor extends SingleEMFTestCase {
         em.clear();
 
         List<UnenhancedCoffeeEntity> results = em.createQuery(
-            "SELECT c FROM UnenhancedCoffeeEntity c WHERE c.brandName LIKE '%decaf%'",
-            UnenhancedCoffeeEntity.class).getResultList();
+                        "SELECT c FROM UnenhancedCoffeeEntity c WHERE c.brandName LIKE '%decaf%'",
+                        UnenhancedCoffeeEntity.class)
+                .getResultList();
 
         assertEquals(2, results.size(), "Should find 2 decaf coffees");
         for (UnenhancedCoffeeEntity c : results) {
-            assertTrue(c.getBrandName().contains("decaf"),
-                "Brand should contain 'decaf'");
+            assertTrue(c.getBrandName().contains("decaf"), "Brand should contain 'decaf'");
         }
 
         em.close();

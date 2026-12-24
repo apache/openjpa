@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 class AllExpression extends QueryExpression implements Subquery {
-	
+
     private static final long serialVersionUID = 1L;
 
     public AllExpression(QueryDefinitionImpl sub) {
-		super(sub, UnaryFunctionalOperator.ALL);
-	}
+        super(sub, UnaryFunctionalOperator.ALL);
+    }
 }

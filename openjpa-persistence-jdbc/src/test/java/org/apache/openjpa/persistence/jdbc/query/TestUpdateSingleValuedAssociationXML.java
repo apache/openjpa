@@ -20,8 +20,7 @@ package org.apache.openjpa.persistence.jdbc.query;
 
 import org.junit.jupiter.api.BeforeEach;
 
-class TestUpdateSingleValuedAssociationXML extends
-    TestUpdateSingleValuedAssociation {
+class TestUpdateSingleValuedAssociationXML extends TestUpdateSingleValuedAssociation {
 
     @BeforeEach
     public void setUp() throws Exception {

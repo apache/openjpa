@@ -16,12 +16,11 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import java.io.Serializable;
 
-public class PartyId implements Serializable{
+public class PartyId implements Serializable {
 
     private static final long serialVersionUID = 1L;
     private String partyName;
@@ -29,7 +28,7 @@ public class PartyId implements Serializable{
 
     public PartyId() {}
 
-    public  PartyId(String partyName, int id) {
+    public PartyId(String partyName, int id) {
         this.partyName = partyName;
         this.id = id;
     }
@@ -44,9 +43,9 @@ public class PartyId implements Serializable{
 
     @Override
     public boolean equals(Object o) {
-        return (o instanceof PartyId) &&
-            partyName.equals(((PartyId)o).getPartyName()) &&
-            id == (((PartyId)o).getId());
+        return (o instanceof PartyId)
+                && partyName.equals(((PartyId) o).getPartyName())
+                && id == (((PartyId) o).getId());
     }
 
     @Override

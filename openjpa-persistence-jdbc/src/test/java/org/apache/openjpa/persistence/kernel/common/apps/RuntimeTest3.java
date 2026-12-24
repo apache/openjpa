@@ -28,16 +28,13 @@ import jakarta.persistence.Entity;
  */
 @Entity
 @DiscriminatorValue("RT3")
-public class RuntimeTest3
-    extends RuntimeTest2 {
+public class RuntimeTest3 extends RuntimeTest2 {
 
-    
     private static final long serialVersionUID = 1L;
-    //@Id
+    // @Id
     private int intField3;
 
-    public RuntimeTest3() {
-    }
+    public RuntimeTest3() {}
 
     public RuntimeTest3(String str, int i) {
         super(str, i);

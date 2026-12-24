@@ -73,15 +73,14 @@ class TestIdOrderedOneMany extends SingleEMFTestCase {
     @Test
     void explicitOrdering() {
         EntityManager em = emf.createEntityManager();
-        IdOrderedOneManyParent parent = em.find(IdOrderedOneManyParent.class,
-            id);
+        IdOrderedOneManyParent parent = em.find(IdOrderedOneManyParent.class, id);
         assertNotNull(parent);
         assertEquals("parent", parent.getName());
         assertEquals(3, parent.getExplicitChildren().size());
         for (int i = 0; i < 3; i++) {
             assertEquals(i + 1, parent.getExplicitChildren().get(i).getId());
-            assertEquals("explicit" + (i + 1), parent.getExplicitChildren().
-                get(i).getName());
+            assertEquals(
+                    "explicit" + (i + 1), parent.getExplicitChildren().get(i).getName());
         }
         em.close();
     }
@@ -89,15 +88,14 @@ class TestIdOrderedOneMany extends SingleEMFTestCase {
     @Test
     void implicitOrdering() {
         EntityManager em = emf.createEntityManager();
-        IdOrderedOneManyParent parent = em.find(IdOrderedOneManyParent.class,
-            id);
+        IdOrderedOneManyParent parent = em.find(IdOrderedOneManyParent.class, id);
         assertNotNull(parent);
         assertEquals("parent", parent.getName());
         assertEquals(3, parent.getExplicitChildren().size());
         for (int i = 0; i < 3; i++) {
             assertEquals(i + 98, parent.getImplicitChildren().get(i).getId());
-            assertEquals("implicit" + (i + 98), parent.getImplicitChildren().
-                get(i).getName());
+            assertEquals(
+                    "implicit" + (i + 98), parent.getImplicitChildren().get(i).getName());
         }
         em.close();
     }

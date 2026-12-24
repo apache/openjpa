@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.enhance.identity;
+
 import java.io.Serializable;
 
 import jakarta.persistence.Column;
@@ -30,31 +31,30 @@ import jakarta.persistence.ManyToOne;
 @IdClass(DependentId4.class)
 public class Dependent4 implements Serializable {
 
-	
     private static final long serialVersionUID = 1L;
 
     @Id
-	@Column(name = "id", unique = false, nullable = false)
-	private long id;
+    @Column(name = "id", unique = false, nullable = false)
+    private long id;
 
-	@Id
-	@ManyToOne
-	@JoinColumn(name = "parent_id", referencedColumnName = "id")
-	private Employee4 parent;
+    @Id
+    @ManyToOne
+    @JoinColumn(name = "parent_id", referencedColumnName = "id")
+    private Employee4 parent;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public Employee4 getParent() {
-		return parent;
-	}
+    public Employee4 getParent() {
+        return parent;
+    }
 
-	public void setParent(Employee4 parent) {
-		this.parent = parent;
-	}
+    public void setParent(Employee4 parent) {
+        this.parent = parent;
+    }
 }

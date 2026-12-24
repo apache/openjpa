@@ -54,8 +54,7 @@ import org.apache.openjpa.lib.util.StringUtil;
  * the reserved words, the version dependent features and the error codes,
  * are left to the subclasses.
  */
-public abstract class AbstractMySQLDictionary
-    extends DBDictionary {
+public abstract class AbstractMySQLDictionary extends DBDictionary {
 
     public static final String DELIMITER_BACK_TICK = "`";
 
@@ -107,6 +106,7 @@ public abstract class AbstractMySQLDictionary
      * the invalid column words and to the reserved words.
      */
     private final Set<String> _updatedInvalidColumnWords = new HashSet<>();
+
     private final Set<String> _updatedReservedWords = new HashSet<>();
 
     /**
@@ -152,16 +152,45 @@ public abstract class AbstractMySQLDictionary
         longVarbinaryTypeName = "LONG VARBINARY";
         timestampTypeName = "DATETIME";
         xmlTypeName = "TEXT";
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
-            "BOOL", "LONG VARBINARY", "MEDIUMBLOB", "LONGBLOB",
-            "TINYBLOB", "LONG VARCHAR", "MEDIUMTEXT", "LONGTEXT", "TEXT",
-            "TINYTEXT", "DOUBLE PRECISION", "ENUM", "SET", "DATETIME", "JSON",
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {
+            "BOOL",
+            "LONG VARBINARY",
+            "MEDIUMBLOB",
+            "LONGBLOB",
+            "TINYBLOB",
+            "LONG VARCHAR",
+            "MEDIUMTEXT",
+            "LONGTEXT",
+            "TEXT",
+            "TINYTEXT",
+            "DOUBLE PRECISION",
+            "ENUM",
+            "SET",
+            "DATETIME",
+            "JSON",
         }));
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "AUTO_INCREMENT", "BINARY", "BLOB", "CHANGE", "ENUM", "INFILE",
-            "INT1", "INT2", "INT4", "FLOAT1", "FLOAT2", "FLOAT4", "LOAD",
-            "MEDIUMINT", "OUTFILE", "REPLACE", "STARTING", "TEXT", "UNSIGNED",
-            "ZEROFILL", "INDEX",
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "AUTO_INCREMENT",
+            "BINARY",
+            "BLOB",
+            "CHANGE",
+            "ENUM",
+            "INFILE",
+            "INT1",
+            "INT2",
+            "INT4",
+            "FLOAT1",
+            "FLOAT2",
+            "FLOAT4",
+            "LOAD",
+            "MEDIUMINT",
+            "OUTFILE",
+            "REPLACE",
+            "STARTING",
+            "TEXT",
+            "UNSIGNED",
+            "ZEROFILL",
+            "INDEX",
         }));
 
         requiresSearchStringEscapeForLike = true;
@@ -181,7 +210,7 @@ public abstract class AbstractMySQLDictionary
         // backslash is bound as a parameter instead, which is correct either way
         backslashEscapesInStringLiterals = true;
 
-        typeModifierSet.addAll(Arrays.asList(new String[] { "UNSIGNED", "ZEROFILL" }));
+        typeModifierSet.addAll(Arrays.asList(new String[] {"UNSIGNED", "ZEROFILL"}));
 
         setLeadingDelimiter(DELIMITER_BACK_TICK);
         setTrailingDelimiter(DELIMITER_BACK_TICK);
@@ -268,7 +297,7 @@ public abstract class AbstractMySQLDictionary
     @Override
     public void setConfiguration(Configuration conf) {
         if (conf instanceof OpenJPAConfiguration openjpaConf
-            && !openjpaConf.getCompatibilityInstance().getUpdatedReservedWords()) {
+                && !openjpaConf.getCompatibilityInstance().getUpdatedReservedWords()) {
             _usesUpdatedReservedWords = false;
             invalidColumnWordSet.removeAll(_updatedInvalidColumnWords);
             reservedWordSet.removeAll(_updatedReservedWords);
@@ -314,8 +343,7 @@ public abstract class AbstractMySQLDictionary
      *
      * @throws IllegalArgumentException if the version has no such numbers
      */
-    static int[] parseMajorMinorVersions(String versionStr)
-        throws IllegalArgumentException {
+    static int[] parseMajorMinorVersions(String versionStr) throws IllegalArgumentException {
         int beginIndex = 0;
 
         versionStr = versionStr.trim();
@@ -328,7 +356,7 @@ public abstract class AbstractMySQLDictionary
         }
 
         int endIndex = charArr.length;
-        for (int i = beginIndex+1; i < charArr.length; i++) {
+        for (int i = beginIndex + 1; i < charArr.length; i++) {
             if (charArr[i] != '.' && !Character.isDigit(charArr[i])) {
                 endIndex = i;
                 break;
@@ -342,7 +370,7 @@ public abstract class AbstractMySQLDictionary
 
         int maj = Integer.parseInt(arr[0]);
         int min = Integer.parseInt(arr[1]);
-        return new int[]{maj, min};
+        return new int[] {maj, min};
     }
 
     /**
@@ -376,7 +404,7 @@ public abstract class AbstractMySQLDictionary
         }
         if (extField == DateTimeExtractField.SECOND) {
             return "(" + super.getExtractDateTimeFieldFunction(extField) + " + "
-                + extractDateTimeFieldFunction.replace("{0}", "MICROSECOND") + " / 1000000.0)";
+                    + extractDateTimeFieldFunction.replace("{0}", "MICROSECOND") + " / 1000000.0)";
         }
         return super.getExtractDateTimeFieldFunction(extField);
     }
@@ -431,8 +459,7 @@ public abstract class AbstractMySQLDictionary
 
     @Override
     public String[] getDropIndexSQL(Index index) {
-        return new String[]{ "DROP INDEX " + getFullName(index) + " ON "
-            + getFullName(index.getTable(), false) };
+        return new String[] {"DROP INDEX " + getFullName(index) + " ON " + getFullName(index.getTable(), false)};
     }
 
     /**
@@ -443,9 +470,7 @@ public abstract class AbstractMySQLDictionary
         if (DBIdentifier.isNull(pk.getIdentifier())) {
             return new String[0];
         }
-        return new String[]{ "ALTER TABLE "
-            + getFullName(pk.getTable(), false)
-            + " DROP PRIMARY KEY" };
+        return new String[] {"ALTER TABLE " + getFullName(pk.getTable(), false) + " DROP PRIMARY KEY"};
     }
 
     /**
@@ -455,16 +480,17 @@ public abstract class AbstractMySQLDictionary
     @Override
     public String[] getDropForeignKeySQL(ForeignKey fk, Connection conn) {
         if (DBIdentifier.isNull(fk.getIdentifier())) {
-            DBIdentifier fkName = fk.loadIdentifierFromDB(this,conn);
-            String[] retVal = (fkName == null) ?  new String[0] :
-                new String[]{ "ALTER TABLE "
-                + getFullName(fk.getTable(), false)
-                + " DROP FOREIGN KEY " + toDBName(fkName) };
+            DBIdentifier fkName = fk.loadIdentifierFromDB(this, conn);
+            String[] retVal = (fkName == null)
+                    ? new String[0]
+                    : new String[] {
+                        "ALTER TABLE " + getFullName(fk.getTable(), false) + " DROP FOREIGN KEY " + toDBName(fkName)
+                    };
             return retVal;
         }
-        return new String[]{ "ALTER TABLE "
-            + getFullName(fk.getTable(), false)
-            + " DROP FOREIGN KEY " + toDBName(fk.getIdentifier()) };
+        return new String[] {
+            "ALTER TABLE " + getFullName(fk.getTable(), false) + " DROP FOREIGN KEY " + toDBName(fk.getIdentifier())
+        };
     }
 
     @Override
@@ -477,9 +503,9 @@ public abstract class AbstractMySQLDictionary
         String[] ret = new String[cols.length + sql.length];
         for (int i = 0; i < cols.length; i++) {
             ret[i] = "ALTER TABLE " + getFullName(cols[i].getTable(), false)
-                + " CHANGE " + toDBName(cols[i].getIdentifier())
-                + " " + toDBName(cols[i].getIdentifier()) // name twice
-                + " " + getTypeName(cols[i]) + " NOT NULL";
+                    + " CHANGE " + toDBName(cols[i].getIdentifier())
+                    + " " + toDBName(cols[i].getIdentifier()) // name twice
+                    + " " + getTypeName(cols[i]) + " NOT NULL";
         }
 
         System.arraycopy(sql, 0, ret, cols.length, sql.length);
@@ -487,10 +513,10 @@ public abstract class AbstractMySQLDictionary
     }
 
     @Override
-    public String[] getDeleteTableContentsSQL(Table[] tables,Connection conn) {
+    public String[] getDeleteTableContentsSQL(Table[] tables, Connection conn) {
         // mysql >= 4 supports more-optimal delete syntax
         if (!optimizeMultiTableDeletes) {
-            return super.getDeleteTableContentsSQL(tables,conn);
+            return super.getDeleteTableContentsSQL(tables, conn);
         }
         StringBuilder buf = new StringBuilder(tables.length * 8);
         buf.append("DELETE FROM ");
@@ -500,12 +526,11 @@ public abstract class AbstractMySQLDictionary
                 buf.append(", ");
             }
         }
-        return new String[] { buf.toString() };
+        return new String[] {buf.toString()};
     }
 
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
         buf.append(" LIMIT ").appendValue(start).append(", ");
         if (end == Long.MAX_VALUE) {
             buf.appendValue(Long.MAX_VALUE);
@@ -515,8 +540,7 @@ public abstract class AbstractMySQLDictionary
     }
 
     @Override
-    protected Column newColumn(ResultSet colMeta)
-        throws SQLException {
+    protected Column newColumn(ResultSet colMeta) throws SQLException {
         Column col = super.newColumn(colMeta);
         if (col.isNotNull() && "0".equals(col.getDefaultString())) {
             col.setDefaultString(null);
@@ -525,8 +549,7 @@ public abstract class AbstractMySQLDictionary
     }
 
     @Override
-    public Object getBlobObject(ResultSet rs, int column, JDBCStore store)
-        throws SQLException {
+    public Object getBlobObject(ResultSet rs, int column, JDBCStore store) throws SQLException {
         // if the user has set a get-blob strategy explicitly or the driver
         // does not automatically deserialize, delegate to super
         if (useGetBytesForBlobs || useGetObjectForBlobs || !driverDeserializesBlobs) {
@@ -563,8 +586,8 @@ public abstract class AbstractMySQLDictionary
      * @param rhsxml indicates whether the right operand maps to XML
      */
     @Override
-    public void appendXmlComparison(SQLBuffer buf, String op, FilterValue lhs,
-        FilterValue rhs, boolean lhsxml, boolean rhsxml) {
+    public void appendXmlComparison(
+            SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs, boolean lhsxml, boolean rhsxml) {
         super.appendXmlComparison(buf, op, lhs, rhs, lhsxml, rhsxml);
         if (lhsxml) {
             appendXmlValue(buf, lhs);
@@ -586,9 +609,9 @@ public abstract class AbstractMySQLDictionary
      * @param val the value to be written
      */
     private void appendXmlValue(SQLBuffer buf, FilterValue val) {
-        buf.append("ExtractValue(").
-            append(val.getColumnAlias(val.getFieldMapping().getColumns()[0])).
-            append(",'/*/");
+        buf.append("ExtractValue(")
+                .append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
+                .append(",'/*/");
         val.appendTo(buf);
         buf.append("')");
     }
@@ -629,11 +652,11 @@ public abstract class AbstractMySQLDictionary
         // handle blobs differently, if the DBItentifierType is NULL (e.g. no column definition is set).
         if (col.getType() == Types.BLOB && col.getTypeIdentifier().getType() == DBIdentifierType.NULL) {
             if (col.getSize() <= 0) { // unknown size
-                return blobTypeName;  // return old default of 64KB
+                return blobTypeName; // return old default of 64KB
             } else if (col.getSize() <= 255) {
                 return tinyBlobTypeName;
             } else if (col.getSize() <= 65535) {
-                return blobTypeName;  // old default of 64KB
+                return blobTypeName; // old default of 64KB
             } else if (col.getSize() <= 16777215) {
                 return mediumBlobTypeName;
             } else {
@@ -641,11 +664,11 @@ public abstract class AbstractMySQLDictionary
             }
         } else if (col.getType() == Types.CLOB && col.getTypeIdentifier().getType() == DBIdentifierType.NULL) {
             if (col.getSize() <= 0) { // unknown size
-                return clobTypeName;  // return old default of 64KB
+                return clobTypeName; // return old default of 64KB
             } else if (col.getSize() <= 255) {
                 return tinyTextTypeName;
             } else if (col.getSize() <= 65535) {
-                return clobTypeName;  // old default of 64KB
+                return clobTypeName; // old default of 64KB
             } else if (col.getSize() <= 16777215) {
                 return mediumTextTypeName;
             } else {
@@ -674,13 +697,13 @@ public abstract class AbstractMySQLDictionary
             return super.getTypeName(col);
         }
         int scale = col.getDecimalDigits() > 0
-            ? Math.min(col.getDecimalDigits(), getMaxDecimalScale()) : UNSIZED_DECIMAL_SCALE;
+                ? Math.min(col.getDecimalDigits(), getMaxDecimalScale())
+                : UNSIZED_DECIMAL_SCALE;
         return typeName + "(" + MAX_DECIMAL_PRECISION + ", " + scale + ")";
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-        FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         buf.append("LOCATE(");
         find.appendTo(buf);
         buf.append(", ");
@@ -705,8 +728,7 @@ public abstract class AbstractMySQLDictionary
     @Override
     public void appendNullsPrecedence(SQLBuffer ordering, int nullPrecedence) {
         final String nullSort = (nullPrecedence == QueryExpressions.NULLS_FIRST) ? "DESC" : "ASC";
-        emulateNullsPrecedence(ordering, nullPrecedence,
-                expr -> expr + " IS NULL " + nullSort + ", " + expr);
+        emulateNullsPrecedence(ordering, nullPrecedence, expr -> expr + " IS NULL " + nullSort + ", " + expr);
     }
 
     /**

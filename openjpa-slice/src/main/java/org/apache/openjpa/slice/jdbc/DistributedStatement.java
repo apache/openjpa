@@ -26,8 +26,7 @@ import java.sql.Statement;
  * @author Pinaki Poddar
  *
  */
-public class DistributedStatement extends
-    DistributedTemplate<Statement> {
+public class DistributedStatement extends DistributedTemplate<Statement> {
 
     public DistributedStatement(DistributedConnection c) {
         super(c);

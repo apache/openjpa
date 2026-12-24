@@ -18,13 +18,13 @@
  */
 package org.apache.openjpa.persistence.lockmgr;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
-import jakarta.persistence.Query;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Locale;
 
-import static org.junit.jupiter.api.Assertions.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.Query;
 
 import org.apache.openjpa.persistence.FetchPlan;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
@@ -48,9 +48,7 @@ class TestOptimisticNamedQueryLockMode extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, LockEmployee.class,
-            "openjpa.LockManager", "pessimistic"
-            );
+        super.setUp(CLEAR_TABLES, LockEmployee.class, "openjpa.LockManager", "pessimistic");
     }
 
     /*
@@ -61,13 +59,16 @@ class TestOptimisticNamedQueryLockMode extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         lockClause = getForUpdateClause();
         em.getTransaction().begin();
-        assertClausePresentInSQL(lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
+        assertClausePresentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
         em.getTransaction().rollback();
         em.getTransaction().begin();
-        assertClausePresentInSQL(lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
+        assertClausePresentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
         em.getTransaction().rollback();
         em.getTransaction().begin();
-        assertClausePresentInSQL(lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
+        assertClausePresentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeByIdWithLock").setParameter("id", 0));
         em.getTransaction().rollback();
         em.close();
     }
@@ -80,10 +81,12 @@ class TestOptimisticNamedQueryLockMode extends SQLListenerTestCase {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         lockClause = getForUpdateClause();
-        assertClauseAbsentInSQL(lockClause, em.createNamedQuery("findEmployeeById").setParameter("id", 0));
-        assertClauseAbsentInSQL(lockClause, em.createNamedQuery("findEmployeeById").setParameter("id", 0));
+        assertClauseAbsentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeById").setParameter("id", 0));
+        assertClauseAbsentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeById").setParameter("id", 0));
 
-        OpenJPAEntityManager oem = (OpenJPAEntityManager)em;
+        OpenJPAEntityManager oem = (OpenJPAEntityManager) em;
         OpenJPAQuery<?> q = oem.createNamedQuery("findEmployeeById").setParameter("id", 0);
         FetchPlan fp = q.getFetchPlan();
         fp.setReadLockMode(LockModeType.NONE);
@@ -115,15 +118,17 @@ class TestOptimisticNamedQueryLockMode extends SQLListenerTestCase {
     }
 
     /*
-    * Optimistic = false, explicit no locking on the named query
-    */
+     * Optimistic = false, explicit no locking on the named query
+     */
     @Test
     void forUpdateClauseAbsentInQueryWithExplictNoLock() {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         lockClause = getForUpdateClause();
-        assertClauseAbsentInSQL(lockClause, em.createNamedQuery("findEmployeeByIdWithNoLock").setParameter("id", 0));
-        assertClauseAbsentInSQL(lockClause, em.createNamedQuery("findEmployeeByIdWithNoLock").setParameter("id", 0));
+        assertClauseAbsentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeByIdWithNoLock").setParameter("id", 0));
+        assertClauseAbsentInSQL(
+                lockClause, em.createNamedQuery("findEmployeeByIdWithNoLock").setParameter("id", 0));
         em.getTransaction().commit();
         em.close();
     }

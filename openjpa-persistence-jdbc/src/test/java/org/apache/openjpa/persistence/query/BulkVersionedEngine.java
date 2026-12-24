@@ -30,8 +30,7 @@ public class BulkVersionedEngine extends BulkVersionedPart {
 
     private int power;
 
-    public BulkVersionedEngine() {
-    }
+    public BulkVersionedEngine() {}
 
     public BulkVersionedEngine(long id, int quantity, int power) {
         super(id, quantity);

@@ -18,11 +18,10 @@
  */
 package org.apache.openjpa.enhance;
 
-import java.lang.reflect.Method;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,8 +36,7 @@ class TestGetDeclaredMethod {
 
     @Test
     void getDeclaredMethod() {
-        Method meth =
-            Reflection.getDeclaredMethod(Impl.class, "getObject", null);
+        Method meth = Reflection.getDeclaredMethod(Impl.class, "getObject", null);
         assertEquals(Impl.class, meth.getDeclaringClass());
         assertEquals(String.class, meth.getReturnType());
     }
@@ -48,10 +46,8 @@ class TestGetDeclaredMethod {
         Method impl = Impl.class.getDeclaredMethod("getObject");
         Method iface = Iface.class.getDeclaredMethod("getObject");
         Method other = Other.class.getDeclaredMethod("getObject");
-        assertEquals(Impl.class, Reflection.mostDerived(impl, iface)
-            .getDeclaringClass());
-        assertEquals(Impl.class, Reflection.mostDerived(iface, impl)
-            .getDeclaringClass());
+        assertEquals(Impl.class, Reflection.mostDerived(impl, iface).getDeclaringClass());
+        assertEquals(Impl.class, Reflection.mostDerived(iface, impl).getDeclaringClass());
         try {
             Reflection.mostDerived(iface, other);
             fail("'iface' and 'other' are not from related types");
@@ -64,12 +60,13 @@ class TestGetDeclaredMethod {
     void generics() throws Exception {
         List<Method> meths = new ArrayList<>();
         for (Method meth : GenericsImpl.class.getDeclaredMethods()) {
-            if ("getObject".equals(meth.getName()))
+            if ("getObject".equals(meth.getName())) {
                 meths.add(meth);
+            }
         }
         assertEquals(2, meths.size());
-        assertEquals(String.class, Reflection.mostDerived(meths.get(0),
-            meths.get(1)).getReturnType());
+        assertEquals(
+                String.class, Reflection.mostDerived(meths.get(0), meths.get(1)).getReturnType());
     }
 
     interface Iface {

@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.identity;
 
-
 /**
  * JPA Id for SimpleCompoundIdTestEntity.
  *
@@ -26,39 +25,45 @@ package org.apache.openjpa.persistence.identity;
  */
 public class SimpleCompoundIdTestEntityId {
 
-	public Long firstId;
+    public Long firstId;
 
-	public Long secondId;
+    public Long secondId;
 
+    @Override
+    public int hashCode() {
+        final int prime = 31;
+        int result = 1;
+        result = prime * result + ((firstId == null) ? 0 : firstId.hashCode());
+        result = prime * result + ((secondId == null) ? 0 : secondId.hashCode());
+        return result;
+    }
 
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((firstId == null) ? 0 : firstId.hashCode());
-		result = prime * result + ((secondId == null) ? 0 : secondId.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		SimpleCompoundIdTestEntityId other = (SimpleCompoundIdTestEntityId) obj;
-		if (firstId == null) {
-			if (other.firstId != null)
-				return false;
-		} else if (!firstId.equals(other.firstId))
-			return false;
-		if (secondId == null) {
-			if (other.secondId != null)
-				return false;
-		} else if (!secondId.equals(other.secondId))
-			return false;
-		return true;
-	}
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        SimpleCompoundIdTestEntityId other = (SimpleCompoundIdTestEntityId) obj;
+        if (firstId == null) {
+            if (other.firstId != null) {
+                return false;
+            }
+        } else if (!firstId.equals(other.firstId)) {
+            return false;
+        }
+        if (secondId == null) {
+            if (other.secondId != null) {
+                return false;
+            }
+        } else if (!secondId.equals(other.secondId)) {
+            return false;
+        }
+        return true;
+    }
 }

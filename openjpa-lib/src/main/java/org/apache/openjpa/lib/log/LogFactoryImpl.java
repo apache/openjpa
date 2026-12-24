@@ -43,12 +43,10 @@ import org.apache.openjpa.lib.util.Options;
  *
  * @author Patrick Linskey
  */
-public class LogFactoryImpl
-    implements LogFactory, GenericConfigurable, Configurable {
+public class LogFactoryImpl implements LogFactory, GenericConfigurable, Configurable {
 
     private static Localizer _loc = Localizer.forPackage(LogFactoryImpl.class);
-    private static Localizer _locEn = Localizer.forPackage(
-        LogFactoryImpl.class, Locale.ENGLISH);
+    private static Localizer _locEn = Localizer.forPackage(LogFactoryImpl.class, Locale.ENGLISH);
 
     public static final String TRACE_STR = _locEn.get("log-trace").getMessage();
     public static final String INFO_STR = _locEn.get("log-info").getMessage();
@@ -67,8 +65,7 @@ public class LogFactoryImpl
     /**
      * The {@link Log}s that this factory manages, keyed by log channel name.
      */
-    private Map<String, LogImpl> _logs =
-        new ConcurrentHashMap<>();
+    private Map<String, LogImpl> _logs = new ConcurrentHashMap<>();
 
     /**
      * The default logging level.
@@ -78,23 +75,24 @@ public class LogFactoryImpl
     /**
      * Storage for logging level configuration specified at configuration time.
      */
-    private Map<String, Short> _configuredLevels =
-        new HashMap<>();
+    private Map<String, Short> _configuredLevels = new HashMap<>();
 
+    // spotless:off
     /**
      * The stream to write to. Defaults to System.err.
      */
     private PrintStream _out = System.err;
+    // spotless:on
 
     /**
      * A token to add to all log messages. If <code>null</code>, the
      * configuration's id will be used.
      */
     private String _diagContext = null;
+
     private boolean _diagContextComputed = false;
 
     private Configuration _conf;
-
 
     public LogFactoryImpl() {
         initializationMillis = System.currentTimeMillis();
@@ -106,7 +104,7 @@ public class LogFactoryImpl
         LogImpl l = _logs.get(channel);
         if (l == null) {
             l = newLogImpl();
-            l.setChannel(channel);  // TODO add to interface?
+            l.setChannel(channel); // TODO add to interface?
             Short lvl = _configuredLevels.get(shorten(channel));
             l.setLevel(lvl == null ? _defaultLogLevel : lvl);
             _logs.put(channel, l);
@@ -163,32 +161,34 @@ public class LogFactoryImpl
             if (_diagContext == null && _conf != null) {
                 _diagContext = _conf.getId();
             }
-            if ("".equals(_diagContext))
+            if ("".equals(_diagContext)) {
                 _diagContext = null;
+            }
             _diagContextComputed = true;
         }
         return _diagContext;
     }
 
+    // spotless:off
     /**
      * The stream to write to. Recognized values are: <code>stdout</code>
      * and <code>stderr</code>. Any other value will be considered a file name.
      */
     public void setFile(String file) {
-        if (STDOUT.equals(file))
+        if (STDOUT.equals(file)) {
             _out = System.out;
-        else if (STDERR.equals(file))
+        } else if (STDERR.equals(file)) {
             _out = System.err;
-        else {
+        } else {
             File f = Files.getFile(file, null);
             try {
-            	_out = new PrintStream(new FileOutputStream(f.getCanonicalPath(), true));
+                _out = new PrintStream(new FileOutputStream(f.getCanonicalPath(), true));
             } catch (IOException ioe) {
-                throw new IllegalArgumentException(_loc.get("log-bad-file",
-                    file) + " " + ioe.toString());
+                throw new IllegalArgumentException(_loc.get("log-bad-file", file) + " " + ioe.toString());
             }
         }
     }
+    // spotless:on
 
     /**
      * The stream to write to.
@@ -201,8 +201,9 @@ public class LogFactoryImpl
      * The stream to write to.
      */
     public void setStream(PrintStream stream) {
-        if (stream == null)
+        if (stream == null) {
             throw new NullPointerException("stream == null");
+        }
         _out = stream;
     }
 
@@ -231,15 +232,17 @@ public class LogFactoryImpl
      */
     public static short getLevel(String str) {
         str = str.toUpperCase(Locale.ENGLISH).trim();
-        short val = TRACE_STR.equals(str) ? Log.TRACE :
-            INFO_STR.equals(str) ? Log.INFO :
-                WARN_STR.equals(str) ? Log.WARN :
-                    ERROR_STR.equals(str) ? Log.ERROR :
-                        FATAL_STR.equals(str) ? Log.FATAL : -1;
+        short val = TRACE_STR.equals(str)
+                ? Log.TRACE
+                : INFO_STR.equals(str)
+                        ? Log.INFO
+                        : WARN_STR.equals(str)
+                                ? Log.WARN
+                                : ERROR_STR.equals(str) ? Log.ERROR : FATAL_STR.equals(str) ? Log.FATAL : -1;
 
-        if (val == -1)
-            throw new IllegalArgumentException
-                (_loc.get("log-bad-constant", str).getMessage());
+        if (val == -1) {
+            throw new IllegalArgumentException(_loc.get("log-bad-constant", str).getMessage());
+        }
 
         return val;
     }
@@ -252,12 +255,10 @@ public class LogFactoryImpl
     }
 
     @Override
-    public void startConfiguration() {
-    }
+    public void startConfiguration() {}
 
     @Override
-    public void endConfiguration() {
-    }
+    public void endConfiguration() {}
 
     // ---------- GenericConfigurable implementation ----------
 
@@ -313,11 +314,13 @@ public class LogFactoryImpl
 
             buf.append(getOffset());
             buf.append("  ");
-            if (getDiagnosticContext() != null)
+            if (getDiagnosticContext() != null) {
                 buf.append(getDiagnosticContext()).append("  ");
+            }
             buf.append(getLevelName(level));
-            if (level == INFO || level == WARN)
+            if (level == INFO || level == WARN) {
                 buf.append(" ");
+            }
             buf.append("  [");
             buf.append(Thread.currentThread().getName());
             buf.append("] ");

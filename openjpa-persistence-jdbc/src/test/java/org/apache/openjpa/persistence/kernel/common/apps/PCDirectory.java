@@ -41,31 +41,27 @@ import org.apache.openjpa.persistence.FetchGroups;
  */
 @Entity
 @FetchGroups({
-@FetchGroup(name = "name+parent+grandparent", attributes = {
-@FetchAttribute(name = "_name"),
-@FetchAttribute(name = "_parent", recursionDepth = 2)
-    }),
-@FetchGroup(name = "name+parent+grandparent+greatgrandparent", attributes = {
-@FetchAttribute(name = "_name"),
-@FetchAttribute(name = "_parent", recursionDepth = 3)
-    }),
-@FetchGroup(name = "name+parent", attributes = {
-@FetchAttribute(name = "_name"),
-@FetchAttribute(name = "_parent")
-    }),
-@FetchGroup(name = "allparents", attributes = {
-@FetchAttribute(name = "_name"),
-@FetchAttribute(name = "_parent", recursionDepth = -1)
-    }),
-@FetchGroup(name = "name", attributes = @FetchAttribute(name = "_name"))
-    })
+    @FetchGroup(
+            name = "name+parent+grandparent",
+            attributes = {@FetchAttribute(name = "_name"), @FetchAttribute(name = "_parent", recursionDepth = 2)}),
+    @FetchGroup(
+            name = "name+parent+grandparent+greatgrandparent",
+            attributes = {@FetchAttribute(name = "_name"), @FetchAttribute(name = "_parent", recursionDepth = 3)}),
+    @FetchGroup(
+            name = "name+parent",
+            attributes = {@FetchAttribute(name = "_name"), @FetchAttribute(name = "_parent")}),
+    @FetchGroup(
+            name = "allparents",
+            attributes = {@FetchAttribute(name = "_name"), @FetchAttribute(name = "_parent", recursionDepth = -1)}),
+    @FetchGroup(name = "name", attributes = @FetchAttribute(name = "_name"))
+})
 public class PCDirectory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
 
-    @Column(name="name_col")
+    @Column(name = "name_col")
     private String _name;
 
     @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
@@ -77,7 +73,6 @@ public class PCDirectory {
     @ManyToMany(cascade = CascadeType.PERSIST)
     private Set<PCFile> _files;
 
-    
     public PCDirectory() {
         super();
     }
@@ -108,66 +103,79 @@ public class PCDirectory {
     }
 
     public void add(PCDirectory dir) {
-        if (dir == null)
+        if (dir == null) {
             throw new NullPointerException("null directory");
-        if (dir.getParent() != null && dir.getParent() != this)
+        }
+        if (dir.getParent() != null && dir.getParent() != this) {
             throw new IllegalArgumentException(dir + " has a different parent");
-        if (_children == null)
+        }
+        if (_children == null) {
             _children = new HashSet();
+        }
         _children.add(dir);
         dir._parent = this;
     }
 
     public PCFile add(String name) {
-        if (name == null)
+        if (name == null) {
             throw new NullPointerException("null file");
+        }
         PCFile file = new PCFile(this, name);
-        if (_files == null)
+        if (_files == null) {
             _files = new HashSet();
-        if (_files.contains(file))
+        }
+        if (_files.contains(file)) {
             throw new IllegalArgumentException("duplicate file" + file);
+        }
         _files.add(file);
         return file;
     }
 
     public boolean isChild(PCDirectory dir, boolean recurse) {
-        if (_children == null)
+        if (_children == null) {
             return false;
+        }
 
-        if (_children.contains(dir))
+        if (_children.contains(dir)) {
             return true;
+        }
         if (recurse) {
             Iterator i = _children.iterator();
             while (i.hasNext()) {
                 PCDirectory child = (PCDirectory) i.next();
-                if (child.isChild(dir, recurse))
+                if (child.isChild(dir, recurse)) {
                     return true;
+                }
             }
         }
         return false;
     }
 
     public boolean isChild(PCFile file, boolean recurse) {
-        if (_files != null && _files.contains(file))
+        if (_files != null && _files.contains(file)) {
             return true;
+        }
 
-        if (_children == null)
+        if (_children == null) {
             return false;
+        }
 
         if (recurse) {
             Iterator i = _children.iterator();
             while (i.hasNext()) {
                 PCDirectory child = (PCDirectory) i.next();
-                if (child.isChild(file, recurse))
+                if (child.isChild(file, recurse)) {
                     return true;
+                }
             }
         }
         return false;
     }
 
     public static Object reflect(PCDirectory instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCDirectory.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

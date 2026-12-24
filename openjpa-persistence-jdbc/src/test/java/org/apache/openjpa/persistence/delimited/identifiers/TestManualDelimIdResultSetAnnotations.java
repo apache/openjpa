@@ -54,13 +54,13 @@ class TestManualDelimIdResultSetAnnotations extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp(
-            org.apache.openjpa.persistence.delimited.identifiers.Animal.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Dog.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Cat.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Animal2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Dog2.class,
-            org.apache.openjpa.persistence.delimited.identifiers.Cat2.class,
-            DROP_TABLES);
+                org.apache.openjpa.persistence.delimited.identifiers.Animal.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Dog.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Cat.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Animal2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Dog2.class,
+                org.apache.openjpa.persistence.delimited.identifiers.Cat2.class,
+                DROP_TABLES);
         assertNotNull(emf);
 
         em = emf.createEntityManager();
@@ -111,24 +111,21 @@ class TestManualDelimIdResultSetAnnotations extends SQLListenerTestCase {
     }
 
     private void resultSetQuery() {
-        String query =
-            "SELECT a.id, a.\"animal type\", a.\"animal name\", " +
-            "a.\"discr col\", a.\"animal age\" " +
-            "FROM \"Animal\" a ";
-        Query q = em.createNativeQuery(query,"AnimalResultSet");
-        List<Object[]> results = (List<Object[]>)q.getResultList();
-        assertEquals(2,results.size());
+        String query = "SELECT a.id, a.\"animal type\", a.\"animal name\", " + "a.\"discr col\", a.\"animal age\" "
+                + "FROM \"Animal\" a ";
+        Query q = em.createNativeQuery(query, "AnimalResultSet");
+        List<Object[]> results = (List<Object[]>) q.getResultList();
+        assertEquals(2, results.size());
 
         for (Object[] result : results) {
             assertEquals(2, result.length);
             assertInstanceOf(Animal2.class, result[0]);
             assertInstanceOf(Integer.class, result[1]);
-            Animal2 animal2 = (Animal2)result[0];
-            Integer age = (Integer)result[1];
+            Animal2 animal2 = (Animal2) result[0];
+            Integer age = (Integer) result[1];
             if (animal2.getName().equals("Spot")) {
                 assertEquals(9, age.intValue());
-            }
-            else if (animal2.getName().equals("Puff")) {
+            } else if (animal2.getName().equals("Puff")) {
                 assertEquals(3, age.intValue());
             }
         }

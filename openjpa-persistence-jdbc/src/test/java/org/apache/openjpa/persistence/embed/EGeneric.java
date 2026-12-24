@@ -26,21 +26,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="EGENERIC")
+@Table(name = "EGENERIC")
 public class EGeneric {
     @Id
-    @Column(name="id")
+    @Column(name = "id")
     private Integer id = null;
 
-    @Basic @Column(name="longVal")
+    @Basic
+    @Column(name = "longVal")
     private Long longVal = null;
 
-    @Basic @Column(name="strVal")
+    @Basic
+    @Column(name = "strVal")
     private String strVal = null;
 
-    public EGeneric() {
-
-    }
+    public EGeneric() {}
 
     public Integer getId() {
         return id;

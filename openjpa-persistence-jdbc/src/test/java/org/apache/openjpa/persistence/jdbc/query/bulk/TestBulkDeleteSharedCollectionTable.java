@@ -35,8 +35,7 @@ class TestBulkDeleteSharedCollectionTable extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteSharedA.class,
-            BulkDeleteSharedB.class);
+        super.setUp(CLEAR_TABLES, BulkDeleteSharedA.class, BulkDeleteSharedB.class);
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         BulkDeleteSharedA a = new BulkDeleteSharedA();
@@ -66,8 +65,7 @@ class TestBulkDeleteSharedCollectionTable extends SQLListenerTestCase {
 
     @Test
     void deleteWithCriteriaKeepsRowsOfTheOtherMapping() {
-        assertSharedTableIsCleanedUp(
-            "delete from BulkDeleteSharedA a where a.name='a'");
+        assertSharedTableIsCleanedUp("delete from BulkDeleteSharedA a where a.name='a'");
     }
 
     private void assertSharedTableIsCleanedUp(String jpql) {
@@ -89,8 +87,7 @@ class TestBulkDeleteSharedCollectionTable extends SQLListenerTestCase {
     private int countRows(String table) {
         EntityManager em = emf.createEntityManager();
         try {
-            Object count = em.createNativeQuery("SELECT COUNT(*) FROM " + table)
-                .getSingleResult();
+            Object count = em.createNativeQuery("SELECT COUNT(*) FROM " + table).getSingleResult();
             return ((Number) count).intValue();
         } finally {
             em.close();

@@ -28,8 +28,7 @@ import org.apache.openjpa.lib.log.Log;
  *
  * @author Marc Prud'hommeaux
  */
-public abstract class AbstractLockManager
-    implements LockManager {
+public abstract class AbstractLockManager implements LockManager {
 
     /**
      * The context against which this LockManager is operating.
@@ -44,8 +43,7 @@ public abstract class AbstractLockManager
     @Override
     public void setContext(StoreContext ctx) {
         this.ctx = ctx;
-        this.log = ctx.getConfiguration().getLog
-            (OpenJPAConfiguration.LOG_RUNTIME);
+        this.log = ctx.getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
     }
 
     public StoreContext getContext() {
@@ -56,8 +54,7 @@ public abstract class AbstractLockManager
      * Delegates to {@link LockManager#lock} with each element of the collection
      */
     @Override
-    public void lockAll(Collection sms, int level, int timeout,
-        Object context) {
+    public void lockAll(Collection sms, int level, int timeout, Object context) {
         for (Object sm : sms) {
             lock((OpenJPAStateManager) sm, level, timeout, context);
         }
@@ -67,22 +64,19 @@ public abstract class AbstractLockManager
      * Does nothing by default.
      */
     @Override
-    public void beginTransaction() {
-    }
+    public void beginTransaction() {}
 
     /**
      * Does nothing by default.
      */
     @Override
-    public void endTransaction() {
-    }
+    public void endTransaction() {}
 
     /**
      * Does nothing by default.
      */
     @Override
-    public void close () {
-	}
+    public void close() {}
 
     /**
      * Default not to skip relation field to maintain PessimisticLockManager semantics.
@@ -91,4 +85,3 @@ public abstract class AbstractLockManager
         return false;
     }
 }
-

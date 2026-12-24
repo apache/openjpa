@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
@@ -46,8 +45,7 @@ public class EmbeddableSuper {
     @Column(name = "CLOBVAL")
     protected String clob;
 
-    public EmbeddableSuper() {
-    }
+    public EmbeddableSuper() {}
 
     public long getPK() {
         return this.pk;

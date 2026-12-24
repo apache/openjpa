@@ -34,10 +34,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import javax.sql.DataSource;
-
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
+import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
@@ -132,16 +132,57 @@ public final class NameDump {
      * The groups of entities, each mapped in a configuration of its own.
      */
     public static final List<Class<?>[]> GROUPS = List.of(
-        new Class<?>[] {Order.class, User.class, Group.class, Item.class, Period.class, Session.class,
-            Release.class, Current.class, Function.class, Trigger.class, Domain.class, Partition.class,
-            MixedCase.class, QuotedTable.class, LowerCaseTable.class},
-        new Class<?>[] {EntityReservedWords.class, ResWordEntity.class, EntityVeryLongNames.class,
-            RankedEntry.class, Window.class, Linear.class, Dual.class, Ntile.class},
-        new Class<?>[] {EntityA.class, EntityB.class, EntityC.class, EntityD.class, EntityD2.class,
-            EntityD3.class, EntityD4.class, EntityE.class, EntityF.class, EntityG.class, EntityH.class,
-            EntityI.class, EntityI2.class, EntityI3.class, EntityI4.class, Animal.class, Cat.class, Dog.class,
-            Car.class, Chevrolet.class, Pontiac.class},
-        new Class<?>[] {XmlDesc.class, XmlWindow.class});
+            new Class<?>[] {
+                Order.class,
+                User.class,
+                Group.class,
+                Item.class,
+                Period.class,
+                Session.class,
+                Release.class,
+                Current.class,
+                Function.class,
+                Trigger.class,
+                Domain.class,
+                Partition.class,
+                MixedCase.class,
+                QuotedTable.class,
+                LowerCaseTable.class
+            },
+            new Class<?>[] {
+                EntityReservedWords.class,
+                ResWordEntity.class,
+                EntityVeryLongNames.class,
+                RankedEntry.class,
+                Window.class,
+                Linear.class,
+                Dual.class,
+                Ntile.class
+            },
+            new Class<?>[] {
+                EntityA.class,
+                EntityB.class,
+                EntityC.class,
+                EntityD.class,
+                EntityD2.class,
+                EntityD3.class,
+                EntityD4.class,
+                EntityE.class,
+                EntityF.class,
+                EntityG.class,
+                EntityH.class,
+                EntityI.class,
+                EntityI2.class,
+                EntityI3.class,
+                EntityI4.class,
+                Animal.class,
+                Cat.class,
+                Dog.class,
+                Car.class,
+                Chevrolet.class,
+                Pontiac.class
+            },
+            new Class<?>[] {XmlDesc.class, XmlWindow.class});
 
     /**
      * The mapping file of the entities that are mapped in XML.
@@ -153,25 +194,27 @@ public final class NameDump {
      * without a database.
      */
     private static final DataSource NO_CONNECTION = (DataSource) Proxy.newProxyInstance(
-        NameDump.class.getClassLoader(), new Class<?>[] {DataSource.class}, (proxy, method, args) -> {
-            if (method.getDeclaringClass() == Object.class) {
-                return switch (method.getName()) {
-                    case "equals" -> proxy == args[0];
-                    case "hashCode" -> System.identityHashCode(proxy);
-                    default -> "NameDump.NO_CONNECTION";
-                };
-            }
-            throw new SQLException("The names are recorded without a database");
-        });
+            NameDump.class.getClassLoader(), new Class<?>[] {DataSource.class}, (proxy, method, args) -> {
+                if (method.getDeclaringClass() == Object.class) {
+                    return switch (method.getName()) {
+                        case "equals" -> proxy == args[0];
+                        case "hashCode" -> System.identityHashCode(proxy);
+                        default -> "NameDump.NO_CONNECTION";
+                    };
+                }
+                throw new SQLException("The names are recorded without a database");
+            });
 
-    private NameDump() {
-    }
+    private NameDump() {}
 
     private static void add(String key, String dict, String compatibility) {
         Map<String, String> props = new HashMap<>();
         // what the metadata of the databases tell a connected dictionary
-        props.put("openjpa.jdbc.DBDictionary", dict.contains("(")
-            ? dict.replace("(", "(SupportsDelimitedIdentifiers=true,") : dict + "(SupportsDelimitedIdentifiers=true)");
+        props.put(
+                "openjpa.jdbc.DBDictionary",
+                dict.contains("(")
+                        ? dict.replace("(", "(SupportsDelimitedIdentifiers=true,")
+                        : dict + "(SupportsDelimitedIdentifiers=true)");
         if (compatibility != null) {
             props.put("openjpa.Compatibility", compatibility);
         }
@@ -257,9 +300,10 @@ public final class NameDump {
      */
     public static OpenJPAEntityManagerFactorySPI createFactory(Map<String, String> setup, Class<?>... types) {
         Map<String, Object> props = new HashMap<>(setup);
-        props.put("openjpa.MetaDataFactory", "jpa(Types=" + Arrays.stream(types).map(Class::getName)
-            .collect(Collectors.joining(";"))
-            + (types[0] == XmlDesc.class ? ",Resources=" + ORM : "") + ")");
+        props.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types=" + Arrays.stream(types).map(Class::getName).collect(Collectors.joining(";"))
+                        + (types[0] == XmlDesc.class ? ",Resources=" + ORM : "") + ")");
         props.put("openjpa.jdbc.SynchronizeMappings", "");
         props.put("openjpa.Log", "none");
         props.put("openjpa.ConnectionFactory", NO_CONNECTION);
@@ -293,8 +337,7 @@ public final class NameDump {
                     mappings.add(mapping);
                 }
             } catch (RuntimeException e) {
-                out.add("ERROR " + type.getSimpleName() + ": " + e.getClass().getSimpleName() + " "
-                    + e.getMessage());
+                out.add("ERROR " + type.getSimpleName() + ": " + e.getClass().getSimpleName() + " " + e.getMessage());
             }
         }
         SchemaGroup group = repos.getSchemaGroup();
@@ -303,10 +346,14 @@ public final class NameDump {
                 addSequences(conf, mapping, group);
             } catch (RuntimeException e) {
                 out.add("SEQERROR " + mapping.getDescribedType().getSimpleName() + ": "
-                    + e.getClass().getSimpleName() + " " + e.getMessage());
+                        + e.getClass().getSimpleName() + " " + e.getMessage());
             }
             out.add("MAPPING " + mapping.getDescribedType().getSimpleName() + " table="
-                + names(dict, mapping.getTable() == null ? null : mapping.getTable().getFullIdentifier()));
+                    + names(
+                            dict,
+                            mapping.getTable() == null
+                                    ? null
+                                    : mapping.getTable().getFullIdentifier()));
             for (FieldMapping fm : mapping.getDefinedFieldMappings()) {
                 StringBuilder buf = new StringBuilder("  FIELD " + fm.getName());
                 if (fm.getTable() != null && fm.getTable() != mapping.getTable()) {
@@ -327,7 +374,8 @@ public final class NameDump {
                     buf.append(" keycol=").append(names(dict, col.getIdentifier()));
                 }
                 if (fm.getOrderColumn() != null) {
-                    buf.append(" ordercol=").append(names(dict, fm.getOrderColumn().getIdentifier()));
+                    buf.append(" ordercol=")
+                            .append(names(dict, fm.getOrderColumn().getIdentifier()));
                 }
                 out.add(buf.toString());
             }
@@ -336,18 +384,18 @@ public final class NameDump {
         for (Schema schema : group.getSchemas()) {
             for (Table table : schema.getTables()) {
                 out.add("TABLE " + names(dict, table.getFullIdentifier()) + " read="
-                    + readBack(dict, table.getFullIdentifier(), DBIdentifierType.TABLE));
+                        + readBack(dict, table.getFullIdentifier(), DBIdentifierType.TABLE));
                 for (Column col : table.getColumns()) {
                     out.add("  COLUMN " + names(dict, col.getIdentifier()) + " read="
-                        + readBack(dict, col.getIdentifier(), DBIdentifierType.COLUMN));
+                            + readBack(dict, col.getIdentifier(), DBIdentifierType.COLUMN));
                 }
                 PrimaryKey pk = table.getPrimaryKey();
                 if (pk != null) {
                     out.add("  PK " + names(dict, pk.getIdentifier()) + " " + columns(dict, pk.getColumns()));
                 }
                 for (ForeignKey fk : table.getForeignKeys()) {
-                    out.add("  FK " + names(dict, fk.getIdentifier()) + " " + columns(dict, fk.getColumns())
-                        + " -> " + names(dict, fk.getPrimaryKeyTable().getFullIdentifier()));
+                    out.add("  FK " + names(dict, fk.getIdentifier()) + " " + columns(dict, fk.getColumns()) + " -> "
+                            + names(dict, fk.getPrimaryKeyTable().getFullIdentifier()));
                     ddl.addAll(sql(() -> dict.getAddForeignKeySQL(fk)));
                 }
                 for (Index idx : table.getIndexes()) {
@@ -361,7 +409,7 @@ public final class NameDump {
             }
             for (Sequence seq : schema.getSequences()) {
                 out.add("SEQUENCE " + names(dict, seq.getFullIdentifier()) + " read="
-                    + readBack(dict, seq.getIdentifier(), DBIdentifierType.SEQUENCE));
+                        + readBack(dict, seq.getIdentifier(), DBIdentifierType.SEQUENCE));
                 ddl.addAll(sql(() -> dict.getCreateSequenceSQL(seq)));
             }
         }
@@ -434,6 +482,6 @@ public final class NameDump {
         // the name the metadata is asked for
         String lookup = dict.convertSchemaCase(id.getUnqualifiedName());
         return stored.getName() + "->" + read.getName() + (read.equals(id.getUnqualifiedName()) ? "" : " DIFFERENT")
-            + " lookup=" + lookup;
+                + " lookup=" + lookup;
     }
 }

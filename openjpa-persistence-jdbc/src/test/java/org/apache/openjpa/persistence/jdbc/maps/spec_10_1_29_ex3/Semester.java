@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T29x3Sem")
+@Table(name = "T29x3Sem")
 public class Semester {
     @Id
     int id;

@@ -40,9 +40,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
-public class TestMutableParameters
-    extends AbstractTestCase {
+@AllowFailure(message = "surefire excluded")
+public class TestMutableParameters extends AbstractTestCase {
 
     public TestMutableParameters() {
         super("datacachecactusapp");
@@ -52,8 +51,7 @@ public class TestMutableParameters
     private Date _startDate;
 
     @BeforeEach
-    void setUp()
-        throws Exception {
+    void setUp() throws Exception {
         deleteAll(CacheObjectA.class);
         Map propsMap = new HashMap();
         propsMap.put("openjpa.DataCache", "true");
@@ -65,13 +63,11 @@ public class TestMutableParameters
 
         // create a very early date so that when we mutate it, we
         // won't need to worry about precision issues.
-        _startDate = new java.text.SimpleDateFormat("dd/MM/yyyy").
-            parse("01/01/1990");
+        _startDate = new java.text.SimpleDateFormat("dd/MM/yyyy").parse("01/01/1990");
         Broker broker = _factory.newBroker();
         broker.begin();
         for (int i = 0; i < 50; i++) {
-            CacheObjectAChild1 o = new CacheObjectAChild1
-                ("", "JPQL2Queries", i);
+            CacheObjectAChild1 o = new CacheObjectAChild1("", "JPQL2Queries", i);
             o.setDate(_startDate);
             broker.persist(o, null);
         }
@@ -82,8 +78,7 @@ public class TestMutableParameters
     }
 
     @AfterEach
-    public void tearDown()
-        throws Exception {
+    public void tearDown() throws Exception {
         try {
             _factory.close();
             _factory = null;
@@ -96,26 +91,23 @@ public class TestMutableParameters
     @Test
     void mutatedDateParameter() {
         Broker broker = _factory.newBroker();
-        Query q = broker.newQuery(JPQLParser.LANG_JPQL,
-            "select a from " +
-                CacheObjectAChild1.class.getSimpleName() +
-                " a where a.date < :p_date");
+        Query q = broker.newQuery(
+                JPQLParser.LANG_JPQL,
+                "select a from " + CacheObjectAChild1.class.getSimpleName() + " a where a.date < :p_date");
         Date d = new Date();
-        Collection c = (Collection) q.execute(new Object[]{ d });
+        Collection c = (Collection) q.execute(new Object[] {d});
         CacheTestHelper.iterate(c);
         int initialSize = c.size();
-        CacheTestHelper.assertInCache(this, q, Boolean.TRUE,
-            new Object[]{ d });
+        CacheTestHelper.assertInCache(this, q, Boolean.TRUE, new Object[] {d});
         d.setTime(_startDate.getTime());
-        CacheTestHelper.assertInCache(this, q, Boolean.FALSE,
-            new Object[]{ d });
-        c = (Collection) q.execute(new Object[]{ d });
+        CacheTestHelper.assertInCache(this, q, Boolean.FALSE, new Object[] {d});
+        c = (Collection) q.execute(new Object[] {d});
 
         assertNotEquals(Integer.valueOf(initialSize), c.size());
     }
 
-    //FIXME Seetha Nov 10,2006
-    //need to find the JPQL query for :p_age contains
+    // FIXME Seetha Nov 10,2006
+    // need to find the JPQL query for :p_age contains
     /*
     @Test void mutatedSetParameter() {
         mutatedCollectionParameterHelper(true);

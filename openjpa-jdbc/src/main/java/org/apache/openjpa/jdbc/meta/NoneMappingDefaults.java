@@ -32,11 +32,9 @@ import org.apache.openjpa.lib.util.ClassUtil;
  *
  * @author Abe White
  */
-public class NoneMappingDefaults
-    implements MappingDefaults {
+public class NoneMappingDefaults implements MappingDefaults {
 
-    private static final NoneMappingDefaults _instance =
-        new NoneMappingDefaults();
+    private static final NoneMappingDefaults _instance = new NoneMappingDefaults();
 
     public static NoneMappingDefaults getInstance() {
         return _instance;
@@ -88,51 +86,47 @@ public class NoneMappingDefaults
     }
 
     @Override
-    public void populateDataStoreIdColumns(ClassMapping cls, Table table,
-        Column[] cols) {
-    }
+    public void populateDataStoreIdColumns(ClassMapping cls, Table table, Column[] cols) {}
 
     @Override
-    public void populateColumns(Version vers, Table table, Column[] cols) {
-    }
+    public void populateColumns(Version vers, Table table, Column[] cols) {}
 
     @Override
-    public void populateColumns(Discriminator disc, Table table,
-        Column[] cols) {
-    }
+    public void populateColumns(Discriminator disc, Table table, Column[] cols) {}
 
     @Override
-    public void populateJoinColumn(ClassMapping cm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols) {
-    }
+    public void populateJoinColumn(
+            ClassMapping cm, Table local, Table foreign, Column col, Object target, int pos, int cols) {}
 
     @Override
-    public void populateJoinColumn(FieldMapping fm, Table local, Table foreign,
-        Column col, Object target, int pos, int cols) {
-    }
+    public void populateJoinColumn(
+            FieldMapping fm, Table local, Table foreign, Column col, Object target, int pos, int cols) {}
 
     /**
      * @deprecated
      */
     @Deprecated
     @Override
-    public void populateForeignKeyColumn(ValueMapping vm, String name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols) {
-    }
+    public void populateForeignKeyColumn(
+            ValueMapping vm,
+            String name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols) {}
 
     /**
      * @deprecated
      */
     @Deprecated
     @Override
-    public void populateColumns(ValueMapping vm, String name, Table table,
-        Column[] cols) {
-    }
+    public void populateColumns(ValueMapping vm, String name, Table table, Column[] cols) {}
 
     @Override
-    public boolean populateOrderColumns(FieldMapping fm, Table table,
-        Column[] cols) {
+    public boolean populateOrderColumns(FieldMapping fm, Table table, Column[] cols) {
         return false;
     }
 
@@ -141,20 +135,17 @@ public class NoneMappingDefaults
      */
     @Deprecated
     @Override
-    public boolean populateNullIndicatorColumns(ValueMapping vm, String name,
-        Table table, Column[] cols) {
+    public boolean populateNullIndicatorColumns(ValueMapping vm, String name, Table table, Column[] cols) {
         return false;
     }
 
     @Override
-    public ForeignKey getJoinForeignKey(ClassMapping cls, Table local,
-        Table foreign) {
+    public ForeignKey getJoinForeignKey(ClassMapping cls, Table local, Table foreign) {
         return null;
     }
 
     @Override
-    public ForeignKey getJoinForeignKey(FieldMapping fm, Table local,
-        Table foreign) {
+    public ForeignKey getJoinForeignKey(FieldMapping fm, Table local, Table foreign) {
         return null;
     }
 
@@ -163,8 +154,7 @@ public class NoneMappingDefaults
      */
     @Deprecated
     @Override
-    public ForeignKey getForeignKey(ValueMapping vm, String name, Table local,
-        Table foreign, boolean inverse) {
+    public ForeignKey getForeignKey(ValueMapping vm, String name, Table local, Table foreign, boolean inverse) {
         return null;
     }
 
@@ -174,8 +164,7 @@ public class NoneMappingDefaults
     }
 
     @Override
-    public Index getIndex(ValueMapping vm, String name, Table table,
-        Column[] cols) {
+    public Index getIndex(ValueMapping vm, String name, Table table, Column[] cols) {
         return null;
     }
 
@@ -195,8 +184,7 @@ public class NoneMappingDefaults
     }
 
     @Override
-    public Unique getUnique(ValueMapping vm, String name, Table table,
-        Column[] cols) {
+    public Unique getUnique(ValueMapping vm, String name, Table table, Column[] cols) {
         return null;
     }
 
@@ -206,41 +194,40 @@ public class NoneMappingDefaults
     }
 
     @Override
-    public void installPrimaryKey(FieldMapping fm, Table table) {
-    }
+    public void installPrimaryKey(FieldMapping fm, Table table) {}
 
     @Override
-    public ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local,
-        Table foreign, boolean inverse) {
+    public ForeignKey getForeignKey(ValueMapping vm, DBIdentifier name, Table local, Table foreign, boolean inverse) {
         return null;
     }
 
     @Override
-    public Index getIndex(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
+    public Index getIndex(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         return null;
     }
 
     @Override
-    public Unique getUnique(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
+    public Unique getUnique(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         return null;
     }
 
     @Override
-    public void populateColumns(ValueMapping vm, DBIdentifier name, Table table,
-        Column[] cols) {
-    }
+    public void populateColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {}
 
     @Override
-    public void populateForeignKeyColumn(ValueMapping vm, DBIdentifier name,
-        Table local, Table foreign, Column col, Object target, boolean inverse,
-        int pos, int cols) {
-    }
+    public void populateForeignKeyColumn(
+            ValueMapping vm,
+            DBIdentifier name,
+            Table local,
+            Table foreign,
+            Column col,
+            Object target,
+            boolean inverse,
+            int pos,
+            int cols) {}
 
     @Override
-    public boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name,
-        Table table, Column[] cols) {
+    public boolean populateNullIndicatorColumns(ValueMapping vm, DBIdentifier name, Table table, Column[] cols) {
         return false;
     }
 

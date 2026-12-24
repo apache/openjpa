@@ -27,13 +27,11 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class ValueMetaDataImpl
-    implements ValueMetaData {
+public class ValueMetaDataImpl implements ValueMetaData {
 
     private static final long serialVersionUID = 6766697443293395831L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ValueMetaDataImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(ValueMetaDataImpl.class);
 
     ///////////////////////////////////////////////////////////////
     // Note: if you add additional state that should be copied to
@@ -68,8 +66,7 @@ public class ValueMetaDataImpl
     /**
      * Constructor for serialization.
      */
-    protected ValueMetaDataImpl() {
-    }
+    protected ValueMetaDataImpl() {}
 
     @Override
     public FieldMetaData getFieldMetaData() {
@@ -90,8 +87,9 @@ public class ValueMetaDataImpl
     public void setType(Class type) {
         _type = type;
         _typeMeta = null;
-        if (type != null)
+        if (type != null) {
             setTypeCode(JavaTypes.getTypeCode(type));
+        }
     }
 
     @Override
@@ -106,18 +104,17 @@ public class ValueMetaDataImpl
 
     @Override
     public boolean isTypePC() {
-        return getTypeCode() == JavaTypes.PC
-            || getTypeCode() == JavaTypes.PC_UNTYPED;
+        return getTypeCode() == JavaTypes.PC || getTypeCode() == JavaTypes.PC_UNTYPED;
     }
 
     @Override
     public ClassMetaData getTypeMetaData() {
-        if (_type == null)
+        if (_type == null) {
             return getDeclaredTypeMetaData();
+        }
         if (_typeMeta == null && _code == JavaTypes.PC) {
             ClassMetaData meta = _owner.getDefiningMetaData();
-            _typeMeta = meta.getRepository().getMetaData(_type,
-                meta.getEnvClassLoader(), true);
+            _typeMeta = meta.getRepository().getMetaData(_type, meta.getEnvClassLoader(), true);
         }
         return _typeMeta;
     }
@@ -132,8 +129,9 @@ public class ValueMetaDataImpl
         _decType = type;
         _decTypeMeta = null;
         _decCode = JavaTypes.getTypeCode(type);
-        if (_embeddedMeta != null)
+        if (_embeddedMeta != null) {
             _embeddedMeta.setDescribedType(type);
+        }
     }
 
     @Override
@@ -154,12 +152,11 @@ public class ValueMetaDataImpl
     @Override
     public ClassMetaData getDeclaredTypeMetaData() {
         if (_decTypeMeta == null && _decCode == JavaTypes.PC) {
-            if (isEmbedded())
+            if (isEmbedded()) {
                 _decTypeMeta = getEmbeddedMetaData();
-            else {
+            } else {
                 ClassMetaData meta = _owner.getDefiningMetaData();
-                _decTypeMeta = meta.getRepository().getMetaData(_decType,
-                    meta.getEnvClassLoader(), true);
+                _decTypeMeta = meta.getRepository().getMetaData(_decType, meta.getEnvClassLoader(), true);
             }
         }
         return _decTypeMeta;
@@ -167,8 +164,9 @@ public class ValueMetaDataImpl
 
     @Override
     public boolean isEmbedded() {
-        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return false;
+        }
         if (_embedded == null) {
             // field left as default; embedded setting depends on type
             switch (_decCode) {
@@ -201,8 +199,9 @@ public class ValueMetaDataImpl
 
     @Override
     public ClassMetaData getEmbeddedMetaData() {
-        if (_embeddedMeta == null && isEmbeddedPC())
+        if (_embeddedMeta == null && isEmbeddedPC()) {
             addEmbeddedMetaData();
+        }
         return _embeddedMeta;
     }
 
@@ -211,8 +210,7 @@ public class ValueMetaDataImpl
         MetaDataRepository repos = _owner.getRepository();
         _embeddedMeta = repos.newEmbeddedClassMetaData(this);
         _embeddedMeta.setDescribedType(_decType);
-        repos.getMetaDataFactory().getDefaults().populate(_embeddedMeta,
-                access);
+        repos.getMetaDataFactory().getDefaults().populate(_embeddedMeta, access);
 
         setEmbedded(true);
         return _embeddedMeta;
@@ -225,27 +223,32 @@ public class ValueMetaDataImpl
 
     @Override
     public int getCascadeDelete() {
-        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return CASCADE_NONE;
-        if (isEmbeddedPC())
+        }
+        if (isEmbeddedPC()) {
             return CASCADE_IMMEDIATE;
+        }
 
         switch (_delete) {
             case CASCADE_NONE:
                 // if the user marks the owning field dependent and we
                 // externalize to a pc type, then become dependent
-                if (this != _owner.getValue() && isTypePC()
-                    && ((ValueMetaDataImpl) _owner.getValue())._delete
-                    == CASCADE_AUTO)
+                if (this != _owner.getValue()
+                        && isTypePC()
+                        && ((ValueMetaDataImpl) _owner.getValue())._delete == CASCADE_AUTO) {
                     return CASCADE_AUTO;
+                }
                 break;
             case CASCADE_AUTO:
-                if (isTypePC())
+                if (isTypePC()) {
                     return CASCADE_AUTO;
+                }
                 break;
             case CASCADE_IMMEDIATE:
-                if (isDeclaredTypePC())
+                if (isDeclaredTypePC()) {
                     return CASCADE_IMMEDIATE;
+                }
                 break;
         }
         return CASCADE_NONE;
@@ -258,12 +261,15 @@ public class ValueMetaDataImpl
 
     @Override
     public int getCascadePersist() {
-        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT)
+        if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT) {
             return CASCADE_NONE;
-        if (isDeclaredTypePC())
+        }
+        if (isDeclaredTypePC()) {
             return checkPUDefaultCascadePersist();
-        if (!isTypePC())
+        }
+        if (!isTypePC()) {
             return CASCADE_NONE;
+        }
         // if only externalized type is pc, can't cascade immediate
         return (_persist == CASCADE_IMMEDIATE) ? CASCADE_AUTO : checkPUDefaultCascadePersist();
     }
@@ -278,16 +284,17 @@ public class ValueMetaDataImpl
             boolean applyDefaultCascadePersist = false;
 
             switch (_owner.getAssociationType()) {
-            case FieldMetaData.ONE_TO_ONE:
-            case FieldMetaData.ONE_TO_MANY:
-            case FieldMetaData.MANY_TO_MANY:
-            case FieldMetaData.MANY_TO_ONE:
-                applyDefaultCascadePersist = true;
-            default:
+                case FieldMetaData.ONE_TO_ONE:
+                case FieldMetaData.ONE_TO_MANY:
+                case FieldMetaData.MANY_TO_MANY:
+                case FieldMetaData.MANY_TO_ONE:
+                    applyDefaultCascadePersist = true;
+                default:
             }
 
             if (applyDefaultCascadePersist) {
-                Boolean dcpe = getRepository().getMetaDataFactory().getDefaults().isDefaultCascadePersistEnabled();
+                Boolean dcpe =
+                        getRepository().getMetaDataFactory().getDefaults().isDefaultCascadePersistEnabled();
                 if (dcpe != null && dcpe.equals(Boolean.TRUE) && _persist == CASCADE_NONE) {
                     _persist = CASCADE_IMMEDIATE;
                 }
@@ -313,27 +320,32 @@ public class ValueMetaDataImpl
     @Override
     public int getCascadeAttach() {
         if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT
-            || !isDeclaredTypePC()) // attach acts on declared type
+                || !isDeclaredTypePC()) { // attach acts on declared type
             return CASCADE_NONE;
-        if (isEmbeddedPC())
+        }
+        if (isEmbeddedPC()) {
             return CASCADE_IMMEDIATE;
+        }
         return _attach;
     }
 
     @Override
     public void setCascadeAttach(int attach) {
-        if (attach == CASCADE_AUTO)
+        if (attach == CASCADE_AUTO) {
             throw new IllegalArgumentException("CASCADE_AUTO");
+        }
         _attach = attach;
     }
 
     @Override
     public int getCascadeDetach() {
         if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT
-                || !isDeclaredTypePC()) // detach acts on declared type
-                return CASCADE_NONE;
-        if (isEmbedded())
+                || !isDeclaredTypePC()) { // detach acts on declared type
+            return CASCADE_NONE;
+        }
+        if (isEmbedded()) {
             return CASCADE_IMMEDIATE;
+        }
         return _detach;
     }
 
@@ -345,8 +357,9 @@ public class ValueMetaDataImpl
     @Override
     public int getCascadeRefresh() {
         if (_owner.getManagement() != FieldMetaData.MANAGE_PERSISTENT
-            || !isDeclaredTypePC()) // refresh acts on declared type
+                || !isDeclaredTypePC()) { // refresh acts on declared type
             return CASCADE_NONE;
+        }
         return _refresh;
     }
 
@@ -370,13 +383,13 @@ public class ValueMetaDataImpl
         if (_mappedBy == MAPPED_BY_PK) {
             // use this instead of getting meta from element b/c that
             // requires element to be resolved
-            ClassMetaData meta = getRepository().getMetaData
-                (_owner.getElement().getType(), null, false);
-            if (meta == null)
+            ClassMetaData meta = getRepository().getMetaData(_owner.getElement().getType(), null, false);
+            if (meta == null) {
                 throw new MetaDataException(_loc.get("val-not-pc", _owner));
-            if (meta.getPrimaryKeyFields().length != 1)
-                throw new MetaDataException(_loc.get("val-not-one-pk",
-                    _owner));
+            }
+            if (meta.getPrimaryKeyFields().length != 1) {
+                throw new MetaDataException(_loc.get("val-not-one-pk", _owner));
+            }
             _mappedByMeta = meta.getPrimaryKeyFields()[0];
             _mappedBy = _mappedByMeta.getName();
         }
@@ -385,9 +398,9 @@ public class ValueMetaDataImpl
 
     @Override
     public void setValueMappedBy(String mapped) {
-        if (_owner.getKey() != this && mapped != null)
+        if (_owner.getKey() != this && mapped != null) {
             throw new UserException(_loc.get("mapped-by-not-key", this));
-        else {
+        } else {
             _mappedBy = mapped;
             _mappedByMeta = null;
         }
@@ -397,14 +410,13 @@ public class ValueMetaDataImpl
     public FieldMetaData getValueMappedByMetaData() {
         if (getValueMappedBy() != null && _mappedByMeta == null) {
             ClassMetaData meta = _owner.getElement().getTypeMetaData();
-            FieldMetaData field = (meta == null) ? null
-                : meta.getField(getValueMappedBy());
-            if (field == null)
-                throw new MetaDataException(_loc.get("no-mapped-by", this,
-                    getValueMappedBy()));
-            if (field.getMappedBy() != null)
-                throw new MetaDataException(_loc.get("circ-mapped-by", this,
-                    getValueMappedBy()));
+            FieldMetaData field = (meta == null) ? null : meta.getField(getValueMappedBy());
+            if (field == null) {
+                throw new MetaDataException(_loc.get("no-mapped-by", this, getValueMappedBy()));
+            }
+            if (field.getMappedBy() != null) {
+                throw new MetaDataException(_loc.get("circ-mapped-by", this, getValueMappedBy()));
+            }
             _mappedByMeta = field;
         }
         return _mappedByMeta;
@@ -423,11 +435,13 @@ public class ValueMetaDataImpl
     @Override
     public String toString() {
         String ret = _owner.getFullName(true);
-        if (this == _owner.getKey())
+        if (this == _owner.getKey()) {
             return ret + "<key:" + _decType + ">";
+        }
         if (this == _owner.getElement()) {
-            if (_owner.getTypeCode() == JavaTypes.MAP)
+            if (_owner.getTypeCode() == JavaTypes.MAP) {
                 return ret + "<value:" + _decType + ">";
+            }
             return ret + "<element:" + _decType + ">";
         }
         return ret + "<" + _decType + ">";
@@ -449,24 +463,27 @@ public class ValueMetaDataImpl
 
     @Override
     public void setResolve(int mode, boolean on) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             _resMode = mode;
-        else if (on)
+        } else if (on) {
             _resMode |= mode;
-        else
+        } else {
             _resMode &= ~mode;
+        }
     }
 
     @Override
     public boolean resolve(int mode) {
-        if ((_resMode & mode) == mode)
+        if ((_resMode & mode) == mode) {
             return true;
+        }
         int cur = _resMode;
         _resMode |= mode;
 
         // we only perform actions for meta mode
-        if ((mode & MODE_META) == 0 || (cur & MODE_META) != 0)
+        if ((mode & MODE_META) == 0 || (cur & MODE_META) != 0) {
             return false;
+        }
 
         // check for type extension
         int codeOverride = JavaTypes.OBJECT;
@@ -477,48 +494,50 @@ public class ValueMetaDataImpl
             // element, set our type to the type extension; otherwise, use the
             // type extension as a hint to the actual type of the declared
             // value (e.g. marking an interface as non-pc)
-            if (_owner.getExternalizerMethod() == null
-                || _owner.getValue() != this) {
+            if (_owner.getExternalizerMethod() == null || _owner.getValue() != this) {
                 _type = _typeOverride;
                 _code = codeOverride;
             } else {
                 _decCode = codeOverride;
-                if (JavaTypes.maybePC(codeOverride, _typeOverride))
+                if (JavaTypes.maybePC(codeOverride, _typeOverride)) {
                     resolveDeclaredType(_typeOverride);
+                }
             }
         }
 
         // see if actual type is pc
         if (JavaTypes.maybePC(_code, _type)) {
-            _typeMeta = _owner.getRepository().getMetaData(_type,
-                _owner.getDefiningMetaData().getEnvClassLoader(), false);
-            if (_typeMeta != null)
+            _typeMeta = _owner.getRepository()
+                    .getMetaData(_type, _owner.getDefiningMetaData().getEnvClassLoader(), false);
+            if (_typeMeta != null) {
                 _code = JavaTypes.PC;
+            }
         }
 
         // if there is no externalizer, set our declared type code to the
         // actual type so that we treat the value correctly at runtime
         // (pers by reach, etc)
-        if (_typeOverride != null && _owner.getExternalizerMethod() == null
-            && _owner.getExternalValues() == null) {
+        if (_typeOverride != null && _owner.getExternalizerMethod() == null && _owner.getExternalValues() == null) {
             // cache the metadata immediately since we won't be able to get
             // it lazily, since we're not resetting _decType to _type
             _decCode = _code;
             _decTypeMeta = _typeMeta;
-        } else if (JavaTypes.maybePC(_decCode, _decType))
+        } else if (JavaTypes.maybePC(_decCode, _decType)) {
             resolveDeclaredType(_decType);
+        }
 
         // resolves mapped by
         getValueMappedBy();
 
         ClassMetaData embed = getEmbeddedMetaData();
-        if (embed != null)
+        if (embed != null) {
             embed.resolve(MODE_META);
+        }
 
         // oid as primary key field?
-        if (_decCode == JavaTypes.PC && isEmbedded()
-            && _owner.isPrimaryKey() && _owner.getValue() == this)
+        if (_decCode == JavaTypes.PC && isEmbedded() && _owner.isPrimaryKey() && _owner.getValue() == this) {
             _code = _decCode = JavaTypes.OID;
+        }
 
         return false;
     }
@@ -527,16 +546,19 @@ public class ValueMetaDataImpl
      * Resolve the declared type.
      */
     private void resolveDeclaredType(Class type) {
-        ClassMetaData meta = _owner.getRepository().getMetaData(type,
-            _owner.getDefiningMetaData().getEnvClassLoader(), false);
-        if (meta != null)
+        ClassMetaData meta = _owner.getRepository()
+                .getMetaData(type, _owner.getDefiningMetaData().getEnvClassLoader(), false);
+        if (meta != null) {
             _decCode = JavaTypes.PC;
+        }
 
-        if (meta != null && meta.isEmbeddedOnly() && !meta.isAbstract())
+        if (meta != null && meta.isEmbeddedOnly() && !meta.isAbstract()) {
             setEmbedded(true);
+        }
 
-        if (!isEmbedded())
+        if (!isEmbedded()) {
             _decTypeMeta = meta;
+        }
     }
 
     @Override
@@ -545,8 +567,9 @@ public class ValueMetaDataImpl
         // to OID ourselves
         _decType = vmd.getDeclaredType();
         _decCode = vmd.getDeclaredTypeCode();
-        if (_decCode == JavaTypes.OID)
+        if (_decCode == JavaTypes.OID) {
             _decCode = JavaTypes.PC;
+        }
 
         _delete = vmd.getCascadeDelete();
         _persist = vmd.getCascadePersist();
@@ -555,11 +578,13 @@ public class ValueMetaDataImpl
         _refresh = vmd.getCascadeRefresh();
         _typeOverride = vmd.getTypeOverride();
         _serialized = vmd.isSerialized();
-        if (_embeddedMeta != null)
+        if (_embeddedMeta != null) {
             _embeddedMeta.setDescribedType(vmd.getDeclaredType());
+        }
 
         // don't allow copy to override embedded
-        if (_embedded == null)
+        if (_embedded == null) {
             setEmbedded(vmd.isEmbedded());
+        }
     }
 }

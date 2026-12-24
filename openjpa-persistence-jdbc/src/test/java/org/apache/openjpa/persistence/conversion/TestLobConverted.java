@@ -50,8 +50,8 @@ class TestLobConverted extends SingleEMFTestCase {
 
     private Column column(String field, boolean element) {
         ClassMapping cm = ((JDBCConfiguration) emf.getConfiguration())
-            .getMappingRepositoryInstance()
-            .getMapping(LobConvertedEntity.class, null, true);
+                .getMappingRepositoryInstance()
+                .getMapping(LobConvertedEntity.class, null, true);
         FieldMapping fm = (FieldMapping) cm.getField(field);
         Column[] cols = element ? fm.getElementMapping().getColumns() : fm.getColumns();
         assertEquals(1, cols.length);
@@ -109,7 +109,7 @@ class TestLobConverted extends SingleEMFTestCase {
             e.setBytes("binary");
             e.setPlainBytes("plain");
             e.setText("text");
-            e.setData(new byte[] { 1, 2, 3 });
+            e.setData(new byte[] {1, 2, 3});
             e.setSerial(new Item("serialized"));
             em.persist(e);
             em.getTransaction().commit();
@@ -126,7 +126,7 @@ class TestLobConverted extends SingleEMFTestCase {
             assertEquals("binary", found.getBytes());
             assertEquals("plain", found.getPlainBytes());
             assertEquals("text", found.getText());
-            assertTrue(Arrays.equals(new byte[] { 1, 2, 3 }, found.getData()));
+            assertTrue(Arrays.equals(new byte[] {1, 2, 3}, found.getData()));
             assertEquals("serialized", found.getSerial().getName());
         }
     }

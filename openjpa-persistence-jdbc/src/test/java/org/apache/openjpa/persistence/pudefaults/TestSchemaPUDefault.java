@@ -21,8 +21,8 @@ package org.apache.openjpa.persistence.pudefaults;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityTransaction;
 
-import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.DB2Dictionary;
+import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,9 +41,12 @@ public class TestSchemaPUDefault extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        super.setUp(PUDefaultSchemaEntity.class, PUSchemaInSequenceAnnotationEntity.class,
-            PUSchemaInTableAnnotationEntity.class, PUSchemaInTableMappingEntity.class,
-            PUSchemaInSequenceMappingEntity.class);
+        super.setUp(
+                PUDefaultSchemaEntity.class,
+                PUSchemaInSequenceAnnotationEntity.class,
+                PUSchemaInTableAnnotationEntity.class,
+                PUSchemaInTableMappingEntity.class,
+                PUSchemaInSequenceMappingEntity.class);
     }
 
     @AfterEach
@@ -105,7 +108,7 @@ public class TestSchemaPUDefault extends SQLListenerTestCase {
         assertContainsSQL("INSERT INTO schemaInPUDefaults.PUSchemaInSequenceMappingEntity");
     }
 
-    public void persist(Object ent){
+    public void persist(Object ent) {
         EntityManager em = emf.createEntityManager();
         EntityTransaction tx = em.getTransaction();
         tx.begin();

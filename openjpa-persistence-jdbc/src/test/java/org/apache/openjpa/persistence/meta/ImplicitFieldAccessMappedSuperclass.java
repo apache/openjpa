@@ -42,19 +42,19 @@ public class ImplicitFieldAccessMappedSuperclass {
     @Version
     private int version;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public void setId(long id) {
-		this.id = id;
-	}
+    public void setId(long id) {
+        this.id = id;
+    }
 
-	public java.util.Date getCreateTime() {
-		return createTime;
-	}
+    public java.util.Date getCreateTime() {
+        return createTime;
+    }
 
-	public void setCreateTime(java.util.Date createTime) {
-		this.createTime = createTime;
-	}
+    public void setCreateTime(java.util.Date createTime) {
+        this.createTime = createTime;
+    }
 }

@@ -25,44 +25,43 @@ import jakarta.persistence.ManyToOne;
 import org.apache.openjpa.persistence.jdbc.ForeignKey;
 
 @Entity
-public class PersonTest  {
+public class PersonTest {
 
-	@Id
-	private String primaryKey;
+    @Id
+    private String primaryKey;
 
-	@ManyToOne
+    @ManyToOne
     @ForeignKey
-	private DepartmentTest departmentTest;
+    private DepartmentTest departmentTest;
 
     private String name;
 
-	public DepartmentTest getDepartmentTest() {
-		return departmentTest;
-	}
+    public DepartmentTest getDepartmentTest() {
+        return departmentTest;
+    }
 
-	public void setDepartmentTest(DepartmentTest departmentTest) {
-		this.departmentTest = departmentTest;
-	}
+    public void setDepartmentTest(DepartmentTest departmentTest) {
+        this.departmentTest = departmentTest;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public String getPrimaryKey() {
-		return this.primaryKey;
-	}
+    public String getPrimaryKey() {
+        return this.primaryKey;
+    }
 
-	public void setPrimaryKey(String primaryKey) {
-		this.primaryKey = primaryKey;
-	}
+    public void setPrimaryKey(String primaryKey) {
+        this.primaryKey = primaryKey;
+    }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         final StringBuilder sb = new StringBuilder();
         sb.append(this.getName()).append(" - ").append(this.getPrimaryKey()).append(" ");
         return sb.toString();

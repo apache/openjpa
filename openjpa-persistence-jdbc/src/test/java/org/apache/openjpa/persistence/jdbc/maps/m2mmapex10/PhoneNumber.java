@@ -28,12 +28,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="M10Phone")
+@Table(name = "M10Phone")
 public class PhoneNumber {
     @EmbeddedId
     PhonePK phonePK;
 
-    @ManyToMany(mappedBy="phones")
+    @ManyToMany(mappedBy = "phones")
     Map<EmployeePK, Employee> emps = new HashMap<>();
 
     int room;
@@ -46,7 +46,7 @@ public class PhoneNumber {
         this.phonePK = phonePK;
     }
 
-    public Map<EmployeePK, Employee>  getEmployees() {
+    public Map<EmployeePK, Employee> getEmployees() {
         return emps;
     }
 
@@ -70,21 +70,22 @@ public class PhoneNumber {
     public boolean equals(Object o) {
         PhoneNumber p = (PhoneNumber) o;
         Map<EmployeePK, Employee> map = p.getEmployees();
-        if (map.size() != emps.size())
+        if (map.size() != emps.size()) {
             return false;
+        }
         Collection<Map.Entry<EmployeePK, Employee>> entries =
-            (Collection<Map.Entry<EmployeePK, Employee>>) emps.entrySet();
+                (Collection<Map.Entry<EmployeePK, Employee>>) emps.entrySet();
         for (Map.Entry<EmployeePK, Employee> entry : entries) {
             EmployeePK key = entry.getKey();
             Employee e0 = Employee.findEmpl(map, key);
             Employee e = Employee.findEmpl(emps, key);
-            if ((e == null && e0 != null) || (e != null && e0 == null))
+            if ((e == null && e0 != null) || (e != null && e0 == null)) {
                 return false;
-            if (!e.getEmpPK().equals(e0.getEmpPK()))
+            }
+            if (!e.getEmpPK().equals(e0.getEmpPK())) {
                 return false;
+            }
         }
         return true;
     }
-
-
 }

@@ -44,7 +44,7 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
         Object[] copy = new Object[props.length + 2];
         System.arraycopy(props, 0, copy, 0, props.length);
         copy[copy.length - 2] = "openjpa.jdbc.JDBCListeners";
-        copy[copy.length - 1] = new JDBCListener[] { new FilteringJDBCListener(sql) };
+        copy[copy.length - 1] = new JDBCListener[] {new FilteringJDBCListener(sql)};
         super.setUp(copy);
     }
 
@@ -68,16 +68,15 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
             if (statement.matches(sqlExp)) {
                 return;
             }
-            String noDelims = statement
-                    .replace(dict.getLeadingDelimiter(), "")
-                    .replace(dict.getTrailingDelimiter(), "");
+            String noDelims =
+                    statement.replace(dict.getLeadingDelimiter(), "").replace(dict.getTrailingDelimiter(), "");
             if (noDelims.matches(sqlExp)) {
                 return;
             }
         }
 
-        fail("Expected regular expression\r\n <" + sqlExp
-           + ">\r\n to have existed in SQL statements: \r\n" + toString(sql));
+        fail("Expected regular expression\r\n <" + sqlExp + ">\r\n to have existed in SQL statements: \r\n"
+                + toString(sql));
     }
 
     /**
@@ -89,9 +88,9 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
         for (String statement : sql) {
             if (statement.matches(sqlExp)) {
                 fail("Regular expression\r\n <"
-                    + sqlExp
-                    + ">\r\n should not have been executed in SQL statements:"
-                    + "\r\n" + toString(sql));
+                        + sqlExp
+                        + ">\r\n should not have been executed in SQL statements:"
+                        + "\r\n" + toString(sql));
                 break;
             }
         }
@@ -104,12 +103,13 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
      */
     public void assertContainsSQL(String sqlExp) {
         for (String statement : sql) {
-            if (statement.contains(sqlExp))
+            if (statement.contains(sqlExp)) {
                 return;
+            }
         }
 
-        fail("Expected regular expression\r\n <" + sqlExp + ">\r\n to be"
-            + " contained in SQL statements: \r\n" + toString(sql));
+        fail("Expected regular expression\r\n <" + sqlExp + ">\r\n to be" + " contained in SQL statements: \r\n"
+                + toString(sql));
     }
 
     /**
@@ -142,8 +142,9 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
             int hits = 0;
             for (String executedSQL : sql) {
                 if (executedSQL.matches(expected[hits])) {
-                    if (++hits == expected.length)
+                    if (++hits == expected.length) {
                         break;
+                    }
                 }
             }
             match = hits == (exact ? sqlSize : expected.length);
@@ -198,13 +199,14 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
     public void assertAnySQLAnyOrder(String... expected) {
         for (String sqlExp : expected) {
             for (String statement : sql) {
-                if (statement.matches(sqlExp))
+                if (statement.matches(sqlExp)) {
                     return;
+                }
             }
         }
         fail("Expected regular expression\r\n <"
-            + toString(Arrays.asList(expected)) + ">\r\n to be"
-            + " contained in SQL statements: \r\n" + toString(sql));
+                + toString(Arrays.asList(expected)) + ">\r\n to be"
+                + " contained in SQL statements: \r\n" + toString(sql));
     }
 
     /**
@@ -226,24 +228,32 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
 
     public String toString(List<String> list) {
         StringBuilder buf = new StringBuilder();
-        for (String s : list)
+        for (String s : list) {
             buf.append(s).append("\r\n");
+        }
         return buf.toString();
     }
 
     /**
      * Returns the last SQL executed or the empty string if the list is
      * empty.
-    */
+     */
     public String getLastSQL(List<String> list) {
-        if (list != null && list.size() > 0)
-            return list.get(list.size() -1);
+        if (list != null && list.size() > 0) {
+            return list.get(list.size() - 1);
+        }
         return "";
     }
 
     public enum SQLAssertType {
-        SQL, NotSQL, ContainsSQL, AllSQLInOrder, AllExactSQLInOrder,
-        AllSQLAnyOrder, NoneSQLAnyOrder, AnySQLAnyOrder
+        SQL,
+        NotSQL,
+        ContainsSQL,
+        AllSQLInOrder,
+        AllExactSQLInOrder,
+        AllSQLAnyOrder,
+        NoneSQLAnyOrder,
+        AnySQLAnyOrder
     }
 
     public class SQLAssertions {
@@ -257,29 +267,29 @@ public abstract class SQLListenerTestCase extends SingleEMFTestCase {
 
         public void validate() {
             switch (type) {
-            case SQL:
-                assertSQL(template[0]);
-                break;
-            case NotSQL:
-                assertNotSQL(template[0]);
-                break;
-            case ContainsSQL:
-                assertContainsSQL(template[0]);
-                break;
-            case AllSQLInOrder:
-                assertAllSQLInOrder(template);
-                break;
-            case AllExactSQLInOrder:
-                assertAllExactSQLInOrder(template);
-                break;
-            case AllSQLAnyOrder:
-                assertAllSQLAnyOrder(template);
-                break;
-            case AnySQLAnyOrder:
-                assertAnySQLAnyOrder(template);
-                break;
-            case NoneSQLAnyOrder:
-                assertNoneSQLAnyOrder(template);
+                case SQL:
+                    assertSQL(template[0]);
+                    break;
+                case NotSQL:
+                    assertNotSQL(template[0]);
+                    break;
+                case ContainsSQL:
+                    assertContainsSQL(template[0]);
+                    break;
+                case AllSQLInOrder:
+                    assertAllSQLInOrder(template);
+                    break;
+                case AllExactSQLInOrder:
+                    assertAllExactSQLInOrder(template);
+                    break;
+                case AllSQLAnyOrder:
+                    assertAllSQLAnyOrder(template);
+                    break;
+                case AnySQLAnyOrder:
+                    assertAnySQLAnyOrder(template);
+                    break;
+                case NoneSQLAnyOrder:
+                    assertNoneSQLAnyOrder(template);
             }
         }
     }

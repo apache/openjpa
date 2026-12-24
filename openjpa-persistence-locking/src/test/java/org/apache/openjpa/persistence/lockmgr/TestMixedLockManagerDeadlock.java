@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestMixedLockManagerDeadlock extends SequencedActionsTest {
     private DBType dbType;
-    private HashMap<DBType,Class<?>[]> expWriteLockExClasses;
+    private HashMap<DBType, Class<?>[]> expWriteLockExClasses;
 
     @Override
     protected boolean isSupported(DBDictionary dict) {
@@ -48,20 +48,19 @@ class TestMixedLockManagerDeadlock extends SequencedActionsTest {
 
     @BeforeEach
     public void setUp() {
-        setUp(LockEmployee.class
-            , "openjpa.LockManager", "mixed"
-        );
+        setUp(LockEmployee.class, "openjpa.LockManager", "mixed");
         commonSetUp();
         EntityManager em = emf.createEntityManager();
         dbType = getDBType(em);
 
         DBDictionary dict = getDBDictionary();
-		Class<?>[] expDB2ExClass = ExpectingOptimisticLockExClass;
-		if (DB2Dictionary.class.isAssignableFrom(dict.getClass())) {
-			DB2Dictionary db2dict = (DB2Dictionary) dict;
-			if ((db2dict.getDB2MajorVersion() * 100 + db2dict.getDB2MinorVersion()) > 905)
-				expDB2ExClass = null;
-		}
+        Class<?>[] expDB2ExClass = ExpectingOptimisticLockExClass;
+        if (DB2Dictionary.class.isAssignableFrom(dict.getClass())) {
+            DB2Dictionary db2dict = (DB2Dictionary) dict;
+            if ((db2dict.getDB2MajorVersion() * 100 + db2dict.getDB2MinorVersion()) > 905) {
+                expDB2ExClass = null;
+            }
+        }
         expWriteLockExClasses = new HashMap<>();
         expWriteLockExClasses.put(DBType.db2, expDB2ExClass);
         expWriteLockExClasses.put(DBType.derby, ExpectingOptimisticLockExClass);
@@ -77,24 +76,19 @@ class TestMixedLockManagerDeadlock extends SequencedActionsTest {
         commonFindTest("testFindDeadLockException", LockModeType.PESSIMISTIC_WRITE, ExpectingAnyLockExClass);
     }
 
-    private void commonFindTest( String testName,
-        LockModeType t1Lock, Class<?>[] t1Exceptions ) {
-        String[] parameters = new String[] { "Thread 1: lock= " + t1Lock + ", expectedEx= "
-                + Arrays.toString(t1Exceptions) };
+    private void commonFindTest(String testName, LockModeType t1Lock, Class<?>[] t1Exceptions) {
+        String[] parameters =
+                new String[] {"Thread 1: lock= " + t1Lock + ", expectedEx= " + Arrays.toString(t1Exceptions)};
 
         Object[][] threadMain = {
             {Act.CreateEm},
             {Act.StartTx},
-
             {Act.FindWithLock, 1, t1Lock},
             {Act.Flush},
-
-            {Act.NewThread, 1 },
-            {Act.StartThread, 1 },
-
+            {Act.NewThread, 1},
+            {Act.StartThread, 1},
             {Act.Wait, 0},
             {Act.FindWithLock, 2, t1Lock},
-
             {Act.WaitAllChildren},
             {Act.TestException, -1, t1Exceptions}, // test t1Exceptions in any thread
             {Act.RollbackTx}
@@ -104,11 +98,9 @@ class TestMixedLockManagerDeadlock extends SequencedActionsTest {
             {Act.StartTx},
             {Act.FindWithLock, 2, t1Lock},
             {Act.Flush},
-
             {Act.Notify, 0},
             {Act.Sleep, 1000},
             {Act.FindWithLock, 1, t1Lock},
-
             {Act.RollbackTx},
         };
         launchActionSequence(testName, parameters, threadMain, thread1);
@@ -119,30 +111,25 @@ class TestMixedLockManagerDeadlock extends SequencedActionsTest {
     void namedQueryDeadLockException() {
         commonNamedQueryTest("testNamedQueryDeadLockException", LockModeType.READ, null);
         commonNamedQueryTest("testNamedQueryDeadLockException", LockModeType.WRITE, expWriteLockExClasses.get(dbType));
-        commonNamedQueryTest("testNamedQueryDeadLockException", LockModeType.PESSIMISTIC_FORCE_INCREMENT, ExpectingAnyLockExClass);
+        commonNamedQueryTest(
+                "testNamedQueryDeadLockException", LockModeType.PESSIMISTIC_FORCE_INCREMENT, ExpectingAnyLockExClass);
     }
 
-    private void commonNamedQueryTest( String testName,
-        LockModeType t1Lock, Class<?>[] t1Exceptions ) {
-        String[] parameters = new String[] { "Thread 1: lock= " + t1Lock + ", expectedEx= "
-                + Arrays.toString(t1Exceptions) };
+    private void commonNamedQueryTest(String testName, LockModeType t1Lock, Class<?>[] t1Exceptions) {
+        String[] parameters =
+                new String[] {"Thread 1: lock= " + t1Lock + ", expectedEx= " + Arrays.toString(t1Exceptions)};
 
         Object[][] threadMain = {
             {Act.CreateEm},
             {Act.StartTx},
-
             {Act.NamedQueryWithLock, "findEmployeeById", 1, t1Lock, "openjpa.hint.IgnorePreparedQuery", true},
             {Act.Flush},
-
-            {Act.NewThread, 1 },
-            {Act.StartThread, 1 },
-
+            {Act.NewThread, 1},
+            {Act.StartThread, 1},
             {Act.Wait, 0},
             {Act.NamedQueryWithLock, "findEmployeeById", 2, t1Lock, "openjpa.hint.IgnorePreparedQuery", true},
-
             {Act.WaitAllChildren},
             {Act.TestException, -1, t1Exceptions},
-
             {Act.RollbackTx},
             {Act.CloseEm}
         };
@@ -151,11 +138,9 @@ class TestMixedLockManagerDeadlock extends SequencedActionsTest {
             {Act.StartTx},
             {Act.NamedQueryWithLock, "findEmployeeById", 2, t1Lock, "openjpa.hint.IgnorePreparedQuery", true},
             {Act.Flush},
-
             {Act.Notify, 0},
             {Act.Sleep, 1000},
             {Act.NamedQueryWithLock, "findEmployeeById", 1, t1Lock, "openjpa.hint.IgnorePreparedQuery", true},
-
             {Act.RollbackTx},
             {Act.CloseEm}
         };

@@ -28,14 +28,18 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestJoinedMultiInheritanceHierarchy
-    extends SingleEMFTestCase {
+class TestJoinedMultiInheritanceHierarchy extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp( CLEAR_TABLES, ChildChildClass.class, ChildClass.class,
-                     GrandChildClass.class, ParentClass.class,
-                     "openjpa.BrokerImpl", "EvictFromDataCache=true" );
+        super.setUp(
+                CLEAR_TABLES,
+                ChildChildClass.class,
+                ChildClass.class,
+                GrandChildClass.class,
+                ParentClass.class,
+                "openjpa.BrokerImpl",
+                "EvictFromDataCache=true");
     }
 
     @Test
@@ -62,7 +66,4 @@ class TestJoinedMultiInheritanceHierarchy
         em.evictAll();
         assertTrue(empty.getItems().isEmpty());
     }
-
 }
-
-

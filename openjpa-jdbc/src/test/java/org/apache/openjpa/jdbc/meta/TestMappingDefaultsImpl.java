@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 
 class TestMappingDefaultsImpl {
 
-
     /**
      * For databases that accept only short column names, test avoidance of
      * duplicate column names when populating the table with long column names.
@@ -41,15 +40,12 @@ class TestMappingDefaultsImpl {
         mapping.setConfiguration(conf);
         Table table = new Table("testtable", null);
         Column[] cols = new Column[3];
-        cols[0] = new
-            Column("longnamelongnamelongnamelongnamelongnamelongname1", null);
-        cols[1] = new
-            Column("longnamelongnamelongnamelongnamelongnamelongname2", null);
-        cols[2] = new
-            Column("longnamelongnamelongnamelongnamelongnamelongname3", null);
+        cols[0] = new Column("longnamelongnamelongnamelongnamelongnamelongname1", null);
+        cols[1] = new Column("longnamelongnamelongnamelongnamelongnamelongname2", null);
+        cols[2] = new Column("longnamelongnamelongnamelongnamelongnamelongname3", null);
         MappingRepository mr = new MappingRepository();
         mr.setConfiguration(conf);
-        Version version = new Version(new ClassMapping(String.class,mr));
+        Version version = new Version(new ClassMapping(String.class, mr));
         mapping.populateColumns(version, table, cols);
         assertNotEquals(cols[0].getName(), cols[1].getName(), "column names are conflicted : " + cols[0].getName());
         assertNotEquals(cols[0].getName(), cols[2].getName(), "column names are conflicted : " + cols[0].getName());

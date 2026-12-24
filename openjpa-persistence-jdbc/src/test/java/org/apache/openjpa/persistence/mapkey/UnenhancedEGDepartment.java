@@ -43,8 +43,7 @@ public class UnenhancedEGDepartment implements java.io.Serializable {
 
     private Map<String, UnenhancedEGEmployee> lastNameEmployees;
 
-    public UnenhancedEGDepartment() {
-    }
+    public UnenhancedEGDepartment() {}
 
     public UnenhancedEGDepartment(int id, String name) {
         this.id = id;
@@ -76,8 +75,7 @@ public class UnenhancedEGDepartment implements java.io.Serializable {
         return lastNameEmployees;
     }
 
-    public void setLastNameEmployees(
-            Map<String, UnenhancedEGEmployee> lastNameEmployees) {
+    public void setLastNameEmployees(Map<String, UnenhancedEGEmployee> lastNameEmployees) {
         this.lastNameEmployees = lastNameEmployees;
     }
 }

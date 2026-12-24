@@ -27,10 +27,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Abe White
  */
-class ContainsExpression
-    extends EqualExpression {
+class ContainsExpression extends EqualExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -49,10 +47,11 @@ class ContainsExpression
 
             // update the count for this path
             Integer count = (Integer) contains.get(path);
-            if (count == null)
+            if (count == null) {
                 count = 0;
-            else
-                count = count + 1;
+            } else {
+                count += 1;
+            }
             contains.put(path, count);
 
             sql.setContainsId(count.toString());

@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.relations;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,18 +31,17 @@ import jakarta.persistence.OneToMany;
 public class EntityA2InverseEager extends EntityAInverseEager {
     private String name2;
 
-	@OneToMany(fetch=FetchType.EAGER, mappedBy="entityA")
-    private List<EntityBInverseEager> listB =
-        new ArrayList<>();
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "entityA")
+    private List<EntityBInverseEager> listB = new ArrayList<>();
 
-	public EntityA2InverseEager() {}
+    public EntityA2InverseEager() {}
 
-	public EntityA2InverseEager(String name) {
-	    super(name);
-	    this.name2 = name;
-	}
+    public EntityA2InverseEager(String name) {
+        super(name);
+        this.name2 = name;
+    }
 
-	public String getName2() {
+    public String getName2() {
         return name2;
     }
 

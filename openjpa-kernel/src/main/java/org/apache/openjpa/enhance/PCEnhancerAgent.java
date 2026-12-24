@@ -78,8 +78,8 @@ public class PCEnhancerAgent {
         return loadSuccessful;
     }
 
-    public static void disableDynamicAgent(){
-        disableDynamicAgent=true;
+    public static void disableDynamicAgent() {
+        disableDynamicAgent = true;
     }
 
     /**
@@ -87,8 +87,7 @@ public class PCEnhancerAgent {
      */
     public static synchronized boolean loadDynamicAgent(Log log) {
         if (!loadAttempted && !disableDynamicAgent) {
-            Instrumentation inst =
-                InstrumentationFactory.getInstrumentation(log);
+            Instrumentation inst = InstrumentationFactory.getInstrumentation(log);
             if (inst != null) {
                 premain("", inst);
                 return true;
@@ -121,18 +120,15 @@ public class PCEnhancerAgent {
 
         Options opts = Configurations.parseProperties(args);
 
-        if (opts.containsKey("ClassLoadEnhancement") ||
-            opts.containsKey("classLoadEnhancement")) {
-            if (opts.getBooleanProperty(
-                "ClassLoadEnhancement", "classLoadEnhancement", true))
+        if (opts.containsKey("ClassLoadEnhancement") || opts.containsKey("classLoadEnhancement")) {
+            if (opts.getBooleanProperty("ClassLoadEnhancement", "classLoadEnhancement", true)) {
                 registerClassLoadEnhancer(inst, opts);
-        }
-        else if (opts.containsKey("RuntimeEnhancement") ||
-            opts.containsKey("runtimeEnhancement")) {
+            }
+        } else if (opts.containsKey("RuntimeEnhancement") || opts.containsKey("runtimeEnhancement")) {
             // Deprecated property setting
-            if (opts.getBooleanProperty(
-                "RuntimeEnhancement", "runtimeEnhancement", true))
+            if (opts.getBooleanProperty("RuntimeEnhancement", "runtimeEnhancement", true)) {
                 registerClassLoadEnhancer(inst, opts);
+            }
         } else {
             // if neither is set, then we should be turning it on. We need this
             // logic instead of just a getBooleanProperty() because of the
@@ -140,8 +136,7 @@ public class PCEnhancerAgent {
             registerClassLoadEnhancer(inst, opts);
         }
 
-        if (opts.getBooleanProperty(
-            "RuntimeRedefinition", "runtimeRedefinition", true)) {
+        if (opts.getBooleanProperty("RuntimeRedefinition", "runtimeRedefinition", true)) {
             InstrumentationFactory.setInstrumentation(inst);
         } else {
             InstrumentationFactory.setDynamicallyInstallAgent(false);
@@ -149,32 +144,30 @@ public class PCEnhancerAgent {
         loadSuccessful = true;
     }
 
-    private static void registerClassLoadEnhancer(Instrumentation inst,
-        Options opts) {
-    	List<String> anchors = Configurations.
-            getFullyQualifiedAnchorsInPropertiesLocation(opts);
-    	for (String a : anchors) {
-    		Options clonedOptions = (Options) opts.clone();
-    		clonedOptions.setProperty("properties", a);
-    		OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
-    		Configurations.populateConfiguration(conf, clonedOptions);
-    		// don't allow connections
-    		conf.setConnectionUserName(null);
-    		conf.setConnectionPassword(null);
-    		conf.setConnectionURL(null);
-    		conf.setConnectionDriverName(null);
-    		conf.setConnectionFactoryName(null);
-    		// set single class resolver
-    		final ClassLoader tmpLoader = new TemporaryClassLoader(Thread.currentThread().getContextClassLoader());
-    		conf.setClassResolver((ctx, env) -> tmpLoader);
-    		conf.setReadOnly(Configuration.INIT_STATE_FREEZING);
-    		conf.instantiateAll(); // avoid threading issues
+    private static void registerClassLoadEnhancer(Instrumentation inst, Options opts) {
+        List<String> anchors = Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
+        for (String a : anchors) {
+            Options clonedOptions = (Options) opts.clone();
+            clonedOptions.setProperty("properties", a);
+            OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
+            Configurations.populateConfiguration(conf, clonedOptions);
+            // don't allow connections
+            conf.setConnectionUserName(null);
+            conf.setConnectionPassword(null);
+            conf.setConnectionURL(null);
+            conf.setConnectionDriverName(null);
+            conf.setConnectionFactoryName(null);
+            // set single class resolver
+            final ClassLoader tmpLoader =
+                    new TemporaryClassLoader(Thread.currentThread().getContextClassLoader());
+            conf.setClassResolver((ctx, env) -> tmpLoader);
+            conf.setReadOnly(Configuration.INIT_STATE_FREEZING);
+            conf.instantiateAll(); // avoid threading issues
 
-    		PCClassFileTransformer transformer = PCClassFileTransformer.newInstance
-    		    (conf.newMetaDataRepositoryInstance(), clonedOptions,
-    		    tmpLoader);
-    		inst.addTransformer(transformer);
-    		conf.close();
-    	}
+            PCClassFileTransformer transformer =
+                    PCClassFileTransformer.newInstance(conf.newMetaDataRepositoryInstance(), clonedOptions, tmpLoader);
+            inst.addTransformer(transformer);
+            conf.close();
+        }
     }
 }

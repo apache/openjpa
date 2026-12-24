@@ -35,21 +35,19 @@ import org.apache.openjpa.persistence.OpenJPAQuery;
 import org.apache.openjpa.persistence.jdbc.common.apps.NoClassColumn;
 import org.junit.jupiter.api.Test;
 
-
 class TestNoClassColumn extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
 
     @Test
     void query() {
-        OpenJPAEntityManager pm =(OpenJPAEntityManager)currentEntityManager();
-        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("",NoClassColumn.class);
-        //FIXME jthomas
-        //q.declareParameters("java.lang.String input");
-        //q.setFilter("test==input");
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAQuery q = (OpenJPAQuery) pm.createNativeQuery("", NoClassColumn.class);
+        // FIXME jthomas
+        // q.declareParameters("java.lang.String input");
+        // q.setFilter("test==input");
         Map params = new HashMap();
         params.put("input", "blah");
-        //FIXME jthomas
-        //Collection c = (Collection) q.executeWithMap(params);
+        // FIXME jthomas
+        // Collection c = (Collection) q.executeWithMap(params);
         pm.close();
     }
-
 }

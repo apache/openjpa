@@ -26,13 +26,13 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class MetaTest2
-    extends MetaTest1 {
+public class MetaTest2 extends MetaTest1 {
 
     private Collection collectionField1;
     private Collection collectionField2;
     private Map mapField1;
     private Map mapField2;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private MetaTest2 metaTest2Field;
 }

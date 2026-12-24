@@ -26,9 +26,7 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class HorizAppInterVerticalB
-    extends HorizAppInterVerticalA
-    implements HorizInterB {
+public class HorizAppInterVerticalB extends HorizAppInterVerticalA implements HorizInterB {
 
     private String stringB;
     private int intB;
@@ -53,4 +51,3 @@ public class HorizAppInterVerticalB
         return this.intB;
     }
 }
-

@@ -27,23 +27,27 @@ import org.apache.openjpa.persistence.jdbc.ForeignKey;
 import org.apache.openjpa.persistence.jdbc.ForeignKeyAction;
 
 @Entity
-public class EntityG  {
-	@Id private int id;
+public class EntityG {
+    @Id
+    private int id;
 
-	@ForeignKey(deleteAction=ForeignKeyAction.CASCADE)
-	@ManyToOne (cascade=CascadeType.MERGE)
-	private EntityF entityF;
+    @ForeignKey(deleteAction = ForeignKeyAction.CASCADE)
+    @ManyToOne(cascade = CascadeType.MERGE)
+    private EntityF entityF;
 
-	public EntityF getEntityF() {
-		return entityF;
-	}
-	public void setEntityF(EntityF entityF) {
-		this.entityF = entityF;
-	}
-	public int getId() {
-		return id;
-	}
-	public void setId(int id) {
-		this.id = id;
-	}
+    public EntityF getEntityF() {
+        return entityF;
+    }
+
+    public void setEntityF(EntityF entityF) {
+        this.entityF = entityF;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
 }

@@ -49,8 +49,13 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(EJEmployee.class, EJDepartment.class, EJSpecialDepartment.class,
-            EJLocation.class, EJAddress.class, DROP_TABLES);
+        setUp(
+                EJEmployee.class,
+                EJDepartment.class,
+                EJSpecialDepartment.class,
+                EJLocation.class,
+                EJAddress.class,
+                DROP_TABLES);
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -72,14 +77,12 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Tuple> q = cb.createTupleQuery();
             Root<EJEmployee> e = q.from(EJEmployee.class);
-            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class,
-                JoinType.LEFT);
+            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class, JoinType.LEFT);
             assertSame(e, d.getParent());
             assertNull(d.getAttribute());
             assertEquals(JoinType.LEFT, d.getJoinType());
             assertEquals(EJDepartment.class, d.getJavaType());
-            assertEquals(em.getMetamodel().entity(EJDepartment.class),
-                d.getModel());
+            assertEquals(em.getMetamodel().entity(EJDepartment.class), d.getModel());
             assertTrue(e.getJoins().contains(d));
         }
     }
@@ -94,8 +97,7 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             d.on(cb.equal(d.get("code"), e.get("deptCode")));
             q.multiselect(e.get("name"), d.get("name"));
             q.orderBy(cb.asc(e.get("name")));
-            assertEquals(List.of("Jones Research", "Miller Sales",
-                "Smith Sales"), rows(em, q));
+            assertEquals(List.of("Jones Research", "Miller Sales", "Smith Sales"), rows(em, q));
         }
     }
 
@@ -105,15 +107,12 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<String> q = cb.createQuery(String.class);
             Root<EJEmployee> e = q.from(EJEmployee.class);
-            EntityType<EJDepartment> type =
-                em.getMetamodel().entity(EJDepartment.class);
+            EntityType<EJDepartment> type = em.getMetamodel().entity(EJDepartment.class);
             Join<EJEmployee, EJDepartment> d = e.join(type);
-            d.on(cb.equal(d.get("code"), e.get("deptCode")),
-                cb.equal(d.get("name"), "Sales"));
+            d.on(cb.equal(d.get("code"), e.get("deptCode")), cb.equal(d.get("name"), "Sales"));
             q.select(e.get("name"));
             q.orderBy(cb.asc(e.get("name")));
-            assertEquals(List.of("Miller", "Smith"),
-                em.createQuery(q).getResultList());
+            assertEquals(List.of("Miller", "Smith"), em.createQuery(q).getResultList());
         }
     }
 
@@ -135,14 +134,11 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Tuple> q = cb.createTupleQuery();
             Root<EJEmployee> e = q.from(EJEmployee.class);
-            Join<EJEmployee, EJDepartment> d = e.join(
-                em.getMetamodel().entity(EJDepartment.class), JoinType.LEFT);
-            d.on(cb.equal(d.get("code"), e.get("deptCode")),
-                cb.equal(d.get("name"), "Sales"));
+            Join<EJEmployee, EJDepartment> d = e.join(em.getMetamodel().entity(EJDepartment.class), JoinType.LEFT);
+            d.on(cb.equal(d.get("code"), e.get("deptCode")), cb.equal(d.get("name"), "Sales"));
             q.multiselect(e.get("name"), d.get("name"));
             q.orderBy(cb.asc(e.get("name")));
-            assertEquals(List.of("Brown null", "Jones null", "Miller Sales",
-                "Smith Sales"), rows(em, q));
+            assertEquals(List.of("Brown null", "Jones null", "Miller Sales", "Smith Sales"), rows(em, q));
         }
     }
 
@@ -152,8 +148,7 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<String> q = cb.createQuery(String.class);
             Root<EJEmployee> e = q.from(EJEmployee.class);
-            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class,
-                JoinType.LEFT);
+            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class, JoinType.LEFT);
             d.on(cb.equal(d.get("code"), e.get("deptCode")));
             q.select(e.get("name")).where(cb.isNull(d.get("id")));
             assertEquals(List.of("Brown"), em.createQuery(q).getResultList());
@@ -166,15 +161,12 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             CriteriaBuilder cb = em.getCriteriaBuilder();
             CriteriaQuery<Tuple> q = cb.createTupleQuery();
             Root<EJEmployee> e = q.from(EJEmployee.class);
-            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class,
-                JoinType.LEFT);
+            Join<EJEmployee, EJDepartment> d = e.join(EJDepartment.class, JoinType.LEFT);
             d.on(cb.equal(d.get("code"), e.get("deptCode")));
-            Join<EJDepartment, EJLocation> l = d.join("location",
-                JoinType.LEFT);
+            Join<EJDepartment, EJLocation> l = d.join("location", JoinType.LEFT);
             q.multiselect(e.get("name"), l.get("name"));
             q.orderBy(cb.asc(e.get("name")));
-            assertEquals(List.of("Brown null", "Jones null", "Miller Berlin",
-                "Smith Berlin"), rows(em, q));
+            assertEquals(List.of("Brown null", "Jones null", "Miller Berlin", "Smith Berlin"), rows(em, q));
         }
     }
 
@@ -206,8 +198,7 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             sq.select(d.get("id")).where(cb.equal(e2.get("id"), e.get("id")));
             q.select(e.get("name")).where(cb.exists(sq));
             q.orderBy(cb.asc(e.get("name")));
-            assertEquals(List.of("Jones", "Miller", "Smith"),
-                em.createQuery(q).getResultList());
+            assertEquals(List.of("Jones", "Miller", "Smith"), em.createQuery(q).getResultList());
         }
     }
 
@@ -219,8 +210,7 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
             Root<EJEmployee> e = q.from(EJEmployee.class);
             Subquery<Long> sq = q.subquery(Long.class);
             Root<EJEmployee> e2 = sq.from(EJEmployee.class);
-            Join<EJEmployee, EJDepartment> d =
-                e2.join(EJDepartment.class, JoinType.LEFT);
+            Join<EJEmployee, EJDepartment> d = e2.join(EJDepartment.class, JoinType.LEFT);
             d.on(cb.equal(d.get("code"), e2.get("deptCode")));
             sq.select(cb.count(d)).where(cb.equal(e2.get("id"), e.get("id")));
             q.select(e.get("name")).where(cb.equal(sq, 0L));
@@ -231,12 +221,9 @@ class TestEntityJoinCriteria extends SingleEMFTestCase {
     @Test
     void joinNonEntity() {
         try (EntityManager em = emf.createEntityManager()) {
-            Root<EJEmployee> e = em.getCriteriaBuilder().createQuery()
-                .from(EJEmployee.class);
-            assertThrows(IllegalArgumentException.class,
-                () -> e.join(String.class));
-            assertThrows(IllegalArgumentException.class,
-                () -> e.join(EJAddress.class));
+            Root<EJEmployee> e = em.getCriteriaBuilder().createQuery().from(EJEmployee.class);
+            assertThrows(IllegalArgumentException.class, () -> e.join(String.class));
+            assertThrows(IllegalArgumentException.class, () -> e.join(EJAddress.class));
         }
     }
 

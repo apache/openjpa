@@ -33,15 +33,19 @@ public class CombinedPKListEntity {
     private int id;
 
     @ManyToOne
-    @JoinColumns({ @JoinColumn(name = "keyA", referencedColumnName = "keyA"),
+    @JoinColumns({
+        @JoinColumn(name = "keyA", referencedColumnName = "keyA"),
         @JoinColumn(name = "keyB", referencedColumnName = "keyB"),
-        @JoinColumn(name = "keyC", referencedColumnName = "keyC") })
+        @JoinColumn(name = "keyC", referencedColumnName = "keyC")
+    })
     private CombinedPKTestEntity te;
 
     @Column(insertable = false, updatable = false)
     private int keyA;
+
     @Column(insertable = false, updatable = false)
     private int keyB;
+
     @Column(insertable = false, updatable = false)
     private int keyC;
 
@@ -84,5 +88,4 @@ public class CombinedPKListEntity {
     public void setTe(CombinedPKTestEntity te) {
         this.te = te;
     }
-
 }

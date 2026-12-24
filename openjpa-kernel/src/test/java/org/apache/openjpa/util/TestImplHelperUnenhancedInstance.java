@@ -40,8 +40,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestImplHelperUnenhancedInstance {
 
-    record Point(int x, int y) {
-    }
+    record Point(int x, int y) {}
 
     /**
      * Records are the reason this registry exists, and two equal records must
@@ -96,7 +95,6 @@ class TestImplHelperUnenhancedInstance {
             }
         };
         return (PersistenceCapable) Proxy.newProxyInstance(
-            PersistenceCapable.class.getClassLoader(),
-            new Class<?>[]{ PersistenceCapable.class }, handler);
+                PersistenceCapable.class.getClassLoader(), new Class<?>[] {PersistenceCapable.class}, handler);
     }
 }

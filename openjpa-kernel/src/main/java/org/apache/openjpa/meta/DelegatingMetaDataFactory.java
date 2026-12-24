@@ -30,8 +30,7 @@ import org.apache.openjpa.lib.meta.ClassArgParser;
  *
  * @author Abe White
  */
-public class DelegatingMetaDataFactory
-    implements MetaDataFactory {
+public class DelegatingMetaDataFactory implements MetaDataFactory {
 
     private final MetaDataFactory _delegate;
 
@@ -53,9 +52,9 @@ public class DelegatingMetaDataFactory
      * Innermost delegate.
      */
     public MetaDataFactory getInnermostDelegate() {
-        if (_delegate instanceof DelegatingMetaDataFactory)
-            return ((DelegatingMetaDataFactory) _delegate).
-                getInnermostDelegate();
+        if (_delegate instanceof DelegatingMetaDataFactory) {
+            return ((DelegatingMetaDataFactory) _delegate).getInnermostDelegate();
+        }
         return _delegate;
     }
 
@@ -85,8 +84,8 @@ public class DelegatingMetaDataFactory
     }
 
     @Override
-    public boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map output) {
+    public boolean store(
+            ClassMetaData[] metas, QueryMetaData[] queries, SequenceMetaData[] seqs, int mode, Map output) {
         return _delegate.store(metas, queries, seqs, mode, output);
     }
 
@@ -106,8 +105,7 @@ public class DelegatingMetaDataFactory
     }
 
     @Override
-    public Set getPersistentTypeNames(boolean classpath,
-        ClassLoader envLoader) {
+    public Set getPersistentTypeNames(boolean classpath, ClassLoader envLoader) {
         return _delegate.getPersistentTypeNames(classpath, envLoader);
     }
 
@@ -117,8 +115,7 @@ public class DelegatingMetaDataFactory
     }
 
     @Override
-    public Class getResultSetMappingScope(String resultSetMappingName,
-        ClassLoader loader) {
+    public Class getResultSetMappingScope(String resultSetMappingName, ClassLoader loader) {
         return _delegate.getResultSetMappingScope(resultSetMappingName, loader);
     }
 
@@ -146,6 +143,7 @@ public class DelegatingMetaDataFactory
     public String getMetaModelClassName(String managedClassName) {
         return _delegate.getMetaModelClassName(managedClassName);
     }
+
     @Override
     public String getManagedClassName(String metamodelClassName) {
         return _delegate.getManagedClassName(metamodelClassName);

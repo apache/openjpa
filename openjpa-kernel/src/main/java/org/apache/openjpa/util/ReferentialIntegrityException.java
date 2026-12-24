@@ -29,10 +29,8 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @author Patrick Linskey
  */
-public class ReferentialIntegrityException
-    extends StoreException {
+public class ReferentialIntegrityException extends StoreException {
 
-    
     private static final long serialVersionUID = 1L;
     public static final int IV_UNKNOWN = 0;
     public static final int IV_DUPLICATE_OID = 1;
@@ -40,8 +38,7 @@ public class ReferentialIntegrityException
     public static final int IV_REFERENCE = 3;
     public static final int IV_MIXED = 4;
 
-    private static final transient Localizer _loc = Localizer.forPackage
-        (ReferentialIntegrityException.class);
+    private static final transient Localizer _loc = Localizer.forPackage(ReferentialIntegrityException.class);
 
     private int _iv = IV_UNKNOWN;
 
@@ -85,13 +82,11 @@ public class ReferentialIntegrityException
         return this;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeInt(_iv);
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _iv = in.readInt();
-	}
+    }
 }

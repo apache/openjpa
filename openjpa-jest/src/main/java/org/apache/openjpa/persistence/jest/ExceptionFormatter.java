@@ -25,7 +25,6 @@ import java.io.StringWriter;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
-
 /**
  * Formats error stack trace.
  *
@@ -41,9 +40,9 @@ class ExceptionFormatter extends XMLFormatter {
     public Document createXML(String header, Throwable e) {
         Element root = newDocument(Constants.ROOT_ELEMENT_ERROR);
         Document doc = root.getOwnerDocument();
-        Element errorHeader  = doc.createElement(Constants.ELEMENT_ERROR_HEADER);
+        Element errorHeader = doc.createElement(Constants.ELEMENT_ERROR_HEADER);
         Element errorMessage = doc.createElement(Constants.ELEMENT_ERROR_MESSAGE);
-        Element stackTrace   = doc.createElement(Constants.ELEMENT_ERROR_TRACE);
+        Element stackTrace = doc.createElement(Constants.ELEMENT_ERROR_TRACE);
 
         errorHeader.setTextContent(header);
         errorMessage.appendChild(doc.createCDATASection(e.getMessage()));
@@ -58,5 +57,4 @@ class ExceptionFormatter extends XMLFormatter {
 
         return doc;
     }
-
 }

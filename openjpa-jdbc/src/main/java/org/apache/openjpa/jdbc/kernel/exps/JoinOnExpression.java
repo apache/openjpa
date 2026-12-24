@@ -37,8 +37,7 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  * outer join, it goes to the WHERE clause. Also the join to an entity, as in
  * the JPQL {@code JOIN Entity e ON ...}, whose condition may be null.
  */
-class JoinOnExpression
-    implements Exp {
+class JoinOnExpression implements Exp {
 
     private static final long serialVersionUID = 1L;
     private final Variable _var;
@@ -78,15 +77,12 @@ class JoinOnExpression
 
     @Override
     public ExpState initialize(Select sel, ExpContext ctx, Map contains) {
-        ExpState s1 = _entityPath == null ? _var.initialize(sel, ctx, 0)
-            : _entityPath.initialize(sel, ctx, 0);
-        ExpState s2 = _exp == null ? ExpState.NULL
-            : _exp.initialize(sel, ctx, contains);
+        ExpState s1 = _entityPath == null ? _var.initialize(sel, ctx, 0) : _entityPath.initialize(sel, ctx, 0);
+        ExpState s2 = _exp == null ? ExpState.NULL : _exp.initialize(sel, ctx, contains);
         JoinCondition cond = null;
         if (_outer) {
             ClassMapping rel = getRelatedMapping();
-            cond = sel.joinCondition(s1.joins, s2.joins,
-                rel == null ? null : rel.getTable(), isJoinTable(rel));
+            cond = sel.joinCondition(s1.joins, s2.joins, rel == null ? null : rel.getTable(), isJoinTable(rel));
         }
         return new JoinOnExpState(sel.and(s1.joins, s2.joins), s1, s2, cond);
     }
@@ -104,8 +100,7 @@ class JoinOnExpression
             return null;
         }
         FieldMapping fm = (FieldMapping) path.last();
-        ValueMapping vm = fm.isTypePC() ? fm.getValueMapping()
-            : fm.getElementMapping();
+        ValueMapping vm = fm.isTypePC() ? fm.getValueMapping() : fm.getElementMapping();
         return vm.getTypeMapping();
     }
 
@@ -120,13 +115,13 @@ class JoinOnExpression
         }
         FieldMapping fm = (FieldMapping) _var.getPCPath().last();
         Table table = fm.getTable();
-        return table != null && table != rel.getTable()
-            && table != fm.getDefiningMapping().getTable();
+        return table != null
+                && table != rel.getTable()
+                && table != fm.getDefiningMapping().getTable();
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         JoinOnExpState jstate = (JoinOnExpState) state;
         if (jstate.cond == null) {
             appendCondition(sel, ctx, jstate, buf);
@@ -143,11 +138,9 @@ class JoinOnExpression
      * Append the condition, with the discriminator condition of a TREAT
      * join or of a joined entity subclass if any.
      */
-    private void appendCondition(Select sel, ExpContext ctx,
-        JoinOnExpState state, SQLBuffer buf) {
+    private void appendCondition(Select sel, ExpContext ctx, JoinOnExpState state, SQLBuffer buf) {
         if (BindVariableExpression.hasTreatDiscriminator(_var)) {
-            BindVariableExpression.appendTreatDiscriminator(_var, sel, ctx,
-                state.state1, buf);
+            BindVariableExpression.appendTreatDiscriminator(_var, sel, ctx, state.state1, buf);
             if (_exp == null) {
                 return;
             }
@@ -167,11 +160,9 @@ class JoinOnExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         if (_exp != null) {
-            _exp.selectColumns(sel, ctx, ((JoinOnExpState) state).state2,
-                pks);
+            _exp.selectColumns(sel, ctx, ((JoinOnExpState) state).state2, pks);
         }
     }
 
@@ -188,13 +179,11 @@ class JoinOnExpression
     /**
      * Expression state with the condition that goes to the ON clause.
      */
-    private static class JoinOnExpState
-        extends BinaryOpExpState {
+    private static class JoinOnExpState extends BinaryOpExpState {
 
         public final JoinCondition cond;
 
-        public JoinOnExpState(Joins joins, ExpState state1, ExpState state2,
-            JoinCondition cond) {
+        public JoinOnExpState(Joins joins, ExpState state1, ExpState state2, JoinCondition cond) {
             super(joins, state1, state2);
             this.cond = cond;
         }

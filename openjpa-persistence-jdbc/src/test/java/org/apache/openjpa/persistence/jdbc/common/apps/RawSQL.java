@@ -29,10 +29,10 @@ public class RawSQL {
 
     @Id
     private String stringField = null;
+
     private int intField = 0;
 
-    protected RawSQL() {
-    }
+    protected RawSQL() {}
 
     public RawSQL(String s, int i) {
         stringField = s;

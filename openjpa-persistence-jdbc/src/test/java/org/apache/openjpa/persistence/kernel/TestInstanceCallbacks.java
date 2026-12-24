@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -66,8 +64,7 @@ class TestInstanceCallbacks extends BaseKernelTest {
 
         // re-find with different PM
         _pm = getPM();
-        _callbacks =
-            (InstanceCallbacksTest) _pm.find(InstanceCallbacksTest.class, id);
+        _callbacks = (InstanceCallbacksTest) _pm.find(InstanceCallbacksTest.class, id);
     }
 
     @AfterEach
@@ -100,7 +97,7 @@ class TestInstanceCallbacks extends BaseKernelTest {
 
     private void preStoreTest(int action) {
         assertNoCallbacksInvoked(_callbacks);
-//        _pm.begin();
+        //        _pm.begin();
         startTx(_pm);
 
         _callbacks.setStringField("bar");
@@ -108,24 +105,24 @@ class TestInstanceCallbacks extends BaseKernelTest {
         if (action == COMMIT) {
             _pm.flush();
             endTx(_pm);
-        } else if (action == FLUSH)
+        } else if (action == FLUSH) {
             _pm.flush();
-        else if (action == PRESTORE)
+        } else if (action == PRESTORE) {
             _pm.preFlush();
+        }
         assertTrue(_callbacks.preStoreCalled, "prestore wasnt called");
         if (action != COMMIT) {
-//            _pm.commit();
-            if (action != FLUSH)
+            //            _pm.commit();
+            if (action != FLUSH) {
                 _pm.flush();
+            }
             endTx(_pm);
         }
 
         OpenJPAEntityManager pm = getPM();
-        InstanceCallbacksTest callbacks = (InstanceCallbacksTest)
-            pm.find(InstanceCallbacksTest.class, oid);
+        InstanceCallbacksTest callbacks = (InstanceCallbacksTest) pm.find(InstanceCallbacksTest.class, oid);
         assertNoCallbacksInvoked(callbacks);
-        assertEquals("jdoPreStore", callbacks.getOneOne().getStringField(),
-            "getonetoone strng is not jdoprestore");
+        assertEquals("jdoPreStore", callbacks.getOneOne().getStringField(), "getonetoone strng is not jdoprestore");
         endEm(pm);
     }
 
@@ -161,21 +158,20 @@ class TestInstanceCallbacks extends BaseKernelTest {
         try {
             assertEquals(callbacks2, _callbacks.getRel());
         } catch (AssertionFailedError afe) {
-            bug(1162, afe, "Setting a related object reference in "
-                + "preStore fails");
+            bug(1162, afe, "Setting a related object reference in " + "preStore fails");
         }
     }
 
     @Test
     void flushCausesFlush() {
-        //### JDO2MIG : this is failing because we're consuming exceptions
+        // ### JDO2MIG : this is failing because we're consuming exceptions
         // throws from callbacks; need to decide what to do with them
         causeFlushTest(FLUSH);
     }
 
     @Test
     void preStoreCausesFlush() {
-        //### JDO2MIG : this is failing because we're consuming exceptions
+        // ### JDO2MIG : this is failing because we're consuming exceptions
         // throws from callbacks; need to decide what to do with them
         causeFlushTest(PRESTORE);
     }
@@ -185,10 +181,11 @@ class TestInstanceCallbacks extends BaseKernelTest {
         _callbacks.setStringField("sss");
         _callbacks.flushInPreStore = true;
         try {
-            if (action == FLUSH)
+            if (action == FLUSH) {
                 _pm.flush();
-            else
+            } else {
                 _pm.preFlush();
+            }
 
             bug(1139, "Recursive flush allowed because exception swallowed");
         } catch (Exception je) {
@@ -197,103 +194,100 @@ class TestInstanceCallbacks extends BaseKernelTest {
     }
 
     private void assertNoCallbacksInvoked(InstanceCallbacksTest pc) {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
 
-        assertFalse(pc.preDeleteCalled, "Expected preDelete to not have been called for object ID "
-            + pm.getObjectId(pc));
-        assertFalse(pc.preClearCalled, "Expected preClear to not have been called for object ID "
-            + pm.getObjectId(pc));
-        assertFalse(pc.preStoreCalled, "Expected preStore to not have been called for object ID "
-            + pm.getObjectId(pc));
+        assertFalse(
+                pc.preDeleteCalled, "Expected preDelete to not have been called for object ID " + pm.getObjectId(pc));
+        assertFalse(pc.preClearCalled, "Expected preClear to not have been called for object ID " + pm.getObjectId(pc));
+        assertFalse(pc.preStoreCalled, "Expected preStore to not have been called for object ID " + pm.getObjectId(pc));
     }
 
     /*
-    // no JPA equivalent
+        // no JPA equivalent
 
-    @Test void detachAttach()
-    throws Exception {
-        OpenJPAEntityManager pm = getPM();
-        DetachAttachEvent pc = (DetachAttachEvent) pm.find
-                (DetachAttachEvent.class,createDetachableId(4));
-        DetachAttachEvent.EVENTS.clear();
-        pc = (DetachAttachEvent) pm.detach(pc);
-        assertDetachEvents(new String[]{ "PRED4", "POSTD4" });
-        endEm(pm,());
+        @Test void detachAttach()
+        throws Exception {
+            OpenJPAEntityManager pm = getPM();
+            DetachAttachEvent pc = (DetachAttachEvent) pm.find
+                    (DetachAttachEvent.class,createDetachableId(4));
+            DetachAttachEvent.EVENTS.clear();
+            pc = (DetachAttachEvent) pm.detach(pc);
+            assertDetachEvents(new String[]{ "PRED4", "POSTD4" });
+            endEm(pm,());
 
-        assertTrue(pm.isDetached(pc));
+            assertTrue(pm.isDetached(pc));
 
-        pm = getPM();
-        startTx(pm,());
-        //FIXME jthomas
+            pm = getPM();
+            startTx(pm,());
+            //FIXME jthomas
 
-//        pm.addInstanceLifecycleListener(new CreateLifecycleListener() {
-//            public void postCreate(InstanceLifecycleEvent ev) {
-//                fail("No post create necessary");
-//            }
-//        }, null);
-        pm.persist(pc);
-        assertDetachEvents(new String[]{ "PREA4", "POSTA4" });
-        endTx(pm,());
-        endEm(pm,());
-    }
-
-    @Test void detachAttachRelations() {
-        OpenJPAEntityManager pm = getPM();
-        startTx(pm,());
-        DetachAttachEvent pc = (DetachAttachEvent) pm.find
-                (DetachAttachEvent.class,createDetachableId(2));
-        pc.setOneOne((DetachAttachEvent) pm.find
-                (DetachAttachEvent.class,createDetachableId(4)));
-        endTx(pm,());
-        DetachAttachEvent.EVENTS.clear();
-        pc = (DetachAttachEvent) pm.detach(pc);
-        endEm(pm,());
-        assertDetachEvents(
-                new String[]{ "PRED2", "PRED4", "POSTD2", "POSTD4" });
-
-        pm = getPM();
-        startTx(pm,());
-        pm.persist(pc);
-        assertDetachEvents(
-                new String[]{ "PREA2", "PREA4", "POSTA2", "POSTA4" });
-        rollbackTx(pm,());
-        endEm(pm,());
-    }
-
-    private void assertDetachEvents(String[] expected) {
-        Collection events = DetachAttachEvent.EVENTS;
-        if (expected.length != events.size()) {
-            StringBuffer buf = new StringBuffer();
-            for (int i = 0; i < expected.length; i++)
-                buf.append(expected[i]).append(",");
-            buf.append("!=");
-            for (Iterator it = events.iterator(); it.hasNext();)
-                buf.append(it.next()).append(",");
-            fail("mismatch event count:" + buf);
+    //        pm.addInstanceLifecycleListener(new CreateLifecycleListener() {
+    //            public void postCreate(InstanceLifecycleEvent ev) {
+    //                fail("No post create necessary");
+    //            }
+    //        }, null);
+            pm.persist(pc);
+            assertDetachEvents(new String[]{ "PREA4", "POSTA4" });
+            endTx(pm,());
+            endEm(pm,());
         }
-        String event;
-        for (int i = 0; i < expected.length; i++) {
-            if (!events.remove(expected[i]))
-                fail("Event not fired:" + expected[i]);
-            if (events.contains(expected[i]))
-                fail("Event fired twice:" + expected[i]);
-        }
-        if (!events.isEmpty())
-            fail("Excess events fired:" + events);
-        DetachAttachEvent.EVENTS.clear();
-    }
 
-    private Object createDetachableId(int field) {
-        OpenJPAEntityManager pm = getPM();
-        startTx(pm,());
-        DetachAttachEvent pc = new DetachAttachEvent();
-        pc.setIntField(field);
-        pm.persist(pc);
-        endTx(pm,());
-        endEm(pm,());
-//        return pm.getObjectId(pc);
-        return pc.getId();
-    }
-    */
+        @Test void detachAttachRelations() {
+            OpenJPAEntityManager pm = getPM();
+            startTx(pm,());
+            DetachAttachEvent pc = (DetachAttachEvent) pm.find
+                    (DetachAttachEvent.class,createDetachableId(2));
+            pc.setOneOne((DetachAttachEvent) pm.find
+                    (DetachAttachEvent.class,createDetachableId(4)));
+            endTx(pm,());
+            DetachAttachEvent.EVENTS.clear();
+            pc = (DetachAttachEvent) pm.detach(pc);
+            endEm(pm,());
+            assertDetachEvents(
+                    new String[]{ "PRED2", "PRED4", "POSTD2", "POSTD4" });
+
+            pm = getPM();
+            startTx(pm,());
+            pm.persist(pc);
+            assertDetachEvents(
+                    new String[]{ "PREA2", "PREA4", "POSTA2", "POSTA4" });
+            rollbackTx(pm,());
+            endEm(pm,());
+        }
+
+        private void assertDetachEvents(String[] expected) {
+            Collection events = DetachAttachEvent.EVENTS;
+            if (expected.length != events.size()) {
+                StringBuffer buf = new StringBuffer();
+                for (int i = 0; i < expected.length; i++)
+                    buf.append(expected[i]).append(",");
+                buf.append("!=");
+                for (Iterator it = events.iterator(); it.hasNext();)
+                    buf.append(it.next()).append(",");
+                fail("mismatch event count:" + buf);
+            }
+            String event;
+            for (int i = 0; i < expected.length; i++) {
+                if (!events.remove(expected[i]))
+                    fail("Event not fired:" + expected[i]);
+                if (events.contains(expected[i]))
+                    fail("Event fired twice:" + expected[i]);
+            }
+            if (!events.isEmpty())
+                fail("Excess events fired:" + events);
+            DetachAttachEvent.EVENTS.clear();
+        }
+
+        private Object createDetachableId(int field) {
+            OpenJPAEntityManager pm = getPM();
+            startTx(pm,());
+            DetachAttachEvent pc = new DetachAttachEvent();
+            pc.setIntField(field);
+            pm.persist(pc);
+            endTx(pm,());
+            endEm(pm,());
+    //        return pm.getObjectId(pc);
+            return pc.getId();
+        }
+        */
 }

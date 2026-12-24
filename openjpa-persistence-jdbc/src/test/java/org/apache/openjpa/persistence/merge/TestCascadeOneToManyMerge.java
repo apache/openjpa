@@ -70,8 +70,9 @@ class TestCascadeOneToManyMerge extends SingleEMFTestCase {
             assertNotNull(toyFind, "Assert em.find() for Toy(id=1) did not return null.");
             assertSame(mergedToyBox, toyboxFind, "Assert em.find() returns the ToyBox returned by em.merge()");
             assertEquals(1, toyboxFind.getToyList().size(), "Assert tahat ToyBox(id=1).toyList is size 1");
-            assertTrue(toyboxFind.getToyList()
-                .contains(toyFind), "Assert that ToyBox(id=1).toyList contains the managed Toy(id=1).");
+            assertTrue(
+                    toyboxFind.getToyList().contains(toyFind),
+                    "Assert that ToyBox(id=1).toyList contains the managed Toy(id=1).");
             assertSame(toyFind.getToybox(), toyboxFind, "Assert that Toy(id=1) references the managed ToyBox(id=1).");
 
             em.getTransaction().commit();
@@ -82,8 +83,9 @@ class TestCascadeOneToManyMerge extends SingleEMFTestCase {
             assertNotNull(em.find(ToyBox.class, 1), "Assert em.find(ToyBox.class, 1) doesn't return null.");
         } finally {
             if (em != null) {
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }
@@ -133,14 +135,14 @@ class TestCascadeOneToManyMerge extends SingleEMFTestCase {
             assertNotNull(toy2Find, "Assert em.find() for Toy(id=2) did not return null.");
             assertSame(mergedToyBox, toyboxFind, "Assert em.find() returns the ToyBox returned by em.merge()");
             assertEquals(2, toyboxFind.getToyList().size(), "Assert tahat ToyBox(id=1).toyList is size 2");
-            assertTrue(toyboxFind.getToyList()
-                .contains(toy1Find), "Assert that ToyBox(id=1).toyList contains the managed Toy(id=1).");
-            assertTrue(toyboxFind.getToyList()
-                .contains(toy2Find), "Assert that ToyBox(id=1).toyList contains the managed Toy(id=2).");
-            assertSame(toy1Find.getToybox(), toyboxFind,
-                "Assert that Toy(id=1) references the managed ToyBox(id=1).");
-            assertSame(toy2Find.getToybox(), toyboxFind,
-                "Assert that Toy(id=2) references the managed ToyBox(id=1).");
+            assertTrue(
+                    toyboxFind.getToyList().contains(toy1Find),
+                    "Assert that ToyBox(id=1).toyList contains the managed Toy(id=1).");
+            assertTrue(
+                    toyboxFind.getToyList().contains(toy2Find),
+                    "Assert that ToyBox(id=1).toyList contains the managed Toy(id=2).");
+            assertSame(toy1Find.getToybox(), toyboxFind, "Assert that Toy(id=1) references the managed ToyBox(id=1).");
+            assertSame(toy2Find.getToybox(), toyboxFind, "Assert that Toy(id=2) references the managed ToyBox(id=1).");
 
             em.clear();
             assertNotNull(em.find(Toy.class, 1), "Assert em.find(Toy.class, 1) doesn't return null.");
@@ -148,8 +150,9 @@ class TestCascadeOneToManyMerge extends SingleEMFTestCase {
             assertNotNull(em.find(ToyBox.class, 1), "Assert em.find(ToyBox.class, 1) doesn't return null.");
         } finally {
             if (em != null) {
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }

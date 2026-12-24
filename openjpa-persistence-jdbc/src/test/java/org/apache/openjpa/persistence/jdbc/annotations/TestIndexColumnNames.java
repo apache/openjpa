@@ -66,11 +66,10 @@ class TestIndexColumnNames extends SingleEMFTestCase {
         assertTrue(
                 columns.length > 0,
                 "Index defined with columnNames must contain at least one explicit column; "
-                + "before the fix, columnNames was ignored and the column list was empty");
+                        + "before the fix, columnNames was ignored and the column list was empty");
 
-        Set<String> colNames = Arrays.stream(columns)
-                .map(c -> c.getIdentifier().getName())
-                .collect(Collectors.toSet());
+        Set<String> colNames =
+                Arrays.stream(columns).map(c -> c.getIdentifier().getName()).collect(Collectors.toSet());
         assertTrue(colNames.contains("COL_A"), "Index must contain COL_A (listed in columnNames)");
         assertTrue(colNames.contains("COL_B"), "Index must contain COL_B (listed in columnNames)");
     }

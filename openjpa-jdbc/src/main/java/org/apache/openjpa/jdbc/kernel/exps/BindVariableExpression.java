@@ -39,10 +39,8 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-class BindVariableExpression
-    extends EmptyExpression {
+class BindVariableExpression extends EmptyExpression {
 
-    
     private static final long serialVersionUID = 1L;
     private final Variable _var;
 
@@ -50,8 +48,9 @@ class BindVariableExpression
      * Constructor. Supply values.
      */
     public BindVariableExpression(Variable var, PCPath val, boolean key) {
-        if (key)
+        if (key) {
             val.getKey();
+        }
         var.setPCPath(val);
         _var = var;
     }
@@ -89,10 +88,10 @@ class BindVariableExpression
                 Discriminator disc = sup.getDiscriminator();
                 if (disc != null) {
                     Column[] cols = disc.getColumns();
-                    return cols != null && cols.length > 0
-                        && varMapping.getDiscriminator() != null
-                        && varMapping.getDiscriminator()
-                            .hasClassConditions(varMapping, true);
+                    return cols != null
+                            && cols.length > 0
+                            && varMapping.getDiscriminator() != null
+                            && varMapping.getDiscriminator().hasClassConditions(varMapping, true);
                 }
             }
         }
@@ -103,8 +102,7 @@ class BindVariableExpression
      * Appends the discriminator condition for TREAT-narrowed variables.
      * The condition matches the treated class and all of its subclasses.
      */
-    void appendTreatDiscriminator(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    void appendTreatDiscriminator(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         appendTreatDiscriminator(_var, sel, ctx, state, buf);
     }
 
@@ -112,18 +110,15 @@ class BindVariableExpression
      * Appends the discriminator condition for the given TREAT-narrowed
      * variable.
      */
-    static void appendTreatDiscriminator(Variable var, Select sel,
-        ExpContext ctx, ExpState state, SQLBuffer buf) {
+    static void appendTreatDiscriminator(Variable var, Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         ClassMapping varMapping = (ClassMapping) var.getMetaData();
         Discriminator disc = varMapping.getDiscriminator();
         ctx.store.loadSubclasses(varMapping);
-        buf.append(disc.getClassConditions(sel, state.joins, varMapping,
-            true));
+        buf.append(disc.getClassConditions(sel, state.joins, varMapping, true));
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         if (hasTreatDiscriminator()) {
             appendTreatDiscriminator(sel, ctx, state, buf);
         } else {
@@ -132,9 +127,7 @@ class BindVariableExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
-    }
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {}
 
     @Override
     public void acceptVisit(ExpressionVisitor visitor) {

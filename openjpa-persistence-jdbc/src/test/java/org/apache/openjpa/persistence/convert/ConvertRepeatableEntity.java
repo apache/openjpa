@@ -47,11 +47,9 @@ public class ConvertRepeatableEntity implements java.io.Serializable {
     @Convert(attributeName = "state", converter = NumberToStateConverter.class)
     protected ConvertAddress address;
 
-    public ConvertRepeatableEntity() {
-    }
+    public ConvertRepeatableEntity() {}
 
-    public ConvertRepeatableEntity(String id, String name, int value,
-            ConvertAddress addr) {
+    public ConvertRepeatableEntity(String id, String name, int value, ConvertAddress addr) {
         this.id = id;
         this.name = name;
         this.value = value;
@@ -89,8 +87,8 @@ public class ConvertRepeatableEntity implements java.io.Serializable {
     @Override
     public String toString() {
         return "ConvertRepeatableEntity[id=" + id
-            + ", name=" + name
-            + ", value=" + value
-            + ", address=" + address + "]";
+                + ", name=" + name
+                + ", value=" + value
+                + ", address=" + address + "]";
     }
 }

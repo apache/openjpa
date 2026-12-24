@@ -26,58 +26,53 @@ import org.apache.openjpa.persistence.jdbc.common.apps.CustomMappingPC;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-
 class TestEJBCustomMapping extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
-	private int _oid;
+    private int _oid;
 
     @BeforeEach
-    void setUp()
-	{
-		deleteAll(CustomMappingPC.class);
+    void setUp() {
+        deleteAll(CustomMappingPC.class);
 
-		CustomMappingPC pc = new CustomMappingPC (2);
-		pc.setName ("name");
-		pc.setFemale (true);
+        CustomMappingPC pc = new CustomMappingPC(2);
+        pc.setName("name");
+        pc.setFemale(true);
 
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		pm.persist(pc);
-		endTx(pm);
-		_oid = pc.getId();
-		endEm(pm);
-	}
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        pm.persist(pc);
+        endTx(pm);
+        _oid = pc.getId();
+        endEm(pm);
+    }
 
     @Test
-    void insert()
-	{
-		EntityManager pm = currentEntityManager();
-		CustomMappingPC pc = pm.find(CustomMappingPC.class, _oid);
-		assertNotNull (pc);
+    void insert() {
+        EntityManager pm = currentEntityManager();
+        CustomMappingPC pc = pm.find(CustomMappingPC.class, _oid);
+        assertNotNull(pc);
 
-		assertEquals ("name", pc.getName ());
+        assertEquals("name", pc.getName());
         assertTrue(pc.isFemale());
-		endEm(pm);
-	}
+        endEm(pm);
+    }
 
     @Test
-    void update()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		CustomMappingPC pc = pm.find(CustomMappingPC.class, _oid);
+    void update() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        CustomMappingPC pc = pm.find(CustomMappingPC.class, _oid);
 
-		pc.setName ("name2");
-		pc.setFemale (false);
-		endTx(pm);
-		endEm(pm);
+        pc.setName("name2");
+        pc.setFemale(false);
+        endTx(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(CustomMappingPC.class, _oid);
-		assertEquals ("name2", pc.getName ());
-		assertFalse (pc.isFemale ());
-		endTx(pm);
-		endEm(pm);
-	}
-
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(CustomMappingPC.class, _oid);
+        assertEquals("name2", pc.getName());
+        assertFalse(pc.isFemale());
+        endTx(pm);
+        endEm(pm);
+    }
 }

@@ -34,41 +34,40 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 
-@NamedQuery(name="FindXTwo", query="select s from simple s where s.name = ?1")
-
-@NamedQueries( {
-    @NamedQuery(name="FindOne",
-            query="select s from simple s where s.name = ?1"),
-    @NamedQuery(name="SelectWithPositionalParameter",
-            query="select a from simple a where a.id=?1 and a.name=?2"),
-    @NamedQuery(name="SelectWithNamedParameter",
-            query="select a from simple a where a.id=:id and a.name=:name"),
-    @NamedQuery(name="FindOne",
-            query="select s from simple s where s.name = ?1"),
-    @NamedQuery(name="FindAll", query="select s from simple s"),
-    @NamedQuery(name="SelectWithPositionalParameterNonOneStart",
-        query="select a from simple a where a.id=?900 and a.name=?2 and a.value=?54")
+@NamedQuery(name = "FindXTwo", query = "select s from simple s where s.name = ?1")
+@NamedQueries({
+    @NamedQuery(name = "FindOne", query = "select s from simple s where s.name = ?1"),
+    @NamedQuery(name = "SelectWithPositionalParameter", query = "select a from simple a where a.id=?1 and a.name=?2"),
+    @NamedQuery(name = "SelectWithNamedParameter", query = "select a from simple a where a.id=:id and a.name=:name"),
+    @NamedQuery(name = "FindOne", query = "select s from simple s where s.name = ?1"),
+    @NamedQuery(name = "FindAll", query = "select s from simple s"),
+    @NamedQuery(
+            name = "SelectWithPositionalParameterNonOneStart",
+            query = "select a from simple a where a.id=?900 and a.name=?2 and a.value=?54")
 })
-
-@NamedNativeQueries( {
-    @NamedNativeQuery(name = "findSimpleEntitites",
-        query = "SELECT ID, NAME, OJVALUE FROM SIMPLE_ENTITY",
-        resultSetMapping = "simpleEntitiesResult") })
-
-@SqlResultSetMapping(name = "simpleEntitiesResult",
-    entities = @EntityResult(
-    entityClass = org.apache.openjpa.persistence.query.SimpleEntity.class,
-    fields = {@FieldResult(name = "id", column = "ID"),
-        @FieldResult(name = "name", column = "NAME"),
-        @FieldResult(name = "value", column = "OJVALUE") }))
+@NamedNativeQueries({
+    @NamedNativeQuery(
+            name = "findSimpleEntitites",
+            query = "SELECT ID, NAME, OJVALUE FROM SIMPLE_ENTITY",
+            resultSetMapping = "simpleEntitiesResult")
+})
+@SqlResultSetMapping(
+        name = "simpleEntitiesResult",
+        entities =
+                @EntityResult(
+                        entityClass = org.apache.openjpa.persistence.query.SimpleEntity.class,
+                        fields = {
+                            @FieldResult(name = "id", column = "ID"),
+                            @FieldResult(name = "name", column = "NAME"),
+                            @FieldResult(name = "value", column = "OJVALUE")
+                        }))
 @Entity(name = "simple")
 @Table(name = "SIMPLE_ENTITY")
 public class SimpleEntity implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     public static final String NAMED_QUERY_WITH_POSITIONAL_PARAMS = "SelectWithPositionalParameter";
     public static final String NAMED_QUERY_WITH_NAMED_PARAMS = "SelectWithNamedParameter";
-
 
     @Id
     @GeneratedValue
@@ -83,8 +82,7 @@ public class SimpleEntity implements Serializable {
     @Column(name = "OJVALUE")
     private String value;
 
-    public SimpleEntity() {
-    }
+    public SimpleEntity() {}
 
     public SimpleEntity(String name, String value) {
         this();

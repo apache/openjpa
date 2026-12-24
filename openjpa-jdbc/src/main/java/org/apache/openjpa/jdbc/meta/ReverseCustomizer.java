@@ -31,8 +31,7 @@ import org.apache.openjpa.lib.util.Closeable;
  *
  * @author Abe White
  */
-public interface ReverseCustomizer
-    extends Closeable {
+public interface ReverseCustomizer extends Closeable {
 
     /**
      * Set configuration properties given by the user.
@@ -97,8 +96,7 @@ public interface ReverseCustomizer
      * @param cols the column(s) this field will represent
      * @param fk for relation fields, the foreign key to the related type
      */
-    String getFieldName(ClassMapping dec, Column[] cols, ForeignKey fk,
-        String defaultName);
+    String getFieldName(ClassMapping dec, Column[] cols, ForeignKey fk, String defaultName);
 
     /**
      * Customize the given field information produced by the reverse mapping
@@ -159,5 +157,6 @@ public interface ReverseCustomizer
     /**
      * Invoked when the customizer is no longer needed.
      */
-    @Override void close();
+    @Override
+    void close();
 }

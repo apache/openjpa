@@ -41,11 +41,15 @@ import jakarta.persistence.Table;
  * join column and the value column of a collection table.
  */
 @Entity
-@Table(name = "CCJ_OWNER", comment = "CCJ owner comment",
-    check = @CheckConstraint(name = "CCJ_OWNER_CHK", constraint = "CCJ_QTY >= 0"))
-@SecondaryTable(name = "CCJ_OWNER_SEC", comment = "CCJ secondary comment",
-    pkJoinColumns = @PrimaryKeyJoinColumn(name = "CCJ_SEC_ID"),
-    check = @CheckConstraint(name = "CCJ_SEC_CHK", constraint = "CCJ_EXTRA <> 'bad'"))
+@Table(
+        name = "CCJ_OWNER",
+        comment = "CCJ owner comment",
+        check = @CheckConstraint(name = "CCJ_OWNER_CHK", constraint = "CCJ_QTY >= 0"))
+@SecondaryTable(
+        name = "CCJ_OWNER_SEC",
+        comment = "CCJ secondary comment",
+        pkJoinColumns = @PrimaryKeyJoinColumn(name = "CCJ_SEC_ID"),
+        check = @CheckConstraint(name = "CCJ_SEC_CHK", constraint = "CCJ_EXTRA <> 'bad'"))
 public class CheckCommentJoinOwner {
 
     @Id
@@ -59,24 +63,37 @@ public class CheckCommentJoinOwner {
     private String extra;
 
     @ManyToOne
-    @JoinColumn(name = "CCJ_TARGET_ID", comment = "CCJ join column comment",
-        check = @CheckConstraint(name = "CCJ_TARGET_CHK", constraint = "CCJ_TARGET_ID > 0"))
+    @JoinColumn(
+            name = "CCJ_TARGET_ID",
+            comment = "CCJ join column comment",
+            check = @CheckConstraint(name = "CCJ_TARGET_CHK", constraint = "CCJ_TARGET_ID > 0"))
     private CheckCommentJoinTarget target;
 
     @ManyToMany
-    @JoinTable(name = "CCJ_JT", comment = "CCJ join table comment",
-        check = @CheckConstraint(name = "CCJ_JT_CHK", constraint = "CCJ_JT_OWNER <> CCJ_JT_TARGET"),
-        joinColumns = @JoinColumn(name = "CCJ_JT_OWNER", comment = "CCJ join table column comment",
-            check = @CheckConstraint(name = "CCJ_JT_OWNER_CHK", constraint = "CCJ_JT_OWNER > 0")),
-        inverseJoinColumns = @JoinColumn(name = "CCJ_JT_TARGET"))
+    @JoinTable(
+            name = "CCJ_JT",
+            comment = "CCJ join table comment",
+            check = @CheckConstraint(name = "CCJ_JT_CHK", constraint = "CCJ_JT_OWNER <> CCJ_JT_TARGET"),
+            joinColumns =
+                    @JoinColumn(
+                            name = "CCJ_JT_OWNER",
+                            comment = "CCJ join table column comment",
+                            check = @CheckConstraint(name = "CCJ_JT_OWNER_CHK", constraint = "CCJ_JT_OWNER > 0")),
+            inverseJoinColumns = @JoinColumn(name = "CCJ_JT_TARGET"))
     private Set<CheckCommentJoinTarget> targets = new HashSet<>();
 
     @ElementCollection
-    @CollectionTable(name = "CCJ_TAGS",
-        joinColumns = @JoinColumn(name = "CCJ_TAGS_OWNER", comment = "CCJ collection table column comment",
-            check = @CheckConstraint(name = "CCJ_TAGS_OWNER_CHK", constraint = "CCJ_TAGS_OWNER > 0")))
-    @Column(name = "CCJ_TAG", comment = "CCJ element column comment",
-        check = @CheckConstraint(name = "CCJ_TAG_CHK", constraint = "CCJ_TAG <> 'bad'"))
+    @CollectionTable(
+            name = "CCJ_TAGS",
+            joinColumns =
+                    @JoinColumn(
+                            name = "CCJ_TAGS_OWNER",
+                            comment = "CCJ collection table column comment",
+                            check = @CheckConstraint(name = "CCJ_TAGS_OWNER_CHK", constraint = "CCJ_TAGS_OWNER > 0")))
+    @Column(
+            name = "CCJ_TAG",
+            comment = "CCJ element column comment",
+            check = @CheckConstraint(name = "CCJ_TAG_CHK", constraint = "CCJ_TAG <> 'bad'"))
     private Set<String> tags = new HashSet<>();
 
     public long getId() {

@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class MultiF
-    extends MultiE {
+public class MultiF extends MultiE {
 
     private String string1;
 

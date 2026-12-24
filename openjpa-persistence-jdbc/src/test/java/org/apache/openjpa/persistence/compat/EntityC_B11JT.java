@@ -32,7 +32,7 @@ public class EntityC_B11JT {
 
     private String name;
 
-    @OneToOne(mappedBy="entityC")
+    @OneToOne(mappedBy = "entityC")
     private Bi_1To1_JT bi11jt;
 
     public long getId() {
@@ -57,17 +57,27 @@ public class EntityC_B11JT {
 
     @Override
     public int hashCode() {
-        return name.hashCode() + (int)id;
+        return name.hashCode() + (int) id;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof EntityC_B11JT)) return false;
-        EntityC_B11JT c = (EntityC_B11JT)o;
-        if (!c.name.equals(name)) return false;
-        if (c.id != id) return false;
-        if (c.bi11jt == null && bi11jt == null) return true;
-        if (!c.bi11jt.equals(bi11jt)) return false;
+        if (!(o instanceof EntityC_B11JT)) {
+            return false;
+        }
+        EntityC_B11JT c = (EntityC_B11JT) o;
+        if (!c.name.equals(name)) {
+            return false;
+        }
+        if (c.id != id) {
+            return false;
+        }
+        if (c.bi11jt == null && bi11jt == null) {
+            return true;
+        }
+        if (!c.bi11jt.equals(bi11jt)) {
+            return false;
+        }
         return true;
     }
 }

@@ -24,5 +24,4 @@ import org.apache.openjpa.datacache.ConcurrentDataCache;
 public class DataCacheTestExtension extends ConcurrentDataCache {
 
     private static final long serialVersionUID = 1L;
-
 }

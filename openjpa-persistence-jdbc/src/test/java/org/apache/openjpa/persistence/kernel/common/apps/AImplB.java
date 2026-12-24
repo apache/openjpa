@@ -31,13 +31,14 @@ import jakarta.persistence.Table;
 public class AImplB implements AIntf {
 
     private String name;
+
     @Id
     private int pk1;
+
     @Id
     private String pk2;
 
-    protected AImplB() {
-    }
+    protected AImplB() {}
 
     public AImplB(String name, int pk1, String pk2) {
         setName(name);
@@ -73,16 +74,14 @@ public class AImplB implements AIntf {
 
     public static class Idkey implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public int pk1;
         public String pk2;
 
-        public Idkey() {
-        }
+        public Idkey() {}
 
         public Idkey(String str) {
-            int index = str.indexOf("/");
+            int index = str.indexOf('/');
             if (index != -1) {
                 pk1 = Integer.parseInt(str.substring(0, index));
                 pk2 = str.substring(index + 1);
@@ -96,18 +95,23 @@ public class AImplB implements AIntf {
 
         @Override
         public boolean equals(Object other) {
-            if (!(other instanceof Idkey))
+            if (!(other instanceof Idkey)) {
                 return false;
+            }
 
             Idkey id = (Idkey) other;
-            if (pk2 == null && id.pk2 != null)
+            if (pk2 == null && id.pk2 != null) {
                 return false;
-            if (pk2 != null && id.pk2 == null)
+            }
+            if (pk2 != null && id.pk2 == null) {
                 return false;
-            if (!(pk1 == id.pk1))
+            }
+            if (!(pk1 == id.pk1)) {
                 return false;
-            if (!(pk2.equals(id.pk2)))
+            }
+            if (!(pk2.equals(id.pk2))) {
                 return false;
+            }
 
             return true;
         }
@@ -118,4 +122,3 @@ public class AImplB implements AIntf {
         }
     }
 }
-

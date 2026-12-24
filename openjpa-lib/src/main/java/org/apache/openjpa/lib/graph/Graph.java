@@ -65,10 +65,12 @@ public class Graph {
      * Add a node to the graph.  Adding a node a second time has no effect.
      */
     public void addNode(Object node) {
-        if (node == null)
+        if (node == null) {
             throw new NullPointerException("node = null");
-        if (!containsNode(node))
+        }
+        if (!containsNode(node)) {
             _nodes.put(node, null);
+        }
     }
 
     /**
@@ -81,8 +83,9 @@ public class Graph {
         boolean rem = containsNode(node);
         if (rem) {
             Collection<Edge> edges = getEdgesTo(node);
-            for (Edge edge : edges)
-                removeEdge( edge);
+            for (Edge edge : edges) {
+                removeEdge(edge);
+            }
             _nodes.remove(node);
         }
         return rem;
@@ -94,8 +97,9 @@ public class Graph {
     public Collection<Edge> getEdges() {
         Collection<Edge> all = new HashSet<>();
         for (Collection<Edge> edges : _nodes.values()) {
-        	if (edges != null)
-        		all.addAll(edges);
+            if (edges != null) {
+                all.addAll(edges);
+            }
         }
         return all;
     }
@@ -105,7 +109,7 @@ public class Graph {
      */
     public Collection<Edge> getEdgesFrom(Object node) {
         Collection<Edge> edges = _nodes.get(node);
-        if(edges == null ) {
+        if (edges == null) {
             edges = Collections.emptyList();
         }
         return edges;
@@ -115,13 +119,14 @@ public class Graph {
      * Return all the edges to a particular node.
      */
     public Collection<Edge> getEdgesTo(Object node) {
-    	Collection<Edge> edges = getEdges();
-    	Collection<Edge> to = new ArrayList<>();
-    	for (Edge edge : edges) {
-    		if (edge.isTo(node))
-    			to.add(edge);
-    	}
-    	return to;
+        Collection<Edge> edges = getEdges();
+        Collection<Edge> to = new ArrayList<>();
+        for (Edge edge : edges) {
+            if (edge.isTo(node)) {
+                to.add(edge);
+            }
+        }
+        return to;
     }
 
     /**
@@ -131,8 +136,9 @@ public class Graph {
         Collection<Edge> edges = getEdgesFrom(from);
         Collection<Edge> matches = new ArrayList<>(edges.size());
         for (Edge edge : edges) {
-            if (edge.isTo(to))
+            if (edge.isTo(to)) {
                 matches.add(edge);
+            }
         }
         return matches;
     }
@@ -141,10 +147,12 @@ public class Graph {
      * Add an edge to the graph.
      */
     public void addEdge(Edge edge) {
-        if (!containsNode(edge.getTo()))
+        if (!containsNode(edge.getTo())) {
             throw new IllegalArgumentException(edge.getTo().toString());
-        if (!containsNode(edge.getFrom()))
+        }
+        if (!containsNode(edge.getFrom())) {
             throw new IllegalArgumentException(edge.getFrom().toString());
+        }
 
         Collection<Edge> from = _nodes.computeIfAbsent(edge.getFrom(), k -> new ArrayList<>(3));
         from.add(edge);
@@ -162,13 +170,15 @@ public class Graph {
      */
     public boolean removeEdge(Edge edge) {
         Collection<Edge> edges = _nodes.get(edge.getFrom());
-        if (edges == null)
+        if (edges == null) {
             return false;
+        }
         boolean rem = edges.remove(edge);
         if (rem && !edge.isDirected()) {
             edges = _nodes.get(edge.getTo());
-            if (edges != null)
+            if (edges != null) {
                 edges.remove(edge);
+            }
         }
         return rem;
     }
@@ -178,10 +188,12 @@ public class Graph {
      *	last traversal.
      */
     public void clearTraversal() {
-    	for (Collection<Edge> edges : _nodes.values()) {
-    		if (edges != null)
-    			for (Edge edge : edges)
-    				edge.clearTraversal();
-    	}
+        for (Collection<Edge> edges : _nodes.values()) {
+            if (edges != null) {
+                for (Edge edge : edges) {
+                    edge.clearTraversal();
+                }
+            }
+        }
     }
 }

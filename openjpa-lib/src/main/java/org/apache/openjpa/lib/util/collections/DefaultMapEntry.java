@@ -57,5 +57,4 @@ public final class DefaultMapEntry<K, V> extends AbstractMapEntry<K, V> {
     public DefaultMapEntry(final Map.Entry<? extends K, ? extends V> entry) {
         super(entry.getKey(), entry.getValue());
     }
-
 }

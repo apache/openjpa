@@ -38,11 +38,9 @@ public class UnenhancedTCKAddress implements java.io.Serializable {
     private String state;
     private String zip;
 
-    public UnenhancedTCKAddress() {
-    }
+    public UnenhancedTCKAddress() {}
 
-    public UnenhancedTCKAddress(String id, String street, String city,
-                                String state, String zip) {
+    public UnenhancedTCKAddress(String id, String street, String city, String state, String zip) {
         this.id = id;
         this.street = street;
         this.city = city;

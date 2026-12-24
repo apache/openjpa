@@ -56,8 +56,7 @@ class TestEntityAPIValidation extends SingleEMFTestCase {
         try {
             // Long is not the declared PK type (Integer)
             em.find(CoffeeBean.class, 55L);
-            fail("Expected IllegalArgumentException for wrong PK type "
-                + "(Long instead of Integer)");
+            fail("Expected IllegalArgumentException for wrong PK type " + "(Long instead of Integer)");
         } catch (IllegalArgumentException e) {
             // expected per spec
         } finally {
@@ -172,10 +171,11 @@ class TestEntityAPIValidation extends SingleEMFTestCase {
             // Constructor expression query - the constructor takes (Integer, String, float)
             // but the query produces boxed Float for the price column
             List<CoffeeBean> result = em.createQuery(
-                "SELECT NEW org.apache.openjpa.persistence.simple.CoffeeBean"
-                    + "(c.id, c.brandName, c.price) FROM CoffeeBean c "
-                    + "WHERE c.price <> 0",
-                CoffeeBean.class).getResultList();
+                            "SELECT NEW org.apache.openjpa.persistence.simple.CoffeeBean"
+                                    + "(c.id, c.brandName, c.price) FROM CoffeeBean c "
+                                    + "WHERE c.price <> 0",
+                            CoffeeBean.class)
+                    .getResultList();
 
             assertFalse(result.isEmpty(), "Should have results");
             assertEquals(1, result.size());
@@ -207,10 +207,11 @@ class TestEntityAPIValidation extends SingleEMFTestCase {
             em.flush();
 
             List<CoffeeBeanDTO> result = em.createQuery(
-                "SELECT NEW org.apache.openjpa.persistence.simple.CoffeeBeanDTO"
-                    + "(c.id, c.brandName, c.price) FROM CoffeeBean c "
-                    + "WHERE c.brandName = 'mocha'",
-                CoffeeBeanDTO.class).getResultList();
+                            "SELECT NEW org.apache.openjpa.persistence.simple.CoffeeBeanDTO"
+                                    + "(c.id, c.brandName, c.price) FROM CoffeeBean c "
+                                    + "WHERE c.brandName = 'mocha'",
+                            CoffeeBeanDTO.class)
+                    .getResultList();
 
             assertFalse(result.isEmpty(), "Should have results");
             assertEquals(1, result.size());

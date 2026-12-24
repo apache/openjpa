@@ -23,10 +23,8 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-class LessThanEqualExpression
-    extends CompareExpression {
+class LessThanEqualExpression extends CompareExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -38,9 +36,9 @@ class LessThanEqualExpression
 
     @Override
     protected boolean compare(Object o1, Object o2) {
-        if (!(o1 instanceof Comparable))
+        if (!(o1 instanceof Comparable)) {
             return false;
+        }
         return ((Comparable) o1).compareTo(o2) <= 0;
     }
 }
-

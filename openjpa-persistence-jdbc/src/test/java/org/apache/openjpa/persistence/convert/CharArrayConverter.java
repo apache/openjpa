@@ -27,8 +27,7 @@ import jakarta.persistence.Converter;
  * Mirrors TCK CharConverter.
  */
 @Converter(autoApply = true)
-public class CharArrayConverter
-        implements AttributeConverter<char[], String> {
+public class CharArrayConverter implements AttributeConverter<char[], String> {
 
     @Override
     public String convertToDatabaseColumn(char[] attribute) {
@@ -36,8 +35,7 @@ public class CharArrayConverter
             return null;
         }
         String s = new String(attribute);
-        if (attribute.length == 3 && attribute[0] == 'D'
-                && attribute[1] == 'o' && attribute[2] == 'e') {
+        if (attribute.length == 3 && attribute[0] == 'D' && attribute[1] == 'o' && attribute[2] == 'e') {
             s = "Smith";
         }
         return s;
@@ -49,7 +47,7 @@ public class CharArrayConverter
             return null;
         }
         if ("Smith".equals(dbData)) {
-            return new char[]{'J', 'a', 'm', 'e', 's'};
+            return new char[] {'J', 'a', 'm', 'e', 's'};
         }
         return dbData.toCharArray();
     }

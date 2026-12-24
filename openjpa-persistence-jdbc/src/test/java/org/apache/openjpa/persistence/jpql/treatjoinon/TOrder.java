@@ -41,13 +41,26 @@ public class TOrder {
     @ManyToMany
     private Collection<TProduct> products = new ArrayList<>();
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
-    public Collection<TLineItem> getLineItems() { return lineItems; }
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
+    }
+
+    public Collection<TLineItem> getLineItems() {
+        return lineItems;
+    }
+
     public void setLineItems(Collection<TLineItem> lineItems) {
         this.lineItems = lineItems;
     }
-    public Collection<TProduct> getProducts() { return products; }
+
+    public Collection<TProduct> getProducts() {
+        return products;
+    }
+
     public void setProducts(Collection<TProduct> products) {
         this.products = products;
     }

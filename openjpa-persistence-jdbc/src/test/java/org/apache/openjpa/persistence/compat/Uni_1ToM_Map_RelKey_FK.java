@@ -29,8 +29,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 
-//non-default mapping
-//Sec 11.1.36, Example 3:
+// non-default mapping
+// Sec 11.1.36, Example 3:
 //    Unidirectional One-to-Many association using a foreign key mapping
 //    In Customer class:
 //    @OneToMany(orphanRemoval=true)
@@ -46,8 +46,8 @@ public class Uni_1ToM_Map_RelKey_FK {
 
     private String name;
 
-    @OneToMany(cascade = CascadeType.ALL, fetch=FetchType.EAGER)
-    @JoinColumn(name="Uni1MFK_ID")
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "Uni1MFK_ID")
     private Map<EntityC, EntityC_U1M_Map_RelKey_FK> entityCs = null;
 
     public long getId() {
@@ -77,17 +77,24 @@ public class Uni_1ToM_Map_RelKey_FK {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Uni_1ToM_Map_RelKey_FK)) return false;
-        Uni_1ToM_Map_RelKey_FK b = (Uni_1ToM_Map_RelKey_FK)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Uni_1ToM_Map_RelKey_FK)) {
+            return false;
+        }
+        Uni_1ToM_Map_RelKey_FK b = (Uni_1ToM_Map_RelKey_FK) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
 
         Set<EntityC> coll = b.entityCs.keySet();
         for (EntityC cKey : coll) {
-            EntityC_U1M_Map_RelKey_FK val = (EntityC_U1M_Map_RelKey_FK)getValue(b.entityCs, cKey);
-            EntityC_U1M_Map_RelKey_FK val1 = (EntityC_U1M_Map_RelKey_FK)getValue(entityCs, cKey);
-            if (!val.equals(val1))
+            EntityC_U1M_Map_RelKey_FK val = (EntityC_U1M_Map_RelKey_FK) getValue(b.entityCs, cKey);
+            EntityC_U1M_Map_RelKey_FK val1 = (EntityC_U1M_Map_RelKey_FK) getValue(entityCs, cKey);
+            if (!val.equals(val1)) {
                 return false;
+            }
         }
         return true;
     }
@@ -95,8 +102,9 @@ public class Uni_1ToM_Map_RelKey_FK {
     private Object getValue(Map map, Object mkey) {
         Set<Map.Entry> entries = map.entrySet();
         for (Map.Entry entry : entries) {
-            if (entry.getKey().equals(mkey))
+            if (entry.getKey().equals(mkey)) {
                 return entry.getValue();
+            }
         }
         return null;
     }

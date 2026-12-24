@@ -42,17 +42,15 @@ public abstract class XMLAbstractMappedSuperProperty {
         return name;
     }
 
-    abstract public Date getCreateDate();
+    public abstract Date getCreateDate();
 
-    abstract public void setCreateDate(Date date);
+    public abstract void setCreateDate(Date date);
 
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLAbstractMappedSuperProperty) {
-            XMLAbstractMappedSuperProperty ps =
-                (XMLAbstractMappedSuperProperty)obj;
-            return getId() == ps.getId() &&
-                   getName().equals(ps.getName());
+            XMLAbstractMappedSuperProperty ps = (XMLAbstractMappedSuperProperty) obj;
+            return getId() == ps.getId() && getName().equals(ps.getName());
         }
         return false;
     }

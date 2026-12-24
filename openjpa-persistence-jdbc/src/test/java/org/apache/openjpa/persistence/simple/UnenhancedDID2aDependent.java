@@ -49,8 +49,7 @@ public class UnenhancedDID2aDependent implements Serializable {
     @ManyToOne
     UnenhancedDID2aEmployee emp;
 
-    public UnenhancedDID2aDependent() {
-    }
+    public UnenhancedDID2aDependent() {}
 
     public UnenhancedDID2aDependent(UnenhancedDID2aDependentId dId, UnenhancedDID2aEmployee emp) {
         this.name = dId.getName();

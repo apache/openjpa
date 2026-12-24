@@ -64,11 +64,9 @@ public class TestDetach extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DMCustomer.class, DMCustomerInventory.class, DMItem.class,
-            CLEAR_TABLES);
+        super.setUp(DMCustomer.class, DMCustomerInventory.class, DMItem.class, CLEAR_TABLES);
 
-        Compatibility compat =
-            emf.getConfiguration().getCompatibilityInstance();
+        Compatibility compat = emf.getConfiguration().getCompatibilityInstance();
         compat.setCopyOnDetach(false);
         compat.setFlushBeforeDetach(false);
 
@@ -78,20 +76,16 @@ public class TestDetach extends SingleEMFTestCase {
 
     @Test
     void detachCascadeIsSet() {
-        MetaDataRepository repos = emf.getConfiguration()
-                                      .getMetaDataRepositoryInstance();
+        MetaDataRepository repos = emf.getConfiguration().getMetaDataRepositoryInstance();
         ClassMetaData meta = repos.getCachedMetaData(DMCustomer.class);
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("firstName").getCascadeDetach());
-        assertEquals(ValueMetaData.CASCADE_IMMEDIATE, meta.getField(
-                "customerInventories").getElement().getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("firstName").getCascadeDetach());
+        assertEquals(
+                ValueMetaData.CASCADE_IMMEDIATE,
+                meta.getField("customerInventories").getElement().getCascadeDetach());
 
         meta = repos.getCachedMetaData(DMCustomerInventory.class);
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("customer").getCascadeDetach());
-        assertEquals(ValueMetaData.CASCADE_NONE,
-                meta.getField("item").getCascadeDetach());
-
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("customer").getCascadeDetach());
+        assertEquals(ValueMetaData.CASCADE_NONE, meta.getField("item").getCascadeDetach());
     }
 
     @Test
@@ -103,13 +97,17 @@ public class TestDetach extends SingleEMFTestCase {
         DMItem item = inventories.get(0).getItem();
 
         assertNotDetached(pc);
-        for (DMCustomerInventory i : inventories) assertNotDetached(i);
+        for (DMCustomerInventory i : inventories) {
+            assertNotDetached(i);
+        }
         assertNotDetached(item);
 
         em.detach(pc);
 
         assertDetached(pc);
-        for (DMCustomerInventory i : inventories) assertDetached(i);
+        for (DMCustomerInventory i : inventories) {
+            assertDetached(i);
+        }
 
         em.getTransaction().rollback();
 
@@ -139,8 +137,9 @@ public class TestDetach extends SingleEMFTestCase {
 
         DMCustomer newPC = new DMCustomer();
         newPC.setCustomerInventories(inventories);
-        for (DMCustomerInventory inventory : inventories)
+        for (DMCustomerInventory inventory : inventories) {
             inventory.setCustomer(newPC);
+        }
 
         em.detach(newPC);
         for (DMCustomerInventory inventory : inventories) {
@@ -162,8 +161,7 @@ public class TestDetach extends SingleEMFTestCase {
             assertDetached(inventory);
         }
 
-        List<DMCustomerInventory> newInventories =
-                new ArrayList<>(inventories);
+        List<DMCustomerInventory> newInventories = new ArrayList<>(inventories);
         DMCustomerInventory newInventory = new DMCustomerInventory();
         newInventory.setCustomer(detached);
         newInventories.add(newInventory);
@@ -173,21 +171,19 @@ public class TestDetach extends SingleEMFTestCase {
 
         em.detach(detached);
         assertDetached(detached);
-        assertEquals(inventories.size()+1, newInventories.size());
+        assertEquals(inventories.size() + 1, newInventories.size());
         for (DMCustomerInventory inventory : newInventories) {
-            if (inventory == newInventory)
+            if (inventory == newInventory) {
                 assertNotDetached(inventory);
-            else
+            } else {
                 assertDetached(inventory);
+            }
         }
         em.getTransaction().rollback();
     }
 
-
     @Test
-    void flushingBeforeDetachingSavesChange() {
-
-    }
+    void flushingBeforeDetachingSavesChange() {}
 
     @Test
     void managedEntityContinuesToReferDetachedEntities() {
@@ -211,17 +207,21 @@ public class TestDetach extends SingleEMFTestCase {
     DMCustomer createData() {
         DMItem item1 = new DMItem();
         DMItem item2 = new DMItem();
-        item1.setName("item-1"); item1.setPrice(100.0);
-        item2.setName("item-2"); item2.setPrice(200.0);
+        item1.setName("item-1");
+        item1.setPrice(100.0);
+        item2.setName("item-2");
+        item2.setPrice(200.0);
 
         DMCustomerInventory inventory1 = new DMCustomerInventory();
         DMCustomerInventory inventory2 = new DMCustomerInventory();
-        inventory1.setItem(item1); inventory1.setQuantity(10);
-        inventory2.setItem(item2); inventory2.setQuantity(20);
+        inventory1.setItem(item1);
+        inventory1.setQuantity(10);
+        inventory2.setItem(item2);
+        inventory2.setQuantity(20);
         DMCustomer customer = new DMCustomer();
-        customer.setFirstName("Detached"); customer.setLastName("Customer");
-        customer.setCustomerInventories(Arrays.asList(
-            new DMCustomerInventory[]{inventory1,inventory2}));
+        customer.setFirstName("Detached");
+        customer.setLastName("Customer");
+        customer.setCustomerInventories(Arrays.asList(new DMCustomerInventory[] {inventory1, inventory2}));
         inventory1.setCustomer(customer);
         inventory2.setCustomer(customer);
 

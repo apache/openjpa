@@ -54,8 +54,7 @@ import org.apache.tools.ant.types.Path;
  */
 public abstract class AbstractTask extends MatchingTask {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractTask.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractTask.class);
 
     protected final List<FileSet> fileSets = new ArrayList<>();
     protected boolean haltOnError = true;
@@ -94,7 +93,7 @@ public abstract class AbstractTask extends MatchingTask {
      */
     public Configuration getConfiguration() {
         if (_conf == null) {
-             _conf = newConfiguration();
+            _conf = newConfiguration();
             _conf.setDeferResourceLoading(true);
         }
         return _conf;
@@ -115,14 +114,15 @@ public abstract class AbstractTask extends MatchingTask {
      * Return the classloader to use.
      */
     protected ClassLoader getClassLoader() {
-        if (_cl != null)
+        if (_cl != null) {
             return _cl;
+        }
 
-        if (classpath != null)
+        if (classpath != null) {
             _cl = new AntClassLoader(getProject(), classpath, useParent);
-        else
-            _cl = new AntClassLoader(getProject().getCoreLoader(), getProject(),
-                new Path(getProject()), useParent);
+        } else {
+            _cl = new AntClassLoader(getProject().getCoreLoader(), getProject(), new Path(getProject()), useParent);
+        }
         _cl.setIsolated(isolate);
 
         return _cl;
@@ -135,8 +135,9 @@ public abstract class AbstractTask extends MatchingTask {
      * files to work on.
      */
     protected void assertFiles(String[] files) {
-        if (files.length == 0)
+        if (files.length == 0) {
             throw new BuildException(_loc.get("no-filesets").getMessage());
+        }
     }
 
     public void setClasspath(Path classPath) {
@@ -144,8 +145,9 @@ public abstract class AbstractTask extends MatchingTask {
     }
 
     public Path createClasspath() {
-        if (classpath == null)
+        if (classpath == null) {
             classpath = new Path(getProject());
+        }
         return classpath.createPath();
     }
 
@@ -160,11 +162,12 @@ public abstract class AbstractTask extends MatchingTask {
     @Override
     public void execute() throws BuildException {
         // if the user didn't supply a conf file, load the default
-        if (_conf == null)
+        if (_conf == null) {
             _conf = newConfiguration();
+        }
         ConfigurationProvider cp = null;
         String propertiesResource = _conf.getPropertiesResource();
-        if ( propertiesResource == null) {
+        if (propertiesResource == null) {
             cp = ProductDerivations.loadDefaults(getConfigPropertiesResourceLoader());
         } else if (_conf.isDeferResourceLoading() && !StringUtil.isEmpty(propertiesResource)) {
             Map<String, String> result = Configurations.parseConfigResource(propertiesResource);
@@ -173,7 +176,7 @@ public abstract class AbstractTask extends MatchingTask {
             cp = ProductDerivations.load(path, anchor, getConfigPropertiesResourceLoader());
         }
 
-        if (cp != null){
+        if (cp != null) {
             cp.setInto(_conf);
         }
 
@@ -182,8 +185,9 @@ public abstract class AbstractTask extends MatchingTask {
             executeOn(files);
         } catch (Throwable e) {
             e.printStackTrace();
-            if (haltOnError)
+            if (haltOnError) {
                 throw new BuildException(e);
+            }
         } finally {
             _conf.close();
             _conf = null;
@@ -199,18 +203,18 @@ public abstract class AbstractTask extends MatchingTask {
 
     private String[] getFiles() {
         List<String> files = new ArrayList<>();
-        for(FileSet fs : fileSets) {
+        for (FileSet fs : fileSets) {
             DirectoryScanner ds = fs.getDirectoryScanner(getProject());
 
             String[] dsFiles = ds.getIncludedFiles();
             for (String dsFile : dsFiles) {
                 File f = new File(dsFile);
-                if (!f.isFile())
+                if (!f.isFile()) {
                     f = new File(ds.getBasedir(), dsFile);
+                }
                 files.add(f.getAbsolutePath());
             }
         }
         return (String[]) files.toArray(new String[files.size()]);
     }
 }
-

@@ -50,32 +50,27 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class PrimitiveFieldStrategy
-    extends AbstractFieldStrategy
-    implements Joinable, Embeddable {
+public class PrimitiveFieldStrategy extends AbstractFieldStrategy implements Joinable, Embeddable {
 
-    
     private static final long serialVersionUID = 1L;
 
     private static final Object NULL = new Object();
 
-    private static final Localizer _loc = Localizer.forPackage
-        (PrimitiveFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(PrimitiveFieldStrategy.class);
 
     private boolean _stateImage = false;
 
     @Override
     public void map(boolean adapt) {
-        if (field.isSerialized() || !field.getType().isPrimitive())
+        if (field.isSerialized() || !field.getType().isPrimitive()) {
             throw new MetaDataException(_loc.get("not-primitive", field));
+        }
         assertNotMappedBy();
 
         // map join key, if any
         field.mapJoin(adapt, false);
-        field.getKeyMapping().getValueInfo().assertNoSchemaComponents
-            (field.getKey(), !adapt);
-        field.getElementMapping().getValueInfo().assertNoSchemaComponents
-            (field.getElement(), !adapt);
+        field.getKeyMapping().getValueInfo().assertNoSchemaComponents(field.getKey(), !adapt);
+        field.getElementMapping().getValueInfo().assertNoSchemaComponents(field.getElement(), !adapt);
 
         ValueMappingInfo vinfo = field.getValueInfo();
         vinfo.assertNoJoin(field, true);
@@ -89,14 +84,15 @@ public class PrimitiveFieldStrategy
         tmpCol.setIdentifier(fieldName);
         tmpCol.setJavaType(field.getTypeCode());
 
-        Column[] cols = vinfo.getColumns(field, fieldName,
-            new Column[]{ tmpCol }, field.getTable(), adapt);
-        if (field.getValueStrategy() == ValueStrategies.AUTOASSIGN)
+        Column[] cols = vinfo.getColumns(field, fieldName, new Column[] {tmpCol}, field.getTable(), adapt);
+        if (field.getValueStrategy() == ValueStrategies.AUTOASSIGN) {
             cols[0].setAutoAssigned(true);
-        if (vinfo.isImplicitRelation())
+        }
+        if (vinfo.isImplicitRelation()) {
             for (Column col : cols) {
                 col.setImplicitRelation(true);
             }
+        }
         field.setColumns(cols);
         field.setColumnIO(vinfo.getColumnIO());
         field.mapConstraints(fieldName, adapt);
@@ -104,8 +100,9 @@ public class PrimitiveFieldStrategy
         // add primary key columns to table pk if logical
         field.mapPrimaryKey(adapt);
         PrimaryKey pk = field.getTable().getPrimaryKey();
-        if (field.isPrimaryKey() && pk != null && (adapt || pk.isLogical()))
+        if (field.isPrimaryKey() && pk != null && (adapt || pk.isLogical())) {
             pk.addColumn(cols[0]);
+        }
 
         // set joinable
         field.getDefiningMapping().setJoinable(field.getColumns()[0], this);
@@ -115,43 +112,47 @@ public class PrimitiveFieldStrategy
     public void initialize() {
         // record whether we're using a state image indicator, which requires
         // that we do special null checks when loading primitives
-        _stateImage = field.getDefiningMapping().getVersion().getStrategy().
-            getAlias().equals(StateComparisonVersionStrategy.ALIAS);
-        if (_stateImage)
+        _stateImage = field.getDefiningMapping()
+                .getVersion()
+                .getStrategy()
+                .getAlias()
+                .equals(StateComparisonVersionStrategy.ALIAS);
+        if (_stateImage) {
             field.setUsesImplData(null);
+        }
     }
 
     @Override
-    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (!field.getColumnIO().isInsertable(0, false))
+    public void insert(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.getColumnIO().isInsertable(0, false)) {
             return;
+        }
         Row row = field.getRow(sm, store, rm, Row.ACTION_INSERT);
-        if (row != null)
+        if (row != null) {
             update(sm, row);
+        }
     }
 
     @Override
-    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
-        if (!field.getColumnIO().isUpdatable(0, false))
+    public void update(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
+        if (!field.getColumnIO().isUpdatable(0, false)) {
             return;
+        }
         Row row = field.getRow(sm, store, rm, Row.ACTION_UPDATE);
-        if (row != null)
+        if (row != null) {
             update(sm, row);
+        }
     }
 
     @Override
-    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm)
-        throws SQLException {
+    public void delete(OpenJPAStateManager sm, JDBCStore store, RowManager rm) throws SQLException {
         field.deleteRow(sm, store, rm);
     }
 
     /**
      * Set the value of the owning field into the given row.
      */
-    private void update(OpenJPAStateManager sm, Row row)
-        throws SQLException {
+    private void update(OpenJPAStateManager sm, Row row) throws SQLException {
         Column col = field.getColumns()[0];
         switch (field.getTypeCode()) {
             case JavaTypes.BOOLEAN:
@@ -184,27 +185,28 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public int supportsSelect(Select sel, int type, OpenJPAStateManager sm,
-        JDBCStore store, JDBCFetchConfiguration fetch) {
-        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable()))
+    public int supportsSelect(
+            Select sel, int type, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch) {
+        if (type == Select.TYPE_JOINLESS && sel.isSelected(field.getTable())) {
             return 1;
+        }
         return 0;
     }
 
     @Override
-    public int select(Select sel, OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, int eagerMode) {
+    public int select(
+            Select sel, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, int eagerMode) {
         sel.select(field.getColumns()[0], field.join(sel));
         return 1;
     }
 
     @Override
-    public void load(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Result res)
-        throws SQLException {
+    public void load(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res)
+            throws SQLException {
         Column col = field.getColumns()[0];
-        if (!res.contains(col))
+        if (!res.contains(col)) {
             return;
+        }
 
         int idx = field.getIndex();
         boolean checkNull = _stateImage && !field.isJoinOuter();
@@ -241,22 +243,25 @@ public class PrimitiveFieldStrategy
 
         // we're using state image versioning, so record that the actual db
         // value was null so we add the correct OL check on update
-        if (checkNull && res.wasNull())
+        if (checkNull && res.wasNull()) {
             sm.setImplData(field.getIndex(), NULL);
+        }
     }
 
     @Override
     public void appendIsNull(SQLBuffer sql, Select sel, Joins joins) {
         joins = join(joins, false);
-        sql.append(sel.getColumnAlias(field.getColumns()[0], joins)).
-            append(" IS ").appendValue(null, field.getColumns()[0]);
+        sql.append(sel.getColumnAlias(field.getColumns()[0], joins))
+                .append(" IS ")
+                .appendValue(null, field.getColumns()[0]);
     }
 
     @Override
     public void appendIsNotNull(SQLBuffer sql, Select sel, Joins joins) {
         joins = join(joins, false);
-        sql.append(sel.getColumnAlias(field.getColumns()[0], joins)).
-            append(" IS NOT ").appendValue(null, field.getColumns()[0]);
+        sql.append(sel.getColumnAlias(field.getColumns()[0], joins))
+                .append(" IS NOT ")
+                .appendValue(null, field.getColumns()[0]);
     }
 
     @Override
@@ -265,16 +270,16 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch,
-        Result res, Joins joins)
-        throws SQLException {
+    public Object loadProjection(JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
+            throws SQLException {
         return res.getObject(field.getColumns()[0], null, joins);
     }
 
     @Override
     public boolean isVersionable() {
-        if (field.isJoinOuter())
+        if (field.isJoinOuter()) {
             return false;
+        }
         switch (field.getTypeCode()) {
             case JavaTypes.BOOLEAN:
             case JavaTypes.BYTE:
@@ -289,21 +294,21 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm,
-        Object prevValue)
-        throws SQLException {
+    public void where(OpenJPAStateManager sm, JDBCStore store, RowManager rm, Object prevValue) throws SQLException {
         Row row = field.getRow(sm, store, rm, Row.ACTION_UPDATE);
-        if (row == null)
+        if (row == null) {
             return;
+        }
 
         // for primitives loaded as default vals, check to see if was null in
         // the database when loaded == remove the impl data at the same time
         // to be sure we don't think the value is null after the commit
         Column col = field.getColumns()[0];
-        if (sm.setImplData(field.getIndex(), null) == NULL)
+        if (sm.setImplData(field.getIndex(), null) == NULL) {
             row.whereNull(col);
-        else
+        } else {
             row.whereObject(col, prevValue);
+        }
     }
 
     ///////////////////////////
@@ -316,14 +321,13 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk,
-        JDBCStore store, Joins joins)
-        throws SQLException {
+    public Object getPrimaryKeyValue(Result res, Column[] cols, ForeignKey fk, JDBCStore store, Joins joins)
+            throws SQLException {
         Column col = cols[0];
-        if (fk != null)
+        if (fk != null) {
             col = fk.getColumn(col);
-        return JavaTypes.convert(res.getObject(col, null, joins),
-            field.getTypeCode());
+        }
+        return JavaTypes.convert(res.getObject(col, null, joins), field.getTypeCode());
     }
 
     @Override
@@ -337,69 +341,75 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public Object getJoinValue(OpenJPAStateManager sm, Column col,
-        JDBCStore store) {
+    public Object getJoinValue(OpenJPAStateManager sm, Column col, JDBCStore store) {
         return sm.fetch(field.getIndex());
     }
 
     @Override
-    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store,
-        Column col, Object autoInc) {
+    public void setAutoAssignedValue(OpenJPAStateManager sm, JDBCStore store, Column col, Object autoInc) {
         int idx = field.getIndex();
         switch (field.getTypeCode()) {
             case JavaTypes.BOOLEAN:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeBoolean(idx, false);
-                else if (autoInc instanceof Boolean)
+                } else if (autoInc instanceof Boolean) {
                     sm.storeBoolean(idx, (Boolean) autoInc);
-                else
+                } else {
                     sm.storeBoolean(idx, ((Number) autoInc).intValue() != 0);
+                }
                 break;
             case JavaTypes.BYTE:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeByte(idx, (byte) 0);
-                else
+                } else {
                     sm.storeByte(idx, ((Number) autoInc).byteValue());
+                }
                 break;
             case JavaTypes.CHAR:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeChar(idx, (char) 0);
-                else if (autoInc instanceof Character)
+                } else if (autoInc instanceof Character) {
                     sm.storeChar(idx, (Character) autoInc);
-                else if (autoInc instanceof String)
+                } else if (autoInc instanceof String) {
                     sm.storeChar(idx, ((String) autoInc).charAt(0));
-                else
+                } else {
                     sm.storeChar(idx, (char) ((Number) autoInc).intValue());
+                }
                 break;
             case JavaTypes.DOUBLE:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeDouble(idx, 0D);
-                else
+                } else {
                     sm.storeDouble(idx, ((Number) autoInc).doubleValue());
+                }
                 break;
             case JavaTypes.FLOAT:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeFloat(idx, 0F);
-                else
+                } else {
                     sm.storeFloat(idx, ((Number) autoInc).floatValue());
+                }
                 break;
             case JavaTypes.INT:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeInt(idx, 0);
-                else
+                } else {
                     sm.storeInt(idx, ((Number) autoInc).intValue());
+                }
                 break;
             case JavaTypes.LONG:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeLong(idx, 0L);
-                else
+                } else {
                     sm.storeLong(idx, ((Number) autoInc).longValue());
+                }
                 break;
             case JavaTypes.SHORT:
-                if (autoInc == null)
+                if (autoInc == null) {
                     sm.storeShort(idx, (short) 0);
-                else
+                } else {
                     sm.storeShort(idx, ((Number) autoInc).shortValue());
+                }
                 break;
             default:
                 throw new InternalException();
@@ -431,9 +441,8 @@ public class PrimitiveFieldStrategy
     }
 
     @Override
-    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store,
-        JDBCFetchConfiguration fetch, Object val)
-        throws SQLException {
+    public void loadEmbedded(OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Object val)
+            throws SQLException {
         sm.store(field.getIndex(), val);
     }
 }

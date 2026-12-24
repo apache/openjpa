@@ -29,8 +29,7 @@ public class EmbedPropAccess {
     String fName;
     String lName;
 
-    public EmbedPropAccess() {
-    }
+    public EmbedPropAccess() {}
 
     public EmbedPropAccess(String fn, String ln) {
         setFirstName(fn);
@@ -56,9 +55,8 @@ public class EmbedPropAccess {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedPropAccess) {
-            EmbedPropAccess ps = (EmbedPropAccess)obj;
-            return getFirstName().equals(ps.getFirstName()) &&
-                getLastName().equals(ps.getLastName());
+            EmbedPropAccess ps = (EmbedPropAccess) obj;
+            return getFirstName().equals(ps.getFirstName()) && getLastName().equals(ps.getLastName());
         }
         return false;
     }

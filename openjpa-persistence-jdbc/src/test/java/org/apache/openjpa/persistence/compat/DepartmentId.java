@@ -21,7 +21,7 @@ package org.apache.openjpa.persistence.compat;
 import java.io.Serializable;
 
 public class DepartmentId implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     private String name;
 
@@ -58,4 +58,3 @@ public class DepartmentId implements Serializable {
         return true;
     }
 }
-

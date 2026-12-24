@@ -31,16 +31,14 @@ import org.apache.openjpa.meta.XMLMetaData;
  *
  * @author Abe White
  */
-class FilterValueImpl
-    implements FilterValue {
+class FilterValueImpl implements FilterValue {
 
     private final Select _sel;
     private final ExpContext _ctx;
     private final ExpState _state;
     private final Val _val;
 
-    public FilterValueImpl(Select sel, ExpContext ctx, ExpState state,
-        Val val) {
+    public FilterValueImpl(Select sel, ExpContext ctx, ExpState state, Val val) {
         _sel = sel;
         _ctx = ctx;
         _state = state;
@@ -94,8 +92,7 @@ class FilterValueImpl
 
     @Override
     public Object getSQLValue() {
-        return (isConstant()) ? ((Const) _val).getSQLValue(_sel, _ctx, _state)
-            : null;
+        return (isConstant()) ? ((Const) _val).getSQLValue(_sel, _ctx, _state) : null;
     }
 
     @Override
@@ -115,10 +112,11 @@ class FilterValueImpl
 
     @Override
     public PCPath getXPath() {
-        if (isPath() && ((PCPath) _val).isXPath())
+        if (isPath() && ((PCPath) _val).isXPath()) {
             return (PCPath) _val;
-        else
+        } else {
             return null;
+        }
     }
 
     @Override

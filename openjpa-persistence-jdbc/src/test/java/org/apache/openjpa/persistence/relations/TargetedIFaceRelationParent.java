@@ -26,8 +26,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Version;
 
 @Entity
-public class TargetedIFaceRelationParent
-    implements IFace {
+public class TargetedIFaceRelationParent implements IFace {
 
     @Id
     @GeneratedValue
@@ -35,8 +34,7 @@ public class TargetedIFaceRelationParent
 
     private String name;
 
-    @ManyToOne(targetEntity=TargetedIFaceRelationParent.class,
-        cascade=CascadeType.ALL)
+    @ManyToOne(targetEntity = TargetedIFaceRelationParent.class, cascade = CascadeType.ALL)
     private IFace iface;
 
     @Version

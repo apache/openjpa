@@ -18,6 +18,9 @@
  */
 package org.apache.openjpa.lib.util;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
@@ -25,9 +28,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Test UUID generation.
@@ -39,7 +39,7 @@ class TestUUIDGenerator {
     private static final int ITERATIONS = 10_000;
 
     @ParameterizedTest(name = "#{index} unique string for type {0}")
-    @ValueSource(ints = { UUIDGenerator.TYPE1, UUIDGenerator.TYPE4 })
+    @ValueSource(ints = {UUIDGenerator.TYPE1, UUIDGenerator.TYPE4})
     void uniqueString(int type) {
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < ITERATIONS; i++) {
@@ -48,7 +48,7 @@ class TestUUIDGenerator {
     }
 
     @ParameterizedTest(name = "#{index} unique hex for type {0}")
-    @ValueSource(ints = { UUIDGenerator.TYPE1, UUIDGenerator.TYPE4 })
+    @ValueSource(ints = {UUIDGenerator.TYPE1, UUIDGenerator.TYPE4})
     void uniqueHex(int type) {
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < ITERATIONS; i++) {
@@ -101,5 +101,4 @@ class TestUUIDGenerator {
         t.start();
         UUIDGenerator.createType1();
     }
-
 }

@@ -29,7 +29,7 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="EADDR")
+@Table(name = "EADDR")
 public class Address extends BaseEntity {
     protected String streetAddress, city, state;
 
@@ -77,5 +77,4 @@ public class Address extends BaseEntity {
     public void setZip(Integer zip) {
         this.zip = zip;
     }
-
 }

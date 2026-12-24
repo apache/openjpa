@@ -30,8 +30,7 @@ import jakarta.persistence.Version;
  */
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-public class BaseEntity
-    implements SubclassTestInstance {
+public class BaseEntity implements SubclassTestInstance {
 
     private long _id;
     private int _version;

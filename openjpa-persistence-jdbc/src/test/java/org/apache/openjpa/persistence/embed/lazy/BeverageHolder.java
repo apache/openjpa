@@ -26,11 +26,11 @@ import jakarta.persistence.FetchType;
 @Embeddable
 public class BeverageHolder {
 
-    @Basic(fetch=FetchType.LAZY)
-    @Column(name="BH_DIAMETER")
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "BH_DIAMETER")
     private int diameter;
 
-    @Column(name="BH_DEPTH")
+    @Column(name = "BH_DEPTH")
     private int depth;
 
     public void setDiameter(int diameter) {

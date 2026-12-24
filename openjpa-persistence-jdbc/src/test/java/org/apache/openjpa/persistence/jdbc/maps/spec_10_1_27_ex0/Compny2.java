@@ -31,8 +31,7 @@ public class Compny2 {
     int id;
 
     @OneToMany
-    Map<Division, VicePresident> orgs =
-        new HashMap<>();
+    Map<Division, VicePresident> orgs = new HashMap<>();
 
     public int getId() {
         return id;

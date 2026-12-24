@@ -27,8 +27,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
@@ -60,12 +58,9 @@ class TestGetObjectsById extends BaseKernelTest {
         startTx(pm);
         pm.persist(rt4);
         endTx(pm);
-        oids = new Object[]
-            {
-                pm.getObjectId(rt4),
-                pm.getObjectId(related0),
-                pm.getObjectId(related1),
-            };
+        oids = new Object[] {
+            pm.getObjectId(rt4), pm.getObjectId(related0), pm.getObjectId(related1),
+        };
         endEm(pm);
     }
 
@@ -75,8 +70,9 @@ class TestGetObjectsById extends BaseKernelTest {
         try {
             Object[] pcs = pm.findAll(Object.class, oids);
             assertEquals(oids.length, pcs.length);
-            for (int i = 0; i < oids.length; i++)
+            for (int i = 0; i < oids.length; i++) {
                 assertEquals(oids[i], pm.getObjectId(pcs[i]));
+            }
         } catch (Exception e) {
             bug(1017, e, "getObjectsById() bug");
         } finally {

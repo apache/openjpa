@@ -44,8 +44,7 @@ public class AccountingHierarchy implements Serializable {
 
     private Long version;
 
-    public AccountingHierarchy() {
-    }
+    public AccountingHierarchy() {}
 
     public AccountingHierarchy(String code) {
         this.code = code;
@@ -72,8 +71,12 @@ public class AccountingHierarchy implements Serializable {
         return shortDesc;
     }
 
-    @OneToMany(mappedBy = "accountingHierarchy", fetch = FetchType.EAGER,
-        targetEntity = AccountingHierarchyRate.class, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "accountingHierarchy",
+            fetch = FetchType.EAGER,
+            targetEntity = AccountingHierarchyRate.class,
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     public List<AccountingHierarchyRate> getAccRateList() {
         return accRateList;
     }
@@ -100,18 +103,23 @@ public class AccountingHierarchy implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (!(obj instanceof AccountingHierarchy))
+        }
+        if (!(obj instanceof AccountingHierarchy)) {
             return false;
+        }
         AccountingHierarchy other = (AccountingHierarchy) obj;
         if (getCode() == null) {
-            if (other.getCode() != null)
+            if (other.getCode() != null) {
                 return false;
-        } else if (!getCode().equals(other.getCode()))
+            }
+        } else if (!getCode().equals(other.getCode())) {
             return false;
+        }
         return true;
     }
 
@@ -128,5 +136,4 @@ public class AccountingHierarchy implements Serializable {
     public String toString() {
         return "AccountingHierarchy [getCode()=" + getCode() + ", getShortDesc()=" + getShortDesc() + "]";
     }
-
 }

@@ -75,8 +75,7 @@ class TestSerializedLobs extends SingleEMFTestCase {
     }
 
     @Test
-    void blob()
-        throws Exception {
+    void blob() throws Exception {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
         em.getTransaction().begin();
 
@@ -91,17 +90,16 @@ class TestSerializedLobs extends SingleEMFTestCase {
         assertEquals("Not Null", new String(pc.getBlob()));
         Connection conn = (Connection) em.getConnection();
         Statement stmnt = conn.createStatement();
-        ResultSet rs = stmnt.executeQuery("SELECT BLOBVAL FROM ANNOTEST1 "
-            + "WHERE PK = 1");
+        ResultSet rs = stmnt.executeQuery("SELECT BLOBVAL FROM ANNOTEST1 " + "WHERE PK = 1");
         assertTrue(rs.next());
 
         JDBCConfiguration conf = (JDBCConfiguration) em.getConfiguration();
         DBDictionary dict = conf.getDBDictionaryInstance();
-        if (dict.useGetBytesForBlobs)
+        if (dict.useGetBytesForBlobs) {
             rs.getBytes(1);
-        else if (dict.useGetObjectForBlobs)
+        } else if (dict.useGetObjectForBlobs) {
             rs.getObject(1);
-        else {
+        } else {
             Blob blob = rs.getBlob(1);
             blob.getBytes(1L, (int) blob.length());
         }
@@ -123,15 +121,15 @@ class TestSerializedLobs extends SingleEMFTestCase {
     }
 
     @Test
-    void clob()
-        throws Exception {
+    void clob() throws Exception {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
         AnnoTest1 pc = new AnnoTest1(1);
         StringBuilder buf = new StringBuilder();
-        for (int i = 0; i < 1000; i++)
+        for (int i = 0; i < 1000; i++) {
             buf.append((char) ('a' + (i % 24)));
+        }
         pc.setClob(buf.toString());
         em.persist(pc);
         em.getTransaction().commit();
@@ -141,8 +139,9 @@ class TestSerializedLobs extends SingleEMFTestCase {
         pc = em.find(AnnoTest1.class, 1L);
         String str = pc.getClob();
         assertEquals(1000, str.length());
-        for (int i = 0; i < str.length(); i++)
+        for (int i = 0; i < str.length(); i++) {
             assertEquals('a' + (i % 24), str.charAt(i));
+        }
         em.close();
     }
 

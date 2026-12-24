@@ -34,7 +34,7 @@ public class LrsEntityB implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.AUTO)
     Integer id;
 
     @Column(length = 30)
@@ -56,8 +56,9 @@ public class LrsEntityB implements Serializable {
     public LrsEntityB(String nam, LrsEntityA entitya) {
         this.name = nam;
         this.entitya = entitya;
-        if (entitya != null)
+        if (entitya != null) {
             entitya.getEntitybs().add(this);
+        }
     }
 
     public LrsEntityA getEntitya() {
@@ -66,8 +67,9 @@ public class LrsEntityB implements Serializable {
 
     public void setEntitya(LrsEntityA entitya) {
         this.entitya = entitya;
-        if (entitya != null)
+        if (entitya != null) {
             entitya.getEntitybs().add(this);
+        }
     }
 
     public Integer getId() {
@@ -81,5 +83,4 @@ public class LrsEntityB implements Serializable {
     public void setName(String name) {
         this.name = name;
     }
-
 }

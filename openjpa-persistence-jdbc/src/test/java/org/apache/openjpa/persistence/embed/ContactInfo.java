@@ -29,12 +29,11 @@ import jakarta.persistence.ManyToMany;
 @Embeddable
 public class ContactInfo {
     @ManyToMany
-    @JoinTable(name="EMP_PHONE",
-        joinColumns = @JoinColumn(name="Emp_ID", referencedColumnName="EmpId"),
-        inverseJoinColumns=
-            @JoinColumn(name="PHONE_ID", referencedColumnName="Number")
+    @JoinTable(
+            name = "EMP_PHONE",
+            joinColumns = @JoinColumn(name = "Emp_ID", referencedColumnName = "EmpId"),
+            inverseJoinColumns = @JoinColumn(name = "PHONE_ID", referencedColumnName = "Number"))
 
-    )
     // Bidirectional
     List<PhoneNumber> phoneNumbers = new ArrayList<>();
 
@@ -45,5 +44,4 @@ public class ContactInfo {
     public void addPhoneNumber(PhoneNumber phoneNumber) {
         phoneNumbers.add(phoneNumber);
     }
-
 }

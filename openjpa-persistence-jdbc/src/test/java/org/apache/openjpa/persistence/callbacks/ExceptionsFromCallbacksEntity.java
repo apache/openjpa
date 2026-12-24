@@ -33,15 +33,33 @@ import jakarta.persistence.Version;
 
 @Entity
 public class ExceptionsFromCallbacksEntity {
-    @Id @GeneratedValue private long id;
-    @Version private int version;
-    @Transient private boolean throwOnPrePersist;
-    @Transient private boolean throwOnPostPersist;
-    @Transient private boolean throwOnPreUpdate;
-    @Transient private boolean throwOnPostUpdate;
+    @Id
+    @GeneratedValue
+    private long id;
+
+    @Version
+    private int version;
+
+    @Transient
+    private boolean throwOnPrePersist;
+
+    @Transient
+    private boolean throwOnPostPersist;
+
+    @Transient
+    private boolean throwOnPreUpdate;
+
+    @Transient
+    private boolean throwOnPostUpdate;
+
     private boolean throwOnPostLoad;
-    @Transient private boolean throwOnPreRemove;
-    @Transient private boolean throwOnPostRemove;
+
+    @Transient
+    private boolean throwOnPreRemove;
+
+    @Transient
+    private boolean throwOnPostRemove;
+
     private String stringField;
 
     public void setThrowOnPrePersist(boolean b) {
@@ -78,20 +96,23 @@ public class ExceptionsFromCallbacksEntity {
 
     @PrePersist
     public void prePersist() {
-        if (throwOnPrePersist)
+        if (throwOnPrePersist) {
             throw new CallbackTestException();
+        }
     }
 
     @PostPersist
     public void postPersist() {
-        if (throwOnPostPersist)
+        if (throwOnPostPersist) {
             throw new CallbackTestException();
+        }
     }
 
     @PostLoad
     public void postLoad() {
-        if (throwOnPostLoad && isInvokedFromTestMethod())
+        if (throwOnPostLoad && isInvokedFromTestMethod()) {
             throw new CallbackTestException();
+        }
     }
 
     private boolean isInvokedFromTestMethod() {
@@ -100,36 +121,38 @@ public class ExceptionsFromCallbacksEntity {
 
     @PreUpdate
     public void preUpdate() {
-        if (throwOnPreUpdate)
+        if (throwOnPreUpdate) {
             throw new CallbackTestException();
+        }
     }
 
     @PostUpdate
     public void postUpdate() {
-        if (throwOnPostUpdate)
+        if (throwOnPostUpdate) {
             throw new CallbackTestException();
+        }
     }
 
     @PreRemove
     public void preRemove() {
-        if (throwOnPreRemove && isInvokedFromTestMethod())
+        if (throwOnPreRemove && isInvokedFromTestMethod()) {
             throw new CallbackTestException();
+        }
     }
 
     @PostRemove
     public void postRemove() {
-        if (throwOnPostRemove && isInvokedFromTestMethod())
+        if (throwOnPostRemove && isInvokedFromTestMethod()) {
             throw new CallbackTestException();
+        }
     }
 
     public Object getId() {
         return id;
     }
 
-    public class CallbackTestException
-        extends RuntimeException {
+    public class CallbackTestException extends RuntimeException {
 
-        
         private static final long serialVersionUID = 1L;
     }
 }

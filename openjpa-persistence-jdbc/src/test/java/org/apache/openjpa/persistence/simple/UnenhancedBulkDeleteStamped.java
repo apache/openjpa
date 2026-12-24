@@ -38,8 +38,7 @@ public class UnenhancedBulkDeleteStamped {
 
     private String stamp;
 
-    public UnenhancedBulkDeleteStamped() {
-    }
+    public UnenhancedBulkDeleteStamped() {}
 
     public UnenhancedBulkDeleteStamped(long id, String name) {
         this.id = id;

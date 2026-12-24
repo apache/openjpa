@@ -30,13 +30,16 @@ import jakarta.persistence.TemporalType;
 
 @Entity
 @Access(AccessType.PROPERTY)
-@NamedQueries( {
-    @NamedQuery(name="PropertySub3.query",
-        query="SELECT ps FROM PropertySub3 ps WHERE " +
-        "ps.id = :id AND ps.name = :name AND ps.createDate = :crtDate"),
-    @NamedQuery(name="PropertySub3.badQuery",
-        query="SELECT ps FROM PropertySub3 ps WHERE " +
-        "ps.id = :id AND ps.name = :name AND ps.crtDate = :crtDate") } )
+@NamedQueries({
+    @NamedQuery(
+            name = "PropertySub3.query",
+            query = "SELECT ps FROM PropertySub3 ps WHERE "
+                    + "ps.id = :id AND ps.name = :name AND ps.createDate = :crtDate"),
+    @NamedQuery(
+            name = "PropertySub3.badQuery",
+            query = "SELECT ps FROM PropertySub3 ps WHERE "
+                    + "ps.id = :id AND ps.name = :name AND ps.crtDate = :crtDate")
+})
 public class PropertySub3 extends SuperFieldEntity {
 
     protected Date crtDate;
@@ -53,13 +56,14 @@ public class PropertySub3 extends SuperFieldEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof PropertySub3) {
-            PropertySub3 ps = (PropertySub3)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            PropertySub3 ps = (PropertySub3) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;
     }
-
 }

@@ -26,21 +26,14 @@ import jakarta.persistence.Entity;
  *	@author		Abe White
  */
 @Entity
+public class MappingTest4 extends MappingTest3 {
+    private int flatValue = 0;
 
-public class MappingTest4
-	extends MappingTest3
-{
-	private int flatValue = 0;
+    public int getFlatValue() {
+        return this.flatValue;
+    }
 
-
-	public int getFlatValue ()
-	{
-		return this.flatValue;
-	}
-
-
-	public void setFlatValue (int flatValue)
-	{
-		this.flatValue = flatValue;
-	}
+    public void setFlatValue(int flatValue) {
+        this.flatValue = flatValue;
+    }
 }

@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.persistence.simple;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,6 +26,9 @@ import java.time.OffsetDateTime;
 import java.time.OffsetTime;
 import java.time.Year;
 import java.util.Date;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
 
 /**
  * Java8 DateTime types which are required by the JPA-3.2 spec

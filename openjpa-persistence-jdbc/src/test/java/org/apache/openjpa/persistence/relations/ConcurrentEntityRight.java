@@ -28,37 +28,39 @@ import jakarta.persistence.OneToMany;
 
 @Entity
 public class ConcurrentEntityRight {
-	@Id
-	private int id;
+    @Id
+    private int id;
 
-	private String strData;
+    private String strData;
 
-	@OneToMany(mappedBy="rightEntity", targetEntity=ConcurrentEntityLeft.class,
-			cascade={jakarta.persistence.CascadeType.ALL})
-	@MapKey(name="strData")
-	private Map<String, ConcurrentEntityLeft> leftEntityMap;
+    @OneToMany(
+            mappedBy = "rightEntity",
+            targetEntity = ConcurrentEntityLeft.class,
+            cascade = {jakarta.persistence.CascadeType.ALL})
+    @MapKey(name = "strData")
+    private Map<String, ConcurrentEntityLeft> leftEntityMap;
 
-	public ConcurrentEntityRight() {
-		leftEntityMap = new ConcurrentHashMap<>();
-	}
+    public ConcurrentEntityRight() {
+        leftEntityMap = new ConcurrentHashMap<>();
+    }
 
-	public int getId() {
-		return id;
-	}
+    public int getId() {
+        return id;
+    }
 
-	public void setId(int id) {
-		this.id = id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public String getStrData() {
-		return strData;
-	}
+    public String getStrData() {
+        return strData;
+    }
 
-	public void setStrData(String strData) {
-		this.strData = strData;
-	}
+    public void setStrData(String strData) {
+        this.strData = strData;
+    }
 
-	public Map<String, ConcurrentEntityLeft> getLeftEntityMap() {
-		return leftEntityMap;
-	}
+    public Map<String, ConcurrentEntityLeft> getLeftEntityMap() {
+        return leftEntityMap;
+    }
 }

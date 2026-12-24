@@ -29,6 +29,5 @@ import jakarta.persistence.PrePersist;
 public class MappedCallbackSup {
 
     @PrePersist
-    public void prePersist() {
-    }
+    public void prePersist() {}
 }

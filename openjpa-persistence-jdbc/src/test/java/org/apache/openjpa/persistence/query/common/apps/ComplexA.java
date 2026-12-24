@@ -32,20 +32,21 @@ public class ComplexA {
 
     private String stringA;
     private int intA;
+
     @Temporal(TemporalType.DATE)
     private Date dateA;
+
     private Collection bs = new LinkedList();
 
-    public ComplexA() {
-
-    }
+    public ComplexA() {}
 
     public ComplexA(String stringA, int intA, Date dateA, ComplexB[] bs) {
         this.stringA = stringA;
         this.intA = intA;
         this.dateA = dateA;
-        if (bs != null)
+        if (bs != null) {
             this.bs.addAll(Arrays.asList(bs));
+        }
     }
 
     public void setStringA(String stringA) {

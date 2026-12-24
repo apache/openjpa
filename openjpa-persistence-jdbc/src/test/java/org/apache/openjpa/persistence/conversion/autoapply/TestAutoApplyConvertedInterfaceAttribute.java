@@ -63,16 +63,15 @@ class TestAutoApplyConvertedInterfaceAttribute extends AbstractAutoApplyTestCase
     void roundTripAndQuery() {
         persist();
         try (EntityManager em = emf.createEntityManager()) {
-            UnenhancedAutoApplyInterfaceEntity found =
-                em.find(UnenhancedAutoApplyInterfaceEntity.class, 1L);
+            UnenhancedAutoApplyInterfaceEntity found = em.find(UnenhancedAutoApplyInterfaceEntity.class, 1L);
             assertEquals("P-1", found.getCode().value());
             assertEquals("P-2", found.getBasicCode().value());
 
             List<UnenhancedAutoApplyInterfaceEntity> byCode = em.createQuery(
-                "SELECT e FROM UnenhancedAutoApplyInterfaceEntity e WHERE e.code = :code",
-                UnenhancedAutoApplyInterfaceEntity.class)
-                .setParameter("code", ProductCode.of("P-1"))
-                .getResultList();
+                            "SELECT e FROM UnenhancedAutoApplyInterfaceEntity e WHERE e.code = :code",
+                            UnenhancedAutoApplyInterfaceEntity.class)
+                    .setParameter("code", ProductCode.of("P-1"))
+                    .getResultList();
             assertEquals(1, byCode.size());
         }
     }
@@ -80,10 +79,9 @@ class TestAutoApplyConvertedInterfaceAttribute extends AbstractAutoApplyTestCase
     @Test
     void metamodelShowsBasicAttributes() {
         EntityType<UnenhancedAutoApplyInterfaceEntity> entity =
-            emf.getMetamodel().entity(UnenhancedAutoApplyInterfaceEntity.class);
+                emf.getMetamodel().entity(UnenhancedAutoApplyInterfaceEntity.class);
         for (String name : List.of("code", "basicCode")) {
-            SingularAttribute<? super UnenhancedAutoApplyInterfaceEntity, ?> attr =
-                entity.getSingularAttribute(name);
+            SingularAttribute<? super UnenhancedAutoApplyInterfaceEntity, ?> attr = entity.getSingularAttribute(name);
             assertEquals(ProductCode.class, attr.getJavaType());
             assertEquals(PersistentAttributeType.BASIC, attr.getPersistentAttributeType());
             assertFalse(attr.isAssociation());

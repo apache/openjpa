@@ -36,8 +36,7 @@ public class TestEJBTransactions extends AbstractTestCase {
     }
 
     @BeforeEach
-    void setUp() {
-    }
+    void setUp() {}
 
     @Test
     void txCannotBeCommittedTwiceInDiffThreads() throws Throwable {
@@ -47,8 +46,9 @@ public class TestEJBTransactions extends AbstractTestCase {
         final EntityTransaction tx;
 
         tx = em.getTransaction();
-        if (tx.isActive())
+        if (tx.isActive()) {
             tx.rollback();
+        }
         tx.begin();
         endTx(em);
 
@@ -59,8 +59,7 @@ public class TestEJBTransactions extends AbstractTestCase {
                 try {
                     endTx(em);
                     list.add(0);
-                }
-                catch (Throwable e) {
+                } catch (Throwable e) {
                     list.add(e);
                 }
             }
@@ -68,13 +67,14 @@ public class TestEJBTransactions extends AbstractTestCase {
 
         thread.start();
 
-        while (list.size() == 0) ;
+        while (list.isEmpty()) {}
 
         Object result = list.get(0);
 
         if (!(result instanceof Exception)) {
-            if (result instanceof Throwable)
+            if (result instanceof Throwable) {
                 throw (Throwable) result;
+            }
         }
         thread.join();
     }

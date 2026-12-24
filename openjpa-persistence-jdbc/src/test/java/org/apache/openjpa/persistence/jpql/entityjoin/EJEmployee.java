@@ -30,8 +30,7 @@ public class EJEmployee {
 
     private int deptCode;
 
-    public EJEmployee() {
-    }
+    public EJEmployee() {}
 
     public EJEmployee(int id, String name, int deptCode) {
         this.id = id;
@@ -39,7 +38,15 @@ public class EJEmployee {
         this.deptCode = deptCode;
     }
 
-    public int getId() { return id; }
-    public String getName() { return name; }
-    public int getDeptCode() { return deptCode; }
+    public int getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getDeptCode() {
+        return deptCode;
+    }
 }

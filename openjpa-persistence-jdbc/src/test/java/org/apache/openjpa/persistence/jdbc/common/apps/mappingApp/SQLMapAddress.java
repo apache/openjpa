@@ -45,145 +45,126 @@ import jakarta.persistence.Table;
  * </pre>
  *
  */
-@SqlResultSetMappings(value={
-		/** Specifies only scalars and no entity.
-		 *
-		 */
-				@SqlResultSetMapping(name="SCALAR_ONLY",
-				    columns={
-						@ColumnResult(name="NAME")
-					}
-				),
-		/** Specifies one entity and no scalar.
-		 *
-		 */
-				@SqlResultSetMapping(name="SINGLE_CLASS",
-					entities={
-                        @EntityResult(entityClass=SQLMapPerson.class)
-					}
-				),
+@SqlResultSetMappings(
+        value = {
+            /** Specifies only scalars and no entity.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "SCALAR_ONLY",
+                    columns = {@ColumnResult(name = "NAME")}),
+            /** Specifies one entity and no scalar.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "SINGLE_CLASS",
+                    entities = {@EntityResult(entityClass = SQLMapPerson.class)}),
 
-				/** Specifies one entity and one or more scalar.
-				 *
-				 */
-                @SqlResultSetMapping(name="SINGLE_CLASS_AND_SCALAR",
-					entities={
-                        @EntityResult(entityClass=SQLMapPerson.class)
-					},
-					columns={
-						@ColumnResult(name="name")
-					}
-				),
+            /** Specifies one entity and one or more scalar.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "SINGLE_CLASS_AND_SCALAR",
+                    entities = {@EntityResult(entityClass = SQLMapPerson.class)},
+                    columns = {@ColumnResult(name = "name")}),
 
-                /** Specifies more than one entity and no scalar.
-				 *
-				 */
-				@SqlResultSetMapping(name="MULTI_CLASS",
-					entities={
-                        @EntityResult(entityClass=SQLMapPerson.class),
-                        @EntityResult(entityClass=SQLMapAddress.class)
-					}
-				),
+            /** Specifies more than one entity and no scalar.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "MULTI_CLASS",
+                    entities = {
+                        @EntityResult(entityClass = SQLMapPerson.class),
+                        @EntityResult(entityClass = SQLMapAddress.class)
+                    }),
 
-                /** Specifies more than one entity and one or more scalar.
-				 *
-				 */
-                @SqlResultSetMapping(name="MULTI_CLASS_AND_SCALAR",
-                    entities={
-                        @EntityResult(entityClass=SQLMapPerson.class),
-                        @EntityResult(entityClass=SQLMapAddress.class)
-					},
-					columns={
-						@ColumnResult(name="name"),
-						@ColumnResult(name="state")
-					}
-				),
-
-                @SqlResultSetMapping(name="MappingWithTraversal",
-					entities={
-                        @EntityResult(entityClass=SQLMapAddress.class,
-                        fields={
-                            @FieldResult(name="id",    column="ADDR_ID"),
-                            @FieldResult(name="street",column="ADDR_STREET"),
-                            @FieldResult(name="state", column="ADDR_STATE"),
-                            @FieldResult(name="zip",   column="ADDR_ZIP")
-                        }),
-                        @EntityResult(entityClass=SQLMapPerson.class,
-                        fields={
-                            @FieldResult(name="name",    column="MY_NAME"),
-                            @FieldResult(name="address", column="MY_ADDRESS")
-                        })
-					}
-				)
-
-
-			}
-		)
-
-
+            /** Specifies more than one entity and one or more scalar.
+             *
+             */
+            @SqlResultSetMapping(
+                    name = "MULTI_CLASS_AND_SCALAR",
+                    entities = {
+                        @EntityResult(entityClass = SQLMapPerson.class),
+                        @EntityResult(entityClass = SQLMapAddress.class)
+                    },
+                    columns = {@ColumnResult(name = "name"), @ColumnResult(name = "state")}),
+            @SqlResultSetMapping(
+                    name = "MappingWithTraversal",
+                    entities = {
+                        @EntityResult(
+                                entityClass = SQLMapAddress.class,
+                                fields = {
+                                    @FieldResult(name = "id", column = "ADDR_ID"),
+                                    @FieldResult(name = "street", column = "ADDR_STREET"),
+                                    @FieldResult(name = "state", column = "ADDR_STATE"),
+                                    @FieldResult(name = "zip", column = "ADDR_ZIP")
+                                }),
+                        @EntityResult(
+                                entityClass = SQLMapPerson.class,
+                                fields = {
+                                    @FieldResult(name = "name", column = "MY_NAME"),
+                                    @FieldResult(name = "address", column = "MY_ADDRESS")
+                                })
+                    })
+        })
 @Entity
 @Table(name = "SQLMAP_ADDRESS")
 public class SQLMapAddress implements Serializable {
-	
-	private static final Logger logger = Logger.getLogger(SQLMapAddress.class.getCanonicalName());
+
+    private static final Logger logger = Logger.getLogger(SQLMapAddress.class.getCanonicalName());
     private static final long serialVersionUID = 1L;
-    private int    id;
-	private String street;
-	private String state;
-	private int    zip;
+    private int id;
+    private String street;
+    private String state;
+    private int zip;
 
-	protected SQLMapAddress() {
+    protected SQLMapAddress() {}
 
-	}
+    public SQLMapAddress(int id, String street, String state, int zip) {
+        this.id = id;
+        setStreet(street);
+        setState(state);
+        setZip(zip);
+    }
 
-	public SQLMapAddress(int id, String street, String state, int zip) {
-		this.id = id;
-		setStreet(street);
-		setState(state);
-		setZip(zip);
-	}
+    @Id
+    public int getId() {
+        return id;
+    }
 
-	@Id
-	public int getId ()
-	{
-		return id;
-	}
+    public void setId(int id) {
+        this.id = id;
+    }
 
-	public void setId (int id)
-	{
-		this.id = id;
-	}
+    @Column(name = "STATE")
+    public String getState() {
+        return state;
+    }
 
-	@Column(name="STATE")
-	public String getState() {
-		return state;
-	}
+    public void setState(String state) {
+        this.state = state;
+    }
 
-	public void setState(String state) {
-		this.state = state;
-	}
+    @Column(name = "STREET")
+    public String getStreet() {
+        return street;
+    }
 
-	@Column(name="STREET")
-	public String getStreet() {
-		return street;
-	}
+    public void setStreet(String street) {
+        this.street = street;
+    }
 
-	public void setStreet(String street) {
-		this.street = street;
-	}
+    public int getZip() {
+        return zip;
+    }
 
-	public int getZip() {
-		return zip;
-	}
+    @Column(name = "ZIP")
+    public void setZip(int zip) {
+        this.zip = zip;
+    }
 
-	@Column(name="ZIP")
-	public void setZip(int zip) {
-		this.zip = zip;
-	}
-
-	@PostLoad
-	protected void inform() {
-		logger.fine("Loaded" + this);
-	}
-
+    @PostLoad
+    protected void inform() {
+        logger.fine("Loaded" + this);
+    }
 }

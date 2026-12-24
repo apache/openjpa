@@ -27,9 +27,10 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.SecondaryTable;
 
-@Entity(name="META_PARENT")
-@SecondaryTable(name = "ParentSecondaryTable", pkJoinColumns =
-    { @PrimaryKeyJoinColumn(name = "idParent", referencedColumnName = "idParent") })
+@Entity(name = "META_PARENT")
+@SecondaryTable(
+        name = "ParentSecondaryTable",
+        pkJoinColumns = {@PrimaryKeyJoinColumn(name = "idParent", referencedColumnName = "idParent")})
 public class Parent {
 
     @Id

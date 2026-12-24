@@ -35,8 +35,7 @@ public class FkoNode {
     @JoinColumn(name = "NEXT_ID", nullable = false)
     private FkoNode next;
 
-    public FkoNode() {
-    }
+    public FkoNode() {}
 
     public FkoNode(String id) {
         this.id = id;

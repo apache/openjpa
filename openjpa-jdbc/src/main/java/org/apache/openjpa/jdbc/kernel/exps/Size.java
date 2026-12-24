@@ -27,10 +27,8 @@ import org.apache.openjpa.util.InternalException;
  *
  * @author Marc Prud'hommeaux
  */
-class Size
-    extends UnaryOp {
+class Size extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     public Size(Val val) {
@@ -44,8 +42,7 @@ class Size
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer sql, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer sql, int index) {
         getValue().calculateValue(sel, ctx, state, null, null);
         getValue().appendSize(sel, ctx, state, sql);
         sel.append(sql, state.joins);

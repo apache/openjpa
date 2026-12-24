@@ -30,13 +30,10 @@ import org.apache.openjpa.meta.JavaTypes;
  * Handler for char array values.
  *
  */
-public class CharArrayValueHandler
-    extends AbstractValueHandler {
+public class CharArrayValueHandler extends AbstractValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
-    private static final CharArrayValueHandler _instance =
-        new CharArrayValueHandler();
+    private static final CharArrayValueHandler _instance = new CharArrayValueHandler();
 
     /**
      * Singleton instance.
@@ -50,32 +47,29 @@ public class CharArrayValueHandler
      */
     @Deprecated
     @Override
-    public Column[] map(ValueMapping vm, String name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, String name, ColumnIO io, boolean adapt) {
         DBDictionary dict = vm.getMappingRepository().getDBDictionary();
         DBIdentifier colName = DBIdentifier.newColumn(name, dict != null ? dict.delimitAll() : false);
         return map(vm, colName, io, adapt);
     }
 
-    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io,
-        boolean adapt) {
+    public Column[] map(ValueMapping vm, DBIdentifier name, ColumnIO io, boolean adapt) {
         Column col = new Column();
         col.setIdentifier(name);
         col.setJavaType(JavaTypes.STRING);
-        return new Column[]{ col };
+        return new Column[] {col};
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
-        return (val == null) ? null
-            : String.valueOf(PrimitiveWrapperArrays.toCharArray(val));
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
+        return (val == null) ? null : String.valueOf(PrimitiveWrapperArrays.toCharArray(val));
     }
 
     @Override
     public Object toObjectValue(ValueMapping vm, Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         char[] array = ((String) val).toCharArray();
         return PrimitiveWrapperArrays.toObjectValue(vm, array);

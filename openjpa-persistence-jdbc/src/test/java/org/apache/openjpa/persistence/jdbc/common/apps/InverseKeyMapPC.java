@@ -24,8 +24,7 @@ import java.util.Map;
 import jakarta.persistence.Entity;
 
 @Entity
-public class InverseKeyMapPC
-    implements MappedByMapPC {
+public class InverseKeyMapPC implements MappedByMapPC {
 
     private String name;
     private Map helpers = new HashMap();

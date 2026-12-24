@@ -27,7 +27,9 @@ import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
 import java.sql.Statement;
+
 import javax.sql.DataSource;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
@@ -70,10 +72,8 @@ public class TestHerdDBDictionary {
         // Expected method calls on the mock objects above. If any of these are
         // do not occur, or if any other methods are invoked on the mock objects
         // an exception will be thrown and the test will fail.
-        context.checking(new Expectations()
-        {
+        context.checking(new Expectations() {
             {
-
                 allowing(mockConnection).getMetaData();
                 will(returnValue(mockMetaData));
 
@@ -118,7 +118,6 @@ public class TestHerdDBDictionary {
 
                 allowing(mockMetaData).supportsGetGeneratedKeys();
                 will(returnValue(false));
-
             }
         });
         JDBCConfiguration jdbcConfiguration = new JDBCConfigurationImpl(false);
@@ -161,19 +160,22 @@ public class TestHerdDBDictionary {
         fk1.join(n1, p1);
 
         String[] createTableSQL = dict.getCreateTableSQL(childTable);
-        assertEquals("CREATE TABLE " + schemaPrefix + "`childTable` (`k1` VARCHAR NOT NULL, `n1` INTEGER, "
-                + "PRIMARY KEY (`k1`), CONSTRAINT `un1` UNIQUE (`n1`))", createTableSQL[0]);
+        assertEquals(
+                "CREATE TABLE " + schemaPrefix + "`childTable` (`k1` VARCHAR NOT NULL, `n1` INTEGER, "
+                        + "PRIMARY KEY (`k1`), CONSTRAINT `un1` UNIQUE (`n1`))",
+                createTableSQL[0]);
         assertEquals(1, createTableSQL.length);
 
         String[] addForeignKeySQL = dict.getAddForeignKeySQL(fk1);
-        assertEquals("ALTER TABLE " + schemaPrefix + "`childTable` ADD CONSTRAINT `fk1` "
-                + "FOREIGN KEY (`n1`) REFERENCES " + schemaPrefix + "`parentTable` (`p1`) ON DELETE CASCADE", addForeignKeySQL[0]);
+        assertEquals(
+                "ALTER TABLE " + schemaPrefix + "`childTable` ADD CONSTRAINT `fk1` " + "FOREIGN KEY (`n1`) REFERENCES "
+                        + schemaPrefix + "`parentTable` (`p1`) ON DELETE CASCADE",
+                addForeignKeySQL[0]);
         assertEquals(1, addForeignKeySQL.length);
 
         String[] dropForeignKeySQL = dict.getDropForeignKeySQL(fk1, mockConnection);
         assertEquals("ALTER TABLE " + schemaPrefix + "`childTable` DROP CONSTRAINT `fk1`", dropForeignKeySQL[0]);
         assertEquals(1, dropForeignKeySQL.length);
-
 
         ForeignKey fk2 = childTable.addForeignKey(DBIdentifier.newForeignKey("fk2", true));
         fk2.setDeleteAction(ForeignKey.ACTION_RESTRICT);
@@ -188,9 +190,10 @@ public class TestHerdDBDictionary {
         // ON DELETE RESTRICT is the default behaviour, so no need to write it in DDL
         fk2.setUpdateAction(ForeignKey.ACTION_NULL);
         String[] addForeignKeySQL3 = dict.getAddForeignKeySQL(fk2);
-        assertEquals("ALTER TABLE " + schemaPrefix + "`childTable` ADD CONSTRAINT `fk2` "
-                + "FOREIGN KEY (`n1`) REFERENCES " + schemaPrefix + "`parentTable` (`p1`) ON UPDATE SET NULL", addForeignKeySQL3[0]);
+        assertEquals(
+                "ALTER TABLE " + schemaPrefix + "`childTable` ADD CONSTRAINT `fk2` " + "FOREIGN KEY (`n1`) REFERENCES "
+                        + schemaPrefix + "`parentTable` (`p1`) ON UPDATE SET NULL",
+                addForeignKeySQL3[0]);
         assertEquals(1, addForeignKeySQL3.length);
     }
-
 }

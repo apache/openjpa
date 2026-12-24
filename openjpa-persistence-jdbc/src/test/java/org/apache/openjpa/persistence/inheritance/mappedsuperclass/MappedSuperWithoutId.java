@@ -27,16 +27,15 @@ import jakarta.persistence.MappedSuperclass;
  * @author Pinaki Poddar
  *
  */
-
 @MappedSuperclass
 public class MappedSuperWithoutId {
-	private String description;
+    private String description;
 
-	public String getDesc() {
-		return description;
-	}
+    public String getDesc() {
+        return description;
+    }
 
-	public void setDesc(String desc) {
-		this.description = desc;
-	}
+    public void setDesc(String desc) {
+        this.description = desc;
+    }
 }

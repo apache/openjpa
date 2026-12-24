@@ -27,11 +27,11 @@ public class UnenhancedCompoundPKFieldAccessSuperclass {
 
     @Id
     private int id0;
+
     @Id
     private int id1;
 
-    protected UnenhancedCompoundPKFieldAccessSuperclass() {
-    }
+    protected UnenhancedCompoundPKFieldAccessSuperclass() {}
 
     public UnenhancedCompoundPKFieldAccessSuperclass(int i0, int i1) {
         id0 = i0;
@@ -43,8 +43,7 @@ public class UnenhancedCompoundPKFieldAccessSuperclass {
         static {
             // register persistent class in JVM
             try {
-                Class.forName(
-                    UnenhancedCompoundPKFieldAccessSuperclass.class.getName());
+                Class.forName(UnenhancedCompoundPKFieldAccessSuperclass.class.getName());
             } catch (Exception e) {
                 // ignore
             }
@@ -53,8 +52,7 @@ public class UnenhancedCompoundPKFieldAccessSuperclass {
         public int id0;
         public int id1;
 
-        public PK() {
-        }
+        public PK() {}
 
         public PK(int i0, int i1) {
             id0 = i0;
@@ -63,8 +61,7 @@ public class UnenhancedCompoundPKFieldAccessSuperclass {
 
         @Override
         public String toString() {
-            return id0
-                + "::" + id1;
+            return id0 + "::" + id1;
         }
 
         @Override
@@ -77,15 +74,15 @@ public class UnenhancedCompoundPKFieldAccessSuperclass {
 
         @Override
         public boolean equals(Object obj) {
-            if (this == obj)
+            if (this == obj) {
                 return true;
-            if (obj == null || obj.getClass() != getClass())
+            }
+            if (obj == null || obj.getClass() != getClass()) {
                 return false;
+            }
 
-            UnenhancedCompoundPKFieldAccessSuperclass.PK other =
-                (UnenhancedCompoundPKFieldAccessSuperclass.PK) obj;
-            return (id0 == other.id0)
-                && (id1 == other.id1);
+            UnenhancedCompoundPKFieldAccessSuperclass.PK other = (UnenhancedCompoundPKFieldAccessSuperclass.PK) obj;
+            return (id0 == other.id0) && (id1 == other.id1);
         }
     }
 }

@@ -29,15 +29,15 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="T6D1")
-//@Access(AccessType.PROPERTY)
+@Table(name = "T6D1")
+// @Access(AccessType.PROPERTY)
 public class Department1 {
 
-    //@Id
+    // @Id
     int deptId;
 
-    //@OneToMany(mappedBy="department", fetch=FetchType.EAGER)
-    //@MapKey(name="empId")
+    // @OneToMany(mappedBy="department", fetch=FetchType.EAGER)
+    // @MapKey(name="empId")
     Map<Integer, Employee1> empMap = new HashMap<>();
 
     @Id
@@ -49,8 +49,8 @@ public class Department1 {
         this.deptId = deptId;
     }
 
-    @OneToMany(mappedBy="department", fetch=FetchType.EAGER)
-    @MapKey(name="empId")
+    @OneToMany(mappedBy = "department", fetch = FetchType.EAGER)
+    @MapKey(name = "empId")
     public Map<Integer, Employee1> getEmpMap() {
         return empMap;
     }
@@ -59,7 +59,7 @@ public class Department1 {
         this.empMap = empMap;
     }
 
-    //public void addEmployee(Employee emp) {
+    // public void addEmployee(Employee emp) {
     //    empMap.put(emp.getEmpId(), emp);
-    //}
+    // }
 }

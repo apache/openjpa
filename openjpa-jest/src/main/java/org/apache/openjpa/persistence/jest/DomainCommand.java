@@ -56,9 +56,11 @@ class DomainCommand extends AbstractCommand {
         JPAServletContext ctx = getExecutionContext();
         ObjectFormatter<?> formatter = getObjectFormatter();
         ctx.getResponse().setContentType(formatter.getMimeType());
-        formatter.writeOut(ctx.getPersistenceContext().getMetamodel(),
-            _loc.get("domain-title").toString(), _loc.get("domain-desc").toString(), ctx.getRequestURI(),
-            ctx.getResponse().getOutputStream());
-
+        formatter.writeOut(
+                ctx.getPersistenceContext().getMetamodel(),
+                _loc.get("domain-title").toString(),
+                _loc.get("domain-desc").toString(),
+                ctx.getRequestURI(),
+                ctx.getResponse().getOutputStream());
     }
 }

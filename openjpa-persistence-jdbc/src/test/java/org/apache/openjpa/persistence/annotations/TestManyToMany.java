@@ -37,12 +37,10 @@ import org.junit.jupiter.api.Test;
  * @author Steve Kim
  */
 @DynamicEnhancementTest
-public class TestManyToMany extends AnnotationTestCase
-{
-	public TestManyToMany()
-	{
-		super("annotationcactusapp");
-	}
+public class TestManyToMany extends AnnotationTestCase {
+    public TestManyToMany() {
+        super("annotationcactusapp");
+    }
 
     @BeforeEach
     void setUp() {
@@ -52,7 +50,7 @@ public class TestManyToMany extends AnnotationTestCase
 
     @Test
     void manyToMany() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         long lid = 4;
         AnnoTest1 pc = new AnnoTest1(lid);
@@ -66,7 +64,7 @@ public class TestManyToMany extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, lid);
         Set<AnnoTest2> many = pc.getManyMany();
         assertEquals(3, many.size());
@@ -90,7 +88,7 @@ public class TestManyToMany extends AnnotationTestCase
 
     @Test
     void inverseOwnerManyToMany() {
-        OpenJPAEntityManager em =(OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) currentEntityManager();
         startTx(em);
         long lid = 4;
         AnnoTest1 pc = new AnnoTest1(lid);
@@ -104,7 +102,7 @@ public class TestManyToMany extends AnnotationTestCase
         endTx(em);
         endEm(em);
 
-        em =(OpenJPAEntityManager) currentEntityManager();
+        em = (OpenJPAEntityManager) currentEntityManager();
         pc = em.find(AnnoTest1.class, lid);
         Set<AnnoTest2> many = pc.getInverseOwnerManyMany();
         assertEquals(3, many.size());

@@ -23,7 +23,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
 
-
 @Entity
 public class EntityContact implements IContact {
 
@@ -36,19 +35,18 @@ public class EntityContact implements IContact {
     @Override
     @Transient
     public IAddress getAddress() {
-        return(IAddress) this.getTheAddress();
+        return (IAddress) this.getTheAddress();
     }
+
     @Override
     public void setAddress(IAddress address) {
         if (address instanceof EmbeddableAddress) {
-            this.setTheAddress((EmbeddableAddress)address);
-        }
-        else if (address == null) {
+            this.setTheAddress((EmbeddableAddress) address);
+        } else if (address == null) {
             this.setTheAddress(null);
-        }
-        else {
-            throw new ClassCastException("Invalid Implementaion of IAddress.  " +
-            "Class must be instance of org.apache.openjpa.persistence.compatible.EmbeddableAddress");
+        } else {
+            throw new ClassCastException("Invalid Implementaion of IAddress.  "
+                    + "Class must be instance of org.apache.openjpa.persistence.compatible.EmbeddableAddress");
         }
     }
 
@@ -56,6 +54,7 @@ public class EntityContact implements IContact {
     public String getId() {
         return id;
     }
+
     public void setId(String id) {
         this.id = id;
     }
@@ -64,6 +63,7 @@ public class EntityContact implements IContact {
     public String getEmail() {
         return email;
     }
+
     @Override
     public void setEmail(String email) {
         this.email = email;
@@ -73,6 +73,7 @@ public class EntityContact implements IContact {
     public String getPhone() {
         return phone;
     }
+
     @Override
     public void setPhone(String phone) {
         this.phone = phone;
@@ -82,26 +83,28 @@ public class EntityContact implements IContact {
     public String getType() {
         return type;
     }
+
     @Override
     public void setType(String type) {
         this.type = type;
     }
 
     @Embedded
-    private  EmbeddableAddress getTheAddress() {
+    private EmbeddableAddress getTheAddress() {
         return theAddress;
     }
-    private  void setTheAddress(EmbeddableAddress address) {
+
+    private void setTheAddress(EmbeddableAddress address) {
         this.theAddress = address;
     }
 
     @Override
     public String toString() {
-        return( "org.apache.openjpa.persistence.compatible.EntityContact: " +
-                " id: " + getId() +
-                " email: " + getEmail() +
-                " phone: " + getPhone() +
-                " type: " + getType() +
-                " address: " + getAddress() );
+        return ("org.apache.openjpa.persistence.compatible.EntityContact: " + " id: "
+                + getId() + " email: "
+                + getEmail() + " phone: "
+                + getPhone() + " type: "
+                + getType() + " address: "
+                + getAddress());
     }
 }

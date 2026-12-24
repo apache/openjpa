@@ -29,23 +29,20 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
  *
  * @author Abe White
  */
-public class OrderingMergedResultObjectProvider
-    extends MergedResultObjectProvider {
+public class OrderingMergedResultObjectProvider extends MergedResultObjectProvider {
 
     private final StoreQuery.Executor[] _execs;
     private final StoreQuery _query;
     private final Object[] _params;
     private final int _orderings;
 
-    public OrderingMergedResultObjectProvider(ResultObjectProvider[] rops,
-        boolean[] asc, StoreQuery.Executor exec, StoreQuery q,
-        Object[] params) {
-        this(rops, asc, new StoreQuery.Executor[]{ exec }, q, params);
+    public OrderingMergedResultObjectProvider(
+            ResultObjectProvider[] rops, boolean[] asc, StoreQuery.Executor exec, StoreQuery q, Object[] params) {
+        this(rops, asc, new StoreQuery.Executor[] {exec}, q, params);
     }
 
-    public OrderingMergedResultObjectProvider(ResultObjectProvider[] rops,
-        boolean[] asc, StoreQuery.Executor[] execs, StoreQuery q,
-        Object[] params) {
+    public OrderingMergedResultObjectProvider(
+            ResultObjectProvider[] rops, boolean[] asc, StoreQuery.Executor[] execs, StoreQuery q, Object[] params) {
         super(rops, new OrderingComparator(asc));
         _orderings = asc.length;
         _execs = execs;
@@ -54,24 +51,23 @@ public class OrderingMergedResultObjectProvider
     }
 
     @Override
-    protected Object getOrderingValue(Object val, int idx,
-        ResultObjectProvider rop) {
-        StoreQuery.Executor exec = (_execs.length == 1) ? _execs[0]
-            : _execs[idx];
-        if (_orderings == 1)
+    protected Object getOrderingValue(Object val, int idx, ResultObjectProvider rop) {
+        StoreQuery.Executor exec = (_execs.length == 1) ? _execs[0] : _execs[idx];
+        if (_orderings == 1) {
             return exec.getOrderingValue(_query, _params, val, 0);
+        }
 
         Object[] ret = new Object[_orderings];
-        for (int i = 0; i < _orderings; i++)
+        for (int i = 0; i < _orderings; i++) {
             ret[i] = exec.getOrderingValue(_query, _params, val, i);
+        }
         return ret;
     }
 
     /**
      * Comparator that works on multiple ordering criteria given in an array.
      */
-    private static class OrderingComparator
-        implements Comparator {
+    private static class OrderingComparator implements Comparator {
 
         private final boolean[] _asc;
 
@@ -81,32 +77,37 @@ public class OrderingMergedResultObjectProvider
 
         @Override
         public int compare(Object o1, Object o2) {
-            if (_asc.length == 1)
+            if (_asc.length == 1) {
                 return cmp(o1, o2, _asc[0]);
+            }
 
             Object[] arr1 = (Object[]) o1;
             Object[] arr2 = (Object[]) o2;
             int cmp;
             for (int i = 0; i < _asc.length; i++) {
                 cmp = cmp(arr1[i], arr2[i], _asc[i]);
-                if (cmp != 0)
+                if (cmp != 0) {
                     return cmp;
+                }
             }
             return 0;
         }
 
         private static int cmp(Object o1, Object o2, boolean asc) {
-            if (o1 == null && o2 == null)
+            if (o1 == null && o2 == null) {
                 return 0;
-            if (o1 == null)
+            }
+            if (o1 == null) {
                 return (asc) ? 1 : -1;
-            if (o2 == null)
+            }
+            if (o2 == null) {
                 return (asc) ? -1 : 1;
+            }
             int cmp = ((Comparable) o1).compareTo(o2);
-            if (!asc)
+            if (!asc) {
                 cmp *= -1;
+            }
             return cmp;
         }
     }
 }
-

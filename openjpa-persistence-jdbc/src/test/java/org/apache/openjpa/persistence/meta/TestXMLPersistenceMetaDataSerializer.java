@@ -45,8 +45,7 @@ import org.apache.openjpa.persistence.meta.common.apps.MetaTest6;
 public class TestXMLPersistenceMetaDataSerializer extends TestClassMetaData {
 
     @Override
-    protected MetaDataRepository getRepository()
-        throws Exception {
+    protected MetaDataRepository getRepository() throws Exception {
         OpenJPAConfiguration conf = new OpenJPAConfigurationImpl();
         MetaDataRepository repos = conf.newMetaDataRepositoryInstance();
         repos.getMetaData(MetaTest5.class, null, true);
@@ -55,17 +54,14 @@ public class TestXMLPersistenceMetaDataSerializer extends TestClassMetaData {
         repos.getMetaData(MetaTest1.class, null, true);
         repos.getMetaData(MetaTest6.class, null, true);
 
-        XMLPersistenceMetaDataSerializer ser =
-            new XMLPersistenceMetaDataSerializer(conf);
+        XMLPersistenceMetaDataSerializer ser = new XMLPersistenceMetaDataSerializer(conf);
         ser.addAll(repos);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ser.serialize(new OutputStreamWriter(out), MetaDataSerializer.PRETTY);
         byte[] bytes = out.toByteArray();
 
-        XMLPersistenceMetaDataParser parser =
-            new XMLPersistenceMetaDataParser(conf);
-        parser.parse(new InputStreamReader
-            (new ByteArrayInputStream(bytes)), "bytes");
+        XMLPersistenceMetaDataParser parser = new XMLPersistenceMetaDataParser(conf);
+        parser.parse(new InputStreamReader(new ByteArrayInputStream(bytes)), "bytes");
         return parser.getRepository();
     }
 }

@@ -24,7 +24,6 @@ import java.util.Set;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.util.Closeable;
-import org.apache.openjpa.util.OpenJPAException;
 
 /**
  * Factory for {@link Broker} instances.
@@ -32,8 +31,7 @@ import org.apache.openjpa.util.OpenJPAException;
  * @author Abe White
  * @since 0.4.0
  */
-public interface BrokerFactory
-    extends Serializable, Closeable {
+public interface BrokerFactory extends Serializable, Closeable {
 
     /**
      * Return the configuration for this factory.
@@ -43,7 +41,7 @@ public interface BrokerFactory
     /**
      * Return properties describing this runtime.
      */
-    Map<String,Object> getProperties();
+    Map<String, Object> getProperties();
 
     /**
      * Return all of the supported properties as a set of keys. If a property
@@ -51,7 +49,7 @@ public interface BrokerFactory
      *
      * @since 2.0.0
      */
-    Set<String>  getSupportedProperties();
+    Set<String> getSupportedProperties();
 
     /**
      * Put the specified key-value pair into the map of user objects.
@@ -73,8 +71,7 @@ public interface BrokerFactory
      * transaction and connection retain mode, optionally finding
      * existing broker in the global transaction.
      */
-    Broker newBroker(String user, String pass, boolean managed,
-        int connRetainMode, boolean findExisting);
+    Broker newBroker(String user, String pass, boolean managed, int connRetainMode, boolean findExisting);
 
     /**
      * Return a new broker using the supplied
@@ -96,8 +93,14 @@ public interface BrokerFactory
      * @param cf2Name  Non-JTA ConnectionFactory to use.
      * @return A Broker which matches the provided criteria.
      */
-    Broker newBroker(String user, String pass, boolean managed,
-        int connRetainMode, boolean findExisting, String cfName, String cf2Name);
+    Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cfName,
+            String cf2Name);
 
     /**
      * Register a listener for lifecycle-related events on the specified
@@ -135,7 +138,8 @@ public interface BrokerFactory
     /**
      * Close the factory.
      */
-    @Override void close();
+    @Override
+    void close();
 
     /**
      * Returns true if this broker factory is closed.
@@ -150,7 +154,7 @@ public interface BrokerFactory
     /**
      * Release the internal lock.
      */
-    void unlock ();
+    void unlock();
 
     /**
      * assert that this broker is open. If the broker has been closed an IllegalStateException will be thrown
@@ -198,5 +202,4 @@ public interface BrokerFactory
      * @since 4.2.0
      */
     void truncateData();
-
 }

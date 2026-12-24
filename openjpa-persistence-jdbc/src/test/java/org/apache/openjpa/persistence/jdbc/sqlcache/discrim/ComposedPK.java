@@ -31,7 +31,7 @@ public class ComposedPK implements Serializable {
 
     private Integer field2;
 
-    public ComposedPK(){}
+    public ComposedPK() {}
 
     public Short getField1() {
         return field1;
@@ -65,24 +65,30 @@ public class ComposedPK implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         ComposedPK other = (ComposedPK) obj;
         if (field1 == null) {
-            if (other.field1 != null)
+            if (other.field1 != null) {
                 return false;
-        } else if (!field1.equals(other.field1))
+            }
+        } else if (!field1.equals(other.field1)) {
             return false;
+        }
         if (field2 == null) {
-            if (other.field2 != null)
+            if (other.field2 != null) {
                 return false;
-        } else if (!field2.equals(other.field2))
+            }
+        } else if (!field2.equals(other.field2)) {
             return false;
+        }
         return true;
     }
-
 }

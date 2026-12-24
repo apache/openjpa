@@ -28,10 +28,8 @@ import org.apache.openjpa.kernel.StoreContext;
  *
  * @author Abe White
  */
-class ContainsExpression
-    extends Exp {
+class ContainsExpression extends Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val1;
     private final Val _val2;
@@ -48,27 +46,27 @@ class ContainsExpression
     }
 
     @Override
-    protected boolean eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected boolean eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         Object obj = _val1.eval(candidate, orig, ctx, params);
         Collection coll = getCollection(obj);
-        return coll != null && !coll.isEmpty()
-            && coll.contains(_val2.eval(candidate, orig, ctx, params));
+        return coll != null && !coll.isEmpty() && coll.contains(_val2.eval(candidate, orig, ctx, params));
     }
 
     @Override
-    protected boolean eval(Collection candidates, StoreContext ctx,
-        Object[] params) {
+    protected boolean eval(Collection candidates, StoreContext ctx, Object[] params) {
         Collection coll = _val1.eval(candidates, null, ctx, params);
-        if (coll == null || coll.isEmpty())
+        if (coll == null || coll.isEmpty()) {
             return false;
+        }
         coll = getCollection(coll.iterator().next());
-        if (coll == null || coll.isEmpty())
+        if (coll == null || coll.isEmpty()) {
             return false;
+        }
 
         Collection coll2 = _val2.eval(candidates, null, ctx, params);
-        if (coll2 == null || coll2.isEmpty())
+        if (coll2 == null || coll2.isEmpty()) {
             return false;
+        }
         return coll.contains(coll2.iterator().next());
     }
 
@@ -76,8 +74,7 @@ class ContainsExpression
      * Return the container collection for the given value.
      */
     protected Collection getCollection(Object obj) {
-        return obj instanceof Collection ?
-            (Collection) obj : Collections.singleton(obj);
+        return obj instanceof Collection ? (Collection) obj : Collections.singleton(obj);
     }
 
     @Override
@@ -88,4 +85,3 @@ class ContainsExpression
         visitor.exit(this);
     }
 }
-

@@ -26,10 +26,8 @@ import java.io.Serializable;
  * @author Abe White
  * @since 0.4.0
  */
-public abstract class StrategyInstaller
-    implements Serializable {
+public abstract class StrategyInstaller implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
     protected final MappingRepository repos;
 

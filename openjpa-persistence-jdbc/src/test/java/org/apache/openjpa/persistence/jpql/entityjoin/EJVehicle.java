@@ -31,14 +31,18 @@ public class EJVehicle {
 
     private int ownerId;
 
-    public EJVehicle() {
-    }
+    public EJVehicle() {}
 
     public EJVehicle(int id, int ownerId) {
         this.id = id;
         this.ownerId = ownerId;
     }
 
-    public int getId() { return id; }
-    public int getOwnerId() { return ownerId; }
+    public int getId() {
+        return id;
+    }
+
+    public int getOwnerId() {
+        return ownerId;
+    }
 }

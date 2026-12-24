@@ -49,8 +49,7 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
 
-        String qStrDIST = "SELECT DISTINCT dept FROM DepartmentTest "
-            + "dept LEFT JOIN FETCH dept.persons";
+        String qStrDIST = "SELECT DISTINCT dept FROM DepartmentTest " + "dept LEFT JOIN FETCH dept.persons";
 
         Query query = em.createQuery(qStrDIST);
         List<DepartmentTest> depts = query.getResultList();
@@ -58,22 +57,12 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
         em.close();
     }
 
-    public void verifySize(List<DepartmentTest> depts){
+    public void verifySize(List<DepartmentTest> depts) {
         for (DepartmentTest department : depts) {
             if (department.getPrimaryKey().equals("001")) {
-//                System.out.println("Dept: " + department.getName());
-  //              Iterator i = department.getPersons().iterator();
-    //            while (i.hasNext()){
-      //              System.out.println("i.next() = " + i.next());
-        //        }
                 assertEquals(3, department.getPersons().size(), "Size should be 3");
             }
             if (department.getPrimaryKey().equals("002")) {
-//                System.out.println("Dept: " + department.getName());
-  //              Iterator i = department.getPersons().iterator();
-    //            while (i.hasNext()){
-      //              System.out.println("i.next() = " + i.next());
-        //        }
                 assertEquals(2, department.getPersons().size(), "Size should be 2");
             }
         }
@@ -87,8 +76,8 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
 
-        OpenJPAQuery<DepartmentTest> query = OpenJPAPersistence.cast(em.createQuery(" SELECT dept FROM "
-            + " DepartmentTest dept "));
+        OpenJPAQuery<DepartmentTest> query =
+                OpenJPAPersistence.cast(em.createQuery(" SELECT dept FROM " + " DepartmentTest dept "));
         query.getFetchPlan().addField(DepartmentTest.class, "persons");
 
         verifySize(query.getResultList());
@@ -105,7 +94,7 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
 
         Query query = em.createQuery(" SELECT dept FROM " + " DepartmentTest dept "
-            + " LEFT JOIN FETCH dept.persons ORDER BY dept.primaryKey");
+                + " LEFT JOIN FETCH dept.persons ORDER BY dept.primaryKey");
         verifySize(query.getResultList());
 
         em.close();
@@ -171,7 +160,3 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
         em.close();
     }
 }
-
-
-
-

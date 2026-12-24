@@ -157,8 +157,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private String _connectionFactoryName = "";
     private String _connectionFactory2Name = "";
 
-    private static final Localizer _loc =
-        Localizer.forPackage(BrokerImpl.class);
+    private static final Localizer _loc = Localizer.forPackage(BrokerImpl.class);
 
     //	the store manager in use; this may be a decorator such as a
     //	data cache store manager around the native store manager
@@ -277,9 +276,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     // Set of supported property keys. The keys in this set correspond to bean-style setter methods
     // that can be set by reflection. The keys are not qualified by any prefix.
     private static final Set<String> _supportedPropertyNames;
+
     static {
         _supportedPropertyNames = new HashSet<>();
-        _supportedPropertyNames.addAll(Arrays.asList("AutoClear",
+        _supportedPropertyNames.addAll(Arrays.asList(
+                "AutoClear",
                 "AutoDetach",
                 "CacheFinderQuery",
                 "CachePreparedQuery",
@@ -326,37 +327,46 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * @param fromDeserialization whether this call happened because of a
      * deserialization or creation of a new BrokerImpl.
      */
-    public void initialize(AbstractBrokerFactory factory,
-        DelegatingStoreManager sm, boolean managed, int connMode,
-        boolean fromDeserialization) {
+    public void initialize(
+            AbstractBrokerFactory factory,
+            DelegatingStoreManager sm,
+            boolean managed,
+            int connMode,
+            boolean fromDeserialization) {
         initialize(factory, sm, managed, connMode, fromDeserialization, false);
     }
 
-    public void initialize(AbstractBrokerFactory factory,
-        DelegatingStoreManager sm, boolean managed, int connMode,
-        boolean fromDeserialization, boolean fromWriteBehindCallback) {
+    public void initialize(
+            AbstractBrokerFactory factory,
+            DelegatingStoreManager sm,
+            boolean managed,
+            int connMode,
+            boolean fromDeserialization,
+            boolean fromWriteBehindCallback) {
         _fromWriteBehindCallback = fromWriteBehindCallback;
         _initializeWasInvoked = true;
         _loader = Thread.currentThread().getContextClassLoader();
-        if (!fromDeserialization){
+        if (!fromDeserialization) {
             _conf = factory.getConfiguration();
             _repo = _conf.getMetaDataRepositoryInstance();
         }
         _compat = _conf.getCompatibilityInstance();
         _factory = factory;
         _log = _conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
-        if (!fromDeserialization)
+        if (!fromDeserialization) {
             _cache = new ManagedCache(this);
+        }
         // Force creation of a new operating set
         _operatingDirty = true;
         initializeOperatingSet();
 
         _connRetainMode = connMode;
         _managed = managed;
-        if (managed)
+        if (managed) {
             _runtime = _conf.getManagedRuntimeInstance();
-        else
+        } else {
             _runtime = new LocalManagedRuntime(this);
+        }
 
         if (!fromDeserialization) {
             _lifeEventManager = _conf.getLifecycleEventManagerInstance();
@@ -380,8 +390,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         _store.setContext(this);
         _lm.setContext(this);
 
-        if (_connRetainMode == CONN_RETAIN_ALWAYS)
+        if (_connRetainMode == CONN_RETAIN_ALWAYS) {
             retainConnection();
+        }
         if (!fromDeserialization) {
             _fc = _store.newFetchConfiguration();
             _fc.setContext(this);
@@ -393,22 +404,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
 
         _dmLite = new DetachManagerLite(_conf);
-        _printParameters =
-            Boolean.parseBoolean(Configurations.parseProperties(_conf.getConnectionFactoryProperties()).getProperty(
-                PRINT_PARAMETERS_CONFIG_STR, "false"));
+        _printParameters = Boolean.parseBoolean(Configurations.parseProperties(_conf.getConnectionFactoryProperties())
+                .getProperty(PRINT_PARAMETERS_CONFIG_STR, "false"));
 
         // do it before begin event otherwise transactional listeners can't use it, see @Auditable
-        if (!fromDeserialization)
+        if (!fromDeserialization) {
             _factory.addListeners(this);
+        }
 
         // synch with the global transaction in progress, if any
-        if (_factory.syncWithManagedTransaction(this, false))
+        if (_factory.syncWithManagedTransaction(this, false)) {
             beginInternal();
+        }
     }
 
     @SuppressWarnings("unchecked")
     private void initializeOperatingSet() {
-        if(_operatingDirty) {
+        if (_operatingDirty) {
             _operatingDirty = false;
             _operating = MapBackedSet.mapBackedSet(new IdentityHashMap<>());
         }
@@ -418,15 +430,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Gets the unmodifiable set of instances being operated.
      */
     protected Set<Object> getOperatingSet() {
-    	return Collections.unmodifiableSet(_operating);
+        return Collections.unmodifiableSet(_operating);
     }
 
     @Override
-    public Object clone()
-        throws CloneNotSupportedException {
-        if (_initializeWasInvoked)
+    public Object clone() throws CloneNotSupportedException {
+        if (_initializeWasInvoked) {
             throw new CloneNotSupportedException();
-        else {
+        } else {
             return super.clone();
         }
     }
@@ -436,7 +447,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Maps oids to state managers. By default, this creates a
      * {@link ReferenceMap} with soft values.
      */
-    protected Map<?,?> newManagedObjectCache() {
+    protected Map<?, ?> newManagedObjectCache() {
         return new ReferenceHashMap(
                 AbstractReferenceMap.ReferenceStrength.HARD, AbstractReferenceMap.ReferenceStrength.SOFT);
     }
@@ -455,12 +466,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     //////////////
 
     @Override
-    public void setImplicitBehavior(OpCallbacks call,
-        RuntimeExceptionTranslator ex) {
-        if (_call == null)
+    public void setImplicitBehavior(OpCallbacks call, RuntimeExceptionTranslator ex) {
+        if (_call == null) {
             _call = call;
-        if (_extrans == null)
+        }
+        if (_extrans == null) {
             _extrans = ex;
+        }
     }
 
     RuntimeExceptionTranslator getInstanceExceptionTranslator() {
@@ -484,13 +496,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public FetchConfiguration pushFetchConfiguration() {
-		return pushFetchConfiguration(null);
+        return pushFetchConfiguration(null);
     }
 
     @Override
     public FetchConfiguration pushFetchConfiguration(FetchConfiguration fc) {
-        if (_fcs == null)
+        if (_fcs == null) {
             _fcs = new LinkedList<>();
+        }
         _fcs.add(_fc);
         _fc = (FetchConfiguration) (fc != null ? fc : _fc).clone();
         return _fc;
@@ -498,9 +511,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void popFetchConfiguration() {
-        if (_fcs == null || _fcs.isEmpty())
-            throw new UserException(
-                    _loc.get("fetch-configuration-stack-empty"));
+        if (_fcs == null || _fcs.isEmpty()) {
+            throw new UserException(_loc.get("fetch-configuration-stack-empty"));
+        }
         _fc = _fcs.removeLast();
     }
 
@@ -558,10 +571,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void setMultithreaded(boolean multithreaded) {
         assertOpen();
         _multithreaded = multithreaded;
-        if (multithreaded && _lock == null)
+        if (multithreaded && _lock == null) {
             _lock = new ReentrantLock();
-        else if (!multithreaded)
+        } else if (!multithreaded) {
             _lock = null;
+        }
     }
 
     @Override
@@ -583,14 +597,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void setNontransactionalRead(boolean val) {
         assertOpen();
-        if ((_flags & FLAG_PRESTORING) != 0)
+        if ((_flags & FLAG_PRESTORING) != 0) {
             throw new UserException(_loc.get("illegal-op-in-prestore"));
+        }
 
         // make sure the runtime supports it
-        if (val && !_conf.supportedOptions().contains
-            (OpenJPAConfiguration.OPTION_NONTRANS_READ))
-            throw new UnsupportedException(_loc.get
-                ("nontrans-read-not-supported"));
+        if (val && !_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_NONTRANS_READ)) {
+            throw new UnsupportedException(_loc.get("nontrans-read-not-supported"));
+        }
 
         _nontransRead = val;
     }
@@ -603,8 +617,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void setNontransactionalWrite(boolean val) {
         assertOpen();
-        if ((_flags & FLAG_PRESTORING) != 0)
+        if ((_flags & FLAG_PRESTORING) != 0) {
             throw new UserException(_loc.get("illegal-op-in-prestore"));
+        }
 
         _nontransWrite = val;
     }
@@ -617,14 +632,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void setOptimistic(boolean val) {
         assertOpen();
-        if ((_flags & FLAG_ACTIVE) != 0)
-            throw new InvalidStateException(_loc.get("trans-active",
-                "Optimistic"));
+        if ((_flags & FLAG_ACTIVE) != 0) {
+            throw new InvalidStateException(_loc.get("trans-active", "Optimistic"));
+        }
 
         // make sure the runtime supports it
-        if (val && !_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_OPTIMISTIC))
-            throw new UnsupportedException(_loc.get
-                ("optimistic-not-supported"));
+        if (val && !_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_OPTIMISTIC)) {
+            throw new UnsupportedException(_loc.get("optimistic-not-supported"));
+        }
 
         _optimistic = val;
     }
@@ -637,9 +652,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void setRestoreState(int val) {
         assertOpen();
-        if ((_flags & FLAG_ACTIVE) != 0)
-            throw new InvalidStateException(_loc.get("trans-active",
-                "Restore"));
+        if ((_flags & FLAG_ACTIVE) != 0) {
+            throw new InvalidStateException(_loc.get("trans-active", "Restore"));
+        }
 
         _restoreState = val;
     }
@@ -652,8 +667,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void setRetainState(boolean val) {
         assertOpen();
-        if ((_flags & FLAG_PRESTORING) != 0)
+        if ((_flags & FLAG_PRESTORING) != 0) {
             throw new UserException(_loc.get("illegal-op-in-prestore"));
+        }
         _retainState = val;
     }
 
@@ -680,19 +696,20 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     @Override
     public void setAutoDetach(int detachFlags) {
-         assertOpen();
-         assertAutoDetachValue(detachFlags);
-         _autoDetach = detachFlags;
+        assertOpen();
+        assertAutoDetachValue(detachFlags);
+        _autoDetach = detachFlags;
     }
 
     @Override
     public void setAutoDetach(int detachFlag, boolean on) {
-         assertOpen();
-         assertAutoDetachValue(on ? _autoDetach | detachFlag : _autoDetach & ~detachFlag);
-         if (on)
-             _autoDetach |= detachFlag;
-         else
-             _autoDetach &= ~detachFlag;
+        assertOpen();
+        assertAutoDetachValue(on ? _autoDetach | detachFlag : _autoDetach & ~detachFlag);
+        if (on) {
+            _autoDetach |= detachFlag;
+        } else {
+            _autoDetach &= ~detachFlag;
+        }
     }
 
     @Override
@@ -775,11 +792,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public Object putUserObject(Object key, Object val) {
         beginOperation(false);
         try {
-            if (val == null)
+            if (val == null) {
                 return (_userObjects == null) ? null : _userObjects.remove(key);
+            }
 
-            if (_userObjects == null)
+            if (_userObjects == null) {
                 _userObjects = new HashMap<>();
+            }
             return _userObjects.put(key, val);
         } finally {
             endOperation();
@@ -811,8 +830,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public Set<String> getSupportedProperties() {
         Set<String> keys = _conf.getPropertyKeys();
-        for (String s : _supportedPropertyNames)
+        for (String s : _supportedPropertyNames) {
             keys.add("openjpa." + s);
+        }
         return keys;
     }
 
@@ -869,12 +889,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      *
      * @return whether events are being processed at this time
      */
-    boolean fireLifecycleEvent(Object src, Object related, ClassMetaData meta,
-        int eventType) {
-        if (_lifeEventManager == null)
+    boolean fireLifecycleEvent(Object src, Object related, ClassMetaData meta, int eventType) {
+        if (_lifeEventManager == null) {
             return false;
-        if (!_lifeEventManager.isActive(meta))
+        }
+        if (!_lifeEventManager.isActive(meta)) {
             return false;
+        }
 
         lock();
         Exception[] exs;
@@ -891,29 +912,32 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Take actions on callback exceptions depending on callback mode.
      */
     private void handleCallbackExceptions(Exception[] exceps, int mode) {
-        if (exceps.length == 0 || (mode & CALLBACK_IGNORE) != 0)
+        if (exceps.length == 0 || (mode & CALLBACK_IGNORE) != 0) {
             return;
+        }
 
         OpenJPAException ce;
         if (exceps.length == 1) {
             // If the exception is already a wrapped exception throw the
             // exception instead of wrapping it with a callback exception
-            if (exceps[0] instanceof WrappedException)
-                throw (WrappedException)exceps[0];
-            else
+            if (exceps[0] instanceof WrappedException) {
+                throw (WrappedException) exceps[0];
+            } else {
                 ce = new CallbackException(exceps[0]);
+            }
         } else {
-            ce = new CallbackException(_loc.get("callback-err")).
-                setNestedThrowables(exceps);
+            ce = new CallbackException(_loc.get("callback-err")).setNestedThrowables(exceps);
         }
         if ((mode & CALLBACK_ROLLBACK) != 0 && (_flags & FLAG_ACTIVE) != 0) {
             ce.setFatal(true);
             setRollbackOnlyInternal(ce);
         }
-        if ((mode & CALLBACK_LOG) != 0 && _log.isWarnEnabled())
+        if ((mode & CALLBACK_LOG) != 0 && _log.isWarnEnabled()) {
             _log.warn(ce);
-        if ((mode & CALLBACK_RETHROW) != 0)
+        }
+        if ((mode & CALLBACK_RETHROW) != 0) {
             throw ce;
+        }
     }
 
     @Override
@@ -921,8 +945,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(false);
         try {
             _transEventManager.addListener(tl);
-            if (tl instanceof RemoteCommitEventManager)
+            if (tl instanceof RemoteCommitEventManager) {
                 _flags |= FLAG_REMOTE_LISTENER;
+            }
         } finally {
             endOperation();
         }
@@ -932,9 +957,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void removeTransactionListener(Object tl) {
         beginOperation(false);
         try {
-            if (_transEventManager.removeListener(tl)
-                && (tl instanceof RemoteCommitEventManager))
+            if (_transEventManager.removeListener(tl) && (tl instanceof RemoteCommitEventManager)) {
                 _flags &= ~FLAG_REMOTE_LISTENER;
+            }
         } finally {
             endOperation();
         }
@@ -965,9 +990,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Fire given transaction event, handling any exceptions appropriately.
      */
     private void fireTransactionEvent(TransactionEvent trans) {
-        if (_transEventManager != null && _transEventManager.hasListeners())
-            handleCallbackExceptions(_transEventManager.fireEvent(trans),
-                _transCallbackMode);
+        if (_transEventManager != null && _transEventManager.hasListeners()) {
+            handleCallbackExceptions(_transEventManager.fireEvent(trans), _transCallbackMode);
+        }
     }
 
     /**
@@ -992,71 +1017,75 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public Object find(Object oid, boolean validate, FindCallbacks call) {
         int flags = OID_COPY | OID_ALLOW_NEW | OID_NODELETED;
-        if (!validate)
+        if (!validate) {
             flags |= OID_NOVALIDATE;
+        }
         return find(oid, _fc, null, null, flags, call);
     }
 
     @Override
-    public Object find(Object oid, FetchConfiguration fetch, BitSet exclude,
-        Object edata, int flags) {
+    public Object find(Object oid, FetchConfiguration fetch, BitSet exclude, Object edata, int flags) {
         return find(oid, fetch, exclude, edata, flags, null);
     }
 
     /**
      * Internal finder.
      */
-    protected Object find(Object oid, FetchConfiguration fetch, BitSet exclude,
-        Object edata, int flags, FindCallbacks call) {
-        if (call == null)
+    protected Object find(
+            Object oid, FetchConfiguration fetch, BitSet exclude, Object edata, int flags, FindCallbacks call) {
+        if (call == null) {
             call = this;
+        }
         oid = call.processArgument(oid);
         if (oid == null) {
-            if ((flags & OID_NOVALIDATE) == 0)
+            if ((flags & OID_NOVALIDATE) == 0) {
                 throw new ObjectNotFoundException(_loc.get("null-oid"));
+            }
             return call.processReturn(oid, null);
         }
-        if (fetch == null)
+        if (fetch == null) {
             fetch = _fc;
+        }
 
         beginOperation(true);
         try {
             assertNontransactionalRead();
 
             // cached instance?
-            StateManagerImpl sm = getStateManagerImplById(oid,
-                (flags & OID_ALLOW_NEW) != 0 || hasFlushed());
+            StateManagerImpl sm = getStateManagerImplById(oid, (flags & OID_ALLOW_NEW) != 0 || hasFlushed());
             if (sm != null) {
-                if (!requiresLoad(sm, true, fetch, edata, flags))
+                if (!requiresLoad(sm, true, fetch, edata, flags)) {
                     return call.processReturn(oid, sm);
+                }
 
                 if (!sm.isLoading()) {
                     // make sure all the configured fields are loaded; do this
                     // after making instance transactional for locking
-                    if (!sm.isTransactional() && useTransactionalState(fetch))
+                    if (!sm.isTransactional() && useTransactionalState(fetch)) {
                         sm.transactional();
+                    }
                     boolean loaded;
                     try {
-                        loaded = sm.load(fetch, StateManagerImpl.LOAD_FGS,
-                            exclude, edata, false);
+                        loaded = sm.load(fetch, StateManagerImpl.LOAD_FGS, exclude, edata, false);
                     } catch (ObjectNotFoundException onfe) {
-                        if ((flags & OID_NODELETED) != 0
-                            || (flags & OID_NOVALIDATE) != 0)
+                        if ((flags & OID_NODELETED) != 0 || (flags & OID_NOVALIDATE) != 0) {
                             throw onfe;
+                        }
                         return call.processReturn(oid, null);
                     }
 
                     // if no data needed to be loaded and the user wants to
                     // validate, just make sure the object exists
-                    if (!loaded && (flags & OID_NOVALIDATE) == 0
-                        && _compat.getValidateTrueChecksStore()
-                        && !sm.isTransactional()
-                        && !_store.exists(sm, edata)) {
-                        if ((flags & OID_NODELETED) == 0)
+                    if (!loaded
+                            && (flags & OID_NOVALIDATE) == 0
+                            && _compat.getValidateTrueChecksStore()
+                            && !sm.isTransactional()
+                            && !_store.exists(sm, edata)) {
+                        if ((flags & OID_NODELETED) == 0) {
                             return call.processReturn(oid, null);
-                        throw new ObjectNotFoundException(_loc.get
-                            ("del-instance", sm.getManagedInstance(), oid)).
-                            setFailedObject(sm.getManagedInstance());
+                        }
+                        throw new ObjectNotFoundException(_loc.get("del-instance", sm.getManagedInstance(), oid))
+                                .setFailedObject(sm.getManagedInstance());
                     }
                 }
 
@@ -1072,28 +1101,29 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
             // if there's no cached sm for a new/transient id type, we
             // it definitely doesn't exist
-            if (oid instanceof StateManagerId)
+            if (oid instanceof StateManagerId) {
                 return call.processReturn(oid, null);
+            }
 
             // initialize a new state manager for the datastore instance
             sm = newStateManagerImpl(oid, (flags & OID_COPY) != 0);
             boolean load = requiresLoad(sm, false, fetch, edata, flags);
             sm = initialize(sm, load, fetch, edata);
             if (sm == null) {
-                if ((flags & OID_NOVALIDATE) != 0)
+                if ((flags & OID_NOVALIDATE) != 0) {
                     throw new ObjectNotFoundException(oid);
+                }
                 return call.processReturn(oid, null);
             }
 
             // make sure all configured fields were loaded
             if (load) {
                 try {
-                    sm.load(fetch, StateManagerImpl.LOAD_FGS, exclude,
-                        edata, false);
+                    sm.load(fetch, StateManagerImpl.LOAD_FGS, exclude, edata, false);
                 } catch (ObjectNotFoundException onfe) {
-                    if ((flags & OID_NODELETED) != 0
-                        || (flags & OID_NOVALIDATE) != 0)
+                    if ((flags & OID_NODELETED) != 0 || (flags & OID_NOVALIDATE) != 0) {
                         throw onfe;
+                    }
                     return call.processReturn(oid, null);
                 }
             }
@@ -1110,18 +1140,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     /**
      * Initialize a newly-constructed state manager.
      */
-    protected StateManagerImpl initialize(StateManagerImpl sm, boolean load,
-        FetchConfiguration fetch, Object edata) {
+    protected StateManagerImpl initialize(StateManagerImpl sm, boolean load, FetchConfiguration fetch, Object edata) {
         if (!load) {
-            sm.initialize(sm.getMetaData().getDescribedType(),
-                PCState.HOLLOW);
+            sm.initialize(sm.getMetaData().getDescribedType(), PCState.HOLLOW);
         } else {
-            PCState state = (useTransactionalState(fetch))
-                ? PCState.PCLEAN : PCState.PNONTRANS;
+            PCState state = (useTransactionalState(fetch)) ? PCState.PCLEAN : PCState.PNONTRANS;
             sm.setLoading(true);
             try {
-                if (!_store.initialize(sm, state, fetch, edata))
+                if (!_store.initialize(sm, state, fetch, edata)) {
                     return null;
+                }
             } finally {
                 sm.setLoading(false);
             }
@@ -1130,43 +1158,47 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     }
 
     @Override
-    public Object[] findAll(Collection oids, boolean validate,
-        FindCallbacks call) {
+    public Object[] findAll(Collection oids, boolean validate, FindCallbacks call) {
         int flags = OID_COPY | OID_ALLOW_NEW | OID_NODELETED;
-        if (!validate)
+        if (!validate) {
             flags |= OID_NOVALIDATE;
+        }
         return findAll(oids, _fc, null, null, flags, call);
     }
 
     @Override
-    public Object[] findAll(Collection oids, FetchConfiguration fetch,
-        BitSet exclude, Object edata, int flags) {
+    public Object[] findAll(Collection oids, FetchConfiguration fetch, BitSet exclude, Object edata, int flags) {
         return findAll(oids, fetch, exclude, edata, flags, null);
     }
 
     /**
      * Internal finder.
      */
-    protected Object[] findAll(Collection oids, FetchConfiguration fetch,
-        BitSet exclude, Object edata, int flags, FindCallbacks call) {
-        findAllDepth ++;
+    protected Object[] findAll(
+            Collection oids, FetchConfiguration fetch, BitSet exclude, Object edata, int flags, FindCallbacks call) {
+        findAllDepth++;
 
         // throw any exceptions for null oids up immediately
-        if (oids == null)
+        if (oids == null) {
             throw new NullPointerException("oids == null");
-        if ((flags & OID_NOVALIDATE) != 0 && oids.contains(null))
+        }
+        if ((flags & OID_NOVALIDATE) != 0 && oids.contains(null)) {
             throw new UserException(_loc.get("null-oids"));
+        }
 
         // we have to use a map of oid->sm rather than a simple
         // array, so that we make sure not to create multiple sms for equivalent
         // oids if the user has duplicates in the given array
-        if (_loading == null)
+        if (_loading == null) {
             _loading = new HashMap<>((int) (oids.size() * 1.33 + 1));
+        }
 
-        if (call == null)
+        if (call == null) {
             call = this;
-        if (fetch == null)
+        }
+        if (fetch == null) {
             fetch = _fc;
+        }
 
         beginOperation(true);
         try {
@@ -1183,42 +1215,44 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 // if we've already seen this oid, skip repeats
                 obj = itr.next();
                 oid = call.processArgument(obj);
-                if (oid == null || _loading.containsKey(obj))
+                if (oid == null || _loading.containsKey(obj)) {
                     continue;
+                }
 
                 // if we don't have a cached instance or it is not transactional
                 // and is hollow or we need to validate, load it
-                sm = getStateManagerImplById(oid, (flags & OID_ALLOW_NEW) != 0
-                    || hasFlushed());
+                sm = getStateManagerImplById(oid, (flags & OID_ALLOW_NEW) != 0 || hasFlushed());
                 initialized = sm != null;
-                if (!initialized)
+                if (!initialized) {
                     sm = newStateManagerImpl(oid, (flags & OID_COPY) != 0);
+                }
 
                 _loading.put(obj, sm);
                 if (requiresLoad(sm, initialized, fetch, edata, flags)) {
                     transState = transState || useTransactionalState(fetch);
-                    if (initialized && !sm.isTransactional() && transState)
+                    if (initialized && !sm.isTransactional() && transState) {
                         sm.transactional();
-                    if (load == null)
+                    }
+                    if (load == null) {
                         load = new ArrayList<>(oids.size() - idx);
+                    }
                     load.add(sm);
-                } else if (!initialized)
-                    sm.initialize(sm.getMetaData().getDescribedType(),
-                        PCState.HOLLOW);
+                } else if (!initialized) {
+                    sm.initialize(sm.getMetaData().getDescribedType(), PCState.HOLLOW);
+                }
             }
 
             // pass all state managers in need of loading or validation to the
             // store manager
             if (load != null) {
-                PCState state = (transState) ? PCState.PCLEAN
-                    : PCState.PNONTRANS;
-                Collection<Object> failed = _store.loadAll(load, state,
-                    StoreManager.FORCE_LOAD_NONE, fetch, edata);
+                PCState state = (transState) ? PCState.PCLEAN : PCState.PNONTRANS;
+                Collection<Object> failed = _store.loadAll(load, state, StoreManager.FORCE_LOAD_NONE, fetch, edata);
 
                 // set failed instances to null
                 if (failed != null && !failed.isEmpty()) {
-                    if ((flags & OID_NOVALIDATE) != 0)
+                    if ((flags & OID_NOVALIDATE) != 0) {
                         throw newObjectNotFoundException(failed);
+                    }
                     for (Object o : failed) {
                         _loading.put(o, null);
                     }
@@ -1236,17 +1270,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 sm = _loading.get(oid);
                 if (sm != null && requiresLoad(sm, true, fetch, edata, flags)) {
                     try {
-                        sm.load(fetch, StateManagerImpl.LOAD_FGS,
-                        	exclude, edata, false);
+                        sm.load(fetch, StateManagerImpl.LOAD_FGS, exclude, edata, false);
                         if (active) {
                             _lm.lock(sm, level, fetch.getLockTimeout(), edata);
                             sm.readLocked(level, fetch.getWriteLockLevel());
                         }
-                    }
-                    catch (ObjectNotFoundException onfe) {
-                        if ((flags & OID_NODELETED) != 0
-                            || (flags & OID_NOVALIDATE) != 0)
+                    } catch (ObjectNotFoundException onfe) {
+                        if ((flags & OID_NODELETED) != 0 || (flags & OID_NOVALIDATE) != 0) {
                             throw onfe;
+                        }
                         sm = null;
                     }
                 }
@@ -1259,14 +1291,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             throw new GeneralException(re);
         } finally {
             findAllDepth--;
-            if (findAllDepth == 0)
+            if (findAllDepth == 0) {
                 _loading = null;
+            }
             endOperation();
         }
     }
 
     public boolean isLoading(Object o) {
-        if(_loading == null ) {
+        if (_loading == null) {
             return false;
         }
         return _loading.containsKey(o);
@@ -1280,18 +1313,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Return whether the given instance needs loading before being returned
      * to the user.
      */
-    private boolean requiresLoad(OpenJPAStateManager sm, boolean initialized,
-        FetchConfiguration fetch, Object edata, int flags) {
-        if (!fetch.requiresLoad())
+    private boolean requiresLoad(
+            OpenJPAStateManager sm, boolean initialized, FetchConfiguration fetch, Object edata, int flags) {
+        if (!fetch.requiresLoad()) {
             return false;
-        if ((flags & OID_NOVALIDATE) == 0)
+        }
+        if ((flags & OID_NOVALIDATE) == 0) {
             return true;
-        if (edata != null) // take advantage of existing result
+        }
+        if (edata != null) { // take advantage of existing result
             return true;
-        if (initialized && sm.getPCState() != PCState.HOLLOW)
+        }
+        if (initialized && sm.getPCState() != PCState.HOLLOW) {
             return false;
-        if (!initialized && sm.getMetaData().getPCSubclasses().length > 0)
+        }
+        if (!initialized && sm.getMetaData().getPCSubclasses().length > 0) {
             return true;
+        }
         return !_compat.getValidateFalseReturnsHollow();
     }
 
@@ -1299,18 +1337,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Return whether to use a transactional state.
      */
     private boolean useTransactionalState(FetchConfiguration fetch) {
-        return (_flags & FLAG_ACTIVE) != 0 && (!_optimistic
-            || _autoClear == CLEAR_ALL
-            || fetch.getReadLockLevel() != LOCK_NONE);
+        return (_flags & FLAG_ACTIVE) != 0
+                && (!_optimistic || _autoClear == CLEAR_ALL || fetch.getReadLockLevel() != LOCK_NONE);
     }
 
     @Override
     public Object findCached(Object oid, FindCallbacks call) {
-        if (call == null)
+        if (call == null) {
             call = this;
+        }
         oid = call.processArgument(oid);
-        if (oid == null)
+        if (oid == null) {
             return call.processReturn(oid, null);
+        }
 
         beginOperation(true);
         try {
@@ -1323,17 +1362,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Class<?> getObjectIdType(Class<?> cls) {
-        if (cls == null)
+        if (cls == null) {
             return null;
+        }
 
         beginOperation(false);
         try {
             ClassMetaData meta = _repo.getMetaData(cls, _loader, false);
-            if (meta == null
-                || meta.getIdentityType() == ClassMetaData.ID_UNKNOWN)
+            if (meta == null || meta.getIdentityType() == ClassMetaData.ID_UNKNOWN) {
                 return null;
-            if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION)
+            }
+            if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
                 return meta.getObjectIdType();
+            }
 
             return _store.getDataStoreIdType(meta);
         } catch (OpenJPAException ke) {
@@ -1347,49 +1388,46 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Object newObjectId(Class<?> cls, Object val) {
-        if (val == null)
+        if (val == null) {
             return null;
+        }
 
         beginOperation(false);
         try {
             ClassMetaData meta = _repo.getMetaData(cls, _loader, true);
             switch (meta.getIdentityType()) {
-            case ClassMetaData.ID_DATASTORE:
-                // delegate to store manager for datastore ids
-                if (val instanceof String
-                    && ((String) val).startsWith(StateManagerId.STRING_PREFIX))
-                    return new StateManagerId((String) val);
-                return _store.newDataStoreId(val, meta);
-            case ClassMetaData.ID_APPLICATION:
-                if (ImplHelper.isAssignable(meta.getObjectIdType(),
-                    val.getClass())) {
-                    if (!meta.isOpenJPAIdentity()
-                        && meta.isObjectIdTypeShared())
-                        return new ObjectId(cls, val);
-                    return val;
-                }
+                case ClassMetaData.ID_DATASTORE:
+                    // delegate to store manager for datastore ids
+                    if (val instanceof String && ((String) val).startsWith(StateManagerId.STRING_PREFIX)) {
+                        return new StateManagerId((String) val);
+                    }
+                    return _store.newDataStoreId(val, meta);
+                case ClassMetaData.ID_APPLICATION:
+                    if (ImplHelper.isAssignable(meta.getObjectIdType(), val.getClass())) {
+                        if (!meta.isOpenJPAIdentity() && meta.isObjectIdTypeShared()) {
+                            return new ObjectId(cls, val);
+                        }
+                        return val;
+                    }
 
-                // stringified app id?
-                if (val instanceof String
-                    && !_conf.getCompatibilityInstance().
-                        getStrictIdentityValues()
-                    && !Modifier.isAbstract(cls.getModifiers()))
-                    return PCRegistry.newObjectId(cls, (String) val);
+                    // stringified app id?
+                    if (val instanceof String
+                            && !_conf.getCompatibilityInstance().getStrictIdentityValues()
+                            && !Modifier.isAbstract(cls.getModifiers())) {
+                        return PCRegistry.newObjectId(cls, (String) val);
+                    }
 
-                Object[] arr = (val instanceof Object[]) ? (Object[]) val
-                    : new Object[]{ val };
-                return ApplicationIds.fromPKValues(arr, meta);
-            default:
-                throw new UserException(_loc.get("meta-unknownid", cls));
+                    Object[] arr = (val instanceof Object[]) ? (Object[]) val : new Object[] {val};
+                    return ApplicationIds.fromPKValues(arr, meta);
+                default:
+                    throw new UserException(_loc.get("meta-unknownid", cls));
             }
         } catch (IllegalArgumentException | ClassCastException iae) {
-        	// OPENJPA-365
-        	throw new UserException(_loc.get("bad-id-value", val,
-                val.getClass().getName(), cls)).setCause(iae);
+            // OPENJPA-365
+            throw new UserException(_loc.get("bad-id-value", val, val.getClass().getName(), cls)).setCause(iae);
         } catch (OpenJPAException ke) {
             throw ke;
-        }
-        catch (RuntimeException re) {
+        } catch (RuntimeException re) {
             throw new GeneralException(re);
         } finally {
             endOperation();
@@ -1404,26 +1442,29 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         StateManagerImpl sm;
         if (_loading != null) {
             sm = _loading.get(oid);
-            if (sm != null && sm.getPersistenceCapable() == null)
+            if (sm != null && sm.getPersistenceCapable() == null) {
                 return sm;
+            }
         }
 
         // find metadata for the oid
         Class<?> pcType = _store.getManagedType(oid);
         ClassMetaData meta;
-        if (pcType != null)
+        if (pcType != null) {
             meta = _repo.getMetaData(pcType, _loader, true);
-        else
+        } else {
             meta = _repo.getMetaData(oid, _loader, true);
+        }
 
         // copy the oid if needed
         if (copy && _compat.getCopyObjectIds()) {
-            if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION)
+            if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
                 oid = ApplicationIds.copy(oid, meta);
-            else if (meta.getIdentityType() == ClassMetaData.ID_UNKNOWN)
+            } else if (meta.getIdentityType() == ClassMetaData.ID_UNKNOWN) {
                 throw new UserException(_loc.get("meta-unknownid", meta));
-            else
+            } else {
                 oid = _store.copyDataStoreId(oid, meta);
+            }
         }
 
         sm = newStateManagerImpl(oid, meta);
@@ -1434,8 +1475,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     /**
      * Create a state manager for the given oid and metadata.
      */
-    protected StateManagerImpl newStateManagerImpl(Object oid,
-        ClassMetaData meta) {
+    protected StateManagerImpl newStateManagerImpl(Object oid, ClassMetaData meta) {
         return new StateManagerImpl(oid, meta, this);
     }
 
@@ -1447,8 +1487,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void begin() {
         beginOperation(true);
         try {
-            if ((_flags & FLAG_ACTIVE) != 0)
+            if ((_flags & FLAG_ACTIVE) != 0) {
                 throw new InvalidStateException(_loc.get("active"));
+            }
             _factory.syncWithManagedTransaction(this, true);
             beginInternal();
         } finally {
@@ -1472,18 +1513,20 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             }
             _lm.beginTransaction();
 
-            if (_transEventManager.hasBeginListeners())
-                fireTransactionEvent(new TransactionEvent(this,
-                    TransactionEvent.AFTER_BEGIN, null, null, null, null));
+            if (_transEventManager.hasBeginListeners()) {
+                fireTransactionEvent(new TransactionEvent(this, TransactionEvent.AFTER_BEGIN, null, null, null, null));
+            }
         } catch (OpenJPAException ke) {
             // if we already started the transaction, don't let it commit
-            if ((_flags & FLAG_ACTIVE) != 0)
+            if ((_flags & FLAG_ACTIVE) != 0) {
                 setRollbackOnlyInternal(ke);
+            }
             throw ke.setFatal(true);
         } catch (RuntimeException re) {
             // if we already started the transaction, don't let it commit
-            if ((_flags & FLAG_ACTIVE) != 0)
+            if ((_flags & FLAG_ACTIVE) != 0) {
                 setRollbackOnlyInternal(re);
+            }
             throw new StoreException(re).setFatal(true);
         }
 
@@ -1492,8 +1535,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             for (StateManagerImpl stateManager : _pending) {
                 sm = stateManager;
                 sm.transactional();
-                if (sm.isDirty())
+                if (sm.isDirty()) {
                     setDirty(sm, true);
+                }
             }
             _pending = null;
         }
@@ -1504,8 +1548,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(true);
         try {
             assertTransactionOperation();
-            if ((_flags & FLAG_STORE_ACTIVE) == 0)
+            if ((_flags & FLAG_STORE_ACTIVE) == 0) {
                 beginStoreManagerTransaction(false);
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
@@ -1524,8 +1569,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             _store.begin();
             _flags |= FLAG_STORE_ACTIVE;
         } else {
-            if (_connRetainMode == CONN_RETAIN_TRANS)
+            if (_connRetainMode == CONN_RETAIN_TRANS) {
                 retainConnection();
+            }
             _store.beginOptimistic();
         }
     }
@@ -1543,9 +1589,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             if ((_flags & FLAG_STORE_ACTIVE) != 0) {
                 releaseConn = _connRetainMode != CONN_RETAIN_ALWAYS;
-                if (rollback)
+                if (rollback) {
                     _store.rollback();
-                else {
+                } else {
                     _store.commit();
                     committed = true;
                 }
@@ -1553,11 +1599,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 releaseConn = _connRetainMode == CONN_RETAIN_TRANS;
                 _store.rollbackOptimistic();
             }
-        }
-        catch (RuntimeException re) {
+        } catch (RuntimeException re) {
             if (!rollback) {
                 forcedRollback = true;
-                try { _store.rollback(); } catch (RuntimeException re2) {}
+                try {
+                    _store.rollback();
+                } catch (RuntimeException re2) {
+                }
             }
             err = re;
         } finally {
@@ -1569,8 +1617,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             try {
                 // notify the query cache after commit so concurrent queries cannot
                 // repopulate it with stale pre-commit data; notify in one batch to reduce synch
-                queryCache = getConfiguration().
-                    getDataCacheManagerInstance().getSystemQueryCache();
+                queryCache = getConfiguration().getDataCacheManagerInstance().getSystemQueryCache();
                 if (queryCache != null) {
                     Collection<Class<?>> pers = getPersistedTypes();
                     Collection<Class<?>> del = getDeletedTypes();
@@ -1604,13 +1651,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             try {
                 releaseConnection();
             } catch (RuntimeException re) {
-                if (err == null)
+                if (err == null) {
                     err = re;
+                }
             }
         }
 
-        if (forcedRollback)
+        if (forcedRollback) {
             throw err;
+        }
         return err;
     }
 
@@ -1621,20 +1670,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             assertTransactionOperation();
 
             jakarta.transaction.Transaction trans =
-                _runtime.getTransactionManager().getTransaction();
-            if (trans == null)
+                    _runtime.getTransactionManager().getTransaction();
+            if (trans == null) {
                 throw new InvalidStateException(_loc.get("null-trans"));
+            }
 
             // this commit on the transaction will cause our
             // beforeCompletion method to be invoked
             trans.commit();
         } catch (OpenJPAException ke) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), ke);
+            }
             throw ke;
         } catch (Exception e) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), e);
+            }
             throw new StoreException(e);
         } finally {
             endOperation();
@@ -1648,16 +1700,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             assertTransactionOperation();
 
             jakarta.transaction.Transaction trans =
-                _runtime.getTransactionManager().getTransaction();
-            if (trans != null)
+                    _runtime.getTransactionManager().getTransaction();
+            if (trans != null) {
                 trans.rollback();
+            }
         } catch (OpenJPAException ke) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), ke);
+            }
             throw ke;
         } catch (Exception e) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), e);
+            }
             throw new StoreException(e);
         } finally {
             endOperation();
@@ -1669,10 +1724,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         assertOpen();
         lock();
         try {
-            if ((_flags & FLAG_ACTIVE) != 0)
+            if ((_flags & FLAG_ACTIVE) != 0) {
                 return true;
-            if (!_managed)
+            }
+            if (!_managed) {
                 throw new InvalidStateException(_loc.get("trans-not-managed"));
+            }
             if (_factory.syncWithManagedTransaction(this, false)) {
                 beginInternal();
                 return true;
@@ -1696,10 +1753,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private void endAndResume(boolean commit) {
         beginOperation(false);
         try {
-            if (commit)
+            if (commit) {
                 commit();
-            else
+            } else {
                 rollback();
+            }
             begin();
         } finally {
             endOperation();
@@ -1710,13 +1768,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public boolean getRollbackOnly() {
         beginOperation(true);
         try {
-            if ((_flags & FLAG_ACTIVE) == 0)
+            if ((_flags & FLAG_ACTIVE) == 0) {
                 return false;
+            }
 
             jakarta.transaction.Transaction trans =
-                _runtime.getTransactionManager().getTransaction();
-            if (trans == null)
+                    _runtime.getTransactionManager().getTransaction();
+            if (trans == null) {
                 return false;
+            }
             return trans.getStatus() == Status.STATUS_MARKED_ROLLBACK;
         } catch (OpenJPAException ke) {
             throw ke;
@@ -1731,15 +1791,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public Throwable getRollbackCause() {
         beginOperation(true);
         try {
-            if ((_flags & FLAG_ACTIVE) == 0)
+            if ((_flags & FLAG_ACTIVE) == 0) {
                 return null;
+            }
 
             jakarta.transaction.Transaction trans =
-                _runtime.getTransactionManager().getTransaction();
-            if (trans == null)
+                    _runtime.getTransactionManager().getTransaction();
+            if (trans == null) {
                 return null;
-            if (trans.getStatus() == Status.STATUS_MARKED_ROLLBACK)
+            }
+            if (trans.getStatus() == Status.STATUS_MARKED_ROLLBACK) {
                 return _runtime.getRollbackCause();
+            }
 
             return null;
         } catch (OpenJPAException ke) {
@@ -1773,17 +1836,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private void setRollbackOnlyInternal(Throwable cause) {
         try {
             jakarta.transaction.Transaction trans =
-                _runtime.getTransactionManager().getTransaction();
-            if (trans == null)
+                    _runtime.getTransactionManager().getTransaction();
+            if (trans == null) {
                 throw new InvalidStateException(_loc.get("null-trans"));
+            }
             // ensure tran is in a valid state to accept the setRollbackOnly
             int tranStatus = trans.getStatus();
             if ((tranStatus != Status.STATUS_NO_TRANSACTION)
                     && (tranStatus != Status.STATUS_ROLLEDBACK)
-                    && (tranStatus != Status.STATUS_COMMITTED))
+                    && (tranStatus != Status.STATUS_COMMITTED)) {
                 _runtime.setRollbackOnly(cause);
-            else if (_log.isTraceEnabled())
+            } else if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("invalid-tran-status", tranStatus, "setRollbackOnly"));
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
@@ -1796,12 +1861,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(true);
         try {
             assertActiveTransaction();
-            if (_savepoints != null && _savepoints.containsKey(name))
+            if (_savepoints != null && _savepoints.containsKey(name)) {
                 throw new UserException(_loc.get("savepoint-exists", name));
+            }
 
-            if (hasFlushed() && !_spm.supportsIncrementalFlush())
-                throw new UnsupportedException(_loc.get
-                    ("savepoint-flush-not-supported"));
+            if (hasFlushed() && !_spm.supportsIncrementalFlush()) {
+                throw new UnsupportedException(_loc.get("savepoint-flush-not-supported"));
+            }
 
             // an instance with a value or element changed in place in a
             // field converted as a whole has to be saved as a dirty one
@@ -1812,9 +1878,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 save.save(getTransactionalStates());
                 _savepoints = new LinkedMap();
             } else {
-                if (_savepointCache == null)
+                if (_savepointCache == null) {
                     save.save(Collections.EMPTY_SET);
-                else {
+                } else {
                     save.save(_savepointCache);
                     _savepointCache.clear();
                 }
@@ -1833,10 +1899,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void releaseSavepoint() {
         beginOperation(false);
         try {
-            if (_savepoints == null || _savepoints.isEmpty())
+            if (_savepoints == null || _savepoints.isEmpty()) {
                 throw new UserException(_loc.get("no-lastsavepoint"));
-            releaseSavepoint((String) _savepoints.get
-                (_savepoints.size() - 1));
+            }
+            releaseSavepoint((String) _savepoints.get(_savepoints.size() - 1));
         } finally {
             endOperation();
         }
@@ -1848,23 +1914,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             assertActiveTransaction();
 
-            int index = (_savepoints == null) ? -1
-                : _savepoints.indexOf(savepoint);
-            if (index < 0)
+            int index = (_savepoints == null) ? -1 : _savepoints.indexOf(savepoint);
+            if (index < 0) {
                 throw new UserException(_loc.get("no-savepoint", savepoint));
+            }
 
             // clear old in reverse
             OpenJPASavepoint save;
             while (_savepoints.size() > index + 1) {
-                save = (OpenJPASavepoint) _savepoints.remove
-                    (_savepoints.size() - 1);
+                save = (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
                 save.release(false);
             }
 
             save = (OpenJPASavepoint) _savepoints.remove(index);
             save.release(true);
-            if (_savepointCache != null)
+            if (_savepointCache != null) {
                 _savepointCache.clear();
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
@@ -1878,10 +1944,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void rollbackToSavepoint() {
         beginOperation(false);
         try {
-            if (_savepoints == null || _savepoints.isEmpty())
+            if (_savepoints == null || _savepoints.isEmpty()) {
                 throw new UserException(_loc.get("no-lastsavepoint"));
-            rollbackToSavepoint((String) _savepoints.get
-                (_savepoints.size() - 1));
+            }
+            rollbackToSavepoint((String) _savepoints.get(_savepoints.size() - 1));
         } finally {
             endOperation();
         }
@@ -1893,29 +1959,28 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             assertActiveTransaction();
 
-            int index = (_savepoints == null) ? -1
-                : _savepoints.indexOf(savepoint);
-            if (index < 0)
+            int index = (_savepoints == null) ? -1 : _savepoints.indexOf(savepoint);
+            if (index < 0) {
                 throw new UserException(_loc.get("no-savepoint", savepoint));
+            }
 
             // clear old in reverse
             OpenJPASavepoint save;
             while (_savepoints.size() > index + 1) {
-                save = (OpenJPASavepoint) _savepoints.remove
-                    (_savepoints.size() - 1);
+                save = (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
                 save.release(false);
             }
 
             save = (OpenJPASavepoint) _savepoints.remove(index);
             Collection saved = save.rollback(_savepoints.values());
             restoreWholeConverted();
-            if (_savepointCache != null)
+            if (_savepointCache != null) {
                 _savepointCache.clear();
+            }
             if (hasTransactionalObjects()) {
                 // build up a new collection of states
                 TransactionalCache oldTransCache = _transCache;
-                TransactionalCache newTransCache = new TransactionalCache
-                    (_orderDirty);
+                TransactionalCache newTransCache = new TransactionalCache(_orderDirty);
                 _transCache = null;
 
                 // currently there is the assumption that incremental
@@ -1931,10 +1996,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                     sm = fm.getStateManager();
                     sm.rollbackToSavepoint(fm);
                     oldTransCache.remove(sm);
-                    if (sm.isDirty())
+                    if (sm.isDirty()) {
                         newTransCache.addDirty(sm);
-                    else
+                    } else {
                         newTransCache.addClean(sm);
+                    }
                 }
                 for (Object o : oldTransCache) {
                     sm = (StateManagerImpl) o;
@@ -1943,8 +2009,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 }
                 _transCache = newTransCache;
             }
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
         } catch (Exception e) {
             throw new GeneralException(e);
@@ -1959,7 +2024,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * @since 2.3.0
      */
     protected void setStatusFlag(int flag) {
-    	_flags |= flag;
+        _flags |= flag;
     }
 
     /**
@@ -1968,9 +2033,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * @since 2.3.0
      */
     protected void clearStatusFlag(int flag) {
-    	_flags &= ~flag;
+        _flags &= ~flag;
     }
-
 
     @Override
     public void flush() {
@@ -1979,18 +2043,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // return silently if no trans is active, or if this is a reentrant
             // call, which can happen if the store manager tries to get an
             // auto-inc oid during flush
-            if ((_flags & FLAG_ACTIVE) == 0
-                || (_flags & FLAG_STORE_FLUSHING) != 0)
+            if ((_flags & FLAG_ACTIVE) == 0 || (_flags & FLAG_STORE_FLUSHING) != 0) {
                 return;
+            }
 
             // make sure the runtime supports it
-            if (!_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH))
-                throw new UnsupportedException(_loc.get
-                    ("incremental-flush-not-supported"));
-            if (_savepoints != null && !_savepoints.isEmpty()
-                && !_spm.supportsIncrementalFlush())
-                throw new UnsupportedException(_loc.get
-                    ("savepoint-flush-not-supported"));
+            if (!_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH)) {
+                throw new UnsupportedException(_loc.get("incremental-flush-not-supported"));
+            }
+            if (_savepoints != null && !_savepoints.isEmpty() && !_spm.supportsIncrementalFlush()) {
+                throw new UnsupportedException(_loc.get("savepoint-flush-not-supported"));
+            }
 
             try {
                 flushSafe(FLUSH_INC);
@@ -2004,8 +2067,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 setRollbackOnly(re);
                 throw new StoreException(re).setFatal(true);
             }
-        }
-        finally {
+        } finally {
             endOperation();
         }
     }
@@ -2013,16 +2075,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public boolean isFlushSupported() {
         return _conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH)
-            && (_savepoints == null || _savepoints.isEmpty()
-            || _spm.supportsIncrementalFlush());
+                && (_savepoints == null || _savepoints.isEmpty() || _spm.supportsIncrementalFlush());
     }
 
     @Override
     public void preFlush() {
         beginOperation(true);
         try {
-            if ((_flags & FLAG_ACTIVE) != 0)
+            if ((_flags & FLAG_ACTIVE) != 0) {
                 flushSafe(FLUSH_LOGICAL);
+            }
         } finally {
             endOperation();
         }
@@ -2033,17 +2095,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(true);
         try {
             // if no trans, just return; if active datastore trans, flush
-            if ((_flags & FLAG_ACTIVE) == 0)
+            if ((_flags & FLAG_ACTIVE) == 0) {
                 return;
+            }
             if ((_flags & FLAG_STORE_ACTIVE) != 0) {
                 flush();
                 return;
             }
 
             // make sure the runtime supports inc flush
-            if (!_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH))
-                throw new UnsupportedException(_loc.get
-                    ("incremental-flush-not-supported"));
+            if (!_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH)) {
+                throw new UnsupportedException(_loc.get("incremental-flush-not-supported"));
+            }
 
             try {
                 flushSafe(FLUSH_ROLLBACK);
@@ -2052,8 +2115,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             } catch (RuntimeException re) {
                 throw new StoreException(re);
             }
-        }
-        finally {
+        } finally {
             endOperation();
         }
     }
@@ -2094,9 +2156,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             assertOpen();
 
-            if (syncTrans && _operationCount == 0 && _syncManaged
-                && (_flags & FLAG_ACTIVE) == 0)
+            if (syncTrans && _operationCount == 0 && _syncManaged && (_flags & FLAG_ACTIVE) == 0) {
                 syncWithManagedTransaction();
+            }
             return _operationCount++ == 1;
         } catch (OpenJPAException ke) {
             unlock();
@@ -2114,12 +2176,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public boolean endOperation() {
         try {
-            if (_operationCount == 1 && (_autoDetach & DETACH_NONTXREAD) != 0
-                && (_flags & FLAG_ACTIVE) == 0) {
+            if (_operationCount == 1 && (_autoDetach & DETACH_NONTXREAD) != 0 && (_flags & FLAG_ACTIVE) == 0) {
                 detachAllInternal(null);
             }
-            if (_operationCount < 1)
+            if (_operationCount < 1) {
                 throw new InternalException(_loc.get("multi-threaded-access"));
+            }
             return _operationCount == 1;
         } catch (OpenJPAException ke) {
             throw ke;
@@ -2127,8 +2189,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             throw new GeneralException(re);
         } finally {
             _operationCount--;
-            if (_operationCount == 0)
+            if (_operationCount == 0) {
                 initializeOperatingSet();
+            }
             unlock();
         }
     }
@@ -2151,17 +2214,20 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(false);
         try {
             // user-supplied synchronization
-            if (_sync != null)
+            if (_sync != null) {
                 _sync.beforeCompletion();
+            }
 
             flushSafe(FLUSH_COMMIT);
         } catch (OpenJPAException ke) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), ke);
+            }
             throw translateManagedCompletionException(ke);
         } catch (RuntimeException re) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), re);
+            }
             throw translateManagedCompletionException(new StoreException(re));
         } finally {
             endOperation();
@@ -2176,29 +2242,31 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
             _flags |= FLAG_TRANS_ENDING;
             endTransaction(status);
-            if (_sync != null)
+            if (_sync != null) {
                 _sync.afterCompletion(status);
+            }
 
-            if ((_autoDetach & DETACH_COMMIT) != 0)
+            if ((_autoDetach & DETACH_COMMIT) != 0) {
                 detachAllInternal(null);
-            else if (status == Status.STATUS_ROLLEDBACK
-                && (_autoDetach & DETACH_ROLLBACK) != 0) {
+            } else if (status == Status.STATUS_ROLLEDBACK && (_autoDetach & DETACH_ROLLBACK) != 0) {
                 detachAllInternal(null);
             }
 
             // if close was invoked while a transaction was active,
             // the actual close was deferred; now that the transaction
             // has completed, free the resources
-            if ((_flags & FLAG_CLOSE_INVOKED) != 0
-                && (_compat.getCloseOnManagedCommit() || !_managed))
+            if ((_flags & FLAG_CLOSE_INVOKED) != 0 && (_compat.getCloseOnManagedCommit() || !_managed)) {
                 free();
+            }
         } catch (OpenJPAException ke) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), ke);
+            }
             throw translateManagedCompletionException(ke);
         } catch (RuntimeException re) {
-            if (_log.isTraceEnabled())
+            if (_log.isTraceEnabled()) {
                 _log.trace(_loc.get("end-trans-error"), re);
+            }
             throw translateManagedCompletionException(new StoreException(re));
         } finally {
             _flags &= ~FLAG_ACTIVE;
@@ -2206,13 +2274,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             _flags &= ~FLAG_TRANS_ENDING;
 
             // event manager nulled if freed broker
-            if (_transEventManager != null
-                && _transEventManager.hasEndListeners()) {
-                fireTransactionEvent(new TransactionEvent(this,
-                    status == Status.STATUS_COMMITTED
-                        ? TransactionEvent.AFTER_COMMIT_COMPLETE
-                        : TransactionEvent.AFTER_ROLLBACK_COMPLETE,
-                    null, null, null, null));
+            if (_transEventManager != null && _transEventManager.hasEndListeners()) {
+                fireTransactionEvent(new TransactionEvent(
+                        this,
+                        status == Status.STATUS_COMMITTED
+                                ? TransactionEvent.AFTER_COMMIT_COMPLETE
+                                : TransactionEvent.AFTER_ROLLBACK_COMPLETE,
+                        null,
+                        null,
+                        null,
+                        null));
             }
 
             endOperation();
@@ -2223,8 +2294,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * If we're in a managed transaction, use our implicit behavior exception
      * translator to translate before/afterCompletion callback errors.
      */
-    private RuntimeException translateManagedCompletionException
-        (RuntimeException re) {
+    private RuntimeException translateManagedCompletionException(RuntimeException re) {
         return (!_managed || _extrans == null) ? re : _extrans.translate(re);
     }
 
@@ -2232,8 +2302,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Flush safely, catching reentrant calls.
      */
     private void flushSafe(int reason) {
-        if ((_flags & FLAG_FLUSHING) != 0)
+        if ((_flags & FLAG_FLUSHING) != 0) {
             throw new InvalidStateException(_loc.get("reentrant-flush"));
+        }
 
         _flags |= FLAG_FLUSHING;
         try {
@@ -2265,12 +2336,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         // special case the remote commit listener used by the datacache cause
         // we know it doesn't require the commit event when nothing changes
         boolean flush = (_flags & FLAG_FLUSH_REQUIRED) != 0;
-        boolean listeners = (_transEventManager.hasFlushListeners()
-            || _transEventManager.hasEndListeners())
-            && ((_flags & FLAG_REMOTE_LISTENER) == 0
-            || _transEventManager.getListeners().size() > 1);
-        if (!flush && (reason != FLUSH_COMMIT || !listeners))
+        boolean listeners = (_transEventManager.hasFlushListeners() || _transEventManager.hasEndListeners())
+                && ((_flags & FLAG_REMOTE_LISTENER) == 0
+                        || _transEventManager.getListeners().size() > 1);
+        if (!flush && (reason != FLUSH_COMMIT || !listeners)) {
             return;
+        }
 
         Collection mobjs = null;
         _flags |= FLAG_PRESTORING;
@@ -2291,7 +2362,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 // mark for delete all elements in deref, otherwise in some situations it
                 // throws ConcurrentModificationException
                 Set<StateManagerImpl> statesMarkedForDelete = new HashSet<>(_derefCache);
-                for (StateManagerImpl state: statesMarkedForDelete) {
+                for (StateManagerImpl state : statesMarkedForDelete) {
                     deleteDeref(state);
                 }
 
@@ -2303,42 +2374,49 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 // think we'll need to flush at this point, our transaction
                 // listeners might introduce some dirty objects or interact
                 // directly with the database
-                if ((_flags & FLAG_STORE_ACTIVE) == 0)
+                if ((_flags & FLAG_STORE_ACTIVE) == 0) {
                     beginStoreManagerTransaction(false);
+                }
 
-                if ((_transEventManager.hasFlushListeners()
-                    || _transEventManager.hasEndListeners())
-                    && (flush || reason == FLUSH_COMMIT)) {
+                if ((_transEventManager.hasFlushListeners() || _transEventManager.hasEndListeners())
+                        && (flush || reason == FLUSH_COMMIT)) {
                     // fire events
                     mobjs = new ManagedObjectCollection(transactional);
-                    if (reason == FLUSH_COMMIT
-                        && _transEventManager.hasEndListeners()) {
-                        fireTransactionEvent(new TransactionEvent(this,
-                            TransactionEvent.BEFORE_COMMIT, mobjs,
-                            _persistedClss, _updatedClss, _deletedClss));
+                    if (reason == FLUSH_COMMIT && _transEventManager.hasEndListeners()) {
+                        fireTransactionEvent(new TransactionEvent(
+                                this,
+                                TransactionEvent.BEFORE_COMMIT,
+                                mobjs,
+                                _persistedClss,
+                                _updatedClss,
+                                _deletedClss));
 
                         flushAdditions(transactional, reason);
                         flush = (_flags & FLAG_FLUSH_REQUIRED) != 0;
                     }
 
                     if (flush && _transEventManager.hasFlushListeners()) {
-                        fireTransactionEvent(new TransactionEvent(this,
-                            TransactionEvent.BEFORE_FLUSH, mobjs,
-                            _persistedClss, _updatedClss, _deletedClss));
+                        fireTransactionEvent(new TransactionEvent(
+                                this,
+                                TransactionEvent.BEFORE_FLUSH,
+                                mobjs,
+                                _persistedClss,
+                                _updatedClss,
+                                _deletedClss));
                         flushAdditions(transactional, reason);
                     }
                 }
             }
-        }
-        finally {
+        } finally {
             _flags &= ~FLAG_PRESTORING;
             _flags &= ~FLAG_DEREFDELETING;
             _transAdditions = null;
             _derefAdditions = null;
 
             // also clear derefed set; the deletes have been recorded
-            if (_derefCache != null)
+            if (_derefCache != null) {
                 _derefCache = null;
+            }
         }
 
         // flush to store manager
@@ -2346,16 +2424,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             if (flush && reason != FLUSH_LOGICAL) {
                 _flags |= FLAG_STORE_FLUSHING;
-                exceps = add(exceps,
-                    newFlushException(_store.flush(transactional)));
+                exceps = add(exceps, newFlushException(_store.flush(transactional)));
             }
         } finally {
             _flags &= ~FLAG_STORE_FLUSHING;
 
-            if (reason == FLUSH_ROLLBACK)
+            if (reason == FLUSH_ROLLBACK) {
                 exceps = add(exceps, endStoreManagerTransaction(true));
-            else if (reason != FLUSH_LOGICAL)
+            } else if (reason != FLUSH_LOGICAL) {
                 _flags &= ~FLAG_FLUSH_REQUIRED;
+            }
 
             // mark states as flushed
             if (flush) {
@@ -2366,8 +2444,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                         // the state may have become transient, such as if
                         // it is embedded and the owner has been deleted during
                         // this flush process; bug #1100
-                        if (sm.getPCState() == PCState.TRANSIENT)
+                        if (sm.getPCState() == PCState.TRANSIENT) {
                             continue;
+                        }
 
                         sm.afterFlush(reason);
                         if (reason == FLUSH_INC) {
@@ -2378,8 +2457,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                             sm.proxyFields(true, false);
                             _transCache.flushed(sm);
                         }
-                    }
-                    catch (Exception e) {
+                    } catch (Exception e) {
                         exceps = add(exceps, e);
                     }
                 }
@@ -2389,11 +2467,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         // throw any exceptions to shortcut listeners on fail
         throwNestedExceptions(exceps, true);
 
-        if (flush && reason != FLUSH_ROLLBACK && reason != FLUSH_LOGICAL
-            && _transEventManager.hasFlushListeners()) {
-            fireTransactionEvent(new TransactionEvent(this,
-                TransactionEvent.AFTER_FLUSH, mobjs, _persistedClss,
-                _updatedClss, _deletedClss));
+        if (flush && reason != FLUSH_ROLLBACK && reason != FLUSH_LOGICAL && _transEventManager.hasFlushListeners()) {
+            fireTransactionEvent(new TransactionEvent(
+                    this, TransactionEvent.AFTER_FLUSH, mobjs, _persistedClss, _updatedClss, _deletedClss));
         }
     }
 
@@ -2406,8 +2482,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // detect changes of untracked instances made by callbacks
             _cache.dirtyCheck();
             // flush new transactional instances; note logical or
-            loop = flushTransAdditions(transactional, reason)
-                | deleteDerefAdditions(_derefCache);
+            loop = flushTransAdditions(transactional, reason) | deleteDerefAdditions(_derefCache);
         } while (loop);
     }
 
@@ -2415,15 +2490,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Flush transactional additions.
      */
     private boolean flushTransAdditions(Collection transactional, int reason) {
-        if (_transAdditions == null || _transAdditions.isEmpty())
+        if (_transAdditions == null || _transAdditions.isEmpty()) {
             return false;
+        }
 
         // keep local transactional list copy up to date
         transactional.addAll(_transAdditions);
 
         // copy the change set, then clear it for the next iteration
-        StateManagerImpl[] states = _transAdditions.
-            toArray(new StateManagerImpl[_transAdditions.size()]);
+        StateManagerImpl[] states = _transAdditions.toArray(new StateManagerImpl[_transAdditions.size()]);
         _transAdditions = null;
 
         for (StateManagerImpl state : states) {
@@ -2436,14 +2511,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Delete new dereferenced objects.
      */
     private boolean deleteDerefAdditions(Collection derefs) {
-        if (_derefAdditions == null || _derefAdditions.isEmpty())
+        if (_derefAdditions == null || _derefAdditions.isEmpty()) {
             return false;
+        }
 
         // remember these additions in case one becomes derefed again later
         derefs.addAll(_derefAdditions);
 
-        StateManagerImpl[] states = _derefAdditions.
-            toArray(new StateManagerImpl[_derefAdditions.size()]);
+        StateManagerImpl[] states = _derefAdditions.toArray(new StateManagerImpl[_derefAdditions.size()]);
         _derefAdditions = null;
 
         for (StateManagerImpl state : states) {
@@ -2456,24 +2531,26 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Delete a dereferenced dependent.
      */
     private void deleteDeref(StateManagerImpl sm) {
-        int action = processArgument(OpCallbacks.OP_DELETE,
-            sm.getManagedInstance(), sm, null);
-        if ((action & OpCallbacks.ACT_RUN) != 0)
+        int action = processArgument(OpCallbacks.OP_DELETE, sm.getManagedInstance(), sm, null);
+        if ((action & OpCallbacks.ACT_RUN) != 0) {
             sm.delete();
-        if ((action & OpCallbacks.ACT_CASCADE) != 0)
+        }
+        if ((action & OpCallbacks.ACT_CASCADE) != 0) {
             sm.cascadeDelete(_call);
+        }
     }
 
     /**
      * Determine the action to take based on the user's given callbacks and
      * our implicit behavior.
      */
-    private int processArgument(int op, Object obj, OpenJPAStateManager sm,
-        OpCallbacks call) {
-        if (call != null)
+    private int processArgument(int op, Object obj, OpenJPAStateManager sm, OpCallbacks call) {
+        if (call != null) {
             return call.processArgument(op, obj, sm);
-        if (_call != null)
+        }
+        if (_call != null) {
             return _call.processArgument(op, obj, sm);
+        }
         return OpCallbacks.ACT_RUN | OpCallbacks.ACT_CASCADE;
     }
 
@@ -2482,8 +2559,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * do nothing if no errors occurred.
      */
     private OpenJPAException newFlushException(Collection<Exception> exceps) {
-        if (exceps == null || exceps.isEmpty())
+        if (exceps == null || exceps.isEmpty()) {
             return null;
+        }
 
         Throwable[] t = exceps.toArray(new Throwable[exceps.size()]);
         List<Object> failed = new ArrayList<>(t.length);
@@ -2495,27 +2573,31 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             opt = t[i] instanceof OptimisticException;
             if (opt) {
                 Object f = ((OptimisticException) t[i]).getFailedObject();
-                if (f != null)
+                if (f != null) {
                     failed.add(f);
+                }
             }
         }
         if (opt && !failed.isEmpty()) {
-            if(_suppressBatchOLELogging){
-                return new OptimisticException(_loc.get("broker-suppressing-exceptions",t.length));
-            }else{
+            if (_suppressBatchOLELogging) {
+                return new OptimisticException(_loc.get("broker-suppressing-exceptions", t.length));
+            } else {
                 return new OptimisticException(failed, t);
             }
         }
-        if (opt)
+        if (opt) {
             return new OptimisticException(t);
-
-        Object failedObject = null;
-        if (t[0] instanceof OpenJPAException){
-            failedObject = ((OpenJPAException)t[0]).getFailedObject();
         }
 
-        return new StoreException(_loc.get("rolled-back")).
-            setNestedThrowables(t).setFatal(true).setFailedObject(failedObject);
+        Object failedObject = null;
+        if (t[0] instanceof OpenJPAException) {
+            failedObject = ((OpenJPAException) t[0]).getFailedObject();
+        }
+
+        return new StoreException(_loc.get("rolled-back"))
+                .setNestedThrowables(t)
+                .setFatal(true)
+                .setFailedObject(failedObject);
     }
 
     /**
@@ -2540,19 +2622,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         _fc.setLockTimeout(-1);
 
         Collection transStates;
-        if (hasTransactionalObjects())
+        if (hasTransactionalObjects()) {
             transStates = _transCache;
-        else
+        } else {
             transStates = Collections.EMPTY_SET;
+        }
 
         // fire after rollback/commit event
         Collection mobjs = null;
         if (_transEventManager.hasEndListeners()) {
             mobjs = new ManagedObjectCollection(transStates);
-            int eventType = (rollback) ? TransactionEvent.AFTER_ROLLBACK
-                : TransactionEvent.AFTER_COMMIT;
-            fireTransactionEvent(new TransactionEvent(this, eventType, mobjs,
-                _persistedClss, _updatedClss, _deletedClss));
+            int eventType = (rollback) ? TransactionEvent.AFTER_ROLLBACK : TransactionEvent.AFTER_COMMIT;
+            fireTransactionEvent(
+                    new TransactionEvent(this, eventType, mobjs, _persistedClss, _updatedClss, _deletedClss));
         }
 
         // null transactional caches now so that all the removeFromTransaction
@@ -2560,12 +2642,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         // clear trans cache object because we still need the transStates
         // reference to it below
         _transCache = null;
-        if (_persistedClss != null)
+        if (_persistedClss != null) {
             _persistedClss = null;
-        if (_updatedClss != null)
+        }
+        if (_updatedClss != null) {
             _updatedClss = null;
-        if (_deletedClss != null)
+        }
+        if (_deletedClss != null) {
             _deletedClss = null;
+        }
 
         // new cache would get cleared anyway during transitions, but doing so
         // immediately saves us some lookups
@@ -2597,16 +2682,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                     // (and therefore deleted) to un-deref
                     sm.setDereferencedDependent(false, false);
                     sm.rollback();
-                }
-                else {
+                } else {
                     if (sm.getPCState() == PCState.PNEWDELETED || sm.getPCState() == PCState.PDELETED) {
-                        fireLifecycleEvent(sm.getManagedInstance(), null, sm.getMetaData(),
-                                LifecycleEvent.AFTER_DELETE_PERFORMED);
+                        fireLifecycleEvent(
+                                sm.getManagedInstance(), null, sm.getMetaData(), LifecycleEvent.AFTER_DELETE_PERFORMED);
                     }
                     sm.commit();
                 }
-            }
-            catch (RuntimeException re) {
+            } catch (RuntimeException re) {
                 exceps = add(exceps, re);
             }
         }
@@ -2617,17 +2700,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         // clear old savepoints in reverse
         OpenJPASavepoint save;
         while (_savepoints != null && _savepoints.size() > 0) {
-            save =
-                (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
+            save = (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
             save.release(false);
         }
         _savepoints = null;
         _savepointCache = null;
 
         // fire after state change event
-        if (_transEventManager.hasEndListeners())
-            fireTransactionEvent(new TransactionEvent(this, TransactionEvent.
-                AFTER_STATE_TRANSITIONS, mobjs, null, null, null));
+        if (_transEventManager.hasEndListeners()) {
+            fireTransactionEvent(
+                    new TransactionEvent(this, TransactionEvent.AFTER_STATE_TRANSITIONS, mobjs, null, null, null));
+        }
 
         // now clear trans cache; keep cleared version rather than
         // null to avoid having to re-create the set later; more efficient
@@ -2649,8 +2732,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     }
 
     @Override
-    public OpenJPAStateManager persist(Object obj, Object id,
-        OpCallbacks call) {
+    public OpenJPAStateManager persist(Object obj, Object id, OpCallbacks call) {
         return persist(obj, id, true, call);
     }
 
@@ -2663,10 +2745,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Persist the given objects.  Indicate whether this was an explicit persist
      * (PNEW) or a provisonal persist (PNEWPROVISIONAL).
      */
-    public void persistAll(Collection objs, boolean explicit,
-        OpCallbacks call) {
-        if (objs.isEmpty())
+    public void persistAll(Collection objs, boolean explicit, OpCallbacks call) {
+        if (objs.isEmpty()) {
             return;
+        }
 
         beginOperation(true);
         List<Exception> exceps = null;
@@ -2675,13 +2757,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
             for (Object obj : objs) {
                 try {
-                	if(obj == null)
-                		continue;
+                    if (obj == null) {
+                        continue;
+                    }
                     persistInternal(obj, null, explicit, call, true);
                 } catch (UserException ue) {
                     exceps = add(exceps, ue);
-                }
-                catch (RuntimeException re) {
+                } catch (RuntimeException re) {
                     throw new GeneralException(re);
                 }
             }
@@ -2696,10 +2778,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * creating the list if necessary.
      */
     private List<Exception> add(List<Exception> l, Exception o) {
-        if (o == null)
+        if (o == null) {
             return l;
-        if (l == null)
+        }
+        if (l == null) {
             l = new LinkedList<>();
+        }
         l.add(o);
         return l;
     }
@@ -2708,25 +2792,27 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Throw an exception wrapping the given nested exceptions.
      */
     private void throwNestedExceptions(List<Exception> exceps, boolean datastore) {
-        if (exceps == null || exceps.isEmpty())
+        if (exceps == null || exceps.isEmpty()) {
             return;
-        if (datastore && exceps.size() == 1)
+        }
+        if (datastore && exceps.size() == 1) {
             throw (RuntimeException) exceps.get(0);
+        }
 
         boolean fatal = false;
         Throwable[] t = exceps.toArray(new Throwable[exceps.size()]);
         for (Throwable throwable : t) {
-            if (throwable instanceof OpenJPAException
-                    && ((OpenJPAException) throwable).isFatal()) {
+            if (throwable instanceof OpenJPAException && ((OpenJPAException) throwable).isFatal()) {
                 fatal = true;
                 break;
             }
         }
         OpenJPAException err;
-        if (datastore)
+        if (datastore) {
             err = new StoreException(_loc.get("nested-exceps"));
-        else
+        } else {
             err = new UserException(_loc.get("nested-exceps"));
+        }
         throw err.setNestedThrowables(t).setFatal(fatal);
     }
 
@@ -2743,8 +2829,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * (PNEW) or a provisonal persist (PNEWPROVISIONAL).
      * See {@link Broker} for details on this method.
      */
-    public OpenJPAStateManager persist(Object obj, Object id, boolean explicit,
-        OpCallbacks call) {
+    public OpenJPAStateManager persist(Object obj, Object id, boolean explicit, OpCallbacks call) {
         return persist(obj, id, explicit, call, true);
     }
 
@@ -2753,10 +2838,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * (PNEW) or a provisonal persist (PNEWPROVISIONAL).
      * See {@link Broker} for details on this method.
      */
-    public OpenJPAStateManager persist(Object obj, Object id, boolean explicit,
-        OpCallbacks call, boolean fireEvent) {
-        if (obj == null)
+    public OpenJPAStateManager persist(Object obj, Object id, boolean explicit, OpCallbacks call, boolean fireEvent) {
+        if (obj == null) {
             return null;
+        }
 
         beginOperation(true);
         try {
@@ -2772,8 +2857,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
     }
 
-    private OpenJPAStateManager persistInternal(Object obj, Object id, boolean explicit, OpCallbacks call,
-        boolean fireEvent) {
+    private OpenJPAStateManager persistInternal(
+            Object obj, Object id, boolean explicit, OpCallbacks call, boolean fireEvent) {
         StateManagerImpl sm = getStateManagerImpl(obj, true);
         if (!operatingAdd(obj)) {
             return sm;
@@ -2799,7 +2884,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         if (sm != null) {
             if (sm.isDetached()) {
                 throw new ObjectExistsException(_loc.get("persist-detached", Exceptions.toString(obj)))
-                    .setFailedObject(obj);
+                        .setFailedObject(obj);
             }
 
             if (!sm.isEmbedded()) {
@@ -2820,7 +2905,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             pc = assertPersistenceCapable(obj);
             if (pc.pcIsDetached() == Boolean.TRUE) {
                 throw new ObjectExistsException(_loc.get("persist-detached", Exceptions.toString(obj)))
-                    .setFailedObject(obj);
+                        .setFailedObject(obj);
             }
         }
 
@@ -2829,8 +2914,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         if (fireEvent) {
             // primary key values generated from a sequence or as UUID must
             // be available to PrePersist callbacks
-            if (id == null && sm == null && _lifeEventManager != null && _lifeEventManager.isActive(meta)
-                && _lifeEventManager.hasPersistListeners(obj, meta) && assignGeneratedPrimaryKeys(pc, meta)) {
+            if (id == null
+                    && sm == null
+                    && _lifeEventManager != null
+                    && _lifeEventManager.isActive(meta)
+                    && _lifeEventManager.hasPersistListeners(obj, meta)
+                    && assignGeneratedPrimaryKeys(pc, meta)) {
                 generatedId = ApplicationIds.create(pc, meta);
             }
             try {
@@ -2968,12 +3057,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private static boolean isGeneratedBeforeFlush(int strategy) {
         return switch (strategy) {
             case ValueStrategies.SEQUENCE,
-                 ValueStrategies.UUID_STRING,
-                 ValueStrategies.UUID_HEX,
-                 ValueStrategies.UUID_TYPE4_STRING,
-                 ValueStrategies.UUID_TYPE4_HEX,
-                 ValueStrategies.UUID_TYPE4_CANON,
-                 ValueStrategies.UUID_JPA -> true;
+                    ValueStrategies.UUID_STRING,
+                    ValueStrategies.UUID_HEX,
+                    ValueStrategies.UUID_TYPE4_STRING,
+                    ValueStrategies.UUID_TYPE4_HEX,
+                    ValueStrategies.UUID_TYPE4_CANON,
+                    ValueStrategies.UUID_JPA -> true;
             default -> false;
         };
     }
@@ -2982,17 +3071,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Temporarily manage the given instance in order to cascade the given
      * operation through it.
      */
-    private void cascadeTransient(int op, Object obj, OpCallbacks call,
-        String errOp) {
+    private void cascadeTransient(int op, Object obj, OpCallbacks call, String errOp) {
         PersistenceCapable pc = assertPersistenceCapable(obj);
 
         // if using detached state manager, don't replace
-        if (pc.pcGetStateManager() != null)
+        if (pc.pcGetStateManager() != null) {
             throw newDetachedException(obj, errOp);
+        }
 
         ClassMetaData meta = _repo.getMetaData(obj.getClass(), _loader, true);
-        StateManagerImpl sm = newStateManagerImpl(StateManagerId.
-            newInstance(this), meta);
+        StateManagerImpl sm = newStateManagerImpl(StateManagerId.newInstance(this), meta);
         sm.initialize(pc, PCState.TLOADED);
         try {
             switch (op) {
@@ -3008,8 +3096,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 default:
                     throw new InternalException(String.valueOf(op));
             }
-        }
-        finally {
+        } finally {
             sm.release(true);
         }
     }
@@ -3022,11 +3109,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
             List<Exception> exceps = null;
             Object obj;
-            for (Iterator<?> itr = objs.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = objs.iterator(); itr.hasNext(); ) {
                 try {
                     obj = itr.next();
-                    if (obj != null)
+                    if (obj != null) {
                         delete(obj, getStateManagerImpl(obj, true), call);
+                    }
                 } catch (UserException ue) {
                     exceps = add(exceps, ue);
                 }
@@ -3039,8 +3127,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void delete(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
@@ -3059,12 +3148,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Internal delete.
      */
     void delete(Object obj, StateManagerImpl sm, OpCallbacks call) {
-        if (!operatingAdd(obj))
+        if (!operatingAdd(obj)) {
             return;
+        }
 
         int action = processArgument(OpCallbacks.OP_DELETE, obj, sm, call);
-        if (action == OpCallbacks.ACT_NONE)
+        if (action == OpCallbacks.ACT_NONE) {
             return;
+        }
 
         // ACT_CASCADE
         if ((action & OpCallbacks.ACT_RUN) == 0) {
@@ -3072,21 +3163,22 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 if (!sm.isEmbedded() || !sm.getDereferencedEmbedDependent()) {
                     sm.cascadeDelete(call);
                 }
-            }
-            else
+            } else {
                 cascadeTransient(OpCallbacks.OP_DELETE, obj, call, "delete");
+            }
             return;
         }
 
         // ACT_RUN
         if (sm != null) {
-            if (sm.isDetached())
+            if (sm.isDetached()) {
                 throw newDetachedException(obj, "delete");
+            }
             if ((action & OpCallbacks.ACT_CASCADE) != 0) {
                 if (!sm.isEmbedded() || !sm.getDereferencedEmbedDependent()) {
                     if (ValidatingLifecycleEventManager.class.isAssignableFrom(_lifeEventManager.getClass())) {
                         ValidatingLifecycleEventManager _validatingLCEventManager =
-                            (ValidatingLifecycleEventManager) _lifeEventManager;
+                                (ValidatingLifecycleEventManager) _lifeEventManager;
                         boolean saved = _validatingLCEventManager.setValidationEnabled(false);
                         try {
                             sm.cascadeDelete(call);
@@ -3099,18 +3191,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 }
             }
             sm.delete();
-        } else if (isDetached(obj))
+        } else if (isDetached(obj)) {
             throw newDetachedException(obj, "delete");
+        }
     }
 
     /**
      * Throw an exception indicating that the current action can't be
      * performed on a detached object.
      */
-    private OpenJPAException newDetachedException(Object obj,
-        String operation) {
-        throw new UserException(_loc.get("bad-detached-op", operation,
-            Exceptions.toString(obj))).setFailedObject(obj);
+    private OpenJPAException newDetachedException(Object obj, String operation) {
+        throw new UserException(_loc.get("bad-detached-op", operation, Exceptions.toString(obj))).setFailedObject(obj);
     }
 
     @Override
@@ -3118,7 +3209,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(false);
         try {
             List<Exception> exceps = null;
-            for (Iterator<?> itr = objs.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = objs.iterator(); itr.hasNext(); ) {
                 try {
                     release(itr.next(), call);
                 } catch (UserException ue) {
@@ -3133,24 +3224,26 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void release(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(false);
         try {
             StateManagerImpl sm = getStateManagerImpl(obj, true);
             int action = processArgument(OpCallbacks.OP_RELEASE, obj, sm, call);
 
-            if (sm == null)
+            if (sm == null) {
                 return;
+            }
             if ((action & OpCallbacks.ACT_RUN) != 0 && sm.isPersistent()) {
                 boolean pending = sm.isPendingTransactional();
                 sm.release(true);
-                if (pending)
+                if (pending) {
                     removeFromPendingTransaction(sm);
+                }
             }
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
             throw new GeneralException(re);
@@ -3160,16 +3253,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     }
 
     @Override
-    public OpenJPAStateManager embed(Object obj, Object id,
-        OpenJPAStateManager owner, ValueMetaData ownerMeta) {
+    public OpenJPAStateManager embed(Object obj, Object id, OpenJPAStateManager owner, ValueMetaData ownerMeta) {
         beginOperation(true);
         try {
             StateManagerImpl orig = getStateManagerImpl(obj, true);
             if (orig != null) {
                 // if already embedded, nothing to do
-                if (orig.getOwner() == owner && orig.getMetaData().
-                    getEmbeddingMetaData() == ownerMeta)
+                if (orig.getOwner() == owner && orig.getMetaData().getEmbeddingMetaData() == ownerMeta) {
                     return orig;
+                }
 
                 // otherwise make sure pc is fully loaded for when we copy its
                 // data below
@@ -3178,11 +3270,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
             // create new state manager with embedded metadata
             ClassMetaData meta = ownerMeta.getEmbeddedMetaData();
-            if (meta == null)
+            if (meta == null) {
                 throw new InternalException(_loc.get("bad-embed", ownerMeta));
+            }
 
-            if (id == null)
+            if (id == null) {
                 id = StateManagerId.newInstance(this);
+            }
 
             StateManagerImpl sm = newStateManagerImpl(id, meta);
             sm.setOwner((StateManagerImpl) owner, ownerMeta);
@@ -3192,8 +3286,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             Class<?> type = meta.getDescribedType();
 
             // JPA 3.2: register record types with PCRegistry on demand
-            if (meta.isRecord()
-                    && !PCRegistry.isRegistered(type)) {
+            if (meta.isRecord() && !PCRegistry.isRegistered(type)) {
                 RecordPersistenceCapable.registerRecordType(type, meta);
             }
 
@@ -3212,10 +3305,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                         if (obj instanceof RecordPersistenceCapable) {
                             pc = (PersistenceCapable) obj;
                         } else {
-                            Object rawObj =
-                                    ImplHelper.getManagedInstance(obj);
-                            pc = new RecordPersistenceCapable(
-                                    type, meta, rawObj);
+                            Object rawObj = ImplHelper.getManagedInstance(obj);
+                            pc = new RecordPersistenceCapable(type, meta, rawObj);
                         }
                         pc.pcReplaceStateManager(sm);
                     } else {
@@ -3233,23 +3324,26 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                     // PC field; at that point it's too late to copy
                     copy = PCRegistry.newInstance(type, copySM, false);
                     int[] fields = new int[meta.getFields().length];
-                    for (int i = 0; i < fields.length; i++)
+                    for (int i = 0; i < fields.length; i++) {
                         fields[i] = i;
+                    }
                     copy.pcCopyFields(pc, fields);
                     state = PCState.ECOPY;
                     copy.pcReplaceStateManager(null);
                 } finally {
                     // if the instance didn't have a state manager to start,
                     // revert it to being transient
-                    if (orig == null)
+                    if (orig == null) {
                         pc.pcReplaceStateManager(null);
+                    }
                 }
             } else {
                 copy = PCRegistry.newInstance(type, sm, false);
-                if ((_flags & FLAG_ACTIVE) != 0 && !_optimistic)
+                if ((_flags & FLAG_ACTIVE) != 0 && !_optimistic) {
                     state = PCState.ECLEAN;
-                else
+                } else {
                     state = PCState.ENONTRANS;
+                }
             }
 
             sm.initialize(copy, state);
@@ -3281,15 +3375,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             assertOpen();
             Object oid = copy.fetchObjectId();
             Class<?> type = copy.getManagedInstance().getClass();
-            if (oid == null)
+            if (oid == null) {
                 throw new InternalException();
+            }
             // cached instance?
             StateManagerImpl sm = null;
-            if (!copy.isEmbedded())
+            if (!copy.isEmbedded()) {
                 sm = getStateManagerImplById(oid, true);
+            }
             if (sm == null) {
-                MetaDataRepository repos = _conf.
-                    getMetaDataRepositoryInstance();
+                MetaDataRepository repos = _conf.getMetaDataRepositoryInstance();
                 ClassMetaData meta = repos.getMetaData(type, _loader, true);
                 // construct a new state manager with all info known
                 sm = newStateManagerImpl(oid, meta);
@@ -3304,8 +3399,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void refreshAll(Collection objs, OpCallbacks call) {
-        if (objs == null || objs.isEmpty())
+        if (objs == null || objs.isEmpty()) {
             return;
+        }
 
         beginOperation(true);
         try {
@@ -3314,12 +3410,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             for (Object obj : objs) {
                 gatherCascadeRefresh(obj, call);
             }
-            if (_operating.isEmpty())
+            if (_operating.isEmpty()) {
                 return;
-            if (_operating.size() == 1)
+            }
+            if (_operating.size() == 1) {
                 refreshInternal(_operating.iterator().next(), call);
-            else
+            } else {
                 refreshInternal(_operating, call);
+            }
         } finally {
             endOperation();
         }
@@ -3327,20 +3425,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void refresh(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
             assertNontransactionalRead();
 
             gatherCascadeRefresh(obj, call);
-            if (_operating.isEmpty())
-            	return;
-            if (_operating.size() == 1)
-            	refreshInternal(_operating.iterator().next(), call);
-            else
-            	refreshInternal(_operating, call);
+            if (_operating.isEmpty()) {
+                return;
+            }
+            if (_operating.size() == 1) {
+                refreshInternal(_operating.iterator().next(), call);
+            } else {
+                refreshInternal(_operating, call);
+            }
         } finally {
             endOperation();
         }
@@ -3351,20 +3452,24 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * into the operating set.
      */
     void gatherCascadeRefresh(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
-        if (!operatingAdd(obj))
+        }
+        if (!operatingAdd(obj)) {
             return;
+        }
 
         StateManagerImpl sm = getStateManagerImpl(obj, false);
         int action = processArgument(OpCallbacks.OP_REFRESH, obj, sm, call);
-        if ((action & OpCallbacks.ACT_CASCADE) == 0)
+        if ((action & OpCallbacks.ACT_CASCADE) == 0) {
             return;
+        }
 
-        if (sm != null)
+        if (sm != null) {
             sm.gatherCascadeRefresh(call);
-        else
+        } else {
             cascadeTransient(OpCallbacks.OP_REFRESH, obj, call, "refresh");
+        }
     }
 
     /**
@@ -3372,8 +3477,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * cascade-refresh relations from the user-given instances.
      */
     protected void refreshInternal(Collection objs, OpCallbacks call) {
-    	if (objs == null || objs.isEmpty())
-    		return;
+        if (objs == null || objs.isEmpty()) {
+            return;
+        }
         List<Exception> exceps = null;
         try {
             // collect instances that need a refresh
@@ -3382,69 +3488,69 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             Object obj;
             for (Object o : objs) {
                 obj = o;
-                if (obj == null)
+                if (obj == null) {
                     continue;
+                }
 
                 try {
                     sm = getStateManagerImpl(obj, true);
-                    if ((processArgument(OpCallbacks.OP_REFRESH, obj, sm, call)
-                            & OpCallbacks.ACT_RUN) == 0)
+                    if ((processArgument(OpCallbacks.OP_REFRESH, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                         continue;
+                    }
 
                     if (sm != null) {
-                        if (sm.isDetached())
+                        if (sm.isDetached()) {
                             throw newDetachedException(obj, "refresh");
-                        else if (sm.beforeRefresh(true)) {
-                            if (load == null)
+                        } else if (sm.beforeRefresh(true)) {
+                            if (load == null) {
                                 load = new ArrayList<>(objs.size());
+                            }
                             load.add(sm);
                         }
                         int level = _fc.getReadLockLevel();
                         int timeout = _fc.getLockTimeout();
                         _lm.refreshLock(sm, level, timeout, null);
                         sm.readLocked(level, level);
-                    }
-                    else if (assertPersistenceCapable(obj).pcIsDetached()
-                            == Boolean.TRUE)
+                    } else if (assertPersistenceCapable(obj).pcIsDetached() == Boolean.TRUE) {
                         throw newDetachedException(obj, "refresh");
-                }
-                catch (OpenJPAException ke) {
+                    }
+                } catch (OpenJPAException ke) {
                     exceps = add(exceps, ke);
                 }
             }
 
             // refresh all
             if (load != null) {
-                Collection<Object> failed = _store.loadAll(load, null,
-                    StoreManager.FORCE_LOAD_REFRESH, _fc, null);
-                if (failed != null && !failed.isEmpty())
+                Collection<Object> failed = _store.loadAll(load, null, StoreManager.FORCE_LOAD_REFRESH, _fc, null);
+                if (failed != null && !failed.isEmpty()) {
                     exceps = add(exceps, newObjectNotFoundException(failed));
+                }
 
                 // perform post-refresh transitions and make sure all fetch
                 // group fields are loaded
                 for (OpenJPAStateManager openJPAStateManager : load) {
                     sm = (StateManagerImpl) openJPAStateManager;
-                    if (failed != null && failed.contains(sm.getId()))
+                    if (failed != null && failed.contains(sm.getId())) {
                         continue;
+                    }
 
                     try {
                         sm.afterRefresh();
-                        sm.load(_fc, StateManagerImpl.LOAD_FGS, null, null,
-                                false);
-                    }
-                    catch (OpenJPAException ke) {
+                        sm.load(_fc, StateManagerImpl.LOAD_FGS, null, null, false);
+                    } catch (OpenJPAException ke) {
                         exceps = add(exceps, ke);
                     }
                 }
             }
 
             // now invoke postRefresh on all the instances
-            for (Iterator<?> itr = objs.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = objs.iterator(); itr.hasNext(); ) {
                 try {
                     sm = getStateManagerImpl(itr.next(), true);
-                    if (sm != null && !sm.isDetached())
-                        fireLifecycleEvent(sm.getManagedInstance(), null,
-                            sm.getMetaData(), LifecycleEvent.AFTER_REFRESH);
+                    if (sm != null && !sm.isDetached()) {
+                        fireLifecycleEvent(
+                                sm.getManagedInstance(), null, sm.getMetaData(), LifecycleEvent.AFTER_REFRESH);
+                    }
                 } catch (OpenJPAException ke) {
                     exceps = add(exceps, ke);
                 }
@@ -3463,14 +3569,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     protected void refreshInternal(Object obj, OpCallbacks call) {
         try {
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_REFRESH, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_REFRESH, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
+            }
 
             if (sm != null) {
-                if (sm.isDetached())
+                if (sm.isDetached()) {
                     throw newDetachedException(obj, "refresh");
-                else if (sm.beforeRefresh(false)) {
+                } else if (sm.beforeRefresh(false)) {
                     sm.load(_fc, StateManagerImpl.LOAD_FGS, null, null, false);
                     sm.afterRefresh();
                 }
@@ -3478,11 +3584,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 int timeout = _fc.getLockTimeout();
                 _lm.refreshLock(sm, level, timeout, null);
                 sm.readLocked(level, level);
-                fireLifecycleEvent(sm.getManagedInstance(), null,
-                    sm.getMetaData(), LifecycleEvent.AFTER_REFRESH);
-            } else if (assertPersistenceCapable(obj).pcIsDetached()
-                == Boolean.TRUE)
+                fireLifecycleEvent(sm.getManagedInstance(), null, sm.getMetaData(), LifecycleEvent.AFTER_REFRESH);
+            } else if (assertPersistenceCapable(obj).pcIsDetached() == Boolean.TRUE) {
                 throw newDetachedException(obj, "refresh");
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
@@ -3490,12 +3595,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
     }
 
-
     @Override
-    public void retrieveAll(Collection objs, boolean dfgOnly,
-        OpCallbacks call) {
-        if (objs == null || objs.isEmpty())
+    public void retrieveAll(Collection objs, boolean dfgOnly, OpCallbacks call) {
+        if (objs == null || objs.isEmpty()) {
             return;
+        }
         if (objs.size() == 1) {
             retrieve(objs.iterator().next(), dfgOnly, call);
             return;
@@ -3514,32 +3618,33 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             Collection<StateManagerImpl> sms = new ArrayList<>(objs.size());
             for (Object o : objs) {
                 obj = o;
-                if (obj == null)
+                if (obj == null) {
                     continue;
+                }
 
                 try {
                     sm = getStateManagerImpl(obj, true);
-                    if ((processArgument(OpCallbacks.OP_RETRIEVE, obj, sm, call)
-                            & OpCallbacks.ACT_RUN) == 0)
+                    if ((processArgument(OpCallbacks.OP_RETRIEVE, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                         continue;
+                    }
 
                     if (sm != null) {
-                        if (sm.isDetached())
+                        if (sm.isDetached()) {
                             throw newDetachedException(obj, "retrieve");
+                        }
                         if (sm.isPersistent()) {
                             sms.add(sm);
                             if (sm.getPCState() == PCState.HOLLOW) {
-                                if (load == null)
+                                if (load == null) {
                                     load = new ArrayList<>();
+                                }
                                 load.add(sm);
                             }
                         }
-                    }
-                    else if (assertPersistenceCapable(obj).pcIsDetached()
-                            == Boolean.TRUE)
+                    } else if (assertPersistenceCapable(obj).pcIsDetached() == Boolean.TRUE) {
                         throw newDetachedException(obj, "retrieve");
-                }
-                catch (UserException ue) {
+                    }
+                } catch (UserException ue) {
                     exceps = add(exceps, ue);
                 }
             }
@@ -3547,26 +3652,25 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // load all hollow instances
             Collection<Object> failed = null;
             if (load != null) {
-                int mode = (dfgOnly) ? StoreManager.FORCE_LOAD_DFG
-                    : StoreManager.FORCE_LOAD_ALL;
+                int mode = (dfgOnly) ? StoreManager.FORCE_LOAD_DFG : StoreManager.FORCE_LOAD_ALL;
                 failed = _store.loadAll(load, null, mode, _fc, null);
-                if (failed != null && !failed.isEmpty())
+                if (failed != null && !failed.isEmpty()) {
                     exceps = add(exceps, newObjectNotFoundException(failed));
+                }
             }
 
             // retrieve all non-failed instances
             for (StateManagerImpl stateManager : sms) {
                 sm = stateManager;
-                if (failed != null && failed.contains(sm.getId()))
+                if (failed != null && failed.contains(sm.getId())) {
                     continue;
+                }
 
-                int mode = (dfgOnly) ? StateManagerImpl.LOAD_FGS
-                        : StateManagerImpl.LOAD_ALL;
+                int mode = (dfgOnly) ? StateManagerImpl.LOAD_FGS : StateManagerImpl.LOAD_ALL;
                 try {
                     sm.beforeRead(-1);
                     sm.load(_fc, mode, null, null, false);
-                }
-                catch (OpenJPAException ke) {
+                } catch (OpenJPAException ke) {
                     exceps = add(exceps, ke);
                 }
             }
@@ -3582,8 +3686,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void retrieve(Object obj, boolean dfgOnly, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
@@ -3591,22 +3696,22 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             assertNontransactionalRead();
 
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_RETRIEVE, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_RETRIEVE, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
+            }
 
             if (sm != null) {
-                if (sm.isDetached())
+                if (sm.isDetached()) {
                     throw newDetachedException(obj, "retrieve");
+                }
                 if (sm.isPersistent()) {
-                    int mode = (dfgOnly) ? StateManagerImpl.LOAD_FGS
-                        : StateManagerImpl.LOAD_ALL;
+                    int mode = (dfgOnly) ? StateManagerImpl.LOAD_FGS : StateManagerImpl.LOAD_ALL;
                     sm.beforeRead(-1);
                     sm.load(_fc, mode, null, null, false);
                 }
-            } else if (assertPersistenceCapable(obj).pcIsDetached()
-                == Boolean.TRUE)
+            } else if (assertPersistenceCapable(obj).pcIsDetached() == Boolean.TRUE) {
                 throw newDetachedException(obj, "retrieve");
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
@@ -3625,11 +3730,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             StateManagerImpl sm;
             for (StateManagerImpl stateManager : c) {
                 sm = stateManager;
-                if (sm.isPersistent() && !sm.isDirty())
+                if (sm.isPersistent() && !sm.isDirty()) {
                     evict(sm.getManagedInstance(), call);
+                }
             }
-        }
-        finally {
+        } finally {
             endOperation();
         }
     }
@@ -3639,7 +3744,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         List<Exception> exceps = null;
         beginOperation(false);
         try {
-            for (Iterator<?> itr = objs.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = objs.iterator(); itr.hasNext(); ) {
                 try {
                     evict(itr.next(), call);
                 } catch (UserException ue) {
@@ -3654,8 +3759,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void evictAll(Extent extent, OpCallbacks call) {
-        if (extent == null)
+        if (extent == null) {
             return;
+        }
 
         beginOperation(false);
         try {
@@ -3669,8 +3775,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                     cls = sm.getMetaData().getDescribedType();
                     if (cls == extent.getElementType()
                             || (extent.hasSubclasses()
-                            && extent.getElementType().isAssignableFrom(cls)))
+                                    && extent.getElementType().isAssignableFrom(cls))) {
                         evict(sm.getManagedInstance(), call);
+                    }
                 }
             }
         } finally {
@@ -3680,26 +3787,28 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void evict(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(false);
         try {
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_EVICT, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_EVICT, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
-            if (sm == null)
+            }
+            if (sm == null) {
                 return;
+            }
 
             sm.evict();
             if (_evictDataCache && sm.getObjectId() != null) {
                 DataCache cache = _conf.getDataCacheManagerInstance().selectCache(sm);
-                if (cache != null)
+                if (cache != null) {
                     cache.remove(sm.getObjectId());
+                }
             }
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
             throw new GeneralException(re);
@@ -3710,10 +3819,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Object detach(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return null;
-        if (call == null)
+        }
+        if (call == null) {
             call = _call;
+        }
 
         beginOperation(true);
         try {
@@ -3729,12 +3840,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Object[] detachAll(Collection objs, OpCallbacks call) {
-        if (objs == null)
+        if (objs == null) {
             return null;
-        if (objs.isEmpty())
+        }
+        if (objs.isEmpty()) {
             return EMPTY_OBJECTS;
-        if (call == null)
+        }
+        if (call == null) {
             call = _call;
+        }
 
         beginOperation(true);
         try {
@@ -3759,8 +3873,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             // If a flush is desired (based on input parm), then check if the
             // "dirty" flag is set before calling flush().
-            if (flush && (_flags & FLAG_FLUSH_REQUIRED) != 0)
+            if (flush && (_flags & FLAG_FLUSH_REQUIRED) != 0) {
                 flush();
+            }
             detachAllInternal(call);
         } catch (OpenJPAException ke) {
             throw ke;
@@ -3772,35 +3887,35 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     }
 
     private void detachAllInternal(OpCallbacks call) {
-        if(_conf.getDetachStateInstance().getLiteAutoDetach()){
+        if (_conf.getDetachStateInstance().getLiteAutoDetach()) {
             detachAllInternalLite();
             return;
         }
         Collection<StateManagerImpl> states = getManagedStates();
         StateManagerImpl sm;
-        for (Iterator<StateManagerImpl> itr = states.iterator(); itr.hasNext();) {
+        for (Iterator<StateManagerImpl> itr = states.iterator(); itr.hasNext(); ) {
             sm = itr.next();
-            if (!sm.isPersistent())
+            if (!sm.isPersistent()) {
                 itr.remove();
-            else if (!sm.getMetaData().isDetachable()) {
+            } else if (!sm.getMetaData().isDetachable()) {
                 sm.release(true);
                 itr.remove();
             }
         }
-        if (states.isEmpty())
+        if (states.isEmpty()) {
             return;
+        }
 
-        if (call == null)
+        if (call == null) {
             call = _call;
+        }
         // Make sure ALL entities are detached, even new ones that are loaded
         // during the detach processing
         boolean origCascade = _compat.getCascadeWithDetach();
         _compat.setCascadeWithDetach(true);
         try {
-            new DetachManager(this, true, call)
-                .detachAll(new ManagedObjectCollection(states));
-        }
-        finally {
+            new DetachManager(this, true, call).detachAll(new ManagedObjectCollection(states));
+        } finally {
             _compat.setCascadeWithDetach(origCascade);
         }
     }
@@ -3827,10 +3942,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
         _dmLite.detachAll(states);
     }
+
     @Override
     public Object attach(Object obj, boolean copyNew, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return null;
+        }
 
         beginOperation(true);
         try {
@@ -3846,19 +3963,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             } catch (RuntimeException re) {
                 throw new GeneralException(re);
             }
-        }
-        finally {
+        } finally {
             endOperation();
         }
     }
 
     @Override
-    public Object[] attachAll(Collection objs, boolean copyNew,
-        OpCallbacks call) {
-        if (objs == null)
+    public Object[] attachAll(Collection objs, boolean copyNew, OpCallbacks call) {
+        if (objs == null) {
             return null;
-        if (objs.isEmpty())
+        }
+        if (objs.isEmpty()) {
             return EMPTY_OBJECTS;
+        }
 
         beginOperation(true);
         try {
@@ -3874,8 +3991,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             } catch (RuntimeException re) {
                 throw new GeneralException(re);
             }
-        }
-        finally {
+        } finally {
             endOperation();
         }
     }
@@ -3885,7 +4001,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         beginOperation(true);
         try {
             List<Exception> exceps = null;
-            for (Iterator<?> itr = objs.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = objs.iterator(); itr.hasNext(); ) {
                 try {
                     nontransactional(itr.next(), call);
                 } catch (UserException ue) {
@@ -3900,17 +4016,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void nontransactional(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_NONTRANSACTIONAL, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_NONTRANSACTIONAL, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
-            if (sm != null)
+            }
+            if (sm != null) {
                 sm.nontransactional();
+            }
         } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
@@ -3924,10 +4042,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Make the given instances transactional.
      */
     @Override
-    public void transactionalAll(Collection objs, boolean updateVersion,
-        OpCallbacks call) {
-        if (objs.isEmpty())
+    public void transactionalAll(Collection objs, boolean updateVersion, OpCallbacks call) {
+        if (objs.isEmpty()) {
             return;
+        }
         if (objs.size() == 1) {
             transactional(objs.iterator().next(), updateVersion, call);
             return;
@@ -3945,40 +4063,39 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             List<Exception> exceps = null;
             for (Object o : objs) {
                 obj = o;
-                if (obj == null)
+                if (obj == null) {
                     continue;
+                }
 
                 try {
                     sm = getStateManagerImpl(obj, true);
-                    if ((processArgument(OpCallbacks.OP_TRANSACTIONAL, obj, sm,
-                            call) & OpCallbacks.ACT_RUN) == 0)
+                    if ((processArgument(OpCallbacks.OP_TRANSACTIONAL, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                         continue;
+                    }
 
                     if (sm == null) {
                         // manage transient instance
                         meta = _repo.getMetaData(obj.getClass(), _loader, true);
 
-                        sm = newStateManagerImpl
-                                (StateManagerId.newInstance(this), meta);
-                        sm.initialize(assertPersistenceCapable(obj),
-                                PCState.TCLEAN);
-                    }
-                    else if (sm.isPersistent()) {
+                        sm = newStateManagerImpl(StateManagerId.newInstance(this), meta);
+                        sm.initialize(assertPersistenceCapable(obj), PCState.TCLEAN);
+                    } else if (sm.isPersistent()) {
                         assertActiveTransaction();
                         sms.add(sm);
                         if (sm.getPCState() == PCState.HOLLOW) {
-                            if (load == null)
+                            if (load == null) {
                                 load = new ArrayList<>();
+                            }
                             load.add(sm);
                         }
 
                         sm.setCheckVersion(true);
-                        if (updateVersion)
+                        if (updateVersion) {
                             sm.setUpdateVersion(true);
+                        }
                         _flags |= FLAG_FLUSH_REQUIRED; // version check/up
                     }
-                }
-                catch (UserException ue) {
+                } catch (UserException ue) {
                     exceps = add(exceps, ue);
                 }
             }
@@ -3986,11 +4103,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // load all hollow instances
             Collection<Object> failed = null;
             if (load != null) {
-                failed = _store.loadAll(load, null, StoreManager.FORCE_LOAD_NONE,
-                    _fc, null);
-                if (failed != null && !failed.isEmpty())
-                    exceps = add(exceps,
-                        newObjectNotFoundException(failed));
+                failed = _store.loadAll(load, null, StoreManager.FORCE_LOAD_NONE, _fc, null);
+                if (failed != null && !failed.isEmpty()) {
+                    exceps = add(exceps, newObjectNotFoundException(failed));
+                }
             }
 
             transactionalStatesAll(sms, failed, exceps);
@@ -4007,36 +4123,35 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Make the given instances transactional.
      */
     @Override
-    public void transactional(Object obj, boolean updateVersion,
-        OpCallbacks call) {
-        if (obj == null)
+    public void transactional(Object obj, boolean updateVersion, OpCallbacks call) {
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_TRANSACTIONAL, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_TRANSACTIONAL, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
+            }
 
             if (sm != null && sm.isPersistent()) {
                 assertActiveTransaction();
                 sm.transactional();
                 sm.load(_fc, StateManagerImpl.LOAD_FGS, null, null, false);
                 sm.setCheckVersion(true);
-                if (updateVersion)
+                if (updateVersion) {
                     sm.setUpdateVersion(true);
+                }
                 _flags |= FLAG_FLUSH_REQUIRED; // version check/up
             } else if (sm == null) {
                 // manage transient instance
                 ClassMetaData meta = _repo.getMetaData(obj.getClass(), _loader, true);
                 Object id = StateManagerId.newInstance(this);
                 sm = newStateManagerImpl(id, meta);
-                sm.initialize(assertPersistenceCapable(obj),
-                    PCState.TCLEAN);
+                sm.initialize(assertPersistenceCapable(obj), PCState.TCLEAN);
             }
-        }
-        catch (OpenJPAException ke) {
+        } catch (OpenJPAException ke) {
             throw ke;
         } catch (RuntimeException re) {
             throw new GeneralException(re);
@@ -4048,20 +4163,19 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     /**
      * Transition the given state managers to transactional.
      */
-    private void transactionalStatesAll(Collection sms, Collection failed,
-        List<Exception> exceps) {
+    private void transactionalStatesAll(Collection sms, Collection failed, List<Exception> exceps) {
         // make instances transactional and make sure they are loaded
         StateManagerImpl sm;
         for (Object o : sms) {
             sm = (StateManagerImpl) o;
-            if (failed != null && failed.contains(sm.getId()))
+            if (failed != null && failed.contains(sm.getId())) {
                 continue;
+            }
 
             try {
                 sm.transactional();
                 sm.load(_fc, StateManagerImpl.LOAD_FGS, null, null, false);
-            }
-            catch (OpenJPAException ke) {
+            } catch (OpenJPAException ke) {
                 exceps = add(exceps, ke);
             }
         }
@@ -4077,13 +4191,13 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         return newExtent(type, subclasses, null);
     }
 
-    private Extent newExtent(Class type, boolean subclasses,
-        FetchConfiguration fetch) {
+    private Extent newExtent(Class type, boolean subclasses, FetchConfiguration fetch) {
         beginOperation(true);
         try {
             ExtentImpl extent = new ExtentImpl(this, type, subclasses, fetch);
-            if (_extents == null)
+            if (_extents == null) {
                 _extents = new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
+            }
             _extents.add(extent);
 
             return extent;
@@ -4097,8 +4211,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     }
 
     @Override
-    public Iterator extentIterator(Class type, boolean subclasses,
-        FetchConfiguration fetch, boolean ignoreChanges) {
+    public Iterator extentIterator(Class type, boolean subclasses, FetchConfiguration fetch, boolean ignoreChanges) {
         Extent extent = newExtent(type, subclasses, fetch);
         extent.setIgnoreChanges(ignoreChanges);
         return extent.iterator();
@@ -4114,30 +4227,34 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public Query newQuery(String lang, Object query) {
         // common mistakes
-        if (query instanceof Extent || query instanceof Class)
+        if (query instanceof Extent || query instanceof Class) {
             throw new UserException(_loc.get("bad-new-query"));
+        }
 
         beginOperation(false);
         try {
             StoreQuery sq = _store.newQuery(lang);
             if (sq == null) {
                 ExpressionParser ep = QueryLanguages.parserForLanguage(lang);
-                if (ep != null)
+                if (ep != null) {
                     sq = new ExpressionStoreQuery(ep);
-                else if (QueryLanguages.LANG_METHODQL.equals(lang))
+                } else if (QueryLanguages.LANG_METHODQL.equals(lang)) {
                     sq = new MethodStoreQuery();
-                else
+                } else {
                     throw new UnsupportedException(lang);
+                }
             }
 
             Query q = newQueryImpl(lang, sq);
             q.setIgnoreChanges(_ignoreChanges);
-            if (query != null)
+            if (query != null) {
                 q.setQuery(query);
+            }
 
             // track queries
-            if (_queries == null)
+            if (_queries == null) {
                 _queries = new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
+            }
             _queries.add(q);
             return q;
         } catch (OpenJPAException ke) {
@@ -4158,15 +4275,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Seq getIdentitySequence(ClassMetaData meta) {
-        if (meta == null)
+        if (meta == null) {
             return null;
+        }
         return getSequence(meta, null);
     }
 
     @Override
     public Seq getValueSequence(FieldMetaData fmd) {
-        if (fmd == null)
+        if (fmd == null) {
             return null;
+        }
         return getSequence(fmd.getDefiningMetaData(), fmd);
     }
 
@@ -4176,10 +4295,11 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private Seq getSequence(ClassMetaData meta, FieldMetaData fmd) {
         // get sequence strategy from metadata
         int strategy;
-        if (fmd == null)
+        if (fmd == null) {
             strategy = meta.getIdentityStrategy();
-        else
+        } else {
             strategy = fmd.getValueStrategy();
+        }
 
         // we can handle non-native strategies without the store manager
         switch (strategy) {
@@ -4192,9 +4312,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             case ValueStrategies.UUID_TYPE4_STRING:
                 return UUIDType4StringSeq.getInstance();
             case ValueStrategies.SEQUENCE:
-                SequenceMetaData smd = (fmd == null)
-                    ? meta.getIdentitySequenceMetaData()
-                    : fmd.getValueSequenceMetaData();
+                SequenceMetaData smd =
+                        (fmd == null) ? meta.getIdentitySequenceMetaData() : fmd.getValueSequenceMetaData();
                 return smd.getInstance(_loader);
             default:
                 // use store manager for native sequence
@@ -4229,8 +4348,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void lock(Object obj, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true); // have to sync or lock level always NONE
         try {
@@ -4242,19 +4362,21 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void lock(Object obj, int level, int timeout, OpCallbacks call) {
-        if (obj == null)
+        if (obj == null) {
             return;
+        }
 
         beginOperation(true);
         try {
             assertActiveTransaction();
 
             StateManagerImpl sm = getStateManagerImpl(obj, true);
-            if ((processArgument(OpCallbacks.OP_LOCK, obj, sm, call)
-                & OpCallbacks.ACT_RUN) == 0)
+            if ((processArgument(OpCallbacks.OP_LOCK, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                 return;
-            if (sm == null || !sm.isPersistent())
+            }
+            if (sm == null || !sm.isPersistent()) {
                 return;
+            }
 
             _lm.lock(sm, level, timeout, null);
             sm.readLocked(level, level); // use same level for future write
@@ -4269,23 +4391,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void lockAll(Collection objs, OpCallbacks call) {
-        if (objs.isEmpty())
+        if (objs.isEmpty()) {
             return;
+        }
 
         beginOperation(true); // have to sync or lock level always NONE
         try {
-            lockAll(objs, _fc.getWriteLockLevel(), _fc.getLockTimeout(),
-                call);
+            lockAll(objs, _fc.getWriteLockLevel(), _fc.getLockTimeout(), call);
         } finally {
             endOperation();
         }
     }
 
     @Override
-    public void lockAll(Collection objs, int level, int timeout,
-        OpCallbacks call) {
-        if (objs.isEmpty())
+    public void lockAll(Collection objs, int level, int timeout, OpCallbacks call) {
+        if (objs.isEmpty()) {
             return;
+        }
         if (objs.size() == 1) {
             lock(objs.iterator().next(), level, timeout, call);
             return;
@@ -4300,15 +4422,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             StateManagerImpl sm;
             for (Object o : objs) {
                 obj = o;
-                if (obj == null)
+                if (obj == null) {
                     continue;
+                }
 
                 sm = getStateManagerImpl(obj, true);
-                if ((processArgument(OpCallbacks.OP_LOCK, obj, sm, call)
-                        & OpCallbacks.ACT_RUN) == 0)
+                if ((processArgument(OpCallbacks.OP_LOCK, obj, sm, call) & OpCallbacks.ACT_RUN) == 0) {
                     continue;
-                if (sm != null && sm.isPersistent())
+                }
+                if (sm != null && sm.isPersistent()) {
                     sms.add(sm);
+                }
             }
 
             _lm.lockAll(sms, level, timeout, null);
@@ -4339,8 +4463,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // attempt to cancel, because otherwise the cancel might case the
             // transaction to complete before we have a chance to set the
             // rollback only flag
-            if ((_flags & FLAG_STORE_FLUSHING) != 0)
+            if ((_flags & FLAG_STORE_FLUSHING) != 0) {
                 setRollbackOnlyInternal(new UserException());
+            }
             return _store.cancelAll();
         } catch (OpenJPAException ke) {
             throw ke;
@@ -4352,9 +4477,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public Object getConnection() {
         assertOpen();
-        if (!_conf.supportedOptions().contains
-            (OpenJPAConfiguration.OPTION_DATASTORE_CONNECTION))
+        if (!_conf.supportedOptions().contains(OpenJPAConfiguration.OPTION_DATASTORE_CONNECTION)) {
             throw new UnsupportedException(_loc.get("conn-not-supported"));
+        }
 
         return _store.getClientConnection();
     }
@@ -4413,8 +4538,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public Collection getPendingTransactionalObjects() {
         beginOperation(false);
         try {
-            return new ManagedObjectCollection
-                (getPendingTransactionalStates());
+            return new ManagedObjectCollection(getPendingTransactionalStates());
         } finally {
             endOperation();
         }
@@ -4473,8 +4597,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     protected Collection getDirtyStates() {
         dirtyCheckWholeConverted();
-        if (!hasTransactionalObjects())
+        if (!hasTransactionalObjects()) {
             return Collections.EMPTY_SET;
+        }
 
         return _transCache.copyDirty();
     }
@@ -4503,8 +4628,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * check, since it runs the converters.
      */
     void dirtyCheckWholeConverted() {
-        if (_wholeConverted == null || _wholeConverted.isEmpty()
-            || (_flags & FLAG_ACTIVE) == 0) {
+        if (_wholeConverted == null || _wholeConverted.isEmpty() || (_flags & FLAG_ACTIVE) == 0) {
             return;
         }
 
@@ -4544,8 +4668,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * transactional upon the next transaction.
      */
     protected Collection getPendingTransactionalStates() {
-        if (_pending == null)
+        if (_pending == null) {
             return Collections.EMPTY_SET;
+        }
         return new LinkedHashSet<>(_pending);
     }
 
@@ -4566,7 +4691,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             switch (status) {
                 case STATUS_INIT:
                     // Only reset the flushed flag is this is a new instance.
-                    if (sm.isNew() && _compat.getResetFlushFlagForCascadePersist()) {// OPENJPA-2051
+                    if (sm.isNew() && _compat.getResetFlushFlagForCascadePersist()) { // OPENJPA-2051
                         _flags &= ~FLAG_FLUSHED;
                     }
                     _cache.add(sm);
@@ -4583,8 +4708,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 default:
                     throw new InternalException();
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
@@ -4599,13 +4723,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         if (sm.getMetaData().getWholeConvertedFields().length > 0) {
             addWholeConverted(sm);
         }
-        if (sm.isDirty())
+        if (sm.isDirty()) {
             return;
+        }
 
         lock();
         try {
-            if (!hasTransactionalObjects())
+            if (!hasTransactionalObjects()) {
                 _transCache = new TransactionalCache(_orderDirty);
+            }
             _transCache.addClean(sm);
         } finally {
             unlock();
@@ -4619,12 +4745,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     void removeFromTransaction(StateManagerImpl sm) {
         lock();
         try {
-            if (_transCache != null)
+            if (_transCache != null) {
                 // intentional direct access; we don't want to recompute
                 // dirtiness while removing instances from the transaction
                 _transCache.remove(sm);
-            if (_derefCache != null && !sm.isPersistent())
+            }
+            if (_derefCache != null && !sm.isPersistent()) {
                 _derefCache.remove(sm);
+            }
             if (_wholeConverted != null && !sm.isPersistent()) {
                 _wholeConverted.remove(sm);
             }
@@ -4639,12 +4767,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * and every time the object is modified by the user thereafter.
      */
     void setDirty(StateManagerImpl sm, boolean firstDirty) {
-        if (sm.isPersistent())
+        if (sm.isPersistent()) {
             _flags |= FLAG_FLUSH_REQUIRED;
+        }
 
         if (_savepoints != null && !_savepoints.isEmpty()) {
-            if (_savepointCache == null)
+            if (_savepointCache == null) {
                 _savepointCache = new HashSet<>();
+            }
             _savepointCache.add(sm);
         }
 
@@ -4652,22 +4782,26 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             lock();
             try {
                 // cache dirty instance
-                if (!hasTransactionalObjects())
+                if (!hasTransactionalObjects()) {
                     _transCache = new TransactionalCache(_orderDirty);
+                }
                 _transCache.addDirty(sm);
 
                 // also record that the class is dirty
                 if (sm.isNew()) {
-                    if (_persistedClss == null)
+                    if (_persistedClss == null) {
                         _persistedClss = new HashSet<>();
+                    }
                     _persistedClss.add(sm.getMetaData().getDescribedType());
                 } else if (sm.isDeleted()) {
-                    if (_deletedClss == null)
+                    if (_deletedClss == null) {
                         _deletedClss = new HashSet<>();
+                    }
                     _deletedClss.add(sm.getMetaData().getDescribedType());
                 } else {
-                    if (_updatedClss == null)
+                    if (_updatedClss == null) {
                         _updatedClss = new HashSet<>();
+                    }
                     _updatedClss.add(sm.getMetaData().getDescribedType());
                 }
 
@@ -4675,8 +4809,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 // add to changed set; we use this for detecting instances that
                 // enter the transaction during pre store
                 if ((_flags & FLAG_PRESTORING) != 0) {
-                    if (_transAdditions == null)
+                    if (_transAdditions == null) {
                         _transAdditions = new HashSet<>();
+                    }
                     _transAdditions.add(sm);
                 }
             } finally {
@@ -4693,8 +4828,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     void addToPendingTransaction(StateManagerImpl sm) {
         lock();
         try {
-            if (_pending == null)
+            if (_pending == null) {
                 _pending = new HashSet<>();
+            }
             _pending.add(sm);
         } finally {
             unlock();
@@ -4708,10 +4844,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     void removeFromPendingTransaction(StateManagerImpl sm) {
         lock();
         try {
-            if (_pending != null)
+            if (_pending != null) {
                 _pending.remove(sm);
-            if (_derefCache != null && !sm.isPersistent())
+            }
+            if (_derefCache != null && !sm.isPersistent()) {
                 _derefCache.remove(sm);
+            }
         } finally {
             unlock();
         }
@@ -4727,16 +4865,17 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // if we're in the middle of flush and introducing more derefs
             // via instance callbacks, add them to the special additions set
             if ((_flags & FLAG_DEREFDELETING) != 0) {
-                if (_derefAdditions == null)
+                if (_derefAdditions == null) {
                     _derefAdditions = new HashSet<>();
+                }
                 _derefAdditions.add(sm);
             } else {
-                if (_derefCache == null)
+                if (_derefCache == null) {
                     _derefCache = new HashSet<>();
+                }
                 _derefCache.add(sm);
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
@@ -4749,8 +4888,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         lock();
         try {
             boolean removed = false;
-            if (_derefAdditions != null)
+            if (_derefAdditions != null) {
                 removed = _derefAdditions.remove(sm);
+            }
             if (!removed && (_derefCache == null || !_derefCache.remove(sm))) {
                 // When a removed entity with orphanRemoval is re-persisted
                 // and cascade-persist reaches the orphaned dependent, the
@@ -4761,10 +4901,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 if (state != null && (state.isDeleted() || state.isNew())) {
                     return;
                 }
-                throw new InvalidStateException(_loc.get("not-derefed",
-                    Exceptions.toString(sm.getManagedInstance()))).
-                    setFailedObject(sm.getManagedInstance()).
-                    setFatal(true);
+                throw new InvalidStateException(_loc.get("not-derefed", Exceptions.toString(sm.getManagedInstance())))
+                        .setFailedObject(sm.getManagedInstance())
+                        .setFatal(true);
             }
         } finally {
             unlock();
@@ -4773,13 +4912,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void dirtyType(Class cls) {
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         beginOperation(false);
         try {
-            if (_updatedClss == null)
+            if (_updatedClss == null) {
                 _updatedClss = new HashSet<>();
+            }
             _updatedClss.add(cls);
         } finally {
             endOperation();
@@ -4788,22 +4929,25 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public Collection getPersistedTypes() {
-        if (_persistedClss == null || _persistedClss.isEmpty())
+        if (_persistedClss == null || _persistedClss.isEmpty()) {
             return Collections.EMPTY_SET;
+        }
         return Collections.unmodifiableCollection(_persistedClss);
     }
 
     @Override
     public Collection getUpdatedTypes() {
-        if (_updatedClss == null || _updatedClss.isEmpty())
+        if (_updatedClss == null || _updatedClss.isEmpty()) {
             return Collections.EMPTY_SET;
+        }
         return Collections.unmodifiableCollection(_updatedClss);
     }
 
     @Override
     public Collection getDeletedTypes() {
-        if (_deletedClss == null || _deletedClss.isEmpty())
+        if (_deletedClss == null || _deletedClss.isEmpty()) {
             return Collections.EMPTY_SET;
+        }
         return Collections.unmodifiableCollection(_deletedClss);
     }
 
@@ -4828,8 +4972,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // only close if not active; if active trans (managed or local)
             // wait for completion per JPA spec section 3.3.2
             _flags |= FLAG_CLOSE_INVOKED;
-            if ((_flags & FLAG_ACTIVE) == 0)
+            if ((_flags & FLAG_ACTIVE) == 0) {
                 free();
+            }
         } finally {
             endOperation();
         }
@@ -4864,15 +5009,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
         OpenJPASavepoint save;
         while (_savepoints != null && !_savepoints.isEmpty()) {
-            save =
-                (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
+            save = (OpenJPASavepoint) _savepoints.remove(_savepoints.size() - 1);
             save.release(false);
         }
         _savepoints = null;
         _savepointCache = null;
 
         if (_queries != null) {
-            for (Iterator<?> itr = _queries.iterator(); itr.hasNext();) {
+            for (Iterator<?> itr = _queries.iterator(); itr.hasNext(); ) {
                 try {
                     ((Query) itr.next()).closeResources();
                 } catch (RuntimeException re) {
@@ -4887,14 +5031,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
                 e = (Extent) extent;
                 try {
                     e.closeAll();
-                }
-                catch (RuntimeException re) {
+                } catch (RuntimeException re) {
                 }
             }
             _extents = null;
         }
 
-        try { releaseConnection(); } catch (RuntimeException re) {}
+        try {
+            releaseConnection();
+        } catch (RuntimeException re) {
+        }
 
         _lm.close();
         _store.close();
@@ -4903,13 +5049,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
         _flags = 0;
         _closed = true;
-        if (_log.isTraceEnabled())
+        if (_log.isTraceEnabled()) {
             _closedException = new IllegalStateException();
+        }
 
         _factory.releaseBroker(this);
 
-        if (err != null)
+        if (err != null) {
             throw err;
+        }
     }
 
     ///////////////////
@@ -4918,14 +5066,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void lock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.lock();
+        }
     }
 
     @Override
     public void unlock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.unlock();
+        }
     }
 
     ////////////////////
@@ -4936,9 +5086,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public Object newInstance(Class cls) {
         assertOpen();
 
-        if (!cls.isInterface() && Modifier.isAbstract(cls.getModifiers()))
-            throw new UnsupportedOperationException(_loc.get
-                ("new-abstract", cls).getMessage());
+        if (!cls.isInterface() && Modifier.isAbstract(cls.getModifiers())) {
+            throw new UnsupportedOperationException(
+                    _loc.get("new-abstract", cls).getMessage());
+        }
 
         // 1.5 doesn't initialize classes without a true Class.forName
         if (!PCRegistry.isRegistered(cls)) {
@@ -4948,15 +5099,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             }
         }
 
-        if (_repo.getMetaData(cls, getClassLoader(), false) == null)
+        if (_repo.getMetaData(cls, getClassLoader(), false) == null) {
             throw new IllegalArgumentException(
-                _loc.get("no-interface-metadata", cls.getName()).getMessage());
+                    _loc.get("no-interface-metadata", cls.getName()).getMessage());
+        }
 
         try {
             return PCRegistry.newInstance(cls, null, false);
         } catch (IllegalStateException ise) {
-            IllegalArgumentException iae =
-                new IllegalArgumentException(ise.getMessage());
+            IllegalArgumentException iae = new IllegalArgumentException(ise.getMessage());
             iae.setStackTrace(ise.getStackTrace());
             throw iae;
         }
@@ -4982,20 +5133,23 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public int getLockLevel(Object o) {
         assertOpen();
-        if (o == null)
+        if (o == null) {
             return LockLevels.LOCK_NONE;
+        }
 
         OpenJPAStateManager sm = getStateManager(o);
-        if (sm == null)
+        if (sm == null) {
             return LockLevels.LOCK_NONE;
+        }
         return getLockManager().getLockLevel(sm);
     }
 
     @Override
     public Object getVersion(Object obj) {
         assertOpen();
-        if (ImplHelper.isManageable(obj))
+        if (ImplHelper.isManageable(obj)) {
             return (ImplHelper.toPersistenceCapable(obj, _conf)).pcGetVersion();
+        }
         return null;
     }
 
@@ -5012,36 +5166,39 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public boolean isTransactional(Object obj) {
         assertOpen();
-        if (ImplHelper.isManageable(obj))
-            return (ImplHelper.toPersistenceCapable(obj, _conf))
-                .pcIsTransactional();
+        if (ImplHelper.isManageable(obj)) {
+            return (ImplHelper.toPersistenceCapable(obj, _conf)).pcIsTransactional();
+        }
         return false;
     }
 
     @Override
     public boolean isPersistent(Object obj) {
         assertOpen();
-        if (ImplHelper.isManageable(obj))
-            return (ImplHelper.toPersistenceCapable(obj, _conf)).
-                    pcIsPersistent();
+        if (ImplHelper.isManageable(obj)) {
+            return (ImplHelper.toPersistenceCapable(obj, _conf)).pcIsPersistent();
+        }
         return false;
     }
 
     @Override
     public boolean isNew(Object obj) {
         assertOpen();
-        if (ImplHelper.isManageable(obj))
+        if (ImplHelper.isManageable(obj)) {
             return (ImplHelper.toPersistenceCapable(obj, _conf)).pcIsNew();
+        }
         return false;
     }
 
     @Override
     public boolean isDeleted(Object obj) {
         assertOpen();
-        if (ImplHelper.isManageable(obj))
+        if (ImplHelper.isManageable(obj)) {
             return (ImplHelper.toPersistenceCapable(obj, _conf)).pcIsDeleted();
+        }
         return false;
     }
+
     @Override
     public boolean isDetached(Object obj) {
         return isDetached(obj, true);
@@ -5056,30 +5213,35 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * @return - True if the provided obj is detached, false otherwise.
      */
     public boolean isDetached(Object obj, boolean find) {
-        if (!(ImplHelper.isManageable(obj)))
+        if (!(ImplHelper.isManageable(obj))) {
             return false;
+        }
 
         PersistenceCapable pc = ImplHelper.toPersistenceCapable(obj, _conf);
-        if (pc.pcGetStateManager() instanceof DetachedStateManager)
+        if (pc.pcGetStateManager() instanceof DetachedStateManager) {
             return true;
+        }
         Boolean detached = pc.pcIsDetached();
-        if (detached != null)
+        if (detached != null) {
             return detached;
+        }
 
-        if(!find){
+        if (!find) {
             return false;
         }
         // last resort: instance is detached if it has a store record
         ClassMetaData meta = _repo.getMetaData(ImplHelper.getManagedInstance(pc).getClass(), _loader, true);
         Object oid = ApplicationIds.create(pc, meta);
-        if (oid == null)
+        if (oid == null) {
             return false;
+        }
 
         // an instance whose identity was never assigned cannot have a store
         // record, so do not go to the datastore for it
         if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION
-            && !isIdentityAssigned(ImplHelper.getManagedInstance(pc), meta))
+                && !isIdentityAssigned(ImplHelper.getManagedInstance(pc), meta)) {
             return false;
+        }
 
         return find(oid, null, EXCLUDE_ALL, null, 0) != null;
     }
@@ -5092,16 +5254,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     private boolean isIdentityAssigned(Object instance, ClassMetaData meta) {
         FieldMetaData[] pkFields = meta.getPrimaryKeyFields();
-        if (pkFields.length == 0)
+        if (pkFields.length == 0) {
             return false;
+        }
 
         // a non-default version is evidence that the instance was read from
         // the store, so leave the primary key values out of it
         FieldMetaData version = meta.getVersionField();
         if (version != null) {
             Object val = getMemberValue(instance, version);
-            if (val != null && !isDefaultValue(val))
+            if (val != null && !isDefaultValue(val)) {
                 return true;
+            }
         }
         return isAssigned(instance, pkFields);
     }
@@ -5113,24 +5277,27 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private static boolean isAssigned(Object instance, FieldMetaData[] fmds) {
         for (FieldMetaData fmd : fmds) {
             Member member = fmd.getBackingMember();
-            if (!(member instanceof Field) && !(member instanceof Method))
+            if (!(member instanceof Field) && !(member instanceof Method)) {
                 continue; // value not readable; let the lookup decide
+            }
             Object val = getMemberValue(instance, fmd);
-            if (val == null)
+            if (val == null) {
                 return false;
+            }
             if (fmd.getDeclaredTypeCode() == JavaTypes.OID) {
                 ClassMetaData embed = fmd.getEmbeddedMetaData();
-                if (embed != null && !isAssigned(val, embed.getFields()))
+                if (embed != null && !isAssigned(val, embed.getFields())) {
                     return false;
+                }
                 continue;
             }
             // a generated value that still holds the default value of its
             // type was never assigned; OpenJPA itself reads the default value
             // of a generated primary key field as "no identity yet" when it
             // decides to generate one
-            if (fmd.getValueStrategy() != ValueStrategies.NONE
-                && isDefaultValue(val))
+            if (fmd.getValueStrategy() != ValueStrategies.NONE && isDefaultValue(val)) {
                 return false;
+            }
         }
         return true;
     }
@@ -5141,10 +5308,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     private static Object getMemberValue(Object instance, FieldMetaData fmd) {
         Member member = fmd.getBackingMember();
-        if (member instanceof Field field)
+        if (member instanceof Field field) {
             return Reflection.get(instance, field);
-        if (member instanceof Method method)
+        }
+        if (member instanceof Method method) {
             return Reflection.get(instance, method);
+        }
         return null;
     }
 
@@ -5152,12 +5321,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Return whether the given value is the default value of its type.
      */
     private static boolean isDefaultValue(Object val) {
-        if (val instanceof Number num)
+        if (val instanceof Number num) {
             return num.doubleValue() == 0;
-        if (val instanceof Character chr)
+        }
+        if (val instanceof Character chr) {
             return chr == 0;
-        if (val instanceof String str)
+        }
+        if (val instanceof String str) {
             return str.isEmpty();
+        }
         return false;
     }
 
@@ -5173,16 +5345,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * @param assertThisContext if true, thow an exception if the given
      * object is managed by another broker
      */
-    protected StateManagerImpl getStateManagerImpl(Object obj,
-        boolean assertThisContext) {
+    protected StateManagerImpl getStateManagerImpl(Object obj, boolean assertThisContext) {
         if (ImplHelper.isManageable(obj)) {
             PersistenceCapable pc = ImplHelper.toPersistenceCapable(obj, _conf);
-            BrokerImpl pcBroker = (BrokerImpl)pc.pcGetGenericContext();
-            if (pcBroker == this || isFromWriteBehindCallback())
+            BrokerImpl pcBroker = (BrokerImpl) pc.pcGetGenericContext();
+            if (pcBroker == this || isFromWriteBehindCallback()) {
                 return (StateManagerImpl) pc.pcGetStateManager();
-            if (assertThisContext && pcBroker != null)
-                throw new UserException(_loc.get("not-managed",
-                    Exceptions.toString(obj))).setFailedObject(obj);
+            }
+            if (assertThisContext && pcBroker != null) {
+                throw new UserException(_loc.get("not-managed", Exceptions.toString(obj))).setFailedObject(obj);
+            }
         }
         return null;
     }
@@ -5195,8 +5367,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * multiple new objects match the given oid, it is
      * undefined which will be returned
      */
-    protected StateManagerImpl getStateManagerImplById(Object oid,
-        boolean allowNew) {
+    protected StateManagerImpl getStateManagerImplById(Object oid, boolean allowNew) {
         return _cache.getById(oid, allowNew);
     }
 
@@ -5205,26 +5376,29 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * If the instance is not manageable throw the proper exception.
      */
     protected PersistenceCapable assertPersistenceCapable(Object obj) {
-        if (obj == null)
+        if (obj == null) {
             return null;
-        if (ImplHelper.isManageable(obj))
+        }
+        if (ImplHelper.isManageable(obj)) {
             return ImplHelper.toPersistenceCapable(obj, _conf);
+        }
 
         // check for different instances of the PersistenceCapable interface
         // and throw a better error that mentions the class loaders
         Class<?>[] intfs = obj.getClass().getInterfaces();
         for (int i = 0; intfs != null && i < intfs.length; i++) {
             if (intfs[i].getName().equals(PersistenceCapable.class.getName())) {
-            	throw new UserException(_loc.get("pc-loader-different",
-            		Exceptions.toString(obj),
-            		PersistenceCapable.class.getClassLoader(),
-            		intfs[i].getClassLoader())).setFailedObject(obj);
+                throw new UserException(_loc.get(
+                                "pc-loader-different",
+                                Exceptions.toString(obj),
+                                PersistenceCapable.class.getClassLoader(),
+                                intfs[i].getClassLoader()))
+                        .setFailedObject(obj);
             }
         }
 
         // not enhanced
-        throw new UserException(_loc.get("pc-cast",
-            Exceptions.toString(obj))).setFailedObject(obj);
+        throw new UserException(_loc.get("pc-cast", Exceptions.toString(obj))).setFailedObject(obj);
     }
 
     /////////
@@ -5237,12 +5411,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public void assertOpen() {
         if (_closed) {
-            if (_closedException == null)  // TRACE not enabled
-                throw new InvalidStateException(_loc.get("closed-notrace"))
-                        .setFatal(true);
-            else {
-                OpenJPAException e = new InvalidStateException(
-                    _loc.get("closed"), _closedException).setFatal(true);
+            if (_closedException == null) { // TRACE not enabled
+                throw new InvalidStateException(_loc.get("closed-notrace")).setFatal(true);
+            } else {
+                OpenJPAException e = new InvalidStateException(_loc.get("closed"), _closedException).setFatal(true);
                 e.setCause(_closedException);
                 throw e;
             }
@@ -5251,8 +5423,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
     @Override
     public void assertActiveTransaction() {
-        if ((_flags & FLAG_ACTIVE) == 0)
+        if ((_flags & FLAG_ACTIVE) == 0) {
             throw new NoTransactionException(_loc.get("not-active"));
+        }
     }
 
     /**
@@ -5260,33 +5433,35 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * no transaction is active.
      */
     private void assertTransactionOperation() {
-        if ((_flags & FLAG_ACTIVE) == 0)
+        if ((_flags & FLAG_ACTIVE) == 0) {
             throw new InvalidStateException(_loc.get("not-active"));
+        }
     }
 
     @Override
     public void assertNontransactionalRead() {
-        if ((_flags & FLAG_ACTIVE) == 0 && !_nontransRead)
+        if ((_flags & FLAG_ACTIVE) == 0 && !_nontransRead) {
             throw new InvalidStateException(_loc.get("non-trans-read"));
+        }
     }
 
     @Override
     public void assertWriteOperation() {
-        if ((_flags & FLAG_ACTIVE) == 0 && (!_nontransWrite
-            || (_autoDetach & DETACH_NONTXREAD) != 0))
+        if ((_flags & FLAG_ACTIVE) == 0 && (!_nontransWrite || (_autoDetach & DETACH_NONTXREAD) != 0)) {
             throw new NoTransactionException(_loc.get("write-operation"));
+        }
     }
 
     /**
      * Return an object not found exception containing nested exceptions
      * for all of the given failed objects.
      */
-    private static ObjectNotFoundException newObjectNotFoundException
-        (Collection failed) {
+    private static ObjectNotFoundException newObjectNotFoundException(Collection failed) {
         Throwable[] t = new Throwable[failed.size()];
         int idx = 0;
-        for (Iterator<?> itr = failed.iterator(); itr.hasNext(); idx++)
+        for (Iterator<?> itr = failed.iterator(); itr.hasNext(); idx++) {
             t[idx] = new ObjectNotFoundException(itr.next());
+        }
         return new ObjectNotFoundException(failed, t);
     }
 
@@ -5309,15 +5484,15 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         lock();
         try {
             if (isActive()) {
-                if (!getOptimistic())
-                    throw new InvalidStateException(
-                        _loc.get("cant-serialize-pessimistic-broker"));
-                if (hasFlushed())
-                    throw new InvalidStateException(
-                        _loc.get("cant-serialize-flushed-broker"));
-                if (hasConnection())
-                    throw new InvalidStateException(
-                        _loc.get("cant-serialize-connected-broker"));
+                if (!getOptimistic()) {
+                    throw new InvalidStateException(_loc.get("cant-serialize-pessimistic-broker"));
+                }
+                if (hasFlushed()) {
+                    throw new InvalidStateException(_loc.get("cant-serialize-flushed-broker"));
+                }
+                if (hasConnection()) {
+                    throw new InvalidStateException(_loc.get("cant-serialize-connected-broker"));
+                }
             }
 
             try {
@@ -5332,11 +5507,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         }
     }
 
-    private void readObject(ObjectInputStream in)
-        throws ClassNotFoundException, IOException {
+    private void readObject(ObjectInputStream in) throws ClassNotFoundException, IOException {
         Object factoryKey = in.readObject();
-        AbstractBrokerFactory factory =
-            AbstractBrokerFactory.getPooledFactoryForKey(factoryKey);
+        AbstractBrokerFactory factory = AbstractBrokerFactory.getPooledFactoryForKey(factoryKey);
 
         // this needs to happen before defaultReadObject so that it's
         // available for calls to broker.getConfiguration() during
@@ -5354,8 +5527,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         _operatingDirty = true;
         initializeOperatingSet();
 
-        if (isActive() && _runtime instanceof LocalManagedRuntime)
+        if (isActive() && _runtime instanceof LocalManagedRuntime) {
             ((LocalManagedRuntime) _runtime).begin();
+        }
     }
 
     /**
@@ -5376,10 +5550,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     /**
      * Transactional cache that holds soft refs to clean instances.
      */
-    static class TransactionalCache
-        implements Set, Serializable {
+    static class TransactionalCache implements Set, Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         private final boolean _orderDirty;
         private Set<StateManagerImpl> _dirty = null;
@@ -5402,14 +5574,16 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             // manually copy each object; doesn't matter this way if size too
             // big by some
             Set copy = new LinkedHashSet(size());
-            if (_dirty != null)
+            if (_dirty != null) {
                 for (StateManagerImpl stateManager : _dirty) {
                     copy.add(stateManager);
                 }
-            if (_clean != null)
+            }
+            if (_clean != null) {
                 for (StateManagerImpl stateManager : _clean) {
                     copy.add(stateManager);
                 }
+            }
             return copy;
         }
 
@@ -5417,8 +5591,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
          * Return a copy of all dirty state managers.
          */
         public Collection copyDirty() {
-            if (_dirty == null || _dirty.isEmpty())
+            if (_dirty == null || _dirty.isEmpty()) {
                 return Collections.EMPTY_SET;
+            }
             return new LinkedHashSet<>(_dirty);
         }
 
@@ -5426,21 +5601,24 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
          * Transfer the given instance from the dirty cache to the clean cache.
          */
         public void flushed(StateManagerImpl sm) {
-            if (sm.isDirty() && _dirty != null && _dirty.remove(sm))
+            if (sm.isDirty() && _dirty != null && _dirty.remove(sm)) {
                 addCleanInternal(sm);
+            }
         }
 
         /**
          * Add the given instance to the clean cache.
          */
         public void addClean(StateManagerImpl sm) {
-            if (addCleanInternal(sm) && _dirty != null)
+            if (addCleanInternal(sm) && _dirty != null) {
                 _dirty.remove(sm);
+            }
         }
 
         private boolean addCleanInternal(StateManagerImpl sm) {
-            if (_clean == null)
+            if (_clean == null) {
                 _clean = new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.SOFT);
+            }
             return _clean.add(sm);
         }
 
@@ -5449,21 +5627,22 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
          */
         public void addDirty(StateManagerImpl sm) {
             if (_dirty == null) {
-                if (_orderDirty)
+                if (_orderDirty) {
                     _dirty = MapBackedSet.mapBackedSet(new LinkedMap());
-                else
+                } else {
                     _dirty = new HashSet<>();
+                }
             }
-            if (_dirty.add(sm))
+            if (_dirty.add(sm)) {
                 removeCleanInternal(sm);
+            }
         }
 
         /**
          * Remove the given instance from the cache.
          */
         public boolean remove(StateManagerImpl sm) {
-            return removeCleanInternal(sm)
-                || (_dirty != null && _dirty.remove(sm));
+            return removeCleanInternal(sm) || (_dirty != null && _dirty.remove(sm));
         }
 
         private boolean removeCleanInternal(StateManagerImpl sm) {
@@ -5473,48 +5652,54 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         @Override
         public Iterator iterator() {
             IteratorChain chain = new IteratorChain();
-            if (_dirty != null && !_dirty.isEmpty())
+            if (_dirty != null && !_dirty.isEmpty()) {
                 chain.addIterator(_dirty.iterator());
-            if (_clean != null && !_clean.isEmpty())
+            }
+            if (_clean != null && !_clean.isEmpty()) {
                 chain.addIterator(_clean.iterator());
+            }
             return chain;
         }
 
         @Override
         public boolean contains(Object obj) {
-            return (_dirty != null && _dirty.contains(obj))
-                || (_clean != null && _clean.contains(obj));
+            return (_dirty != null && _dirty.contains(obj)) || (_clean != null && _clean.contains(obj));
         }
 
         @Override
         public boolean containsAll(Collection coll) {
-            for (Object o : coll)
-                if (!contains(o))
+            for (Object o : coll) {
+                if (!contains(o)) {
                     return false;
+                }
+            }
             return true;
         }
 
         @Override
         public void clear() {
-            if (_dirty != null)
+            if (_dirty != null) {
                 _dirty = null;
-            if (_clean != null)
+            }
+            if (_clean != null) {
                 _clean = null;
+            }
         }
 
         @Override
         public boolean isEmpty() {
-            return (_dirty == null || _dirty.isEmpty())
-                && (_clean == null || _clean.isEmpty());
+            return (_dirty == null || _dirty.isEmpty()) && (_clean == null || _clean.isEmpty());
         }
 
         @Override
         public int size() {
             int size = 0;
-            if (_dirty != null)
+            if (_dirty != null) {
                 size += _dirty.size();
-            if (_clean != null)
+            }
+            if (_clean != null) {
                 size += _clean.size();
+            }
             return size;
         }
 
@@ -5558,10 +5743,8 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Unique id for state managers of new datastore instances without assigned
      * object ids.
      */
-    public static class StateManagerId
-        implements Serializable {
+    public static class StateManagerId implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
 
         public static final String STRING_PREFIX = "openjpasm:";
@@ -5589,10 +5772,12 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
-            if ((other == null) || (other.getClass() != this.getClass()))
+            }
+            if ((other == null) || (other.getClass() != this.getClass())) {
                 return false;
+            }
 
             StateManagerId sid = (StateManagerId) other;
             return _bhash == sid._bhash && _id == sid._id;
@@ -5613,8 +5798,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Collection type that holds state managers but whose interface deals
      * with the corresponding managed objects.
      */
-    private static class ManagedObjectCollection
-        extends AbstractCollection {
+    private static class ManagedObjectCollection extends AbstractCollection {
 
         private final Collection _states;
 
@@ -5643,8 +5827,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
 
                 @Override
                 public Object next() {
-                    return ((OpenJPAStateManager) _itr.next()).
-                        getManagedInstance();
+                    return ((OpenJPAStateManager) _itr.next()).getManagedInstance();
                 }
 
                 @Override
@@ -5659,8 +5842,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      * Assign the object id to the cache. Exception will be
      * thrown if the id already exists in the cache.
      */
-    protected void assignObjectId(Object cache, Object id,
-        StateManagerImpl sm) {
+    protected void assignObjectId(Object cache, Object id, StateManagerImpl sm) {
         ((ManagedCache) cache).assignObjectId(id, sm);
     }
 
@@ -5673,17 +5855,18 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             return;
         }
         StateManagerImpl other = getStateManagerImplById(id, false);
-        if (other != null && !other.isDeleted() && !other.isNew())
-            throw new ObjectExistsException(_loc.get("cache-exists",
-                obj.getClass().getName(), id)).setFailedObject(obj);
+        if (other != null && !other.isDeleted() && !other.isNew()) {
+            throw new ObjectExistsException(
+                            _loc.get("cache-exists", obj.getClass().getName(), id))
+                    .setFailedObject(obj);
+        }
     }
 
     @Override
     public boolean getCachePreparedQuery() {
         lock();
         try {
-            return _cachePreparedQuery
-               && _conf.getQuerySQLCacheInstance() != null;
+            return _cachePreparedQuery && _conf.getQuerySQLCacheInstance() != null;
         } finally {
             unlock();
         }
@@ -5702,8 +5885,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public boolean getCacheFinderQuery() {
         lock();
         try {
-            return _cacheFinderQuery
-               && _conf.getFinderCacheInstance() != null;
+            return _cacheFinderQuery && _conf.getFinderCacheInstance() != null;
         } finally {
             unlock();
         }
@@ -5761,10 +5943,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     @Override
     public Object getConnectionFactory() {
-        if(StringUtil.isNotBlank(_connectionFactoryName)) {
-            return Configurations.lookup(_connectionFactoryName, "openjpa.ConnectionFactory", _log );
-        }
-        else {
+        if (StringUtil.isNotBlank(_connectionFactoryName)) {
+            return Configurations.lookup(_connectionFactoryName, "openjpa.ConnectionFactory", _log);
+        } else {
             return null;
         }
     }
@@ -5776,10 +5957,9 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
      */
     @Override
     public Object getConnectionFactory2() {
-        if(StringUtil.isNotBlank(_connectionFactory2Name)) {
-            return  Configurations.lookup(_connectionFactory2Name, "openjpa.ConnectionFactory2", _log);
-        }
-        else {
+        if (StringUtil.isNotBlank(_connectionFactory2Name)) {
+            return Configurations.lookup(_connectionFactory2Name, "openjpa.ConnectionFactory2", _log);
+        } else {
             return null;
         }
     }
@@ -5787,14 +5967,14 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     @Override
     public boolean isCached(List<Object> oids) {
         BitSet loaded = new BitSet(oids.size());
-        //check L1 cache first
+        // check L1 cache first
         for (int i = 0; i < oids.size(); i++) {
             Object oid = oids.get(i);
             if (_cache.getById(oid, false) != null) {
                 loaded.set(i);
             }
         }
-        if(loaded.cardinality()==oids.size()){
+        if (loaded.cardinality() == oids.size()) {
             return true;
         }
         return _store.isCached(oids, loaded);
@@ -5814,41 +5994,40 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         return ((_flags & FLAG_FLUSHING) != 0);
     }
 
-     @Override
+    @Override
     public boolean getPostLoadOnMerge() {
-         return _postLoadOnMerge;
-     }
+        return _postLoadOnMerge;
+    }
 
-     @Override
+    @Override
     public void setPostLoadOnMerge(boolean allow) {
-         _postLoadOnMerge = allow;
-     }
+        _postLoadOnMerge = allow;
+    }
 
     /**
      * Asserts consistencey of given automatic detachment option value.
      */
     private void assertAutoDetachValue(int value) {
-       if (((value & AutoDetach.DETACH_NONE) != 0) && (value != AutoDetach.DETACH_NONE)) {
-               throw new UserException(_loc.get("detach-none-exclusive", toAutoDetachString(value)));
-       }
+        if (((value & AutoDetach.DETACH_NONE) != 0) && (value != AutoDetach.DETACH_NONE)) {
+            throw new UserException(_loc.get("detach-none-exclusive", toAutoDetachString(value)));
+        }
     }
 
     /**
      * Generates a user-readable String from the given integral value of AutoDetach options.
      */
     private String toAutoDetachString(int value) {
-       List<String> result = new ArrayList<>();
-       for (int i = 0; i < AutoDetach.values.length; i++) {
-               if ((value & AutoDetach.values[i]) != 0) {
-                       result.add(AutoDetach.names[i]);
-               }
-       }
-       return Arrays.toString(result.toArray(new String[result.size()]));
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < AutoDetach.values.length; i++) {
+            if ((value & AutoDetach.values[i]) != 0) {
+                result.add(AutoDetach.names[i]);
+            }
+        }
+        return Arrays.toString(result.toArray(new String[result.size()]));
     }
 
-    private boolean operatingAdd(Object o){
+    private boolean operatingAdd(Object o) {
         _operatingDirty = true;
         return _operating.add(o);
     }
-
 }

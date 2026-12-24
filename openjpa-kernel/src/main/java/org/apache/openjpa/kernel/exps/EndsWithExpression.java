@@ -23,10 +23,8 @@ package org.apache.openjpa.kernel.exps;
  *
  * @author Abe White
  */
-class EndsWithExpression
-    extends CompareExpression {
+class EndsWithExpression extends CompareExpression {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -38,8 +36,9 @@ class EndsWithExpression
 
     @Override
     protected boolean compare(Object o1, Object o2) {
-        if (o1 == null || o2 == null)
+        if (o1 == null || o2 == null) {
             return false;
+        }
         return o1.toString().endsWith(o2.toString());
     }
 }

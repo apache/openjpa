@@ -25,6 +25,7 @@ import java.util.Map;
 
 import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.PersistenceUnitTransactionType;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -37,18 +38,18 @@ class TestPersistenceUnitInfoTransactionType {
     @Test
     void defaultIsResourceLocal() {
         PersistenceUnitInfoImpl pinfo = new PersistenceUnitInfoImpl();
-        assertEquals(jakarta.persistence.spi.PersistenceUnitTransactionType.RESOURCE_LOCAL,
-            pinfo.getTransactionType());
+        assertEquals(jakarta.persistence.spi.PersistenceUnitTransactionType.RESOURCE_LOCAL, pinfo.getTransactionType());
         assertNull(PersistenceUnitInfoImpl.toOpenJPAProperties(pinfo).get("openjpa.TransactionMode"));
     }
 
     @Test
     void fromPersistenceConfiguration() {
-        PersistenceConfiguration config = new PersistenceConfiguration("tx")
-            .transactionType(PersistenceUnitTransactionType.JTA);
+        PersistenceConfiguration config =
+                new PersistenceConfiguration("tx").transactionType(PersistenceUnitTransactionType.JTA);
         PersistenceUnitInfoImpl pinfo = PersistenceUnitInfoImpl.convert(config);
         assertEquals(jakarta.persistence.spi.PersistenceUnitTransactionType.JTA, pinfo.getTransactionType());
-        assertEquals("managed", PersistenceUnitInfoImpl.toOpenJPAProperties(pinfo).get("openjpa.TransactionMode"));
+        assertEquals(
+                "managed", PersistenceUnitInfoImpl.toOpenJPAProperties(pinfo).get("openjpa.TransactionMode"));
     }
 
     @Test

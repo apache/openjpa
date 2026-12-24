@@ -41,11 +41,9 @@ public class BuildSchemaPC {
     @Column(name = "chain", length = 50)
     private String stringField = null;
 
-
     public BuildSchemaPC() {}
 
-    public BuildSchemaPC(String chain)
-    {
+    public BuildSchemaPC(String chain) {
         stringField = chain;
     }
 
@@ -60,5 +58,4 @@ public class BuildSchemaPC {
     public int getId() {
         return id;
     }
-
 }

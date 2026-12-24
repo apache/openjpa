@@ -28,6 +28,7 @@ public class SQLDateIdEntity {
 
     @Id
     private Date id;
+
     private int data;
 
     public Date getId() {

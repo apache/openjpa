@@ -20,41 +20,38 @@ package org.apache.openjpa.persistence.jdbc.order;
 
 public class BaseTestElement3 {
 
-  private int id;
+    private int id;
 
-  private String name;
+    private String name;
 
+    public BaseTestElement3() {}
 
-  public BaseTestElement3() {
-  }
+    public BaseTestElement3(String name) {
+        this.name = name;
+    }
 
-  public BaseTestElement3(String name) {
-      this.name = name;
-  }
+    public void setName(String name) {
+        this.name = name;
+    }
 
-  public void setName(String name) {
-      this.name = name;
-  }
+    public String getName() {
+        return name;
+    }
 
-  public String getName() {
-      return name;
-  }
+    public void setId(int id) {
+        this.id = id;
+    }
 
-  public void setId(int id) {
-      this.id = id;
-  }
+    public int getId() {
+        return id;
+    }
 
-  public int getId() {
-      return id;
-  }
-
-  @Override
-public boolean equals(Object obj) {
-      if (obj instanceof BaseTestElement3) {
-          BaseTestElement3 bte = (BaseTestElement3)obj;
-          return getId() == bte.getId() &&
-             bte.getName().equalsIgnoreCase(bte.getName());
-      }
-      return false;
-  }
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof BaseTestElement3) {
+            BaseTestElement3 bte = (BaseTestElement3) obj;
+            return getId() == bte.getId() && bte.getName().equalsIgnoreCase(bte.getName());
+        }
+        return false;
+    }
 }

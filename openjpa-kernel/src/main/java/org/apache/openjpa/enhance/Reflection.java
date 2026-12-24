@@ -45,16 +45,15 @@ import org.apache.openjpa.util.UserException;
  */
 public class Reflection {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (Reflection.class);
+    private static final Localizer _loc = Localizer.forPackage(Reflection.class);
 
     // Weak HashMap caches of getter/setter/beanProperty methods
     private static Map<Class<?>, Map<String, Method>> getterMethodCache =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
     private static Map<Class<?>, Map<String, Method>> setterMethodCache =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
     private static Map<Class<?>, Set<String>> beanPropertiesNameCache =
-        new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
+            new ConcurrentReferenceHashMap(ReferenceStrength.WEAK, ReferenceStrength.HARD);
 
     private static Method getGetterMethod(Class<?> cls, String prop) {
         Method rtnMethod = null;
@@ -65,12 +64,10 @@ public class Reflection {
         return rtnMethod;
     }
 
-    private static void setGetterMethod(Class<?> cls, String prop,
-        Method method) {
+    private static void setGetterMethod(Class<?> cls, String prop, Method method) {
         Map<String, Method> clsMap = getterMethodCache.get(cls);
         if (clsMap == null) {
-            clsMap = new ConcurrentReferenceHashMap(ReferenceStrength.HARD,
-                ReferenceStrength.WEAK);
+            clsMap = new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.WEAK);
             getterMethodCache.put(cls, clsMap);
         }
         clsMap.put(prop, method);
@@ -85,12 +82,10 @@ public class Reflection {
         return rtnMethod;
     }
 
-    private static void setSetterMethod(Class<?> cls, String prop,
-        Method method) {
+    private static void setSetterMethod(Class<?> cls, String prop, Method method) {
         Map<String, Method> clsMap = setterMethodCache.get(cls);
         if (clsMap == null) {
-            clsMap = new ConcurrentReferenceHashMap(ReferenceStrength.HARD,
-                ReferenceStrength.WEAK);
+            clsMap = new ConcurrentReferenceHashMap(ReferenceStrength.HARD, ReferenceStrength.WEAK);
             setterMethodCache.put(cls, clsMap);
         }
         clsMap.put(prop, method);
@@ -109,16 +104,14 @@ public class Reflection {
         try {
             // this algorithm searches for a get<prop> or is<prop> method in
             // a breadth-first manner.
-            for (Class c = cls; c != null && c != Object.class;
-                c = c.getSuperclass()) {
+            for (Class c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
                 m = getDeclaredMethod(c, "get" + capProp, null);
                 if (m != null) {
                     setGetterMethod(cls, prop, m);
                     return m;
                 } else {
                     m = getDeclaredMethod(c, "is" + capProp, null);
-                    if (m != null && (m.getReturnType() == boolean.class
-                        || m.getReturnType() == Boolean.class)) {
+                    if (m != null && (m.getReturnType() == boolean.class || m.getReturnType() == Boolean.class)) {
                         setGetterMethod(cls, prop, m);
                         return m;
                     } else {
@@ -141,8 +134,9 @@ public class Reflection {
             throw new GeneralException(e);
         }
 
-        if (mustExist)
+        if (mustExist) {
             throw new UserException(_loc.get("bad-getter", cls, prop));
+        }
         return null;
     }
 
@@ -152,24 +146,21 @@ public class Reflection {
      */
     public static Method findSetter(Class cls, String prop, boolean mustExist) {
         Method getter = findGetter(cls, prop, mustExist);
-        return (getter == null) ? null
-            : findSetter(cls, prop, getter.getReturnType(), mustExist);
+        return (getter == null) ? null : findSetter(cls, prop, getter.getReturnType(), mustExist);
     }
 
     /**
      * Return the setter method matching the given property name, optionally
      * throwing an exception if none.
      */
-    public static Method findSetter(Class cls, String prop, Class param,
-        boolean mustExist) {
+    public static Method findSetter(Class cls, String prop, Class param, boolean mustExist) {
         Method m = getSetterMethod(cls, prop);
         if (m != null) {
             return m;
         }
         String name = "set" + StringUtil.capitalize(prop);
         try {
-            for (Class c = cls; c != null && c != Object.class;
-                c = c.getSuperclass()) {
+            for (Class c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
                 m = getDeclaredMethod(c, name, param);
                 if (m != null) {
                     setSetterMethod(cls, prop, m);
@@ -185,8 +176,7 @@ public class Reflection {
         String fallbackName = "set" + prop;
         if (!fallbackName.equals(name)) {
             try {
-                for (Class c = cls; c != null && c != Object.class;
-                    c = c.getSuperclass()) {
+                for (Class c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
                     m = getDeclaredMethod(c, fallbackName, param);
                     if (m != null) {
                         setSetterMethod(cls, prop, m);
@@ -198,8 +188,9 @@ public class Reflection {
             }
         }
 
-        if (mustExist)
+        if (mustExist) {
             throw new UserException(_loc.get("bad-setter", cls, prop));
+        }
         return null;
     }
 
@@ -219,21 +210,23 @@ public class Reflection {
         for (Method method : methods) {
             if (name.equals(method.getName())) {
                 Class[] methodParams = method.getParameterTypes();
-                if (param == null && methodParams.length == 0)
+                if (param == null && methodParams.length == 0) {
                     candidate = mostDerived(method, candidate);
-                else if (param != null && methodParams.length == 1
-                        && param.equals(methodParams[0]))
+                } else if (param != null && methodParams.length == 1 && param.equals(methodParams[0])) {
                     candidate = mostDerived(method, candidate);
+                }
             }
         }
         return candidate;
     }
 
     static Method mostDerived(Method meth1, Method meth2) {
-        if (meth1 == null)
+        if (meth1 == null) {
             return meth2;
-        if (meth2 == null)
+        }
+        if (meth2 == null) {
             return meth1;
+        }
 
         Class cls2 = meth2.getDeclaringClass();
         Class cls1 = meth1.getDeclaringClass();
@@ -241,23 +234,23 @@ public class Reflection {
         if (cls1.equals(cls2)) {
             Class ret1 = meth1.getReturnType();
             Class ret2 = meth2.getReturnType();
-            if (ret1.isAssignableFrom(ret2))
+            if (ret1.isAssignableFrom(ret2)) {
                 return meth2;
-            else if (ret2.isAssignableFrom(ret1))
+            } else if (ret2.isAssignableFrom(ret1)) {
                 return meth1;
-            else
-                throw new IllegalArgumentException(
-                    _loc.get("most-derived-unrelated-same-type", meth1, meth2)
+            } else {
+                throw new IllegalArgumentException(_loc.get("most-derived-unrelated-same-type", meth1, meth2)
                         .getMessage());
+            }
         } else {
-            if (cls1.isAssignableFrom(cls2))
+            if (cls1.isAssignableFrom(cls2)) {
                 return meth2;
-            else if (cls2.isAssignableFrom(cls1))
+            } else if (cls2.isAssignableFrom(cls1)) {
                 return meth1;
-            else
+            } else {
                 throw new IllegalArgumentException(
-                    _loc.get("most-derived-unrelated", meth1, meth2)
-                        .getMessage());
+                        _loc.get("most-derived-unrelated", meth1, meth2).getMessage());
+            }
         }
     }
 
@@ -268,18 +261,19 @@ public class Reflection {
     public static Field findField(Class cls, String name, boolean mustExist) {
         try {
             Field f;
-            for (Class c = cls; c != null && c != Object.class;
-                c = c.getSuperclass()) {
+            for (Class c = cls; c != null && c != Object.class; c = c.getSuperclass()) {
                 f = getDeclaredField(c, name);
-                if (f != null)
+                if (f != null) {
                     return f;
+                }
             }
         } catch (Exception e) {
             throw new GeneralException(e);
         }
 
-        if (mustExist)
+        if (mustExist) {
             throw new UserException(_loc.get("bad-field", cls, name));
+        }
         return null;
     }
 
@@ -293,8 +287,9 @@ public class Reflection {
     private static Field getDeclaredField(Class cls, String name) {
         Field[] fields = cls.getDeclaredFields();
         for (Field field : fields) {
-            if (name.equals(field.getName()))
+            if (name.equals(field.getName())) {
                 return field;
+            }
         }
         return null;
     }
@@ -303,8 +298,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static Object get(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return null;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.get(target);
@@ -323,17 +319,21 @@ public class Reflection {
      * method is non-existent
      */
     public static Object getValue(Object obj, String prop, boolean mustExist) {
-    	if (obj == null)
-    		return null;
-    	Class cls = obj.getClass();
-    	Field field = findField(cls, prop, false);
-    	if (field != null)
-    		return get(obj, field);
-    	Method getter = findGetter(cls, prop, false);
-    	if (getter != null)
-    		return get(obj, getter);
-        if (mustExist)
+        if (obj == null) {
+            return null;
+        }
+        Class cls = obj.getClass();
+        Field field = findField(cls, prop, false);
+        if (field != null) {
+            return get(obj, field);
+        }
+        Method getter = findGetter(cls, prop, false);
+        if (getter != null) {
+            return get(obj, getter);
+        }
+        if (mustExist) {
             throw new UserException(_loc.get("bad-field", cls, prop));
+        }
         return null; // should not reach
     }
 
@@ -342,8 +342,9 @@ public class Reflection {
      */
     private static void makeAccessible(AccessibleObject ao, int mods) {
         try {
-            if (!Modifier.isPublic(mods) && !ao.isAccessible())
-            	ao.setAccessible(true);
+            if (!Modifier.isPublic(mods) && !ao.isAccessible()) {
+                ao.setAccessible(true);
+            }
         } catch (SecurityException se) {
             throw new UserException(_loc.get("reflect-security", ao)).setFatal(true);
         }
@@ -353,11 +354,13 @@ public class Reflection {
      * Wrap the given reflection exception as a runtime exception.
      */
     private static RuntimeException wrapReflectionException(Throwable t, Message message) {
-        if (t instanceof InvocationTargetException)
+        if (t instanceof InvocationTargetException) {
             t = ((InvocationTargetException) t).getTargetException();
+        }
         t.initCause(new IllegalArgumentException(message.getMessage()));
-        if (t instanceof RuntimeException)
+        if (t instanceof RuntimeException) {
             return (RuntimeException) t;
+        }
         return new GeneralException(t);
     }
 
@@ -365,8 +368,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static boolean getBoolean(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return false;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getBoolean(target);
@@ -379,8 +383,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static byte getByte(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return (byte) 0;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getByte(target);
@@ -393,8 +398,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static char getChar(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return (char) 0;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getChar(target);
@@ -407,8 +413,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static double getDouble(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return 0D;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getDouble(target);
@@ -421,8 +428,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static float getFloat(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return 0F;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getFloat(target);
@@ -435,8 +443,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static int getInt(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return 0;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getInt(target);
@@ -449,8 +458,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static long getLong(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return 0L;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getLong(target);
@@ -463,8 +473,9 @@ public class Reflection {
      * Return the value of the given field in the given object.
      */
     public static short getShort(Object target, Field field) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return (short) 0;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             return field.getShort(target);
@@ -477,8 +488,9 @@ public class Reflection {
      * Return the return value of the given getter in the given object.
      */
     public static Object get(Object target, Method getter) {
-        if (target == null || getter == null)
+        if (target == null || getter == null) {
             return null;
+        }
         makeAccessible(getter, getter.getModifiers());
         try {
             return getter.invoke(target, (Object[]) null);
@@ -555,14 +567,16 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, Object value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.set(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value,
-                    value == null ? "" : value.getClass()}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {
+                target, field, value, value == null ? "" : value.getClass()
+            }));
         }
     }
 
@@ -570,13 +584,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, boolean value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setBoolean(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "boolean"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "boolean"}));
         }
     }
 
@@ -584,13 +599,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, byte value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setByte(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "byte"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "byte"}));
         }
     }
 
@@ -598,13 +614,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, char value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setChar(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "char"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "char"}));
         }
     }
 
@@ -612,13 +629,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, double value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setDouble(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "double"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "double"}));
         }
     }
 
@@ -626,13 +644,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, float value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setFloat(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "float"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "float"}));
         }
     }
 
@@ -640,13 +659,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, int value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setInt(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "int"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "int"}));
         }
     }
 
@@ -654,13 +674,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, long value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setLong(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "long"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "long"}));
         }
     }
 
@@ -668,13 +689,14 @@ public class Reflection {
      * Set the value of the given field in the given object.
      */
     public static void set(Object target, Field field, short value) {
-        if (target == null || field == null)
+        if (target == null || field == null) {
             return;
+        }
         makeAccessible(field, field.getModifiers());
         try {
             field.setShort(target, value);
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-field", new Object[]{target, field, value, "short"}));
+            throw wrapReflectionException(t, _loc.get("set-field", new Object[] {target, field, value, "short"}));
         }
     }
 
@@ -781,14 +803,16 @@ public class Reflection {
      * Invoke the given setter on the given object.
      */
     public static void set(Object target, Method setter, Object value) {
-        if (target == null || setter == null)
+        if (target == null || setter == null) {
             return;
+        }
         makeAccessible(setter, setter.getModifiers());
         try {
-            setter.invoke(target, new Object[] { value });
+            setter.invoke(target, new Object[] {value});
         } catch (Throwable t) {
-            throw wrapReflectionException(t, _loc.get("set-method", new Object[]{target, setter, value,
-                    value == null ? "" : value.getClass()}));
+            throw wrapReflectionException(t, _loc.get("set-method", new Object[] {
+                target, setter, value, value == null ? "" : value.getClass()
+            }));
         }
     }
 
@@ -860,28 +884,31 @@ public class Reflection {
      *
      */
     public static Set<String> getBeanStylePropertyNames(Class<?> c) {
-        if (c == null)
+        if (c == null) {
             return Collections.emptySet();
+        }
         Set<String> result = beanPropertiesNameCache.get(c);
         if (result != null) {
             return result;
         }
         Method[] methods = c.getMethods();
-        if (methods == null || methods.length < 2)
+        if (methods == null || methods.length < 2) {
             return Collections.emptySet();
+        }
         result = new TreeSet<>();
         for (Method m : methods) {
             if (m.getName().startsWith("get")) {
-                if (!canReflect(m))
+                if (!canReflect(m)) {
                     continue;
-                String prop = StringUtil.capitalize(m.getName()
-                    .substring("get".length()));
+                }
+                String prop = StringUtil.capitalize(m.getName().substring("get".length()));
                 Class<?> rtype = m.getReturnType();
                 try {
-                  Method setter = c.getMethod("set"+prop, new Class<?>[]{rtype});
-                  if (setter.getReturnType() == void.class ||
-                      setter.getReturnType().isAssignableFrom(c))
-                  result.add(prop);
+                    Method setter = c.getMethod("set" + prop, new Class<?>[] {rtype});
+                    if (setter.getReturnType() == void.class
+                            || setter.getReturnType().isAssignableFrom(c)) {
+                        result.add(prop);
+                    }
                 } catch (NoSuchMethodException e) {
 
                 }
@@ -896,15 +923,18 @@ public class Reflection {
      *
      */
     public static Set<String> getPublicFieldNames(Class c) {
-        if (c == null)
+        if (c == null) {
             return Collections.EMPTY_SET;
+        }
         Field[] fields = c.getFields();
-        if (fields == null || fields.length == 0)
+        if (fields == null || fields.length == 0) {
             return Collections.EMPTY_SET;
+        }
         Set<String> result = new TreeSet<>();
         for (Field f : fields) {
-            if (canReflect(f))
+            if (canReflect(f)) {
                 result.add(f.getName());
+            }
         }
         return result;
     }
@@ -915,19 +945,19 @@ public class Reflection {
      * unless f is annotated as {@link Reflectable}.
      *
      */
-    public static <T> Set<T> getFieldValues(Class c, int mods, Class<T> t){
-        if (c == null)
+    public static <T> Set<T> getFieldValues(Class c, int mods, Class<T> t) {
+        if (c == null) {
             return Collections.EMPTY_SET;
+        }
         Field[] fields = c.getFields();
-        if (fields == null || fields.length == 0)
+        if (fields == null || fields.length == 0) {
             return Collections.EMPTY_SET;
+        }
         Set<T> result = new TreeSet<>();
         for (Field f : fields) {
-            if (mods == f.getModifiers()
-            && (t == Object.class || t.isAssignableFrom(f.getType()))
-            && canReflect(f)) {
+            if (mods == f.getModifiers() && (t == Object.class || t.isAssignableFrom(f.getType())) && canReflect(f)) {
                 try {
-                    result.add((T)f.get(null));
+                    result.add((T) f.get(null));
                 } catch (IllegalArgumentException | IllegalAccessException e) {
                 }
             }
@@ -953,7 +983,7 @@ public class Reflection {
      * NO      MAYBE   NO
      * NO      NO      NO
      *
-    */
+     */
     static boolean canReflect(Reflectable cls, Reflectable member) {
         if (cls == null || cls.value()) {
             return member == null || member.value();
@@ -968,8 +998,7 @@ public class Reflection {
      */
     static boolean canReflect(Field field) {
         Class cls = field.getDeclaringClass();
-        return canReflect((Reflectable)cls.getAnnotation(Reflectable.class),
-            field.getAnnotation(Reflectable.class));
+        return canReflect((Reflectable) cls.getAnnotation(Reflectable.class), field.getAnnotation(Reflectable.class));
     }
 
     /**
@@ -978,10 +1007,10 @@ public class Reflection {
      */
     static boolean canReflect(Method method) {
         Class cls = getDeclaringClass(method);
-        if (cls != method.getDeclaringClass())
+        if (cls != method.getDeclaringClass()) {
             method = getDeclaringMethod(cls, method);
-        return canReflect((Reflectable)cls.getAnnotation(Reflectable.class),
-            method.getAnnotation(Reflectable.class));
+        }
+        return canReflect((Reflectable) cls.getAnnotation(Reflectable.class), method.getAnnotation(Reflectable.class));
     }
 
     /**
@@ -990,13 +1019,15 @@ public class Reflection {
      * interface.
      */
     public static Class getDeclaringClass(Method m) {
-        if (m == null)
+        if (m == null) {
             return null;
+        }
         Class cls = m.getDeclaringClass();
-        Class[] intfs =  cls.getInterfaces();
+        Class[] intfs = cls.getInterfaces();
         for (Class intf : intfs) {
-            if (getDeclaringMethod(intf, m) != null)
+            if (getDeclaringMethod(intf, m) != null) {
                 cls = intf;
+            }
         }
         return cls;
     }

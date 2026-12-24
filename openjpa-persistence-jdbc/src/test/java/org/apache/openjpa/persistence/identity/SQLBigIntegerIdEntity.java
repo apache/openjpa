@@ -31,6 +31,7 @@ public class SQLBigIntegerIdEntity {
 
     @Id
     private BigInteger id;
+
     private int data;
 
     public BigInteger getId() {

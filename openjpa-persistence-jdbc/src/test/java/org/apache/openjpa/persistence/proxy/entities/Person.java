@@ -34,90 +34,100 @@ import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
 
 @Entity
-@Table(name="PERSON_ANNUITY")
-@Inheritance(strategy=InheritanceType.JOINED)
-@AttributeOverride(name="lastUpdateDate", column=@Column(name="LAST_UPDATE_TS"))
+@Table(name = "PERSON_ANNUITY")
+@Inheritance(strategy = InheritanceType.JOINED)
+@AttributeOverride(name = "lastUpdateDate", column = @Column(name = "LAST_UPDATE_TS"))
 public class Person extends AnnuityPersistebleObject implements IPerson {
 
-	private static final long serialVersionUID = 6583119146735692154L;
-	private String firstName;
-	private String lastName;
-	private String governmentId;
-	private Date dateOfBirth;
-	private Date timeOfBirth;
-	private Byte[] picture;
-	private IContact contact;
+    private static final long serialVersionUID = 6583119146735692154L;
+    private String firstName;
+    private String lastName;
+    private String governmentId;
+    private Date dateOfBirth;
+    private Date timeOfBirth;
+    private Byte[] picture;
+    private IContact contact;
 
+    @Override
+    @Column(name = "DATE_OF_BIRTH")
+    @Temporal(TemporalType.DATE)
+    public Date getDateOfBirth() {
+        return dateOfBirth;
+    }
 
-	@Override
-    @Column(name="DATE_OF_BIRTH")
-	@Temporal(TemporalType.DATE)
-	public Date getDateOfBirth() {
-		return dateOfBirth;
-	}
-	@Override
+    @Override
     public void setDateOfBirth(Date dateOfBirth) {
-		this.dateOfBirth = dateOfBirth;
-	}
-	@Override
-    @Column(name="FIRST_NAME")
-	public String getFirstName() {
-		return firstName;
-	}
-	@Override
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    @Override
+    @Column(name = "FIRST_NAME")
+    public String getFirstName() {
+        return firstName;
+    }
+
+    @Override
     public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-	@Override
-    @Column(name="GOVERNMENT_ID")
-	public String getGovernmentId() {
-		return governmentId;
-	}
-	@Override
+        this.firstName = firstName;
+    }
+
+    @Override
+    @Column(name = "GOVERNMENT_ID")
+    public String getGovernmentId() {
+        return governmentId;
+    }
+
+    @Override
     public void setGovernmentId(String governmentId) {
-		this.governmentId = governmentId;
-	}
-	@Override
-    @Column(name="LAST_NAME")
-	public String getLastName() {
-		return lastName;
-	}
-	@Override
+        this.governmentId = governmentId;
+    }
+
+    @Override
+    @Column(name = "LAST_NAME")
+    public String getLastName() {
+        return lastName;
+    }
+
+    @Override
     public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-	@Override
-    @Column(name="PICTURE")
-	@Lob
-	public Byte[] getPicture() {
-		return picture;
-	}
-	@Override
+        this.lastName = lastName;
+    }
+
+    @Override
+    @Column(name = "PICTURE")
+    @Lob
+    public Byte[] getPicture() {
+        return picture;
+    }
+
+    @Override
     public void setPicture(Byte[] picture) {
-		this.picture = picture;
-	}
-	@Override
-    @Column(name="TIME_OF_BIRTH")
-	@Temporal(TemporalType.TIME)
-	public Date getTimeOfBirth() {
-		return timeOfBirth;
-	}
-	@Override
+        this.picture = picture;
+    }
+
+    @Override
+    @Column(name = "TIME_OF_BIRTH")
+    @Temporal(TemporalType.TIME)
+    public Date getTimeOfBirth() {
+        return timeOfBirth;
+    }
+
+    @Override
     public void setTimeOfBirth(Date timeOfBirth) {
-		this.timeOfBirth = timeOfBirth;
-	}
+        this.timeOfBirth = timeOfBirth;
+    }
 
-	@Override
+    @Override
     @OneToOne(
-			cascade={CascadeType.REFRESH, CascadeType.MERGE},
-			targetEntity=Contact.class)
-	@JoinColumn(name="FK_CONTACT_ID")
-	public IContact getContact() {
-		return this.contact;
-	}
-	@Override
-    public void setContact(IContact contact) {
-		this.contact = contact;
-	}
+            cascade = {CascadeType.REFRESH, CascadeType.MERGE},
+            targetEntity = Contact.class)
+    @JoinColumn(name = "FK_CONTACT_ID")
+    public IContact getContact() {
+        return this.contact;
+    }
 
+    @Override
+    public void setContact(IContact contact) {
+        this.contact = contact;
+    }
 }

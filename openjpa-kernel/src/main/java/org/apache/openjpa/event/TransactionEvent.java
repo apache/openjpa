@@ -31,10 +31,8 @@ import org.apache.openjpa.kernel.Broker;
  * @since 0.3.0
  * @author Abe White
  */
-public class TransactionEvent
-    extends EventObject {
+public class TransactionEvent extends EventObject {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -90,10 +88,10 @@ public class TransactionEvent
     public static final int AFTER_ROLLBACK_COMPLETE = 8;
 
     private final int _type;
-    private transient final Collection _objs;
-    private transient final Collection _addClss;
-    private transient final Collection _updateClss;
-    private transient final Collection _deleteClss;
+    private final transient Collection _objs;
+    private final transient Collection _addClss;
+    private final transient Collection _updateClss;
+    private final transient Collection _deleteClss;
 
     /**
      * Constructor.
@@ -105,9 +103,13 @@ public class TransactionEvent
      * @param updateClss classes of updated instances
      * @param deleteClss classes of deleted instances
      */
-    public TransactionEvent(Broker broker, int type,
-        Collection objs, Collection addClss, Collection updateClss,
-        Collection deleteClss) {
+    public TransactionEvent(
+            Broker broker,
+            int type,
+            Collection objs,
+            Collection addClss,
+            Collection updateClss,
+            Collection deleteClss) {
         super(broker);
         _type = type;
         _objs = (objs == null) ? Collections.EMPTY_LIST : objs;
@@ -152,8 +154,7 @@ public class TransactionEvent
      * Return the unmodifiable the set of classes of
      * persistence capable objects that were deleted in the transaction.
      */
-    public Collection getDeletedTypes ()
-	{
-		return _deleteClss;
-	}
+    public Collection getDeletedTypes() {
+        return _deleteClss;
+    }
 }

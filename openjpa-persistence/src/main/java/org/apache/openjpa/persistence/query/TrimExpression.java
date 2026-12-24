@@ -25,39 +25,36 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class TrimExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
     private final Expression _trimChar;
-	private final TrimSpec _trimSpec;
-	private static final String DEFAULT_TRIM_CHAR = "' '";
-	private static final String DEFAULT_TRIM_SPEC = EMPTY;
+    private final TrimSpec _trimSpec;
+    private static final String DEFAULT_TRIM_CHAR = "' '";
+    private static final String DEFAULT_TRIM_SPEC = EMPTY;
 
-	public TrimExpression(Expression op, char ch, TrimSpec spec) {
-		super(op, UnaryFunctionalOperator.TRIM);
-		_trimChar = new ConstantExpression(ch);
-		_trimSpec     = spec;
-	}
+    public TrimExpression(Expression op, char ch, TrimSpec spec) {
+        super(op, UnaryFunctionalOperator.TRIM);
+        _trimChar = new ConstantExpression(ch);
+        _trimSpec = spec;
+    }
 
-	public TrimExpression(Expression op, Expression ch, TrimSpec spec) {
-		super(op, UnaryFunctionalOperator.TRIM);
-		_trimChar = ch;
-		_trimSpec = spec;
-	}
+    public TrimExpression(Expression op, Expression ch, TrimSpec spec) {
+        super(op, UnaryFunctionalOperator.TRIM);
+        _trimChar = ch;
+        _trimSpec = spec;
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		String trimChar = _trimChar == null ? DEFAULT_TRIM_CHAR
-			: ((Visitable)_trimChar).asExpression(ctx);
-		String trimSpec = _trimSpec == null ? DEFAULT_TRIM_SPEC :
-			_trimSpec.toString();
-		return _op.toString()
-		       + OPEN_BRACE
-		       + trimSpec
-			   + SPACE
-			   + trimChar
-			   + " FROM "
-			   + ((Visitable)_e).asExpression(ctx)
-			   + CLOSE_BRACE;
-	}
-
+        String trimChar = _trimChar == null ? DEFAULT_TRIM_CHAR : ((Visitable) _trimChar).asExpression(ctx);
+        String trimSpec = _trimSpec == null ? DEFAULT_TRIM_SPEC : _trimSpec.toString();
+        return _op.toString()
+                + OPEN_BRACE
+                + trimSpec
+                + SPACE
+                + trimChar
+                + " FROM "
+                + ((Visitable) _e).asExpression(ctx)
+                + CLOSE_BRACE;
+    }
 }

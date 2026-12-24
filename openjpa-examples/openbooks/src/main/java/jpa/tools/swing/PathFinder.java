@@ -62,7 +62,7 @@ public class PathFinder {
     public List<Point> findPath(int x1, int y1, int x2, int y2) {
         Node source = new Node(null, x1, y1);
         Node target = new Node(null, x2, y2);
-        int maxCost = distance(source, target)*2;
+        int maxCost = distance(source, target) * 2;
         LinkedList<Node> openList = new LinkedList<>();
         List<Node> closedList = new ArrayList<>();
         openList.add(source);
@@ -74,33 +74,34 @@ public class PathFinder {
             }
         } while (!openList.isEmpty() && findMatchingNode(x2, y2, closedList) == null);
         target = findMatchingNode(x2, y2, closedList);
-        if (target == null)
-            return traceBackPath(closedList.get(closedList.size()-1));
+        if (target == null) {
+            return traceBackPath(closedList.get(closedList.size() - 1));
+        }
         return traceBackPath(target);
     }
 
     private void exploreNeighbours(Node current, Node target, List<Node> openList, List<Node> closedList) {
-        insertNeighbour(current, current.x+1, current.y, target, openList, closedList);
-        insertNeighbour(current, current.x-1, current.y, target, openList, closedList);
-        insertNeighbour(current, current.x,   current.y+1, target, openList, closedList);
-        insertNeighbour(current, current.x,   current.y-1, target, openList, closedList);
+        insertNeighbour(current, current.x + 1, current.y, target, openList, closedList);
+        insertNeighbour(current, current.x - 1, current.y, target, openList, closedList);
+        insertNeighbour(current, current.x, current.y + 1, target, openList, closedList);
+        insertNeighbour(current, current.x, current.y - 1, target, openList, closedList);
         Collections.sort(openList);
     }
 
     private Node insertNeighbour(Node n, int x, int y, Node target, List<Node> openList, List<Node> closedList) {
-        if (distance(x,y,target) != 0) {
+        if (distance(x, y, target) != 0) {
             if (!_maze.isReachable(x, y) || findMatchingNode(x, y, closedList) != null) {
                 return null;
             }
         }
         Node m = findMatchingNode(x, y, openList);
         if (m == null) {
-            m = new Node(n,x,y);
+            m = new Node(n, x, y);
             m.g = n.g + 1;
             m.h = distance(target, m);
             m.f = m.g + m.h;
             openList.add(m);
-        } else if (m.g > n.g+1){
+        } else if (m.g > n.g + 1) {
             m.parent = n;
             m.g = n.g + 1;
             m.f = m.g + m.h;
@@ -110,8 +111,9 @@ public class PathFinder {
 
     private Node findMatchingNode(int x, int y, List<Node> list) {
         for (Node n : list) {
-            if (n.x == x && n.y == y)
+            if (n.x == x && n.y == y) {
                 return n;
+            }
         }
         return null;
     }
@@ -119,6 +121,7 @@ public class PathFinder {
     int distance(Node n, Node m) {
         return Math.abs(n.x - m.x) + Math.abs(n.y - m.y);
     }
+
     int distance(int x, int y, Node m) {
         return Math.abs(x - m.x) + Math.abs(y - m.y);
     }
@@ -128,18 +131,19 @@ public class PathFinder {
         path.add(new Point(target.x, target.y));
         Node next = target.parent;
         while (next != null) {
-            path.add(0,new Point(next.x, next.y));
+            path.add(0, new Point(next.x, next.y));
             next = next.parent;
         }
         return straighten(path);
     }
 
     List<Point> straighten(List<Point> path) {
-        if (path.size() < 3)
+        if (path.size() < 3) {
             return path;
+        }
         List<Point> mids = new ArrayList<>();
         Point prev = path.get(0);
-        Point mid  = path.get(1);
+        Point mid = path.get(1);
         for (int i = 2; i < path.size(); i++) {
             Point next = path.get(i);
             if ((mid.x == prev.x && mid.x == next.x) || (mid.y == prev.y && mid.y == next.y)) {
@@ -153,8 +157,9 @@ public class PathFinder {
     }
 
     private static class Node implements Comparable<Node> {
-        int f,g,h;
-        int x; int y;
+        int f, g, h;
+        int x;
+        int y;
         Node parent;
 
         public Node(Node p, int x, int y) {
@@ -165,9 +170,11 @@ public class PathFinder {
 
         @Override
         public boolean equals(Object o) {
-            if (this == o) return true;
+            if (this == o) {
+                return true;
+            }
             if (o instanceof Node) {
-                Node that = (Node)o;
+                Node that = (Node) o;
                 return x == that.x && y == that.y;
             }
             return false;
@@ -175,7 +182,9 @@ public class PathFinder {
 
         @Override
         public int compareTo(Node o) {
-            if (f == o.f) return 0;
+            if (f == o.f) {
+                return 0;
+            }
             return f > o.f ? 1 : -1;
         }
 

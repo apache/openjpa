@@ -18,8 +18,7 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-public class PartialJoinPC2
-    extends PartialJoinPC {
+public class PartialJoinPC2 extends PartialJoinPC {
 
     private String stringField;
 

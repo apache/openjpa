@@ -36,17 +36,20 @@ class TestManyEagerSQL extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            OneManyEagerParent.class, OneManyEagerChild.class,
-            OneManyLazyChild.class, OneOneParent.class,
-            OneOneChild.class);
+        setUp(
+                DROP_TABLES,
+                OneManyEagerParent.class,
+                OneManyEagerChild.class,
+                OneManyLazyChild.class,
+                OneOneParent.class,
+                OneOneChild.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
         for (int j = 0; j < 2; j++) {
             OneManyEagerParent parent = new OneManyEagerParent();
-            parent.setName("parent"+j);
+            parent.setName("parent" + j);
             for (int i = 0; i < 2; i++) {
                 OneManyEagerChild child = new OneManyEagerChild();
                 child.setName("eagerchild" + i);
@@ -61,14 +64,14 @@ class TestManyEagerSQL extends SQLListenerTestCase {
         }
 
         for (int i = 0; i < 3; i++) {
-        	OneOneParent parent = new OneOneParent();
-        	parent.setName("parent" + i);
-        	OneOneChild child = new OneOneChild();
-        	child.setName("child" + i);
-        	parent.setChild(child);
-        	child.setParent(parent);
-        	em.persist(child);
-        	em.persist(parent);
+            OneOneParent parent = new OneOneParent();
+            parent.setName("parent" + i);
+            OneOneChild child = new OneOneChild();
+            child.setName("child" + i);
+            parent.setChild(child);
+            child.setParent(parent);
+            em.persist(child);
+            em.persist(parent);
         }
 
         em.flush();

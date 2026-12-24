@@ -40,8 +40,9 @@ public class Artist {
     }
 
     public void setName(String name) {
-        if (name == null || name.trim().length() == 0)
+        if (name == null || name.trim().isEmpty()) {
             throw new IllegalArgumentException("null or empty name not allowed");
+        }
         this.name = name;
     }
 
@@ -67,8 +68,7 @@ public class Artist {
         this.movies = movies;
     }
 
-    public Artist() {
-    }
+    public Artist() {}
 
     public Artist(String name) {
         this.name = name;

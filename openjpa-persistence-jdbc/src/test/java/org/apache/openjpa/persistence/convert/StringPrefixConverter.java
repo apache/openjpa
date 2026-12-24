@@ -26,18 +26,21 @@ import jakarta.persistence.Converter;
  * and removes it when loading from database.
  */
 @Converter
-public class StringPrefixConverter
-        implements AttributeConverter<String, String> {
+public class StringPrefixConverter implements AttributeConverter<String, String> {
 
     @Override
     public String convertToDatabaseColumn(String attribute) {
-        if (attribute == null) return null;
+        if (attribute == null) {
+            return null;
+        }
         return "DB_" + attribute;
     }
 
     @Override
     public String convertToEntityAttribute(String dbData) {
-        if (dbData == null) return null;
+        if (dbData == null) {
+            return null;
+        }
         if (dbData.startsWith("DB_")) {
             return dbData.substring(3);
         }

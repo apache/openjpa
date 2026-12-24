@@ -45,8 +45,7 @@ public class TypePathItem {
     @JoinColumn(name = "TOOL_ID")
     private TypePathTool tool;
 
-    public TypePathItem() {
-    }
+    public TypePathItem() {}
 
     public TypePathItem(long id, TypePathVehicle vehicle, TypePathTool tool) {
         this.id = id;

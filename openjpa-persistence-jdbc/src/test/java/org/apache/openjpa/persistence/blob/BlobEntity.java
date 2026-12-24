@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.blob;
+package org.apache.openjpa.persistence.blob;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -33,6 +33,7 @@ public class BlobEntity {
 
     @Lob
     protected String lobField;
+
     @Lob
     protected byte[] blobField;
 

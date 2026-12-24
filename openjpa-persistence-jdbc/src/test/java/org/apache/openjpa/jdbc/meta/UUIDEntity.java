@@ -28,30 +28,29 @@ import jakarta.persistence.Id;
 
 @Entity
 public class UUIDEntity {
-	@Id
-	@GeneratedValue(strategy = GenerationType.UUID)
-	@Column(name = "id_")
-	private UUID id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id_")
+    private UUID id;
 
-	@Column(name = "value_")
-	private String value;
+    @Column(name = "value_")
+    private String value;
 
-	public UUIDEntity() {
-	}
+    public UUIDEntity() {}
 
-	public UUID getId() {
-		return id;
-	}
+    public UUID getId() {
+        return id;
+    }
 
-	public void setId(UUID id) {
-		this.id = id;
-	}
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-	public String getValue() {
-		return value;
-	}
+    public String getValue() {
+        return value;
+    }
 
-	public void setValue(String value) {
-		this.value = value;
-	}
+    public void setValue(String value) {
+        this.value = value;
+    }
 }

@@ -35,28 +35,28 @@ import jakarta.persistence.Version;
  */
 @Entity
 public class UnidirectionalOneToOneOwned {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String marker;
+    private String marker;
 
-	@Version
-	private int version;
+    @Version
+    private int version;
 
-	public String getMarker() {
-		return marker;
-	}
+    public String getMarker() {
+        return marker;
+    }
 
-	public void setMarker(String marker) {
-		this.marker = marker;
-	}
+    public void setMarker(String marker) {
+        this.marker = marker;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public int getVersion() {
-		return version;
-	}
+    public int getVersion() {
+        return version;
+    }
 }

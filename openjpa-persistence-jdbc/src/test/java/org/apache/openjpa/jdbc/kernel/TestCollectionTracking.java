@@ -36,7 +36,7 @@ class TestCollectionTracking extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(A.class,"openjpa.Compatibility","autoOff=false");
+        super.setUp(A.class, "openjpa.Compatibility", "autoOff=false");
     }
 
     @Test
@@ -53,21 +53,18 @@ class TestCollectionTracking extends SingleEMFTestCase {
         assertA(initialValue, incrementValue, changedAge, changedName);
     }
 
-    private void assertA(int initialValue, int incrementValue, int changedAge,
-        String changedName) {
+    private void assertA(int initialValue, int incrementValue, int changedAge, String changedName) {
         EntityManager em3 = emf.createEntityManager();
         Query query3 =
-            em3.createQuery("select emp from A as emp where emp.id = :id")
-                .setParameter("id", 1);
+                em3.createQuery("select emp from A as emp where emp.id = :id").setParameter("id", 1);
         A changedA = (A) query3.getSingleResult();
-        assertEquals(changedAge,changedA.getAge());
-        assertEquals(changedName,changedA.getName());
-        assertEquals(initialValue + incrementValue,changedA.getMap().size());
+        assertEquals(changedAge, changedA.getAge());
+        assertEquals(changedName, changedA.getName());
+        assertEquals(initialValue + incrementValue, changedA.getMap().size());
         em3.close();
     }
 
-    private void modifyA(int initialvalue, int num, int changedAge,
-        String changedName) {
+    private void modifyA(int initialvalue, int num, int changedAge, String changedName) {
 
         clearTables();
 
@@ -103,8 +100,7 @@ class TestCollectionTracking extends SingleEMFTestCase {
         /* Start em2 transaction setting name to Changed */
         em2.getTransaction().begin();
         Query query2 =
-            em2.createQuery("select emp from A as emp where emp.id = :id")
-                .setParameter("id", 1);
+                em2.createQuery("select emp from A as emp where emp.id = :id").setParameter("id", 1);
         A result2 = (A) query2.getSingleResult();
         result2.setName(changedName);
         for (int i = initialvalue + num; i < initialvalue + num + num; i++) {

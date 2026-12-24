@@ -36,8 +36,7 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class TestOptimizeForClause
-    extends SQLListenerTestCase {
+public class TestOptimizeForClause extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -47,8 +46,7 @@ public class TestOptimizeForClause
     @Test
     void optimizeForClauseViaGetSingleResult() {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
-        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
 
         em.getTransaction().begin();
         AllFieldTypes a = new AllFieldTypes();
@@ -58,12 +56,11 @@ public class TestOptimizeForClause
         em.clear();
 
         sql.clear();
-        Object result = em.createQuery
-            ("select o from AllFieldTypes o where o.intField = 123").
-            getSingleResult();
+        Object result = em.createQuery("select o from AllFieldTypes o where o.intField = 123")
+                .getSingleResult();
 
         assertNotNull(result);
-        if (dict instanceof DB2Dictionary ) {
+        if (dict instanceof DB2Dictionary) {
             assertContainsSQL(" optimize for 1 row");
         }
         em.close();
@@ -71,65 +68,60 @@ public class TestOptimizeForClause
 
     @Test
     void optimizeForClauseViaHint() {
-        tstOptimizeForClause(true,false,false);
+        tstOptimizeForClause(true, false, false);
     }
 
     @Test
     void optimizeForClauseViaFind() {
-        tstOptimizeForClause(false,true,false);
+        tstOptimizeForClause(false, true, false);
     }
 
     @Test
     void optimizeForClauseViaQueryHint() {
-        tstOptimizeForClause(false,true,true);
+        tstOptimizeForClause(false, true, true);
     }
-    public void tstOptimizeForClause(boolean hint,
-        boolean find, boolean queryHint) {
+
+    public void tstOptimizeForClause(boolean hint, boolean find, boolean queryHint) {
         OpenJPAEntityManagerSPI em = emf.createEntityManager();
-        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration())
-            .getDBDictionaryInstance();
+        DBDictionary dict = ((JDBCConfiguration) em.getConfiguration()).getDBDictionaryInstance();
 
         // hsql doesn't support optimizing; circumvent the test
-        if (dict instanceof HSQLDictionary)
+        if (dict instanceof HSQLDictionary) {
             return;
+        }
 
         sql.clear();
         try {
             em.getTransaction().begin();
             if (hint || queryHint) {
                 if (hint) {
-                    Query q = em.createQuery(
-                    "select o from AllFieldTypes o where o.intField = :p");
+                    Query q = em.createQuery("select o from AllFieldTypes o where o.intField = :p");
                     q.setParameter("p", 0);
-                    q.setHint("openjpa.hint.OptimizeResultCount"
-                         , 8);
+                    q.setHint("openjpa.hint.OptimizeResultCount", 8);
                     q.getResultList();
-                }
-                else {
-                    OpenJPAQuery q =  OpenJPAPersistence.cast (em.createQuery
-                        ("select o from AllFieldTypes o where o.intField " +
-                         "= :p"));
+                } else {
+                    OpenJPAQuery q = OpenJPAPersistence.cast(
+                            em.createQuery("select o from AllFieldTypes o where o.intField " + "= :p"));
                     q.setParameter("p", 0);
                     q.setHint(OpenJPAQuery.HINT_RESULT_COUNT, 8);
                     q.getResultList();
-               }
-               if (dict instanceof DB2Dictionary) {
-                   assertEquals(1, sql.size());
-                   assertContainsSQL(" optimize for 8 row");
-               }
-            }
-            else {
-                 em.find(AllFieldTypes.class, 0);
-                 if (dict instanceof DB2Dictionary ) {
+                }
+                if (dict instanceof DB2Dictionary) {
+                    assertEquals(1, sql.size());
+                    assertContainsSQL(" optimize for 8 row");
+                }
+            } else {
+                em.find(AllFieldTypes.class, 0);
+                if (dict instanceof DB2Dictionary) {
                     assertEquals(1, sql.size());
                     assertContainsSQL(" optimize for 1 row");
                 }
-
             }
         } catch (InvalidStateException pe) {
             // if we're not using DB2, we expect an InvalidStateException.
-            if (dict instanceof DB2Dictionary)
+            if (dict instanceof DB2Dictionary) {
                 throw pe;
+            }
         } finally {
             em.getTransaction().rollback();
             em.close();

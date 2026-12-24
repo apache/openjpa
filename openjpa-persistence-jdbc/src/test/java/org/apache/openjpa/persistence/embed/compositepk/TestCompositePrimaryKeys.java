@@ -41,7 +41,6 @@ import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
 
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,13 +61,21 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(DROP_TABLES, Subject.class, SubjectKey.class, SubjectWithIdClass.class, Topic.class,
-            SubTopic.class, Chapter.class, Section.class, SubjectGroup.class);
+        super.setUp(
+                DROP_TABLES,
+                Subject.class,
+                SubjectKey.class,
+                SubjectWithIdClass.class,
+                Topic.class,
+                SubTopic.class,
+                Chapter.class,
+                Section.class,
+                SubjectGroup.class);
 
-            em = emf.createEntityManager();
-            tx = em.getTransaction();
-            tx.begin();
-            createData();
+        em = emf.createEntityManager();
+        tx = em.getTransaction();
+        tx.begin();
+        createData();
     }
 
     /*
@@ -92,9 +99,11 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
     void findUsingEqualsOnObjectJPQL() {
         Subject s = createSubject();
 
-        TypedQuery<Subject> query = em.createQuery("select distinct s from Subject s where " +
-        		"s.key.subjectNummer = :subjectNummer AND s.key.subjectTypeCode = " +
-        		":subjectTypeCode", Subject.class);
+        TypedQuery<Subject> query = em.createQuery(
+                "select distinct s from Subject s where "
+                        + "s.key.subjectNummer = :subjectNummer AND s.key.subjectTypeCode = "
+                        + ":subjectTypeCode",
+                Subject.class);
         query.setParameter("subjectNummer", s.getKey().getSubjectNummer());
         query.setParameter("subjectTypeCode", s.getKey().getSubjectTypeCode());
 
@@ -114,8 +123,10 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
 
         Subject s = createSubject();
 
-        TypedQuery<Topic> query = em.createQuery("select distinct t from Topic t where t.subject.key.subjectNummer = " +
-                ":subjectNummer AND t.subject.key.subjectTypeCode = :subjectTypeCode", Topic.class);
+        TypedQuery<Topic> query = em.createQuery(
+                "select distinct t from Topic t where t.subject.key.subjectNummer = "
+                        + ":subjectNummer AND t.subject.key.subjectTypeCode = :subjectTypeCode",
+                Topic.class);
         query.setParameter("subjectNummer", s.getKey().getSubjectNummer());
         query.setParameter("subjectTypeCode", s.getKey().getSubjectTypeCode());
         Topic topic = query.getSingleResult();
@@ -201,7 +212,7 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
         Subject s = createSubject();
 
         TypedQuery<Topic> query =
-            em.createQuery("select distinct t from Topic t where t.subject = :subject", Topic.class);
+                em.createQuery("select distinct t from Topic t where t.subject = :subject", Topic.class);
         query.setParameter("subject", s);
         Topic topic = query.getSingleResult();
 
@@ -218,11 +229,9 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
     @Test
     void findUsingJPQLSubjectKeyIn() {
         Query query = em.createQuery("select distinct s from Subject s where s.key in :subjectKeyList");
-        query.setParameter("subjectKeyList",
-                Arrays.asList(
-                    new SubjectKey(1, "Type"),
-                    new SubjectKey(2, "Type2"),
-                    new SubjectKey(3, "Type3")));
+        query.setParameter(
+                "subjectKeyList",
+                Arrays.asList(new SubjectKey(1, "Type"), new SubjectKey(2, "Type2"), new SubjectKey(3, "Type3")));
         query.getResultList();
     }
 
@@ -404,8 +413,8 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
         subjectList.add(s);
         subjectList.add(s2);
 
-        TypedQuery<Topic> query = em.createQuery(
-                "select distinct t from Topic t where t.subject in :subjectList", Topic.class);
+        TypedQuery<Topic> query =
+                em.createQuery("select distinct t from Topic t where t.subject in :subjectList", Topic.class);
         query.setParameter("subjectList", subjectList);
         Topic t = query.getSingleResult();
 
@@ -469,12 +478,11 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
         s.setSubjectNummer(1);
         s.setSubjectTypeCode("Type");
 
-            TypedQuery<SubjectWithIdClass> query =
+        TypedQuery<SubjectWithIdClass> query =
                 em.createQuery("select s from SubjectWithIdClass s where s = :subject", SubjectWithIdClass.class);
 
-            query.setParameter("subject", s);
-            SubjectWithIdClass s2 = query.getSingleResult();
-
+        query.setParameter("subject", s);
+        SubjectWithIdClass s2 = query.getSingleResult();
 
         assertNotNull(s2);
         assertEquals(s.getSubjectNummer(), s2.getSubjectNummer());
@@ -516,7 +524,6 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
         assertEquals(s.getSubjectTypeCode(), s2.getSubjectTypeCode());
     }
 
-
     /*
      * OPENJPA-2931: comparing an entity with a composite PK on a path that is navigated from
      * a join failed with a NullPointerException in EqualExpression, because the path created
@@ -545,8 +552,8 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
     void findUsingJPQLEqualsOnJoin() {
         Subject sub = em.find(Subject.class, new SubjectKey(1, "Type"));
 
-        TypedQuery<SubTopic> query = em.createQuery(
-                "select st from SubTopic st join st.topic t where t.subject = :subject", SubTopic.class);
+        TypedQuery<SubTopic> query =
+                em.createQuery("select st from SubTopic st join st.topic t where t.subject = :subject", SubTopic.class);
         query.setParameter("subject", sub);
 
         SubTopic st = query.getSingleResult();
@@ -647,8 +654,7 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
     void findUsingJPQLEqualsOnDerivedIdentityPath() {
         Chapter chapter = em.find(Chapter.class, new ChapterId(new SubjectKey(1, "Type"), 1));
 
-        TypedQuery<Section> query = em.createQuery(
-                "select s from Section s where s.chapter = :chapter", Section.class);
+        TypedQuery<Section> query = em.createQuery("select s from Section s where s.chapter = :chapter", Section.class);
         query.setParameter("chapter", chapter);
 
         assertEquals(Integer.valueOf(1), query.getSingleResult().getId());
@@ -677,8 +683,8 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
     void findUsingJPQLEqualsOnPluralJoin() {
         Subject sub = em.find(Subject.class, new SubjectKey(1, "Type"));
 
-        TypedQuery<SubjectGroup> query = em.createQuery(
-                "select g from SubjectGroup g join g.subjects s where s = :subject", SubjectGroup.class);
+        TypedQuery<SubjectGroup> query =
+                em.createQuery("select g from SubjectGroup g join g.subjects s where s = :subject", SubjectGroup.class);
         query.setParameter("subject", sub);
 
         assertEquals(Integer.valueOf(1), query.getSingleResult().getId());
@@ -700,7 +706,7 @@ public class TestCompositePrimaryKeys extends SingleEMFTestCase {
         assertEquals(Integer.valueOf(1), em.createQuery(cq).getSingleResult().getId());
     }
 
-    private void createData(){
+    private void createData() {
         Subject s = new Subject();
         SubjectKey sk = new SubjectKey();
         sk.setSubjectNummer(1);

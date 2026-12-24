@@ -31,7 +31,7 @@ import org.apache.openjpa.util.UserException;
  * A JMX-specific instrument for the query cache
  */
 public class PreparedQueryCacheJMXInstrument extends AbstractPreparedQueryCacheInstrument
-    implements JMXInstrument, PreparedQueryCacheJMXInstrumentMBean {
+        implements JMXInstrument, PreparedQueryCacheJMXInstrumentMBean {
 
     private static Localizer _loc = Localizer.forPackage(PreparedQueryCacheJMXInstrument.class);
 
@@ -49,11 +49,10 @@ public class PreparedQueryCacheJMXInstrument extends AbstractPreparedQueryCacheI
         return InstrumentationLevel.FACTORY;
     }
 
-
     @Override
     public void initialize() {
 
-        OpenJPAConfiguration conf = (OpenJPAConfiguration)getProvider().getConfiguration();
+        OpenJPAConfiguration conf = (OpenJPAConfiguration) getProvider().getConfiguration();
         PreparedQueryCache pqc = conf.getQuerySQLCacheInstance();
 
         if (pqc == null) {

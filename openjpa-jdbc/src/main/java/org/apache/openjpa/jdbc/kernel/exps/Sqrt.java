@@ -23,10 +23,8 @@ package org.apache.openjpa.jdbc.kernel.exps;
  *
  * @author Abe White
  */
-public class Sqrt
-    extends UnaryOp {
+public class Sqrt extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -51,4 +49,3 @@ public class Sqrt
         return Val.SQRT_VAL;
     }
 }
-

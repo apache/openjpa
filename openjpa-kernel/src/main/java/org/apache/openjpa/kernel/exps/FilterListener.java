@@ -28,8 +28,7 @@ import org.apache.openjpa.kernel.StoreContext;
  * @author Steve Kim
  * @author Abe White
  */
-public interface FilterListener
-    extends Serializable {
+public interface FilterListener extends Serializable {
 
     /**
      * Return the tag that this extension listens for.
@@ -75,8 +74,8 @@ public interface FilterListener
      * @throws org.apache.openjpa.util.UserException if this extension does not
      * support in-memory operation
      */
-    Object evaluate(Object target, Class targetClass, Object[] args,
-        Class[] argClasses, Object candidate, StoreContext ctx);
+    Object evaluate(
+            Object target, Class targetClass, Object[] args, Class[] argClasses, Object candidate, StoreContext ctx);
 
     /**
      * Return the expected type of the result of this listener.

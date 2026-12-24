@@ -53,8 +53,9 @@ public class PluginListValue extends ObjectValue {
      * The plugin class names.
      */
     public void setClassNames(String[] names) {
-        if (names == null)
+        if (names == null) {
             names = EMPTY;
+        }
         _names = names;
         set(null, true);
         valueChanged();
@@ -71,8 +72,9 @@ public class PluginListValue extends ObjectValue {
      * The plugin properties.
      */
     public void setProperties(String[] props) {
-        if (props == null)
+        if (props == null) {
             props = EMPTY;
+        }
         _props = props;
         set(null, true);
         valueChanged();
@@ -82,17 +84,15 @@ public class PluginListValue extends ObjectValue {
      * Instantiate the plugins as instances of the given class.
      */
     @Override
-    public Object instantiate(Class<?> elemType, Configuration conf,
-        boolean fatal) {
+    public Object instantiate(Class<?> elemType, Configuration conf, boolean fatal) {
         Object[] ret;
-        if (_names.length == 0)
+        if (_names.length == 0) {
             ret = (Object[]) Array.newInstance(elemType, 0);
-        else {
+        } else {
             ret = (Object[]) Array.newInstance(elemType, _names.length);
             for (int i = 0; i < ret.length; i++) {
                 ret[i] = newInstance(_names[i], elemType, conf, fatal);
-                Configurations.configureInstance(ret[i], conf, _props[i],
-                    getProperty());
+                Configurations.configureInstance(ret[i], conf, _props[i], getProperty());
             }
         }
         set(ret, true);
@@ -105,18 +105,20 @@ public class PluginListValue extends ObjectValue {
      */
     @Override
     public String getString() {
-        if (_names.length == 0)
+        if (_names.length == 0) {
             return null;
+        }
 
         StringBuilder buf = new StringBuilder();
         for (int i = 0; i < _names.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 buf.append(", ");
-            buf.append(Configurations.getPlugin(alias(_names[i]),
-            		(i<_props.length) ? _props[i] : null));
+            }
+            buf.append(Configurations.getPlugin(alias(_names[i]), (i < _props.length) ? _props[i] : null));
         }
-        if (buf.length() == 0)
+        if (buf.length() == 0) {
             return null;
+        }
         return buf.toString();
     }
 
@@ -126,8 +128,9 @@ public class PluginListValue extends ObjectValue {
      */
     @Override
     public void setString(String str) {
-        if (StringUtil.isEmpty(str))
+        if (StringUtil.isEmpty(str)) {
             str = getDefault();
+        }
         if (StringUtil.isEmpty(str)) {
             _names = EMPTY;
             _props = EMPTY;
@@ -154,9 +157,9 @@ public class PluginListValue extends ObjectValue {
                     plugin.append(c);
                     break;
                 case ',':
-                    if (inParen)
+                    if (inParen) {
                         plugin.append(c);
-                    else {
+                    } else {
                         plugins.add(plugin.toString());
                         plugin = new StringBuilder();
                     }
@@ -165,41 +168,42 @@ public class PluginListValue extends ObjectValue {
                     plugin.append(c);
             }
         }
-        if (plugin.length() > 0)
+        if (plugin.length() > 0) {
             plugins.add(plugin.toString());
+        }
 
         // parse each plugin element into its name and properties
         List<String> names = new ArrayList<>();
         List<String> props = new ArrayList<>();
         String clsName;
-        for(String s : plugins) {
+        for (String s : plugins) {
             clsName = unalias(Configurations.getClassName(s));
             if (clsName != null) {
                 names.add(clsName);
                 props.add(Configurations.getProperties(s));
             }
         }
-        _names =  names.toArray(new String[names.size()]);
+        _names = names.toArray(new String[names.size()]);
         _props = props.toArray(new String[props.size()]);
         set(null, true);
         valueChanged();
     }
 
     @Override
-    public Class<Object []> getValueType() {
+    public Class<Object[]> getValueType() {
         return Object[].class;
     }
 
     @Override
     protected void objectChanged() {
         Object[] vals = (Object[]) get();
-        if (vals == null || vals.length == 0)
+        if (vals == null || vals.length == 0) {
             _names = EMPTY;
-        else {
+        } else {
             _names = new String[vals.length];
-            for (int i = 0; i < vals.length; i++)
-                _names[i] = (vals[i] == null) ? null
-                    : vals[i].getClass().getName();
+            for (int i = 0; i < vals.length; i++) {
+                _names[i] = (vals[i] == null) ? null : vals[i].getClass().getName();
+            }
         }
         _props = EMPTY;
     }

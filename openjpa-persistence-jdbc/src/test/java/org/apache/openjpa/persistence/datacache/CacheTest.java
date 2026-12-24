@@ -68,8 +68,7 @@ import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectE;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectF;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectG;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectH;
-import org.apache.openjpa.persistence.datacache.common.apps.
-        CacheObjectInterface;
+import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectInterface;
 import org.apache.openjpa.persistence.datacache.common.apps.CacheObjectJ;
 import org.apache.openjpa.persistence.datacache.common.apps.RuntimeTest1;
 import org.apache.openjpa.util.CacheMap;
@@ -87,7 +86,7 @@ import org.opentest4j.AssertionFailedError;
  */
 public abstract class CacheTest extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(CacheTest.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(CacheTest.class.getCanonicalName());
 
     private static String ORIG_NAME = "origName";
 
@@ -122,13 +121,17 @@ public abstract class CacheTest extends AbstractTestCase {
     }
 
     public void clear() throws Exception {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         try {
-            Class[] toDelete = new Class[]{ CacheObjectA.class,
-                CacheObjectB.class, CacheObjectC.class, CacheObjectD.class,
-                CacheObjectE.class, CacheObjectJ.class,
-                AppIdCacheObject.class, };
+            Class[] toDelete = new Class[] {
+                CacheObjectA.class,
+                CacheObjectB.class,
+                CacheObjectC.class,
+                CacheObjectD.class,
+                CacheObjectE.class,
+                CacheObjectJ.class,
+                AppIdCacheObject.class,
+            };
             for (Class aClass : toDelete) {
                 startTx(em);
                 Extent e = em.createExtent(aClass, true);
@@ -138,16 +141,14 @@ public abstract class CacheTest extends AbstractTestCase {
                 }
                 endTx(em);
             }
-        }
-        catch (OpenJPAException jpae) {
+        } catch (OpenJPAException jpae) {
             Throwable[] ts = jpae.getNestedThrowables();
             for (int i = 0; ts != null && i < ts.length; i++) {
                 ts[i].printStackTrace();
             }
-//			jpae.printStackTrace();
+            //			jpae.printStackTrace();
 
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -184,18 +185,18 @@ public abstract class CacheTest extends AbstractTestCase {
          * <property name="openjpa.DataCache" value="true, true(Name=xxx)"/>
          */
         String[] confs = getConfs();
-//        for (int i = 0; i < confs.length; i = i + 2) {
-//            if ("openjpa.DataCache".equals(confs[i]))
-//                confs[i + 1] +=
-//                    ", true(Name=not-the-default-cache, CacheSize=10)";
-//        }
-//
+        //        for (int i = 0; i < confs.length; i = i + 2) {
+        //            if ("openjpa.DataCache".equals(confs[i]))
+        //                confs[i + 1] +=
+        //                    ", true(Name=not-the-default-cache, CacheSize=10)";
+        //        }
+        //
         String[] confs2 = getConfs2();
-//        for (int i = 0; i < confs2.length; i = i + 2) {
-//            if ("openjpa.DataCache".equals(confs2[i]))
-//                confs2[i + 1] +=
-//                    ", true(Name=not-the-default-cache, CacheSize=10)";
-//        }
+        //        for (int i = 0; i < confs2.length; i = i + 2) {
+        //            if ("openjpa.DataCache".equals(confs2[i]))
+        //                confs2[i + 1] +=
+        //                    ", true(Name=not-the-default-cache, CacheSize=10)";
+        //        }
 
         Map propsMap1 = new HashMap();
         for (int i = 0; i < confs.length; i += 2) {
@@ -209,8 +210,7 @@ public abstract class CacheTest extends AbstractTestCase {
         factory = (OpenJPAEntityManagerFactory) getEmf(propsMap1);
         factory2 = (OpenJPAEntityManagerFactory) getEmf(propsMap2);
 
-        repos = JPAFacadeHelper.toBrokerFactory(factory).getConfiguration()
-            .getMetaDataRepositoryInstance();
+        repos = JPAFacadeHelper.toBrokerFactory(factory).getConfiguration().getMetaDataRepositoryInstance();
 
         String[] biggerConfs = new String[confs.length + 2];
         System.arraycopy(confs, 0, biggerConfs, 0, confs.length);
@@ -224,20 +224,19 @@ public abstract class CacheTest extends AbstractTestCase {
 
         clear();
 
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
 
         CacheObjectA a;
         CacheObjectA aparent;
         try {
             // we can't specify this for UserTransaction
             /*
-                * pm.currentTransaction().setNontransactionalRead(true);
-                * pm.currentTransaction().setOptimistic(true);
-                */
+             * pm.currentTransaction().setNontransactionalRead(true);
+             * pm.currentTransaction().setOptimistic(true);
+             */
 
-//			em.setNontransactionalRead(true);
-//			em.setOptimistic(true);
+            //			em.setNontransactionalRead(true);
+            //			em.setOptimistic(true);
 
             a = new CacheObjectA(ORIG_NAME, ORIG_AGE);
             aparent = new CacheObjectA(ORIG_PARENT_NAME, ORIG_PARENT_AGE);
@@ -253,8 +252,7 @@ public abstract class CacheTest extends AbstractTestCase {
             oidwithclass = new Id(CacheObjectA.class, oid.toString());
             parentOid = em.getObjectId(aparent);
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
@@ -270,11 +268,9 @@ public abstract class CacheTest extends AbstractTestCase {
             // load the parent for testCollections().
             CacheObjectA rel = this.a.getRelatedObject();
             rel.getRelatedCollection();
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
-        }
-        finally {
+        } finally {
             endTx(this.em);
             // endEm(this.em);
         }
@@ -294,8 +290,7 @@ public abstract class CacheTest extends AbstractTestCase {
             endTx(em);
 
             assertNew(a);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -307,20 +302,17 @@ public abstract class CacheTest extends AbstractTestCase {
         repos = null;
         try {
             closeEMF(factory);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         }
         factory = null;
         try {
             closeEMF(factory2);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         }
         factory2 = null;
         try {
             closeEMF(timeoutFactory);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
         }
         super.tearDown();
         timeoutFactory = null;
@@ -338,8 +330,7 @@ public abstract class CacheTest extends AbstractTestCase {
             assertNotNull(a.getRelatedObject());
             em.remove(a.getRelatedObject());
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
@@ -347,8 +338,7 @@ public abstract class CacheTest extends AbstractTestCase {
         try {
             CacheObjectA a2 = (CacheObjectA) em2.find(CacheObjectA.class, oid);
             assertNull(a2.getRelatedObject());
-        }
-        finally {
+        } finally {
             endEm(em2);
         }
     }
@@ -358,8 +348,7 @@ public abstract class CacheTest extends AbstractTestCase {
         DataCache cache = cacheManager(factory).getSystemDataCache();
 
         // first, test caching of newly created objects.
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         Object o;
         Object oid;
         try {
@@ -370,8 +359,7 @@ public abstract class CacheTest extends AbstractTestCase {
             oid = em.getObjectId(o);
             assertNotNull(oid);
             assertNull(cache.get(oid));
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
@@ -381,8 +369,7 @@ public abstract class CacheTest extends AbstractTestCase {
             o = em.find(CacheObjectB.class, oid);
             assertNotNull(o);
             assertNull(cache.get(oid));
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -390,21 +377,17 @@ public abstract class CacheTest extends AbstractTestCase {
     @Test
     void getCache() {
         // first, test caching of newly created objects.
-        DataCache defaultCache = cacheManager(factory).getDataCache(
-            DataCache.NAME_DEFAULT, false);
+        DataCache defaultCache = cacheManager(factory).getDataCache(DataCache.NAME_DEFAULT, false);
         assertNotNull(defaultCache);
 
         DataCache cache = cacheManager(factory).getSystemDataCache();
         assertEquals(defaultCache, cache);
 
         ClassMetaData aMeta = repos.getMetaData(CacheObjectA.class, null, true);
-        ClassMetaData aChild1Meta = repos.getMetaData(CacheObjectAChild1.class,
-            null, true);
-        ClassMetaData aChild2Meta = repos.getMetaData(CacheObjectAChild2.class,
-            null, true);
+        ClassMetaData aChild1Meta = repos.getMetaData(CacheObjectAChild1.class, null, true);
+        ClassMetaData aChild2Meta = repos.getMetaData(CacheObjectAChild2.class, null, true);
         ClassMetaData bMeta = repos.getMetaData(CacheObjectB.class, null, true);
-        ClassMetaData bChild1Meta = repos.getMetaData(CacheObjectBChild1.class,
-            null, true);
+        ClassMetaData bChild1Meta = repos.getMetaData(CacheObjectBChild1.class, null, true);
         ClassMetaData cMeta = repos.getMetaData(CacheObjectC.class, null, true);
         ClassMetaData dMeta = repos.getMetaData(CacheObjectD.class, null, true);
         ClassMetaData eMeta = repos.getMetaData(CacheObjectE.class, null, true);
@@ -418,8 +401,7 @@ public abstract class CacheTest extends AbstractTestCase {
 
         assertEquals(cMeta.getDataCache(), dMeta.getDataCache());
         if (dMeta.getDataCache() instanceof ConcurrentDataCache) {
-            ConcurrentDataCache dCacheImpl =
-                (ConcurrentDataCache) dMeta.getDataCache();
+            ConcurrentDataCache dCacheImpl = (ConcurrentDataCache) dMeta.getDataCache();
             assertEquals(10, dCacheImpl.getCacheSize());
         }
         assertEquals(aMeta.getDataCache(), eMeta.getDataCache());
@@ -448,30 +430,30 @@ public abstract class CacheTest extends AbstractTestCase {
 
     // FIXME Seetha Sep 25,2006
     /*
-        @Test
-        void testExpiredCollections() {
-            CacheObjectA parent =
-            (CacheObjectA) em.find(CacheObjectA.class,ORIG_PARENT_NAME);
-            em.refresh(parent); Collection relatedOids = new HashSet();
-            for (Iterator iter = parent.getRelatedCollection().iterator();
-                iter.hasNext();) {
-            relatedOids.add(JDOHelper.getObjectId(iter.next())); }
+      @Test
+      void testExpiredCollections() {
+          CacheObjectA parent =
+          (CacheObjectA) em.find(CacheObjectA.class,ORIG_PARENT_NAME);
+          em.refresh(parent); Collection relatedOids = new HashSet();
+          for (Iterator iter = parent.getRelatedCollection().iterator();
+              iter.hasNext();) {
+          relatedOids.add(JDOHelper.getObjectId(iter.next())); }
 
-            ClassMetaData meta = repos.getMetaData(CacheObjectA.class, null, true);
-            DataCache cache = meta.getDataCache();
-            // drop the related data from the cache for (Iterator iter =
-            relatedOids.iterator(); iter.hasNext();) cache.remove(iter.next());
+          ClassMetaData meta = repos.getMetaData(CacheObjectA.class, null, true);
+          DataCache cache = meta.getDataCache();
+          // drop the related data from the cache for (Iterator iter =
+          relatedOids.iterator(); iter.hasNext();) cache.remove(iter.next());
 
-            PersistenceManager pm2 = factory.getPersistenceManager(); try {
-            assertTrue(cache.contains(parentOid)); parent = (CacheObjectA)
-            pm2.getObjectById(parentOid, true);
+          PersistenceManager pm2 = factory.getPersistenceManager(); try {
+          assertTrue(cache.contains(parentOid)); parent = (CacheObjectA)
+          pm2.getObjectById(parentOid, true);
 
-            try { for (Iterator iter = relatedOids.iterator(); iter.hasNext();)
-            assertFalse(cache.contains(iter.next())); } catch (AssertionFailedError
-            e) { bug(467, "data cache can over-eagerly load relation data"); } }
-            finally { close(pm2); }
-        }
-      */
+          try { for (Iterator iter = relatedOids.iterator(); iter.hasNext();)
+          assertFalse(cache.contains(iter.next())); } catch (AssertionFailedError
+          e) { bug(467, "data cache can over-eagerly load relation data"); } }
+          finally { close(pm2); }
+      }
+    */
 
     @Test
     void expiredRelations() {
@@ -486,16 +468,14 @@ public abstract class CacheTest extends AbstractTestCase {
         // drop the related data from the cache
         cache.remove(relationOid);
 
-        OpenJPAEntityManager em2 = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em2 = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             assertTrue(cache.contains(oidwithclass));
-            //a = (CacheObjectA) em2.find(CacheObjectA.class, oid);
+            // a = (CacheObjectA) em2.find(CacheObjectA.class, oid);
 
             try {
                 assertFalse(cache.contains(relationOid));
-            }
-            catch (AssertionFailedError e) {
+            } catch (AssertionFailedError e) {
                 // bug(467, "data cache can over-eagerly load relation data");
                 /*
                  * I don't think this is a bug, nor should this exception
@@ -508,25 +488,21 @@ public abstract class CacheTest extends AbstractTestCase {
                  */
                 e.printStackTrace();
             }
-        }
-        finally {
+        } finally {
             endEm(em2);
         }
     }
 
     @Test
     void pCArrays() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(newEm);
-            CacheObjectA parent = (CacheObjectA) newEm.find(CacheObjectA.class,
-                parentOid);
+            CacheObjectA parent = (CacheObjectA) newEm.find(CacheObjectA.class, parentOid);
             CacheObjectA a = (CacheObjectA) newEm.find(CacheObjectA.class, oid);
-            a.setRelatedArray(new CacheObjectA[]{ parent, a });
+            a.setRelatedArray(new CacheObjectA[] {parent, a});
             endTx(newEm);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
 
@@ -547,23 +523,20 @@ public abstract class CacheTest extends AbstractTestCase {
             if (!arrayOid.equals(parentOid) && !arrayOid.equals(oid)) {
                 fail("array does not contain correct oids");
             }
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
     }
 
     @Test
     void stringArrays() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(newEm);
             CacheObjectA a = (CacheObjectA) newEm.find(CacheObjectA.class, oid);
-            a.setStringArray(new String[]{ "string0", "string1", "string2" });
+            a.setStringArray(new String[] {"string0", "string1", "string2"});
             endTx(newEm);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
 
@@ -575,23 +548,20 @@ public abstract class CacheTest extends AbstractTestCase {
             assertEquals("string0", array[0]);
             assertEquals("string1", array[1]);
             assertEquals("string2", array[2]);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
     }
 
     @Test
     void primitiveArrays() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(newEm);
             CacheObjectA a = (CacheObjectA) newEm.find(CacheObjectA.class, oid);
-            a.setPrimitiveArray(new float[]{ 0, 1, 2 });
+            a.setPrimitiveArray(new float[] {0, 1, 2});
             endTx(newEm);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
 
@@ -603,26 +573,23 @@ public abstract class CacheTest extends AbstractTestCase {
             assertEquals(0.0F, array[0], 0);
             assertEquals(1.0F, array[1], 0);
             assertEquals(2.0f, array[2], 0);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
     }
 
     @Test
     void dateArrays() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         CacheObjectA a;
         Date[] dateArray;
         try {
             startTx(newEm);
             a = (CacheObjectA) newEm.find(CacheObjectA.class, oid);
-            dateArray = new Date[]{ new Date(), new Date(), new Date() };
+            dateArray = new Date[] {new Date(), new Date(), new Date()};
             a.setDateArray(dateArray);
             endTx(newEm);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
 
@@ -633,16 +600,14 @@ public abstract class CacheTest extends AbstractTestCase {
             if (array[0] == dateArray[0]) {
                 fail("date objects are the same");
             }
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
     }
 
     @Test
     void date() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         CacheObjectA a;
         Date d;
         try {
@@ -651,8 +616,7 @@ public abstract class CacheTest extends AbstractTestCase {
             d = new Date();
             a.setDate(d);
             endTx(newEm);
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
 
@@ -669,24 +633,21 @@ public abstract class CacheTest extends AbstractTestCase {
             }
 
             assertEquals(d.getTime(), d2.getTime());
-        }
-        finally {
+        } finally {
             endEm(newEm);
         }
     }
 
     @Test
     void locale() throws Exception {
-        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm = (OpenJPAEntityManager) factory.createEntityManager();
         startTx(newEm);
         CacheObjectA a = (CacheObjectA) newEm.find(CacheObjectA.class, oid);
         Locale l = Locale.getDefault();
         a.setLocale(l);
         endTx(newEm);
 
-        OpenJPAEntityManager newEm2 = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager newEm2 = (OpenJPAEntityManager) factory.createEntityManager();
 
         a = (CacheObjectA) newEm2.find(CacheObjectA.class, oid);
         Locale l2 = a.getLocale();
@@ -735,16 +696,14 @@ public abstract class CacheTest extends AbstractTestCase {
             CacheObjectA a = new CacheObjectA(ORIG_NAME, ORIG_AGE);
             em.persist(a);
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
         basicQueries(factory.createEntityManager(), Boolean.FALSE, 4, 2);
     }
 
-    protected void basicQueries(EntityManager em, Boolean inCache, int allSize,
-        int origSize) {
+    protected void basicQueries(EntityManager em, Boolean inCache, int allSize, int origSize) {
         try {
             long start;
             long q1p1;
@@ -753,9 +712,8 @@ public abstract class CacheTest extends AbstractTestCase {
             long q2p2;
 
             Broker broker = JPAFacadeHelper.toBroker(em);
-            org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectA.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectA.class.getSimpleName() + " a");
             q.setCandidateExtent(broker.newExtent(CacheObjectA.class, false));
             start = System.currentTimeMillis();
             assertInCache(q, inCache);
@@ -771,33 +729,27 @@ public abstract class CacheTest extends AbstractTestCase {
             q1p2 = System.currentTimeMillis() - start;
             assertEquals(allSize, l2.size());
 
-            q = broker.newQuery(JPQLParser.LANG_JPQL,
-                "select a.name,a.age from "
-                    + CacheObjectA.class.getSimpleName()
-                    + " a where a.name = :n AND a.age = :a");
+            q = broker.newQuery(
+                    JPQLParser.LANG_JPQL,
+                    "select a.name,a.age from "
+                            + CacheObjectA.class.getSimpleName()
+                            + " a where a.name = :n AND a.age = :a");
             q.setCandidateExtent(broker.newExtent(CacheObjectA.class, false));
             start = System.currentTimeMillis();
-            assertInCache(q, inCache, new Object[]{ ORIG_NAME,
-                    ORIG_AGE});
-            l = (List) q.execute(new Object[]{ ORIG_NAME,
-                    ORIG_AGE});
+            assertInCache(q, inCache, new Object[] {ORIG_NAME, ORIG_AGE});
+            l = (List) q.execute(new Object[] {ORIG_NAME, ORIG_AGE});
             iterate(l);
             q2p1 = System.currentTimeMillis() - start;
 
             assertEquals(origSize, l.size());
 
             start = System.currentTimeMillis();
-            l2 = (List) q.execute(new Object[]{ ORIG_NAME,
-                    ORIG_AGE});
+            l2 = (List) q.execute(new Object[] {ORIG_NAME, ORIG_AGE});
             iterate(l2);
             q2p2 = System.currentTimeMillis() - start;
 
             assertEquals(origSize, l2.size());
-            // System.out.println ("inCache: " + inCache + ";\t q1p1: " + q1p1
-            // + ";\t q1p2: " + q1p2 + ";\t q2p1: " + q2p1 + ";\t q2p2: "
-            // + q2p2);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -806,17 +758,15 @@ public abstract class CacheTest extends AbstractTestCase {
     void nonCacheableClass() {
         Broker broker = JPAFacadeHelper.toBrokerFactory(factory).newBroker();
         try {
-            org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectB.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectB.class.getSimpleName() + " a");
 
             Collection c = (Collection) q.execute();
             iterate(c);
 
             // Query results are no longer dependent on cacheability of an entity.
             assertInCache(q, Boolean.TRUE);
-        }
-        finally {
+        } finally {
             close(broker);
         }
     }
@@ -826,19 +776,17 @@ public abstract class CacheTest extends AbstractTestCase {
         Broker broker = JPAFacadeHelper.toBrokerFactory(factory).newBroker();
         try {
             org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectA.class.getSimpleName()
-                + " a where a.relatedB.str = 'foo'");
+                    JPQLParser.LANG_JPQL,
+                    "Select a FROM " + CacheObjectA.class.getSimpleName() + " a where a.relatedB.str = 'foo'");
             // "relatedB.str == 'foo'");
             q.setCandidateExtent(broker.newExtent(CacheObjectA.class, false));
 
             Collection c = (Collection) q.execute();
             iterate(c);
 
-         // Query results are no longer dependent on cacheability of an entity.
+            // Query results are no longer dependent on cacheability of an entity.
             assertInCache(q, Boolean.TRUE);
-        }
-        finally {
+        } finally {
             close(broker);
         }
     }
@@ -849,16 +797,14 @@ public abstract class CacheTest extends AbstractTestCase {
         try {
             // a query on the CacheObjectA class includes an uncacheable
             // class; it should therefore not be cacheable.
-            org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectA.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectA.class.getSimpleName() + " a");
 
             Collection c = (Collection) q.execute();
             iterate(c);
 
             assertInCache(q, Boolean.FALSE);
-        }
-        finally {
+        } finally {
             close(broker);
         }
     }
@@ -870,17 +816,15 @@ public abstract class CacheTest extends AbstractTestCase {
             // a query on the CacheObjectA extent configured without
             // subclasses does not include an uncacheable class; it should
             // therefore be cacheable.
-            org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "select a from "
-                + CacheObjectA.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "select a from " + CacheObjectA.class.getSimpleName() + " a");
             q.setCandidateExtent(broker.newExtent(CacheObjectA.class, false));
 
             Collection c = (Collection) q.execute();
             iterate(c);
 
             assertInCache(q, Boolean.TRUE);
-        }
-        finally {
+        } finally {
             close(broker);
         }
     }
@@ -894,9 +838,11 @@ public abstract class CacheTest extends AbstractTestCase {
         /*
          * Due to the problem documented in the setup() routine, the following tests are not valid...
          */
-//        assertCacheName(CacheObjectBChild1.class, null);// sub-classes should inherit parent's @Cacheable setting
-//        assertCacheName(CacheObjectC.class, "not-the-default-cache"); multiple datacache instantiation not working...
-//        assertCacheName(CacheObjectD.class, "not-the-default-cache");
+        //        assertCacheName(CacheObjectBChild1.class, null);// sub-classes should inherit parent's @Cacheable
+        // setting
+        //        assertCacheName(CacheObjectC.class, "not-the-default-cache"); multiple datacache instantiation not
+        // working...
+        //        assertCacheName(CacheObjectD.class, "not-the-default-cache");
         assertCacheName(CacheObjectE.class, DataCache.NAME_DEFAULT);
         assertCacheName(CacheObjectF.class, DataCache.NAME_DEFAULT);
         assertCacheName(CacheObjectG.class, DataCache.NAME_DEFAULT);
@@ -907,9 +853,9 @@ public abstract class CacheTest extends AbstractTestCase {
 
     private void assertCacheName(Class cls, String cacheName) {
         ClassMetaData meta = JPAFacadeHelper.getMetaData(factory, cls);
-        if (cacheName == null)
+        if (cacheName == null) {
             assertNull(meta.getDataCache());
-        else {
+        } else {
             assertNotNull(meta.getDataCache());
             assertEquals(cacheName, meta.getDataCache().getName());
         }
@@ -918,17 +864,16 @@ public abstract class CacheTest extends AbstractTestCase {
     // FIXME Seetha Sep 26,2006
     // not able to replace pm.newQuery(CacheObjectA.class);
     /*
-      * @Test void queryAggregates() { PersistenceManager pm =
-      * factory.getPersistenceManager(); try { Query q =
-      * pm.newQuery(CacheObjectA.class); q.setResult("max (age)"); Object o =
-      * q.execute(); assertTrue("o must be instanceof Number", o instanceof
-      * Number); } finally { close(pm); } }
-      */
+     * @Test void queryAggregates() { PersistenceManager pm =
+     * factory.getPersistenceManager(); try { Query q =
+     * pm.newQuery(CacheObjectA.class); q.setResult("max (age)"); Object o =
+     * q.execute(); assertTrue("o must be instanceof Number", o instanceof
+     * Number); } finally { close(pm); } }
+     */
 
     @Test
     void cache2() {
-        OpenJPAEntityManager em1 =
-            (OpenJPAEntityManager) factory.createEntityManager();
+        OpenJPAEntityManager em1 = (OpenJPAEntityManager) factory.createEntityManager();
         OpenJPAEntityManager em2 = null;
         DataCache cache;
 
@@ -939,13 +884,11 @@ public abstract class CacheTest extends AbstractTestCase {
             CacheObjectA a2 = (CacheObjectA) em2.find(CacheObjectA.class, oid);
 
             // assert that the oid is in factory2's cache
-            //MetaDataRepository repos2 = factory2.getConfiguration()
+            // MetaDataRepository repos2 = factory2.getConfiguration()
             //    .getMetaDataRepositoryInstance();
             MetaDataRepository repos2 =
-                ((((OpenJPAEntityManagerFactorySPI) factory2))
-                .getConfiguration()).getMetaDataRepositoryInstance();
-            ClassMetaData meta = repos2
-                .getMetaData(CacheObjectA.class, em2.getClassLoader(), true);
+                    ((((OpenJPAEntityManagerFactorySPI) factory2)).getConfiguration()).getMetaDataRepositoryInstance();
+            ClassMetaData meta = repos2.getMetaData(CacheObjectA.class, em2.getClassLoader(), true);
             cache = meta.getDataCache();
             assertTrue(cache.contains(oidwithclass));
 
@@ -953,21 +896,20 @@ public abstract class CacheTest extends AbstractTestCase {
             startTx(em1);
             a1.setName(a1.getName() + " changed");
             endTx(em1);
-        }
-        finally {
-            if (em2 != null)
+        } finally {
+            if (em2 != null) {
                 endEm(em2);
+            }
             endEm(em1);
         }
 
         // if the cache is a coherent one, then the changes should be
         // seen. Otherwise, they should not.
-        if (isCacheCoherent() || factory == factory2)
-            assertTrue(cache.contains(oidwithclass),
-                "key " + oid + " was not in cache; should have been");
-        else
-            assertFalse(cache.contains(oidwithclass),
-                "key " + oid + " was in cache; should not have been");
+        if (isCacheCoherent() || factory == factory2) {
+            assertTrue(cache.contains(oidwithclass), "key " + oid + " was not in cache; should have been");
+        } else {
+            assertFalse(cache.contains(oidwithclass), "key " + oid + " was in cache; should not have been");
+        }
     }
 
     @Test
@@ -987,8 +929,7 @@ public abstract class CacheTest extends AbstractTestCase {
                 timeoutsHelper(factory);
                 // any successes will pass the test
                 return;
-            }
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 e = ex;
             }
         }
@@ -1008,8 +949,7 @@ public abstract class CacheTest extends AbstractTestCase {
                 timeoutsHelper(timeoutFactory);
                 // any successes will pass the test
                 return;
-            }
-            catch (AssertionFailedError afe) {
+            } catch (AssertionFailedError afe) {
                 e = afe;
             }
         }
@@ -1017,10 +957,8 @@ public abstract class CacheTest extends AbstractTestCase {
         throw e;
     }
 
-    private void timeoutsHelper(OpenJPAEntityManagerFactory factory)
-        throws Exception {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+    private void timeoutsHelper(OpenJPAEntityManagerFactory factory) throws Exception {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(em);
 
@@ -1055,16 +993,14 @@ public abstract class CacheTest extends AbstractTestCase {
             // this one should be only on the superclass, since
             // CacheObjectF has a timeout.
             Broker broker = JPAFacadeHelper.toBroker(em);
-            org.apache.openjpa.kernel.Query q1 = broker.newQuery(
-                JPQLParser.LANG_JPQL, "select a from "
-                + CacheObjectE.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q1 =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "select a from " + CacheObjectE.class.getSimpleName() + " a");
             q1.setCandidateExtent(broker.newExtent(CacheObjectE.class, false));
             iterate((Collection) q1.execute());
             assertInCache(q1, Boolean.TRUE);
 
-            org.apache.openjpa.kernel.Query q2 = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectF.class.getSimpleName() + " a");
+            org.apache.openjpa.kernel.Query q2 =
+                    broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectF.class.getSimpleName() + " a");
             iterate((Collection) q2.execute());
             assertInCache(q2, Boolean.TRUE);
 
@@ -1073,17 +1009,16 @@ public abstract class CacheTest extends AbstractTestCase {
             long diff2 = (currentTime.getTime() - persistTime.getTime());
             long sleep = 0;
 
-            getLog().info("CacheTest.timeoutsHelper() testing all are still in the cache, elapsed time="+diff);
-            DataCache cache = cacheManager(factory).getDataCache(
-                DataCache.NAME_DEFAULT, false);
+            getLog().info("CacheTest.timeoutsHelper() testing all are still in the cache, elapsed time=" + diff);
+            DataCache cache = cacheManager(factory).getDataCache(DataCache.NAME_DEFAULT, false);
             diff = Math.max(diff, diff2);
             if (diff < 450) {
                 // all should still be in the cache
-                checkCache(cache, ids, new boolean[]{ true, true, true, true });
+                checkCache(cache, ids, new boolean[] {true, true, true, true});
             } else {
                 // need to skip the test on slow systems or when using remote DB connections
-                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(all, <500) because diff=" +
-                    diff + " and diff2=" + diff2);
+                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(all, <500) because diff=" + diff
+                        + " and diff2=" + diff2);
             }
 
             // should cause h to be dropped (timeout=500)
@@ -1093,9 +1028,9 @@ public abstract class CacheTest extends AbstractTestCase {
             sleep = Math.min((800 - diff), (800 - diff2));
             if (sleep < 0) {
                 // we already missed the window
-                getLog().warn("CacheTest.timeoutsHelper() skipping sleep for checkCache(h=500) because sleep="+sleep);
+                getLog().warn("CacheTest.timeoutsHelper() skipping sleep for checkCache(h=500) because sleep=" + sleep);
             } else if (sleep > 10) {
-                getLog().info("CacheTest.timeoutsHelper() testing h to be dropped by waiting sleep="+sleep);
+                getLog().info("CacheTest.timeoutsHelper() testing h to be dropped by waiting sleep=" + sleep);
                 Thread.currentThread();
                 Thread.sleep(700);
                 Thread.yield();
@@ -1109,19 +1044,19 @@ public abstract class CacheTest extends AbstractTestCase {
             diff = Math.max(diff, diff2);
             if (diff > 600 && diff < 900) {
                 // only h should be dropped
-                checkCache(cache, ids, new boolean[]{ true, true, true, false });
+                checkCache(cache, ids, new boolean[] {true, true, true, false});
             } else {
                 // need to skip the test on slow systems or when using remote DB connections
-                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(h=500) because diff=" + diff +
-                    " and diff2=" + diff2);
+                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(h=500) because diff=" + diff
+                        + " and diff2=" + diff2);
             }
 
             // if this run has a default timeout (set to 1 sec in the test
             // case), e should be timed out by this point.
-            //boolean eStatus =
+            // boolean eStatus =
             //    !(factory.getConfiguration().getDataCacheTimeout() > 0);
-            boolean eStatus = !((((OpenJPAEntityManagerFactorySPI) factory)
-                    .getConfiguration()).getDataCacheTimeout() > 0);
+            boolean eStatus =
+                    !((((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()).getDataCacheTimeout() > 0);
 
             // should cause f to be dropped (timeout=1000)
             currentTime = new Date();
@@ -1131,9 +1066,9 @@ public abstract class CacheTest extends AbstractTestCase {
             sleep = 2000 - diff;
             if (sleep < 0) {
                 // we already missed the window
-                getLog().warn("CacheTest.timeoutsHelper() skipping sleep for checkCache(f=000) because sleep="+sleep);
+                getLog().warn("CacheTest.timeoutsHelper() skipping sleep for checkCache(f=000) because sleep=" + sleep);
             } else if (sleep > 10) {
-                getLog().info("CacheTest.timeoutsHelper() testing f to be dropped by waiting sleep="+sleep);
+                getLog().info("CacheTest.timeoutsHelper() testing f to be dropped by waiting sleep=" + sleep);
                 Thread.currentThread();
                 Thread.sleep(sleep);
                 Thread.yield();
@@ -1147,10 +1082,10 @@ public abstract class CacheTest extends AbstractTestCase {
             diff = Math.max(diff, diff2);
             if (diff < 4900) {
                 // e is conditional, h and f should be dropped, but not g yet
-                checkCache(cache, ids, new boolean[]{ eStatus, false, true, false });
+                checkCache(cache, ids, new boolean[] {eStatus, false, true, false});
             } else {
                 // need to skip the test on slow systems or when using remote DB connections
-                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(f=1000) because diff="+diff);
+                getLog().warn("CacheTest.timeoutsHelper() skipping checkCache(f=1000) because diff=" + diff);
             }
 
             // at this point, q2 should be dropped (because its candidate
@@ -1166,15 +1101,14 @@ public abstract class CacheTest extends AbstractTestCase {
             diff = Math.max(diff, diff2);
             sleep = 6000 - diff;
             if (sleep > 0) {
-                getLog().info("CacheTest.timeoutsHelper() testing g to be dropped by waiting sleep="+sleep);
+                getLog().info("CacheTest.timeoutsHelper() testing g to be dropped by waiting sleep=" + sleep);
                 Thread.currentThread();
                 Thread.sleep(sleep);
                 Thread.yield();
             }
             // all of them should be dropped now, since diff > 5000
-            checkCache(cache, ids, new boolean[]{ eStatus, false, false, false });
-        }
-        finally {
+            checkCache(cache, ids, new boolean[] {eStatus, false, false, false});
+        } finally {
             endEm(em);
         }
     }
@@ -1185,10 +1119,8 @@ public abstract class CacheTest extends AbstractTestCase {
         queryTimeoutsHelper(timeoutFactory);
     }
 
-    private void queryTimeoutsHelper(OpenJPAEntityManagerFactory factory)
-        throws Exception {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+    private void queryTimeoutsHelper(OpenJPAEntityManagerFactory factory) throws Exception {
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(em);
 
@@ -1205,32 +1137,29 @@ public abstract class CacheTest extends AbstractTestCase {
 
             // build up some queries to test
             Broker broker = JPAFacadeHelper.toBroker(em);
-            org.apache.openjpa.kernel.Query q1 = broker
-                .newQuery(JPQLParser.LANG_JPQL, "SELECT a FROM CacheObjectE a");
+            org.apache.openjpa.kernel.Query q1 = broker.newQuery(JPQLParser.LANG_JPQL, "SELECT a FROM CacheObjectE a");
 
             q1.setCandidateExtent(broker.newExtent(CacheObjectE.class, false));
             iterate((Collection) q1.execute());
             assertInCache(q1, Boolean.TRUE);
 
-            org.apache.openjpa.kernel.Query q2 = broker
-                .newQuery(JPQLParser.LANG_JPQL, "SELECT a FROM CacheObjectF a");
+            org.apache.openjpa.kernel.Query q2 = broker.newQuery(JPQLParser.LANG_JPQL, "SELECT a FROM CacheObjectF a");
             iterate((Collection) q2.execute());
             assertInCache(q2, Boolean.TRUE);
 
             // if this run has a default timeout (set to 1 sec in the test
             // case), e should be timed out by this point.
-            //boolean eTimedOut =
+            // boolean eTimedOut =
             //    factory.getConfiguration().getDataCacheTimeout() > 0;
             boolean eTimedOut =
-                ((((OpenJPAEntityManagerFactorySPI) factory).getConfiguration())
-                    .getDataCacheTimeout() > 0);
+                    ((((OpenJPAEntityManagerFactorySPI) factory).getConfiguration()).getDataCacheTimeout() > 0);
 
             // should cause f to be dropped.
             Date currentTime = new Date();
             long diff = currentTime.getTime() - startTime.getTime();
             long sleep = 2000 - diff;
             if (sleep > 0) {
-                getLog().trace("CacheTest.queryTimeoutsHelper() testing f to be dropped by waiting sleep="+sleep);
+                getLog().trace("CacheTest.queryTimeoutsHelper() testing f to be dropped by waiting sleep=" + sleep);
                 Thread.currentThread();
                 Thread.sleep(sleep);
                 Thread.yield();
@@ -1241,16 +1170,14 @@ public abstract class CacheTest extends AbstractTestCase {
             // on whether or not we've got a timeout configured.
             assertInCache(q1, (eTimedOut) ? Boolean.FALSE : Boolean.TRUE);
             assertInCache(q2, Boolean.FALSE);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
 
     @Test
     void queryImplicitEvictions() throws Exception {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             RuntimeTest1[] helperObjs = new RuntimeTest1[5];
             helperObjs[0] = new RuntimeTest1();
@@ -1266,16 +1193,16 @@ public abstract class CacheTest extends AbstractTestCase {
             em.persist(helperObjs[4]);
             endTx(em);
 
-            DataCache cache = cacheManager(factory).getDataCache(
-                DataCache.NAME_DEFAULT, false);
+            DataCache cache = cacheManager(factory).getDataCache(DataCache.NAME_DEFAULT, false);
 
             if (!isOpenJPACache(cache)) {
                 bug(627, "Tangosol cache impl needs modernization");
                 return;
             }
 
-            if (cache instanceof DelegatingDataCache)
+            if (cache instanceof DelegatingDataCache) {
                 cache = ((DelegatingDataCache) cache).getInnermostDelegate();
+            }
             if (cache instanceof ConcurrentDataCache) {
                 CacheMap map = ((ConcurrentDataCache) cache).getCacheMap();
                 map.setCacheSize(3);
@@ -1297,25 +1224,24 @@ public abstract class CacheTest extends AbstractTestCase {
 
             // make sure j and h are in cache; may not be if not LRU
             int attempts = 0;
-            for (; attempts < 100 && !cache.contains(joidwithclass); attempts++)
-            {
+            for (; attempts < 100 && !cache.contains(joidwithclass); attempts++) {
                 em = factory.createEntityManager();
-                if (!cache.contains(hoidwithclass))
+                if (!cache.contains(hoidwithclass)) {
                     em.find(CacheObjectH.class, hoid);
-                if (!cache.contains(joidwithclass))
+                }
+                if (!cache.contains(joidwithclass)) {
                     em.find(CacheObjectJ.class, joid);
+                }
                 endEm(em);
             }
-            assertTrue(attempts < 100,
-                "Could not get queried objects into cache");
+            assertTrue(attempts < 100, "Could not get queried objects into cache");
 
             // build up a query that uses H in its access path...
             em = factory.createEntityManager();
             Broker broker = JPAFacadeHelper.toBroker(em);
             org.apache.openjpa.kernel.Query q = broker.newQuery(
-                JPQLParser.LANG_JPQL, "Select a FROM "
-                + CacheObjectJ.class.getSimpleName()
-                + " a where a.str = 'h'");
+                    JPQLParser.LANG_JPQL,
+                    "Select a FROM " + CacheObjectJ.class.getSimpleName() + " a where a.str = 'h'");
             iterate((Collection) q.execute());
             assertInCache(q, Boolean.TRUE);
             endEm(em);
@@ -1323,15 +1249,14 @@ public abstract class CacheTest extends AbstractTestCase {
             // force h out of the cache. we might have to try multiple times
             // if the cache is not LRU
             attempts = 0;
-            for (; attempts < 100 && cache.contains(joidwithclass); attempts++)
-            {
+            for (; attempts < 100 && cache.contains(joidwithclass); attempts++) {
                 em = factory.createEntityManager();
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < 5; i++) {
                     em.find(RuntimeTest1.class, em.getObjectId(helperObjs[i]));
+                }
                 endEm(em);
             }
-            assertTrue(attempts < 100,
-                "Could not kick queried objects out of cache");
+            assertTrue(attempts < 100, "Could not kick queried objects out of cache");
 
             /*
              * Not a valid test...  At least not with the current implementation...
@@ -1344,21 +1269,20 @@ public abstract class CacheTest extends AbstractTestCase {
              * flow over to the QueryCache for cleanup.  Even putting the above loop within a transaction is
              * not sufficient, since there have been no updates to the "Entities of interest".
              */
-//            em = factory.createEntityManager();
-//            broker = JPAFacadeHelper.toBroker(em);
-//            q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM "
-//                + CacheObjectJ.class.getSimpleName()
-//                + " a where a.str = 'h'");
-//            try {
-//                assertInCache(q, null);
-//            }
-//            catch (AssertionFailedError e) {
-//                bug(626, "query cache invalidation is broken");
-//            }
+            //            em = factory.createEntityManager();
+            //            broker = JPAFacadeHelper.toBroker(em);
+            //            q = broker.newQuery(JPQLParser.LANG_JPQL, "Select a FROM "
+            //                + CacheObjectJ.class.getSimpleName()
+            //                + " a where a.str = 'h'");
+            //            try {
+            //                assertInCache(q, null);
+            //            }
+            //            catch (AssertionFailedError e) {
+            //                bug(626, "query cache invalidation is broken");
+            //            }
 
             // ### should test remote events causing queries to evict.
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -1366,51 +1290,49 @@ public abstract class CacheTest extends AbstractTestCase {
     // FIXME SEetha Sep 26,2006
     // not able to replace pm.newQuery(CacheObjectE.class);
     /*
-      * @Test void allegedQueryOrderingChanges() throws Exception { //
-      * inspired by tsc 3013. pcl: I have not been able to get this // test case
-      * to actually fail. However, during analysis of // 3013's stack traces, I
-      * discovered that the // QueryKey.equals() method did not deal with the
-      * ordering // field correctly, possibly causing the problem.
-      *
-      * OpenJPAEntityManager em = (OpenJPAEntityManager)
-      * factory.createEntityManager(); try { startTx(em,
-      * ()); CacheObjectE e = new CacheObjectE("e"); em.persist(e);
-      * endTx(em); } finally {
-      * endEm(em); }
-      *
-      * em = factory.createEntityManager(); Query q; Collection c; List l; try {
-      * q = em.createQuery(CacheObjectE.class); q.setOrdering("str ascending");
-      * c = (Collection) q.execute(); l = new LinkedList(c);
-      * assertEquals(1, c.size()); } finally { endEm(em); }
-      *
-      * em = factory.createEntityManager(); try { q =
-      * em.createQuery(CacheObjectE.class); q.setOrdering("str ascending"); c =
-      * (Collection) q.execute(); l = new LinkedList(c); assertEquals(1,
-      * c.size()); } finally { endEm(em); }
-      *
-      * try { em = factory.createEntityManager(); q =
-      * em.createQuery(CacheObjectE.class); q.setOrdering("str descending"); c =
-      * (Collection) q.execute(); assertEquals(1, c.size()); l = new
-      * LinkedList(c); } finally { endEm(em); } }
-      */
+     * @Test void allegedQueryOrderingChanges() throws Exception { //
+     * inspired by tsc 3013. pcl: I have not been able to get this // test case
+     * to actually fail. However, during analysis of // 3013's stack traces, I
+     * discovered that the // QueryKey.equals() method did not deal with the
+     * ordering // field correctly, possibly causing the problem.
+     *
+     * OpenJPAEntityManager em = (OpenJPAEntityManager)
+     * factory.createEntityManager(); try { startTx(em,
+     * ()); CacheObjectE e = new CacheObjectE("e"); em.persist(e);
+     * endTx(em); } finally {
+     * endEm(em); }
+     *
+     * em = factory.createEntityManager(); Query q; Collection c; List l; try {
+     * q = em.createQuery(CacheObjectE.class); q.setOrdering("str ascending");
+     * c = (Collection) q.execute(); l = new LinkedList(c);
+     * assertEquals(1, c.size()); } finally { endEm(em); }
+     *
+     * em = factory.createEntityManager(); try { q =
+     * em.createQuery(CacheObjectE.class); q.setOrdering("str ascending"); c =
+     * (Collection) q.execute(); l = new LinkedList(c); assertEquals(1,
+     * c.size()); } finally { endEm(em); }
+     *
+     * try { em = factory.createEntityManager(); q =
+     * em.createQuery(CacheObjectE.class); q.setOrdering("str descending"); c =
+     * (Collection) q.execute(); assertEquals(1, c.size()); l = new
+     * LinkedList(c); } finally { endEm(em); } }
+     */
 
     @Test
     void allegedConcurrentModificationException() throws Exception {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         CacheObjectE e;
         try {
-            ClassMetaData meta = JPAFacadeHelper.getMetaData(em,
-                CacheObjectE.class);
-            if (!isOpenJPACache(meta.getDataCache()))
+            ClassMetaData meta = JPAFacadeHelper.getMetaData(em, CacheObjectE.class);
+            if (!isOpenJPACache(meta.getDataCache())) {
                 return;
+            }
 
             startTx(em);
             e = new CacheObjectE("e");
             em.persist(e);
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
@@ -1419,25 +1341,23 @@ public abstract class CacheTest extends AbstractTestCase {
             startTx(em);
 
             // find the new object...
-            OpenJPAQuery q = em.createQuery("select a FROM "
-                + CacheObjectE.class.getSimpleName()
-                + " a where a.str = 'e'");
-            e = (CacheObjectE) ((Collection) q.getResultList()).iterator()
-                .next();
+            OpenJPAQuery q =
+                    em.createQuery("select a FROM " + CacheObjectE.class.getSimpleName() + " a where a.str = 'e'");
+            e = (CacheObjectE) ((Collection) q.getResultList()).iterator().next();
 
             // ... and modify the changed object.
             e.setStr("e2");
             e.setStr("e3");
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
 
     private boolean isOpenJPACache(DataCache cache) {
-        if (cache instanceof DelegatingDataCache)
+        if (cache instanceof DelegatingDataCache) {
             cache = ((DelegatingDataCache) cache).getInnermostDelegate();
+        }
 
         return cache instanceof ConcurrentDataCache;
     }
@@ -1448,13 +1368,11 @@ public abstract class CacheTest extends AbstractTestCase {
         CacheTestHelper.checkCache(this, cache, ids, stati);
     }
 
-    private void assertInCache(org.apache.openjpa.kernel.Query q,
-        Boolean inCache) {
+    private void assertInCache(org.apache.openjpa.kernel.Query q, Boolean inCache) {
         CacheTestHelper.assertInCache(this, q, inCache);
     }
 
-    private void assertInCache(org.apache.openjpa.kernel.Query q,
-        Boolean inCache, Object[] args) {
+    private void assertInCache(org.apache.openjpa.kernel.Query q, Boolean inCache, Object[] args) {
         CacheTestHelper.assertInCache(this, q, inCache, args);
     }
 
@@ -1484,15 +1402,13 @@ public abstract class CacheTest extends AbstractTestCase {
 
     @Test
     void queriesOnCollectionsDontUseCache() {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         try {
             startTx(em);
             CacheObjectE e = new CacheObjectE("e");
             em.persist(e);
             endTx(em);
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
@@ -1500,28 +1416,22 @@ public abstract class CacheTest extends AbstractTestCase {
         OpenJPAQuery q;
         Collection c;
         try {
-            q = em.createQuery("select a FROM "
-                + CacheObjectE.class.getSimpleName()
-                + " a where a.str = 'e'");
+            q = em.createQuery("select a FROM " + CacheObjectE.class.getSimpleName() + " a where a.str = 'e'");
             c = new ArrayList((Collection) q.getResultList());
             assertEquals(1, c.size());
             q.closeAll();
-        }
-        finally {
+        } finally {
             endEm(em);
         }
 
         try {
             em = (OpenJPAEntityManager) factory.createEntityManager();
-            q = em.createQuery("select a FROM "
-                + CacheObjectE.class.getSimpleName()
-                + " a where a.str = 'e'");
+            q = em.createQuery("select a FROM " + CacheObjectE.class.getSimpleName() + " a where a.str = 'e'");
             q.setCandidateCollection(new ArrayList(0));
             c = (Collection) q.getResultList();
             assertEquals(0, c.size());
             q.closeAll();
-        }
-        finally {
+        } finally {
             endEm(em);
         }
     }
@@ -1537,28 +1447,25 @@ public abstract class CacheTest extends AbstractTestCase {
     }
 
     public void dfgFieldsLoadedHelper(boolean related) {
-        OpenJPAEntityManager em = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em = (OpenJPAEntityManager) factory.createEntityManager();
         startTx(em);
         OpenJPAQuery q;
         Collection c;
         try {
 
-            q = em.createQuery(
-                "select a FROM " + CacheObjectA.class.getSimpleName()
-                    + " a where a.name = :pName").setParameter("pName",
-                ORIG_NAME);
+            q = em.createQuery("select a FROM " + CacheObjectA.class.getSimpleName() + " a where a.name = :pName")
+                    .setParameter("pName", ORIG_NAME);
 
             c = new ArrayList((Collection) q.getResultList());
             assertEquals(1, c.size());
             CacheObjectA a = (CacheObjectA) c.iterator().next();
-            if (related)
+            if (related) {
                 a.getRelatedArray();
+            }
             em.detach(a);
             assertEquals(ORIG_NAME, a.getName());
             q.closeAll();
-        }
-        finally {
+        } finally {
             rollbackTx(em);
             endEm(em);
         }
@@ -1566,53 +1473,53 @@ public abstract class CacheTest extends AbstractTestCase {
 
     // FIXME Seetha Sep 26,2006
     /*
-      * @Test void queriesAfterModificationAreNotInCache() {
-      * OpenJPAEntityManager em = (OpenJPAEntityManager)
-      * factory.createEntityManager(); OpenJPAEntityManager em2 =
-      * (OpenJPAEntityManager) factory.createEntityManager();
-      *
-      * //FIXME Seetha Sep 26,2006 //em.setIgnoreCache(false);
-      * //em2.setIgnoreCache(false); ((FetchPlan) em.getFetchPlan()).
-      * setFlushBeforeQueries(FetchPlan.FLUSH_TRUE); ((FetchPlan)
-      * em2.getFetchPlan()). setFlushBeforeQueries(FetchPlan.FLUSH_TRUE);
-      *
-      * try { startTx(em); CacheObjectE e = new
-      * CacheObjectE("e"); em.persist(e); endTx(em,
-      * ());
-      *
-      * startTx(em);
-      *  // first, a query that should get into the cache. Broker broker =
-      * JPAFacadeHelper.toBroker(em); org.apache.openjpa.kernel.Query q =
-      * broker.newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, "str ==
-      * \"e\""); Collection c = (Collection) q.execute(); for (Iterator iter =
-      * c.iterator(); iter.hasNext();) iter.next();
-      *
-      * assertEquals(1, c.size()); assertInCache(q, Boolean.TRUE);
-      *
-      * Broker broker2 = JPAFacadeHelper.toBroker(em2);
-      * org.apache.openjpa.kernel.Query q2 = broker2.newQuery(q.getLanguage(),
-      * q);
-      *  // make some modifications and look again. Should return //two results.
-      * e = new CacheObjectE("e"); em.persist(e);
-      *
-      * q = broker.newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, "str ==
-      * \"e\""); c = (Collection) q.execute(); assertEquals(2, c.size()); for
-      * (Iterator iter = c.iterator(); iter.hasNext();) iter.next();
-      *  // original query should still be in cache assertInCache(q2,
-      * Boolean.TRUE);
-      *
-      * Collection c2 = (Collection) q2.execute(); assertEquals(1, c2.size());
-      *  // new query should not make it into cache
-      *
-      * q = broker .newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, null);
-      * c = (Collection) q.execute(); assertEquals(2, c.size());
-      * for (Iterator iter = c.iterator(); iter.hasNext();) iter.next();
-      *
-      * assertInCache(q, Boolean.FALSE); } finally {
-      * rollbackTx(em);
-      * endEm(em);
-      * endEm(em2); } }
-      */
+     * @Test void queriesAfterModificationAreNotInCache() {
+     * OpenJPAEntityManager em = (OpenJPAEntityManager)
+     * factory.createEntityManager(); OpenJPAEntityManager em2 =
+     * (OpenJPAEntityManager) factory.createEntityManager();
+     *
+     * //FIXME Seetha Sep 26,2006 //em.setIgnoreCache(false);
+     * //em2.setIgnoreCache(false); ((FetchPlan) em.getFetchPlan()).
+     * setFlushBeforeQueries(FetchPlan.FLUSH_TRUE); ((FetchPlan)
+     * em2.getFetchPlan()). setFlushBeforeQueries(FetchPlan.FLUSH_TRUE);
+     *
+     * try { startTx(em); CacheObjectE e = new
+     * CacheObjectE("e"); em.persist(e); endTx(em,
+     * ());
+     *
+     * startTx(em);
+     *  // first, a query that should get into the cache. Broker broker =
+     * JPAFacadeHelper.toBroker(em); org.apache.openjpa.kernel.Query q =
+     * broker.newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, "str ==
+     * \"e\""); Collection c = (Collection) q.execute(); for (Iterator iter =
+     * c.iterator(); iter.hasNext();) iter.next();
+     *
+     * assertEquals(1, c.size()); assertInCache(q, Boolean.TRUE);
+     *
+     * Broker broker2 = JPAFacadeHelper.toBroker(em2);
+     * org.apache.openjpa.kernel.Query q2 = broker2.newQuery(q.getLanguage(),
+     * q);
+     *  // make some modifications and look again. Should return //two results.
+     * e = new CacheObjectE("e"); em.persist(e);
+     *
+     * q = broker.newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, "str ==
+     * \"e\""); c = (Collection) q.execute(); assertEquals(2, c.size()); for
+     * (Iterator iter = c.iterator(); iter.hasNext();) iter.next();
+     *  // original query should still be in cache assertInCache(q2,
+     * Boolean.TRUE);
+     *
+     * Collection c2 = (Collection) q2.execute(); assertEquals(1, c2.size());
+     *  // new query should not make it into cache
+     *
+     * q = broker .newQuery(JPQLParser.LANG_JPQL, CacheObjectE.class, null);
+     * c = (Collection) q.execute(); assertEquals(2, c.size());
+     * for (Iterator iter = c.iterator(); iter.hasNext();) iter.next();
+     *
+     * assertInCache(q, Boolean.FALSE); } finally {
+     * rollbackTx(em);
+     * endEm(em);
+     * endEm(em2); } }
+     */
 
     @Test
     void cachedQueryClosureReleasesResources() {
@@ -1627,12 +1534,11 @@ public abstract class CacheTest extends AbstractTestCase {
 
         Broker broker = JPAFacadeHelper.toBrokerFactory(factory).newBroker();
         org.apache.openjpa.kernel.Query q = broker.newQuery(
-            JPQLParser.LANG_JPQL, "Select a FROM "
-            + CacheObjectE.class.getSimpleName()
-            + " a where a.str = 'e'");
+                JPQLParser.LANG_JPQL, "Select a FROM " + CacheObjectE.class.getSimpleName() + " a where a.str = 'e'");
         Collection c = (Collection) q.execute();
-        for (Iterator iter = c.iterator(); iter.hasNext();)
+        for (Iterator iter = c.iterator(); iter.hasNext(); ) {
             iter.next();
+        }
 
         assertEquals(1, c.size());
         assertInCache(q, Boolean.TRUE);
@@ -1644,10 +1550,8 @@ public abstract class CacheTest extends AbstractTestCase {
 
     @Test
     void mutableSCOsAreConverted() {
-        OpenJPAEntityManager em0 = (OpenJPAEntityManager) factory
-            .createEntityManager();
-        OpenJPAEntityManager em1 = (OpenJPAEntityManager) factory
-            .createEntityManager();
+        OpenJPAEntityManager em0 = (OpenJPAEntityManager) factory.createEntityManager();
+        OpenJPAEntityManager em1 = (OpenJPAEntityManager) factory.createEntityManager();
 
         startTx(em0);
         CacheObjectA a = (CacheObjectA) em0.find(CacheObjectA.class, oid);
@@ -1656,8 +1560,7 @@ public abstract class CacheTest extends AbstractTestCase {
         a.setDate(d);
 
         endTx(em0);
-        DataCache cache = cacheManager(factory).getDataCache(
-            DataCache.NAME_DEFAULT, false);
+        DataCache cache = cacheManager(factory).getDataCache(DataCache.NAME_DEFAULT, false);
         assertTrue(cache.contains(oidwithclass));
         cache.remove(oidwithclass);
 
@@ -1666,19 +1569,17 @@ public abstract class CacheTest extends AbstractTestCase {
 
         try {
             PCData data = cache.get(oidwithclass);
-            ClassMetaData meta =
-                ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence
-                    .cast(factory)).getConfiguration()
-                    .getMetaDataRepositoryInstance().getMetaData(a.getClass(),
-                    null, false);
+            ClassMetaData meta = ((OpenJPAEntityManagerFactorySPI) OpenJPAPersistence.cast(factory))
+                    .getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(a.getClass(), null, false);
             FieldMetaData fmd = meta.getField("date");
             d = (Date) data.getData(fmd.getIndex());
             Broker broker = JPAFacadeHelper.toBroker(em1);
             OpenJPAStateManager sm = broker.getStateManager(a);
             assertSame(sm, ((ProxyDate) a.getDate()).getOwner());
             assertEquals(Date.class, d.getClass());
-        }
-        finally {
+        } finally {
             endEm(em0);
             endEm(em1);
         }
@@ -1688,17 +1589,17 @@ public abstract class CacheTest extends AbstractTestCase {
     void emptyResultsAreCached() {
         Broker broker = JPAFacadeHelper.toBrokerFactory(factory).newBroker();
         org.apache.openjpa.kernel.Query q = broker.newQuery(
-            JPQLParser.LANG_JPQL, "Select a FROM "
-            + CacheObjectAChild1.class.getSimpleName()
-            + " a where a.name = 'testEmptyResultsAreCached'");
+                JPQLParser.LANG_JPQL,
+                "Select a FROM "
+                        + CacheObjectAChild1.class.getSimpleName()
+                        + " a where a.name = 'testEmptyResultsAreCached'");
         Collection c = (Collection) q.execute();
         assertEquals(0, c.size());
         assertInCache(q, Boolean.TRUE);
         broker.close();
     }
 
-    private void doassertTrue(EntityManager em, String name, int age)
-        throws Exception {
+    private void doassertTrue(EntityManager em, String name, int age) throws Exception {
         CacheObjectA a = (CacheObjectA) em.find(CacheObjectA.class, oid);
         assertEquals(name, a.getName());
         assertEquals(a.getAge(), age);
@@ -1716,8 +1617,7 @@ public abstract class CacheTest extends AbstractTestCase {
     }
 
     private DataCacheManager cacheManager(OpenJPAEntityManagerFactory factory) {
-        return CacheTestHelper
-            .cacheManager(JPAFacadeHelper.toBrokerFactory(factory));
+        return CacheTestHelper.cacheManager(JPAFacadeHelper.toBrokerFactory(factory));
     }
 
     private void close(EntityManager em) {
@@ -1726,8 +1626,9 @@ public abstract class CacheTest extends AbstractTestCase {
     }
 
     private void close(Broker broker) {
-        if (broker.isActive())
+        if (broker.isActive()) {
             broker.rollback();
+        }
         broker.close();
     }
 
@@ -1736,11 +1637,9 @@ public abstract class CacheTest extends AbstractTestCase {
             CacheTest c;
             if (type.equals("tcp")) {
                 c = new DistributedCacheTest(ConcurrentDataCache.class);
-            }
-            else if (type.equals("jms")) {
+            } else if (type.equals("jms")) {
                 c = new DistributedCacheTest(ConcurrentDataCache.class);
-            }
-            else {
+            } else {
                 c = new TestLocalCache();
             }
 
@@ -1748,8 +1647,7 @@ public abstract class CacheTest extends AbstractTestCase {
             long start = System.currentTimeMillis();
             int count = 1000;
             for (int j = 0; j < count; j++) {
-                c.doassertTrue(c.factory.createEntityManager(), NEW_NAME,
-                        ORIG_AGE);
+                c.doassertTrue(c.factory.createEntityManager(), NEW_NAME, ORIG_AGE);
             }
             logger.fine(count + " iterations in " + (System.currentTimeMillis() - start) + " millis");
             c.tearDown();

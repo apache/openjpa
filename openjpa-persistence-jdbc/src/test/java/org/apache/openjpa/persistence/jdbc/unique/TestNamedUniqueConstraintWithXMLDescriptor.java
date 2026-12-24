@@ -49,8 +49,9 @@ public class TestNamedUniqueConstraintWithXMLDescriptor extends SQLListenerTestC
     void mapping() {
 
         // If the database does not support unique constraints, exit
-        if (!supportsUniqueConstraints())
+        if (!supportsUniqueConstraints()) {
             return;
+        }
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -60,24 +61,29 @@ public class TestNamedUniqueConstraintWithXMLDescriptor extends SQLListenerTestC
 
         List<String> sqls = super.sql;
 
-        assertSQLFragnments(sqls, "CREATE TABLE NX_UNIQUE_A",
-            getUniqueConstraint("ucxa_f1_f2 UNIQUE .*\\(f1x, f2x\\)"),
-            getUniqueConstraint("ucxa_f3_f4 UNIQUE .*\\(f3x, f4x\\).*"));
-        assertSQLFragnments(sqls, "CREATE TABLE NX_UNIQUE_B",
-            getUniqueConstraint("ucxb_f1_f2 UNIQUE .*\\(f1x, f2x\\).*"));
-        assertSQLFragnments(sqls, "CREATE TABLE NX_UNIQUE_SECONDARY",
-            getUniqueConstraint("ucxa_sf1 UNIQUE .*\\(sf1x\\)"));
-        assertSQLFragnments(sqls, "CREATE TABLE NX_UNIQUE_GENERATOR",
-            getUniqueConstraint("ucxb_gen1_gen2 UNIQUE .*\\(GEN1_XML, GEN2_XML\\)"));
-        assertSQLFragnments(sqls, "CREATE TABLE NX_UNIQUE_JOINTABLE",
-            getUniqueConstraint("ucxa_fka_fkb UNIQUE .*\\(FK_A_XML, FK_B_XML\\)"));
-        assertSQLFragnments(sqls, "CREATE TABLE NX_U_COLL_TBL",
-            getUniqueConstraint("ucxb_f3 UNIQUE .*\\(f3x\\).*"));
+        assertSQLFragnments(
+                sqls,
+                "CREATE TABLE NX_UNIQUE_A",
+                getUniqueConstraint("ucxa_f1_f2 UNIQUE .*\\(f1x, f2x\\)"),
+                getUniqueConstraint("ucxa_f3_f4 UNIQUE .*\\(f3x, f4x\\).*"));
+        assertSQLFragnments(
+                sqls, "CREATE TABLE NX_UNIQUE_B", getUniqueConstraint("ucxb_f1_f2 UNIQUE .*\\(f1x, f2x\\).*"));
+        assertSQLFragnments(
+                sqls, "CREATE TABLE NX_UNIQUE_SECONDARY", getUniqueConstraint("ucxa_sf1 UNIQUE .*\\(sf1x\\)"));
+        assertSQLFragnments(
+                sqls,
+                "CREATE TABLE NX_UNIQUE_GENERATOR",
+                getUniqueConstraint("ucxb_gen1_gen2 UNIQUE .*\\(GEN1_XML, GEN2_XML\\)"));
+        assertSQLFragnments(
+                sqls,
+                "CREATE TABLE NX_UNIQUE_JOINTABLE",
+                getUniqueConstraint("ucxa_fka_fkb UNIQUE .*\\(FK_A_XML, FK_B_XML\\)"));
+        assertSQLFragnments(sqls, "CREATE TABLE NX_U_COLL_TBL", getUniqueConstraint("ucxb_f3 UNIQUE .*\\(f3x\\).*"));
     }
 
     private boolean supportsUniqueConstraints() {
-        OpenJPAEntityManagerFactorySPI emfs = (OpenJPAEntityManagerFactorySPI)emf;
-        JDBCConfiguration jdbccfg = (JDBCConfiguration)emfs.getConfiguration();
+        OpenJPAEntityManagerFactorySPI emfs = (OpenJPAEntityManagerFactorySPI) emf;
+        JDBCConfiguration jdbccfg = (JDBCConfiguration) emfs.getConfiguration();
         dict = jdbccfg.getDBDictionaryInstance();
         return dict.supportsUniqueConstraints;
     }
@@ -89,10 +95,11 @@ public class TestNamedUniqueConstraintWithXMLDescriptor extends SQLListenerTestC
     }
 
     void assertSQLFragnments(List<String> list, String... keys) {
-        if (SQLSniffer.matches(list, keys))
+        if (SQLSniffer.matches(list, keys)) {
             return;
-        fail("None of the following " + sql.size() + " SQL \r\n" +
-                toString(sql) + "\r\n contains all keys \r\n"
+        }
+        fail("None of the following " + sql.size() + " SQL \r\n" + toString(sql)
+                + "\r\n contains all keys \r\n"
                 + toString(Arrays.asList(keys)));
     }
 }

@@ -92,8 +92,8 @@ import org.apache.openjpa.lib.util.StringDistance;
  * @since 2.0.0
  *
  */
-public class HintHandler  {
-  protected final QueryImpl<?> owner;
+public class HintHandler {
+    protected final QueryImpl<?> owner;
 
     private static final Localizer _loc = Localizer.forPackage(HintHandler.class);
     protected static Set<String> _supportedHints = ProductDerivations.getSupportedQueryHints();
@@ -102,7 +102,6 @@ public class HintHandler  {
     protected static final String PREFIX_JDBC = PREFIX_OPENJPA + "jdbc.";
     protected static final String PREFIX_FETCHPLAN = PREFIX_OPENJPA + "FetchPlan.";
     private Map<String, Object> _hints;
-
 
     HintHandler(QueryImpl<?> impl) {
         super();
@@ -117,19 +116,22 @@ public class HintHandler  {
      *         TRUE if the key is supported.
      */
     protected Boolean record(String hint, Object value) {
-        if (hint == null)
+        if (hint == null) {
             return Boolean.FALSE;
+        }
         if (_supportedHints.contains(hint)) {
-            if (_hints == null)
+            if (_hints == null) {
                 _hints = new TreeMap<>();
+            }
             _hints.put(hint, value);
             return Boolean.TRUE;
         }
         if (isKnownPrefix(hint)) {
             Log log = owner.getDelegate().getBroker().getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
             String possible = StringDistance.getClosestLevenshteinDistance(hint, getSupportedHints());
-            if (log.isWarnEnabled())
+            if (log.isWarnEnabled()) {
                 log.warn(_loc.get("bad-query-hint", hint, possible));
+            }
             return null; // possible but not registered
         }
         return Boolean.FALSE; // not possible
@@ -143,8 +145,9 @@ public class HintHandler  {
             owner.applyGraphHint(value, isFetchGraphHint(key));
             return;
         }
-        if (Boolean.FALSE.equals(status))
+        if (Boolean.FALSE.equals(status)) {
             return;
+        }
         FetchPlan plan = owner.getFetchPlan();
         if (status == null) {
             plan.setHint(key, value);
@@ -153,8 +156,9 @@ public class HintHandler  {
 
         ClassLoader loader = owner.getDelegate().getBroker().getClassLoader();
         if (QueryHints.HINT_SUBCLASSES.equals(key)) {
-            if (value instanceof String)
+            if (value instanceof String) {
                 value = Boolean.valueOf((String) value);
+            }
             owner.setSubclasses((Boolean) value);
         } else if (QueryHints.HINT_RELAX_BIND_PARAM_TYPE_CHECK.equals(key)) {
             owner.setRelaxBindParameterTypeChecking(value);
@@ -175,7 +179,8 @@ public class HintHandler  {
         } else if (QueryHints.HINT_RESULT_COUNT.equals(key)) {
             int v = (Integer) Filters.convert(value, Integer.class);
             if (v < 0) {
-                throw new IllegalArgumentException(_loc.get("bad-query-hint-value", key, value).toString());
+                throw new IllegalArgumentException(
+                        _loc.get("bad-query-hint-value", key, value).toString());
             }
             plan.setHint(key, v);
         } else if (QueryHints.HINT_INVALIDATE_PREPARED_QUERY.equals(key)) {
@@ -185,16 +190,20 @@ public class HintHandler  {
             plan.setHint(key, Filters.convert(value, Boolean.class));
             owner.ignorePreparedQuery();
         } else if (QueryHints.HINT_USE_LITERAL_IN_SQL.equals(key)) {
-            Boolean convertedValue = (Boolean)Filters.convert(value, Boolean.class);
+            Boolean convertedValue = (Boolean) Filters.convert(value, Boolean.class);
             plan.setHint(key, convertedValue);
         } else if (JPAProperties.CACHE_RETRIEVE_MODE.equals(key)) {
             DataCacheRetrieveMode mode = JPAProperties.convertToKernelValue(DataCacheRetrieveMode.class, key, value);
-            plan.setCacheRetrieveMode(mode != null ? mode
-                : owner.getEntityManager().getFetchPlan().getCacheRetrieveMode());
+            plan.setCacheRetrieveMode(
+                    mode != null
+                            ? mode
+                            : owner.getEntityManager().getFetchPlan().getCacheRetrieveMode());
         } else if (JPAProperties.CACHE_STORE_MODE.equals(key)) {
             DataCacheStoreMode mode = JPAProperties.convertToKernelValue(DataCacheStoreMode.class, key, value);
-            plan.setCacheStoreMode(mode != null ? mode
-                : owner.getEntityManager().getFetchPlan().getCacheStoreMode());
+            plan.setCacheStoreMode(
+                    mode != null
+                            ? mode
+                            : owner.getEntityManager().getFetchPlan().getCacheStoreMode());
         } else { // default
             plan.setHint(key, value);
         }
@@ -225,61 +234,61 @@ public class HintHandler  {
      * @param key
      */
     protected boolean isKnownPrefix(String key) {
-        if (key == null)
+        if (key == null) {
             return false;
+        }
         for (String prefix : ProductDerivations.getConfigurationPrefixes()) {
-            if (key.startsWith(prefix))
+            if (key.startsWith(prefix)) {
                 return true;
+            }
         }
         return false;
     }
 
+    //    protected boolean hasPrecedent(String key) {
+    //        boolean hasPrecedent = true;
+    //        String[] list = precedenceMap.get(key);
+    //        if (list != null) {
+    //            for (String hint : list) {
+    //                if (hint.equals(key))
+    //                    break;
+    //                // stop if a higher precedence hint has already defined
+    //                if (getHints().containsKey(hint)) {
+    //                    hasPrecedent = false;
+    //                    break;
+    //                }
+    //            }
+    //        }
+    //        return hasPrecedent;
+    //    }
 
-
-//    protected boolean hasPrecedent(String key) {
-//        boolean hasPrecedent = true;
-//        String[] list = precedenceMap.get(key);
-//        if (list != null) {
-//            for (String hint : list) {
-//                if (hint.equals(key))
-//                    break;
-//                // stop if a higher precedence hint has already defined
-//                if (getHints().containsKey(hint)) {
-//                    hasPrecedent = false;
-//                    break;
-//                }
-//            }
-//        }
-//        return hasPrecedent;
-//    }
-
-//    private Integer toLockLevel(Object value) {
-//        Object origValue = value;
-//        if (value instanceof String) {
-//            // to accommodate alias name input in relationship with enum values
-//            //  e.g. "optimistic-force-increment" == LockModeType.OPTIMISTIC_FORCE_INCREMENT
-//            String strValue = ((String) value).toUpperCase().replace('-', '_');
-//            value = Enum.valueOf(LockModeType.class, strValue);
-//        }
-//        if (value instanceof LockModeType)
-//            value = MixedLockLevelsHelper.toLockLevel((LockModeType) value);
-//
-//        Integer intValue = null;
-//        if (value instanceof Integer)
-//            intValue = (Integer) value;
-//        if (intValue == null
-//            || (intValue != MixedLockLevels.LOCK_NONE
-//                && intValue != MixedLockLevels.LOCK_READ
-//                && intValue != MixedLockLevels.LOCK_OPTIMISTIC
-//                && intValue != MixedLockLevels.LOCK_WRITE
-//                && intValue != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
-//                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_READ
-//                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
-//                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT)
-//                )
-//            throw new IllegalArgumentException(_loc.get("bad-lock-level", origValue).getMessage());
-//        return intValue;
-//    }
+    //    private Integer toLockLevel(Object value) {
+    //        Object origValue = value;
+    //        if (value instanceof String) {
+    //            // to accommodate alias name input in relationship with enum values
+    //            //  e.g. "optimistic-force-increment" == LockModeType.OPTIMISTIC_FORCE_INCREMENT
+    //            String strValue = ((String) value).toUpperCase().replace('-', '_');
+    //            value = Enum.valueOf(LockModeType.class, strValue);
+    //        }
+    //        if (value instanceof LockModeType)
+    //            value = MixedLockLevelsHelper.toLockLevel((LockModeType) value);
+    //
+    //        Integer intValue = null;
+    //        if (value instanceof Integer)
+    //            intValue = (Integer) value;
+    //        if (intValue == null
+    //            || (intValue != MixedLockLevels.LOCK_NONE
+    //                && intValue != MixedLockLevels.LOCK_READ
+    //                && intValue != MixedLockLevels.LOCK_OPTIMISTIC
+    //                && intValue != MixedLockLevels.LOCK_WRITE
+    //                && intValue != MixedLockLevels.LOCK_OPTIMISTIC_FORCE_INCREMENT
+    //                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_READ
+    //                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_WRITE
+    //                && intValue != MixedLockLevels.LOCK_PESSIMISTIC_FORCE_INCREMENT)
+    //                )
+    //            throw new IllegalArgumentException(_loc.get("bad-lock-level", origValue).getMessage());
+    //        return intValue;
+    //    }
 
     /**
      * Gets all the supported hint keys. The set of supported hint keys is
@@ -293,10 +302,9 @@ public class HintHandler  {
      * Gets all the recorded hint keys and their values.
      */
     public Map<String, Object> getHints() {
-        if (_hints == null)
+        if (_hints == null) {
             return Collections.emptyMap();
+        }
         return Collections.unmodifiableMap(_hints);
     }
-
 }
-

@@ -29,38 +29,37 @@ import jakarta.persistence.Table;
  * The persistent class for the People table.
  */
 @Entity
-@Table(name="PERSONNAB")
+@Table(name = "PERSONNAB")
 public class Person implements Serializable {
-   private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
 
-   @Id
-   @Column(length = 20)
-   private String empNo;
+    @Id
+    @Column(length = 20)
+    private String empNo;
 
-   @Column(length = 20)
-   private String name;
+    @Column(length = 20)
+    private String name;
 
-   public Person() {
-   }
+    public Person() {}
 
-   public Person(String empNo, String name) {
-       this.empNo = empNo;
-       this.name = name;
-   }
+    public Person(String empNo, String name) {
+        this.empNo = empNo;
+        this.name = name;
+    }
 
-   public String getEmpNo() {
-       return this.empNo;
-   }
+    public String getEmpNo() {
+        return this.empNo;
+    }
 
-   public void setEmpNo(String empNo) {
-       this.empNo = empNo;
-   }
+    public void setEmpNo(String empNo) {
+        this.empNo = empNo;
+    }
 
-   public String getName() {
-       return this.name;
-   }
+    public String getName() {
+        return this.name;
+    }
 
-   public void setName(String name) {
-       this.name = name;
-   }
+    public void setName(String name) {
+        this.name = name;
+    }
 }

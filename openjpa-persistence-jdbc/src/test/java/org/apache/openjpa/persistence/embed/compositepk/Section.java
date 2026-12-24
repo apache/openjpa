@@ -34,8 +34,7 @@ public class Section {
     @ManyToOne
     private Chapter chapter;
 
-    public Section() {
-    }
+    public Section() {}
 
     public Integer getId() {
         return id;

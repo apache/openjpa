@@ -25,39 +25,39 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class SubStringExpression extends UnaryOperatorExpression {
-	
+
     private static final long serialVersionUID = 1L;
     private final Expression _start;
-	private final Expression _length;
-	public SubStringExpression(Expression op, Expression start) {
-		super(op, UnaryFunctionalOperator.SUBSTR);
-		_start  = start;
-		_length = null;
-	}
+    private final Expression _length;
 
-	public SubStringExpression(Expression op, int start) {
-		super(op, UnaryFunctionalOperator.SUBSTR);
-		_start  = new ConstantExpression(start);
-		_length = null;
-	}
+    public SubStringExpression(Expression op, Expression start) {
+        super(op, UnaryFunctionalOperator.SUBSTR);
+        _start = start;
+        _length = null;
+    }
 
-	public SubStringExpression(Expression op, int start, int len) {
-		super(op, UnaryFunctionalOperator.SUBSTR);
-		_start  = new ConstantExpression(start);
-		_length = new ConstantExpression(len);
-	}
+    public SubStringExpression(Expression op, int start) {
+        super(op, UnaryFunctionalOperator.SUBSTR);
+        _start = new ConstantExpression(start);
+        _length = null;
+    }
+
+    public SubStringExpression(Expression op, int start, int len) {
+        super(op, UnaryFunctionalOperator.SUBSTR);
+        _start = new ConstantExpression(start);
+        _length = new ConstantExpression(len);
+    }
 
     public SubStringExpression(Expression op, Expression start, Expression l) {
-		super(op, UnaryFunctionalOperator.SUBSTR);
-		_start  = start;
-		_length = new ConstantExpression(l);
-	}
+        super(op, UnaryFunctionalOperator.SUBSTR);
+        _start = start;
+        _length = new ConstantExpression(l);
+    }
 
-	@Override
+    @Override
     public String asExpression(AliasContext ctx) {
-		return _op + "(" + ((Visitable)_e).asExpression(ctx)
-			 + "," + ((Visitable)_start).asExpression(ctx)
-             + (_length == null ? "" : ","
-             + ((Visitable)_length).asExpression(ctx)) + ")";
-	}
+        return _op + "(" + ((Visitable) _e).asExpression(ctx)
+                + "," + ((Visitable) _start).asExpression(ctx)
+                + (_length == null ? "" : "," + ((Visitable) _length).asExpression(ctx)) + ")";
+    }
 }

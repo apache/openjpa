@@ -30,7 +30,7 @@ public class Employee3 {
     int empId;
 
     @ManyToOne
-    @JoinColumn(name="dept_id")
+    @JoinColumn(name = "dept_id")
     Department3 department;
 
     @Embedded
@@ -59,6 +59,4 @@ public class Employee3 {
     public void setName(EmployeeName3 name) {
         this.name = name;
     }
-
-
 }

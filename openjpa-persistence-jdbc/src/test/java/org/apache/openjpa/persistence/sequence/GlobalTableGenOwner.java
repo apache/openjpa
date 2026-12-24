@@ -32,9 +32,14 @@ import jakarta.persistence.TableGenerator;
  */
 @Entity
 @Table(name = "OJPA3174_TG_OWNER")
-@TableGenerator(name = GlobalTableGenOwner.GENERATOR, table = GlobalTableGenOwner.TABLE,
-    pkColumnName = GlobalTableGenOwner.PK_COLUMN, valueColumnName = GlobalTableGenOwner.VALUE_COLUMN,
-    pkColumnValue = "SHARED", initialValue = GlobalTableGenOwner.INITIAL, allocationSize = 1)
+@TableGenerator(
+        name = GlobalTableGenOwner.GENERATOR,
+        table = GlobalTableGenOwner.TABLE,
+        pkColumnName = GlobalTableGenOwner.PK_COLUMN,
+        valueColumnName = GlobalTableGenOwner.VALUE_COLUMN,
+        pkColumnValue = "SHARED",
+        initialValue = GlobalTableGenOwner.INITIAL,
+        allocationSize = 1)
 public class GlobalTableGenOwner {
 
     public static final String GENERATOR = "OJPA3174TableGen";

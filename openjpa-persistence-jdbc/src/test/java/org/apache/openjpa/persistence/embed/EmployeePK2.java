@@ -25,12 +25,13 @@ import jakarta.persistence.Embeddable;
 
 @Embeddable
 public class EmployeePK2 implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     String name;
     Date bDay;
 
     public EmployeePK2() {}
+
     public EmployeePK2(String name, Date bDay) {
         this.name = name;
         this.bDay = bDay;
@@ -38,11 +39,16 @@ public class EmployeePK2 implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof EmployeePK2)) return false;
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof EmployeePK2)) {
+            return false;
+        }
         EmployeePK2 pk = (EmployeePK2) o;
-        if (pk.name.equals(name) &&
-            pk.bDay.equals(bDay)) return true;
+        if (pk.name.equals(name) && pk.bDay.equals(bDay)) {
+            return true;
+        }
         return false;
     }
 

@@ -30,7 +30,6 @@ import jakarta.persistence.OneToOne;
 @Entity
 public class BidiChild implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -39,10 +38,10 @@ public class BidiChild implements Serializable {
 
     private String name;
 
-    @ManyToOne(fetch=FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     private BidiParent oneToManyParent;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private BidiParent oneToOneParent;
 
     public long getId() {

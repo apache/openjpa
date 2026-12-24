@@ -30,17 +30,18 @@ import jakarta.persistence.Transient;
 
 @Entity
 @Access(AccessType.FIELD)
-@NamedQueries( {
-    @NamedQuery(name="MixedNestedEmbedEntity.query",
-        query="SELECT fs FROM MixedNestedEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND " +
-        "fs.eip.innerName = :innerName AND " +
-        "fs.eip.outerField.outName = :outerName"),
-    @NamedQuery(name="MixedNestedEmbedEntity.badQuery",
-        query="SELECT fs FROM MixedNestedEmbedEntity fs WHERE " +
-        "fs.id = :id AND fs.name = :name AND " +
-        "fs.eip.innerName = :innerName AND " +
-        "fs.eip.outerField.outerName = :outerName") })
+@NamedQueries({
+    @NamedQuery(
+            name = "MixedNestedEmbedEntity.query",
+            query = "SELECT fs FROM MixedNestedEmbedEntity fs WHERE " + "fs.id = :id AND fs.name = :name AND "
+                    + "fs.eip.innerName = :innerName AND "
+                    + "fs.eip.outerField.outName = :outerName"),
+    @NamedQuery(
+            name = "MixedNestedEmbedEntity.badQuery",
+            query = "SELECT fs FROM MixedNestedEmbedEntity fs WHERE " + "fs.id = :id AND fs.name = :name AND "
+                    + "fs.eip.innerName = :innerName AND "
+                    + "fs.eip.outerField.outerName = :outerName")
+})
 public class MixedNestedEmbedEntity {
 
     @Transient
@@ -81,10 +82,10 @@ public class MixedNestedEmbedEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof MixedNestedEmbedEntity) {
-            MixedNestedEmbedEntity ps = (MixedNestedEmbedEntity)obj;
+            MixedNestedEmbedEntity ps = (MixedNestedEmbedEntity) obj;
             return getEmbedProp().equals(ps.getEmbedProp())
-                && getId() == ps.getId() &&
-                getName().equals(ps.getName());
+                    && getId() == ps.getId()
+                    && getName().equals(ps.getName());
         }
         return false;
     }

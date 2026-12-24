@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.lib.util.Localizer.Message;
 
@@ -35,9 +34,7 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @author Abe White
  * @since 0.4.0
  */
-public abstract class OpenJPAException extends RuntimeException
-    implements Serializable, ExceptionInfo {
-
+public abstract class OpenJPAException extends RuntimeException implements ExceptionInfo {
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
     private transient Object _failed = null;
@@ -46,8 +43,7 @@ public abstract class OpenJPAException extends RuntimeException
     /**
      * Default constructor.
      */
-    public OpenJPAException() {
-    }
+    public OpenJPAException() {}
 
     /**
      * Constructor; supply message.
@@ -124,20 +120,23 @@ public abstract class OpenJPAException extends RuntimeException
      */
     @Override
     public Throwable getCause() {
-        if (_nested == null || _nested.length == 0)
+        if (_nested == null || _nested.length == 0) {
             return null;
-        else
+        } else {
             return _nested[0];
+        }
     }
 
     /**
      * The first nested throwable.
      */
     public OpenJPAException setCause(Throwable nested) {
-        if (_nested != null)
+        if (_nested != null) {
             throw new IllegalStateException();
-        if (nested != null)
-            _nested = new Throwable[]{ nested };
+        }
+        if (nested != null) {
+            _nested = new Throwable[] {nested};
+        }
         return this;
     }
 
@@ -180,7 +179,9 @@ public abstract class OpenJPAException extends RuntimeException
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override
@@ -195,18 +196,15 @@ public abstract class OpenJPAException extends RuntimeException
         Exceptions.printNestedThrowables(this, out);
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeBoolean(_fatal);
         out.writeObject(Exceptions.replaceFailedObject(_failed));
         out.writeObject(Exceptions.replaceNestedThrowables(_nested));
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         _fatal = in.readBoolean();
         _failed = in.readObject();
-        _nested = (Throwable[]) in.readObject ();
-	}
+        _nested = (Throwable[]) in.readObject();
+    }
 }
-

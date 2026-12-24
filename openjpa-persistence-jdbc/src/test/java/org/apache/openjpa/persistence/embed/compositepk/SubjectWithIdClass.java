@@ -41,12 +41,10 @@ public class SubjectWithIdClass implements Serializable {
     @Column(name = "CODE_SUBJECTTYPE")
     private String subjectTypeCode;
 
-	public SubjectWithIdClass() {
-	}
+    public SubjectWithIdClass() {}
 
     public void setSubjectNummer(Integer subjectNummer) {
         this.subjectNummer = subjectNummer;
-
     }
 
     public Integer getSubjectNummer() {
@@ -55,7 +53,6 @@ public class SubjectWithIdClass implements Serializable {
 
     public void setSubjectTypeCode(String subjectTypeCode) {
         this.subjectTypeCode = subjectTypeCode;
-
     }
 
     public String getSubjectTypeCode() {
@@ -73,23 +70,30 @@ public class SubjectWithIdClass implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         SubjectWithIdClass other = (SubjectWithIdClass) obj;
         if (subjectNummer == null) {
-            if (other.subjectNummer != null)
+            if (other.subjectNummer != null) {
                 return false;
-        } else if (!subjectNummer.equals(other.subjectNummer))
+            }
+        } else if (!subjectNummer.equals(other.subjectNummer)) {
             return false;
+        }
         if (subjectTypeCode == null) {
-            if (other.subjectTypeCode != null)
+            if (other.subjectTypeCode != null) {
                 return false;
-        } else if (!subjectTypeCode.equals(other.subjectTypeCode))
+            }
+        } else if (!subjectTypeCode.equals(other.subjectTypeCode)) {
             return false;
+        }
         return true;
     }
 }

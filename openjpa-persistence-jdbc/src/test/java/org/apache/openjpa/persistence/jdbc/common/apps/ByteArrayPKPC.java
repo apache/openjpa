@@ -39,8 +39,7 @@ public class ByteArrayPKPC {
     private List rels = new ArrayList();
     private ByteArrayPKPC parent = null;
 
-    public ByteArrayPKPC() {
-    }
+    public ByteArrayPKPC() {}
 
     public ByteArrayPKPC(byte[] pk, String stringField) {
         this.pk = pk;

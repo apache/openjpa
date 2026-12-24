@@ -34,23 +34,27 @@ import org.junit.jupiter.api.Test;
  * above problem.
  */
 class TestOrderbyInDataCache extends SingleEMFTestCase {
-	private long pid;
+    private long pid;
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.DataCache", "true",
-            "openjpa.RemoteCommitProvider", "sjvm",
-            OrderedOneManyParent.class,
-            OrderedOneManyChild.class, CLEAR_TABLES);
+        setUp(
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RemoteCommitProvider",
+                "sjvm",
+                OrderedOneManyParent.class,
+                OrderedOneManyChild.class,
+                CLEAR_TABLES);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         OrderedOneManyParent prt = new OrderedOneManyParent();
         prt.setName("Maria");
         em.persist(prt);
-        //insert child in reverse order
+        // insert child in reverse order
         for (int i = 4; i > 1; i--) {
-        	OrderedOneManyChild child = new OrderedOneManyChild();
+            OrderedOneManyChild child = new OrderedOneManyChild();
             child.setId(i);
             child.setName("child" + i);
             child.setParent(prt);
@@ -67,14 +71,13 @@ class TestOrderbyInDataCache extends SingleEMFTestCase {
      *
      */
     @Test
-    void getChildList(){
-    	EntityManager em = emf.createEntityManager();
-    	OrderedOneManyParent prt = em.find(OrderedOneManyParent.class, pid);
+    void getChildList() {
+        EntityManager em = emf.createEntityManager();
+        OrderedOneManyParent prt = em.find(OrderedOneManyParent.class, pid);
         assertEquals(3, prt.getChildren().size());
-        //the order should be "child2", "child3", "child4"
+        // the order should be "child2", "child3", "child4"
         for (int i = 1; i < 4; i++) {
-            assertEquals("child" + (i + 1), prt.getChildren().
-                get(i-1).getName());
+            assertEquals("child" + (i + 1), prt.getChildren().get(i - 1).getName());
         }
         em.close();
     }
@@ -93,14 +96,13 @@ class TestOrderbyInDataCache extends SingleEMFTestCase {
         em.getTransaction().commit();
         em.close();
 
-        //obtain object in new persistence context
+        // obtain object in new persistence context
         em = emf.createEntityManager();
         prt = em.find(OrderedOneManyParent.class, pid);
         assertEquals(4, prt.getChildren().size());
-        //the order should be "child1", "child2", "child3", "child4"
+        // the order should be "child1", "child2", "child3", "child4"
         for (int i = 1; i < 5; i++) {
-            assertEquals("child" + i, prt.getChildren().
-                get(i-1).getName());
+            assertEquals("child" + i, prt.getChildren().get(i - 1).getName());
         }
         em.close();
     }
@@ -115,10 +117,9 @@ class TestOrderbyInDataCache extends SingleEMFTestCase {
         em.getTransaction().commit();
         OrderedOneManyParent prt = em.find(OrderedOneManyParent.class, pid);
         assertEquals(3, prt.getChildren().size());
-        //the order should be "child1", "child2", "child3"
+        // the order should be "child1", "child2", "child3"
         for (int i = 1; i < 4; i++) {
-            assertEquals("child" + i, prt.getChildren().
-                get(i-1).getName());
+            assertEquals("child" + i, prt.getChildren().get(i - 1).getName());
         }
         em.close();
     }

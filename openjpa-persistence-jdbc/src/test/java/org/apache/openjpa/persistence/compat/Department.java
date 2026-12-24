@@ -56,8 +56,9 @@ public class Department {
     }
 
     public void addEmployee(FullTimeEmployee e) {
-        if (fullTimeEmployees == null)
+        if (fullTimeEmployees == null) {
             fullTimeEmployees = new ArrayList<>();
+        }
         this.fullTimeEmployees.add(e);
         e.setDept(this);
     }
@@ -67,8 +68,9 @@ public class Department {
     }
 
     public void addEmployee(PartTimeEmployee e) {
-        if (partTimeEmployees == null)
+        if (partTimeEmployees == null) {
             partTimeEmployees = new ArrayList<>();
+        }
         this.partTimeEmployees.add(e);
         e.setDept(this);
     }
@@ -81,4 +83,3 @@ public class Department {
         this.name = name;
     }
 }
-

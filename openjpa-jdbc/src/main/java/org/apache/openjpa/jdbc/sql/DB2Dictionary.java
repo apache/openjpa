@@ -59,14 +59,11 @@ import org.apache.openjpa.util.StoreException;
 import org.apache.openjpa.util.UnsupportedException;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Dictionary for IBM DB2 database.
  */
-public class DB2Dictionary
-    extends AbstractDB2Dictionary {
-    private static final Localizer _loc = Localizer.forPackage
-        (DB2Dictionary.class);
+public class DB2Dictionary extends AbstractDB2Dictionary {
+    private static final Localizer _loc = Localizer.forPackage(DB2Dictionary.class);
 
     public static final String VENDOR_IBM = "ibm";
     public String optimizeClause = "optimize for";
@@ -82,14 +79,13 @@ public class DB2Dictionary
     protected static final String withCSClause = "WITH CS";
     protected static final String withRSClause = "WITH RS";
     protected static final String withRRClause = "WITH RR";
-    protected static final String useKeepShareLockClause     = "USE AND KEEP SHARE LOCKS";
-    protected static final String useKeepUpdateLockClause    = "USE AND KEEP UPDATE LOCKS";
+    protected static final String useKeepShareLockClause = "USE AND KEEP SHARE LOCKS";
+    protected static final String useKeepUpdateLockClause = "USE AND KEEP UPDATE LOCKS";
     protected static final String useKeepExclusiveLockClause = "USE AND KEEP EXCLUSIVE LOCKS";
     protected static final String forReadOnlyClause = "FOR READ ONLY";
-    protected static final String defaultSequenceSQL
-        = "SELECT SEQSCHEMA AS SEQUENCE_SCHEMA, SEQNAME AS SEQUENCE_NAME FROM SYSCAT.SEQUENCES";
+    protected static final String defaultSequenceSQL =
+            "SELECT SEQSCHEMA AS SEQUENCE_SCHEMA, SEQNAME AS SEQUENCE_NAME FROM SYSCAT.SEQUENCES";
     static final String SYSDUMMY = "SYSIBM.SYSDUMMY1";
-
 
     private int defaultBatchLimit = 100;
     public boolean appendExtendedExceptionText = true;
@@ -123,7 +119,7 @@ public class DB2Dictionary
         datePrecision = MICRO;
         storeCharsAsNumbers = false;
 
-        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[]{
+        fixedSizeTypeNameSet.addAll(Arrays.asList(new String[] {
             "LONG VARCHAR FOR BIT DATA", "LONG VARCHAR", "LONG VARGRAPHIC",
         }));
         systemSchemas = "SYSCAT,SYSIBM,SYSSTAT,SYSIBMADM,SYSTOOLS";
@@ -143,38 +139,185 @@ public class DB2Dictionary
         requiresCastForAverage = true;
         requiresCastForPower = true;
 
-        reservedWordSet.addAll(Arrays.asList(new String[]{
-            "AFTER", "ALIAS", "ALLOW", "APPLICATION", "ASSOCIATE", "ASUTIME",
-            "AUDIT", "AUX", "AUXILIARY", "BEFORE", "BINARY", "BUFFERPOOL",
-            "CACHE", "CALL", "CALLED", "CAPTURE", "CARDINALITY", "CCSID",
-            "CLUSTER", "COLLECTION", "COLLID", "COMMENT", "CONCAT",
-            "CONDITION", "CONTAINS", "COUNT_BIG", "CURRENT_LC_CTYPE",
-            "CURRENT_PATH", "CURRENT_SERVER", "CURRENT_TIMEZONE", "CYCLE",
-            "DATABASE", "DAYS", "DB2GENERAL", "DB2GENRL", "DB2SQL",
-            "DBINFO", "DEFAULTS", "DEFINITION", "DETERMINISTIC", "DISALLOW",
-            "DO", "DSNHATTR", "DSSIZE", "DYNAMIC", "EACH", "EDITPROC", "ELSEIF",
-            "ENCODING", "END-EXEC1", "ERASE", "EXCLUDING", "EXIT", "FENCED",
-            "FIELDPROC", "FILE", "FINAL", "FREE", "FUNCTION", "GENERAL",
-            "GENERATED", "GRAPHIC", "HANDLER", "HOLD", "HOURS", "IF",
-            "INCLUDING", "INCREMENT", "INDEX", "INHERIT", "INOUT", "INTEGRITY",
-            "ISOBID", "ITERATE", "JAR", "JAVA", "LABEL", "LC_CTYPE", "LEAVE",
-            "LINKTYPE", "LOCALE", "LOCATOR", "LOCATORS", "LOCK", "LOCKMAX",
-            "LOCKSIZE", "LONG", "LOOP", "MAXVALUE", "MICROSECOND",
-            "MICROSECONDS", "MINUTES", "MINVALUE", "MODE", "MODIFIES", "MONTHS",
-            "NEW", "NEW_TABLE", "NOCACHE", "NOCYCLE", "NODENAME", "NODENUMBER",
-            "NOMAXVALUE", "NOMINVALUE", "NOORDER", "NULLS", "NUMPARTS", "OBID",
-            "OLD", "OLD_TABLE", "OPTIMIZATION", "OPTIMIZE", "OUT", "OVERRIDING",
-            "PACKAGE", "PARAMETER", "PART", "PARTITION", "PATH", "PIECESIZE",
-            "PLAN", "PRIQTY", "PROGRAM", "PSID", "QUERYNO", "READS", "RECOVERY",
-            "REFERENCING", "RELEASE", "RENAME", "REPEAT", "RESET", "RESIGNAL",
-            "RESTART", "RESULT", "RESULT_SET_LOCATOR", "RETURN", "RETURNS",
-            "ROUTINE", "ROW", "RRN", "RUN", "SAVEPOINT", "SCRATCHPAD",
-            "SECONDS", "SECQTY", "SECURITY", "SENSITIVE", "SIGNAL", "SIMPLE",
-            "SOURCE", "SPECIFIC", "SQLID", "STANDARD", "START", "STATIC",
-            "STAY", "STOGROUP", "STORES", "STYLE", "SUBPAGES", "SYNONYM",
-            "SYSFUN", "SYSIBM", "SYSPROC", "SYSTEM", "TABLESPACE", "TRIGGER",
-            "UNDO", "UNTIL", "VALIDPROC", "VARIABLE", "VARIANT", "VCAT",
-            "VOLUMES", "WHILE", "WLM", "YEARS",
+        reservedWordSet.addAll(Arrays.asList(new String[] {
+            "AFTER",
+            "ALIAS",
+            "ALLOW",
+            "APPLICATION",
+            "ASSOCIATE",
+            "ASUTIME",
+            "AUDIT",
+            "AUX",
+            "AUXILIARY",
+            "BEFORE",
+            "BINARY",
+            "BUFFERPOOL",
+            "CACHE",
+            "CALL",
+            "CALLED",
+            "CAPTURE",
+            "CARDINALITY",
+            "CCSID",
+            "CLUSTER",
+            "COLLECTION",
+            "COLLID",
+            "COMMENT",
+            "CONCAT",
+            "CONDITION",
+            "CONTAINS",
+            "COUNT_BIG",
+            "CURRENT_LC_CTYPE",
+            "CURRENT_PATH",
+            "CURRENT_SERVER",
+            "CURRENT_TIMEZONE",
+            "CYCLE",
+            "DATABASE",
+            "DAYS",
+            "DB2GENERAL",
+            "DB2GENRL",
+            "DB2SQL",
+            "DBINFO",
+            "DEFAULTS",
+            "DEFINITION",
+            "DETERMINISTIC",
+            "DISALLOW",
+            "DO",
+            "DSNHATTR",
+            "DSSIZE",
+            "DYNAMIC",
+            "EACH",
+            "EDITPROC",
+            "ELSEIF",
+            "ENCODING",
+            "END-EXEC1",
+            "ERASE",
+            "EXCLUDING",
+            "EXIT",
+            "FENCED",
+            "FIELDPROC",
+            "FILE",
+            "FINAL",
+            "FREE",
+            "FUNCTION",
+            "GENERAL",
+            "GENERATED",
+            "GRAPHIC",
+            "HANDLER",
+            "HOLD",
+            "HOURS",
+            "IF",
+            "INCLUDING",
+            "INCREMENT",
+            "INDEX",
+            "INHERIT",
+            "INOUT",
+            "INTEGRITY",
+            "ISOBID",
+            "ITERATE",
+            "JAR",
+            "JAVA",
+            "LABEL",
+            "LC_CTYPE",
+            "LEAVE",
+            "LINKTYPE",
+            "LOCALE",
+            "LOCATOR",
+            "LOCATORS",
+            "LOCK",
+            "LOCKMAX",
+            "LOCKSIZE",
+            "LONG",
+            "LOOP",
+            "MAXVALUE",
+            "MICROSECOND",
+            "MICROSECONDS",
+            "MINUTES",
+            "MINVALUE",
+            "MODE",
+            "MODIFIES",
+            "MONTHS",
+            "NEW",
+            "NEW_TABLE",
+            "NOCACHE",
+            "NOCYCLE",
+            "NODENAME",
+            "NODENUMBER",
+            "NOMAXVALUE",
+            "NOMINVALUE",
+            "NOORDER",
+            "NULLS",
+            "NUMPARTS",
+            "OBID",
+            "OLD",
+            "OLD_TABLE",
+            "OPTIMIZATION",
+            "OPTIMIZE",
+            "OUT",
+            "OVERRIDING",
+            "PACKAGE",
+            "PARAMETER",
+            "PART",
+            "PARTITION",
+            "PATH",
+            "PIECESIZE",
+            "PLAN",
+            "PRIQTY",
+            "PROGRAM",
+            "PSID",
+            "QUERYNO",
+            "READS",
+            "RECOVERY",
+            "REFERENCING",
+            "RELEASE",
+            "RENAME",
+            "REPEAT",
+            "RESET",
+            "RESIGNAL",
+            "RESTART",
+            "RESULT",
+            "RESULT_SET_LOCATOR",
+            "RETURN",
+            "RETURNS",
+            "ROUTINE",
+            "ROW",
+            "RRN",
+            "RUN",
+            "SAVEPOINT",
+            "SCRATCHPAD",
+            "SECONDS",
+            "SECQTY",
+            "SECURITY",
+            "SENSITIVE",
+            "SIGNAL",
+            "SIMPLE",
+            "SOURCE",
+            "SPECIFIC",
+            "SQLID",
+            "STANDARD",
+            "START",
+            "STATIC",
+            "STAY",
+            "STOGROUP",
+            "STORES",
+            "STYLE",
+            "SUBPAGES",
+            "SYNONYM",
+            "SYSFUN",
+            "SYSIBM",
+            "SYSPROC",
+            "SYSTEM",
+            "TABLESPACE",
+            "TRIGGER",
+            "UNDO",
+            "UNTIL",
+            "VALIDPROC",
+            "VARIABLE",
+            "VARIANT",
+            "VCAT",
+            "VOLUMES",
+            "WHILE",
+            "WLM",
+            "YEARS",
         }));
 
         // reservedWordSet subset that CANNOT be used as valid column names
@@ -183,42 +326,38 @@ public class DB2Dictionary
             "CONSTRAINT", "END-EXEC", "END-EXEC1",
         }));
 
-
         super.setBatchLimit(defaultBatchLimit);
 
         selectWordSet.add("WITH");
     }
 
     @Override
-    public boolean supportsRandomAccessResultSet(Select sel,
-        boolean forUpdate) {
-        return !forUpdate
-            && super.supportsRandomAccessResultSet(sel, forUpdate);
+    public boolean supportsRandomAccessResultSet(Select sel, boolean forUpdate) {
+        return !forUpdate && super.supportsRandomAccessResultSet(sel, forUpdate);
     }
 
     @Override
-    protected void appendSelectRange(SQLBuffer buf, long start, long end,
-        boolean subselect) {
+    protected void appendSelectRange(SQLBuffer buf, long start, long end, boolean subselect) {
         // appends the literal range string, since DB2 is unable to handle
         // a bound parameter for it
         // do not generate FETCH FIRST clause for subselect
-        if (!subselect)
-            buf.append(" FETCH FIRST ").append(Long.toString(end)).
-                append(" ROWS ONLY");
+        if (!subselect) {
+            buf.append(" FETCH FIRST ").append(Long.toString(end)).append(" ROWS ONLY");
+        }
     }
 
     @Override
-    protected void appendSelect(SQLBuffer selectSQL, Object alias, Select sel,
-        int idx) {
+    protected void appendSelect(SQLBuffer selectSQL, Object alias, Select sel, int idx) {
         // if this is a literal value, add a cast...
         Object val = sel.getSelects().get(idx);
-        boolean toCast = (val instanceof Lit) &&
-            ((Lit)val).getParseType() != Literal.TYPE_DATE &&
-            ((Lit)val).getParseType() != Literal.TYPE_TIME &&
-            ((Lit)val).getParseType() != Literal.TYPE_TIMESTAMP;
+        boolean toCast = (val instanceof Lit)
+                && ((Lit) val).getParseType() != Literal.TYPE_DATE
+                && ((Lit) val).getParseType() != Literal.TYPE_TIME
+                && ((Lit) val).getParseType() != Literal.TYPE_TIMESTAMP;
 
-        if (toCast)
+        if (toCast) {
             selectSQL.append("CAST(");
+        }
 
         // ... and add the select per super's behavior...
         super.appendSelect(selectSQL, alias, sel, idx);
@@ -233,8 +372,9 @@ public class DB2Dictionary
 
             // if the literal is a string, use the default char col size
             // in the cast statement.
-            if (String.class.equals(c))
+            if (String.class.equals(c)) {
                 selectSQL.append("(" + getCastStringColumnSize(val) + ")");
+            }
 
             selectSQL.append(")");
         }
@@ -242,29 +382,30 @@ public class DB2Dictionary
 
     @Override
     protected String getSequencesSQL(String schemaName, String sequenceName) {
-        return getSequencesSQL(DBIdentifier.newSchema(schemaName),
-            DBIdentifier.newSequence(sequenceName));
+        return getSequencesSQL(DBIdentifier.newSchema(schemaName), DBIdentifier.newSequence(sequenceName));
     }
 
     @Override
     protected String getSequencesSQL(DBIdentifier schemaName, DBIdentifier sequenceName) {
         StringBuilder buf = new StringBuilder();
         buf.append(sequenceSQL);
-        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(schemaName) || !DBIdentifier.isNull(sequenceName)) {
             buf.append(" WHERE ");
+        }
         if (!DBIdentifier.isNull(schemaName)) {
             buf.append(sequenceSchemaSQL);
-            if (!DBIdentifier.isNull(sequenceName))
+            if (!DBIdentifier.isNull(sequenceName)) {
                 buf.append(" AND ");
+            }
         }
-        if (!DBIdentifier.isNull(sequenceName))
+        if (!DBIdentifier.isNull(sequenceName)) {
             buf.append(sequenceNameSQL);
+        }
         return buf.toString();
     }
 
     @Override
-    public Connection decorate(Connection conn)
-        throws SQLException {
+    public Connection decorate(Connection conn) throws SQLException {
         // some versions of the DB2 driver seem to default to
         // READ_UNCOMMITTED, which will prevent locking from working
         // (multiple SELECT ... FOR UPDATE statements are allowed on
@@ -273,10 +414,10 @@ public class DB2Dictionary
         // TRANSACTION_READ_COMMITTED
         conn = super.decorate(conn);
 
-        if (conf.getTransactionIsolationConstant() == -1 &&
-                conn.getTransactionIsolation() <
-                Connection.TRANSACTION_READ_COMMITTED)
+        if (conf.getTransactionIsolationConstant() == -1
+                && conn.getTransactionIsolation() < Connection.TRANSACTION_READ_COMMITTED) {
             conn.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        }
 
         return conn;
     }
@@ -288,44 +429,47 @@ public class DB2Dictionary
         DatabaseMetaData metaData = conn.getMetaData();
 
         String driverName = metaData.getDriverName();
-        if (driverName != null && driverName.startsWith("IBM DB2"))
+        if (driverName != null && driverName.startsWith("IBM DB2")) {
             driverVendor = VENDOR_IBM;
-        else
+        } else {
             driverVendor = VENDOR_OTHER;
-
+        }
 
         // Determine the type of DB2 database
         // First check for AS/400
         getProductVersionMajorMinorForISeries();
 
         if (versionLaterThan(0)) {
-            if (isDB2ISeriesV5R3OrEarlier())
+            if (isDB2ISeriesV5R3OrEarlier()) {
                 db2ServerType = db2ISeriesV5R3OrEarlier;
-            else if (isDB2ISeriesV5R4OrLater())
+            } else if (isDB2ISeriesV5R4OrLater()) {
                 db2ServerType = db2ISeriesV5R4OrLater;
+            }
         }
 
         if (db2ServerType == 0) {
             if (isJDBC3) {
                 setMajorVersion(metaData.getDatabaseMajorVersion());
                 setMinorVersion(metaData.getDatabaseMinorVersion());
-            }
-            else
+            } else {
                 getProductVersionMajorMinor();
+            }
 
             // Determine the type of DB2 database for ZOS & UDB
-            if (isDB2UDBV81OrEarlier())
+            if (isDB2UDBV81OrEarlier()) {
                 db2ServerType = db2UDBV81OrEarlier;
-            else if (isDB2ZOSV8xOrLater())
+            } else if (isDB2ZOSV8xOrLater()) {
                 db2ServerType = db2ZOSV8xOrLater;
-            else if (isDB2UDBV82OrLater())
+            } else if (isDB2UDBV82OrLater()) {
                 db2ServerType = db2UDBV82OrLater;
+            }
         }
 
         // verify that database product is supported
-        if (db2ServerType == 0 || getMajorVersion() < 0)
-            throw new UnsupportedException(_loc.get("db-not-supported",
-                new Object[] {databaseProductName, databaseProductVersion }));
+        if (db2ServerType == 0 || getMajorVersion() < 0) {
+            throw new UnsupportedException(
+                    _loc.get("db-not-supported", new Object[] {databaseProductName, databaseProductVersion}));
+        }
         if (versionEqualOrLaterThan(9, 2)) {
             supportsLockingWithMultipleTables = true;
             supportsLockingWithInnerJoin = true;
@@ -333,60 +477,58 @@ public class DB2Dictionary
             forUpdateClause = "WITH RR USE AND KEEP UPDATE LOCKS";
 
             supportsXMLColumn = versionEqualOrLaterThan(9, 0);
-
         }
 
         // platform specific settings
         switch (db2ServerType) {
-        case db2UDBV82OrLater:
-            lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
-            break;
-        case  db2ZOSV8xOrLater:
-            // DB2 Z/OS
-            characterColumnSize = 255;
-            lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
-            nextSequenceQuery = "SELECT NEXTVAL FOR {0} FROM " + SYSDUMMY;
-            // allow users to set a non default sequenceSQL.
-            if (defaultSequenceSQL.equals(sequenceSQL)){
-	            sequenceSQL = "SELECT SCHEMA AS SEQUENCE_SCHEMA, "
-	                + "NAME AS SEQUENCE_NAME FROM SYSIBM.SYSSEQUENCES";
+            case db2UDBV82OrLater:
+                lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
+                break;
+            case db2ZOSV8xOrLater:
+                // DB2 Z/OS
+                characterColumnSize = 255;
+                lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
+                nextSequenceQuery = "SELECT NEXTVAL FOR {0} FROM " + SYSDUMMY;
+                // allow users to set a non default sequenceSQL.
+                if (defaultSequenceSQL.equals(sequenceSQL)) {
+                    sequenceSQL =
+                            "SELECT SCHEMA AS SEQUENCE_SCHEMA, " + "NAME AS SEQUENCE_NAME FROM SYSIBM.SYSSEQUENCES";
 
-                if (log.isTraceEnabled())
-                    log.trace(_loc.get("sequencesql-override", new Object[] {defaultSequenceSQL, sequenceSQL}));
-            }
-            sequenceSchemaSQL = "SCHEMA = ?";
-            sequenceNameSQL = "NAME = ?";
-            if (getMajorVersion() == 8) {
-                // DB2 Z/OS Version 8: no bigint support, hence map Java
-                // long to decimal
-                bigintTypeName = "DECIMAL(31,0)";
-            }
-            break;
-        case db2ISeriesV5R3OrEarlier:
-        case db2ISeriesV5R4OrLater:
-            lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
-            nextSequenceQuery = "SELECT NEXTVAL FOR {0} FROM " + SYSDUMMY;
-            validationSQL = "SELECT DISTINCT(CURRENT TIMESTAMP) FROM "
-                + "QSYS2.SYSTABLES";
-            // allow users to set a non default sequenceSQL.
-            if (defaultSequenceSQL.equals(sequenceSQL)){
-	            sequenceSQL = "SELECT SEQUENCE_SCHEMA, "
-	                + "SEQUENCE_NAME FROM QSYS2.SYSSEQUENCES";
+                    if (log.isTraceEnabled()) {
+                        log.trace(_loc.get("sequencesql-override", new Object[] {defaultSequenceSQL, sequenceSQL}));
+                    }
+                }
+                sequenceSchemaSQL = "SCHEMA = ?";
+                sequenceNameSQL = "NAME = ?";
+                if (getMajorVersion() == 8) {
+                    // DB2 Z/OS Version 8: no bigint support, hence map Java
+                    // long to decimal
+                    bigintTypeName = "DECIMAL(31,0)";
+                }
+                break;
+            case db2ISeriesV5R3OrEarlier:
+            case db2ISeriesV5R4OrLater:
+                lastGeneratedKeyQuery = "SELECT IDENTITY_VAL_LOCAL() FROM " + SYSDUMMY;
+                nextSequenceQuery = "SELECT NEXTVAL FOR {0} FROM " + SYSDUMMY;
+                validationSQL = "SELECT DISTINCT(CURRENT TIMESTAMP) FROM " + "QSYS2.SYSTABLES";
+                // allow users to set a non default sequenceSQL.
+                if (defaultSequenceSQL.equals(sequenceSQL)) {
+                    sequenceSQL = "SELECT SEQUENCE_SCHEMA, " + "SEQUENCE_NAME FROM QSYS2.SYSSEQUENCES";
 
-                if (log.isTraceEnabled())
-                    log.trace(_loc.get("sequencesql-override", new Object[] {defaultSequenceSQL, sequenceSQL}));
-            }
-            sequenceSchemaSQL = "SEQUENCE_SCHEMA = ?";
-            sequenceNameSQL = "SEQUENCE_NAME = ?";
-            // V5R4 and earlier systems do not support retrieval of generated keys
-            if (isDB2ISeriesV5R4OrEarlier()) {
-            	supportsGetGeneratedKeys = false;
-            }
+                    if (log.isTraceEnabled()) {
+                        log.trace(_loc.get("sequencesql-override", new Object[] {defaultSequenceSQL, sequenceSQL}));
+                    }
+                }
+                sequenceSchemaSQL = "SEQUENCE_SCHEMA = ?";
+                sequenceNameSQL = "SEQUENCE_NAME = ?";
+                // V5R4 and earlier systems do not support retrieval of generated keys
+                if (isDB2ISeriesV5R4OrEarlier()) {
+                    supportsGetGeneratedKeys = false;
+                }
 
-            break;
+                break;
         }
     }
-
 
     @Override
     public boolean supportsIsolationForUpdate() {
@@ -399,99 +541,118 @@ public class DB2Dictionary
      * It also handles the UR hint when it is not for update.
      */
     @Override
-    protected String getForUpdateClause(JDBCFetchConfiguration fetch,
-        boolean isForUpdate, Select sel) {
+    protected String getForUpdateClause(JDBCFetchConfiguration fetch, boolean isForUpdate, Select sel) {
         int isolationLevel;
         // For db2UDBV81OrEarlier and db2ISeriesV5R3OrEarlier:
         // "optimize for" clause appears before "for update" clause.
         StringBuilder forUpdateString = new StringBuilder(getOptimizeClause(sel));
         // Determine the isolationLevel; the fetch
         // configuration data overrides the persistence.xml value
-        if (fetch != null && fetch.getIsolation() != -1)
+        if (fetch != null && fetch.getIsolation() != -1) {
             isolationLevel = fetch.getIsolation();
-        else
+        } else {
             isolationLevel = conf.getTransactionIsolationConstant();
+        }
 
-        if (fetch != null && fetch.getReadLockLevel() >=
-            MixedLockLevels.LOCK_PESSIMISTIC_WRITE)
+        if (fetch != null && fetch.getReadLockLevel() >= MixedLockLevels.LOCK_PESSIMISTIC_WRITE) {
             isolationLevel = Connection.TRANSACTION_SERIALIZABLE;
+        }
 
         if (isForUpdate) {
             switch (db2ServerType) {
-            case db2ISeriesV5R3OrEarlier:
-            case db2UDBV81OrEarlier:
-                if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE)
-                    forUpdateString.append(" ").append(forUpdateClause);
-                else
-                    forUpdateString.append(" ").append(forUpdate).append(" ")
-                        .append(withRSClause);
-                break;
-            case db2ZOSV8xOrLater:
-            case db2UDBV82OrLater:
-                if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE) {
-                    forUpdateString.append(" ").append(forReadOnlyClause)
-                        .append(" ").append(withRRClause).append(" ").append(
-                            useKeepUpdateLockClause);
-                } else {
-                    forUpdateString.append(" ").append(forReadOnlyClause)
-                        .append(" ").append(withRSClause).append(" ").append(
-                            useKeepUpdateLockClause);
-                }
-                break;
-            case db2ISeriesV5R4OrLater:
-                if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE) {
-                    forUpdateString.append(" ").append(forReadOnlyClause)
-                        .append(" ").append(withRRClause).append(" ").append(
-                            useKeepExclusiveLockClause);
-                } else {
-                    forUpdateString.append(" ").append(forReadOnlyClause)
-                        .append(" ").append(withRSClause).append(" ").append(
-                            useKeepExclusiveLockClause);
-                }
-                break;
+                case db2ISeriesV5R3OrEarlier:
+                case db2UDBV81OrEarlier:
+                    if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE) {
+                        forUpdateString.append(" ").append(forUpdateClause);
+                    } else {
+                        forUpdateString
+                                .append(" ")
+                                .append(forUpdate)
+                                .append(" ")
+                                .append(withRSClause);
+                    }
+                    break;
+                case db2ZOSV8xOrLater:
+                case db2UDBV82OrLater:
+                    if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE) {
+                        forUpdateString
+                                .append(" ")
+                                .append(forReadOnlyClause)
+                                .append(" ")
+                                .append(withRRClause)
+                                .append(" ")
+                                .append(useKeepUpdateLockClause);
+                    } else {
+                        forUpdateString
+                                .append(" ")
+                                .append(forReadOnlyClause)
+                                .append(" ")
+                                .append(withRSClause)
+                                .append(" ")
+                                .append(useKeepUpdateLockClause);
+                    }
+                    break;
+                case db2ISeriesV5R4OrLater:
+                    if (isolationLevel == Connection.TRANSACTION_SERIALIZABLE) {
+                        forUpdateString
+                                .append(" ")
+                                .append(forReadOnlyClause)
+                                .append(" ")
+                                .append(withRRClause)
+                                .append(" ")
+                                .append(useKeepExclusiveLockClause);
+                    } else {
+                        forUpdateString
+                                .append(" ")
+                                .append(forReadOnlyClause)
+                                .append(" ")
+                                .append(withRSClause)
+                                .append(" ")
+                                .append(useKeepExclusiveLockClause);
+                    }
+                    break;
             }
         } else {
-        	if ( fetch != null && fetch.getIsolation() == Connection.TRANSACTION_READ_UNCOMMITTED
-        			&& sel != null && sel.getParent() == null) { // i.e. not a subquery
-	            forUpdateString.append(" ").append(forReadOnlyClause)
-	            .append(" ").append(withURClause);
-	    	}
+            if (fetch != null
+                    && fetch.getIsolation() == Connection.TRANSACTION_READ_UNCOMMITTED
+                    && sel != null
+                    && sel.getParent() == null) { // i.e. not a subquery
+                forUpdateString
+                        .append(" ")
+                        .append(forReadOnlyClause)
+                        .append(" ")
+                        .append(withURClause);
+            }
         }
 
         return forUpdateString.toString();
     }
 
     public boolean isDB2UDBV82OrLater() {
-        return (databaseProductVersion.indexOf("SQL") != -1
-             || databaseProductName.indexOf("DB2/") != -1)
-             && versionEqualOrLaterThan(8, 2);
+        return (databaseProductVersion.indexOf("SQL") != -1 || databaseProductName.indexOf("DB2/") != -1)
+                && versionEqualOrLaterThan(8, 2);
     }
 
     public boolean isDB2ZOSV8xOrLater() {
-       return (databaseProductVersion.indexOf("DSN") != -1
-            || databaseProductName.indexOf("DB2/") == -1)
-            && versionLaterThan(7);
+        return (databaseProductVersion.indexOf("DSN") != -1 || databaseProductName.indexOf("DB2/") == -1)
+                && versionLaterThan(7);
     }
 
     public boolean isDB2ISeriesV5R3OrEarlier() {
-       return databaseProductName.indexOf("AS") != -1
-           && versionEqualOrEarlierThan(5, 3);
+        return databaseProductName.indexOf("AS") != -1 && versionEqualOrEarlierThan(5, 3);
     }
 
     public boolean isDB2ISeriesV5R4OrLater() {
-       return databaseProductName.indexOf("AS") != -1
-           && versionEqualOrLaterThan(5, 4);
+        return databaseProductName.indexOf("AS") != -1 && versionEqualOrLaterThan(5, 4);
     }
 
     public boolean isDB2ISeriesV5R4OrEarlier() {
-        return databaseProductName.indexOf("AS") != -1
-            && versionEqualOrEarlierThan(5, 4);
-     }
+        return databaseProductName.indexOf("AS") != -1 && versionEqualOrEarlierThan(5, 4);
+    }
 
     public boolean isDB2UDBV81OrEarlier() {
-        return (databaseProductVersion.indexOf("SQL") != -1
-            || databaseProductName.indexOf("DB2/") != -1)
-            && versionEqualOrEarlierThan(8,1);
+        return (databaseProductVersion.indexOf("SQL") != -1 || databaseProductName.indexOf("DB2/") != -1)
+                && versionEqualOrEarlierThan(8, 1);
     }
 
     /** Get the version Major/Minor for the ISeries
@@ -511,12 +672,11 @@ public class DB2Dictionary
                 String s = databaseProductVersion.substring(index);
                 s = s.toUpperCase(Locale.ENGLISH);
 
-                StringTokenizer stringtokenizer = new StringTokenizer(s, "VRM"
-                    , false);
+                StringTokenizer stringtokenizer = new StringTokenizer(s, "VRM", false);
                 if (stringtokenizer.countTokens() == 3) {
                     String s1 = stringtokenizer.nextToken();
                     setMajorVersion(Integer.parseInt(s1));
-                    String s2 =  stringtokenizer.nextToken();
+                    String s2 = stringtokenizer.nextToken();
                     setMinorVersion(Integer.parseInt(s2));
                 }
             } else {
@@ -525,12 +685,11 @@ public class DB2Dictionary
                     String s = databaseProductVersion.substring(index);
                     s = s.toUpperCase(Locale.ENGLISH);
 
-                    StringTokenizer stringtokenizer = new StringTokenizer(s, "0"
-                        , false);
+                    StringTokenizer stringtokenizer = new StringTokenizer(s, "0", false);
                     if (stringtokenizer.countTokens() == 2) {
                         String s1 = stringtokenizer.nextToken();
                         setMajorVersion(Integer.parseInt(s1));
-                        String s2 =  stringtokenizer.nextToken();
+                        String s2 = stringtokenizer.nextToken();
                         setMinorVersion(Integer.parseInt(s2));
                     }
                 }
@@ -558,10 +717,10 @@ public class DB2Dictionary
                 setMinorVersion(1);
             }
         } else if (databaseProductVersion.indexOf("08") != -1) {
-        	setMajorVersion(8);
-        	setMinorVersion(2);
+            setMajorVersion(8);
+            setMinorVersion(2);
             if (databaseProductVersion.indexOf("01") != -1) {
-            	setMinorVersion(1);
+                setMinorVersion(1);
             }
         }
     }
@@ -569,9 +728,12 @@ public class DB2Dictionary
     protected String getOptimizeClause(Select sel) {
         if (sel != null && sel.getExpectedResultCount() > 0) {
             StringBuilder buf = new StringBuilder();
-            buf.append(" ").append(optimizeClause).append(" ")
-                .append(sel.getExpectedResultCount())
-                .append(" ").append(rowClause);
+            buf.append(" ")
+                    .append(optimizeClause)
+                    .append(" ")
+                    .append(sel.getExpectedResultCount())
+                    .append(" ")
+                    .append(rowClause);
             return buf.toString();
         }
 
@@ -590,30 +752,28 @@ public class DB2Dictionary
      *  Append exception information from SQLCA to the existing
      *  exception message
      */
-    private String appendExtendedExceptionMsg(String msg, SQLException sqle){
-       final String GETSQLCA ="getSqlca";
-       try {
+    private String appendExtendedExceptionMsg(String msg, SQLException sqle) {
+        final String GETSQLCA = "getSqlca";
+        try {
             Method sqlcaM2 = sqle.getNextException().getClass().getMethod(GETSQLCA);
-            Object sqlca = sqlcaM2.invoke(sqle.getNextException(),
-                                          new Object[] {});
-            Method  getSqlErrpMethd = sqlca.getClass().getMethod("getSqlErrp");
-            Method  getSqlWarnMethd = sqlca.getClass().getMethod("getSqlWarn");
-            Method  getSqlErrdMethd = sqlca.getClass().getMethod("getSqlErrd");
+            Object sqlca = sqlcaM2.invoke(sqle.getNextException(), new Object[] {});
+            Method getSqlErrpMethd = sqlca.getClass().getMethod("getSqlErrp");
+            Method getSqlWarnMethd = sqlca.getClass().getMethod("getSqlWarn");
+            Method getSqlErrdMethd = sqlca.getClass().getMethod("getSqlErrd");
             StringBuilder errdStr = new StringBuilder();
 
-            int[] errds = (int[]) getSqlErrdMethd.invoke(sqlca, new Object[]{});
-           for (int errd : errds)
-               errdStr.append(errdStr.length() > 0 ? ", " : "").
-                       append(errd);
+            int[] errds = (int[]) getSqlErrdMethd.invoke(sqlca, new Object[] {});
+            for (int errd : errds) {
+                errdStr.append(errdStr.length() > 0 ? ", " : "").append(errd);
+            }
             StringBuilder exceptionMsg = new StringBuilder();
             exceptionMsg.append("SQLCA OUTPUT");
             exceptionMsg.append("[Errp=");
-            exceptionMsg.append(getSqlErrpMethd.invoke(sqlca, new Object[]{}));
+            exceptionMsg.append(getSqlErrpMethd.invoke(sqlca, new Object[] {}));
             exceptionMsg.append(", Errd=");
             exceptionMsg.append(errdStr);
 
-            String Warn = new String((char[]) getSqlWarnMethd.
-                    invoke(sqlca, new Object[]{}));
+            String Warn = new String((char[]) getSqlWarnMethd.invoke(sqlca, new Object[] {}));
             if (Warn.trim().length() != 0) {
                 exceptionMsg.append(", Warn=");
                 exceptionMsg.append(Warn);
@@ -642,9 +802,9 @@ public class DB2Dictionary
 
     @Override
     protected void appendLength(SQLBuffer buf, int type) {
-        if (type == Types.VARCHAR)
-            buf.append("(").append(Integer.toString(characterColumnSize)).
-                append(")");
+        if (type == Types.VARCHAR) {
+            buf.append("(").append(Integer.toString(characterColumnSize)).append(")");
+        }
     }
 
     /**
@@ -659,15 +819,16 @@ public class DB2Dictionary
      * @param rhsxml indicates whether the right operand maps to xml
      */
     @Override
-    public void appendXmlComparison(SQLBuffer buf, String op, FilterValue lhs,
-        FilterValue rhs, boolean lhsxml, boolean rhsxml) {
+    public void appendXmlComparison(
+            SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs, boolean lhsxml, boolean rhsxml) {
         super.appendXmlComparison(buf, op, lhs, rhs, lhsxml, rhsxml);
-        if (lhsxml && rhsxml)
+        if (lhsxml && rhsxml) {
             appendXmlComparison2(buf, op, lhs, rhs);
-        else if (lhsxml)
+        } else if (lhsxml) {
             appendXmlComparison1(buf, op, lhs, rhs);
-        else
+        } else {
             appendXmlComparison1(buf, op, rhs, lhs);
+        }
     }
 
     /**
@@ -678,8 +839,7 @@ public class DB2Dictionary
      * @param lhs the left hand side of the comparison (maps to xml column)
      * @param rhs the right hand side of the comparison
      */
-    private void appendXmlComparison1(SQLBuffer buf, String op,
-            FilterValue lhs, FilterValue rhs) {
+    private void appendXmlComparison1(SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs) {
         boolean castrhs = false;
         Class<?> rc = Filters.wrap(rhs.getType());
         int type = 0;
@@ -693,25 +853,28 @@ public class DB2Dictionary
         buf.append(" ").append(op).append(" ");
 
         buf.append("$");
-        if (castrhs)
+        if (castrhs) {
             buf.append("Parm");
-        else
+        } else {
             rhs.appendTo(buf);
+        }
 
         buf.append("]' PASSING ");
         appendXmlVar(buf, lhs);
         buf.append(", ");
 
-        if (castrhs)
+        if (castrhs) {
             appendCast(buf, rhs, type);
-        else
+        } else {
             rhs.appendTo(buf);
+        }
 
         buf.append(" AS \"");
-        if (castrhs)
+        if (castrhs) {
             buf.append("Parm");
-        else
+        } else {
             rhs.appendTo(buf);
+        }
         buf.append("\")");
     }
 
@@ -723,15 +886,14 @@ public class DB2Dictionary
      * @param lhs the left hand side of the comparison (maps to xml column)
      * @param rhs the right hand side of the comparison (maps to xml column)
      */
-    private void appendXmlComparison2(SQLBuffer buf, String op,
-            FilterValue lhs, FilterValue rhs) {
+    private void appendXmlComparison2(SQLBuffer buf, String op, FilterValue lhs, FilterValue rhs) {
         appendXmlExists(buf, lhs);
 
         buf.append(" ").append(op).append(" ");
 
-        buf.append("$").append(rhs.getColumnAlias(
-            rhs.getFieldMapping().getColumns()[0])).
-            append("/*/");
+        buf.append("$")
+                .append(rhs.getColumnAlias(rhs.getFieldMapping().getColumns()[0]))
+                .append("/*/");
         rhs.appendTo(buf);
 
         buf.append("]' PASSING ");
@@ -742,19 +904,18 @@ public class DB2Dictionary
     }
 
     private void appendXmlVar(SQLBuffer buf, FilterValue val) {
-        buf.append(val.getColumnAlias(
-            val.getFieldMapping().getColumns()[0])).
-            append(" AS ").
-            append("\"").append(val.getColumnAlias(
-            val.getFieldMapping().getColumns()[0])).
-            append("\"");
+        buf.append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
+                .append(" AS ")
+                .append("\"")
+                .append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
+                .append("\"");
     }
 
     private void appendXmlExists(SQLBuffer buf, FilterValue val) {
         buf.append("XMLEXISTS('");
-        buf.append("$").append(val.getColumnAlias(
-            val.getFieldMapping().getColumns()[0])).
-            append("/*[");
+        buf.append("$")
+                .append(val.getColumnAlias(val.getFieldMapping().getColumns()[0]))
+                .append("/*[");
         val.appendTo(buf);
     }
 
@@ -766,8 +927,7 @@ public class DB2Dictionary
      * @param asString
      * @return updated string (func)
      */
-    private String addCastAsString(String func, String target,
-            String asString) {
+    private String addCastAsString(String func, String target, String asString) {
         String fstring = func;
         if (func.indexOf(target) != -1) {
             fstring = StringUtil.replace(func, target, "CAST(" + target + asString + ")");
@@ -785,10 +945,10 @@ public class DB2Dictionary
     @Override
     public String addCastAsType(String func, Val val) {
         String fstring = null;
-        String type = getTypeName(getJDBCType(JavaTypes.getTypeCode(val
-            .getType()), false));
-        if (String.class.equals(val.getType()))
+        String type = getTypeName(getJDBCType(JavaTypes.getTypeCode(val.getType()), false));
+        if (String.class.equals(val.getType())) {
             type = type + "(" + getCastStringColumnSize(val) + ")";
+        }
         fstring = "CAST(? AS " + type + ")";
         return fstring;
     }
@@ -802,8 +962,9 @@ public class DB2Dictionary
         int limit = super.getBatchLimit();
         if (limit == UNLIMITED) {
             limit = defaultBatchLimit;
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("batch_unlimit", String.valueOf(limit)));
+            }
         }
         return limit;
     }
@@ -852,8 +1013,7 @@ public class DB2Dictionary
     }
 
     @Override
-    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find,
-            FilterValue start) {
+    public void indexOf(SQLBuffer buf, FilterValue str, FilterValue find, FilterValue start) {
         if (find.getValue() != null) { // non constants
             buf.append("LOCATE(CAST((");
             find.appendTo(buf);
@@ -902,8 +1062,9 @@ public class DB2Dictionary
         if (secondParam > -1) {
             post = mid.substring(secondParam + 3); // ")"
             mid = mid.substring(0, secondParam); // " AS "
-        } else
+        } else {
             post = "";
+        }
 
         // No need to add CAST if the value is a constant
         if (val instanceof Lit || val instanceof Param) {
@@ -919,11 +1080,11 @@ public class DB2Dictionary
             if (sqlString.endsWith("?")) {
                 // case "(?" - convert to "CAST(? AS type"
                 String typeName = getTypeName(type);
-                if (String.class.equals(val.getType()))
+                if (String.class.equals(val.getType())) {
                     typeName = typeName + "(" + getCastStringColumnSize(val) + ")";
+                }
                 String str = "CAST(? AS " + typeName + ")";
-                buf.replaceSqlString(sqlString.length() - 1,
-                        sqlString.length(), str);
+                buf.replaceSqlString(sqlString.length() - 1, sqlString.length(), str);
             }
         }
     }
@@ -932,15 +1093,12 @@ public class DB2Dictionary
      * Create an index if necessary for some database tables
      */
     @Override
-    public void createIndexIfNecessary(Schema schema, String table,
-        Column pkColumn) {
-        createIndexIfNecessary(schema, DBIdentifier.newTable(table),
-            pkColumn);
+    public void createIndexIfNecessary(Schema schema, String table, Column pkColumn) {
+        createIndexIfNecessary(schema, DBIdentifier.newTable(table), pkColumn);
     }
 
     @Override
-    public void createIndexIfNecessary(Schema schema, DBIdentifier table,
-            Column pkColumn) {
+    public void createIndexIfNecessary(Schema schema, DBIdentifier table, Column pkColumn) {
         if (db2ServerType == db2ZOSV8xOrLater) {
             // build the index for the sequence tables
             // the index name will be the fully qualified table name + _IDX
@@ -958,8 +1116,9 @@ public class DB2Dictionary
     public boolean isFatalException(int subtype, SQLException ex) {
         String errorState = ex.getSQLState();
         int errorCode = ex.getErrorCode();
-        if (errorCode == -952 && "57014".equals(errorState))
+        if (errorCode == -952 && "57014".equals(errorState)) {
             return false;
+        }
         /*
          * Check if this Exception was generated by a lock timeout expiration.
          * The following criteria are used to determine this:
@@ -969,13 +1128,15 @@ public class DB2Dictionary
          * Through the CALL and Beyond, page 188: An ErrorCode of -913 with
          * SQLERR 00C9008E means a timeout has occurred.
          */
-        if (subtype == StoreException.LOCK && "57033".equals(errorState)
-            && ((ex.getMessage().indexOf("80") != -1)
-                || (errorCode == -913 && ex.getMessage().contains("00C9008E")))) {
+        if (subtype == StoreException.LOCK
+                && "57033".equals(errorState)
+                && ((ex.getMessage().indexOf("80") != -1)
+                        || (errorCode == -913 && ex.getMessage().contains("00C9008E")))) {
             return false;
         }
-        if ((subtype == StoreException.QUERY && "57014".equals(errorState) &&
-            (errorCode == -952 || errorCode == -905))) {
+        if ((subtype == StoreException.QUERY
+                && "57014".equals(errorState)
+                && (errorCode == -952 || errorCode == -905))) {
             return false;
         }
         return super.isFatalException(subtype, ex);
@@ -992,20 +1153,16 @@ public class DB2Dictionary
      * logged but not thrown.
      */
     @Override
-    public void setQueryTimeout(PreparedStatement stmnt, int timeout)
-        throws SQLException {
+    public void setQueryTimeout(PreparedStatement stmnt, int timeout) throws SQLException {
         if (db2ServerType == db2ZOSV8xOrLater) {
             try {
                 super.setQueryTimeout(stmnt, timeout);
-            }
-            catch (SQLException e) {
+            } catch (SQLException e) {
                 if (log.isTraceEnabled()) {
-                    log.trace(_loc.get("error-setting-query-timeout", timeout,
-                        e.getMessage()), e);
+                    log.trace(_loc.get("error-setting-query-timeout", timeout, e.getMessage()), e);
                 }
             }
-        }
-        else {
+        } else {
             super.setQueryTimeout(stmnt, timeout);
         }
     }
@@ -1014,14 +1171,12 @@ public class DB2Dictionary
      * Set the given value as a parameter to the statement.
      */
     @Override
-    public void setBytes(PreparedStatement stmnt, int idx, byte[] val,
-        Column col)
-        throws SQLException {
+    public void setBytes(PreparedStatement stmnt, int idx, byte[] val, Column col) throws SQLException {
         // for DB2, if the column was defined as CHAR for BIT DATA, then
         // we want to use the setBytes in stead of the setBinaryStream
         if (useSetBytesForBlobs
-                || (!DBIdentifier.isNull(col.getTypeIdentifier()) &&
-                col.getTypeIdentifier().getName().contains("BIT DATA"))) {
+                || (!DBIdentifier.isNull(col.getTypeIdentifier())
+                        && col.getTypeIdentifier().getName().contains("BIT DATA"))) {
             stmnt.setBytes(idx, val);
         } else {
             setBinaryStream(stmnt, idx, new ByteArrayInputStream(val), val.length, col);
@@ -1033,8 +1188,7 @@ public class DB2Dictionary
      * java type.
      */
     @Override
-    public byte[] getBytes(ResultSet rs, int column)
-        throws SQLException {
+    public byte[] getBytes(ResultSet rs, int column) throws SQLException {
         if (useGetBytesForBlobs) {
             return rs.getBytes(column);
         }
@@ -1076,47 +1230,45 @@ public class DB2Dictionary
     }
 
     @Override
-    public void insertBlobForStreamingLoad(Row row, Column col,
-            JDBCStore store, Object ob, Select sel) throws SQLException {
+    public void insertBlobForStreamingLoad(Row row, Column col, JDBCStore store, Object ob, Select sel)
+            throws SQLException {
         if (ob != null) {
-            row.setBinaryStream(col, (InputStream)ob, -1);
+            row.setBinaryStream(col, (InputStream) ob, -1);
         } else {
             row.setNull(col);
         }
     }
 
     @Override
-    public void insertClobForStreamingLoad(Row row, Column col, Object ob)
-    throws SQLException {
+    public void insertClobForStreamingLoad(Row row, Column col, Object ob) throws SQLException {
         if (ob != null) {
-            row.setCharacterStream(col, (Reader)ob, -1);
+            row.setCharacterStream(col, (Reader) ob, -1);
         } else {
             row.setNull(col);
         }
     }
 
     @Override
-    public void updateBlob(Select sel, JDBCStore store, InputStream is)
-        throws SQLException {
-        //NO-OP
+    public void updateBlob(Select sel, JDBCStore store, InputStream is) throws SQLException {
+        // NO-OP
     }
 
     @Override
-    public void updateClob(Select sel, JDBCStore store, Reader reader)
-        throws SQLException {
-        //NO-OP
+    public void updateClob(Select sel, JDBCStore store, Reader reader) throws SQLException {
+        // NO-OP
     }
 
     /**
      * Set the given date value as a parameter to the statement.
      */
     @Override
-    public void setDate(PreparedStatement stmnt, int idx, Date val, Column col)
-        throws SQLException {
+    public void setDate(PreparedStatement stmnt, int idx, Date val, Column col) throws SQLException {
         // When column metadata is not available, DB2 on z/OS does not like the value produced
         // by the default dictionary - java.util.Date is converted to java.sql.Timestamp.
         if (db2ServerType == db2ZOSV8xOrLater) {
-            if (col == null && val != null && "java.util.Date".equals(val.getClass().getName())) {
+            if (col == null
+                    && val != null
+                    && "java.util.Date".equals(val.getClass().getName())) {
                 setDate(stmnt, idx, new java.sql.Date(val.getTime()), null, col);
                 return;
             }
@@ -1133,7 +1285,7 @@ public class DB2Dictionary
     }
 
     @Override
-    public String getDefaultSchemaName()  {
+    public String getDefaultSchemaName() {
         if (defaultSchemaName == null) {
             Connection conn = null;
             Statement stmnt = null;
@@ -1177,8 +1329,7 @@ public class DB2Dictionary
                 if (conn != null) {
                     try {
                         conn.close();
-                    }
-                    catch(SQLException se) {
+                    } catch (SQLException se) {
                         // ignore
                     }
                 }
@@ -1197,18 +1348,18 @@ public class DB2Dictionary
      * @return A connection which may be used to obtain the default schema name.
      */
     private Connection getConnection() throws SQLException {
-    	DataSource  ds = null;
-    	try {
+        DataSource ds = null;
+        try {
             // try to obtain a connection from the primary datasource
             ds = conf.getDataSource(null);
-    	} catch (UserException uex) {
-    	}
-    	if (ds==null) {
-        	try {
+        } catch (UserException uex) {
+        }
+        if (ds == null) {
+            try {
                 // use datasource 2 if available
                 ds = conf.getDataSource2(null);
-        	} catch (UserException uex2) {
-        	}
+            } catch (UserException uex2) {
+            }
         }
         if (ds != null) {
             return ds.getConnection();
@@ -1217,35 +1368,43 @@ public class DB2Dictionary
     }
 
     @Override
-    protected SQLBuffer toSelect(SQLBuffer select, JDBCFetchConfiguration fetch,
-        SQLBuffer tables, SQLBuffer where, SQLBuffer group,
-        SQLBuffer having, SQLBuffer order,
-        boolean distinct, boolean forUpdate, long start, long end,
-        Select sel) {
-    	if (!supportsRowNum) {
-    		return super.toSelect(select, fetch, tables, where, group, having, order,
-    		        distinct, forUpdate, start, end, sel);
-    	}
+    protected SQLBuffer toSelect(
+            SQLBuffer select,
+            JDBCFetchConfiguration fetch,
+            SQLBuffer tables,
+            SQLBuffer where,
+            SQLBuffer group,
+            SQLBuffer having,
+            SQLBuffer order,
+            boolean distinct,
+            boolean forUpdate,
+            long start,
+            long end,
+            Select sel) {
+        if (!supportsRowNum) {
+            return super.toSelect(
+                    select, fetch, tables, where, group, having, order, distinct, forUpdate, start, end, sel);
+        }
         // if no range, use standard select
         if (!isUsingRange(start, end)) {
-            return super.toSelect(select, fetch, tables, where, group, having,
-                order, distinct, forUpdate, 0, Long.MAX_VALUE, sel);
+            return super.toSelect(
+                    select, fetch, tables, where, group, having, order, distinct, forUpdate, 0, Long.MAX_VALUE, sel);
         }
 
         // if no skip, ordering, or distinct can use rownum directly
         SQLBuffer buf = new SQLBuffer(this);
         if (!requiresSubselectForRange(start, end, distinct, order)) {
-            if (where != null && !where.isEmpty())
+            if (where != null && !where.isEmpty()) {
                 buf.append(where).append(" AND ");
+            }
             buf.append("ROWNUM <= ").appendValue(end);
-            return super.toSelect(select, fetch, tables, buf, group, having,
-                order, distinct, forUpdate, 0, Long.MAX_VALUE, sel);
+            return super.toSelect(
+                    select, fetch, tables, buf, group, having, order, distinct, forUpdate, 0, Long.MAX_VALUE, sel);
         }
 
         // if there is ordering, skip, or distinct we have to use subselects
-        SQLBuffer newsel = super.toSelect(select, fetch, tables, where,
-            group, having, order, distinct, forUpdate, 0, Long.MAX_VALUE,
-            sel);
+        SQLBuffer newsel = super.toSelect(
+                select, fetch, tables, where, group, having, order, distinct, forUpdate, 0, Long.MAX_VALUE, sel);
 
         // if no skip, can use single nested subselect
         if (!isUsingOffset(start)) {
@@ -1257,12 +1416,12 @@ public class DB2Dictionary
 
         // with a skip, we have to use a double-nested subselect to put
         // where conditions on the rownum
-        buf.append(getSelectOperation(fetch))
-           .append(" * FROM (SELECT r.*, ROWNUM RNUM FROM (");
+        buf.append(getSelectOperation(fetch)).append(" * FROM (SELECT r.*, ROWNUM RNUM FROM (");
         buf.append(newsel);
         buf.append(") r");
-        if (isUsingLimit(end))
+        if (isUsingLimit(end)) {
             buf.append(" WHERE ROWNUM <= ").appendValue(end);
+        }
         buf.append(") WHERE RNUM > ").appendValue(start);
         return buf;
     }
@@ -1272,10 +1431,9 @@ public class DB2Dictionary
      * subselect to apply a range.
      */
     private boolean requiresSubselectForRange(long start, long end, boolean distinct, SQLBuffer order) {
-    	if (!isUsingRange(start, end))
-    		return false;
+        if (!isUsingRange(start, end)) {
+            return false;
+        }
         return isUsingOffset(start) || distinct || isUsingOrderBy(order);
     }
-
-
 }

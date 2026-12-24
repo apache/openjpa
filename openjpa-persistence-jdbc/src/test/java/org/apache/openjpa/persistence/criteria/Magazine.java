@@ -32,24 +32,23 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_MG")
+@Table(name = "CR_MG")
 public class Magazine implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="id")
+    @Column(name = "id")
     private int id;
 
-    @Column(name="name")
+    @Column(name = "name")
     private String name;
 
-    @Column(name="date_published")
+    @Column(name = "date_published")
     private Date datePublished;
 
-    @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="id_publisher")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_publisher")
     private Publisher idPublisher;
-
 
     private static final long serialVersionUID = 1L;
 

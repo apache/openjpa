@@ -39,7 +39,6 @@ import org.apache.openjpa.meta.FieldMetaData;
 import org.apache.openjpa.util.UserException;
 import org.apache.xbean.asm9.tree.ClassNode;
 
-
 /**
  * <p>Validates that a given type meets the JPA contract, plus a few
  * OpenJPA-specific additions for subclassing / redefinition:
@@ -78,8 +77,7 @@ import org.apache.xbean.asm9.tree.ClassNode;
  */
 public class PCSubclassValidator {
 
-    private static final Localizer loc =
-            Localizer.forPackage(PCSubclassValidator.class);
+    private static final Localizer loc = Localizer.forPackage(PCSubclassValidator.class);
 
     private final ClassMetaData meta;
     private final ClassNode classNode;
@@ -114,12 +112,10 @@ public class PCSubclassValidator {
 
         try {
             Constructor c = superclass.getDeclaredConstructor();
-            if (!(Modifier.isProtected(c.getModifiers())
-                    || Modifier.isPublic(c.getModifiers()))) {
+            if (!(Modifier.isProtected(c.getModifiers()) || Modifier.isPublic(c.getModifiers()))) {
                 addError(loc.get("subclasser-private-ctor", name), meta);
             }
-        }
-        catch (NoSuchMethodException e) {
+        } catch (NoSuchMethodException e) {
             addError(loc.get("subclasser-no-void-ctor", name), meta);
         }
 
@@ -129,9 +125,7 @@ public class PCSubclassValidator {
 
         if (errors != null && !errors.isEmpty()) {
             throw new UserException(errors.toString());
-        }
-        else if (contractViolations != null &&
-                !contractViolations.isEmpty() && log.isWarnEnabled()) {
+        } else if (contractViolations != null && !contractViolations.isEmpty() && log.isWarnEnabled()) {
             log.warn(contractViolations.toString());
         }
     }
@@ -147,16 +141,14 @@ public class PCSubclassValidator {
             }
             Method getter = getBackingMember(fmd);
             if (getter == null) {
-                addError(loc.get("subclasser-no-getter",
-                                 fmd.getName()), fmd);
+                addError(loc.get("subclasser-no-getter", fmd.getName()), fmd);
                 continue;
             }
             Field returnedField = checkGetterIsSubclassable(getter, fmd);
 
             Method setter = setterForField(fmd);
             if (setter == null) {
-                addError(loc.get("subclasser-no-setter", fmd.getName()),
-                         fmd);
+                addError(loc.get("subclasser-no-setter", fmd.getName()), fmd);
                 continue;
             }
             Field assignedField = checkSetterIsSubclassable(setter, fmd);
@@ -165,9 +157,9 @@ public class PCSubclassValidator {
             }
 
             if (!Objects.equals(assignedField, returnedField)) {
-                addContractViolation(loc.get("subclasser-setter-getter-field-mismatch",
-                                             fmd.getName(), returnedField, assignedField),
-                                     fmd);
+                addContractViolation(
+                        loc.get("subclasser-setter-getter-field-mismatch", fmd.getName(), returnedField, assignedField),
+                        fmd);
             }
 
             // ### scan through all the rest of the class to make sure it
@@ -202,17 +194,16 @@ public class PCSubclassValidator {
             }
             if (setterName != null) {
                 try {
-                    return fmd.getDeclaringType().getDeclaredMethod(
-                        setterName, fmd.getDeclaredType());
+                    return fmd.getDeclaringType().getDeclaredMethod(setterName, fmd.getDeclaredType());
                 } catch (NoSuchMethodException e) {
                     // fall through to capitalize approach
                 }
             }
         }
         try {
-            return fmd.getDeclaringType().getDeclaredMethod("set" + StringUtil.capitalize(fmd.getName()), fmd.getDeclaredType());
-        }
-        catch (NoSuchMethodException e) {
+            return fmd.getDeclaringType()
+                    .getDeclaredMethod("set" + StringUtil.capitalize(fmd.getName()), fmd.getDeclaredType());
+        } catch (NoSuchMethodException e) {
             return null;
         }
     }
@@ -230,8 +221,7 @@ public class PCSubclassValidator {
         if (field == null) {
             addContractViolation(loc.get("subclasser-invalid-getter", fmd.getName()), fmd);
             return null;
-        }
-        else {
+        } else {
             return field;
         }
     }
@@ -249,17 +239,14 @@ public class PCSubclassValidator {
         if (field == null) {
             addContractViolation(loc.get("subclasser-invalid-setter", fmd.getName()), fmd);
             return null;
-        }
-        else {
+        } else {
             return field;
         }
     }
 
     private void checkMethodIsSubclassable(Method meth, FieldMetaData fmd) {
-        String className = fmd.getDefiningMetaData().
-                getDescribedType().getName();
-        if (!(Modifier.isProtected(meth.getModifiers())
-                || Modifier.isPublic(meth.getModifiers()))) {
+        String className = fmd.getDefiningMetaData().getDescribedType().getName();
+        if (!(Modifier.isProtected(meth.getModifiers()) || Modifier.isPublic(meth.getModifiers()))) {
             addError(loc.get("subclasser-private-accessors-unsupported", className, meth.getName()), fmd);
         }
         if (Modifier.isFinal(meth.getModifiers())) {
@@ -278,9 +265,7 @@ public class PCSubclassValidator {
             errors = new ArrayList();
         }
 
-        errors.add(loc.get("subclasser-error-meta", s,
-                           cls.getDescribedType().getName(),
-                           cls.getSourceFile()));
+        errors.add(loc.get("subclasser-error-meta", s, cls.getDescribedType().getName(), cls.getSourceFile()));
     }
 
     private void addError(Message s, FieldMetaData fmd) {
@@ -288,9 +273,11 @@ public class PCSubclassValidator {
             errors = new ArrayList();
         }
 
-        errors.add(loc.get("subclasser-error-field", s,
-                           fmd.getFullName(),
-                           fmd.getDeclaringMetaData().getSourceFile()));
+        errors.add(loc.get(
+                "subclasser-error-field",
+                s,
+                fmd.getFullName(),
+                fmd.getDeclaringMetaData().getSourceFile()));
     }
 
     private void addContractViolation(Message m, FieldMetaData fmd) {
@@ -305,8 +292,10 @@ public class PCSubclassValidator {
             contractViolations = new ArrayList();
         }
 
-        contractViolations.add(loc.get
-                ("subclasser-contract-violation-field", m.getMessage(),
-                 fmd.getFullName(), fmd.getDeclaringMetaData().getSourceFile()));
+        contractViolations.add(loc.get(
+                "subclasser-contract-violation-field",
+                m.getMessage(),
+                fmd.getFullName(),
+                fmd.getDeclaringMetaData().getSourceFile()));
     }
 }

@@ -25,7 +25,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
-
 /**
  * Used for testing Criteria API.
  * The fields are sometimes not declared as there is no validation yet during
@@ -33,26 +32,26 @@ import jakarta.persistence.Table;
  *
  */
 @Entity
-@Table(name="CR_ADDR")
+@Table(name = "CR_ADDR")
 @Embeddable
 public class Address {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String street;
-	private String city;
-	private String state;
-	private String county;
+    private String street;
+    private String city;
+    private String state;
+    private String county;
     private String country;
-	private String zipCode;
-    @OneToOne(mappedBy="address")
+    private String zipCode;
+
+    @OneToOne(mappedBy = "address")
     private CompUser user;
 
-    public Address(){}
+    public Address() {}
 
-    public Address(String street, String city, String country, String zipcode)
-    {
+    public Address(String street, String city, String country, String zipcode) {
         this.street = street;
         this.city = city;
         this.country = country;

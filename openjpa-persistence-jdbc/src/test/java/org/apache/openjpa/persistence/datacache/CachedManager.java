@@ -26,7 +26,7 @@ import jakarta.persistence.OneToMany;
 @Entity
 public class CachedManager extends CachedPerson {
 
-    @OneToMany(mappedBy="manager")
+    @OneToMany(mappedBy = "manager")
     Collection<CachedEmployee> employees;
 
     public Collection<CachedEmployee> getEmployees() {

@@ -69,20 +69,20 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
  */
 public abstract class LockScopeTestCase extends SQLListenerTestCase {
 
-    protected final String Any              = ".*";
-    protected final String Select           = "SELECT.*FROM.*";
-    protected final String SelectVersion    = "SELECT.*version.*FROM.*";
-    protected final String Where            = ".*WHERE.*";
-//    protected final String Join             = ".*(JOIN){1}.*";
-    protected final String NoJoin           = "(JOIN){0}";
-    protected final String ForUpdateRex     = "FOR UPDATE.*";
-    protected final String ForUpdateClause  = "(" + ForUpdateRex + ")";
-    protected final String ForUpdate        = ForUpdateClause + "{1}";
-    protected final String NoForUpdate      = ForUpdateClause + "{0}";
-    protected final String DB2LockClause    = "(" + ForUpdateRex +
-                                              "|FOR READ ONLY WITH R. USE AND KEEP (UPDATE|EXCLUSIVE) LOCKS)";
-    protected final String DB2Lock          = DB2LockClause + "{1}";
-    protected final String NoDB2Lock        = DB2LockClause + "{0}";
+    protected final String Any = ".*";
+    protected final String Select = "SELECT.*FROM.*";
+    protected final String SelectVersion = "SELECT.*version.*FROM.*";
+    protected final String Where = ".*WHERE.*";
+    //    protected final String Join             = ".*(JOIN){1}.*";
+    protected final String NoJoin = "(JOIN){0}";
+    protected final String ForUpdateRex = "FOR UPDATE.*";
+    protected final String ForUpdateClause = "(" + ForUpdateRex + ")";
+    protected final String ForUpdate = ForUpdateClause + "{1}";
+    protected final String NoForUpdate = ForUpdateClause + "{0}";
+    protected final String DB2LockClause =
+            "(" + ForUpdateRex + "|FOR READ ONLY WITH R. USE AND KEEP (UPDATE|EXCLUSIVE) LOCKS)";
+    protected final String DB2Lock = DB2LockClause + "{1}";
+    protected final String NoDB2Lock = DB2LockClause + "{0}";
 
     protected List<String> empTableName = new ArrayList<>();
 
@@ -94,12 +94,12 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
         return "locking-test";
     }
 
-    protected void commonSetUp(Class<?>... eClasses ) {
+    protected void commonSetUp(Class<?>... eClasses) {
         normalProps = new HashMap<>();
         extendedProps = new HashMap<>();
         extendedProps.put("jakarta.persistence.lock.scope", PessimisticLockScope.EXTENDED);
 
-        for( Class<?> eClazz : eClasses) {
+        for (Class<?> eClazz : eClasses) {
             empTableName.add(getMapping(eClazz).getTable().getFullName());
         }
         cleanupDB();
@@ -114,7 +114,7 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
                 em.createQuery("delete from " + tableName).executeUpdate();
             }
             em.getTransaction().commit();
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         } finally {
             if (em != null && em.isOpen()) {
@@ -124,18 +124,34 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
     }
 
     protected enum DBType {
-        access, db2, derby, empress, foxpro, h2, hsql, informix, ingres, jdatastore, mariadb, mysql, oracle, pointbase,
-        postgres, sqlserver, sybase
+        access,
+        db2,
+        derby,
+        empress,
+        foxpro,
+        h2,
+        hsql,
+        informix,
+        ingres,
+        jdatastore,
+        mariadb,
+        mysql,
+        oracle,
+        pointbase,
+        postgres,
+        sqlserver,
+        sybase
     }
 
     protected DBType getDBType(EntityManager em) {
         JDBCConfigurationImpl conf = (JDBCConfigurationImpl) getConfiguration(em);
-        String dictClassName = getConfiguration(em).getDBDictionaryInstance().getClass().getName();
+        String dictClassName =
+                getConfiguration(em).getDBDictionaryInstance().getClass().getName();
         String db = conf.dbdictionaryPlugin.alias(dictClassName);
         return DBType.valueOf(db);
     }
 
-    @SuppressWarnings( { "unused", "deprecation" })
+    @SuppressWarnings({"unused", "deprecation"})
     protected JDBCConfiguration getConfiguration(EntityManager em) {
         return ((JDBCConfiguration) ((OpenJPAEntityManager) em).getConfiguration());
     }
@@ -158,7 +174,7 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
 
     public void assertLockTestSQLs(String... expected) {
         Log log = getDumpSQLLog();
-        if( log.isTraceEnabled()) {
+        if (log.isTraceEnabled()) {
             log.trace("\r\n" + toString(sql));
             return;
         }
@@ -167,7 +183,7 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
 
     public void assertLockTestNoSQLs(String... expected) {
         Log log = getDumpSQLLog();
-        if( log.isTraceEnabled()) {
+        if (log.isTraceEnabled()) {
             log.trace("\r\n" + toString(sql));
             return;
         }
@@ -187,8 +203,14 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
     // For 1x1/1xm tests:
     //      [1x1=1,1xM=2] [uni=1|bi=2] [left=1|right=2] [normal=1|join=2] [default=0|lazy=1|eager=2]
     //          [normal=0|extended=1] [n-th entity]
-    protected <T> void commonLockTest(String testName, Class<T> type, int id0, boolean extended, String queryString,
-            String namedQueryString, AssertCallback verify) {
+    protected <T> void commonLockTest(
+            String testName,
+            Class<T> type,
+            int id0,
+            boolean extended,
+            String queryString,
+            String namedQueryString,
+            AssertCallback verify) {
         getLog().info("** " + testName + "()");
         String entityName = type.getName();
         String scope = extended ? "Extended" : "Normal";
@@ -219,7 +241,9 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
             verify.findPessimisticForcIncDbSQL(em);
             getLog().info(" *Found entity:" + e1);
             assertNotNull(e1, " *Found " + entityName + "(" + id1 + ")");
-            assertEquals(LockModeType.PESSIMISTIC_FORCE_INCREMENT, em.getLockMode(e1),
+            assertEquals(
+                    LockModeType.PESSIMISTIC_FORCE_INCREMENT,
+                    em.getLockMode(e1),
                     " *Assert pessimistic force increment lock applied");
 
             getLog().info("Committing transaction.");
@@ -256,12 +280,13 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
             getLog().info(" *Found entity:" + e0);
             assertNotNull(e0, " *Found " + entityName + "(" + id0 + ")");
             assertEquals(LockModeType.PESSIMISTIC_READ, em.getLockMode(e0), "Assert pessimistic read lock applied");
-            assertEquals(beforeReadLevel,
-                    getConfiguration(em).getReadLockLevelConstant(), " *Read lock should still be " + beforeReadMode + "after query set lock mode");
+            assertEquals(
+                    beforeReadLevel,
+                    getConfiguration(em).getReadLockLevelConstant(),
+                    " *Read lock should still be " + beforeReadMode + "after query set lock mode");
 
-            getLog().info(
-                    " *Find " + entityName + "(" + id1
-                            + ") with no lock to verify query lock set does not affect em lock mode.");
+            getLog().info(" *Find " + entityName + "(" + id1
+                    + ") with no lock to verify query lock set does not affect em lock mode.");
             resetSQL();
             e1 = em.find(type, id1);
             getLog().info(" *" + (e1 != null ? "F" : "Can not f") + "ind entity");
@@ -305,12 +330,13 @@ public abstract class LockScopeTestCase extends SQLListenerTestCase {
             assertEquals(LockModeType.PESSIMISTIC_WRITE, em.getLockMode(e0), "Assert pessimistic write lock applied");
 
             getLog().info(" *Ensure ReadLockLevel remains at level " + beforeReadMode);
-            assertEquals(beforeReadLevel,
-                    getConfiguration(em).getReadLockLevelConstant(), " *Read lock should still be " + beforeReadMode + "after query set lock mode");
+            assertEquals(
+                    beforeReadLevel,
+                    getConfiguration(em).getReadLockLevelConstant(),
+                    " *Read lock should still be " + beforeReadMode + "after query set lock mode");
 
-            getLog().info(
-                    " *Find " + entityName + "(" + id1
-                            + ") with no lock to verify query lock set does not affect em lock mode.");
+            getLog().info(" *Find " + entityName + "(" + id1
+                    + ") with no lock to verify query lock set does not affect em lock mode.");
             resetSQL();
             e1 = em.find(type, id1);
             getLog().info(" *" + (e1 != null ? "F" : "Can not f") + "ind an entity");

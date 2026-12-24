@@ -35,17 +35,13 @@ import org.apache.openjpa.persistence.common.utils.AbstractTestCase;
 
 class CacheTestHelper {
 
-    static void checkCache(AbstractTestCase tc, DataCache cache, Object[] ids,
-        boolean[] stati) {
+    static void checkCache(AbstractTestCase tc, DataCache cache, Object[] ids, boolean[] stati) {
         for (int i = 0; i < ids.length; i++) {
-            if (stati[i])
-                assertTrue(cache.contains(ids[i]),
-                    "id " + i + " (" + ids[i]
-                    + ") was not in cache; should have been");
-            else
-                assertFalse(cache.contains(ids[i]),
-                    "id " + i + " (" + ids[i]
-                    + ") was in cache; should not have been");
+            if (stati[i]) {
+                assertTrue(cache.contains(ids[i]), "id " + i + " (" + ids[i] + ") was not in cache; should have been");
+            } else {
+                assertFalse(cache.contains(ids[i]), "id " + i + " (" + ids[i] + ") was in cache; should not have been");
+            }
         }
     }
 
@@ -62,8 +58,7 @@ class CacheTestHelper {
      * query may have cached results, but they cannot be
      * valid (i.e. they can't be returned to the user)
      */
-    static void assertInCache(AbstractTestCase tc, Query query, Boolean inCache,
-        Object[] args) {
+    static void assertInCache(AbstractTestCase tc, Query query, Boolean inCache, Object[] args) {
         QueryKey qk = QueryKey.newInstance(query, args);
         Broker broker = query.getBroker();
         BrokerFactory factory = broker.getBrokerFactory();
@@ -71,31 +66,29 @@ class CacheTestHelper {
         QueryCache qc = cacheManager(factory).getSystemQueryCache();
         if (inCache == Boolean.FALSE && qc.get(qk) != null) {
             fail("query should not be in cache; was.");
-        } else if (inCache == Boolean.TRUE || (inCache == null
-            && qc.get(qk) != null)) {
-            Object res = (args == null) ? query.execute()
-                : query.execute(args);
-            if (inCache == Boolean.TRUE &&
-                !isCachedResult(res, inCache, query.getBroker()))
+        } else if (inCache == Boolean.TRUE || (inCache == null && qc.get(qk) != null)) {
+            Object res = (args == null) ? query.execute() : query.execute(args);
+            if (inCache == Boolean.TRUE && !isCachedResult(res, inCache, query.getBroker())) {
                 fail("query should be in cache; was not.");
-            else if (inCache == null &&
-                isCachedResult(res, inCache, query.getBroker()))
+            } else if (inCache == null && isCachedResult(res, inCache, query.getBroker())) {
                 fail("query should not be returned to user; was.");
+            }
             query.closeAll();
         }
     }
 
-    private static boolean isCachedResult(Object res, Boolean expected,
-        Broker broker) {
+    private static boolean isCachedResult(Object res, Boolean expected, Broker broker) {
         // we can only check for a CachedQueryResult if the
         // Broker was configured to be a CacheTestBroker
-        if (!(broker instanceof CacheTestBroker))
+        if (!(broker instanceof CacheTestBroker)) {
             throw new IllegalArgumentException("Broker was not set to be "
-                + "a CacheTestBroker, making it impossible to verify "
-                + "if query result is cached");
+                    + "a CacheTestBroker, making it impossible to verify "
+                    + "if query result is cached");
+        }
 
-        if (res instanceof Collection)
+        if (res instanceof Collection) {
             return res instanceof CacheTestBroker.CachedQueryResult;
+        }
         // no way to tell if unique results from cache
         return expected;
     }
@@ -104,7 +97,7 @@ class CacheTestHelper {
         // iterate through the collection so that the results have an
         // opportunity to register themselves with the PM.
         int count = 0;
-        for (Iterator iter = c.iterator(); iter.hasNext();) {
+        for (Iterator iter = c.iterator(); iter.hasNext(); ) {
             try {
                 count++;
                 iter.next();

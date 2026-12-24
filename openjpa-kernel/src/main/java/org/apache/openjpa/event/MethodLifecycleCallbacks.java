@@ -33,11 +33,9 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Steve Kim
  */
-public class MethodLifecycleCallbacks
-    implements LifecycleCallbacks, Externalizable {
+public class MethodLifecycleCallbacks implements LifecycleCallbacks, Externalizable {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MethodLifecycleCallbacks.class);
+    private static final Localizer _loc = Localizer.forPackage(MethodLifecycleCallbacks.class);
 
     private transient Method _callback;
     private boolean _arg;
@@ -48,7 +46,7 @@ public class MethodLifecycleCallbacks
      * @param arg Whether we expect a further argument such as in AfterDetach
      */
     public MethodLifecycleCallbacks(Class cls, String method, boolean arg) {
-        Class[] args = arg ? new Class[]{ Object.class } : null;
+        Class[] args = arg ? new Class[] {Object.class} : null;
         _callback = getMethod(cls, method, args);
         _arg = arg;
     }
@@ -81,15 +79,16 @@ public class MethodLifecycleCallbacks
     }
 
     @Override
-    public void makeCallback(Object obj, Object arg, int eventType)
-        throws Exception {
-        if (!_callback.canAccess(obj))
-        	_callback.setAccessible(true);
+    public void makeCallback(Object obj, Object arg, int eventType) throws Exception {
+        if (!_callback.canAccess(obj)) {
+            _callback.setAccessible(true);
+        }
 
-        if (_arg)
+        if (_arg) {
             _callback.invoke(obj, arg);
-        else
+        } else {
             _callback.invoke(obj, (Object[]) null);
+        }
     }
 
     @Override
@@ -106,56 +105,61 @@ public class MethodLifecycleCallbacks
         do {
             Method[] methods = currentClass.getDeclaredMethods();
             for (Method value : methods) {
-                if (!method.equals(value.getName()))
+                if (!method.equals(value.getName())) {
                     continue;
+                }
 
-                if (isAssignable(value.getParameterTypes(), args))
+                if (isAssignable(value.getParameterTypes(), args)) {
                     return value;
+                }
             }
         } while ((currentClass = currentClass.getSuperclass()) != null);
 
         // if we get here, no suitable method was found
-        throw new UserException(_loc.get("method-notfound", cls.getName(),
-                method, args == null ? null : Arrays.asList(args)));
-	}
+        throw new UserException(
+                _loc.get("method-notfound", cls.getName(), method, args == null ? null : Arrays.asList(args)));
+    }
 
     /**
      * Returns true if all parameters in the from array are assignable
      * from the corresponding parameters of the to array.
      */
     private static boolean isAssignable(Class[] from, Class[] to) {
-        if (from == null)
+        if (from == null) {
             return to == null || to.length == 0;
-        if (to == null)
+        }
+        if (to == null) {
             return from == null || from.length == 0;
+        }
 
-        if (from.length != to.length)
+        if (from.length != to.length) {
             return false;
+        }
 
         for (int i = 0; i < from.length; i++) {
-            if (from[i] != null && to[i] != null
-                && !from[i].isAssignableFrom(to[i])
-                && !to[i].isAssignableFrom(from[i]))
+            if (from[i] != null
+                    && to[i] != null
+                    && !from[i].isAssignableFrom(to[i])
+                    && !to[i].isAssignableFrom(from[i])) {
                 return false;
+            }
         }
 
         return true;
     }
 
     @Override
-    public void readExternal(ObjectInput in)
-        throws IOException, ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         Class cls = (Class) in.readObject();
         String methName = (String) in.readObject();
         _arg = in.readBoolean();
 
-        Class[] args = _arg ? new Class[]{ Object.class } : null;
+        Class[] args = _arg ? new Class[] {Object.class} : null;
         _callback = getMethod(cls, methName, args);
     }
 
     @Override
-    public void writeExternal(ObjectOutput out)
-        throws IOException {
+    public void writeExternal(ObjectOutput out) throws IOException {
         out.writeObject(_callback.getClass());
         out.writeObject(_callback.getName());
         out.writeBoolean(_arg);

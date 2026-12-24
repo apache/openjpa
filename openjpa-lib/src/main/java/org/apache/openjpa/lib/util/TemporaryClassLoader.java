@@ -26,7 +26,6 @@ import org.apache.xbean.asm9.ClassReader;
 import org.apache.xbean.asm9.ClassVisitor;
 import org.apache.xbean.asm9.Opcodes;
 
-
 /**
  * ClassLoader implementation that allows classes to be temporarily
  * loaded and then thrown away. Useful for the enhancer to be able
@@ -47,19 +46,21 @@ public class TemporaryClassLoader extends ClassLoader {
     }
 
     @Override
-    protected Class loadClass(String name, boolean resolve)
-        throws ClassNotFoundException {
+    protected Class loadClass(String name, boolean resolve) throws ClassNotFoundException {
         // see if we've already loaded it
         Class c = findLoadedClass(name);
-        if (c != null)
+        if (c != null) {
             return c;
+        }
 
         // bug #283. defer to system if the name is a protected name.
         // "sun." is required for JDK 1.4, which has an access check for
         // sun.reflect.GeneratedSerializationConstructorAccessor1
-        if (name.startsWith("java.") || name.startsWith("javax.")
-            || name.startsWith("sun.") || name.startsWith("jdk.")
-            || name.startsWith("jakarta.") ) {
+        if (name.startsWith("java.")
+                || name.startsWith("javax.")
+                || name.startsWith("sun.")
+                || name.startsWith("jdk.")
+                || name.startsWith("jakarta.")) {
             return Class.forName(name, resolve, getClass().getClassLoader());
         }
 
@@ -72,9 +73,7 @@ public class TemporaryClassLoader extends ClassLoader {
         ByteArrayOutputStream bout = new ByteArrayOutputStream();
         byte[] b = new byte[1024];
         try {
-            for (int n = 0; (n = resource.read(b, 0, b.length)) != -1;
-                bout.write(b, 0, n))
-                ;
+            for (int n = 0; (n = resource.read(b, 0, b.length)) != -1; bout.write(b, 0, n)) {}
             byte[] classBytes = bout.toByteArray();
 
             // To avoid classloader issues with the JVM (Sun and IBM), we
@@ -86,8 +85,8 @@ public class TemporaryClassLoader extends ClassLoader {
 
             if (accessScanner.isAnnotation || accessScanner.isEnum) {
                 try {
-                    Class<?> frameworkClass = Class.forName(name, resolve,
-                            getClass().getClassLoader());
+                    Class<?> frameworkClass =
+                            Class.forName(name, resolve, getClass().getClassLoader());
                     return frameworkClass;
                 } catch (ClassNotFoundException e) {
                     // OPENJPA-1121 continue, as it must be a user-defined class
@@ -106,7 +105,6 @@ public class TemporaryClassLoader extends ClassLoader {
         }
     }
 
-
     public class AccessScanner extends ClassVisitor {
         boolean isEnum = false;
         boolean isAnnotation = false;
@@ -116,7 +114,8 @@ public class TemporaryClassLoader extends ClassLoader {
         }
 
         @Override
-        public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+        public void visit(
+                int version, int access, String name, String signature, String superName, String[] interfaces) {
             isEnum = (access & Opcodes.ACC_ENUM) > 0;
             isAnnotation = (access & Opcodes.ACC_ANNOTATION) > 0;
 

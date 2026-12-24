@@ -26,5 +26,4 @@ import java.util.SortedMap;
  *
  * @since 4.0
  */
-public interface IterableSortedMap<K, V> extends SortedMap<K, V>, OrderedMap<K, V> {
-}
+public interface IterableSortedMap<K, V> extends SortedMap<K, V>, OrderedMap<K, V> {}

@@ -88,10 +88,8 @@ public interface BooleanRepresentation<REPRESENTATION_TYPE> {
      */
     boolean getBoolean(ResultSet rs, int columnIndex) throws SQLException;
 
-
     /**
      * @return return the representation for {@code true} and {@code false}
      */
     REPRESENTATION_TYPE getRepresentation(boolean bool);
-
 }

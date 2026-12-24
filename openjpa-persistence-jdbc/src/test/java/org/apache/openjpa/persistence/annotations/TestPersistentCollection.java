@@ -42,9 +42,15 @@ class TestPersistentCollection extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(PColl_EntityA.class, PColl_EmbedB.class, PColl_EntityC.class,
-                PColl_EntityA1.class, PColl_EntityB.class, PColl_EntityStringEager.class,
-                PColl_EntityStringLazy.class, CLEAR_TABLES);
+        setUp(
+                PColl_EntityA.class,
+                PColl_EmbedB.class,
+                PColl_EntityC.class,
+                PColl_EntityA1.class,
+                PColl_EntityB.class,
+                PColl_EntityStringEager.class,
+                PColl_EntityStringLazy.class,
+                CLEAR_TABLES);
     }
 
     @SuppressWarnings("unchecked")
@@ -86,8 +92,9 @@ class TestPersistentCollection extends SingleEMFTestCase {
         } catch (Throwable t) {
             fail(t.getMessage());
         } finally {
-            if (em != null)
+            if (em != null) {
                 em.close();
+            }
         }
     }
 
@@ -115,8 +122,7 @@ class TestPersistentCollection extends SingleEMFTestCase {
 
             em = emf.createEntityManager();
             Query q = em.createQuery("SELECT o FROM PColl_EntityA1 o");
-            List<PColl_EntityA1> oList =
-                (List<PColl_EntityA1>) q.getResultList();
+            List<PColl_EntityA1> oList = (List<PColl_EntityA1>) q.getResultList();
             PColl_EntityA1 a1 = oList.get(0);
 
             Set<PColl_EntityB> b1s = a1.getEmbedCollection();
@@ -131,8 +137,9 @@ class TestPersistentCollection extends SingleEMFTestCase {
         } catch (Throwable t) {
             fail(t.getMessage());
         } finally {
-            if (em != null)
+            if (em != null) {
                 em.close();
+            }
         }
     }
 
@@ -152,7 +159,7 @@ class TestPersistentCollection extends SingleEMFTestCase {
 
             em = emf.createEntityManager();
             Query q = em.createQuery("SELECT o FROM PColl_EntityStringLazy o");
-            PColl_EntityStringLazy a1 = (PColl_EntityStringLazy)q.getSingleResult();
+            PColl_EntityStringLazy a1 = (PColl_EntityStringLazy) q.getSingleResult();
 
             assertEquals(1, a1.getCollectionOfStrings().size());
             assertEquals("one", a1.getCollectionOfStrings().toArray()[0]);
@@ -162,8 +169,9 @@ class TestPersistentCollection extends SingleEMFTestCase {
         } catch (Throwable t) {
             fail(t.getMessage());
         } finally {
-            if (em != null)
+            if (em != null) {
                 em.close();
+            }
         }
     }
 
@@ -183,7 +191,7 @@ class TestPersistentCollection extends SingleEMFTestCase {
 
             em = emf.createEntityManager();
             Query q = em.createQuery("SELECT o FROM PColl_EntityStringEager o");
-            PColl_EntityStringEager a1 = (PColl_EntityStringEager)q.getSingleResult();
+            PColl_EntityStringEager a1 = (PColl_EntityStringEager) q.getSingleResult();
 
             assertEquals(1, a1.getCollectionOfStrings().size());
             assertEquals("one", a1.getCollectionOfStrings().toArray()[0]);
@@ -193,8 +201,9 @@ class TestPersistentCollection extends SingleEMFTestCase {
         } catch (Throwable t) {
             fail(t.getMessage());
         } finally {
-            if (em != null)
+            if (em != null) {
                 em.close();
+            }
         }
     }
 }

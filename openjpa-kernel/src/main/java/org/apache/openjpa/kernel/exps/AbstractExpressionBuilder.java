@@ -66,14 +66,13 @@ public abstract class AbstractExpressionBuilder {
     public static final int CONTAINS_TYPE_KEY = 2;
     public static final int CONTAINS_TYPE_VALUE = 3;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractExpressionBuilder.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractExpressionBuilder.class);
 
     protected final Resolver resolver;
     protected ExpressionFactory factory;
 
     private final Set<ClassMetaData> _accessPath = new HashSet<>();
-    private Map<String,Value> _seenVars = null;
+    private Map<String, Value> _seenVars = null;
     private Set<Value> _boundVars = null;
 
     /**
@@ -83,8 +82,7 @@ public abstract class AbstractExpressionBuilder {
      * @param resolver used to resolve variables, parameters, and class
      * names used in the query
      */
-    public AbstractExpressionBuilder(ExpressionFactory factory,
-        Resolver resolver) {
+    public AbstractExpressionBuilder(ExpressionFactory factory, Resolver resolver) {
         this.factory = factory;
         this.resolver = resolver;
     }
@@ -98,14 +96,13 @@ public abstract class AbstractExpressionBuilder {
     /**
      * Create a proper parse exception for the given reason.
      */
-    protected OpenJPAException parseException(int e, String token,
-        Object[] args,
-        Exception nest) {
+    protected OpenJPAException parseException(int e, String token, Object[] args, Exception nest) {
         String argStr;
-        if (args == null)
+        if (args == null) {
             argStr = getLocalizer().get(token).getMessage();
-        else
+        } else {
             argStr = getLocalizer().get(token, args).getMessage();
+        }
 
         Message msg = _loc.get("parse-error", argStr, currentQuery());
 
@@ -151,8 +148,7 @@ public abstract class AbstractExpressionBuilder {
      * Return the recorded query access path.
      */
     protected ClassMetaData[] getAccessPath() {
-        return (ClassMetaData[]) _accessPath.toArray
-            (new ClassMetaData[_accessPath.size()]);
+        return (ClassMetaData[]) _accessPath.toArray(new ClassMetaData[_accessPath.size()]);
     }
 
     /**
@@ -166,8 +162,9 @@ public abstract class AbstractExpressionBuilder {
      * Record that the given variable is bound.
      */
     protected void bind(Value var) {
-        if (_boundVars == null)
+        if (_boundVars == null) {
             _boundVars = new HashSet<>();
+        }
         _boundVars.add(var);
     }
 
@@ -176,8 +173,9 @@ public abstract class AbstractExpressionBuilder {
      */
     protected Value getVariable(String id, boolean bind) {
         // check for already constructed var
-        if (isSeenVariable(id))
+        if (isSeenVariable(id)) {
             return getVariable(id);
+        }
 
         return createVariable(id, bind);
     }
@@ -188,24 +186,27 @@ public abstract class AbstractExpressionBuilder {
 
         // add this type to the set of classes in the filter's access path
         ClassMetaData meta = null;
-        if (type == null)
+        if (type == null) {
             type = TYPE_OBJECT;
-        else
+        } else {
             meta = getMetaData(type, false);
+        }
         if (meta != null) {
             addAccessPath(meta);
             addSchemaToContext(id, meta);
         }
 
         Value var = null;
-        if (bind)
+        if (bind) {
             var = factory.newBoundVariable(id, type);
-        else
+        } else {
             var = factory.newUnboundVariable(id, type);
+        }
         var.setMetaData(meta);
 
-        if (_seenVars == null)
+        if (_seenVars == null) {
             _seenVars = new HashMap<>();
+        }
         _seenVars.put(id, var);
 
         addVariableToContext(id, var);
@@ -218,16 +219,15 @@ public abstract class AbstractExpressionBuilder {
      * unbound variable.
      */
     protected void assertUnboundVariablesValid() {
-        if (_seenVars == null)
+        if (_seenVars == null) {
             return;
+        }
 
         Value var;
-        for (Map.Entry<String,Value> entry : _seenVars.entrySet()) {
+        for (Map.Entry<String, Value> entry : _seenVars.entrySet()) {
             var = entry.getValue();
-            if (var.getMetaData() == null && !isBound(var)
-                && !isDeclaredVariable(entry.getKey())) {
-                throw parseException(EX_USER, "not-unbound-var",
-                    new Object[]{ entry.getKey() }, null);
+            if (var.getMetaData() == null && !isBound(var) && !isDeclaredVariable(entry.getKey())) {
+                throw parseException(EX_USER, "not-unbound-var", new Object[] {entry.getKey()}, null);
             }
         }
     }
@@ -259,10 +259,8 @@ public abstract class AbstractExpressionBuilder {
     /**
      * Convenience method to get metadata for the given type.
      */
-    protected ClassMetaData getMetaData(Class<?> c, boolean required,
-        ClassLoader loader) {
-        return resolver.getConfiguration().getMetaDataRepositoryInstance().
-            getMetaData(c, loader, required);
+    protected ClassMetaData getMetaData(Class<?> c, boolean required, ClassLoader loader) {
+        return resolver.getConfiguration().getMetaDataRepositoryInstance().getMetaData(c, loader, required);
     }
 
     /**
@@ -275,18 +273,15 @@ public abstract class AbstractExpressionBuilder {
     protected Value traverseXPath(Path path, String field) {
         XMLMetaData meta = path.getXmlMapping();
         if (meta.getFieldMapping(field) == null) {
-            throw parseException(EX_USER, "no-field",
-                    new Object[]{ meta.getType(), field }, null);
-        }
-        else {
+            throw parseException(EX_USER, "no-field", new Object[] {meta.getType(), field}, null);
+        } else {
             // collection-valued xpath is not allowed
             int type = meta.getFieldMapping(field).getTypeCode();
             switch (type) {
                 case JavaTypes.ARRAY:
                 case JavaTypes.COLLECTION:
                 case JavaTypes.MAP:
-                    throw new UserException(_loc.get("collection-valued-path",
-                            field));
+                    throw new UserException(_loc.get("collection-valued-path", field));
             }
         }
         path.get(meta, field);
@@ -296,35 +291,42 @@ public abstract class AbstractExpressionBuilder {
     /**
      * Traverse the given field in the given path.
      */
-    protected Value traversePath(Path path, String field, boolean pcOnly,
-        boolean allowNull) {
+    protected Value traversePath(Path path, String field, boolean pcOnly, boolean allowNull) {
         ClassMetaData meta = path.getMetaData();
-        if (meta == null)
-            throw parseException(EX_USER, "path-no-meta",
-                new Object[]{ field, path.getType() }, null);
+        if (meta == null) {
+            throw parseException(EX_USER, "path-no-meta", new Object[] {field, path.getType()}, null);
+        }
 
         FieldMetaData fmd = meta.getField(field);
         if (fmd == null) {
             Object val = traverseStaticField(meta.getDescribedType(), field);
             if (val == null) {
                 if (isMultiValuedTraversalAttempt(path, field)) {
-                    throw parseException(EX_USER, "multi-valued-travesal", new Object[]{field, path.last()}, null);
+                    throw parseException(EX_USER, "multi-valued-travesal", new Object[] {field, path.last()}, null);
                 }
-            	String[] all = meta.getFieldNames();
-            	Class<?> cls = meta.getDescribedType();
-                throw parseException(EX_USER, "no-field",
-                    new Object[] {field, cls.getSimpleName(),
-                    StringDistance.getClosestLevenshteinDistance(field, all),
-                	cls.getName(), Arrays.toString(all)}, null);
+                String[] all = meta.getFieldNames();
+                Class<?> cls = meta.getDescribedType();
+                throw parseException(
+                        EX_USER,
+                        "no-field",
+                        new Object[] {
+                            field,
+                            cls.getSimpleName(),
+                            StringDistance.getClosestLevenshteinDistance(field, all),
+                            cls.getName(),
+                            Arrays.toString(all)
+                        },
+                        null);
             }
 
             return factory.newLiteral(val, Literal.TYPE_UNKNOWN);
         }
 
-        if (fmd.isEmbedded())
+        if (fmd.isEmbedded()) {
             meta = fmd.getEmbeddedMetaData();
-        else
+        } else {
             meta = fmd.getDeclaredTypeMetaData();
+        }
         if (meta == null && fmd.isEmbedded() && !isEmbeddable(fmd)) {
             // Non-@Embeddable @IdClass field inside @EmbeddedId (JPA 2.4.1.3
             // ex2b). Resolve via the @MapsId @ManyToOne target entity.
@@ -339,8 +341,7 @@ public abstract class AbstractExpressionBuilder {
         if (meta != null) {
             addAccessPath(meta);
             path.setMetaData(meta);
-        }
-        else {
+        } else {
             // xmlsupport xpath
             XMLMetaData xmlmeta = fmd.getRepository().getXMLMetaData(fmd.getDeclaredType());
             if (xmlmeta != null) {
@@ -349,8 +350,9 @@ public abstract class AbstractExpressionBuilder {
             }
         }
 
-        if (meta != null || !pcOnly)
+        if (meta != null || !pcOnly) {
             path.get(fmd, allowNull);
+        }
 
         return path;
     }
@@ -368,11 +370,21 @@ public abstract class AbstractExpressionBuilder {
     }
 
     private boolean isMultiValuedTraversalAttempt(Path path, String field) {
-        if (path == null) return false;
-        if (path.last() == null) return false;
-        if (path.last().getElement() == null) return false;
-        if (path.last().getElement().getDeclaredTypeMetaData() == null) return false;
-        if (path.last().getElement().getDeclaredTypeMetaData().getField(field) == null) return false;
+        if (path == null) {
+            return false;
+        }
+        if (path.last() == null) {
+            return false;
+        }
+        if (path.last().getElement() == null) {
+            return false;
+        }
+        if (path.last().getElement().getDeclaredTypeMetaData() == null) {
+            return false;
+        }
+        if (path.last().getElement().getDeclaredTypeMetaData().getField(field) == null) {
+            return false;
+        }
         return true;
     }
 
@@ -383,8 +395,9 @@ public abstract class AbstractExpressionBuilder {
      */
     private static boolean isEmbeddable(FieldMetaData fmd) {
         Class<?> type = fmd.getDeclaredType();
-        if (type == null)
+        if (type == null) {
             return false;
+        }
         ClassMetaData typeMeta = fmd.getRepository().getMetaData(type, null, false);
         return typeMeta != null && typeMeta.isEmbeddable();
     }
@@ -397,24 +410,25 @@ public abstract class AbstractExpressionBuilder {
     private ClassMetaData resolveMapsIdTargetMeta(FieldMetaData fmd) {
         // Walk up to the owning entity via the embedding metadata chain
         ClassMetaData embeddedMeta = fmd.getDefiningMetaData();
-        if (embeddedMeta == null || embeddedMeta.getEmbeddingMetaData() == null)
+        if (embeddedMeta == null || embeddedMeta.getEmbeddingMetaData() == null) {
             return null;
+        }
 
         // The embedding field is the @EmbeddedId field on the entity
-        FieldMetaData embeddingField = embeddedMeta.getEmbeddingMetaData()
-            .getFieldMetaData();
-        if (embeddingField == null)
+        FieldMetaData embeddingField = embeddedMeta.getEmbeddingMetaData().getFieldMetaData();
+        if (embeddingField == null) {
             return null;
+        }
         ClassMetaData ownerMeta = embeddingField.getDefiningMetaData();
-        if (ownerMeta == null)
+        if (ownerMeta == null) {
             return null;
+        }
 
         // Find the @MapsId field whose value matches this field's name
         String fieldName = fmd.getName();
         FieldMetaData[] ownerFields = ownerMeta.getFields();
         for (FieldMetaData of : ownerFields) {
-            if (of.isMappedById()
-                && fieldName.equals(of.getMappedByIdValue())) {
+            if (of.isMappedById() && fieldName.equals(of.getMappedByIdValue())) {
                 // This is the @MapsId @ManyToOne field; get target entity
                 return of.getDeclaredTypeMetaData();
             }
@@ -431,12 +445,11 @@ public abstract class AbstractExpressionBuilder {
      * Set the implicit types of the given values based on the fact that
      * they're used together, and based on the operator type.
      */
-    protected void setImplicitTypes(Value val1, Value val2,
-        Class<?> expected) {
+    protected void setImplicitTypes(Value val1, Value val2, Class<?> expected) {
         setImplicitTypes(val1, val2, expected, resolver);
     }
-    protected static void setImplicitTypes(Value val1, Value val2,
-        Class<?> expected, Resolver resolver) {
+
+    protected static void setImplicitTypes(Value val1, Value val2, Class<?> expected, Resolver resolver) {
         Class<?> c1 = val1.getType();
         Class<?> c2 = val2.getType();
         boolean o1 = c1 == TYPE_OBJECT;
@@ -444,73 +457,75 @@ public abstract class AbstractExpressionBuilder {
 
         if (o1 && !o2) {
             val1.setImplicitType(c2);
-            if (val1.getMetaData() == null && !val1.isXPath())
+            if (val1.getMetaData() == null && !val1.isXPath()) {
                 val1.setMetaData(val2.getMetaData());
+            }
         } else if (!o1 && o2) {
             val2.setImplicitType(c1);
-            if (val2.getMetaData() == null && !val1.isXPath())
+            if (val2.getMetaData() == null && !val1.isXPath()) {
                 val2.setMetaData(val1.getMetaData());
+            }
         } else if (o1 && o2 && expected != null) {
             // we never expect a pc type, so don't bother with metadata
             val1.setImplicitType(expected);
             val2.setImplicitType(expected);
         } else if (isNumeric(val1.getType()) != isNumeric(val2.getType())) {
-            if (resolver.getConfiguration().getCompatibilityInstance().
-                getQuotedNumbersInQueries())
+            if (resolver.getConfiguration().getCompatibilityInstance().getQuotedNumbersInQueries()) {
                 convertTypesQuotedNumbers(val1, val2);
-            else
+            } else {
                 convertTypes(val1, val2);
+            }
         }
-//        convertLiteralToAvoidCast(val1, val2);
+        //        convertLiteralToAvoidCast(val1, val2);
     }
 
-//    private static void convertLiteralToAvoidCast(Value val1, Value val2) {
-//        boolean l1 = val1 instanceof Literal;
-//        boolean l2 = val2 instanceof Literal;
-//        Class<?> c1 = val1.getType();
-//        Class<?> c2 = val2.getType();
-//        if (l1 ^ l2 && c1 != c2) {
-//            // if one side is a literal and types are different
-//            if (l1 && isNumeric(c1) && canDownTypeValue(((Literal)val1).getValue(), c1, c2)) {
-//                val1.setImplicitType(c2);
-//            } else if (l2 && isNumeric(c2) && canDownTypeValue(((Literal)val2).getValue(), c2, c1)) {
-//                val2.setImplicitType(c1);
-//            }
-//        }
-//    }
-//
-//    private static boolean canDownTypeValue(Object val, Class<?> fromType, Class<?> toType) {
-//        long testVal = ( fromType == Character.TYPE || fromType == TYPE_CHAR_OBJ )
-//            ? ((Character)val).charValue()
-//            : ((Number)val).longValue();
-//        long min;
-//        long max;
-//        switch (JavaTypes.getTypeCode(toType)) {
-//        case JavaTypes.BYTE:
-//            min = Byte.MIN_VALUE;
-//            max = Byte.MAX_VALUE;
-//            break;
-//        case JavaTypes.CHAR:
-//            min = Character.MIN_VALUE;
-//            max = Character.MAX_VALUE;
-//            break;
-//        case JavaTypes.SHORT:
-//            min = Short.MIN_VALUE;
-//            max = Short.MAX_VALUE;
-//            break;
-//        case JavaTypes.INT:
-//            min = Integer.MIN_VALUE;
-//            max = Integer.MAX_VALUE;
-//            break;
-//        case JavaTypes.LONG:
-//            min = Long.MIN_VALUE;
-//            max = Long.MAX_VALUE;
-//            break;
-//        default:
-//            return false;
-//        }
-//        return min <= testVal && testVal <= max;
-//    }
+    //    private static void convertLiteralToAvoidCast(Value val1, Value val2) {
+    //        boolean l1 = val1 instanceof Literal;
+    //        boolean l2 = val2 instanceof Literal;
+    //        Class<?> c1 = val1.getType();
+    //        Class<?> c2 = val2.getType();
+    //        if (l1 ^ l2 && c1 != c2) {
+    //            // if one side is a literal and types are different
+    //            if (l1 && isNumeric(c1) && canDownTypeValue(((Literal)val1).getValue(), c1, c2)) {
+    //                val1.setImplicitType(c2);
+    //            } else if (l2 && isNumeric(c2) && canDownTypeValue(((Literal)val2).getValue(), c2, c1)) {
+    //                val2.setImplicitType(c1);
+    //            }
+    //        }
+    //    }
+    //
+    //    private static boolean canDownTypeValue(Object val, Class<?> fromType, Class<?> toType) {
+    //        long testVal = ( fromType == Character.TYPE || fromType == TYPE_CHAR_OBJ )
+    //            ? ((Character)val).charValue()
+    //            : ((Number)val).longValue();
+    //        long min;
+    //        long max;
+    //        switch (JavaTypes.getTypeCode(toType)) {
+    //        case JavaTypes.BYTE:
+    //            min = Byte.MIN_VALUE;
+    //            max = Byte.MAX_VALUE;
+    //            break;
+    //        case JavaTypes.CHAR:
+    //            min = Character.MIN_VALUE;
+    //            max = Character.MAX_VALUE;
+    //            break;
+    //        case JavaTypes.SHORT:
+    //            min = Short.MIN_VALUE;
+    //            max = Short.MAX_VALUE;
+    //            break;
+    //        case JavaTypes.INT:
+    //            min = Integer.MIN_VALUE;
+    //            max = Integer.MAX_VALUE;
+    //            break;
+    //        case JavaTypes.LONG:
+    //            min = Long.MIN_VALUE;
+    //            max = Long.MAX_VALUE;
+    //            break;
+    //        default:
+    //            return false;
+    //        }
+    //        return min <= testVal && testVal <= max;
+    //    }
 
     /**
      * Perform conversions to make values compatible.
@@ -520,13 +535,11 @@ public abstract class AbstractExpressionBuilder {
         Class<?> t2 = val2.getType();
 
         // allow string-to-char conversions
-        if (t1 == TYPE_STRING && (Filters.wrap(t2) == TYPE_CHAR_OBJ
-            && !(val2 instanceof Path))) {
+        if (t1 == TYPE_STRING && (Filters.wrap(t2) == TYPE_CHAR_OBJ && !(val2 instanceof Path))) {
             val2.setImplicitType(String.class);
             return;
         }
-        if (t2 == TYPE_STRING && (Filters.wrap(t1) == TYPE_CHAR_OBJ)
-            && !(val1 instanceof Path)) {
+        if (t2 == TYPE_STRING && (Filters.wrap(t1) == TYPE_CHAR_OBJ) && !(val1 instanceof Path)) {
             val1.setImplicitType(String.class);
             return;
         }
@@ -535,8 +548,7 @@ public abstract class AbstractExpressionBuilder {
         // (not char), try to parse the String as a number first.
         // This handles Criteria API patterns like cb.equal(path, "1")
         // where path is an int/long field.
-        if (t1 == TYPE_STRING && val1 instanceof Literal
-            && Number.class.isAssignableFrom(Filters.wrap(t2))) {
+        if (t1 == TYPE_STRING && val1 instanceof Literal && Number.class.isAssignableFrom(Filters.wrap(t2))) {
             try {
                 String s1 = (String) ((Literal) val1).getValue();
                 ((Literal) val1).setValue(StringUtil.parse(s1, Filters.wrap(t2)));
@@ -546,8 +558,7 @@ public abstract class AbstractExpressionBuilder {
                 // fall through to character conversion below
             }
         }
-        if (t2 == TYPE_STRING && val2 instanceof Literal
-            && Number.class.isAssignableFrom(Filters.wrap(t1))) {
+        if (t2 == TYPE_STRING && val2 instanceof Literal && Number.class.isAssignableFrom(Filters.wrap(t1))) {
             try {
                 String s2 = (String) ((Literal) val2).getValue();
                 ((Literal) val2).setValue(StringUtil.parse(s2, Filters.wrap(t1)));
@@ -560,13 +571,11 @@ public abstract class AbstractExpressionBuilder {
 
         // if the non-numeric side is a string of length 1, cast it
         // to a character
-        if (t1 == TYPE_STRING && val1 instanceof Literal
-            && ((String) ((Literal) val1).getValue()).length() == 1) {
+        if (t1 == TYPE_STRING && val1 instanceof Literal && ((String) ((Literal) val1).getValue()).length() == 1) {
             val1.setImplicitType(Character.class);
             return;
         }
-        if (t2 == TYPE_STRING && val2 instanceof Literal
-            && ((String) ((Literal) val2).getValue()).length() == 1) {
+        if (t2 == TYPE_STRING && val2 instanceof Literal && ((String) ((Literal) val2).getValue()).length() == 1) {
             val2.setImplicitType(Character.class);
             return;
         }
@@ -574,18 +583,19 @@ public abstract class AbstractExpressionBuilder {
         // error
         String left;
         String right;
-        if (val1 instanceof Path && ((Path) val1).last() != null)
-            left = _loc.get("non-numeric-path", ((Path) val1).last().
-                getName(), t1.getName()).getMessage();
-        else
+        if (val1 instanceof Path && ((Path) val1).last() != null) {
+            left = _loc.get("non-numeric-path", ((Path) val1).last().getName(), t1.getName())
+                    .getMessage();
+        } else {
             left = _loc.get("non-numeric-value", t1.getName()).getMessage();
-        if (val2 instanceof Path && ((Path) val2).last() != null)
-            right = _loc.get("non-numeric-path", ((Path) val2).last().
-                getName(), t2.getName()).getMessage();
-        else
+        }
+        if (val2 instanceof Path && ((Path) val2).last() != null) {
+            right = _loc.get("non-numeric-path", ((Path) val2).last().getName(), t2.getName())
+                    .getMessage();
+        } else {
             right = _loc.get("non-numeric-value", t2.getName()).getMessage();
-        throw new UserException(_loc.get("non-numeric-comparison",
-            left, right));
+        }
+        throw new UserException(_loc.get("non-numeric-comparison", left, right));
     }
 
     /**
@@ -597,16 +607,14 @@ public abstract class AbstractExpressionBuilder {
 
         // if we're comparing to a single-quoted string, convert
         // the value according to the 3.1 rules.
-        if (t1 == TYPE_STRING && val1 instanceof Literal
-            && ((Literal) val1).getParseType() == Literal.TYPE_SQ_STRING) {
+        if (t1 == TYPE_STRING && val1 instanceof Literal && ((Literal) val1).getParseType() == Literal.TYPE_SQ_STRING) {
             String s = (String) ((Literal) val1).getValue();
             if (s.length() > 1) {
                 ((Literal) val1).setValue(s.substring(0, 1));
                 val1.setImplicitType(Character.TYPE);
             }
         }
-        if (t2 == TYPE_STRING && val2 instanceof Literal
-            && ((Literal) val2).getParseType() == Literal.TYPE_SQ_STRING) {
+        if (t2 == TYPE_STRING && val2 instanceof Literal && ((Literal) val2).getParseType() == Literal.TYPE_SQ_STRING) {
             String s = (String) ((Literal) val2).getValue();
             if (s.length() > 1) {
                 ((Literal) val2).setValue(s.substring(0, 1));
@@ -616,14 +624,12 @@ public abstract class AbstractExpressionBuilder {
 
         // if we're comparing to a double-quoted string, convert the
         // value directly to a number
-        if (t1 == TYPE_STRING && val1 instanceof Literal
-            && ((Literal) val1).getParseType() == Literal.TYPE_STRING) {
+        if (t1 == TYPE_STRING && val1 instanceof Literal && ((Literal) val1).getParseType() == Literal.TYPE_STRING) {
             String s = (String) ((Literal) val1).getValue();
             ((Literal) val1).setValue(StringUtil.parse(s, Filters.wrap(t2)));
             val1.setImplicitType(t2);
         }
-        if (t2 == TYPE_STRING && val2 instanceof Literal
-            && ((Literal) val2).getParseType() == Literal.TYPE_STRING) {
+        if (t2 == TYPE_STRING && val2 instanceof Literal && ((Literal) val2).getParseType() == Literal.TYPE_STRING) {
             String s = (String) ((Literal) val2).getValue();
             ((Literal) val2).setValue(StringUtil.parse(s, Filters.wrap(t1)));
             val2.setImplicitType(t1);
@@ -635,8 +641,7 @@ public abstract class AbstractExpressionBuilder {
      */
     public static boolean isNumeric(Class<?> type) {
         type = Filters.wrap(type);
-        return Number.class.isAssignableFrom(type)
-            || type == Character.TYPE || type == TYPE_CHAR_OBJ;
+        return Number.class.isAssignableFrom(type) || type == Character.TYPE || type == TYPE_CHAR_OBJ;
     }
 
     /**
@@ -645,10 +650,11 @@ public abstract class AbstractExpressionBuilder {
      */
     protected void setImplicitContainsTypes(Value val1, Value val2, int op) {
         if (val1.getType() == TYPE_OBJECT) {
-            if (op == CONTAINS_TYPE_ELEMENT)
+            if (op == CONTAINS_TYPE_ELEMENT) {
                 val1.setImplicitType(Collection.class);
-            else
+            } else {
                 val1.setImplicitType(Map.class);
+            }
         }
 
         if (val2.getType() == TYPE_OBJECT && val1 instanceof Path) {
@@ -679,8 +685,9 @@ public abstract class AbstractExpressionBuilder {
      */
     protected static void setImplicitType(Value val, Class<?> expected) {
         // we never expect a pc type, so no need to worry about metadata
-        if (val.getType() == TYPE_OBJECT)
+        if (val.getType() == TYPE_OBJECT) {
             val.setImplicitType(expected);
+        }
     }
 
     /**
@@ -691,14 +698,13 @@ public abstract class AbstractExpressionBuilder {
 
     /**
      * Returns the current string being parsed; used for error messages.
-	 */
-	protected abstract String currentQuery ();
+     */
+    protected abstract String currentQuery();
 
     /**
      * Register the schema alias to the current JPQL query context.
      */
-    protected abstract void addSchemaToContext(String alias,
-        ClassMetaData meta);
+    protected abstract void addSchemaToContext(String alias, ClassMetaData meta);
 
     /**
      * Register the variable associated with the schema alias (id) to
@@ -711,4 +717,3 @@ public abstract class AbstractExpressionBuilder {
      */
     protected abstract Value getVariable(String id);
 }
-

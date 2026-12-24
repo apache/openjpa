@@ -78,17 +78,17 @@ public class TargetFetchConfiguration extends JDBCFetchConfigurationImpl impleme
     }
 
     String[] toSliceNames(Object o, boolean user) {
-        if (o == null)
+        if (o == null) {
             return null;
+        }
         if (o instanceof String) {
-            return new String[]{o.toString()};
+            return new String[] {o.toString()};
         }
         if (o instanceof String[]) {
-            if (((String[])o).length == 0) {
+            if (((String[]) o).length == 0) {
                 throw new InternalException("Hint values " + o + " are wrong type " + o.getClass());
-
             }
-            return (String[])o;
+            return (String[]) o;
         }
         throw new InternalException("Hint values " + o + " are wrong type " + o.getClass());
     }
@@ -107,10 +107,7 @@ public class TargetFetchConfiguration extends JDBCFetchConfigurationImpl impleme
         return new TargetFetchConfiguration(state, jstate);
     }
 
-    protected TargetFetchConfiguration(ConfigurationState state,
-            JDBCConfigurationState jstate) {
-            super(state, jstate);
-        }
-
-
+    protected TargetFetchConfiguration(ConfigurationState state, JDBCConfigurationState jstate) {
+        super(state, jstate);
+    }
 }

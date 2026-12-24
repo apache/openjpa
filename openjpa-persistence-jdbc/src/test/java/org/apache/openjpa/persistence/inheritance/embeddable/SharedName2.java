@@ -25,6 +25,4 @@ import jakarta.persistence.Embeddable;
  * org.apache.openjpa.persistence.inheritance.entity.SharedName2}
  */
 @Embeddable
-public class SharedName2 {
-
-}
+public class SharedName2 {}

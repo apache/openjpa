@@ -29,10 +29,8 @@ import org.apache.openjpa.kernel.OpenJPAStateManager;
 /**
  * No-op implementations of {@link ValueHandler} interface methods.
  */
-public abstract class AbstractValueHandler
-    implements ValueHandler {
+public abstract class AbstractValueHandler implements ValueHandler {
 
-    
     private static final long serialVersionUID = 1L;
 
     @Override
@@ -51,8 +49,7 @@ public abstract class AbstractValueHandler
     }
 
     @Override
-    public Object toDataStoreValue(ValueMapping vm, Object val,
-        JDBCStore store) {
+    public Object toDataStoreValue(ValueMapping vm, Object val, JDBCStore store) {
         return val;
     }
 
@@ -62,9 +59,9 @@ public abstract class AbstractValueHandler
     }
 
     @Override
-    public Object toObjectValue(ValueMapping vm, Object val,
-        OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
-        throws SQLException {
+    public Object toObjectValue(
+            ValueMapping vm, Object val, OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch)
+            throws SQLException {
         return val;
     }
 }

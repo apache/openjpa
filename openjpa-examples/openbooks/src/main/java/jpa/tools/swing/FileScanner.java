@@ -42,8 +42,9 @@ public class FileScanner {
     }
 
     private void scan(File dir, List<File> bag) {
-        if (dir == null || !dir.exists() || !dir.isDirectory())
+        if (dir == null || !dir.exists() || !dir.isDirectory()) {
             return;
+        }
         File[] all = dir.listFiles();
         for (File f : all) {
             if (ext == null || f.getName().endsWith(ext)) {
@@ -54,5 +55,4 @@ public class FileScanner {
             }
         }
     }
-
 }

@@ -36,29 +36,25 @@ import jakarta.persistence.NamedQuery;
  *
  */
 @Entity
-@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
-@NamedQuery(name="EntityB.SelectOne",
-        query="SELECT b FROM DerivedB b WHERE name=?1")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@NamedQuery(name = "EntityB.SelectOne", query = "SELECT b FROM DerivedB b WHERE name=?1")
 public class EntityB {
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private long id;
 
-	@Basic(optional=true)
-	private String name;
+    @Basic(optional = true)
+    private String name;
 
+    public long getId() {
+        return id;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public String getName() {
+        return name;
+    }
 
-
-	public String getName() {
-		return name;
-	}
-
-
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

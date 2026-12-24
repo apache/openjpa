@@ -35,8 +35,7 @@ public class OrderByItem {
     private int bonus;
     private String name;
 
-    public OrderByItem() {
-    }
+    public OrderByItem() {}
 
     public OrderByItem(int id, int salary, int bonus, String name) {
         this.id = id;

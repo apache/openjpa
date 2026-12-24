@@ -28,11 +28,12 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="MEx2Phone")
+@Table(name = "MEx2Phone")
 public class PhoneNumber {
-    @Id int number;
+    @Id
+    int number;
 
-    @ManyToMany(mappedBy="phones")
+    @ManyToMany(mappedBy = "phones")
     Map<String, Employee> emps = new HashMap<>();
 
     public int getNumber() {
@@ -43,7 +44,7 @@ public class PhoneNumber {
         this.number = number;
     }
 
-    public Map<String, Employee>  getEmployees() {
+    public Map<String, Employee> getEmployees() {
         return emps;
     }
 
@@ -59,16 +60,17 @@ public class PhoneNumber {
     public boolean equals(Object o) {
         PhoneNumber p = (PhoneNumber) o;
         Map<String, Employee> map = p.getEmployees();
-        if (map.size() != emps.size())
+        if (map.size() != emps.size()) {
             return false;
-        Collection<Map.Entry<String, Employee>> entries =
-            (Collection<Map.Entry<String, Employee>>) emps.entrySet();
+        }
+        Collection<Map.Entry<String, Employee>> entries = (Collection<Map.Entry<String, Employee>>) emps.entrySet();
         for (Map.Entry<String, Employee> entry : entries) {
             String key = entry.getKey();
             Employee e0 = map.get(key);
             Employee e = emps.get(key);
-            if (e.getEmpId() != e0.getEmpId())
+            if (e.getEmpId() != e0.getEmpId()) {
                 return false;
+            }
         }
         return true;
     }

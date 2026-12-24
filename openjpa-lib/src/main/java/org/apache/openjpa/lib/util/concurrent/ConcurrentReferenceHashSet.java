@@ -46,11 +46,11 @@ public class ConcurrentReferenceHashSet<E> implements Set<E>, Serializable {
      * Construct a set with the given reference type.
      */
     public ConcurrentReferenceHashSet(AbstractReferenceMap.ReferenceStrength refType) {
-        if (refType == AbstractReferenceMap.ReferenceStrength.HARD)
+        if (refType == AbstractReferenceMap.ReferenceStrength.HARD) {
             _set = MapBackedSet.mapBackedSet(new ConcurrentHashMap<>(), DUMMY_VAL);
-        else {
-            _set = MapBackedSet.mapBackedSet(new ConcurrentReferenceHashMap
-                (refType, AbstractReferenceMap.ReferenceStrength.HARD), DUMMY_VAL);
+        } else {
+            _set = MapBackedSet.mapBackedSet(
+                    new ConcurrentReferenceHashMap(refType, AbstractReferenceMap.ReferenceStrength.HARD), DUMMY_VAL);
         }
     }
 
@@ -126,10 +126,12 @@ public class ConcurrentReferenceHashSet<E> implements Set<E>, Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj instanceof ConcurrentReferenceHashSet)
+        }
+        if (obj instanceof ConcurrentReferenceHashSet) {
             obj = ((ConcurrentReferenceHashSet) obj)._set;
+        }
         return _set.equals(obj);
     }
 }

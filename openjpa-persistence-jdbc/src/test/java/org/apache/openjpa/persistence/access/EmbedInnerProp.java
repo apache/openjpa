@@ -51,10 +51,9 @@ public class EmbedInnerProp {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedInnerProp) {
-            EmbedInnerProp ps = (EmbedInnerProp)obj;
+            EmbedInnerProp ps = (EmbedInnerProp) obj;
 
-            return getInnerName().equals(ps.getInnerName()) &&
-                getOuterField().equals(ps.getOuterField());
+            return getInnerName().equals(ps.getInnerName()) && getOuterField().equals(ps.getOuterField());
         }
         return false;
     }

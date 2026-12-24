@@ -34,11 +34,11 @@ import jakarta.persistence.ManyToOne;
 public class CacheObjectJ {
 
     private String str = null;
-    @ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+
+    @ManyToOne(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private CacheObjectE e = null;
 
-    public CacheObjectJ() {
-    }
+    public CacheObjectJ() {}
 
     public CacheObjectJ(String s, CacheObjectE e) {
         this.str = s;
@@ -53,7 +53,7 @@ public class CacheObjectJ {
         this.str = s;
     }
 
-    //@Embedded()
+    // @Embedded()
     public CacheObjectE getE() {
         return e;
     }

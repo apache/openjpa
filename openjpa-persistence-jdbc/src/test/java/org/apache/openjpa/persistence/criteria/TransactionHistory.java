@@ -26,7 +26,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_TRS")
+@Table(name = "CR_TRS")
 public class TransactionHistory {
     @Id
     @GeneratedValue
@@ -55,7 +55,4 @@ public class TransactionHistory {
     public void setTimestamp(Timestamp transDate) {
         this.transDate = transDate;
     }
-
-
-
 }

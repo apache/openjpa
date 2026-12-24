@@ -30,7 +30,7 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.Version;
 
 @Entity
-@Inheritance(strategy=InheritanceType.JOINED)
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class LSEJoinAbs implements Externalizable {
 
     @Id
@@ -40,6 +40,7 @@ public abstract class LSEJoinAbs implements Externalizable {
     private int version;
 
     private String firstName;
+
     public int getId() {
         return id;
     }
@@ -63,13 +64,12 @@ public abstract class LSEJoinAbs implements Externalizable {
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + ", ver=" + getVersion() + "] first=" + getFirstName();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + ", ver=" + getVersion() + "] first=" + getFirstName();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         version = in.readInt();
         firstName = (String) in.readObject();

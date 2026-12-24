@@ -31,9 +31,14 @@ class TestBulkDeleteJoinTableCompat extends AbstractBulkDeleteTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, BulkDeleteOwner.class, BulkDeleteDetails.class,
-            BulkDeleteAddress.class, BulkDeleteItem.class,
-            "openjpa.Compatibility", "CleanupOwnedTablesOnBulkDelete=false");
+        super.setUp(
+                CLEAR_TABLES,
+                BulkDeleteOwner.class,
+                BulkDeleteDetails.class,
+                BulkDeleteAddress.class,
+                BulkDeleteItem.class,
+                "openjpa.Compatibility",
+                "CleanupOwnedTablesOnBulkDelete=false");
         createData();
         sql.clear();
     }

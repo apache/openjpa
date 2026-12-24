@@ -44,8 +44,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestEmbeddableSuperclass
-    extends SingleEMFTestCase {
+class TestEmbeddableSuperclass extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -54,9 +53,9 @@ class TestEmbeddableSuperclass
 
     @Test
     void superclassEmbeddedOnly() {
-        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration()).
-            getMappingRepositoryInstance().getMapping(EmbeddableSuper.class,
-            null, true);
+        ClassMapping cls = ((JDBCConfiguration) emf.getConfiguration())
+                .getMappingRepositoryInstance()
+                .getMapping(EmbeddableSuper.class, null, true);
         assertTrue(cls.isEmbeddedOnly());
         assertEquals(NoneClassStrategy.getInstance(), cls.getStrategy());
     }
@@ -64,8 +63,7 @@ class TestEmbeddableSuperclass
     @Test
     void subclassMappingDefaultsAndOverrides() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(EmbeddableSuperSub.class, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbeddableSuperSub.class, null, true);
         assertFalse(cls.isEmbeddedOnly());
         assertInstanceOf(FullClassStrategy.class, cls.getStrategy());
         assertEquals(ClassMetaData.ID_APPLICATION, cls.getIdentityType());
@@ -82,36 +80,34 @@ class TestEmbeddableSuperclass
         assertEquals("CC", fm.getColumns()[0].getName());
         DBDictionary dict = conf.getDBDictionaryInstance();
         if (dict.getPreferredType(Types.CLOB) == Types.CLOB) {
-            if (dict.maxEmbeddedClobSize > 0)
+            if (dict.maxEmbeddedClobSize > 0) {
                 assertInstanceOf(MaxEmbeddedClobFieldStrategy.class, fm.getStrategy());
-            else
+            } else {
                 assertInstanceOf(ClobValueHandler.class, fm.getHandler());
-        } else
+            }
+        } else {
             assertInstanceOf(StringFieldStrategy.class, fm.getStrategy());
+        }
     }
 
     @Test
     void subclassDiscriminatorMapping() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(EmbeddableSuperSub.class, null, true);
-        assertEquals("DISC", cls.getDiscriminator().getColumns()[0].
-            getName());
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbeddableSuperSub.class, null, true);
+        assertEquals("DISC", cls.getDiscriminator().getColumns()[0].getName());
     }
 
     @Test
     void versionOverrideMapping() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(EmbeddableSuperSub.class, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbeddableSuperSub.class, null, true);
         assertEquals("VERSVAL", cls.getVersion().getColumns()[0].getName());
     }
 
     @Test
     void relationMappings() {
         JDBCConfiguration conf = (JDBCConfiguration) emf.getConfiguration();
-        ClassMapping cls = conf.getMappingRepositoryInstance().
-            getMapping(EmbeddableSuperSub.class, null, true);
+        ClassMapping cls = conf.getMappingRepositoryInstance().getMapping(EmbeddableSuperSub.class, null, true);
         FieldMapping fm = cls.getFieldMapping("sub");
         assertInstanceOf(RelationFieldStrategy.class, fm.getStrategy());
 

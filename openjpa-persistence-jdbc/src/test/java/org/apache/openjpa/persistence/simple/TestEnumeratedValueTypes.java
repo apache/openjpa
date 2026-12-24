@@ -45,11 +45,12 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(CLEAR_TABLES,
-            EnumeratedValueIntEntity.class,
-            EnumeratedValueShortEntity.class,
-            EnumeratedValueLongEntity.class,
-            EnumeratedValueCharEntity.class);
+        setUp(
+                CLEAR_TABLES,
+                EnumeratedValueIntEntity.class,
+                EnumeratedValueShortEntity.class,
+                EnumeratedValueLongEntity.class,
+                EnumeratedValueCharEntity.class);
     }
 
     /**
@@ -71,8 +72,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         for (int i = 0; i < EnumeratedValueIntStatus.values().length; i++) {
-            EnumeratedValueIntEntity loaded =
-                em.find(EnumeratedValueIntEntity.class, (long) i);
+            EnumeratedValueIntEntity loaded = em.find(EnumeratedValueIntEntity.class, (long) i);
             assertNotNull(loaded);
             assertEquals(EnumeratedValueIntStatus.values()[i], loaded.getStatus());
         }
@@ -88,12 +88,10 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         persistInt(100, EnumeratedValueIntStatus.INACTIVE);
 
         EntityManager em = emf.createEntityManager();
-        Query q = em.createNativeQuery(
-            "SELECT STATUS FROM EnumeratedValueIntEntity WHERE ID = 100");
+        Query q = em.createNativeQuery("SELECT STATUS FROM EnumeratedValueIntEntity WHERE ID = 100");
         Object result = q.getSingleResult();
         assertInstanceOf(Number.class, result, "expected a numeric column value but got " + result);
-        assertEquals(EnumeratedValueIntStatus.INACTIVE.getCode(),
-            ((Number) result).intValue());
+        assertEquals(EnumeratedValueIntStatus.INACTIVE.getCode(), ((Number) result).intValue());
         em.close();
     }
 
@@ -118,8 +116,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         for (int i = 0; i < EnumeratedValueShortStatus.values().length; i++) {
-            EnumeratedValueShortEntity loaded =
-                em.find(EnumeratedValueShortEntity.class, (long) i);
+            EnumeratedValueShortEntity loaded = em.find(EnumeratedValueShortEntity.class, (long) i);
             assertNotNull(loaded);
             assertEquals(EnumeratedValueShortStatus.values()[i], loaded.getStatus());
         }
@@ -142,12 +139,10 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        Query q = em.createNativeQuery(
-            "SELECT STATUS FROM EnumeratedValueShortEntity WHERE ID = 100");
+        Query q = em.createNativeQuery("SELECT STATUS FROM EnumeratedValueShortEntity WHERE ID = 100");
         Object result = q.getSingleResult();
         assertInstanceOf(Number.class, result, "expected a numeric column value but got " + result);
-        assertEquals(EnumeratedValueShortStatus.INACTIVE.getCode(),
-            ((Number) result).shortValue());
+        assertEquals(EnumeratedValueShortStatus.INACTIVE.getCode(), ((Number) result).shortValue());
         em.close();
     }
 
@@ -170,8 +165,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         for (int i = 0; i < EnumeratedValueLongStatus.values().length; i++) {
-            EnumeratedValueLongEntity loaded =
-                em.find(EnumeratedValueLongEntity.class, (long) i);
+            EnumeratedValueLongEntity loaded = em.find(EnumeratedValueLongEntity.class, (long) i);
             assertNotNull(loaded);
             assertEquals(EnumeratedValueLongStatus.values()[i], loaded.getStatus());
         }
@@ -193,12 +187,10 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        Query q = em.createNativeQuery(
-            "SELECT STATUS FROM EnumeratedValueLongEntity WHERE ID = 100");
+        Query q = em.createNativeQuery("SELECT STATUS FROM EnumeratedValueLongEntity WHERE ID = 100");
         Object result = q.getSingleResult();
         assertInstanceOf(Number.class, result, "expected a numeric column value but got " + result);
-        assertEquals(EnumeratedValueLongStatus.INACTIVE.getCode(),
-            ((Number) result).longValue());
+        assertEquals(EnumeratedValueLongStatus.INACTIVE.getCode(), ((Number) result).longValue());
         em.close();
     }
 
@@ -223,8 +215,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         for (int i = 0; i < EnumeratedValueCharStatus.values().length; i++) {
-            EnumeratedValueCharEntity loaded =
-                em.find(EnumeratedValueCharEntity.class, (long) i);
+            EnumeratedValueCharEntity loaded = em.find(EnumeratedValueCharEntity.class, (long) i);
             assertNotNull(loaded);
             assertEquals(EnumeratedValueCharStatus.values()[i], loaded.getStatus());
         }
@@ -247,11 +238,11 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        Query q = em.createNativeQuery(
-            "SELECT STATUS FROM EnumeratedValueCharEntity WHERE ID = 100");
+        Query q = em.createNativeQuery("SELECT STATUS FROM EnumeratedValueCharEntity WHERE ID = 100");
         Object result = q.getSingleResult();
-        assertEquals(String.valueOf(EnumeratedValueCharStatus.INACTIVE.getCode()),
-            result.toString().trim());
+        assertEquals(
+                String.valueOf(EnumeratedValueCharStatus.INACTIVE.getCode()),
+                result.toString().trim());
         em.close();
     }
 
@@ -266,10 +257,9 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         List<EnumeratedValueIntEntity> res = em.createQuery(
-            "SELECT e FROM EnumeratedValueIntEntity e WHERE e.status = :s",
-            EnumeratedValueIntEntity.class)
-            .setParameter("s", EnumeratedValueIntStatus.PENDING)
-            .getResultList();
+                        "SELECT e FROM EnumeratedValueIntEntity e WHERE e.status = :s", EnumeratedValueIntEntity.class)
+                .setParameter("s", EnumeratedValueIntStatus.PENDING)
+                .getResultList();
         assertEquals(1, res.size());
         assertEquals(201, res.get(0).getId());
         assertEquals(EnumeratedValueIntStatus.PENDING, res.get(0).getStatus());
@@ -296,10 +286,10 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         em = emf.createEntityManager();
         List<EnumeratedValueCharEntity> res = em.createQuery(
-            "SELECT e FROM EnumeratedValueCharEntity e WHERE e.status = :s",
-            EnumeratedValueCharEntity.class)
-            .setParameter("s", EnumeratedValueCharStatus.PENDING)
-            .getResultList();
+                        "SELECT e FROM EnumeratedValueCharEntity e WHERE e.status = :s",
+                        EnumeratedValueCharEntity.class)
+                .setParameter("s", EnumeratedValueCharStatus.PENDING)
+                .getResultList();
         assertEquals(1, res.size());
         assertEquals(201, res.get(0).getId());
         assertEquals(EnumeratedValueCharStatus.PENDING, res.get(0).getStatus());
@@ -316,29 +306,27 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
-        em.createNativeQuery(
-            "UPDATE EnumeratedValueIntEntity SET STATUS = 999 WHERE ID = 300")
-            .executeUpdate();
+        em.createNativeQuery("UPDATE EnumeratedValueIntEntity SET STATUS = 999 WHERE ID = 300")
+                .executeUpdate();
         em.getTransaction().commit();
         em.clear();
         em.close();
 
         em = emf.createEntityManager();
         try {
-            EnumeratedValueIntEntity loaded =
-                em.find(EnumeratedValueIntEntity.class, 300L);
+            EnumeratedValueIntEntity loaded = em.find(EnumeratedValueIntEntity.class, 300L);
             // some paths may defer the load, so touch the field as well
             fail("expected the unmapped database value to be rejected, but got "
-                + (loaded == null ? "null" : String.valueOf(loaded.getStatus())));
+                    + (loaded == null ? "null" : String.valueOf(loaded.getStatus())));
         } catch (RuntimeException re) {
             // bad data, not a bad call: the internal
             // org.apache.openjpa.util.StoreException has to be translated into
             // a jakarta.persistence.PersistenceException, not into an
             // IllegalArgumentException
             assertNested(PersistenceException.class, re);
-            assertFalse(re instanceof IllegalArgumentException,
-                "a corrupt column value must not be reported as an "
-                + "IllegalArgumentException, but got " + re);
+            assertFalse(
+                    re instanceof IllegalArgumentException,
+                    "a corrupt column value must not be reported as an " + "IllegalArgumentException, but got " + re);
             // and it has to name the offending value and the enum type, so
             // that this cannot pass on some unrelated failure
             assertMessageContains(re, "999");
@@ -358,8 +346,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         try {
             dupEMF = createEMF(CLEAR_TABLES, EnumeratedValueDupEntity.class);
             EntityManager em = dupEMF.createEntityManager();
-            em.createQuery("SELECT e FROM EnumeratedValueDupEntity e")
-                .getResultList();
+            em.createQuery("SELECT e FROM EnumeratedValueDupEntity e").getResultList();
             em.close();
             fail("expected the duplicate @EnumeratedValue code to be rejected");
         } catch (RuntimeException re) {
@@ -389,8 +376,7 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
         try {
             badEMF = createEMF(CLEAR_TABLES, EnumeratedValueBadTypeEntity.class);
             EntityManager em = badEMF.createEntityManager();
-            em.createQuery("SELECT e FROM EnumeratedValueBadTypeEntity e")
-                .getResultList();
+            em.createQuery("SELECT e FROM EnumeratedValueBadTypeEntity e").getResultList();
             em.close();
             fail("expected the unsupported @EnumeratedValue type to be rejected");
         } catch (RuntimeException re) {
@@ -422,13 +408,11 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
      */
     private void assertNested(Class<? extends Throwable> expected, Throwable actual) {
         if (!findNested(expected, actual, new IdentityHashMap<>())) {
-            throw new AssertionError("expected a nested " + expected.getName()
-                + " but got " + actual, actual);
+            throw new AssertionError("expected a nested " + expected.getName() + " but got " + actual, actual);
         }
     }
 
-    private boolean findNested(Class<? extends Throwable> expected, Throwable actual,
-        Map<Throwable, Throwable> seen) {
+    private boolean findNested(Class<? extends Throwable> expected, Throwable actual, Map<Throwable, Throwable> seen) {
         if (actual == null || seen.put(actual, actual) != null) {
             return false;
         }
@@ -463,12 +447,10 @@ class TestEnumeratedValueTypes extends SingleEMFTestCase {
                 return;
             }
         }
-        throw new AssertionError("expected a message containing \"" + expected
-            + "\" but got " + msgs, actual);
+        throw new AssertionError("expected a message containing \"" + expected + "\" but got " + msgs, actual);
     }
 
-    private void collectMessages(Throwable actual, List<String> msgs,
-        Map<Throwable, Throwable> seen) {
+    private void collectMessages(Throwable actual, List<String> msgs, Map<Throwable, Throwable> seen) {
         if (actual == null || seen.put(actual, actual) != null) {
             return;
         }

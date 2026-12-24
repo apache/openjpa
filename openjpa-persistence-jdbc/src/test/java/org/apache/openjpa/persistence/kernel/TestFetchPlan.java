@@ -86,8 +86,9 @@ public class TestFetchPlan extends BaseKernelTest {
             PCDirectory dir = new PCDirectory(getDirectoryName(i));
             parent.add(dir);
 
-            for (int j = 0; j < MAX_CHILD; j++)
+            for (int j = 0; j < MAX_CHILD; j++) {
                 parent.add(getFileName(j));
+            }
 
             parent = dir;
         }
@@ -128,10 +129,10 @@ public class TestFetchPlan extends BaseKernelTest {
         startTx(pm);
         pm.persist(rootDir);
         pm.persist(company);
-//        _rootDirId     = pm.getObjectId(rootDir);
+        //        _rootDirId     = pm.getObjectId(rootDir);
         _rootDirId = rootDir.getId();
         assertNotNull(_rootDirId);
-//        _rootCompanyId = pm.getObjectId(company);
+        //        _rootCompanyId = pm.getObjectId(company);
         _rootCompanyId = company.getId();
         assertNotNull(_rootCompanyId);
         endTx(pm);
@@ -164,14 +165,12 @@ public class TestFetchPlan extends BaseKernelTest {
      */
     @Test
     void twoRecursionDepthSingleValuedField() {
-        genericTestForSingleValuedRecursiveField("name+parent+grandparent",
-            4, 2);
+        genericTestForSingleValuedRecursiveField("name+parent+grandparent", 4, 2);
     }
 
     @Test
     void threeRecursionDepthSingleValuedField() {
-        genericTestForSingleValuedRecursiveField
-            ("name+parent+grandparent+greatgrandparent", 4, 3);
+        genericTestForSingleValuedRecursiveField("name+parent+grandparent+greatgrandparent", 4, 3);
     }
 
     @Test
@@ -186,8 +185,7 @@ public class TestFetchPlan extends BaseKernelTest {
      * @param rd the recursion depth of directory from the root
      * @param fd the fetch depth = number of parents fetched
      */
-    public void genericTestForSingleValuedRecursiveField(String plan, int rd,
-        int fd) {
+    public void genericTestForSingleValuedRecursiveField(String plan, int rd, int fd) {
         PCDirectory result = queryDirectoryWithPlan(plan, rd, fd);
 
         checkParents(result, rd, fd);
@@ -210,15 +208,15 @@ public class TestFetchPlan extends BaseKernelTest {
     PCDirectory queryDirectoryWithPlan(String plan, int rd, int fd) {
         OpenJPAEntityManager pm = getPM();
         pm.getFetchPlan().addFetchGroup(plan);
-        if (fd != 0)
+        if (fd != 0) {
             pm.getFetchPlan().setMaxFetchDepth(fd);
+        }
 
-//        String filter = "_name == " + quoted(getDirectoryName(rd));
-//        OpenJPAQuery query = pm.createNativeQuery(filter,PCDirectory.class);
-//        List result = (List) query.getResultList();
+        //        String filter = "_name == " + quoted(getDirectoryName(rd));
+        //        OpenJPAQuery query = pm.createNativeQuery(filter,PCDirectory.class);
+        //        List result = (List) query.getResultList();
 
-        String query = "SELECT o FROM PCDirectory o WHERE o._name = '" +
-            getDirectoryName(rd) + "'";
+        String query = "SELECT o FROM PCDirectory o WHERE o._name = '" + getDirectoryName(rd) + "'";
         List fresult = ((OpenJPAQuery) pm.createQuery(query)).getResultList();
 
         assertEquals(1, fresult.size());
@@ -239,19 +237,16 @@ public class TestFetchPlan extends BaseKernelTest {
      */
     void checkParents(PCDirectory result, int D, int L) {
 
-        assertEquals(getDirectoryName(D), PCDirectory.reflect(result, "_name"),
-            "ge");
+        assertEquals(getDirectoryName(D), PCDirectory.reflect(result, "_name"), "ge");
         PCDirectory[] parents = getParents(result, D);
         int N = (L == -1) ? D : L;
         for (int i = 0; i < N; i++) {
-            assertNotNull(parents[i],
-                i + "-th parent at depth " + D + " is null");
-            assertEquals(getDirectoryName(D - i - 1),
-                PCDirectory.reflect(parents[i], "_name"));
+            assertNotNull(parents[i], i + "-th parent at depth " + D + " is null");
+            assertEquals(getDirectoryName(D - i - 1), PCDirectory.reflect(parents[i], "_name"));
         }
-        for (int i = N; i < D; i++)
-            assertNull(parents[i], i + "-th parent at depth " + D + " is not null " +
-                parents[i]);
+        for (int i = N; i < D; i++) {
+            assertNull(parents[i], i + "-th parent at depth " + D + " is not null " + parents[i]);
+        }
     }
 
     /**
@@ -280,10 +275,12 @@ public class TestFetchPlan extends BaseKernelTest {
      * @param depth
      */
     void assertNullParent(PCDirectory[] parents, int L) {
-        for (int i = 0; i < L; i++)
+        for (int i = 0; i < L; i++) {
             assertNotNull(parents[i]);
-        for (int i = L; i < parents.length; i++)
+        }
+        for (int i = L; i < parents.length; i++) {
             assertNull(parents[i]);
+        }
     }
 
     String getDirectoryName(int depth) {
@@ -320,12 +317,10 @@ public class TestFetchPlan extends BaseKernelTest {
         while (employees.hasNext()) {
             PCEmployee emp = (PCEmployee) employees.next();
 
-            PCDepartment dept = (PCDepartment) PCEmployee.reflect(emp,
-                "department");
+            PCDepartment dept = (PCDepartment) PCEmployee.reflect(emp, "department");
             assertNotNull(dept);
 
-            PCCompany company = (PCCompany) PCDepartment.reflect(dept,
-                "company");
+            PCCompany company = (PCCompany) PCDepartment.reflect(dept, "company");
             assertNotNull(company);
 
             PCAddress addr = (PCAddress) PCCompany.reflect(company, "address");
@@ -357,12 +352,10 @@ public class TestFetchPlan extends BaseKernelTest {
         while (employees.hasNext()) {
             PCEmployee emp = (PCEmployee) employees.next();
 
-            PCDepartment dept = (PCDepartment) PCEmployee.reflect(emp,
-                "department");
+            PCDepartment dept = (PCDepartment) PCEmployee.reflect(emp, "department");
             assertNotNull(dept);
 
-            PCCompany company = (PCCompany) PCDepartment.reflect(dept,
-                "company");
+            PCCompany company = (PCCompany) PCDepartment.reflect(dept, "company");
             assertNotNull(company);
 
             PCAddress addr = (PCAddress) PCCompany.reflect(company, "address");
@@ -396,8 +389,7 @@ public class TestFetchPlan extends BaseKernelTest {
         plan.addFetchGroup("person.address");
         plan.addFetchGroup("address.country");
 
-        PCCompany company =
-            (PCCompany) pm.find(PCCompany.class, _rootCompanyId);
+        PCCompany company = (PCCompany) pm.find(PCCompany.class, _rootCompanyId);
         Set departments = (Set) PCCompany.reflect(company, "departments");
         assertNotNull(departments, "department is null");
         assertEquals(2, departments.size(), "exp. depart size is not 2");
@@ -430,8 +422,7 @@ public class TestFetchPlan extends BaseKernelTest {
         plan.addFetchGroup("person.address");
         plan.addFetchGroup("address.country");
 
-        PCCompany company1 =
-            (PCCompany) pm.find(PCCompany.class, _rootCompanyId);
+        PCCompany company1 = (PCCompany) pm.find(PCCompany.class, _rootCompanyId);
 
         PCCompany company = (PCCompany) pm.detachCopy(company1);
         assertNotSame(company, company1, "company is equal company1");
@@ -457,40 +448,37 @@ public class TestFetchPlan extends BaseKernelTest {
     void defaultFetchGroup() {
         OpenJPAEntityManager pm = getPM();
 
-        String squery =
-            "SELECT DISTINCT o FROM PCEmployee o WHERE o.name = 'Employee1'";
+        String squery = "SELECT DISTINCT o FROM PCEmployee o WHERE o.name = 'Employee1'";
         OpenJPAQuery q = pm.createQuery(squery);
 
-        //FIXME jthomas
+        // FIXME jthomas
         PCEmployee person = (PCEmployee) q.getSingleResult();
-        assertEquals("Employee1", PCPerson.reflect(person, "name"),
-            "Exp. String is not employee1");
+        assertEquals("Employee1", PCPerson.reflect(person, "name"), "Exp. String is not employee1");
     }
 
     @Test
     void defaultFetchGroupExistsByDefault() {
         OpenJPAEntityManager pm = getPM();
-        assertTrue(pm.getFetchPlan().getFetchGroups().contains(
-                FetchPlan.GROUP_DEFAULT),
-            "pm does not contain default fetchplan");
+        assertTrue(
+                pm.getFetchPlan().getFetchGroups().contains(FetchPlan.GROUP_DEFAULT),
+                "pm does not contain default fetchplan");
     }
 
     @Test
     void defaultFetchGroupCanBeRemoved() {
         OpenJPAEntityManager pm = getPM();
-        assertTrue(pm.getFetchPlan().getFetchGroups().contains(
-                FetchPlan.GROUP_DEFAULT),
-            "does not contain default fetchplan");
+        assertTrue(
+                pm.getFetchPlan().getFetchGroups().contains(FetchPlan.GROUP_DEFAULT),
+                "does not contain default fetchplan");
 
         pm.getFetchPlan().removeFetchGroup(FetchPlan.GROUP_DEFAULT);
-        assertFalse(pm.getFetchPlan().getFetchGroups().contains(
-                FetchPlan.GROUP_DEFAULT),
-            "does contain default fetchplan");
+        assertFalse(
+                pm.getFetchPlan().getFetchGroups().contains(FetchPlan.GROUP_DEFAULT), "does contain default fetchplan");
 
         OpenJPAEntityManager pm2 = getPM();
-        assertTrue(pm2.getFetchPlan().getFetchGroups().contains(
-                FetchPlan.GROUP_DEFAULT),
-            "pm2 does not contain default fetchplan");
+        assertTrue(
+                pm2.getFetchPlan().getFetchGroups().contains(FetchPlan.GROUP_DEFAULT),
+                "pm2 does not contain default fetchplan");
     }
 
     @AfterEach
@@ -499,27 +487,27 @@ public class TestFetchPlan extends BaseKernelTest {
     }
 
     private void clearTestData() throws Exception {
-//        OpenJPAEntityManagerFactory pmf =
-//            (OpenJPAEntityManagerFactory) getEmf();
-//        OpenJPAConfiguration conf=pmf.getConfiguration();
-//
-//        Class.forName(pmf.getConfiguration().getConnection2DriverName());
-//        String url=conf.getConnection2URL();
-//        String user=conf.getConnection2UserName();
-//        String pass=conf.getConnection2Password();
-//
-//        Connection con = DriverManager.getConnection(
-//                url,
-//                user,
-//                pass);
-//        con.setAutoCommit(true);
-//        con.prepareStatement("DELETE FROM PCDIRECTORY").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCFILE").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCPERSON").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCDEPARTMENT").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCCOMPANY").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCADDRESS").executeUpdate();
-//        con.prepareStatement("DELETE FROM PCCOUNTRY").executeUpdate();
+        //        OpenJPAEntityManagerFactory pmf =
+        //            (OpenJPAEntityManagerFactory) getEmf();
+        //        OpenJPAConfiguration conf=pmf.getConfiguration();
+        //
+        //        Class.forName(pmf.getConfiguration().getConnection2DriverName());
+        //        String url=conf.getConnection2URL();
+        //        String user=conf.getConnection2UserName();
+        //        String pass=conf.getConnection2Password();
+        //
+        //        Connection con = DriverManager.getConnection(
+        //                url,
+        //                user,
+        //                pass);
+        //        con.setAutoCommit(true);
+        //        con.prepareStatement("DELETE FROM PCDIRECTORY").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCFILE").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCPERSON").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCDEPARTMENT").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCCOMPANY").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCADDRESS").executeUpdate();
+        //        con.prepareStatement("DELETE FROM PCCOUNTRY").executeUpdate();
 
         deleteAll(PCDirectory.class);
         deleteAll(PCFile.class);

@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.persistence.jdbc.common.apps;
 
-import org.apache.openjpa.lib.util.collections.LinkedMap;
-
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,6 +27,8 @@ import java.util.Vector;
 
 import jakarta.persistence.Entity;
 
+import org.apache.openjpa.lib.util.collections.LinkedMap;
+
 /**
  * Normal class that has relations to and from various horizontal
  * relations.
@@ -36,13 +36,11 @@ import jakarta.persistence.Entity;
  * @author <a href="mailto:marc@solarmetric.com">Marc Prud'hommeaux</a>
  */
 @Entity
-public class HorizRelation
-    implements Serializable {
+public class HorizRelation implements Serializable {
     ///////////////////////
     // One to one mappings
     ///////////////////////
 
-    
     private static final long serialVersionUID = 1L;
     private HorizA obHorizA;
     private HorizB obHorizB;
@@ -365,8 +363,7 @@ public class HorizRelation
         return this.obHorizInterFlatD;
     }
 
-    public void setObHorizInterVerticalA
-        (HorizInterVerticalA obHorizInterVerticalA) {
+    public void setObHorizInterVerticalA(HorizInterVerticalA obHorizInterVerticalA) {
         this.obHorizInterVerticalA = obHorizInterVerticalA;
     }
 
@@ -374,8 +371,7 @@ public class HorizRelation
         return this.obHorizInterVerticalA;
     }
 
-    public void setObHorizInterVerticalB
-        (HorizInterVerticalB obHorizInterVerticalB) {
+    public void setObHorizInterVerticalB(HorizInterVerticalB obHorizInterVerticalB) {
         this.obHorizInterVerticalB = obHorizInterVerticalB;
     }
 
@@ -383,8 +379,7 @@ public class HorizRelation
         return this.obHorizInterVerticalB;
     }
 
-    public void setObHorizInterVerticalC
-        (HorizInterVerticalC obHorizInterVerticalC) {
+    public void setObHorizInterVerticalC(HorizInterVerticalC obHorizInterVerticalC) {
         this.obHorizInterVerticalC = obHorizInterVerticalC;
     }
 
@@ -392,8 +387,7 @@ public class HorizRelation
         return this.obHorizInterVerticalC;
     }
 
-    public void setObHorizInterVerticalD
-        (HorizInterVerticalD obHorizInterVerticalD) {
+    public void setObHorizInterVerticalD(HorizInterVerticalD obHorizInterVerticalD) {
         this.obHorizInterVerticalD = obHorizInterVerticalD;
     }
 
@@ -409,4 +403,3 @@ public class HorizRelation
         this.cHorizInterVerticalB = cHorizInterVerticalB;
     }
 }
-

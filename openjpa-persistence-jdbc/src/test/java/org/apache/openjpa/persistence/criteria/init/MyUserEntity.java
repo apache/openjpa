@@ -43,8 +43,7 @@ public class MyUserEntity {
     @OneToMany(mappedBy = "user", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     private List<AddressEntity> addresses = new ArrayList<>();
 
-    public MyUserEntity() {
-    }
+    public MyUserEntity() {}
 
     public MyUserEntity(String uname, Long i) {
         username = uname;

@@ -36,9 +36,11 @@ public class GrandChild implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-    @JoinColumns({ @JoinColumn(name = "KEY_1", referencedColumnName = "KEY_1"),
+    @JoinColumns({
+        @JoinColumn(name = "KEY_1", referencedColumnName = "KEY_1"),
         @JoinColumn(name = "KEY_2", referencedColumnName = "KEY_2"),
-        @JoinColumn(name = "KEY_3", referencedColumnName = "KEY_3") })
+        @JoinColumn(name = "KEY_3", referencedColumnName = "KEY_3")
+    })
     @ManyToOne
     private Child child;
 
@@ -64,18 +66,23 @@ public class GrandChild implements Serializable {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         GrandChild other = (GrandChild) obj;
         if (child == null) {
-            if (other.child != null)
+            if (other.child != null) {
                 return false;
-        } else if (!child.equals(other.child))
+            }
+        } else if (!child.equals(other.child)) {
             return false;
+        }
         return true;
     }
 
@@ -85,6 +92,5 @@ public class GrandChild implements Serializable {
 
     public void setGrandChildKey(Integer grandChildKey) {
         this.grandChildKey = grandChildKey;
-
     }
 }

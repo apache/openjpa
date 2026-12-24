@@ -16,7 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
- package org.apache.openjpa.persistence.blob;
+package org.apache.openjpa.persistence.blob;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,7 +32,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
- class TestBlobs extends SingleEMFTestCase {
+class TestBlobs extends SingleEMFTestCase {
 
     private int _populatedId = 1;
     private int _nullLobId = 2;
@@ -41,8 +41,8 @@ import org.junit.jupiter.api.Test;
 
     QueryBuilder qb = null;
 
-     @BeforeEach
-     public void setUp() {
+    @BeforeEach
+    public void setUp() {
         super.setUp(BlobEntity.class, RETAIN_DATA);
         cleanup();
         populate();
@@ -90,11 +90,11 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void notNullBlobQuery() {
+    @Test
+    void notNullBlobQuery() {
         EntityManager em = emf.createEntityManager();
         TypedQuery<Integer> q =
-            em.createQuery("SELECT e.id FROM BlobEntity e where e.blobField IS NOT NULL", Integer.class);
+                em.createQuery("SELECT e.id FROM BlobEntity e where e.blobField IS NOT NULL", Integer.class);
 
         List<Integer> ids = q.getResultList();
         assertTrue(ids.contains(_populatedId));
@@ -105,11 +105,11 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void nullBlobQuery() {
+    @Test
+    void nullBlobQuery() {
         EntityManager em = emf.createEntityManager();
         TypedQuery<Integer> q =
-            em.createQuery("SELECT e.id FROM BlobEntity e where e.blobField IS NULL", Integer.class);
+                em.createQuery("SELECT e.id FROM BlobEntity e where e.blobField IS NULL", Integer.class);
 
         List<Integer> ids = q.getResultList();
         assertFalse(ids.contains(_populatedId));
@@ -120,11 +120,11 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void notNullLobQuery() {
+    @Test
+    void notNullLobQuery() {
         EntityManager em = emf.createEntityManager();
         TypedQuery<Integer> q =
-            em.createQuery("SELECT e.id FROM BlobEntity e where e.lobField IS NOT NULL", Integer.class);
+                em.createQuery("SELECT e.id FROM BlobEntity e where e.lobField IS NOT NULL", Integer.class);
 
         List<Integer> ids = q.getResultList();
         assertTrue(ids.contains(_populatedId));
@@ -135,11 +135,10 @@ import org.junit.jupiter.api.Test;
         em.close();
     }
 
-     @Test
-     void nullLobQuery() {
+    @Test
+    void nullLobQuery() {
         EntityManager em = emf.createEntityManager();
-        TypedQuery<Integer> q =
-            em.createQuery("SELECT e.id FROM BlobEntity e where e.lobField IS NULL", Integer.class);
+        TypedQuery<Integer> q = em.createQuery("SELECT e.id FROM BlobEntity e where e.lobField IS NULL", Integer.class);
 
         List<Integer> ids = q.getResultList();
         assertFalse(ids.contains(_populatedId));

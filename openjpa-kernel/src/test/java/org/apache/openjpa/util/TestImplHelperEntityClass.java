@@ -34,8 +34,7 @@ import org.junit.jupiter.api.Test;
  */
 class TestImplHelperEntityClass {
 
-    public static class SimpleEntity {
-    }
+    public static class SimpleEntity {}
 
     @Test
     void nullReturnsNull() {
@@ -44,8 +43,7 @@ class TestImplHelperEntityClass {
 
     @Test
     void plainClassReturnsActualClass() {
-        assertEquals(SimpleEntity.class,
-            ImplHelper.getEntityClass(new SimpleEntity()));
+        assertEquals(SimpleEntity.class, ImplHelper.getEntityClass(new SimpleEntity()));
     }
 
     @Test
@@ -54,10 +52,12 @@ class TestImplHelperEntityClass {
         Class<?> sub = loader.definePCSubclass(SimpleEntity.class);
         Class<?> subSub = loader.definePCSubclass(sub);
 
-        assertEquals(SimpleEntity.class,
-            ImplHelper.getEntityClass(sub.getDeclaredConstructor().newInstance()));
-        assertEquals(SimpleEntity.class,
-            ImplHelper.getEntityClass(subSub.getDeclaredConstructor().newInstance()));
+        assertEquals(
+                SimpleEntity.class,
+                ImplHelper.getEntityClass(sub.getDeclaredConstructor().newInstance()));
+        assertEquals(
+                SimpleEntity.class,
+                ImplHelper.getEntityClass(subSub.getDeclaredConstructor().newInstance()));
     }
 
     /**
@@ -72,23 +72,19 @@ class TestImplHelperEntityClass {
 
         Class<?> definePCSubclass(Class<?> superclass) {
             String name = ClassUtil.getPackageName(PCEnhancer.class) + "."
-                + superclass.getName().replace('.', '$')
-                + PCEnhancer.PCSUBCLASS_SUFFIX;
-            byte[] bytes = generate(name.replace('.', '/'),
-                superclass.getName().replace('.', '/'));
+                    + superclass.getName().replace('.', '$')
+                    + PCEnhancer.PCSUBCLASS_SUFFIX;
+            byte[] bytes = generate(name.replace('.', '/'), superclass.getName().replace('.', '/'));
             return defineClass(name, bytes, 0, bytes.length);
         }
 
         private byte[] generate(String internalName, String superName) {
             ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
-            cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC, internalName, null,
-                superName, null);
-            MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>",
-                "()V", null, null);
+            cw.visit(Opcodes.V11, Opcodes.ACC_PUBLIC, internalName, null, superName, null);
+            MethodVisitor mv = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
             mv.visitCode();
             mv.visitVarInsn(Opcodes.ALOAD, 0);
-            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, superName, "<init>",
-                "()V", false);
+            mv.visitMethodInsn(Opcodes.INVOKESPECIAL, superName, "<init>", "()V", false);
             mv.visitInsn(Opcodes.RETURN);
             mv.visitMaxs(1, 1);
             mv.visitEnd();

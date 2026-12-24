@@ -44,10 +44,12 @@ public class TestPropertyCacheModeDisableSelective extends AbstractCacheModeTest
     private static List<String> sql = new ArrayList<>();
     private static JDBCListener listener;
 
-    private static Class<?>[] expectedInCache =
-        { CacheableEntity.class, XmlCacheableEntity.class, NegatedUncacheableEntity.class, UnspecifiedEntity.class, };
-    private static Class<?>[] expectedNotInCache =
-        { UncacheableEntity.class, XmlUncacheableEntity.class, };
+    private static Class<?>[] expectedInCache = {
+        CacheableEntity.class, XmlCacheableEntity.class, NegatedUncacheableEntity.class, UnspecifiedEntity.class,
+    };
+    private static Class<?>[] expectedNotInCache = {
+        UncacheableEntity.class, XmlUncacheableEntity.class,
+    };
 
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {

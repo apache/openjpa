@@ -28,37 +28,38 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="P_CUSTOMER")
+@Table(name = "P_CUSTOMER")
 public class Customer {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@OneToMany(mappedBy="customer")
-	private Collection<Order> orders;
+    @OneToMany(mappedBy = "customer")
+    private Collection<Order> orders;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Collection<Order> getOrders() {
-		return orders;
-	}
+    public Collection<Order> getOrders() {
+        return orders;
+    }
 
-	public void addOrder(Order order) {
-		if (orders == null)
-			orders = new ArrayList<>();
-		this.orders.add(order);
-		order.setCustomer(this);
-	}
+    public void addOrder(Order order) {
+        if (orders == null) {
+            orders = new ArrayList<>();
+        }
+        this.orders.add(order);
+        order.setCustomer(this);
+    }
 }

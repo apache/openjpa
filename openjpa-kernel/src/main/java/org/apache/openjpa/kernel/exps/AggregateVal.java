@@ -30,14 +30,11 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-abstract class AggregateVal
-    extends Val {
+abstract class AggregateVal extends Val {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AggregateVal.class);
+    private static final Localizer _loc = Localizer.forPackage(AggregateVal.class);
 
     private final Val _val;
 
@@ -59,26 +56,24 @@ abstract class AggregateVal
     }
 
     @Override
-    public void setImplicitType(Class type) {
-    }
+    public void setImplicitType(Class type) {}
 
     @Override
-    protected Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
-        if (candidate == null)
+    protected Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params) {
+        if (candidate == null) {
             candidate = Collections.EMPTY_LIST;
+        }
 
         // allow aggregates to be used in filter expressions so long as a
         // collection is passed in
-        if (candidate instanceof Collection)
-            return eval((Collection) candidate, orig, ctx, params).
-                iterator().next();
+        if (candidate instanceof Collection) {
+            return eval((Collection) candidate, orig, ctx, params).iterator().next();
+        }
         throw new UserException(_loc.get("agg-in-filter"));
     }
 
     @Override
-    protected Collection eval(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Collection eval(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         Collection args = _val.eval(candidates, orig, ctx, params);
         return Collections.singleton(operate(args, _val.getType()));
     }

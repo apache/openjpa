@@ -30,8 +30,7 @@ import org.apache.openjpa.jdbc.identifier.DBIdentifier.DBIdentifierType;
  *
  * @author Abe White
  */
-public class Schema
-    implements Comparable<Schema>, Serializable {
+public class Schema implements Comparable<Schema>, Serializable {
 
     private static final long serialVersionUID = 1L;
     private DBIdentifier _name = DBIdentifier.NULL;
@@ -46,8 +45,7 @@ public class Schema
     /**
      * Default constructor.
      */
-    public Schema() {
-    }
+    public Schema() {}
 
     /**
      * Constructor.
@@ -113,8 +111,9 @@ public class Schema
     }
 
     public void setIdentifier(DBIdentifier name) {
-        if (getSchemaGroup() != null)
+        if (getSchemaGroup() != null) {
             throw new IllegalStateException();
+        }
         _name = DBIdentifier.trimToNull(name);
     }
 
@@ -122,9 +121,11 @@ public class Schema
      * Return the schema's tables.
      */
     public Table[] getTables() {
-        if (_tables == null)
-            _tables = (_tableMap == null) ? new Table[0] : (Table[])
-                _tableMap.values().toArray(new Table[_tableMap.size()]);
+        if (_tables == null) {
+            _tables = (_tableMap == null)
+                    ? new Table[0]
+                    : (Table[]) _tableMap.values().toArray(new Table[_tableMap.size()]);
+        }
         return _tables;
     }
 
@@ -134,14 +135,16 @@ public class Schema
      */
     @Deprecated
     public Table getTable(String name) {
-        if (name == null || _tableMap == null)
+        if (name == null || _tableMap == null) {
             return null;
+        }
         return getTable(DBIdentifier.newIdentifier(name, DBIdentifierType.TABLE, true));
     }
 
     public Table getTable(DBIdentifier name) {
-        if (DBIdentifier.isNull(name) || _tableMap == null)
+        if (DBIdentifier.isNull(name) || _tableMap == null) {
             return null;
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         return _tableMap.get(sName);
     }
@@ -162,16 +165,17 @@ public class Schema
         if (group != null) {
             group.addName(name, true);
             tab = group.newTable(name, this);
-        } else
+        } else {
             tab = new Table(name, this);
-        if (_tableMap == null)
+        }
+        if (_tableMap == null) {
             _tableMap = new TreeMap<>();
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         _tableMap.put(sName, tab);
         _tables = null;
         return tab;
     }
-
 
     /**
      * Add a table with a shortened (i.e., validated) name to the schema
@@ -188,10 +192,12 @@ public class Schema
         if (group != null) {
             group.addName(validName, true);
             tab = group.newTable(validName, this);
-        } else
+        } else {
             tab = new Table(validName, this);
-        if (_tableMap == null)
+        }
+        if (_tableMap == null) {
             _tableMap = new TreeMap<>();
+        }
         DBIdentifier sName = DBIdentifier.toUpper(name);
         _tableMap.put(sName, tab);
         _tables = null;
@@ -204,19 +210,22 @@ public class Schema
      * @return true if the table was removed, false if not in the schema
      */
     public boolean removeTable(Table tab) {
-        if (tab == null || _tableMap == null)
+        if (tab == null || _tableMap == null) {
             return false;
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(tab.getIdentifier());
         Table cur = _tableMap.get(sName);
-        if (!cur.equals(tab))
+        if (!cur.equals(tab)) {
             return false;
+        }
 
         _tableMap.remove(sName);
         _tables = null;
         SchemaGroup group = getSchemaGroup();
-        if (group != null)
+        if (group != null) {
             group.removeName(tab.getIdentifier());
+        }
         tab.remove();
         return true;
     }
@@ -226,8 +235,9 @@ public class Schema
      * <strong>not</strong> import foreign keys, indexes, or unique constraints.
      */
     public Table importTable(Table table) {
-        if (table == null)
+        if (table == null) {
             return null;
+        }
 
         Table copy = addTable(table.getIdentifier());
         Column[] cols = table.getColumns();
@@ -244,9 +254,11 @@ public class Schema
      * Return the schema's sequences.
      */
     public Sequence[] getSequences() {
-        if (_seqs == null)
-            _seqs = (_seqMap == null) ? new Sequence[0] : (Sequence[])
-                _seqMap.values().toArray(new Sequence[_seqMap.size()]);
+        if (_seqs == null) {
+            _seqs = (_seqMap == null)
+                    ? new Sequence[0]
+                    : (Sequence[]) _seqMap.values().toArray(new Sequence[_seqMap.size()]);
+        }
         return _seqs;
     }
 
@@ -256,14 +268,16 @@ public class Schema
      */
     @Deprecated
     public Sequence getSequence(String name) {
-        if (name == null || _seqMap == null)
+        if (name == null || _seqMap == null) {
             return null;
+        }
         return getSequence(DBIdentifier.newIdentifier(name, DBIdentifierType.SEQUENCE, true));
     }
 
     public Sequence getSequence(DBIdentifier name) {
-        if (DBIdentifier.isNull(name) || _seqMap == null)
+        if (DBIdentifier.isNull(name) || _seqMap == null) {
             return null;
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(name);
         Sequence seq = _seqMap.get(sName);
@@ -285,10 +299,12 @@ public class Schema
         if (group != null) {
             group.addName(name, true);
             seq = group.newSequence(name, this);
-        } else
+        } else {
             seq = new Sequence(name, this);
-        if (_seqMap == null)
+        }
+        if (_seqMap == null) {
             _seqMap = new TreeMap<>();
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(name);
         _seqMap.put(sName, seq);
@@ -302,19 +318,22 @@ public class Schema
      * @return true if the sequence was removed, false if not in the schema
      */
     public boolean removeSequence(Sequence seq) {
-        if (seq == null || _seqMap == null)
+        if (seq == null || _seqMap == null) {
             return false;
+        }
 
         DBIdentifier sName = DBIdentifier.toUpper(seq.getIdentifier());
         Sequence cur = _seqMap.get(sName);
-        if (!cur.equals(seq))
+        if (!cur.equals(seq)) {
             return false;
+        }
 
         _seqMap.remove(sName);
         _seqs = null;
         SchemaGroup group = getSchemaGroup();
-        if (group != null)
+        if (group != null) {
             group.removeName(seq.getIdentifier());
+        }
         seq.remove();
         return true;
     }
@@ -323,8 +342,9 @@ public class Schema
      * Import a sequence from another schema.
      */
     public Sequence importSequence(Sequence seq) {
-        if (seq == null)
+        if (seq == null) {
             return null;
+        }
 
         Sequence copy = addSequence(seq.getIdentifier());
         copy.setInitialValue(seq.getInitialValue());
@@ -341,10 +361,12 @@ public class Schema
         if (DBIdentifier.isNull(name) && DBIdentifier.isNull(otherName)) {
             return 0;
         }
-        if (DBIdentifier.isNull(name))
+        if (DBIdentifier.isNull(name)) {
             return 1;
-        if (DBIdentifier.isNull(otherName))
+        }
+        if (DBIdentifier.isNull(otherName)) {
             return -1;
+        }
         return name.compareTo(otherName);
     }
 

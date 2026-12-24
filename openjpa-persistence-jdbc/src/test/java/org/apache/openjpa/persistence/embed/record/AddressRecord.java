@@ -24,5 +24,4 @@ import jakarta.persistence.Embeddable;
  * JPA 3.2: Java record used as an embeddable class.
  */
 @Embeddable
-public record AddressRecord(String street, String city, String zip) {
-}
+public record AddressRecord(String street, String city, String zip) {}

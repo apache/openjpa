@@ -33,62 +33,60 @@ import jakarta.persistence.Transient;
 @Entity
 public class Student implements Serializable {
 
-	@Transient
-	private static final long serialVersionUID = 1L;
+    @Transient
+    private static final long serialVersionUID = 1L;
 
-	@Id
-	@Column(length=50)
-	private String name;
+    @Id
+    @Column(length = 50)
+    private String name;
 
-	@ManyToMany(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	@JoinTable(name="STUD_COURSE",
-		            joinColumns=@JoinColumn(name="STUD_ID"),
-		            inverseJoinColumns=@JoinColumn(name="CRSE_ID"))
-	private List<Course> course;
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    @JoinTable(
+            name = "STUD_COURSE",
+            joinColumns = @JoinColumn(name = "STUD_ID"),
+            inverseJoinColumns = @JoinColumn(name = "CRSE_ID"))
+    private List<Course> course;
 
-	@ManyToMany(cascade={CascadeType.PERSIST, CascadeType.REMOVE})
-	@JoinTable(name="STUD_DEP",
-		            joinColumns=@JoinColumn(name="STUD_ID"),
-		            inverseJoinColumns=@JoinColumn(name="DEP_ID"))
-	private List<Department> department;
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
+    @JoinTable(
+            name = "STUD_DEP",
+            joinColumns = @JoinColumn(name = "STUD_ID"),
+            inverseJoinColumns = @JoinColumn(name = "DEP_ID"))
+    private List<Department> department;
 
-	public Student(){}
+    public Student() {}
 
-	public Student(String name)
-	{
-		this.name = name;
-	}
+    public Student(String name) {
+        this.name = name;
+    }
 
-	public Student(String name, List<Course> clist, List<Department> dlist)
-	{
-		this.name = name;
-		this.course = clist;
-		this.department = dlist;
-	}
+    public Student(String name, List<Course> clist, List<Department> dlist) {
+        this.name = name;
+        this.course = clist;
+        this.department = dlist;
+    }
 
-	public List<Course> getCourse() {
-		return course;
-	}
+    public List<Course> getCourse() {
+        return course;
+    }
 
-	public void setCourse(List<Course> course) {
-		this.course = course;
-	}
+    public void setCourse(List<Course> course) {
+        this.course = course;
+    }
 
-	public List<Department> getDepartment() {
-		return department;
-	}
+    public List<Department> getDepartment() {
+        return department;
+    }
 
-	public void setDepartment(List<Department> department) {
-		this.department = department;
-	}
+    public void setDepartment(List<Department> department) {
+        this.department = department;
+    }
 
-	public String getName()
-	{
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name)
-	{
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

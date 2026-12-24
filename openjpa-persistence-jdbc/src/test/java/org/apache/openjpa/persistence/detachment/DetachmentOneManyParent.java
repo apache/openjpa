@@ -39,11 +39,9 @@ public class DetachmentOneManyParent {
 
     private String name;
 
-    @OneToMany(mappedBy="parent", cascade=CascadeType.ALL,
-        fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @OrderBy("name ASC")
-    private List<DetachmentOneManyChild> children =
-        new ArrayList<>();
+    private List<DetachmentOneManyChild> children = new ArrayList<>();
 
     @Version
     private Integer optLock;

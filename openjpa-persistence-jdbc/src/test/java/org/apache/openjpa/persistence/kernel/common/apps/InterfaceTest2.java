@@ -23,8 +23,7 @@ package org.apache.openjpa.persistence.kernel.common.apps;
  *
  * @author Abe White
  */
-public interface InterfaceTest2
-    extends InterfaceTest {
+public interface InterfaceTest2 extends InterfaceTest {
 
     int getIntField();
 

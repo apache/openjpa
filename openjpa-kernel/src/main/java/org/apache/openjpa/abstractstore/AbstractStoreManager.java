@@ -116,8 +116,7 @@ import org.apache.openjpa.util.ImplHelper;
  *
  * @since 0.3.1
  */
-public abstract class AbstractStoreManager
-    implements StoreManager {
+public abstract class AbstractStoreManager implements StoreManager {
 
     protected StoreContext ctx;
 
@@ -138,8 +137,7 @@ public abstract class AbstractStoreManager
     /**
      * No-op implementation. Ready this store manager for persistent operations.
      */
-    protected void open() {
-    }
+    protected void open() {}
 
     /**
      * No-op implementation. Override this method to provide optimistic
@@ -147,8 +145,7 @@ public abstract class AbstractStoreManager
      * the beginning of an optimistic transaction.
      */
     @Override
-    public void beginOptimistic() {
-    }
+    public void beginOptimistic() {}
 
     /**
      * No-op implementation. Override this method to provide optimistic
@@ -156,8 +153,7 @@ public abstract class AbstractStoreManager
      * a rollback of an optimistic transaction before {@link #begin} is invoked.
      */
     @Override
-    public void rollbackOptimistic() {
-    }
+    public void rollbackOptimistic() {}
 
     /**
      * OpenJPA assumes that after this method is invoked, all data
@@ -168,8 +164,7 @@ public abstract class AbstractStoreManager
      * override this method.
      */
     @Override
-    public void begin() {
-    }
+    public void begin() {}
 
     /**
      * This is a no-op implementation. If your data store does not
@@ -178,8 +173,7 @@ public abstract class AbstractStoreManager
      * notify the data store that the current transaction should be committed.
      */
     @Override
-    public void commit() {
-    }
+    public void commit() {}
 
     /**
      * This is a no-op implementation. If your data store does not
@@ -188,8 +182,7 @@ public abstract class AbstractStoreManager
      * notify the data store that the current transaction should be rolled back.
      */
     @Override
-    public void rollback() {
-    }
+    public void rollback() {}
 
     /**
      * Since this store manager does not provide optimistic locking
@@ -219,8 +212,7 @@ public abstract class AbstractStoreManager
      * data into the object.
      */
     @Override
-    public abstract boolean initialize(OpenJPAStateManager sm, PCState state,
-        FetchConfiguration fetch, Object edata);
+    public abstract boolean initialize(OpenJPAStateManager sm, PCState state, FetchConfiguration fetch, Object edata);
 
     /**
      * This method is invoked when OpenJPA needs to load additional data
@@ -232,8 +224,8 @@ public abstract class AbstractStoreManager
      * data into the object.
      */
     @Override
-    public abstract boolean load(OpenJPAStateManager sm, BitSet fields,
-        FetchConfiguration fetch, int lockLevel, Object edata);
+    public abstract boolean load(
+            OpenJPAStateManager sm, BitSet fields, FetchConfiguration fetch, int lockLevel, Object edata);
 
     /**
      * This implementation just delegates to the proper singular
@@ -243,8 +235,8 @@ public abstract class AbstractStoreManager
      * advantageous.
      */
     @Override
-    public Collection<Object> loadAll(Collection<OpenJPAStateManager> sms, PCState state, int load,
-        FetchConfiguration fetch, Object edata) {
+    public Collection<Object> loadAll(
+            Collection<OpenJPAStateManager> sms, PCState state, int load, FetchConfiguration fetch, Object edata) {
         return ImplHelper.loadAll(sms, this, state, load, fetch, edata);
     }
 
@@ -264,41 +256,43 @@ public abstract class AbstractStoreManager
         Collection<OpenJPAStateManager> pDeleted = new LinkedList<>();
 
         for (OpenJPAStateManager sm : sms) {
-            if (sm.getPCState() == PCState.PNEW && !sm.isFlushed())
+            if (sm.getPCState() == PCState.PNEW && !sm.isFlushed()) {
                 pNew.add(sm);
-            else if (sm.getPCState() == PCState.PNEW && sm.isFlushed())
+            } else if (sm.getPCState() == PCState.PNEW && sm.isFlushed()) {
                 pNewUpdated.add(sm);
-            else if (sm.getPCState() == PCState.PNEWFLUSHEDDELETED)
+            } else if (sm.getPCState() == PCState.PNEWFLUSHEDDELETED) {
                 pNewFlushedDeleted.add(sm);
-            else if (sm.getPCState() == PCState.PDIRTY)
+            } else if (sm.getPCState() == PCState.PDIRTY) {
                 pDirty.add(sm);
-            else if (sm.getPCState() == PCState.PDELETED)
+            } else if (sm.getPCState() == PCState.PDELETED) {
                 pDeleted.add(sm);
+            }
         }
 
         // no dirty instances to flush?
-        if (pNew.isEmpty() && pNewUpdated.isEmpty()
-            && pNewFlushedDeleted.isEmpty() && pDirty.isEmpty()
-            && pDeleted.isEmpty())
+        if (pNew.isEmpty()
+                && pNewUpdated.isEmpty()
+                && pNewFlushedDeleted.isEmpty()
+                && pDirty.isEmpty()
+                && pDeleted.isEmpty()) {
             return Collections.EMPTY_LIST;
+        }
 
         return flush(pNew, pNewUpdated, pNewFlushedDeleted, pDirty, pDeleted);
     }
 
     @Override
-    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState,
-        PCState toState) {
-    }
+    public void beforeStateChange(OpenJPAStateManager sm, PCState fromState, PCState toState) {}
 
     @Override
     public boolean assignObjectId(OpenJPAStateManager sm, boolean preFlush) {
         ClassMetaData meta = sm.getMetaData();
-        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION)
+        if (meta.getIdentityType() == ClassMetaData.ID_APPLICATION) {
             return ApplicationIds.assign(sm, this, preFlush);
+        }
 
         // datastore identity
-        Object val = ImplHelper.generateIdentityValue(ctx, meta,
-            JavaTypes.LONG);
+        Object val = ImplHelper.generateIdentityValue(ctx, meta, JavaTypes.LONG);
         return assignDataStoreId(sm, val);
     }
 
@@ -308,29 +302,32 @@ public abstract class AbstractStoreManager
      */
     protected boolean assignDataStoreId(OpenJPAStateManager sm, Object val) {
         ClassMetaData meta = sm.getMetaData();
-        if (val == null && meta.getIdentityStrategy() != ValueStrategies.NATIVE)
+        if (val == null && meta.getIdentityStrategy() != ValueStrategies.NATIVE) {
             return false;
-        if (val == null)
+        }
+        if (val == null) {
             val = getDataStoreIdSequence(meta).next(ctx, meta);
+        }
         sm.setObjectId(newDataStoreId(val, meta));
         return true;
     }
 
     @Override
-    public boolean assignField(OpenJPAStateManager sm, int field,
-        boolean preFlush) {
+    public boolean assignField(OpenJPAStateManager sm, int field, boolean preFlush) {
         FieldMetaData fmd = sm.getMetaData().getField(field);
         Object val = ImplHelper.generateFieldValue(ctx, fmd);
-        if (val == null)
+        if (val == null) {
             return false;
+        }
         sm.store(field, val);
         return true;
     }
 
     @Override
     public Class<?> getManagedType(Object oid) {
-        if (oid instanceof Id)
+        if (oid instanceof Id) {
             return ((Id) oid).getType();
+        }
         return null;
     }
 
@@ -342,15 +339,15 @@ public abstract class AbstractStoreManager
     @Override
     public Object copyDataStoreId(Object oid, ClassMetaData meta) {
         Id id = (Id) oid;
-        return new Id(meta.getDescribedType(), id.getId(),
-            id.hasSubclasses());
+        return new Id(meta.getDescribedType(), id.getId(), id.hasSubclasses());
     }
 
     @Override
     public Object newDataStoreId(Object val, ClassMetaData meta) {
         // we use base types for all oids
-        while (meta.getPCSuperclass() != null)
+        while (meta.getPCSuperclass() != null) {
             meta = meta.getPCSuperclassMetaData();
+        }
         return Id.newInstance(meta.getDescribedType(), val);
     }
 
@@ -358,15 +355,13 @@ public abstract class AbstractStoreManager
      * Override to retain a dedicated connection.
      */
     @Override
-    public void retainConnection() {
-    }
+    public void retainConnection() {}
 
     /**
      * Override to release previously-retained connection.
      */
     @Override
-    public void releaseConnection() {
-    }
+    public void releaseConnection() {}
 
     /**
      * Returns <code>null</code>. If your data store can provide a
@@ -397,8 +392,7 @@ public abstract class AbstractStoreManager
      * store in order to fetch the data to be loaded.
      */
     @Override
-    public abstract ResultObjectProvider executeExtent(ClassMetaData meta,
-        boolean subs, FetchConfiguration fetch);
+    public abstract ResultObjectProvider executeExtent(ClassMetaData meta, boolean subs, FetchConfiguration fetch);
 
     @Override
     public StoreQuery newQuery(String language) {
@@ -420,14 +414,17 @@ public abstract class AbstractStoreManager
      */
     @Override
     public int compareVersion(OpenJPAStateManager state, Object v1, Object v2) {
-        if (v1 == null || v2 == null)
+        if (v1 == null || v2 == null) {
             return VERSION_DIFFERENT;
+        }
 
         int compare = ((Comparable) v1).compareTo((Comparable) v2);
-        if (compare < 0)
+        if (compare < 0) {
             return VERSION_EARLIER;
-        if (compare == 0)
+        }
+        if (compare == 0) {
             return VERSION_SAME;
+        }
         return VERSION_LATER;
     }
 
@@ -463,8 +460,7 @@ public abstract class AbstractStoreManager
     }
 
     @Override
-    public void close() {
-    }
+    public void close() {}
 
     /**
      * Responsible for writing modifications happened back to the data
@@ -498,9 +494,12 @@ public abstract class AbstractStoreManager
      * may have been in a previous flush invocation's persistentDirty list.
      * @return a collection of exceptions encountered during flushing.
      */
-    protected abstract Collection<Exception> flush(Collection<OpenJPAStateManager> pNew,
-        Collection<OpenJPAStateManager> pNewUpdated, Collection<OpenJPAStateManager> pNewFlushedDeleted,
-        Collection<OpenJPAStateManager> pDirty, Collection<OpenJPAStateManager> pDeleted);
+    protected abstract Collection<Exception> flush(
+            Collection<OpenJPAStateManager> pNew,
+            Collection<OpenJPAStateManager> pNewUpdated,
+            Collection<OpenJPAStateManager> pNewFlushedDeleted,
+            Collection<OpenJPAStateManager> pDirty,
+            Collection<OpenJPAStateManager> pDeleted);
 
     /**
      * Return a new configuration instance for this runtime. Configuration
@@ -539,8 +538,7 @@ public abstract class AbstractStoreManager
      * Returns a string name to identify the platform of this
      * store manager. Returns the class name of this store manager by default.
      */
-    protected String getPlatform ()
-	{
-		return getClass ().getName ();
-	}
+    protected String getPlatform() {
+        return getClass().getName();
+    }
 }

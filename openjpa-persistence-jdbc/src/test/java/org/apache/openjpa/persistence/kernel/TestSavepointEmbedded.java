@@ -68,8 +68,7 @@ public class TestSavepointEmbedded extends BaseKernelTest {
     }
 
     @Test
-    void clearNew()
-        throws Exception {
+    void clearNew() throws Exception {
         doClearNewTest(true, 0, 0);
         doClearNewTest(true, 2, 0);
         doClearNewTest(true, 0, 2);
@@ -80,8 +79,7 @@ public class TestSavepointEmbedded extends BaseKernelTest {
         doClearNewTest(false, 2, 2);
     }
 
-    public void doClearNewTest(boolean newPC, int before, int after)
-        throws Exception {
+    public void doClearNewTest(boolean newPC, int before, int after) throws Exception {
         deleteAll(EmbeddedOwnerPC.class);
         OpenJPAEntityManager pm = getPM();
         startTx(pm);
@@ -113,10 +111,11 @@ public class TestSavepointEmbedded extends BaseKernelTest {
         }
 
         pm.rollbackToSavepoint("test");
-        if (newPC)
+        if (newPC) {
             assertNull(pc.getEmbedded());
-        else
+        } else {
             assertEquals(0, pc.getEmbedded().getIntField());
+        }
         assertEquals("test", pc.getStringField());
         endTx(pm);
         endEm(pm);
@@ -178,18 +177,18 @@ public class TestSavepointEmbedded extends BaseKernelTest {
     }
 
     @Test
-    void embeddedChange()
-        throws Exception {
+    void embeddedChange() throws Exception {
         try {
             doEmbeddedChangeTest(true, 0, 0);
             doEmbeddedChangeTest(true, 2, 0);
             doEmbeddedChangeTest(true, 0, 2);
             doEmbeddedChangeTest(true, 2, 2);
         } catch (Throwable t) {
-            if (expectNewEmbeddedFailure())
+            if (expectNewEmbeddedFailure()) {
                 bug(1141, t, "changes to new embedded not detected");
-            else
+            } else {
                 throw (Exception) t;
+            }
         }
         doEmbeddedChangeTest(false, 0, 0);
         doEmbeddedChangeTest(false, 2, 0);
@@ -237,18 +236,18 @@ public class TestSavepointEmbedded extends BaseKernelTest {
     }
 
     @Test
-    void embeddedChange2()
-        throws Exception {
+    void embeddedChange2() throws Exception {
         try {
             doEmbeddedChangeTest2(true, 0, 0);
             doEmbeddedChangeTest2(true, 2, 0);
             doEmbeddedChangeTest2(true, 0, 2);
             doEmbeddedChangeTest2(true, 2, 2);
         } catch (Throwable t) {
-            if (expectNewEmbeddedFailure())
+            if (expectNewEmbeddedFailure()) {
                 bug(1141, t, "changes to new embedded not detected");
-            else
+            } else {
                 throw (Exception) t;
+            }
         }
         doEmbeddedChangeTest2(false, 0, 0);
         doEmbeddedChangeTest2(false, 2, 0);
@@ -292,10 +291,11 @@ public class TestSavepointEmbedded extends BaseKernelTest {
 
         pm.rollbackToSavepoint("test");
         assertNotNull(pc.getEmbedded());
-        if (before == 0)
+        if (before == 0) {
             assertEquals(1000, pc.getEmbedded().getIntField1());
-        else
+        } else {
             assertEquals(before - 1, pc.getEmbedded().getIntField1());
+        }
         endTx(pm);
         endEm(pm);
     }

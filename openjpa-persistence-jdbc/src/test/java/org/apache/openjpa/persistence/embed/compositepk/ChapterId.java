@@ -28,8 +28,7 @@ public class ChapterId implements Serializable {
 
     private Integer position;
 
-    public ChapterId() {
-    }
+    public ChapterId() {}
 
     public ChapterId(SubjectKey owner, Integer position) {
         this.owner = owner;

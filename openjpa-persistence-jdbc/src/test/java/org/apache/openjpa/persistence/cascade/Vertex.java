@@ -32,12 +32,11 @@ import jakarta.persistence.NamedQueries;
 import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 
-
 @Entity
 @NamedQueries({
-        @NamedQuery(name = "Vertex.findByName",
-                    query = "SELECT n FROM Vertex n where n.type.name=?1"),
-        @NamedQuery(name = "Vertex.findAll", query = "SELECT n FROM Vertex n") })
+    @NamedQuery(name = "Vertex.findByName", query = "SELECT n FROM Vertex n where n.type.name=?1"),
+    @NamedQuery(name = "Vertex.findAll", query = "SELECT n FROM Vertex n")
+})
 public class Vertex {
 
     @Id
@@ -59,20 +58,20 @@ public class Vertex {
         this.outgoing = new ArrayList<>();
     }
 
-    public Vertex( VertexType type ) {
+    public Vertex(VertexType type) {
         this();
         this.type = type;
-        type.instances.add( this );
+        type.instances.add(this);
     }
 
-    public Edge newEdge( Vertex target ) {
-        Edge t = new Edge( this );
-        outgoing.add( t );
-        t.setTarget( target );
+    public Edge newEdge(Vertex target) {
+        Edge t = new Edge(this);
+        outgoing.add(t);
+        t.setTarget(target);
         return t;
     }
 
-	public long getOid() {
-		return oid;
-	}
+    public long getOid() {
+        return oid;
+    }
 }

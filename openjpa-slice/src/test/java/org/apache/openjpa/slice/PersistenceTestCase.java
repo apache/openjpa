@@ -18,8 +18,6 @@
  */
 package org.apache.openjpa.slice;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,7 +33,6 @@ import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 
 /**
@@ -78,8 +75,7 @@ public abstract class PersistenceTestCase {
      * @param props list of persistent types used in testing and/or
      * configuration values in the form key,value,key,value...
      */
-    protected OpenJPAEntityManagerFactorySPI createNamedEMF(String pu,
-        Object... props) {
+    protected OpenJPAEntityManagerFactorySPI createNamedEMF(String pu, Object... props) {
         Map map = new HashMap(System.getProperties());
         List<Class> types = new ArrayList<>();
         boolean prop = false;
@@ -88,38 +84,39 @@ public abstract class PersistenceTestCase {
                 map.put(props[i - 1], props[i]);
                 prop = false;
             } else if (props[i] == CLEAR_TABLES) {
-                map.put("openjpa.jdbc.SynchronizeMappings",
-                    "buildSchema(ForeignKeys=true,"
-                    + "SchemaAction='add,deleteTableContents')");
-            } else if (props[i] instanceof Class)
+                map.put(
+                        "openjpa.jdbc.SynchronizeMappings",
+                        "buildSchema(ForeignKeys=true," + "SchemaAction='add,deleteTableContents')");
+            } else if (props[i] instanceof Class) {
                 types.add((Class) props[i]);
-            else if (props[i] != null)
+            } else if (props[i] != null) {
                 prop = true;
+            }
         }
 
         if (!types.isEmpty()) {
             StringBuilder buf = new StringBuilder();
             for (Class c : types) {
-                if (buf.length() > 0)
+                if (buf.length() > 0) {
                     buf.append(";");
+                }
                 buf.append(c.getName());
             }
-            map.put("openjpa.MetaDataFactory",
-                "jpa(Types=" + buf.toString() + ")");
+            map.put("openjpa.MetaDataFactory", "jpa(Types=" + buf.toString() + ")");
         }
         if (!map.containsKey("openjpa.ConnectionFactoryProperties")) {
             map.put("openjpa.ConnectionFactoryProperties", "PrintParameters=true");
         }
-        return (OpenJPAEntityManagerFactorySPI) Persistence.
-            createEntityManagerFactory(pu, map);
+        return (OpenJPAEntityManagerFactorySPI) Persistence.createEntityManagerFactory(pu, map);
     }
 
     /**
      * Safely close the given factory.
      */
     protected boolean closeEMF(EntityManagerFactory emf) {
-        if (emf == null || !emf.isOpen())
+        if (emf == null || !emf.isOpen()) {
             return false;
+        }
 
         closeAllOpenEMs(emf);
         emf.close();
@@ -131,15 +128,16 @@ public abstract class PersistenceTestCase {
      * transactions.
      */
     protected void closeAllOpenEMs(EntityManagerFactory emf) {
-        if (emf == null || !emf.isOpen())
+        if (emf == null || !emf.isOpen()) {
             return;
+        }
 
-        for (Broker b : ((AbstractBrokerFactory) JPAFacadeHelper
-                .toBrokerFactory(emf)).getOpenBrokers()) {
+        for (Broker b : ((AbstractBrokerFactory) JPAFacadeHelper.toBrokerFactory(emf)).getOpenBrokers()) {
             if (b != null && !b.isClosed()) {
                 EntityManager em = JPAFacadeHelper.toEntityManager(b);
-                if (em.getTransaction().isActive())
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
+                }
                 em.close();
             }
         }
@@ -150,14 +148,16 @@ public abstract class PersistenceTestCase {
      * but do not close any open entity managers.
      */
     protected void clear(EntityManagerFactory emf, Class... types) {
-        if (emf == null || types.length == 0)
+        if (emf == null || types.length == 0) {
             return;
+        }
 
         List<ClassMetaData> metas = new ArrayList<>(types.length);
         for (Class c : types) {
             ClassMetaData meta = JPAFacadeHelper.getMetaData(emf, c);
-            if (meta != null)
+            if (meta != null) {
                 metas.add(meta);
+            }
         }
         clear(emf, false, metas.toArray(new ClassMetaData[metas.size()]));
     }
@@ -168,35 +168,44 @@ public abstract class PersistenceTestCase {
      * managers (and rolling back any open transactions).
      */
     protected void clear(EntityManagerFactory emf) {
-        if (emf == null)
+        if (emf == null) {
             return;
-        clear(emf, true, ((OpenJPAEntityManagerFactorySPI) emf).
-            getConfiguration().getMetaDataRepositoryInstance().getMetaDatas());
+        }
+        clear(
+                emf,
+                true,
+                ((OpenJPAEntityManagerFactorySPI) emf)
+                        .getConfiguration()
+                        .getMetaDataRepositoryInstance()
+                        .getMetaDatas());
     }
 
     /**
      * Delete all instances of the given types using bulk delete queries.
      * @param closeEMs TODO
      */
-    private void clear(EntityManagerFactory emf, boolean closeEMs,
-            ClassMetaData... types) {
-        if (emf == null || types.length == 0)
+    private void clear(EntityManagerFactory emf, boolean closeEMs, ClassMetaData... types) {
+        if (emf == null || types.length == 0) {
             return;
+        }
 
         // prevent deadlock by closing the open entity managers
         // and rolling back any open transactions
         // before issuing delete statements on a new entity manager.
-        if (closeEMs)
+        if (closeEMs) {
             closeAllOpenEMs(emf);
+        }
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         for (ClassMetaData meta : types) {
-            if (!meta.isMapped() || meta.isEmbeddedOnly()
-                || Modifier.isAbstract(meta.getDescribedType().getModifiers()))
+            if (!meta.isMapped()
+                    || meta.isEmbeddedOnly()
+                    || Modifier.isAbstract(meta.getDescribedType().getModifiers())) {
                 continue;
-//            em.createQuery("DELETE FROM " + meta.getTypeAlias() + " o").
-//                executeUpdate();
+            }
+            //            em.createQuery("DELETE FROM " + meta.getTypeAlias() + " o").
+            //                executeUpdate();
         }
         em.getTransaction().commit();
         em.close();

@@ -30,10 +30,8 @@ import org.apache.openjpa.kernel.exps.ExpressionVisitor;
  *
  * @author Abe White
  */
-class InSubQExpression
-    implements Exp {
+class InSubQExpression implements Exp {
 
-    
     private static final long serialVersionUID = 1L;
     private final Val _val;
     private final SubQ _sub;
@@ -56,14 +54,12 @@ class InSubQExpression
     /**
      * Expression state.
      */
-    private static class InSubQExpState
-        extends ExpState {
+    private static class InSubQExpState extends ExpState {
 
         public final ExpState subqState;
         public final ExpState valueState;
 
-        public InSubQExpState(Joins joins, ExpState subqState,
-            ExpState valueState) {
+        public InSubQExpState(Joins joins, ExpState subqState, ExpState valueState) {
             super(joins);
             this.subqState = subqState;
             this.valueState = valueState;
@@ -71,8 +67,7 @@ class InSubQExpression
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf) {
         InSubQExpState istate = (InSubQExpState) state;
         _sub.calculateValue(sel, ctx, istate.subqState, null, null);
         _val.calculateValue(sel, ctx, istate.valueState, null, null);
@@ -82,8 +77,7 @@ class InSubQExpression
     }
 
     @Override
-    public void selectColumns(Select sel, ExpContext ctx, ExpState state,
-        boolean pks) {
+    public void selectColumns(Select sel, ExpContext ctx, ExpState state, boolean pks) {
         InSubQExpState istate = (InSubQExpState) state;
         _sub.selectColumns(sel, ctx, istate.subqState, pks);
         _val.selectColumns(sel, ctx, istate.valueState, true);

@@ -28,14 +28,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import org.apache.openjpa.lib.jdbc.DelegatingPreparedStatement;
-
 import org.junit.jupiter.api.Test;
 
 /**
  * Test for the {@link org.apache.openjpa.jdbc.sql.BooleanRepresentation} factory and default impls
  */
 class TestBooleanRepresentation {
-
 
     @Test
     void booleanRepresentation() throws Exception {
@@ -55,12 +53,14 @@ class TestBooleanRepresentation {
 
         checkBooleanRepresentation(
                 "org.apache.openjpa.jdbc.sql.TestBooleanRepresentation$DummyTestBooleanRepresentation",
-                String.class, "somehowtrue", "somehowfalse");
+                String.class,
+                "somehowtrue",
+                "somehowfalse");
     }
 
-    private <T> void checkBooleanRepresentation(String representationKey, final Class<T> expectedType,
-                                                final T yesRepresentation, final T noRepresentation)
-        throws Exception {
+    private <T> void checkBooleanRepresentation(
+            String representationKey, final Class<T> expectedType, final T yesRepresentation, final T noRepresentation)
+            throws Exception {
         ClassLoader cl = TestBooleanRepresentation.class.getClassLoader();
         BooleanRepresentation booleanRepresentation = BooleanRepresentationFactory.valueOf(representationKey, cl);
         assertNotNull(booleanRepresentation);
@@ -73,32 +73,29 @@ class TestBooleanRepresentation {
         booleanRepresentation.setBoolean(dummyPreparedStatement, 1, false);
         assertEquals(noRepresentation, dummyPreparedStatement.getBooleanRepresentationValue());
 
-
         // and also test getBoolean!
-        ResultSet yesRs = (ResultSet) Proxy.newProxyInstance(cl, new Class[]{ResultSet.class},
-                new InvocationHandler() {
-            @Override
-            public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-                if (String.class.equals(expectedType) && !"getString".equals(method.getName()) ||
-                    Boolean.class.equals(expectedType) && !"getBoolean".equals(method.getName()) ||
-                    Integer.class.equals(expectedType) && !"getInt".equals(method.getName())) {
-                    fail("wrong ResultSet method " + method.getName()
-                                + "for expectedType " + expectedType.getName());
-                }
-                return yesRepresentation;
-            }
-        });
+        ResultSet yesRs =
+                (ResultSet) Proxy.newProxyInstance(cl, new Class[] {ResultSet.class}, new InvocationHandler() {
+                    @Override
+                    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+                        if (String.class.equals(expectedType) && !"getString".equals(method.getName())
+                                || Boolean.class.equals(expectedType) && !"getBoolean".equals(method.getName())
+                                || Integer.class.equals(expectedType) && !"getInt".equals(method.getName())) {
+                            fail("wrong ResultSet method " + method.getName() + "for expectedType "
+                                    + expectedType.getName());
+                        }
+                        return yesRepresentation;
+                    }
+                });
         assertTrue(booleanRepresentation.getBoolean(yesRs, 1));
 
-        ResultSet noRs = (ResultSet) Proxy.newProxyInstance(cl, new Class[]{ResultSet.class},
-                new InvocationHandler() {
+        ResultSet noRs = (ResultSet) Proxy.newProxyInstance(cl, new Class[] {ResultSet.class}, new InvocationHandler() {
             @Override
             public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-                if (String.class.equals(expectedType) && !"getString".equals(method.getName()) ||
-                    Boolean.class.equals(expectedType) && !"getBoolean".equals(method.getName()) ||
-                    Integer.class.equals(expectedType) && !"getInt".equals(method.getName())) {
-                    fail("wrong ResultSet method " + method.getName()
-                                + "for expectedType " + expectedType.getName());
+                if (String.class.equals(expectedType) && !"getString".equals(method.getName())
+                        || Boolean.class.equals(expectedType) && !"getBoolean".equals(method.getName())
+                        || Integer.class.equals(expectedType) && !"getInt".equals(method.getName())) {
+                    fail("wrong ResultSet method " + method.getName() + "for expectedType " + expectedType.getName());
                 }
                 return noRepresentation;
             }
@@ -106,14 +103,12 @@ class TestBooleanRepresentation {
         assertFalse(booleanRepresentation.getBoolean(noRs, 1));
     }
 
-
     /**
      * A small trick to 'intercept' the PreparedStatement call inside the BooleanRepresentation
      */
     public static class DummyPreparedStatement<T> extends DelegatingPreparedStatement {
         private final Class<T> expectedType;
         private Object booleanRepresentationValue;
-
 
         public DummyPreparedStatement(Class<T> expectedType) {
             super(null, null);

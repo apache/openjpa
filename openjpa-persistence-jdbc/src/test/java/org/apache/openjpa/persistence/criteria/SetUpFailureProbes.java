@@ -42,8 +42,7 @@ import org.junit.jupiter.api.Test;
  */
 public final class SetUpFailureProbes {
 
-    private SetUpFailureProbes() {
-    }
+    private SetUpFailureProbes() {}
 
     /**
      * A test whose {@code setUp()} starts a transaction and writes in it - which makes the
@@ -104,18 +103,18 @@ public final class SetUpFailureProbes {
             super.setUp();
             factory = getEntityManagerFactory();
             final EntityManager delegate = getEntityManager();
-            setEntityManager((EntityManager) Proxy.newProxyInstance(getClass().getClassLoader(),
-                new Class<?>[]{EntityManager.class}, (proxy, method, args) -> {
-                    if ("close".equals(method.getName())) {
-                        delegate.close();
-                        throw new IllegalStateException("deliberate failure closing the EntityManager");
-                    }
-                    try {
-                        return method.invoke(delegate, args);
-                    } catch (InvocationTargetException e) {
-                        throw e.getCause();
-                    }
-                }));
+            setEntityManager((EntityManager) Proxy.newProxyInstance(
+                    getClass().getClassLoader(), new Class<?>[] {EntityManager.class}, (proxy, method, args) -> {
+                        if ("close".equals(method.getName())) {
+                            delegate.close();
+                            throw new IllegalStateException("deliberate failure closing the EntityManager");
+                        }
+                        try {
+                            return method.invoke(delegate, args);
+                        } catch (InvocationTargetException e) {
+                            throw e.getCause();
+                        }
+                    }));
         }
 
         @Test

@@ -26,6 +26,7 @@ public interface UnenhancedType {
     int getId();
 
     void setStringField(String s);
+
     String getStringField();
 
     String getLazyField();

@@ -27,51 +27,58 @@ import jakarta.persistence.Enumerated;
 
 @Embeddable
 public class BeneContactId implements Serializable {
-	private static final long serialVersionUID = -837443719842439462L;
-	ContactType type;
+    private static final long serialVersionUID = -837443719842439462L;
+    ContactType type;
 
     String beneficiaryPK;
 
-	@Override
+    @Override
     public boolean equals(Object obj) {
-		if(this == obj) return true;
-		if((obj != null) && (obj instanceof BeneContactId)) {
-			BeneContactId other = (BeneContactId) obj;
-			if(this.type.equals(other.type) && this.beneficiaryPK.equals(other.beneficiaryPK))
-				return true;
-		}
-		return false;
-	}
+        if (this == obj) {
+            return true;
+        }
+        if ((obj != null) && (obj instanceof BeneContactId)) {
+            BeneContactId other = (BeneContactId) obj;
+            if (this.type.equals(other.type) && this.beneficiaryPK.equals(other.beneficiaryPK)) {
+                return true;
+            }
+        }
+        return false;
+    }
 
-	@Override
+    @Override
     public int hashCode() {
-		String hash = beneficiaryPK + type.ordinal();
-		return hash.hashCode();
-	}
+        String hash = beneficiaryPK + type.ordinal();
+        return hash.hashCode();
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return type.toString() + "-" + beneficiaryPK;
-	}
+        return type.toString() + "-" + beneficiaryPK;
+    }
 
-    @Column(name="ID")
-	public String getBeneficiaryKey() {
-		return beneficiaryPK;
-	}
+    @Column(name = "ID")
+    public String getBeneficiaryKey() {
+        return beneficiaryPK;
+    }
 
-	public void setBeneficiaryKey(String id) {
-		beneficiaryPK = id;
-	}
+    public void setBeneficiaryKey(String id) {
+        beneficiaryPK = id;
+    }
 
     @Enumerated(EnumType.STRING)
-    @Column(name="TYPE")
-	public ContactType getContactType() {
-		return type;
-	}
+    @Column(name = "TYPE")
+    public ContactType getContactType() {
+        return type;
+    }
 
-	public void setContactType(ContactType type) {
-		this.type = type;
-	}
+    public void setContactType(ContactType type) {
+        this.type = type;
+    }
 
-	public enum ContactType {HOME, BUSINESS, OTHER}
+    public enum ContactType {
+        HOME,
+        BUSINESS,
+        OTHER
+    }
 }

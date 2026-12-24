@@ -28,8 +28,7 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestDoubleQuotedStringLiteralInJPQL
-    extends SingleEMFTestCase {
+class TestDoubleQuotedStringLiteralInJPQL extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -53,17 +52,13 @@ class TestDoubleQuotedStringLiteralInJPQL
     @Test
     void testdDoubleQuotedStringLiteralInJPQL() {
         EntityManager em = emf.createEntityManager();
-        Query q = em.createQuery("select count(o) " +
-            "from AllFieldTypes o where o.stringField = \"foo'bar\"");
+        Query q = em.createQuery("select count(o) " + "from AllFieldTypes o where o.stringField = \"foo'bar\"");
         assertEquals(1, ((Number) q.getSingleResult()).longValue());
-        Query q2 = em.createQuery("select count(o) " +
-            "from AllFieldTypes o where o.stringField = \"foo-bar\"");
+        Query q2 = em.createQuery("select count(o) " + "from AllFieldTypes o where o.stringField = \"foo-bar\"");
         assertEquals(1, ((Number) q2.getSingleResult()).longValue());
-        Query q3 = em.createQuery("select count(o) " +
-            "from AllFieldTypes o where o.stringField = 'foo\"bar'");
+        Query q3 = em.createQuery("select count(o) " + "from AllFieldTypes o where o.stringField = 'foo\"bar'");
         assertEquals(1, ((Number) q3.getSingleResult()).longValue());
-        Query q4 = em.createQuery("select count(o) " +
-            "from AllFieldTypes o where o.stringField like \"%bar\"");
+        Query q4 = em.createQuery("select count(o) " + "from AllFieldTypes o where o.stringField like \"%bar\"");
         assertEquals(3, ((Number) q4.getSingleResult()).longValue());
     }
 }

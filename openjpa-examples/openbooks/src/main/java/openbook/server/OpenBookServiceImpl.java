@@ -74,20 +74,20 @@ import openbook.util.Randomizer;
  */
 class OpenBookServiceImpl extends PersistenceService implements OpenBookService {
     private static final long serialVersionUID = 1L;
-    public static final int   CUSTOMER_COUNT     = 10;
-    public static final int   BOOK_COUNT         = 100;
-    public static final int   AUTHOR_COUNT       = 40;
-    public static final int   AUTHOR_PER_BOOK    = 3;
+    public static final int CUSTOMER_COUNT = 10;
+    public static final int BOOK_COUNT = 100;
+    public static final int AUTHOR_COUNT = 40;
+    public static final int AUTHOR_PER_BOOK = 3;
 
     /**
      * Range of number of queries executed for a {@linkplain #shop() shopping} trip.
      */
-    public static final Range<Double> PRICE_RANGE  = new Range<>(4.99, 120.99);
-    public static final Range<Integer> STOCK_RANGE = new Range<>(5, 50);
-    public static final int REORDER_LEVEL          = 10;
+    public static final Range<Double> PRICE_RANGE = new Range<>(4.99, 120.99);
 
-    OpenBookServiceImpl(String unit, EntityManagerFactory emf, boolean managed,
-            PersistenceContextType scope) {
+    public static final Range<Integer> STOCK_RANGE = new Range<>(5, 50);
+    public static final int REORDER_LEVEL = 10;
+
+    OpenBookServiceImpl(String unit, EntityManagerFactory emf, boolean managed, PersistenceContextType scope) {
         super(unit, emf, managed, scope);
     }
 
@@ -98,7 +98,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
      * @return true if new inventory is created. false otherwise.
      */
     @Override
-    public boolean initialize(Map<String,Object> config) {
+    public boolean initialize(Map<String, Object> config) {
         if (isInitialized()) {
             return false;
         }
@@ -106,48 +106,53 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         if (config == null) {
             config = Collections.EMPTY_MAP;
         }
-        int nCustomer  = PropertyHelper.getInteger(config, "openbook.Customer.Count",  CUSTOMER_COUNT);
-        int nBook   = PropertyHelper.getInteger(config, "openbook.Book.Count",  BOOK_COUNT);
-        int nAuthor = PropertyHelper.getInteger(config, "openbook.Author.Count",  AUTHOR_COUNT);
+        int nCustomer = PropertyHelper.getInteger(config, "openbook.Customer.Count", CUSTOMER_COUNT);
+        int nBook = PropertyHelper.getInteger(config, "openbook.Book.Count", BOOK_COUNT);
+        int nAuthor = PropertyHelper.getInteger(config, "openbook.Author.Count", AUTHOR_COUNT);
         int nAuthorPerBook = PropertyHelper.getInteger(config, "openbook.Book.Author.Count", AUTHOR_PER_BOOK);
 
-        Double priceMax = PropertyHelper.getDouble(config, "openbook.Book.Price.Max",  PRICE_RANGE.getMaximum());
-        Double priceMin = PropertyHelper.getDouble(config, "openbook.Book.Price.Min",  PRICE_RANGE.getMinimum());
+        Double priceMax = PropertyHelper.getDouble(config, "openbook.Book.Price.Max", PRICE_RANGE.getMaximum());
+        Double priceMin = PropertyHelper.getDouble(config, "openbook.Book.Price.Min", PRICE_RANGE.getMinimum());
 
         Integer stockMax = PropertyHelper.getInteger(config, "openbook.Inventory.Max", STOCK_RANGE.getMaximum());
         Integer stockMin = PropertyHelper.getInteger(config, "openbook.Inventory.Min", STOCK_RANGE.getMinimum());
 
+        // spotless:off
         System.err.println("Creating " + nCustomer + " new Customer");
+        // spotless:on
         for (int i = 1; i < nCustomer; i++) {
             Customer customer = new Customer();
-            customer.setName("Customer-"+i);
+            customer.setName("Customer-" + i);
             em.persist(customer);
         }
 
         List<Author> allAuthors = new ArrayList<>();
+        // spotless:off
         System.err.println("Creating " + nAuthor + " new Authors");
+        // spotless:on
         for (int i = 1; i <= nAuthor; i++) {
             Author author = new Author();
-            author.setName("Author-"+i);
+            author.setName("Author-" + i);
             allAuthors.add(author);
             em.persist(author);
         }
+        // spotless:off
         System.err.println("Creating " + nBook + " new Books");
         System.err.println("Linking at most " + nAuthorPerBook + " Authors per Book");
+        // spotless:on
         for (int i = 1; i <= nBook; i++) {
-            Book book = new Book(Randomizer.randomString(4,2),
-                                 "Book-" + i,
-                                 Randomizer.random(priceMin, priceMax),
-                                 Randomizer.random(stockMin, stockMax));
-            List<Author> authors = Randomizer.selectRandom(allAuthors,
-                    Math.max(1, Randomizer.random(nAuthorPerBook)));
+            Book book = new Book(
+                    Randomizer.randomString(4, 2),
+                    "Book-" + i,
+                    Randomizer.random(priceMin, priceMax),
+                    Randomizer.random(stockMin, stockMax));
+            List<Author> authors = Randomizer.selectRandom(allAuthors, Math.max(1, Randomizer.random(nAuthorPerBook)));
             for (Author author : authors) {
                 author.addBook(book);
                 book.addAuthor(author);
             }
             em.persist(book);
         }
-
 
         commit();
         return true;
@@ -179,9 +184,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         Root<Customer> root = q.from(Customer.class);
         ParameterExpression<String> pName = cb.parameter(String.class);
         q.where(cb.equal(root.get(Customer_.name), pName));
-        List<Customer> customers = em.createQuery(q)
-          .setParameter(pName, name)
-          .getResultList();
+        List<Customer> customers = em.createQuery(q).setParameter(pName, name).getResultList();
         if (customers.isEmpty()) {
             Customer newCustomer = new Customer();
             newCustomer.setName(name);
@@ -198,8 +201,8 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
      * Find books that match title and price range.
      */
     @Override
-    public List<Book> select(String title, Double minPrice, Double maxPrice, String author,
-            QueryDecorator...decorators) {
+    public List<Book> select(
+            String title, Double minPrice, Double maxPrice, String author, QueryDecorator... decorators) {
         CriteriaQuery<Book> q = buildQuery(title, minPrice, maxPrice, author);
         EntityManager em = begin();
         TypedQuery<Book> query = em.createQuery(q);
@@ -252,7 +255,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
             predicates.add(matchTitle);
         }
         if (!isEmpty(author)) {
-            Predicate matchAuthor = cb.like(book.join(Book_.authors).get(Author_.name), "%"+author+"%");
+            Predicate matchAuthor = cb.like(book.join(Book_.authors).get(Author_.name), "%" + author + "%");
             predicates.add(matchAuthor);
         }
         // for price fields, also the comparison operation changes based on whether
@@ -268,8 +271,9 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
             predicates.add(matchPrice);
         }
         // Sets the evaluation criteria
-        if (!predicates.isEmpty())
+        if (!predicates.isEmpty()) {
             q.where(predicates.toArray(new Predicate[predicates.size()]));
+        }
 
         return q;
     }
@@ -277,7 +281,6 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
     boolean isEmpty(String s) {
         return s == null || s.trim().isEmpty();
     }
-
 
     /**
      * <A name="deliver"/>
@@ -290,8 +293,9 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
      */
     @Override
     public PurchaseOrder deliver(PurchaseOrder o) {
-        if (o.isDelivered())
+        if (o.isDelivered()) {
             return o;
+        }
         EntityManager em = begin();
         o = em.merge(o);
         for (LineItem item : o.getItems()) {
@@ -316,8 +320,9 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         if (customer != null) {
             predicates.add(cb.equal(order.get(PurchaseOrder_.customer), customer));
         }
-        if (!predicates.isEmpty())
+        if (!predicates.isEmpty()) {
             q.where(predicates.toArray(new Predicate[predicates.size()]));
+        }
         q.orderBy(cb.desc(order.get(PurchaseOrder_.placedOn)));
 
         TypedQuery<PurchaseOrder> query = em.createQuery(q);
@@ -369,14 +374,10 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         CriteriaQuery<Inventory> q = cb.createQuery(Inventory.class);
         Root<Inventory> inv = q.from(Inventory.class);
         q.select(inv);
-        Expression<Integer> inStock = cb.diff(
-                inv.get(Inventory_.supplied),
-                inv.get(Inventory_.sold));
+        Expression<Integer> inStock = cb.diff(inv.get(Inventory_.supplied), inv.get(Inventory_.sold));
         q.orderBy(cb.asc(inStock));
 
-        List<Inventory> result = em.createQuery(q)
-                                   .setMaxResults(limit)
-                                   .getResultList();
+        List<Inventory> result = em.createQuery(q).setMaxResults(limit).getResultList();
         commit();
         return result;
     }
@@ -391,7 +392,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         return em.createQuery(c).getSingleResult();
     }
 
-    public List<Book> selectByExample(Book b, QueryDecorator...decorators) {
+    public List<Book> selectByExample(Book b, QueryDecorator... decorators) {
         return queryByTemplate(Book.class, b);
     }
 
@@ -399,7 +400,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         EntityManager em = begin();
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<T> c = cb.createQuery(type);
-        c.where(((OpenJPACriteriaBuilder)cb).qbe(c.from(type), template));
+        c.where(((OpenJPACriteriaBuilder) cb).qbe(c.from(type), template));
         List<T> result = em.createQuery(c).getResultList();
         commit();
         return result;
@@ -410,7 +411,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         EntityManager em = begin();
         CriteriaQuery<T> c = em.getCriteriaBuilder().createQuery(entityClass);
         c.from(entityClass);
-        List<T> result =  em.createQuery(c).getResultList();
+        List<T> result = em.createQuery(c).getResultList();
         commit();
         return result;
     }
@@ -424,7 +425,7 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
                 decorator.decorate(query);
             }
         }
-        List<T> result =   query.getResultList();
+        List<T> result = query.getResultList();
         commit();
         return result;
     }
@@ -434,11 +435,11 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         EntityManager em = begin();
         Set<EntityType<?>> entities = em.getMetamodel().getEntities();
         for (EntityType<?> type : entities) {
+            // spotless:off
             System.err.println("Deleting all instances of " + type.getName());
+            // spotless:on
             em.createQuery("delete from " + type.getName() + " p").executeUpdate();
         }
         commit();
     }
-
-
 }

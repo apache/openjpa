@@ -27,10 +27,8 @@ import org.apache.openjpa.kernel.BrokerFactory;
  *
  * @since 1.0.0
  */
-public class BrokerFactoryEvent
-    extends EventObject {
+public class BrokerFactoryEvent extends EventObject {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**

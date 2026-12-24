@@ -27,6 +27,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.metamodel.Attribute;
 import jakarta.persistence.metamodel.EntityType;
 import jakarta.persistence.metamodel.ManagedType;
+
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JPanel;
@@ -40,7 +41,6 @@ import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 
 import jpa.tools.swing.EntityTable.InstanceCellRenderer;
-
 
 /**
  * An entity table view consists of a JTable and optionally another table for many-valued associations.
@@ -59,7 +59,7 @@ public class EntityTableView<T> extends JPanel implements ListSelectionListener 
 
     public EntityTableView(Class<T> cls, List<T> data, int styleBits, EntityManagerFactory unit) {
         super(true);
-        _table   = new EntityTable<>(cls, data, styleBits, unit);
+        _table = new EntityTable<>(cls, data, styleBits, unit);
         _table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
         if ((styleBits & EntityDataModel.PLURAL_ATTR) != 0) {
@@ -69,15 +69,17 @@ public class EntityTableView<T> extends JPanel implements ListSelectionListener 
             _details.setBorder(BorderFactory.createTitledBorder("Many-valued association"));
             _details.setEditable(false);
         }
-        setBorder(BorderFactory.createTitledBorder(_table.getModel().getRowCount() + " " +
-                unit.getMetamodel().entity(cls).getName()));
+        setBorder(BorderFactory.createTitledBorder(_table.getModel().getRowCount() + " "
+                + unit.getMetamodel().entity(cls).getName()));
 
-        setLayout(new BoxLayout(this,BoxLayout.Y_AXIS));
-        add(new JScrollPane(_table,
+        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        add(new JScrollPane(
+                _table,
                 ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS,
                 ScrollPaneConstants.HORIZONTAL_SCROLLBAR_ALWAYS));
-        if (_details != null)
+        if (_details != null) {
             add(_details);
+        }
     }
 
     public EntityTable<T> getTable() {
@@ -85,13 +87,13 @@ public class EntityTableView<T> extends JPanel implements ListSelectionListener 
     }
 
     public EntityDataModel<T> getDataModel() {
-        return (EntityDataModel<T>)_table.getModel();
+        return (EntityDataModel<T>) _table.getModel();
     }
 
     public void updateTitle(String txt) {
         Border border = getBorder();
         if (border instanceof TitledBorder) {
-            ((TitledBorder)border).setTitle(txt);
+            ((TitledBorder) border).setTitle(txt);
             repaint();
         }
     }
@@ -102,31 +104,33 @@ public class EntityTableView<T> extends JPanel implements ListSelectionListener 
     @Override
     public void valueChanged(ListSelectionEvent e) {
         int row = _table.getSelectedRow();
-        if (row == -1)
+        if (row == -1) {
             return;
+        }
         int col = _table.getSelectedColumn();
-        if (col == -1)
+        if (col == -1) {
             return;
-        EntityDataModel<?> model = (EntityDataModel<?>)_table.getModel();
-        Attribute<?,?> attr = model.getAttribute(col);
+        }
+        EntityDataModel<?> model = (EntityDataModel<?>) _table.getModel();
+        Attribute<?, ?> attr = model.getAttribute(col);
         if (attr.isCollection()) {
             Object val = model.getValueAt(row, col);
             showDetails(attr, val);
         }
     }
 
-    private void showDetails(Attribute<?,?> attr, Object val) {
+    private void showDetails(Attribute<?, ?> attr, Object val) {
         _details.setText(null);
         ManagedType<?> owner = attr.getDeclaringType();
         String title = (owner instanceof EntityType)
-                     ? ((EntityType<?>)owner).getName() + "." + attr.getName()
-                     : owner.getJavaType().getSimpleName() + "." + attr.getName();
-        TitledBorder border = (TitledBorder)_details.getBorder();
+                ? ((EntityType<?>) owner).getName() + "." + attr.getName()
+                : owner.getJavaType().getSimpleName() + "." + attr.getName();
+        TitledBorder border = (TitledBorder) _details.getBorder();
 
         if (val == null) {
             border.setTitle(title + " (null)");
         } else {
-            Collection<?> coll = (Collection<?>)val;
+            Collection<?> coll = (Collection<?>) val;
             if (attr.getPersistentAttributeType() == Attribute.PersistentAttributeType.ELEMENT_COLLECTION) {
                 border.setTitle(title + " (" + coll.size() + " values)");
                 _details.setForeground(Color.BLACK);

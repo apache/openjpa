@@ -87,7 +87,6 @@ import org.apache.openjpa.lib.rop.ResultObjectProvider;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.JavaTypes;
-
 import org.apache.openjpa.util.UnsupportedException;
 import org.apache.openjpa.util.UserException;
 
@@ -96,9 +95,7 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class JDBCStoreQuery
-    extends ExpressionStoreQuery {
-
+public class JDBCStoreQuery extends ExpressionStoreQuery {
 
     private static final long serialVersionUID = 1L;
 
@@ -147,8 +144,7 @@ public class JDBCStoreQuery
 
     @Override
     public Object newCompilationKey() {
-        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx
-            .getFetchConfiguration();
+        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.getFetchConfiguration();
         return fetch.getJoinSyntax();
     }
 
@@ -158,55 +154,60 @@ public class JDBCStoreQuery
     }
 
     @Override
-    protected ClassMetaData[] getIndependentExpressionCandidates(
-        ClassMetaData meta, boolean subclasses) {
-        if (!subclasses)
-            return new ClassMapping[] { (ClassMapping) meta };
+    protected ClassMetaData[] getIndependentExpressionCandidates(ClassMetaData meta, boolean subclasses) {
+        if (!subclasses) {
+            return new ClassMapping[] {(ClassMapping) meta};
+        }
         return ((ClassMapping) meta).getIndependentAssignableMappings();
     }
 
     @Override
     protected ExpressionFactory getExpressionFactory(ClassMetaData meta) {
         JDBCExpressionFactory factory = new JDBCExpressionFactory((ClassMapping) meta);
-        if (_store.getDBDictionary() instanceof PostgresDictionary)
+        if (_store.getDBDictionary() instanceof PostgresDictionary) {
             factory.setBooleanLiteralAsNumeric(false);
+        }
         return factory;
     }
 
     @Override
-    protected ResultObjectProvider executeQuery(Executor ex,
-        ClassMetaData base, ClassMetaData[] metas, boolean subclasses,
-        ExpressionFactory[] facts, QueryExpressions[] exps, Object[] params,
-        Range range) {
-        if (exps[0].setOperationType
-            != QueryExpressions.SET_OP_NONE) {
-            return executeSetOperatorQuery(ex, base, metas,
-                subclasses, facts, exps, params, range);
+    protected ResultObjectProvider executeQuery(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params,
+            Range range) {
+        if (exps[0].setOperationType != QueryExpressions.SET_OP_NONE) {
+            return executeSetOperatorQuery(ex, base, metas, subclasses, facts, exps, params, range);
         }
 
         Context[] ctxs = new Context[exps.length];
-        for (int i = 0; i < exps.length; i++)
+        for (int i = 0; i < exps.length; i++) {
             ctxs[i] = exps[i].ctx();
+        }
         localContext.set(clone(ctxs, null));
-        if (metas.length > 1 && exps[0].isAggregate())
-            throw new UserException(Localizer.forPackage(JDBCStoreQuery.class).
-                get("mult-mapping-aggregate", Arrays.asList(metas)));
+        if (metas.length > 1 && exps[0].isAggregate()) {
+            throw new UserException(
+                    Localizer.forPackage(JDBCStoreQuery.class).get("mult-mapping-aggregate", Arrays.asList(metas)));
+        }
 
         ClassMapping[] mappings = (ClassMapping[]) metas;
-        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration)
-            ctx.getFetchConfiguration();
+        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.getFetchConfiguration();
         if (exps[0].fetchPaths != null) {
             fetch.addFields(Arrays.asList(exps[0].fetchPaths));
             fetch.addJoins(Arrays.asList(exps[0].fetchPaths));
         }
-        if (exps[0].fetchInnerPaths != null)
+        if (exps[0].fetchInnerPaths != null) {
             fetch.addFetchInnerJoins(Arrays.asList(exps[0].fetchInnerPaths));
+        }
 
         int eager = calculateEagerMode(exps[0], range.start, range.end);
         int subclassMode = fetch.getSubclassFetchMode((ClassMapping) base);
         DBDictionary dict = _store.getDBDictionary();
-        long start = (mappings.length == 1 && dict.supportsSelectStartIndex)
-            ? range.start : 0L;
+        long start = (mappings.length == 1 && dict.supportsSelectStartIndex) ? range.start : 0L;
         long end = (dict.supportsSelectEndIndex) ? range.end : Long.MAX_VALUE;
 
         QueryExpressionsState[] states = new QueryExpressionsState[exps.length];
@@ -221,12 +222,21 @@ public class JDBCStoreQuery
         List selMappings = new ArrayList(mappings.length);
         BitSet subclassBits = new BitSet();
         BitSet nextBits = new BitSet();
-        boolean unionable = createWhereSelects(sels, mappings, selMappings,
-            subclasses, subclassBits, nextBits, facts, exps, states, ctx,
-            subclassMode)
-            && subclassMode == EagerFetchModes.EAGER_JOIN
-            && start == 0
-            && end == Long.MAX_VALUE;
+        boolean unionable = createWhereSelects(
+                        sels,
+                        mappings,
+                        selMappings,
+                        subclasses,
+                        subclassBits,
+                        nextBits,
+                        facts,
+                        exps,
+                        states,
+                        ctx,
+                        subclassMode)
+                && subclassMode == EagerFetchModes.EAGER_JOIN
+                && start == 0
+                && end == Long.MAX_VALUE;
 
         // OPENJPA-3175: the rows a to-many join of the query itself adds are
         // results of their own, so only a select without such a join returns
@@ -239,57 +249,74 @@ public class JDBCStoreQuery
         }
 
         // we might want to use lrs settings if we can't use the range
-        if (sels.size() > 1)
+        if (sels.size() > 1) {
             start = 0L;
-        boolean lrs = range.lrs || (fetch.getFetchBatchSize() >= 0
-            && (start != range.start || end != range.end));
+        }
+        boolean lrs = range.lrs || (fetch.getFetchBatchSize() >= 0 && (start != range.start || end != range.end));
 
         ResultObjectProvider[] rops = null;
         ResultObjectProvider rop = null;
         if (unionable) {
-            Union union = _store.getSQLFactory().newUnion(
-                (Select[]) sels.toArray(new Select[sels.size()]));
-            BitSet[] paged = populateUnion(union, mappings, subclasses, facts,
-                exps, states, ctx, lrs, eager, start, end);
+            Union union = _store.getSQLFactory().newUnion((Select[]) sels.toArray(new Select[sels.size()]));
+            BitSet[] paged =
+                    populateUnion(union, mappings, subclasses, facts, exps, states, ctx, lrs, eager, start, end);
             union.setLRS(lrs);
-            rop = executeUnion(union, mappings, exps, states, ctx, paged,
-                oneRowPerInstance.cardinality() == sels.size());
+            rop = executeUnion(
+                    union, mappings, exps, states, ctx, paged, oneRowPerInstance.cardinality() == sels.size());
         } else {
-            if (sels.size() > 1)
+            if (sels.size() > 1) {
                 rops = new ResultObjectProvider[sels.size()];
+            }
 
             Select sel;
             BitSet paged;
             for (int i = 0, idx = 0; i < sels.size(); i++) {
                 sel = (Select) sels.get(i);
-                paged = populateSelect(sel, (ClassMapping) selMappings.get(i),
-                    subclassBits.get(i), (JDBCExpressionFactory) facts[idx],
-                    exps[idx], states[idx], ctx, lrs, eager, start, end);
+                paged = populateSelect(
+                        sel,
+                        (ClassMapping) selMappings.get(i),
+                        subclassBits.get(i),
+                        (JDBCExpressionFactory) facts[idx],
+                        exps[idx],
+                        states[idx],
+                        ctx,
+                        lrs,
+                        eager,
+                        start,
+                        end);
 
-                rop = executeSelect(sel, (ClassMapping) selMappings.get(i),
-                    exps[idx], states[idx], ctx, paged, start, end,
-                    oneRowPerInstance.get(i));
-                if (rops != null)
+                rop = executeSelect(
+                        sel,
+                        (ClassMapping) selMappings.get(i),
+                        exps[idx],
+                        states[idx],
+                        ctx,
+                        paged,
+                        start,
+                        end,
+                        oneRowPerInstance.get(i));
+                if (rops != null) {
                     rops[i] = rop;
+                }
 
-                if (nextBits.get(i))
+                if (nextBits.get(i)) {
                     idx++;
+                }
             }
         }
 
         if (rops != null) {
-            if (exps[0].ascending.length == 0)
+            if (exps[0].ascending.length == 0) {
                 rop = new MergedResultObjectProvider(rops);
-            else {
-                rop = new OrderingMergedResultObjectProvider(rops,
-                    exps[0].ascending, ex, this, params);
+            } else {
+                rop = new OrderingMergedResultObjectProvider(rops, exps[0].ascending, ex, this, params);
             }
         }
 
         // need to fake result range?
-        if ((rops != null && range.end != Long.MAX_VALUE)
-            || start != range.start || end != range.end)
+        if ((rops != null && range.end != Long.MAX_VALUE) || start != range.start || end != range.end) {
             rop = new RangeResultObjectProvider(rop, range.start, range.end);
+        }
 
         localContext.remove();
         return rop;
@@ -298,21 +325,37 @@ public class JDBCStoreQuery
     /**
      * Select data for the given union, returning paged fields.
      */
-    private BitSet[] populateUnion(Union union, final ClassMapping[] mappings,
-        final boolean subclasses, final ExpressionFactory[] facts,
-        final QueryExpressions[] exps, final QueryExpressionsState[] states,
-        final ExpContext ctx, final boolean lrs, final int eager,
-        final long start, final long end) {
-        final BitSet[] paged = (exps[0].projections.length > 0) ? null
-            : new BitSet[mappings.length];
+    private BitSet[] populateUnion(
+            Union union,
+            final ClassMapping[] mappings,
+            final boolean subclasses,
+            final ExpressionFactory[] facts,
+            final QueryExpressions[] exps,
+            final QueryExpressionsState[] states,
+            final ExpContext ctx,
+            final boolean lrs,
+            final int eager,
+            final long start,
+            final long end) {
+        final BitSet[] paged = (exps[0].projections.length > 0) ? null : new BitSet[mappings.length];
         union.select(new Union.Selector() {
             @Override
             public void select(Select sel, int idx) {
-                BitSet bits = populateSelect(sel, mappings[idx], subclasses,
-                    (JDBCExpressionFactory) facts[idx], exps[idx], states[idx],
-                    ctx,  lrs, eager, start, end);
-                if (paged != null)
+                BitSet bits = populateSelect(
+                        sel,
+                        mappings[idx],
+                        subclasses,
+                        (JDBCExpressionFactory) facts[idx],
+                        exps[idx],
+                        states[idx],
+                        ctx,
+                        lrs,
+                        eager,
+                        start,
+                        end);
+                if (paged != null) {
                     paged[idx] = bits;
+                }
             }
         });
         return paged;
@@ -321,107 +364,139 @@ public class JDBCStoreQuery
     /**
      * Select data for the given select, returning paged fields.
      */
-    private BitSet populateSelect(Select sel, ClassMapping mapping,
-        boolean subclasses, JDBCExpressionFactory fact, QueryExpressions exps,
-        QueryExpressionsState state, ExpContext ctx, boolean lrs, int eager,
-        long start, long end) {
+    private BitSet populateSelect(
+            Select sel,
+            ClassMapping mapping,
+            boolean subclasses,
+            JDBCExpressionFactory fact,
+            QueryExpressions exps,
+            QueryExpressionsState state,
+            ExpContext ctx,
+            boolean lrs,
+            int eager,
+            long start,
+            long end) {
         sel.setLRS(lrs);
         sel.setRange(start, end);
 
         BitSet paged = null;
         if (exps.projections.length == 0) {
-            paged = PagingResultObjectProvider.getPagedFields(sel, mapping,
-                _store, ctx.fetch, eager, end - start);
-            if (paged != null)
+            paged = PagingResultObjectProvider.getPagedFields(sel, mapping, _store, ctx.fetch, eager, end - start);
+            if (paged != null) {
                 eager = EagerFetchModes.EAGER_JOIN;
+            }
         }
 
-        fact.getSelectConstructor().select(sel, ctx, mapping, subclasses, exps,
-            state, eager);
+        fact.getSelectConstructor().select(sel, ctx, mapping, subclasses, exps, state, eager);
         return paged;
     }
 
     /**
      * Execute the given union.
      */
-    private ResultObjectProvider executeUnion(Union union,
-        ClassMapping[] mappings, QueryExpressions[] exps,
-        QueryExpressionsState[] states, ExpContext ctx, BitSet[] paged,
-        boolean oneRowPerInstance) {
-        if (exps[0].projections.length > 0)
+    private ResultObjectProvider executeUnion(
+            Union union,
+            ClassMapping[] mappings,
+            QueryExpressions[] exps,
+            QueryExpressionsState[] states,
+            ExpContext ctx,
+            BitSet[] paged,
+            boolean oneRowPerInstance) {
+        if (exps[0].projections.length > 0) {
             return new ProjectionResultObjectProvider(union, exps, states, ctx);
+        }
 
-        if (paged != null)
-            for (BitSet bitSet : paged)
-                if (bitSet != null)
-                    return new PagingResultObjectProvider(union, mappings,
-                            _store, ctx.fetch, paged, Long.MAX_VALUE);
+        if (paged != null) {
+            for (BitSet bitSet : paged) {
+                if (bitSet != null) {
+                    return new PagingResultObjectProvider(union, mappings, _store, ctx.fetch, paged, Long.MAX_VALUE);
+                }
+            }
+        }
 
-        return new InstanceResultObjectProvider(union, mappings[0], _store,
-            ctx.fetch, oneRowPerInstance);
+        return new InstanceResultObjectProvider(union, mappings[0], _store, ctx.fetch, oneRowPerInstance);
     }
 
     /**
      * Execute the given select.
      */
-    private ResultObjectProvider executeSelect(Select sel, ClassMapping mapping,
-        QueryExpressions exps, QueryExpressionsState state, ExpContext ctx,
-        BitSet paged, long start, long end, boolean oneRowPerInstance) {
-        if (exps.projections.length > 0)
+    private ResultObjectProvider executeSelect(
+            Select sel,
+            ClassMapping mapping,
+            QueryExpressions exps,
+            QueryExpressionsState state,
+            ExpContext ctx,
+            BitSet paged,
+            long start,
+            long end,
+            boolean oneRowPerInstance) {
+        if (exps.projections.length > 0) {
             return new ProjectionResultObjectProvider(sel, exps, state, ctx);
-        if (paged != null)
-            return new PagingResultObjectProvider(sel, mapping, _store,
-                ctx.fetch, paged, end - start);
-        return new InstanceResultObjectProvider(sel, mapping, _store,
-            ctx.fetch, oneRowPerInstance);
+        }
+        if (paged != null) {
+            return new PagingResultObjectProvider(sel, mapping, _store, ctx.fetch, paged, end - start);
+        }
+        return new InstanceResultObjectProvider(sel, mapping, _store, ctx.fetch, oneRowPerInstance);
     }
 
     /**
      * Generate the selects with WHERE conditions needed to execute the query
      * for the given mappings.
      */
-    private boolean createWhereSelects(List sels, ClassMapping[] mappings,
-        List selMappings, boolean subclasses, BitSet subclassBits,
-        BitSet nextBits, ExpressionFactory[] facts, QueryExpressions[] exps,
-        QueryExpressionsState[] states, ExpContext ctx, int subclassMode) {
-        Number optHint = (Number) ctx.fetch.getHint
-            (QueryHints.HINT_RESULT_COUNT);
+    private boolean createWhereSelects(
+            List sels,
+            ClassMapping[] mappings,
+            List selMappings,
+            boolean subclasses,
+            BitSet subclassBits,
+            BitSet nextBits,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            QueryExpressionsState[] states,
+            ExpContext ctx,
+            int subclassMode) {
+        Number optHint = (Number) ctx.fetch.getHint(QueryHints.HINT_RESULT_COUNT);
         ClassMapping[] verts;
         boolean unionable = true;
         Select sel;
         for (int i = 0; i < mappings.length; i++) {
             // determine vertical mappings to select separately
-            verts = getVerticalMappings(mappings[i], subclasses, exps[i],
-                subclassMode);
-            if (verts.length == 1 && subclasses)
+            verts = getVerticalMappings(mappings[i], subclasses, exps[i], subclassMode);
+            if (verts.length == 1 && subclasses) {
                 subclassBits.set(sels.size());
+            }
 
             Discriminator disc = mappings[i].getDiscriminator();
-            if (mappings.length > 1 && disc != null && disc.getColumns().length == 0 &&
-                disc.getStrategy() instanceof NoneDiscriminatorStrategy)
+            if (mappings.length > 1
+                    && disc != null
+                    && disc.getColumns().length == 0
+                    && disc.getStrategy() instanceof NoneDiscriminatorStrategy) {
                 ctx.tpcMeta = mappings[i];
+            }
 
             // create criteria select and clone for each vert mapping
-            sel = ((JDBCExpressionFactory) facts[i]).getSelectConstructor().
-                evaluate(ctx, null, null, exps[i], states[i]);
-            if (optHint != null)
-               sel.setExpectedResultCount(optHint.intValue(), true);
-            else if (this.ctx.isUnique())
+            sel = ((JDBCExpressionFactory) facts[i])
+                    .getSelectConstructor()
+                    .evaluate(ctx, null, null, exps[i], states[i]);
+            if (optHint != null) {
+                sel.setExpectedResultCount(optHint.intValue(), true);
+            } else if (this.ctx.isUnique()) {
                 sel.setExpectedResultCount(1, false);
+            }
 
             List selectFrom = getJoinedTableMeta(sel);
             int size = 0;
             if (selectFrom != null) {
                 size = selectFrom.size();
                 for (int j = 0; j < size; j++) {
-                    ClassMapping vert = (ClassMapping)selectFrom.get(j);
+                    ClassMapping vert = (ClassMapping) selectFrom.get(j);
                     selMappings.add(vert);
                     if (j == size - 1) {
                         nextBits.set(sels.size());
                         sel.select(vert.getPrimaryKeyColumns(), null);
                         sels.add(sel);
                     } else {
-                        SelectImpl selClone = (SelectImpl)sel.fullClone(1);
+                        SelectImpl selClone = (SelectImpl) sel.fullClone(1);
                         selClone.select(vert.getPrimaryKeyColumns(), null);
                         sels.add(selClone);
                     }
@@ -432,15 +507,17 @@ public class JDBCStoreQuery
                     if (j == verts.length - 1) {
                         nextBits.set(sels.size());
                         sels.add(sel);
-                    } else
+                    } else {
                         sels.add(sel.fullClone(1));
+                    }
                 }
             }
 
             // turn off unioning if a given independent mapping requires
             // multiple selects, or if we're using FROM selects
-            if (verts.length > 1 || size > 1 || sel.getFromSelect() != null)
+            if (verts.length > 1 || size > 1 || sel.getFromSelect() != null) {
                 unionable = false;
+            }
         }
         return unionable;
     }
@@ -448,15 +525,18 @@ public class JDBCStoreQuery
     private List getJoinedTableMeta(Select sel) {
         List selectFrom = sel.getJoinedTableClassMeta();
         List exSelectFrom = sel.getExcludedJoinedTableClassMeta();
-        if (exSelectFrom == null)
+        if (exSelectFrom == null) {
             return selectFrom;
-        if (selectFrom == null)
+        }
+        if (selectFrom == null) {
             return null;
+        }
         int size = selectFrom.size();
         List retList = new ArrayList(size);
         for (Object obj : selectFrom) {
-            if (!exSelectFrom.contains(obj))
+            if (!exSelectFrom.contains(obj)) {
                 retList.add(obj);
+            }
         }
         return retList;
     }
@@ -465,14 +545,15 @@ public class JDBCStoreQuery
      * Return all the vertical mappings to select separately. Depends on
      * subclass fetch mode and the type of query.
      */
-    private ClassMapping[] getVerticalMappings(ClassMapping mapping,
-        boolean subclasses, QueryExpressions exps, int subclassMode) {
-        if (!subclasses || exps.projections.length > 0)
-            return new ClassMapping[] { mapping };
+    private ClassMapping[] getVerticalMappings(
+            ClassMapping mapping, boolean subclasses, QueryExpressions exps, int subclassMode) {
+        if (!subclasses || exps.projections.length > 0) {
+            return new ClassMapping[] {mapping};
+        }
 
-        if (subclassMode != EagerFetchModes.EAGER_PARALLEL
-            || !hasVerticalSubclasses(mapping))
-            return new ClassMapping[] { mapping };
+        if (subclassMode != EagerFetchModes.EAGER_PARALLEL || !hasVerticalSubclasses(mapping)) {
+            return new ClassMapping[] {mapping};
+        }
 
         List subs = new ArrayList(4);
         addSubclasses(mapping, subs);
@@ -493,14 +574,17 @@ public class JDBCStoreQuery
         //   subclass, rather than one per mapped subclass, as is happening now
 
         subs.add(mapping);
-        if (!hasVerticalSubclasses(mapping))
+        if (!hasVerticalSubclasses(mapping)) {
             return;
+        }
 
         // recurse on immediate subclasses
         ClassMapping[] subMappings = mapping.getJoinablePCSubclassMappings();
-        for (ClassMapping subMapping : subMappings)
-            if (subMapping.getJoinablePCSuperclassMapping() == mapping)
+        for (ClassMapping subMapping : subMappings) {
+            if (subMapping.getJoinablePCSuperclassMapping() == mapping) {
                 addSubclasses(subMapping, subs);
+            }
+        }
     }
 
     /**
@@ -508,9 +592,11 @@ public class JDBCStoreQuery
      */
     private static boolean hasVerticalSubclasses(ClassMapping mapping) {
         ClassMapping[] subs = mapping.getJoinablePCSubclassMappings();
-        for (ClassMapping sub : subs)
-            if (sub.getStrategy() instanceof VerticalClassStrategy)
+        for (ClassMapping sub : subs) {
+            if (sub.getStrategy() instanceof VerticalClassStrategy) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -520,37 +606,51 @@ public class JDBCStoreQuery
      * or the query is unique, use an eager setting of single. Otherwise use
      * an eager mode of multiple.
      */
-    private int calculateEagerMode(QueryExpressions exps, long start,
-        long end) {
-        if (exps.projections.length > 0 || start >= end)
+    private int calculateEagerMode(QueryExpressions exps, long start, long end) {
+        if (exps.projections.length > 0 || start >= end) {
             return EagerFetchModes.EAGER_NONE;
-        if (end - start == 1 || ctx.isUnique())
+        }
+        if (end - start == 1 || ctx.isUnique()) {
             return EagerFetchModes.EAGER_JOIN;
+        }
         return EagerFetchModes.EAGER_PARALLEL;
     }
 
     @Override
-    protected Number executeDelete(Executor ex, ClassMetaData base,
-        ClassMetaData[] metas, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] exps, Object[] params) {
-        return executeBulkOperation(metas, subclasses, facts, exps,
-            params, null);
+    protected Number executeDelete(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params) {
+        return executeBulkOperation(metas, subclasses, facts, exps, params, null);
     }
 
     @Override
-    protected Number executeUpdate(Executor ex, ClassMetaData base,
-        ClassMetaData[] metas, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] exps, Object[] params) {
-        return executeBulkOperation(metas, subclasses, facts, exps,
-            params, exps[0].updates);
+    protected Number executeUpdate(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params) {
+        return executeBulkOperation(metas, subclasses, facts, exps, params, exps[0].updates);
     }
 
-    private Number executeBulkOperation(ClassMetaData[] metas,
-        boolean subclasses, ExpressionFactory[] facts, QueryExpressions[] exps,
-        Object[] params, Map<Path, Value> updates) {
+    private Number executeBulkOperation(
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params,
+            Map<Path, Value> updates) {
         Context[] ctxs = new Context[exps.length];
-        for (int i = 0; i < exps.length; i++)
+        for (int i = 0; i < exps.length; i++) {
             ctxs[i] = exps[i].ctx();
+        }
         localContext.set(clone(ctxs, null));
 
         // we cannot execute a bulk delete statement when have mappings in
@@ -562,26 +662,27 @@ public class JDBCStoreQuery
         boolean isUpdate = updates != null && updates.size() > 0;
 
         for (ClassMapping mapping : mappings) {
-            if (!isSingleTableMapping(mapping, subclasses) && !isUpdate)
+            if (!isSingleTableMapping(mapping, subclasses) && !isUpdate) {
                 return null;
+            }
 
             if (!isUpdate) {
                 // if there are any delete callbacks, we need to
                 // execute in-memory so the callbacks are invoked
-                LifecycleEventManager mgr = ctx.getStoreContext().getBroker()
-                        .getLifecycleEventManager();
-                if (mgr.hasDeleteListeners(null, mapping))
+                LifecycleEventManager mgr = ctx.getStoreContext().getBroker().getLifecycleEventManager();
+                if (mgr.hasDeleteListeners(null, mapping)) {
                     return null;
+                }
             }
         }
 
-        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration)
-            ctx.getFetchConfiguration();
+        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.getFetchConfiguration();
         ExpContext ctx = new ExpContext(_store, params, fetch);
         DBDictionary dict = _store.getDBDictionary();
         QueryExpressionsState[] state = new QueryExpressionsState[exps.length];
-        for (int i = 0; i < state.length; i++)
+        for (int i = 0; i < state.length; i++) {
             state[i] = new QueryExpressionsState();
+        }
 
         SQLBuffer[] sql = new SQLBuffer[mappings.length];
         // a bulk delete does not cascade to related entities, but the rows of
@@ -599,15 +700,13 @@ public class JDBCStoreQuery
         Select sel;
         for (int i = 0; i < mappings.length; i++) {
             jdbcFactory = (JDBCExpressionFactory) facts[i];
-            sel = jdbcFactory.getSelectConstructor().evaluate(ctx, null, null,
-                exps[i], state[i]);
-            jdbcFactory.getSelectConstructor().select(sel, ctx, mappings[i],
-                subclasses, exps[i], state[i],
-                EagerFetchModes.EAGER_NONE);
+            sel = jdbcFactory.getSelectConstructor().evaluate(ctx, null, null, exps[i], state[i]);
+            jdbcFactory
+                    .getSelectConstructor()
+                    .select(sel, ctx, mappings[i], subclasses, exps[i], state[i], EagerFetchModes.EAGER_NONE);
 
             if (cleanupOwnedTables) {
-                List<ForeignKey> joins = getOwnedTableJoins(mappings[i],
-                    subclasses);
+                List<ForeignKey> joins = getOwnedTableJoins(mappings[i], subclasses);
                 if (!joins.isEmpty()) {
                     sel.addJoinClassConditions();
                     if (isUnfiltered(sel) && !hasConstantJoin(joins)) {
@@ -630,8 +729,7 @@ public class JDBCStoreQuery
                         sel.clearSelects();
                         sel.setDistinct(true);
                         sel.select(key);
-                        owned[i] = new OwnedTableDelete(mappings[i].getTable(),
-                            key, joins, sel.toSelect(false, null));
+                        owned[i] = new OwnedTableDelete(mappings[i].getTable(), key, joins, sel.toSelect(false, null));
                         continue;
                     }
                 }
@@ -650,8 +748,7 @@ public class JDBCStoreQuery
                 // one UPDATE per table even where the database can change the
                 // joined tables in one statement, since such a statement
                 // counts the changed rows of every table, not the entities
-                boolean joined = dict.allowsBulkUpdateOfJoinedTables(sel)
-                    && single;
+                boolean joined = dict.allowsBulkUpdateOfJoinedTables(sel) && single;
                 // without aliases the values are written into an UPDATE of a
                 // single table, so they cannot read the columns of another
                 // table; indicate that the query has to be executed in-memory
@@ -659,8 +756,7 @@ public class JDBCStoreQuery
                     return null;
                 }
                 if (!single) {
-                    if (!prepareTableUpdates(dict, mappings[i], sel, params,
-                        tables)) {
+                    if (!prepareTableUpdates(dict, mappings[i], sel, params, tables)) {
                         return null;
                     }
                     if (tableUpdates == null) {
@@ -695,11 +791,11 @@ public class JDBCStoreQuery
                 }
                 if (del != null) {
                     // an unfiltered delete empties the owned tables outright
-                    for (ForeignKey join : del.joins)
+                    for (ForeignKey join : del.joins) {
                         deleteAll(conn, dict, fetch, join.getTable());
+                    }
                 }
-                count += executeBulkStatement(conn, dict, fetch, sql[i],
-                    isUpdate);
+                count += executeBulkStatement(conn, dict, fetch, sql[i], isUpdate);
             }
         } finally {
             try {
@@ -718,28 +814,23 @@ public class JDBCStoreQuery
      * deleted entities.
      */
     private boolean cleansOwnedTables() {
-        return _store.getConfiguration().getCompatibilityInstance().
-            getCleanupOwnedTablesOnBulkDelete();
+        return _store.getConfiguration().getCompatibilityInstance().getCleanupOwnedTablesOnBulkDelete();
     }
 
-    private int executeBulkStatement(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer, boolean isUpdate) {
+    private int executeBulkStatement(
+            Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer, boolean isUpdate) {
         PreparedStatement stmnt = null;
         try {
             stmnt = prepareStatement(conn, sqlBuffer);
             dict.setTimeouts(stmnt, fetch, true);
             return executeUpdate(conn, stmnt, sqlBuffer, isUpdate);
-        }
-        catch (SQLException se) {
-            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(),
-                    _store.getDBDictionary());
-        }
-        finally {
+        } catch (SQLException se) {
+            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(), _store.getDBDictionary());
+        } finally {
             if (stmnt != null) {
                 try {
                     stmnt.close();
-                }
-                catch (SQLException se) {
+                } catch (SQLException se) {
                 }
             }
         }
@@ -752,16 +843,16 @@ public class JDBCStoreQuery
      * statement re-evaluates the criteria against a mutated database.
      * Returns the number of deleted candidate rows.
      */
-    private long deleteByKey(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, OwnedTableDelete del) {
+    private long deleteByKey(Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, OwnedTableDelete del) {
         List<Object> keys = selectKeys(conn, dict, fetch, del.keySelect);
-        if (keys.isEmpty())
+        if (keys.isEmpty()) {
             return 0;
+        }
         // the owned rows have to go first, else they would still reference the
         // primary keys of the candidate rows that are about to be deleted
-        for (ForeignKey join : del.joins)
-            deleteIn(conn, dict, fetch, join.getTable(), join.getColumns()[0],
-                keys);
+        for (ForeignKey join : del.joins) {
+            deleteIn(conn, dict, fetch, join.getTable(), join.getColumns()[0], keys);
+        }
         return deleteIn(conn, dict, fetch, del.table, del.key, keys);
     }
 
@@ -771,23 +862,27 @@ public class JDBCStoreQuery
      * Returns false if the columns of a table that hold the primary key
      * cannot be found, so that the update has to be executed in-memory.
      */
-    private boolean prepareTableUpdates(DBDictionary dict, ClassMapping mapping,
-        Select sel, Object[] params, TableUpdates tables) {
+    private boolean prepareTableUpdates(
+            DBDictionary dict, ClassMapping mapping, Select sel, Object[] params, TableUpdates tables) {
         Column[] pks = mapping.getPrimaryKeyColumns();
         if (pks.length == 0) {
             return false;
         }
         for (Table table : tables.tables) {
             Map<Path, Value> fields = tables.fields.get(table);
-            Map<Column,Object> versions = tables.versions.get(table);
+            Map<Column, Object> versions = tables.versions.get(table);
             Column[] keys = getKeyColumns(mapping, table, fields);
             if (keys == null) {
                 return false;
             }
             tables.keyColumns.add(keys);
-            tables.statements.add(dict.toTableUpdate(table, sel, _store, params,
-                (fields == null) ? Collections.emptyMap() : fields,
-                (versions == null) ? Collections.emptyMap() : versions));
+            tables.statements.add(dict.toTableUpdate(
+                    table,
+                    sel,
+                    _store,
+                    params,
+                    (fields == null) ? Collections.emptyMap() : fields,
+                    (versions == null) ? Collections.emptyMap() : versions));
         }
         sel.clearSelects();
         sel.setDistinct(true);
@@ -805,11 +900,9 @@ public class JDBCStoreQuery
      * there are none. The table is the table of the mapping or of one of its
      * superclasses, or a secondary table of one of the given fields.
      */
-    private static Column[] getKeyColumns(ClassMapping mapping, Table table,
-        Map<Path, Value> fields) {
+    private static Column[] getKeyColumns(ClassMapping mapping, Table table, Map<Path, Value> fields) {
         Column[] cols = mapping.getPrimaryKeyColumns();
-        for (ClassMapping cls = mapping; cls != null;
-            cls = cls.getJoinablePCSuperclassMapping()) {
+        for (ClassMapping cls = mapping; cls != null; cls = cls.getJoinablePCSuperclassMapping()) {
             if (table.equals(cls.getTable())) {
                 return cols;
             }
@@ -823,13 +916,11 @@ public class JDBCStoreQuery
         }
 
         // a secondary table joined to the table of the class of the field
-        for (Path path : (fields == null) ? Collections.<Path>emptySet()
-            : fields.keySet()) {
+        for (Path path : (fields == null) ? Collections.<Path>emptySet() : fields.keySet()) {
             ForeignKey join = ((FieldMapping) path.last()).getJoinForeignKey();
             if (join != null && table.equals(join.getTable())) {
                 cols = getKeyColumns(mapping, join.getPrimaryKeyTable(), null);
-                return (cols == null) ? null
-                    : getJoinedColumns(cols, join, true);
+                return (cols == null) ? null : getJoinedColumns(cols, join, true);
             }
         }
         return null;
@@ -842,12 +933,10 @@ public class JDBCStoreQuery
      * @param toLocal whether the given columns are the primary key columns of
      * the foreign key, else its local columns
      */
-    private static Column[] getJoinedColumns(Column[] cols, ForeignKey join,
-        boolean toLocal) {
+    private static Column[] getJoinedColumns(Column[] cols, ForeignKey join, boolean toLocal) {
         Column[] joined = new Column[cols.length];
         for (int i = 0; i < cols.length; i++) {
-            joined[i] = toLocal ? join.getColumn(cols[i])
-                : join.getPrimaryKeyColumn(cols[i]);
+            joined[i] = toLocal ? join.getColumn(cols[i]) : join.getPrimaryKeyColumn(cols[i]);
             if (joined[i] == null) {
                 return null;
             }
@@ -862,16 +951,13 @@ public class JDBCStoreQuery
      * statement sees the changes of another. Returns the number of matching
      * rows.
      */
-    private long updateByKey(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, TableUpdates tables) {
-        List<Object[]> keys = selectRows(conn, dict, fetch, tables.keySelect,
-            tables.keyCount);
+    private long updateByKey(Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, TableUpdates tables) {
+        List<Object[]> keys = selectRows(conn, dict, fetch, tables.keySelect, tables.keyCount);
         if (keys.isEmpty()) {
             return 0;
         }
         // a composite key binds one parameter per column for every row
-        int limit = Math.max(1, (dict.inClauseLimit > 0 ? dict.inClauseLimit
-            : IN_CLAUSE_CHUNK_SIZE) / tables.keyCount);
+        int limit = Math.max(1, (dict.inClauseLimit > 0 ? dict.inClauseLimit : IN_CLAUSE_CHUNK_SIZE) / tables.keyCount);
         for (int t = 0; t < tables.statements.size(); t++) {
             Column[] cols = tables.keyColumns.get(t);
             for (int start = 0; start < keys.size(); start += limit) {
@@ -888,8 +974,7 @@ public class JDBCStoreQuery
     /**
      * Append a condition that matches the given keys in the given columns.
      */
-    private static void appendKeys(SQLBuffer sql, Column[] cols,
-        List<Object[]> keys) {
+    private static void appendKeys(SQLBuffer sql, Column[] cols, List<Object[]> keys) {
         if (cols.length == 1) {
             sql.append(cols[0]).append(" IN (");
             for (int i = 0; i < keys.size(); i++) {
@@ -907,8 +992,7 @@ public class JDBCStoreQuery
                 if (j > 0) {
                     sql.append(" AND ");
                 }
-                sql.append(cols[j]).append(" = ")
-                    .appendValue(keys.get(i)[j], cols[j]);
+                sql.append(cols[j]).append(" = ").appendValue(keys.get(i)[j], cols[j]);
             }
             sql.append(")");
         }
@@ -918,8 +1002,8 @@ public class JDBCStoreQuery
      * Read the rows of the given number of columns selected by the given
      * statement.
      */
-    private List<Object[]> selectRows(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer, int columns) {
+    private List<Object[]> selectRows(
+            Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer, int columns) {
         List<Object[]> rows = new ArrayList<>();
         PreparedStatement stmnt = null;
         ResultSet rs = null;
@@ -934,23 +1018,19 @@ public class JDBCStoreQuery
                 }
                 rows.add(row);
             }
-        }
-        catch (SQLException se) {
-            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(),
-                _store.getDBDictionary());
+        } catch (SQLException se) {
+            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(), _store.getDBDictionary());
         } finally {
             if (rs != null) {
                 try {
                     rs.close();
-                }
-                catch (SQLException se) {
+                } catch (SQLException se) {
                 }
             }
             if (stmnt != null) {
                 try {
                     stmnt.close();
-                }
-                catch (SQLException se) {
+                } catch (SQLException se) {
                 }
             }
         }
@@ -960,8 +1040,8 @@ public class JDBCStoreQuery
     /**
      * Read the single column selected by the given statement.
      */
-    private List<Object> selectKeys(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer) {
+    private List<Object> selectKeys(
+            Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, SQLBuffer sqlBuffer) {
         List<Object> keys = new ArrayList<>();
         PreparedStatement stmnt = null;
         ResultSet rs = null;
@@ -969,25 +1049,22 @@ public class JDBCStoreQuery
             stmnt = prepareStatement(conn, sqlBuffer);
             dict.setTimeouts(stmnt, fetch, false);
             rs = stmnt.executeQuery();
-            while (rs.next())
+            while (rs.next()) {
                 keys.add(dict.getObject(rs, 1, null));
-        }
-        catch (SQLException se) {
-            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(),
-                _store.getDBDictionary());
+            }
+        } catch (SQLException se) {
+            throw SQLExceptions.getStore(se, sqlBuffer.getSQL(), _store.getDBDictionary());
         } finally {
-        	if (rs != null) {
+            if (rs != null) {
                 try {
                     rs.close();
+                } catch (SQLException se) {
                 }
-                catch (SQLException se) {
-                }
-        	}
+            }
             if (stmnt != null) {
                 try {
                     stmnt.close();
-                }
-                catch (SQLException se) {
+                } catch (SQLException se) {
                 }
             }
         }
@@ -997,8 +1074,7 @@ public class JDBCStoreQuery
     /**
      * Delete every row of the given table.
      */
-    private long deleteAll(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, Table table) {
+    private long deleteAll(Connection conn, DBDictionary dict, JDBCFetchConfiguration fetch, Table table) {
         SQLBuffer sql = new SQLBuffer(dict);
         sql.append("DELETE FROM ").append(table);
         return executeBulkStatement(conn, dict, fetch, sql, false);
@@ -1008,17 +1084,23 @@ public class JDBCStoreQuery
      * Delete the rows of the given table whose given column matches one of the
      * given keys, chunking the IN list to a size the database accepts.
      */
-    private long deleteIn(Connection conn, DBDictionary dict,
-        JDBCFetchConfiguration fetch, Table table, Column col,
-        List<Object> keys) {
-        int limit = dict.inClauseLimit > 0 ? dict.inClauseLimit
-            : IN_CLAUSE_CHUNK_SIZE;
+    private long deleteIn(
+            Connection conn,
+            DBDictionary dict,
+            JDBCFetchConfiguration fetch,
+            Table table,
+            Column col,
+            List<Object> keys) {
+        int limit = dict.inClauseLimit > 0 ? dict.inClauseLimit : IN_CLAUSE_CHUNK_SIZE;
         long count = 0;
         for (int start = 0; start < keys.size(); start += limit) {
             int end = Math.min(start + limit, keys.size());
             SQLBuffer sql = new SQLBuffer(dict);
-            sql.append("DELETE FROM ").append(table).append(" WHERE ").
-                append(col).append(" IN (");
+            sql.append("DELETE FROM ")
+                    .append(table)
+                    .append(" WHERE ")
+                    .append(col)
+                    .append(" IN (");
             for (int i = start; i < end; i++) {
                 if (i > start) {
                     sql.append(", ");
@@ -1042,21 +1124,19 @@ public class JDBCStoreQuery
     private boolean isUnfiltered(Select sel) {
         SQLBuffer where = sel.getWhere();
         return (where == null || where.isEmpty())
-            && sel.getFromSelect() == null
-            && sel.getHaving() == null
-            && sel.getGrouping() == null
-            && !sel.getJoinIterator().hasNext();
+                && sel.getFromSelect() == null
+                && sel.getHaving() == null
+                && sel.getGrouping() == null
+                && !sel.getJoinIterator().hasNext();
     }
 
     /**
      * Return the foreign keys that link the tables owned by the given mapping -
      * join tables and element collection tables - back to its primary table.
      */
-    private List<ForeignKey> getOwnedTableJoins(ClassMapping mapping,
-        boolean subclasses) {
+    private List<ForeignKey> getOwnedTableJoins(ClassMapping mapping, boolean subclasses) {
         List<ForeignKey> joins = new ArrayList<>(0);
-        addOwnedTableJoins(mapping.getFieldMappings(), mapping.getTable(),
-            joins);
+        addOwnedTableJoins(mapping.getFieldMappings(), mapping.getTable(), joins);
         if (subclasses) {
             ClassMapping[] subs = mapping.getJoinablePCSubclassMappings();
             for (int i = 0; subs != null && i < subs.length; i++) {
@@ -1066,16 +1146,16 @@ public class JDBCStoreQuery
         return joins;
     }
 
-    private void addOwnedTableJoins(FieldMapping[] fields, Table table,
-        List<ForeignKey> joins) {
+    private void addOwnedTableJoins(FieldMapping[] fields, Table table, List<ForeignKey> joins) {
         for (FieldMapping field : fields) {
             ForeignKey join = field.getJoinForeignKey();
             // a join into the table of a related entity - an inverse key
             // mapping - does not point at a table this field owns; the rows
             // it leads to are entity rows and a bulk delete never cascades
-            if (join != null && join.getTable() != table
-                && !joinsRelatedType(field, join.getTable())
-                && !joins.contains(join)) {
+            if (join != null
+                    && join.getTable() != table
+                    && !joinsRelatedType(field, join.getTable())
+                    && !joins.contains(join)) {
                 joins.add(join);
             }
             // an element collection can also be declared inside an embeddable
@@ -1088,8 +1168,7 @@ public class JDBCStoreQuery
 
     private boolean joinsRelatedType(FieldMapping field, Table table) {
         // the value of a map is its element
-        return isTypeTable(field.getElementMapping(), table)
-            || isTypeTable(field.getKeyMapping(), table);
+        return isTypeTable(field.getElementMapping(), table) || isTypeTable(field.getKeyMapping(), table);
     }
 
     /**
@@ -1099,8 +1178,9 @@ public class JDBCStoreQuery
      * field, which can be any joined superclass of the declared type.
      */
     private boolean isTypeTable(ValueMapping val, Table table) {
-        if (val == null || val.getEmbeddedMapping() != null)
+        if (val == null || val.getEmbeddedMapping() != null) {
             return false;
+        }
         ClassMapping type = val.getTypeMapping();
         // the table of an embeddable is the table it is embedded into - for an
         // element collection of an embeddable that is the collection table
@@ -1122,16 +1202,15 @@ public class JDBCStoreQuery
      * multi-column or partially constant join foreign keys and joins that do
      * not reference the primary key have to be handled in-memory.
      */
-    private Column getBulkDeleteKey(ClassMapping mapping,
-        List<ForeignKey> joins) {
+    private Column getBulkDeleteKey(ClassMapping mapping, List<ForeignKey> joins) {
         Column[] pks = mapping.getPrimaryKeyColumns();
         if (pks == null || pks.length != 1 || hasConstantJoin(joins)) {
             return null;
         }
         for (ForeignKey join : joins) {
             if (join.getColumns().length != 1
-                || join.getPrimaryKeyColumns().length != 1
-                || join.getPrimaryKeyColumns()[0] != pks[0]) {
+                    || join.getPrimaryKeyColumns().length != 1
+                    || join.getPrimaryKeyColumns()[0] != pks[0]) {
                 return null;
             }
         }
@@ -1147,8 +1226,7 @@ public class JDBCStoreQuery
      */
     private boolean hasConstantJoin(List<ForeignKey> joins) {
         for (ForeignKey join : joins) {
-            if (join.getConstantColumns().length != 0
-                || join.getConstantPrimaryKeyColumns().length != 0) {
+            if (join.getConstantColumns().length != 0 || join.getConstantPrimaryKeyColumns().length != 0) {
                 return true;
             }
         }
@@ -1161,10 +1239,8 @@ public class JDBCStoreQuery
      * tables by the primary keys of the matching rows.
      */
     private static class TableUpdates {
-        private final Map<Table, Map<Path, Value>> fields =
-            new LinkedHashMap<>();
-        private final Map<Table, Map<Column,Object>> versions =
-            new LinkedHashMap<>();
+        private final Map<Table, Map<Path, Value>> fields = new LinkedHashMap<>();
+        private final Map<Table, Map<Column, Object>> versions = new LinkedHashMap<>();
         private final Set<Table> tables = new LinkedHashSet<>();
         private final List<Column[]> keyColumns = new ArrayList<>();
         private final List<SQLBuffer> statements = new ArrayList<>();
@@ -1180,24 +1256,20 @@ public class JDBCStoreQuery
                 }
                 // the SET clause only assigns the first column of a field
                 Column[] cols = fm.getColumns();
-                Table table = (cols.length == 0) ? mapping.getTable()
-                    : cols[0].getTable();
-                fields.computeIfAbsent(table, t -> new LinkedHashMap<>())
-                    .put(e.getKey(), e.getValue());
+                Table table = (cols.length == 0) ? mapping.getTable() : cols[0].getTable();
+                fields.computeIfAbsent(table, t -> new LinkedHashMap<>()).put(e.getKey(), e.getValue());
                 tables.add(table);
             }
 
             // the dictionary updates the version of the class of the first
             // field unless the update sets a version field itself
             if (!version) {
-                FieldMapping fm = (FieldMapping) updates.keySet().iterator()
-                    .next().last();
-                Map<Column,?> values = fm.getDefiningMapping().getVersion()
-                    .getBulkUpdateValues();
-                for (Map.Entry<Column,?> e : values.entrySet()) {
+                FieldMapping fm =
+                        (FieldMapping) updates.keySet().iterator().next().last();
+                Map<Column, ?> values = fm.getDefiningMapping().getVersion().getBulkUpdateValues();
+                for (Map.Entry<Column, ?> e : values.entrySet()) {
                     Table table = e.getKey().getTable();
-                    versions.computeIfAbsent(table, t -> new LinkedHashMap<>())
-                        .put(e.getKey(), e.getValue());
+                    versions.computeIfAbsent(table, t -> new LinkedHashMap<>()).put(e.getKey(), e.getValue());
                     tables.add(table);
                 }
             }
@@ -1223,8 +1295,7 @@ public class JDBCStoreQuery
                     if (val == null) {
                         continue;
                     }
-                    TableReadVisitor visitor = new TableReadVisitor(e.getKey(),
-                        alias);
+                    TableReadVisitor visitor = new TableReadVisitor(e.getKey(), alias);
                     val.acceptVisit(visitor);
                     if (visitor.readsOther) {
                         return false;
@@ -1259,9 +1330,11 @@ public class JDBCStoreQuery
             } else if (val instanceof PCPath) {
                 PCPath path = (PCPath) val;
                 FieldMapping[] fields = path.getTraversedFields();
-                if (subqueries > 0 && (fields == null || (alias != null
-                    && path.getSchemaAlias() != null
-                    && !alias.equals(path.getSchemaAlias())))) {
+                if (subqueries > 0
+                        && (fields == null
+                                || (alias != null
+                                        && path.getSchemaAlias() != null
+                                        && !alias.equals(path.getSchemaAlias())))) {
                     return;
                 }
                 if (!isInTable(fields)) {
@@ -1314,8 +1387,7 @@ public class JDBCStoreQuery
         private final List<ForeignKey> joins;
         private final SQLBuffer keySelect;
 
-        OwnedTableDelete(Table table, Column key, List<ForeignKey> joins,
-            SQLBuffer keySelect) {
+        OwnedTableDelete(Table table, Column key, List<ForeignKey> joins, SQLBuffer keySelect) {
             this.table = table;
             this.key = key;
             this.joins = joins;
@@ -1334,13 +1406,14 @@ public class JDBCStoreQuery
     /**
      * Whether the given mapping occupies only one table.
      */
-    private boolean isSingleTableMapping(ClassMapping mapping,
-        boolean subclasses) {
+    private boolean isSingleTableMapping(ClassMapping mapping, boolean subclasses) {
         ClassMapping root = mapping;
-        while (root.getJoinablePCSuperclassMapping() != null)
+        while (root.getJoinablePCSuperclassMapping() != null) {
             root = root.getJoinablePCSuperclassMapping();
-        if (hasVerticalSubclasses(root))
+        }
+        if (hasVerticalSubclasses(root)) {
             return false;
+        }
 
         // we cannot execute a bulk delete if any of the
         // field mappings for the candidates have columns
@@ -1376,8 +1449,9 @@ public class JDBCStoreQuery
     private Table getTable(FieldMapping[] fields, Table table) {
         for (FieldMapping field : fields) {
             table = getTable(field, table);
-            if (table == INVALID)
+            if (table == INVALID) {
                 break;
+            }
         }
         return table;
     }
@@ -1395,54 +1469,66 @@ public class JDBCStoreQuery
     private Table getTable(FieldMapping fm, Table table) {
         Column[] columns = fm.getColumns();
         for (int i = 0; columns != null && i < columns.length; i++) {
-            if (table == null)
+            if (table == null) {
                 table = columns[i].getTable();
-            else if (table != columns[i].getTable())
+            } else if (table != columns[i].getTable()) {
                 return INVALID;
+            }
         }
         // the rows of a bi-directional join table are maintained by the
         // inverse side, so the in-memory path leaves them behind; they are
         // only removed if the bulk delete cleans up the owned tables itself
-        if (fm.isBidirectionalJoinTableMappingOwner() && !cleansOwnedTables())
-        	return INVALID;
+        if (fm.isBidirectionalJoinTableMappingOwner() && !cleansOwnedTables()) {
+            return INVALID;
+        }
         return table;
     }
 
-    protected Number executeUpdate(ClassMetaData base, ClassMetaData[] metas,
-        boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] parsed, Object[] params) {
+    protected Number executeUpdate(
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] parsed,
+            Object[] params) {
         return null;
     }
 
     @Override
-    protected String[] getDataStoreActions(ClassMetaData base,
-        ClassMetaData[] metas, boolean subclasses, ExpressionFactory[] facts,
-        QueryExpressions[] exps, Object[] params, Range range) {
+    protected String[] getDataStoreActions(
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params,
+            Range range) {
         Context[] ctxs = new Context[exps.length];
-        for (int i = 0; i < exps.length; i++)
+        for (int i = 0; i < exps.length; i++) {
             ctxs[i] = exps[i].ctx();
+        }
         localContext.set(clone(ctxs, null));
         ClassMapping[] mappings = (ClassMapping[]) metas;
-        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.
-            getFetchConfiguration();
+        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.getFetchConfiguration();
         if (exps[0].fetchPaths != null) {
             fetch.addFields(Arrays.asList(exps[0].fetchPaths));
             fetch.addJoins(Arrays.asList(exps[0].fetchPaths));
         }
-        if (exps[0].fetchInnerPaths != null)
+        if (exps[0].fetchInnerPaths != null) {
             fetch.addFetchInnerJoins(Arrays.asList(exps[0].fetchInnerPaths));
+        }
 
         int eager = calculateEagerMode(exps[0], range.start, range.end);
         eager = Math.min(eager, EagerFetchModes.EAGER_JOIN);
         int subclassMode = fetch.getSubclassFetchMode((ClassMapping) base);
         DBDictionary dict = _store.getDBDictionary();
-        long start = (mappings.length == 1 && dict.supportsSelectStartIndex)
-            ? range.start : 0L;
+        long start = (mappings.length == 1 && dict.supportsSelectStartIndex) ? range.start : 0L;
         long end = (dict.supportsSelectEndIndex) ? range.end : Long.MAX_VALUE;
 
         QueryExpressionsState[] states = new QueryExpressionsState[exps.length];
-        for (int i = 0; i < states.length; i++)
+        for (int i = 0; i < states.length; i++) {
             states[i] = new QueryExpressionsState();
+        }
         ExpContext ctx = new ExpContext(_store, params, fetch);
 
         // add selects with populate WHERE conditions to list
@@ -1450,35 +1536,56 @@ public class JDBCStoreQuery
         List selMappings = new ArrayList(mappings.length);
         BitSet subclassBits = new BitSet();
         BitSet nextBits = new BitSet();
-        boolean unionable = createWhereSelects(sels, mappings, selMappings,
-            subclasses, subclassBits, nextBits, facts, exps, states, ctx,
-            subclassMode) && subclassMode == EagerFetchModes.EAGER_JOIN;
-        if (sels.size() > 1)
+        boolean unionable = createWhereSelects(
+                        sels,
+                        mappings,
+                        selMappings,
+                        subclasses,
+                        subclassBits,
+                        nextBits,
+                        facts,
+                        exps,
+                        states,
+                        ctx,
+                        subclassMode)
+                && subclassMode == EagerFetchModes.EAGER_JOIN;
+        if (sels.size() > 1) {
             start = 0L;
+        }
 
         if (unionable) {
-            Union union = _store.getSQLFactory().newUnion(
-                (Select[]) sels.toArray(new Select[sels.size()]));
-            populateUnion(union, mappings, subclasses, facts, exps, states, ctx,
-                false, eager, start, end);
-            if (union.isUnion())
+            Union union = _store.getSQLFactory().newUnion((Select[]) sels.toArray(new Select[sels.size()]));
+            populateUnion(union, mappings, subclasses, facts, exps, states, ctx, false, eager, start, end);
+            if (union.isUnion()) {
                 return new String[] {union.toSelect(false, fetch).getSQL(true)};
+            }
             sels = Arrays.asList(union.getSelects());
         } else {
             Select sel;
             for (int i = 0, idx = 0; i < sels.size(); i++) {
                 sel = (Select) sels.get(i);
-                populateSelect(sel, (ClassMapping) selMappings.get(i),
-                    subclassBits.get(i), (JDBCExpressionFactory) facts[idx],
-                    exps[idx], states[idx], ctx, false, eager, start, end);
-                if (nextBits.get(i))
+                populateSelect(
+                        sel,
+                        (ClassMapping) selMappings.get(i),
+                        subclassBits.get(i),
+                        (JDBCExpressionFactory) facts[idx],
+                        exps[idx],
+                        states[idx],
+                        ctx,
+                        false,
+                        eager,
+                        start,
+                        end);
+                if (nextBits.get(i)) {
                     idx++;
+                }
             }
         }
 
         String[] sql = new String[sels.size()];
-        for (int i = 0; i < sels.size(); i++)
+        for (int i = 0; i < sels.size(); i++) {
             sql[i] = ((Select) sels.get(i)).toSelect(false, fetch).getSQL(true);
+        }
 
         localContext.remove();
         return sql;
@@ -1488,8 +1595,8 @@ public class JDBCStoreQuery
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of executing update.
      */
-    protected int executeUpdate(Connection conn, PreparedStatement stmnt,
-        SQLBuffer sqlBuf, boolean isUpdate) throws SQLException {
+    protected int executeUpdate(Connection conn, PreparedStatement stmnt, SQLBuffer sqlBuf, boolean isUpdate)
+            throws SQLException {
         return stmnt.executeUpdate();
     }
 
@@ -1497,58 +1604,55 @@ public class JDBCStoreQuery
      * This method is to provide override for non-JDBC or JDBC-like
      * implementation of preparing statement.
      */
-    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer sql)
-        throws SQLException {
+    protected PreparedStatement prepareStatement(Connection conn, SQLBuffer sql) throws SQLException {
         return sql.prepareStatement(conn);
     }
 
     @Override
-    public Object evaluate(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
+    public Object evaluate(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         int id = 0;
-        if (value instanceof org.apache.openjpa.jdbc.kernel.exps.Val)
-            id = ((org.apache.openjpa.jdbc.kernel.exps.Val)value).getId();
-        else
+        if (value instanceof org.apache.openjpa.jdbc.kernel.exps.Val) {
+            id = ((org.apache.openjpa.jdbc.kernel.exps.Val) value).getId();
+        } else {
             throw new UnsupportedException();
+        }
 
-        switch(id) {
-        case Val.MATH_VAL:
-            return handleMathVal(value, ob, params, sm);
-        case Val.CONCAT_VAL:
-            return handleConcatVal(value, ob, params, sm);
-        case Val.SUBSTRING_VAL:
-            return handleSubstringVal(value, ob, params, sm);
-        case Val.ARGS_VAL:
-            return handleArgsVal(value, ob, params, sm);
-        case Val.LOWER_VAL:
-            return handleLowerVal(value, ob, params, sm);
-        case Val.UPPER_VAL:
-            return handleUpperVal(value, ob, params, sm);
-        case Val.LENGTH_VAL:
-            return handleLengthVal(value, ob, params, sm);
-        case Val.TRIM_VAL:
-            return handleTrimVal(value, ob, params, sm);
-        case Val.INDEXOF_VAL:
-            return handleIndexOfVal(value, ob, params, sm);
-        case Val.ABS_VAL:
-            return handleAbsVal(value, ob, params, sm);
-        case Val.SQRT_VAL:
-            return handleSqrtVal(value, ob, params, sm);
-        case Val.LEFT_VAL:
-        	return handleLeftVal(value, ob, params, sm);
-        case Val.RIGHT_VAL:
-        	return handleRightVal(value, ob, params, sm);
-        case Val.REPLACE_VAL:
-        	return handleReplaceVal(value, ob, params, sm);
-        default:
-            throw new UnsupportedException();
+        switch (id) {
+            case Val.MATH_VAL:
+                return handleMathVal(value, ob, params, sm);
+            case Val.CONCAT_VAL:
+                return handleConcatVal(value, ob, params, sm);
+            case Val.SUBSTRING_VAL:
+                return handleSubstringVal(value, ob, params, sm);
+            case Val.ARGS_VAL:
+                return handleArgsVal(value, ob, params, sm);
+            case Val.LOWER_VAL:
+                return handleLowerVal(value, ob, params, sm);
+            case Val.UPPER_VAL:
+                return handleUpperVal(value, ob, params, sm);
+            case Val.LENGTH_VAL:
+                return handleLengthVal(value, ob, params, sm);
+            case Val.TRIM_VAL:
+                return handleTrimVal(value, ob, params, sm);
+            case Val.INDEXOF_VAL:
+                return handleIndexOfVal(value, ob, params, sm);
+            case Val.ABS_VAL:
+                return handleAbsVal(value, ob, params, sm);
+            case Val.SQRT_VAL:
+                return handleSqrtVal(value, ob, params, sm);
+            case Val.LEFT_VAL:
+                return handleLeftVal(value, ob, params, sm);
+            case Val.RIGHT_VAL:
+                return handleRightVal(value, ob, params, sm);
+            case Val.REPLACE_VAL:
+                return handleReplaceVal(value, ob, params, sm);
+            default:
+                throw new UnsupportedException();
         }
     }
 
-    private Object handleMathVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Math mathVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Math) value;
+    private Object handleMathVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Math mathVal = (org.apache.openjpa.jdbc.kernel.exps.Math) value;
         Val value1 = mathVal.getVal1();
         Object val1 = getValue(value1, ob, params, sm);
         Class c1 = value1.getType();
@@ -1558,29 +1662,24 @@ public class JDBCStoreQuery
         Class c2 = value2.getType();
 
         String op = mathVal.getOperation();
-        if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.ADD))
+        if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.ADD)) {
             return Filters.add(val1, c1, val2, c2);
-        else if (op.equals(
-                org.apache.openjpa.jdbc.kernel.exps.Math.SUBTRACT))
+        } else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.SUBTRACT)) {
             return Filters.subtract(val1, c1, val2, c2);
-        else if (op.equals(
-                org.apache.openjpa.jdbc.kernel.exps.Math.MULTIPLY))
+        } else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.MULTIPLY)) {
             return Filters.multiply(val1, c1, val2, c2);
-        else if (op.equals(
-                org.apache.openjpa.jdbc.kernel.exps.Math.DIVIDE))
+        } else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.DIVIDE)) {
             return Filters.divide(val1, c1, val2, c2);
-        else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.MOD))
+        } else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.MOD)) {
             return Filters.mod(val1, c1, val2, c2);
-        else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.POWER)) {
+        } else if (op.equals(org.apache.openjpa.jdbc.kernel.exps.Math.POWER)) {
             return Filters.power(val1, c1, val2, c2);
         }
         throw new UnsupportedException();
     }
 
-    private Object handleConcatVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Concat concatVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Concat)value;
+    private Object handleConcatVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Concat concatVal = (org.apache.openjpa.jdbc.kernel.exps.Concat) value;
         Val value1 = concatVal.getVal1();
         Object val1 = getValue(value1, ob, params, sm);
 
@@ -1589,19 +1688,16 @@ public class JDBCStoreQuery
         return String.valueOf(val1) + val2;
     }
 
-    private Object handleSubstringVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Substring substrVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Substring) value;
+    private Object handleSubstringVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Substring substrVal = (org.apache.openjpa.jdbc.kernel.exps.Substring) value;
         Val value1 = substrVal.getVal1();
         String val1 = (String) getValue(value1, ob, params, sm);
 
         Val value2 = substrVal.getVal2();
         Object val2 = getValue(value2, ob, params, sm);
 
-        org.apache.openjpa.kernel.exps.Value[] valAry2 =
-            (org.apache.openjpa.kernel.exps.Value[]) val2;
-        Object arg1 = getValue(valAry2[0], ob, params, sm); //starting pos
+        org.apache.openjpa.kernel.exps.Value[] valAry2 = (org.apache.openjpa.kernel.exps.Value[]) val2;
+        Object arg1 = getValue(valAry2[0], ob, params, sm); // starting pos
         Object arg2 = getValue(valAry2[1], ob, params, sm); // length
         int startIdx = ((Long) arg1).intValue();
         int length = ((Long) arg2).intValue();
@@ -1610,110 +1706,102 @@ public class JDBCStoreQuery
     }
 
     private Object handleLeftVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
-    	org.apache.openjpa.jdbc.kernel.exps.Left leftVal= (org.apache.openjpa.jdbc.kernel.exps.Left) value;
-    	Val value1 = leftVal.getVal1();
-    	String s = (String) getValue(value1, ob, params, sm);
+        org.apache.openjpa.jdbc.kernel.exps.Left leftVal = (org.apache.openjpa.jdbc.kernel.exps.Left) value;
+        Val value1 = leftVal.getVal1();
+        String s = (String) getValue(value1, ob, params, sm);
 
-    	Val value2 = leftVal.getVal2();
-    	Object arg = getValue(value2, ob, params, sm);
+        Val value2 = leftVal.getVal2();
+        Object arg = getValue(value2, ob, params, sm);
 
-    	if (s == null) {
-    		return null;
-    	} else if (arg == null) {
-    		return s;
-    	}
+        if (s == null) {
+            return null;
+        } else if (arg == null) {
+            return s;
+        }
 
         int slen = s.length();
         int len = ((Number) arg).intValue();
         boolean inv = len < 0;
         len = inv ? -len : len;
         if (len > slen) {
-        	return s;
+            return s;
         } else {
-        	return inv ? s.substring(0, slen - len) : s.substring(0, len);
+            return inv ? s.substring(0, slen - len) : s.substring(0, len);
         }
     }
 
     private Object handleRightVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
-    	org.apache.openjpa.jdbc.kernel.exps.Right rightVal= (org.apache.openjpa.jdbc.kernel.exps.Right) value;
-    	Val value1 = rightVal.getVal1();
-    	String s = (String) getValue(value1, ob, params, sm);
+        org.apache.openjpa.jdbc.kernel.exps.Right rightVal = (org.apache.openjpa.jdbc.kernel.exps.Right) value;
+        Val value1 = rightVal.getVal1();
+        String s = (String) getValue(value1, ob, params, sm);
 
-    	Val value2 = rightVal.getVal2();
-    	Object arg = getValue(value2, ob, params, sm);
+        Val value2 = rightVal.getVal2();
+        Object arg = getValue(value2, ob, params, sm);
 
-    	if (s == null) {
-    		return null;
-    	} else if (arg == null) {
-    		return s;
-    	}
+        if (s == null) {
+            return null;
+        } else if (arg == null) {
+            return s;
+        }
 
         int slen = s.length();
         int len = ((Number) arg).intValue();
         boolean inv = len < 0;
         len = inv ? -len : len;
         if (len > slen) {
-        	return s;
+            return s;
         } else {
-        	return inv ? s.substring(len, slen) : s.substring(slen - len, slen);
+            return inv ? s.substring(len, slen) : s.substring(slen - len, slen);
         }
     }
 
-    private Object handleReplaceVal(Object value , Object ob, Object[] params, OpenJPAStateManager sm) {
-    	org.apache.openjpa.jdbc.kernel.exps.Replace replaceVal = (org.apache.openjpa.jdbc.kernel.exps.Replace) value;
+    private Object handleReplaceVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Replace replaceVal = (org.apache.openjpa.jdbc.kernel.exps.Replace) value;
 
-    	Val strVal = replaceVal.getOriginal();
-    	Val patternVal = replaceVal.getPattern();
-    	Val replacementVal = replaceVal.getPattern();
+        Val strVal = replaceVal.getOriginal();
+        Val patternVal = replaceVal.getPattern();
+        Val replacementVal = replaceVal.getPattern();
 
-    	String str = (String) getValue(strVal, ob, params, sm);
-    	String patt = (String) getValue(patternVal, ob, params, sm);
-    	String repl = (String) getValue(replacementVal, ob, params, sm);
+        String str = (String) getValue(strVal, ob, params, sm);
+        String patt = (String) getValue(patternVal, ob, params, sm);
+        String repl = (String) getValue(replacementVal, ob, params, sm);
         return str == null ? null : str.replace(patt, repl);
     }
 
-    private Object handleArgsVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Args argsVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Args) value;
+    private Object handleArgsVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Args argsVal = (org.apache.openjpa.jdbc.kernel.exps.Args) value;
         return argsVal.getValues();
     }
 
-    private Object handleLowerVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
+    private Object handleLowerVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         org.apache.openjpa.jdbc.kernel.exps.ToLowerCase lowerVal =
-            (org.apache.openjpa.jdbc.kernel.exps.ToLowerCase) value;
+                (org.apache.openjpa.jdbc.kernel.exps.ToLowerCase) value;
         Val val = lowerVal.getValue();
         return ((String) getValue(val, ob, params, sm)).toLowerCase(Locale.ROOT);
     }
 
-    private Object handleUpperVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm){
+    private Object handleUpperVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         org.apache.openjpa.jdbc.kernel.exps.ToUpperCase upperVal =
-            (org.apache.openjpa.jdbc.kernel.exps.ToUpperCase) value;
+                (org.apache.openjpa.jdbc.kernel.exps.ToUpperCase) value;
         Val val = upperVal.getValue();
         return ((String) getValue(val, ob, params, sm)).toUpperCase(Locale.ROOT);
     }
 
-    private Object handleLengthVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm){
+    private Object handleLengthVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         org.apache.openjpa.jdbc.kernel.exps.StringLength strLenVal =
-            (org.apache.openjpa.jdbc.kernel.exps.StringLength) value;
+                (org.apache.openjpa.jdbc.kernel.exps.StringLength) value;
         Val val = strLenVal.getValue();
         return ((String) getValue(val, ob, params, sm)).length();
     }
 
-    private Object handleTrimVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Trim trimVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Trim) value;
+    private Object handleTrimVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Trim trimVal = (org.apache.openjpa.jdbc.kernel.exps.Trim) value;
         Val val = trimVal.getVal();
         String valStr = (String) getValue(val, ob, params, sm);
         Val trimChar = trimVal.getTrimChar();
-        char trimCharObj = ((String) getValue(trimChar, ob, params, sm)).
-            charAt(0);
+        char trimCharObj = ((String) getValue(trimChar, ob, params, sm)).charAt(0);
         Boolean where = trimVal.getWhere();
-        if (where == null) { //trim both
+        if (where == null) { // trim both
             return trimLeading(trimTrailing(valStr, trimCharObj), trimCharObj);
         } else if (where) { // trim leading
             return trimLeading(valStr, trimCharObj);
@@ -1737,19 +1825,17 @@ public class JDBCStoreQuery
     private String trimTrailing(String value, char trimChar) {
         int endIdx = 0;
         int len = value.length();
-        for (int i = len-1; i >= 0; i--) {
+        for (int i = len - 1; i >= 0; i--) {
             if (value.charAt(i) != trimChar) {
                 endIdx = i;
                 break;
             }
         }
-        return value.substring(0, endIdx+1);
+        return value.substring(0, endIdx + 1);
     }
 
-    private Object handleIndexOfVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.IndexOf locateVal =
-            (org.apache.openjpa.jdbc.kernel.exps.IndexOf) value;
+    private Object handleIndexOfVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.IndexOf locateVal = (org.apache.openjpa.jdbc.kernel.exps.IndexOf) value;
         String val1 = (String) getValue(locateVal.getVal1(), ob, params, sm);
         Val[] val2 = (Val[]) getValue(locateVal.getVal2(), ob, params, sm);
         String strVal = (String) getValue(val2[0], ob, params, sm);
@@ -1757,50 +1843,47 @@ public class JDBCStoreQuery
         return strVal.indexOf(val1, idx);
     }
 
-    private Object handleAbsVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Abs absVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Abs) value;
+    private Object handleAbsVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Abs absVal = (org.apache.openjpa.jdbc.kernel.exps.Abs) value;
         Object val = getValue(absVal.getValue(), ob, params, sm);
         if (val == null) {
             return null;
         }
         Class c = val.getClass();
-        if (c == Integer.class)
+        if (c == Integer.class) {
             return Math.abs(((Integer) val).intValue());
-        else if (c == Float.class)
+        } else if (c == Float.class) {
             return Math.abs(((Float) val).floatValue());
-        else if (c == Double.class)
+        } else if (c == Double.class) {
             return Math.abs(((Double) val).doubleValue());
-        else if (c == Long.class)
+        } else if (c == Long.class) {
             return Math.abs(((Long) val).longValue());
+        }
         throw new UnsupportedException();
     }
 
-    private Object handleSqrtVal(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
-        org.apache.openjpa.jdbc.kernel.exps.Sqrt sqrtVal =
-            (org.apache.openjpa.jdbc.kernel.exps.Sqrt) value;
+    private Object handleSqrtVal(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
+        org.apache.openjpa.jdbc.kernel.exps.Sqrt sqrtVal = (org.apache.openjpa.jdbc.kernel.exps.Sqrt) value;
         Object val = getValue(sqrtVal.getValue(), ob, params, sm);
         if (val == null) {
             return null;
         }
         Class c = val.getClass();
-        if (c == Integer.class)
+        if (c == Integer.class) {
             return Math.sqrt(((Integer) val).doubleValue());
-        else if (c == Float.class)
+        } else if (c == Float.class) {
             return Math.sqrt(((Float) val).floatValue());
-        else if (c == Double.class)
+        } else if (c == Double.class) {
             return Math.sqrt(((Double) val).doubleValue());
-        else if (c == Long.class)
+        } else if (c == Long.class) {
             return Math.sqrt(((Long) val).doubleValue());
+        }
         throw new UnsupportedException();
     }
 
-    private Object getValue(Object value, Object ob, Object[] params,
-        OpenJPAStateManager sm) {
+    private Object getValue(Object value, Object ob, Object[] params, OpenJPAStateManager sm) {
         if (value instanceof PCPath) {
-            FieldMapping fm = (FieldMapping)((PCPath) value).last();
+            FieldMapping fm = (FieldMapping) ((PCPath) value).last();
             return getValue(ob, fm, sm);
         } else if (value instanceof Literal) {
             return ((Literal) value).getValue();
@@ -1811,56 +1894,55 @@ public class JDBCStoreQuery
         }
     }
 
-    private Object getValue(Object ob, FieldMapping fmd,
-        OpenJPAStateManager sm) {
+    private Object getValue(Object ob, FieldMapping fmd, OpenJPAStateManager sm) {
         int i = fmd.getIndex();
         switch (fmd.getDeclaredTypeCode()) {
-        case JavaTypes.BOOLEAN:
-            return sm.fetchBooleanField(i);
-        case JavaTypes.BYTE:
-            return sm.fetchByteField(i);
-        case JavaTypes.CHAR:
-            return sm.fetchCharField(i);
-        case JavaTypes.DOUBLE:
-            return sm.fetchDoubleField(i);
-        case JavaTypes.FLOAT:
-            return sm.fetchFloatField(i);
-        case JavaTypes.INT:
-            return sm.fetchIntField(i);
-        case JavaTypes.LONG:
-            return sm.fetchLongField(i);
-        case JavaTypes.SHORT:
-            return sm.fetchShortField(i);
-        case JavaTypes.STRING:
-            return sm.fetchStringField(i);
-        case JavaTypes.DATE:
-        case JavaTypes.NUMBER:
-        case JavaTypes.BOOLEAN_OBJ:
-        case JavaTypes.BYTE_OBJ:
-        case JavaTypes.CHAR_OBJ:
-        case JavaTypes.DOUBLE_OBJ:
-        case JavaTypes.FLOAT_OBJ:
-        case JavaTypes.INT_OBJ:
-        case JavaTypes.LONG_OBJ:
-        case JavaTypes.SHORT_OBJ:
-        case JavaTypes.BIGDECIMAL:
-        case JavaTypes.BIGINTEGER:
-        case JavaTypes.LOCALE:
-        case JavaTypes.OBJECT:
-        case JavaTypes.UUID_OBJ:
-        case JavaTypes.INSTANT:
-        case JavaTypes.YEAR:
-        case JavaTypes.OID:
-            return sm.fetchObjectField(i);
-        default:
-            throw new UnsupportedException();
+            case JavaTypes.BOOLEAN:
+                return sm.fetchBooleanField(i);
+            case JavaTypes.BYTE:
+                return sm.fetchByteField(i);
+            case JavaTypes.CHAR:
+                return sm.fetchCharField(i);
+            case JavaTypes.DOUBLE:
+                return sm.fetchDoubleField(i);
+            case JavaTypes.FLOAT:
+                return sm.fetchFloatField(i);
+            case JavaTypes.INT:
+                return sm.fetchIntField(i);
+            case JavaTypes.LONG:
+                return sm.fetchLongField(i);
+            case JavaTypes.SHORT:
+                return sm.fetchShortField(i);
+            case JavaTypes.STRING:
+                return sm.fetchStringField(i);
+            case JavaTypes.DATE:
+            case JavaTypes.NUMBER:
+            case JavaTypes.BOOLEAN_OBJ:
+            case JavaTypes.BYTE_OBJ:
+            case JavaTypes.CHAR_OBJ:
+            case JavaTypes.DOUBLE_OBJ:
+            case JavaTypes.FLOAT_OBJ:
+            case JavaTypes.INT_OBJ:
+            case JavaTypes.LONG_OBJ:
+            case JavaTypes.SHORT_OBJ:
+            case JavaTypes.BIGDECIMAL:
+            case JavaTypes.BIGINTEGER:
+            case JavaTypes.LOCALE:
+            case JavaTypes.OBJECT:
+            case JavaTypes.UUID_OBJ:
+            case JavaTypes.INSTANT:
+            case JavaTypes.YEAR:
+            case JavaTypes.OID:
+                return sm.fetchObjectField(i);
+            default:
+                throw new UnsupportedException();
         }
     }
 
     private static class ThreadLocalContext extends ThreadLocal<Context[]> {
         @Override
         public Context[] initialValue() {
-          return null;
+            return null;
         }
     }
 
@@ -1872,34 +1954,39 @@ public class JDBCStoreQuery
         Context[] root = localContext.get();
         for (Context context : root) {
             Context lctx = getThreadLocalContext(context, orig);
-            if (lctx != null)
+            if (lctx != null) {
                 return lctx;
+            }
         }
         return null;
     }
 
     public static Select getThreadLocalSelect(Select select) {
-        if (select == null)
+        if (select == null) {
             return null;
+        }
         Context[] lctx = JDBCStoreQuery.getThreadLocalContext();
         Context cloneFrom = select.ctx();
         for (Context context : lctx) {
             Context cloneTo = getThreadLocalContext(context, cloneFrom);
-            if (cloneTo != null)
+            if (cloneTo != null) {
                 return (Select) cloneTo.getSelect();
+            }
         }
         return select;
     }
 
     public static Context getThreadLocalContext(Context lctx, Context cloneFrom) {
-        if (lctx.cloneFrom == cloneFrom)
+        if (lctx.cloneFrom == cloneFrom) {
             return lctx;
+        }
         java.util.List<Context> subselCtxs = lctx.getSubselContexts();
         if (subselCtxs != null) {
             for (Context subselCtx : subselCtxs) {
                 Context ctx = getThreadLocalContext(subselCtx, cloneFrom);
-                if (ctx != null)
+                if (ctx != null) {
                     return ctx;
+                }
             }
         }
         return null;
@@ -1916,10 +2003,15 @@ public class JDBCStoreQuery
      * result and is never pushed into the SQL: the range of the main select
      * would bind to the first operand only, not to the compound result.
      */
-    private ResultObjectProvider executeSetOperatorQuery(Executor ex,
-        ClassMetaData base, ClassMetaData[] metas, boolean subclasses,
-        ExpressionFactory[] facts, QueryExpressions[] exps,
-        Object[] params, Range range) {
+    private ResultObjectProvider executeSetOperatorQuery(
+            Executor ex,
+            ClassMetaData base,
+            ClassMetaData[] metas,
+            boolean subclasses,
+            ExpressionFactory[] facts,
+            QueryExpressions[] exps,
+            Object[] params,
+            Range range) {
 
         QueryExpressions compound = exps[0];
         List<QueryExpressions> operands = new ArrayList<>();
@@ -1927,8 +2019,7 @@ public class JDBCStoreQuery
         flattenSetOperator(compound, operands, opTypes);
 
         ClassMapping mapping = (ClassMapping) metas[0];
-        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration)
-            ctx.getFetchConfiguration();
+        JDBCFetchConfiguration fetch = (JDBCFetchConfiguration) ctx.getFetchConfiguration();
         DBDictionary dict = _store.getDBDictionary();
         int eager = EagerFetchModes.EAGER_NONE;
 
@@ -1938,31 +2029,25 @@ public class JDBCStoreQuery
 
         for (int i = 0; i < operands.size(); i++) {
             QueryExpressions opExps = operands.get(i);
-            QueryExpressionsState state =
-                new QueryExpressionsState();
+            QueryExpressionsState state = new QueryExpressionsState();
             opExps.state = state;
 
-            Context[] ctxs = new Context[]{ opExps.ctx() };
+            Context[] ctxs = new Context[] {opExps.ctx()};
             localContext.set(clone(ctxs, null));
 
             ExpContext ectx = new ExpContext(_store, params, fetch);
 
-            JDBCExpressionFactory fact =
-                (JDBCExpressionFactory) facts[0];
-            Select sel = fact.getSelectConstructor().evaluate(
-                ectx, null, null, opExps, state);
-            fact.getSelectConstructor().select(sel, ectx, mapping,
-                subclasses, opExps, state, eager);
+            JDBCExpressionFactory fact = (JDBCExpressionFactory) facts[0];
+            Select sel = fact.getSelectConstructor().evaluate(ectx, null, null, opExps, state);
+            fact.getSelectConstructor().select(sel, ectx, mapping, subclasses, opExps, state, eager);
 
             if (i == 0) {
                 mainSel = sel;
                 mainExps = opExps;
                 mainState = state;
             } else {
-                SQLBuffer opSQL = dict.toSelect(
-                    sel, false, fetch);
-                mainSel.addSetOperatorSQL(
-                    opTypes.get(i), opSQL);
+                SQLBuffer opSQL = dict.toSelect(sel, false, fetch);
+                mainSel.addSetOperatorSQL(opTypes.get(i), opSQL);
             }
         }
 
@@ -1971,13 +2056,11 @@ public class JDBCStoreQuery
         ResultObjectProvider rop;
         if (mainExps.projections.length > 0) {
             rop = new ProjectionResultObjectProvider(
-                mainSel, mainExps, mainState,
-                new ExpContext(_store, params, fetch));
+                    mainSel, mainExps, mainState, new ExpContext(_store, params, fetch));
         } else {
             // the rows of one instance need not be adjacent in the result
             // of a set operation
-            rop = new InstanceResultObjectProvider(
-                mainSel, mapping, _store, fetch, false);
+            rop = new InstanceResultObjectProvider(mainSel, mapping, _store, fetch, false);
         }
 
         // OPENJPA-2964: the range cannot be pushed into the SQL of a set
@@ -1994,8 +2077,7 @@ public class JDBCStoreQuery
         return rop;
     }
 
-    private void flattenSetOperator(QueryExpressions exps,
-        List<QueryExpressions> operands, List<Integer> opTypes) {
+    private void flattenSetOperator(QueryExpressions exps, List<QueryExpressions> operands, List<Integer> opTypes) {
         if (exps.setOperationType == QueryExpressions.SET_OP_NONE) {
             operands.add(exps);
             opTypes.add(QueryExpressions.SET_OP_NONE);
@@ -2021,10 +2103,12 @@ public class JDBCStoreQuery
         Context myParent = null;
         if (parent == null) {
             Context origParent = orig.getParent();
-            if (origParent != null)
+            if (origParent != null) {
                 myParent = clone(orig.getParent(), null);
-        } else
+            }
+        } else {
             myParent = parent;
+        }
 
         Context newCtx = new Context(orig.parsed, null, myParent);
         newCtx.from = orig.from;
@@ -2034,13 +2118,15 @@ public class JDBCStoreQuery
         newCtx.setVariables(orig.getVariables());
         newCtx.cloneFrom = orig;
         Object select = orig.getSelect();
-        if (select != null)
-            newCtx.setSelect(((SelectImpl)select).clone(newCtx));
+        if (select != null) {
+            newCtx.setSelect(((SelectImpl) select).clone(newCtx));
+        }
         newCtx.subquery = orig.subquery;
         List<Context> subsels = orig.getSubselContexts();
         if (subsels != null) {
-            for (Context subsel : subsels)
+            for (Context subsel : subsels) {
                 newCtx.addSubselContext(clone(subsel, newCtx));
+            }
         }
 
         return newCtx;

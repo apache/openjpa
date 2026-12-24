@@ -27,10 +27,8 @@ import org.apache.openjpa.jdbc.sql.Select;
  *
  * @author Marc Prud'hommeaux
  */
-public class StringLength
-    extends StringFunction {
+public class StringLength extends StringFunction {
 
-    
     private static final long serialVersionUID = 1L;
     private Class _cast = null;
 
@@ -43,8 +41,9 @@ public class StringLength
 
     @Override
     public Class getType() {
-        if (_cast != null)
+        if (_cast != null) {
             return _cast;
+        }
         return int.class;
     }
 
@@ -54,8 +53,7 @@ public class StringLength
     }
 
     @Override
-    public void appendTo(Select sel, ExpContext ctx, ExpState state,
-        SQLBuffer buf, int index) {
+    public void appendTo(Select sel, ExpContext ctx, ExpState state, SQLBuffer buf, int index) {
         DBDictionary dict = ctx.store.getDBDictionary();
         String func = dict.stringLengthFunction;
         dict.assertSupport(func != null, "StringLengthFunction");
@@ -72,4 +70,3 @@ public class StringLength
         return Val.LENGTH_VAL;
     }
 }
-

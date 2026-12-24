@@ -40,8 +40,7 @@ class TestFlushBeforeDetach extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-      setUp(Item.class,"openjpa.Compatibility",
-                "default(flushBeforeDetach=false,copyOnDetach=true)");
+        setUp(Item.class, "openjpa.Compatibility", "default(flushBeforeDetach=false,copyOnDetach=true)");
         persistSampleEntity();
     }
 
@@ -147,8 +146,7 @@ class TestFlushBeforeDetach extends SQLListenerTestCase {
             oos = new ObjectOutputStream(baos);
             oos.writeObject(orig);
 
-            ByteArrayInputStream bais =
-                    new ByteArrayInputStream(baos.toByteArray());
+            ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());
             ois = new ObjectInputStream(bais);
 
             deserialized = ois.readObject();

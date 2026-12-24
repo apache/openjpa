@@ -22,16 +22,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import java.sql.Connection;
 import java.util.List;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
-import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
-import org.apache.openjpa.persistence.OpenJPAEntityManagerFactorySPI;
-import org.apache.openjpa.persistence.OpenJPAEntityManagerSPI;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openjpa.persistence.xmlmapping.entities.Customer;
 import org.apache.openjpa.persistence.xmlmapping.entities.Customer.CreditRating;
@@ -57,8 +53,7 @@ import org.junit.jupiter.api.Test;
  * @author Milosz Tylenda
  * @since 1.0.0
  */
-class TestXMLCustomerOrder
-    extends SingleEMFTestCase {
+class TestXMLCustomerOrder extends SingleEMFTestCase {
 
     private static final int ORDER_1_OID = 10;
     private static final double ORDER_1_AMOUNT = 850;
@@ -80,8 +75,12 @@ class TestXMLCustomerOrder
     public void setUp() {
         Object clearOrDropTables = (firstTestExecuted) ? CLEAR_TABLES : DROP_TABLES;
         firstTestExecuted = true;
-        setUp(Customer.class, Customer.CustomerKey.class, Order.class,
-            EAddress.class, clearOrDropTables);  // test create table DDL for XML column but only once to save time.
+        setUp(
+                Customer.class,
+                Customer.CustomerKey.class,
+                Order.class,
+                EAddress.class,
+                clearOrDropTables); // test create table DDL for XML column but only once to save time.
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -94,9 +93,8 @@ class TestXMLCustomerOrder
     @Test
     void xmlFieldProjection() {
         EntityManager em = emf.createEntityManager();
-        List<Address> addrs = em.createQuery(
-            "select o.shipAddress from Order o order by o.oid")
-            .getResultList();
+        List<Address> addrs = em.createQuery("select o.shipAddress from Order o order by o.oid")
+                .getResultList();
 
         assertEquals(2, addrs.size());
 
@@ -115,9 +113,8 @@ class TestXMLCustomerOrder
     @Test
     void xmlFieldInEntity() {
         EntityManager em = emf.createEntityManager();
-        List<Order> orders = em.createQuery(
-            "select o from Order o order by o.oid")
-            .getResultList();
+        List<Order> orders =
+                em.createQuery("select o from Order o order by o.oid").getResultList();
 
         assertEquals(2, orders.size());
 
@@ -138,10 +135,9 @@ class TestXMLCustomerOrder
     @Test
     void xmlStringToXMLStringComparison() {
         EntityManager em = emf.createEntityManager();
-        List<Object[]> orders = em.createQuery(
-            "select o, o2 from Order o, Order o2 where o.shipAddress.city " +
-            "= o2.shipAddress.city order by o.oid")
-            .getResultList();
+        List<Object[]> orders = em.createQuery("select o, o2 from Order o, Order o2 where o.shipAddress.city "
+                        + "= o2.shipAddress.city order by o.oid")
+                .getResultList();
 
         assertEquals(2, orders.size());
 
@@ -165,9 +161,8 @@ class TestXMLCustomerOrder
     void xmlStringToEmbeddedStringComparison() {
         EntityManager em = emf.createEntityManager();
         List<Order> orders = em.createQuery(
-            "select o from Order o, Customer c where o.shipAddress.city " +
-            "= c.address.city")
-            .getResultList();
+                        "select o from Order o, Customer c where o.shipAddress.city " + "= c.address.city")
+                .getResultList();
 
         assertEquals(1, orders.size());
         Order order = orders.get(0);
@@ -180,9 +175,8 @@ class TestXMLCustomerOrder
     @Test
     void xmlStringToConstantStringComparison() {
         EntityManager em = emf.createEntityManager();
-        List<Order> orders = em.createQuery(
-            "select o from Order o where o.shipAddress.city = 'San Jose'")
-            .getResultList();
+        List<Order> orders = em.createQuery("select o from Order o where o.shipAddress.city = 'San Jose'")
+                .getResultList();
 
         assertEquals(1, orders.size());
         Order order = orders.get(0);
@@ -195,8 +189,7 @@ class TestXMLCustomerOrder
     @Test
     void xmlStringToParameterStringComparison() {
         EntityManager em = emf.createEntityManager();
-        Query query = em.createQuery(
-            "select o from Order o where o.shipAddress.city = :city");
+        Query query = em.createQuery("select o from Order o where o.shipAddress.city = :city");
         query.setParameter("city", "San Jose");
         List<Order> orders = query.getResultList();
 
@@ -211,8 +204,7 @@ class TestXMLCustomerOrder
     @Test
     void parameterStringToXMLStringComparison() {
         EntityManager em = emf.createEntityManager();
-        Query query = em.createQuery(
-            "select o from Order o where :city = o.shipAddress.city");
+        Query query = em.createQuery("select o from Order o where :city = o.shipAddress.city");
         query.setParameter("city", "San Jose");
         List<Order> orders = query.getResultList();
 
@@ -274,9 +266,8 @@ class TestXMLCustomerOrder
     void xmlStringToConstantIntComparison() {
         EntityManager em = emf.createEntityManager();
         try {
-            em.createQuery(
-                "select o from Order o where o.shipAddress.city = 95141")
-                .getResultList();
+            em.createQuery("select o from Order o where o.shipAddress.city = 95141")
+                    .getResultList();
         } catch (IllegalArgumentException iae) {
             return;
         } finally {
@@ -289,9 +280,8 @@ class TestXMLCustomerOrder
     void xmlListToConstantStringComparison() {
         EntityManager em = emf.createEntityManager();
         try {
-            em.createQuery(
-                "select o from Order o where o.shipAddress.street "
-                    + "= '555 Bailey'").getResultList();
+            em.createQuery("select o from Order o where o.shipAddress.street " + "= '555 Bailey'")
+                    .getResultList();
         } catch (IllegalArgumentException iae) {
             return;
         } finally {
@@ -304,9 +294,8 @@ class TestXMLCustomerOrder
     void subclassPropertyInXMLFieldComparison() {
         EntityManager em = emf.createEntityManager();
         try {
-            em.createQuery(
-                "select o from Order o where o.shipAddress.zip = 95141")
-                .getResultList();
+            em.createQuery("select o from Order o where o.shipAddress.zip = 95141")
+                    .getResultList();
         } catch (IllegalArgumentException iae) {
             return;
         } finally {
@@ -317,28 +306,24 @@ class TestXMLCustomerOrder
 
     private void persistEntities(EntityManager em) {
         Customer c2 = new Customer();
-        c2.setCid( new Customer.CustomerKey("USA", 2) );
+        c2.setCid(new Customer.CustomerKey("USA", 2));
         c2.setName("A&J Auto");
-        c2.setRating( CreditRating.GOOD );
-        c2.setAddress(new EAddress("2480 Campbell Ave", "Campbell", "CA"
-                , "95123"));
+        c2.setRating(CreditRating.GOOD);
+        c2.setAddress(new EAddress("2480 Campbell Ave", "Campbell", "CA", "95123"));
         em.persist(c2);
 
         Customer c1 = new Customer();
-        c1.setCid( new Customer.CustomerKey("USA", 1) );
+        c1.setCid(new Customer.CustomerKey("USA", 1));
         c1.setName("Harry's Auto");
-        c1.setRating( CreditRating.GOOD );
-        c1.setAddress( new EAddress("12500 Monterey", "San Jose", "CA",
-                "95141"));
+        c1.setRating(CreditRating.GOOD);
+        c1.setAddress(new EAddress("12500 Monterey", "San Jose", "CA", "95141"));
         em.persist(c1);
 
-        Order o1 = new Order(ORDER_1_OID, ORDER_1_AMOUNT, ORDER_1_DELIVERED,
-                c1);
+        Order o1 = new Order(ORDER_1_OID, ORDER_1_AMOUNT, ORDER_1_DELIVERED, c1);
         o1.setShipAddress(createUSAAddress(c1.getName()));
         em.persist(o1);
 
-        Order o2 = new Order(ORDER_2_OID, ORDER_2_AMOUNT, ORDER_2_DELIVERED,
-                c1);
+        Order o2 = new Order(ORDER_2_OID, ORDER_2_AMOUNT, ORDER_2_DELIVERED, c1);
         o2.setShipAddress(createCANAddress(c2.getName()));
         em.persist(o2);
     }

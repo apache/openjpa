@@ -56,8 +56,9 @@ class TestToOneLazyXmlOverride extends SQLListenerTestCase {
             assertEquals(1, sql.size());
             String lastSql = sql.get(0);
             // Make sure we don't have any joins!
-            assertFalse(lastSql.contains("join") || lastSql.contains("JOIN"),
-                "Shouldn't have found any instances of join or JOIN in last sql, but did. Last SQL = " + lastSql);
+            assertFalse(
+                    lastSql.contains("join") || lastSql.contains("JOIN"),
+                    "Shouldn't have found any instances of join or JOIN in last sql, but did. Last SQL = " + lastSql);
 
             // Make sure that we selected lazy join columns.
             assertTrue(lastSql.contains("o2o"));

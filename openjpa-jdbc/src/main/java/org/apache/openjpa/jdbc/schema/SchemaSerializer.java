@@ -26,8 +26,7 @@ import org.apache.openjpa.lib.meta.MetaDataSerializer;
  *
  * @author Abe White
  */
-public interface SchemaSerializer
-    extends MetaDataSerializer {
+public interface SchemaSerializer extends MetaDataSerializer {
 
     /**
      * Return the set of tables that will be serialized.

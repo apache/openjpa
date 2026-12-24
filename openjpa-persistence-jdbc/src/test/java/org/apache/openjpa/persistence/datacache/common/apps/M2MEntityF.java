@@ -27,32 +27,32 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.MapKey;
 
 @Entity
-public class M2MEntityF  {
-	@Id private int id;
+public class M2MEntityF {
+    @Id
+    private int id;
 
-	@ManyToMany(mappedBy="entityf")
-	@MapKey(name="name")
-	private Map<String, M2MEntityE> entitye;
+    @ManyToMany(mappedBy = "entityf")
+    @MapKey(name = "name")
+    private Map<String, M2MEntityE> entitye;
 
-	public M2MEntityF() {
-		entitye = new HashMap<>();
-	}
-	
-	public Map<String, M2MEntityE> getEntityE() {
-		return entitye;
-	}
-	
-	public int getId() {
-		return id;
-	}
-	
-	public void setId(int id) {
-		this.id = id;
-	}
+    public M2MEntityF() {
+        entitye = new HashMap<>();
+    }
 
-	@Override
-    public String toString(){
-		return "EntityF:"+id;
-	}
+    public Map<String, M2MEntityE> getEntityE() {
+        return entitye;
+    }
 
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return "EntityF:" + id;
+    }
 }

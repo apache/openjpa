@@ -40,22 +40,21 @@ public class PCRegistry {
     private static final Localizer _loc = Localizer.forPackage(PCRegistry.class);
 
     // map of persistent classes to meta structures; weak so the VM can GC classes
-    private static final Map<Class<?>,Meta> _metas = new ConcurrentReferenceHashMap(
-            AbstractReferenceMap.ReferenceStrength.WEAK,
-            AbstractReferenceMap.ReferenceStrength.HARD);
+    private static final Map<Class<?>, Meta> _metas = new ConcurrentReferenceHashMap(
+            AbstractReferenceMap.ReferenceStrength.WEAK, AbstractReferenceMap.ReferenceStrength.HARD);
 
     // register class listeners
     // Weak reference prevents OutOfMemeoryError as described in OPENJPA-2042
     private static final Collection<RegisterClassListener> _listeners =
-        new ConcurrentReferenceHashSet<>(
-                AbstractReferenceMap.ReferenceStrength.WEAK);
+            new ConcurrentReferenceHashSet<>(AbstractReferenceMap.ReferenceStrength.WEAK);
 
     /**
      * Register a {@link RegisterClassListener}.
      */
     public static void addRegisterClassListener(RegisterClassListener rcl) {
-        if (rcl == null)
+        if (rcl == null) {
             return;
+        }
 
         // we have to be positive that every listener gets notified for
         // every class, so lots of locking
@@ -63,8 +62,9 @@ public class PCRegistry {
             _listeners.add(rcl);
         }
         synchronized (_metas) {
-            for (Class<?> cls : _metas.keySet())
+            for (Class<?> cls : _metas.keySet()) {
                 rcl.register(cls);
+            }
         }
     }
 
@@ -164,8 +164,9 @@ public class PCRegistry {
      */
     public static void copyKeyFieldsToObjectId(Class<?> pcClass, FieldSupplier fm, Object oid) {
         Meta meta = getMeta(pcClass);
-        if (meta.pc == null)
+        if (meta.pc == null) {
             throw new UserException(_loc.get("copy-no-id", pcClass));
+        }
 
         meta.pc.pcCopyKeyFieldsToObjectId(fm, oid);
     }
@@ -176,8 +177,9 @@ public class PCRegistry {
      */
     public static void copyKeyFieldsFromObjectId(Class<?> pcClass, FieldConsumer fm, Object oid) {
         Meta meta = getMeta(pcClass);
-        if (meta.pc == null)
+        if (meta.pc == null) {
             throw new UserException(_loc.get("copy-no-id", pcClass));
+        }
 
         meta.pc.pcCopyKeyFieldsFromObjectId(fm, oid);
     }
@@ -193,10 +195,17 @@ public class PCRegistry {
      * @param alias the class alias
      * @param pc an instance of the class, if not abstract
      */
-    public static void register(Class<?> pcClass, String[] fieldNames, Class<?>[] fieldTypes, byte[] fieldFlags,
-        Class<?> sup, String alias, PersistenceCapable pc) {
-        if (pcClass == null)
+    public static void register(
+            Class<?> pcClass,
+            String[] fieldNames,
+            Class<?>[] fieldTypes,
+            byte[] fieldFlags,
+            Class<?> sup,
+            String alias,
+            PersistenceCapable pc) {
+        if (pcClass == null) {
             throw new NullPointerException();
+        }
 
         // we have to be positive that every listener gets notified for
         // every class, so lots of locking
@@ -205,7 +214,7 @@ public class PCRegistry {
             _metas.put(pcClass, meta);
         }
         synchronized (_listeners) {
-            for (RegisterClassListener r : _listeners){
+            for (RegisterClassListener r : _listeners) {
                 if (r != null) {
                     r.register(pcClass);
                 }
@@ -274,13 +283,12 @@ public class PCRegistry {
         public final Class<?> pcSuper;
         public final String alias;
 
-        public Meta(PersistenceCapable pc, String[] fieldNames,
-            Class<?>[] fieldTypes, Class<?> pcSuper, String alias) {
+        public Meta(PersistenceCapable pc, String[] fieldNames, Class<?>[] fieldTypes, Class<?> pcSuper, String alias) {
             this.pc = pc;
             this.fieldNames = fieldNames;
             this.fieldTypes = fieldTypes;
             this.pcSuper = pcSuper;
-			this.alias = alias;
-		}
-	}
+            this.alias = alias;
+        }
+    }
 }

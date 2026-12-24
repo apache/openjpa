@@ -22,7 +22,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="RuntimeTest5k")
+@Table(name = "RuntimeTest5k")
 public class RuntimeTest5 {
 
     private String name;

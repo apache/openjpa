@@ -51,8 +51,7 @@ public class UnenhancedDID3Dependent implements Serializable {
     @ManyToOne
     UnenhancedDID3Employee emp;
 
-    public UnenhancedDID3Dependent() {
-    }
+    public UnenhancedDID3Dependent() {}
 
     public UnenhancedDID3Dependent(String name2, UnenhancedDID3Employee emp) {
         this.name2 = name2;

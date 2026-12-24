@@ -33,8 +33,7 @@ import org.apache.openjpa.util.UnsupportedException;
  *
  * @author Abe White
  */
-public class GenericResultObjectProvider
-    implements ResultObjectProvider {
+public class GenericResultObjectProvider implements ResultObjectProvider {
 
     private final ClassMapping _mapping;
     private final JDBCStore _store;
@@ -49,11 +48,14 @@ public class GenericResultObjectProvider
      * @param fetch the fetch configuration, or null for default
      * @param res the result containing the data
      */
-    public GenericResultObjectProvider(Class<?> pcClass,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
-        this(store.getConfiguration().getMappingRepositoryInstance().getMapping
-            (pcClass, store.getContext().getClassLoader(), true),
-            store, fetch, res);
+    public GenericResultObjectProvider(Class<?> pcClass, JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
+        this(
+                store.getConfiguration()
+                        .getMappingRepositoryInstance()
+                        .getMapping(pcClass, store.getContext().getClassLoader(), true),
+                store,
+                fetch,
+                res);
     }
 
     /**
@@ -64,14 +66,15 @@ public class GenericResultObjectProvider
      * @param fetch the fetch configuration, or null for default
      * @param res the result containing the data
      */
-    public GenericResultObjectProvider(ClassMapping mapping,
-        JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
+    public GenericResultObjectProvider(
+            ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch, Result res) {
         _mapping = mapping;
         _store = store;
-        if (fetch == null)
+        if (fetch == null) {
             _fetch = store.getFetchConfiguration();
-        else
+        } else {
             _fetch = fetch;
+        }
         _res = res;
     }
 
@@ -85,36 +88,30 @@ public class GenericResultObjectProvider
     }
 
     @Override
-    public void open() {
-    }
+    public void open() {}
 
     @Override
-    public Object getResultObject()
-        throws SQLException {
+    public Object getResultObject() throws SQLException {
         // rather than use the standard result.load(), we go direct to
         // the store manager so we can tell it not to load anything additional
-        return ((JDBCStoreManager) _store).load(_mapping, _fetch,
-            StoreContext.EXCLUDE_ALL, _res);
+        return ((JDBCStoreManager) _store).load(_mapping, _fetch, StoreContext.EXCLUDE_ALL, _res);
     }
 
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         return _res.next();
     }
 
     @Override
-    public boolean absolute(int pos)
-        throws SQLException {
+    public boolean absolute(int pos) throws SQLException {
         return _res.absolute(pos);
     }
 
     @Override
-    public int size()
-        throws SQLException {
-        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN
-            || !supportsRandomAccess())
+    public int size() throws SQLException {
+        if (_fetch.getLRSSize() == LRSSizes.SIZE_UNKNOWN || !supportsRandomAccess()) {
             return Integer.MAX_VALUE;
+        }
         return _res.size();
     }
 
@@ -130,8 +127,9 @@ public class GenericResultObjectProvider
 
     @Override
     public void handleCheckedException(Exception e) {
-        if (e instanceof SQLException)
+        if (e instanceof SQLException) {
             throw SQLExceptions.getStore((SQLException) e, _store.getDBDictionary(), _fetch.getReadLockLevel());
+        }
         throw new StoreException(e);
     }
 }

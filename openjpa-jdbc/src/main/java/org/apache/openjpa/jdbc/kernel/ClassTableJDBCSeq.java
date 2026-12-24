@@ -44,11 +44,9 @@ import org.apache.openjpa.meta.JavaTypes;
  *
  * @author Abe White
  */
-public class ClassTableJDBCSeq
-    extends TableJDBCSeq {
+public class ClassTableJDBCSeq extends TableJDBCSeq {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassTableJDBCSeq.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassTableJDBCSeq.class);
 
     private final Map<String, Status> _stats = new HashMap<>();
     private boolean _ignore = false;
@@ -101,8 +99,9 @@ public class ClassTableJDBCSeq
 
     @Override
     protected synchronized Status getStatus(ClassMapping mapping) {
-        if (mapping == null)
+        if (mapping == null) {
             return null;
+        }
         String key = getKey(mapping, false);
         Status stat = (Status) _stats.get(key);
         if (stat == null) {
@@ -124,21 +123,25 @@ public class ClassTableJDBCSeq
 
     @Override
     protected Object getPrimaryKey(ClassMapping mapping) {
-        if (mapping == null)
+        if (mapping == null) {
             return null;
+        }
         return getKey(mapping, true);
     }
 
     private String getKey(ClassMapping mapping, boolean db) {
         if (_ignore) {
-            while (mapping.getMappedPCSuperclassMapping() != null)
+            while (mapping.getMappedPCSuperclassMapping() != null) {
                 mapping = mapping.getMappedPCSuperclassMapping();
+            }
         } else {
-            while (mapping.getPCSuperclass() != null)
+            while (mapping.getPCSuperclass() != null) {
                 mapping = mapping.getPCSuperclassMapping();
+            }
         }
-        if (_aliases)
+        if (_aliases) {
             return mapping.getTypeAlias();
+        }
         return mapping.getDescribedType().getName();
     }
 
@@ -172,8 +175,7 @@ public class ClassTableJDBCSeq
     public static void main(String[] args) throws Exception {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -185,17 +187,16 @@ public class ClassTableJDBCSeq
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("clstable-seq-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
     /**
      * Run the tool. Returns false if invalid options were given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts) throws Exception {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts) throws Exception {
         String action = opts.removeProperty("action", "a", null);
         Configurations.populateConfiguration(conf, opts);
         return run(conf, args, action, null, null);
@@ -204,62 +205,66 @@ public class ClassTableJDBCSeq
     /**
      * Run the tool. Return false if an invalid option was given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        String action, MappingRepository repos, ClassLoader loader)
-        throws Exception {
+    public static boolean run(
+            JDBCConfiguration conf, String[] args, String action, MappingRepository repos, ClassLoader loader)
+            throws Exception {
         ClassTableJDBCSeq seq = new ClassTableJDBCSeq();
         String props = Configurations.getProperties(conf.getSequence());
         Configurations.configureInstance(seq, conf, props);
 
         if (ACTION_DROP.equals(action)) {
-            if (args.length != 0)
+            if (args.length != 0) {
                 return false;
+            }
             seq.dropTable();
         } else if (ACTION_ADD.equals(action)) {
-            if (args.length != 0)
+            if (args.length != 0) {
                 return false;
+            }
             seq.refreshTable();
         } else if (ACTION_GET.equals(action) || ACTION_SET.equals(action)) {
-            if (args.length == 0)
+            if (args.length == 0) {
                 return false;
+            }
 
-            if (loader == null)
-                loader = conf.getClassResolverInstance().getClassLoader(
-                    ClassTableJDBCSeq.class, null);
+            if (loader == null) {
+                loader = conf.getClassResolverInstance().getClassLoader(ClassTableJDBCSeq.class, null);
+            }
 
-            ClassArgParser cap = conf.getMetaDataRepositoryInstance()
-                .getMetaDataFactory().newClassArgParser();
+            ClassArgParser cap =
+                    conf.getMetaDataRepositoryInstance().getMetaDataFactory().newClassArgParser();
             cap.setClassLoader(loader);
             Class<?> cls = cap.parseTypes(args[0])[0];
 
-            if (repos == null)
+            if (repos == null) {
                 repos = conf.getMappingRepositoryInstance();
+            }
             ClassMapping mapping = repos.getMapping(cls, null, true);
 
             Connection conn = conf.getDataSource2(null).getConnection();
             try {
                 long cur = seq.getSequence(mapping, conn);
                 if (ACTION_GET.equals(action)) {
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.out.println(mapping + ": " + cur);
-                    // STOP - ALLOW PRINT STATEMENTS
-                }else {
+                    // spotless:on
+                } else {
                     long set;
-                    if (args.length > 1)
+                    if (args.length > 1) {
                         set = Long.parseLong(args[1]);
-                    else
+                    } else {
                         set = cur + seq.getAllocate();
-                    if (set < cur)
+                    }
+                    if (set < cur) {
                         set = cur;
-                    else {
+                    } else {
                         Status stat = seq.getStatus(mapping);
-                        seq.setSequence(null, stat, (int) (set - cur), true,
-                            conn);
+                        seq.setSequence(null, stat, (int) (set - cur), true, conn);
                         set = stat.seq;
                     }
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println(mapping + ": " + set);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 }
             } catch (NumberFormatException nfe) {
                 return false;
@@ -269,8 +274,9 @@ public class ClassTableJDBCSeq
                 } catch (SQLException se) {
                 }
             }
-        } else
+        } else {
             return false;
+        }
         return true;
     }
 }

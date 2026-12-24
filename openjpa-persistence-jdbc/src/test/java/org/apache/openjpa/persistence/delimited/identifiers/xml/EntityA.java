@@ -30,14 +30,12 @@ public class EntityA {
     private String secName;
 
     private Set<String> delimSet = new HashSet<>();
-    private Map<String, String> delimMap =
-        new HashMap<>();
+    private Map<String, String> delimMap = new HashMap<>();
 
-    public EntityA(){
-    }
+    public EntityA() {}
 
     public EntityA(int id, String name) {
-        this.name=name;
+        this.name = name;
     }
 
     /**

@@ -28,15 +28,13 @@ import jakarta.persistence.Table;
  *
  * @author Abe White
  */
-
 @Entity
 @Table(name = "impl_1")
 public class InterfaceTestImpl1 implements InterfaceTest, Serializable {
     private static final long serialVersionUID = 1L;
     private String stringField;
 
-    protected InterfaceTestImpl1() {
-    }
+    protected InterfaceTestImpl1() {}
 
     public InterfaceTestImpl1(String str) {
         this.stringField = str;

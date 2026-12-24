@@ -55,6 +55,4 @@ public abstract class Employee {
     public void setDept(Department dept) {
         this.dept = dept;
     }
-
 }
-

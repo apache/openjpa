@@ -53,8 +53,8 @@ class TestTypedQueryReference extends SingleEMFTestCase {
         em.close();
     }
 
-    private static <R> TypedQueryReference<R> ref(final String name, final Class<R> type,
-            final Map<String, Object> hints) {
+    private static <R> TypedQueryReference<R> ref(
+            final String name, final Class<R> type, final Map<String, Object> hints) {
         return new TypedQueryReference<R>() {
 
             @Override
@@ -79,7 +79,7 @@ class TestTypedQueryReference extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             TypedQuery<SimpleEntity> q =
-                em.createQuery(ref("FindAll", SimpleEntity.class, Collections.<String, Object>emptyMap()));
+                    em.createQuery(ref("FindAll", SimpleEntity.class, Collections.<String, Object>emptyMap()));
             assertNotNull(q);
             List<SimpleEntity> list = q.getResultList();
             assertEquals(2, list.size());
@@ -96,7 +96,7 @@ class TestTypedQueryReference extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             TypedQuery<SimpleEntity> q =
-                em.createQuery(ref("FindAll", SimpleEntity.class, Collections.<String, Object>emptyMap()));
+                    em.createQuery(ref("FindAll", SimpleEntity.class, Collections.<String, Object>emptyMap()));
             assertEquals(SimpleEntity.class, ((OpenJPAQuery<?>) q).getResultClass());
         } finally {
             em.close();
@@ -107,8 +107,7 @@ class TestTypedQueryReference extends SingleEMFTestCase {
     void referenceHintsAreApplied() {
         EntityManager em = emf.createEntityManager();
         try {
-            Map<String, Object> hints =
-                Collections.<String, Object>singletonMap(TIMEOUT_HINT, Integer.valueOf(12345));
+            Map<String, Object> hints = Collections.<String, Object>singletonMap(TIMEOUT_HINT, Integer.valueOf(12345));
             TypedQuery<SimpleEntity> q = em.createQuery(ref("FindAll", SimpleEntity.class, hints));
             assertEquals(Integer.valueOf(12345), q.getHints().get(TIMEOUT_HINT));
         } finally {
@@ -121,7 +120,7 @@ class TestTypedQueryReference extends SingleEMFTestCase {
         EntityManager em = emf.createEntityManager();
         try {
             TypedQuery<SimpleEntity> q =
-                em.createQuery(ref("FindOne", SimpleEntity.class, Collections.<String, Object>emptyMap()));
+                    em.createQuery(ref("FindOne", SimpleEntity.class, Collections.<String, Object>emptyMap()));
             q.setParameter(1, "Name One");
             assertEquals("Value One", q.getSingleResult().getValue());
         } finally {

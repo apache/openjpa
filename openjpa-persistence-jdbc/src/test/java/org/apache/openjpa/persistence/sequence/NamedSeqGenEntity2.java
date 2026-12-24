@@ -33,8 +33,7 @@ import jakarta.persistence.Table;
 public class NamedSeqGenEntity2 {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE,
-        generator = NamedSeqGenEntity.GENERATOR)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = NamedSeqGenEntity.GENERATOR)
     private long id;
 
     private String name;

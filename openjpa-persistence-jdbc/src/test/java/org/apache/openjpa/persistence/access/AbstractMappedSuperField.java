@@ -55,16 +55,15 @@ public abstract class AbstractMappedSuperField {
         return name;
     }
 
-    abstract public Date getCreateDate();
+    public abstract Date getCreateDate();
 
-    abstract public void setCreateDate(Date date);
+    public abstract void setCreateDate(Date date);
 
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof AbstractMappedSuperField) {
-            AbstractMappedSuperField ps = (AbstractMappedSuperField)obj;
-            return id == ps.getId() &&
-                   name.equals(ps.getName());
+            AbstractMappedSuperField ps = (AbstractMappedSuperField) obj;
+            return id == ps.getId() && name.equals(ps.getName());
         }
         return false;
     }

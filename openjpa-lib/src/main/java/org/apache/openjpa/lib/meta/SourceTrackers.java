@@ -28,8 +28,7 @@ import org.apache.openjpa.lib.util.Localizer;
  */
 public class SourceTrackers {
 
-    private static final Localizer _loc =
-        Localizer.forPackage(SourceTrackers.class);
+    private static final Localizer _loc = Localizer.forPackage(SourceTrackers.class);
 
     private static final String SEP = J2DoPrivHelper.getLineSeparator();
 
@@ -45,14 +44,15 @@ public class SourceTrackers {
         buf.append(_loc.get("source-trackers-location-header")).append(SEP);
         String sourceFilePath;
         for (int i = 0; i < trackers.length; i++) {
-            sourceFilePath = (trackers[i].getSourceFile() == null ? 
-            		_loc.get("source-tracker-file-unknown").getMessage() : 
-            			trackers[i].getSourceFile().getAbsolutePath());
-            buf.append("  ").append(_loc.get(
-                "source-trackers-location-line-item",
-                trackers[i].getResourceName(), sourceFilePath));
-            if (i < trackers.length - 1)
+            sourceFilePath = (trackers[i].getSourceFile() == null
+                    ? _loc.get("source-tracker-file-unknown").getMessage()
+                    : trackers[i].getSourceFile().getAbsolutePath());
+            buf.append("  ")
+                    .append(_loc.get(
+                            "source-trackers-location-line-item", trackers[i].getResourceName(), sourceFilePath));
+            if (i < trackers.length - 1) {
                 buf.append(SEP);
+            }
         }
         return buf.toString();
     }

@@ -29,18 +29,18 @@ import org.apache.openjpa.persistence.models.company.ICompany;
 import org.apache.openjpa.persistence.models.company.IEmployee;
 import org.apache.openjpa.persistence.models.company.IFullTimeEmployee;
 
-@Entity(name="LAZ_Employee")
+@Entity(name = "LAZ_Employee")
 public abstract class Employee extends Person implements IEmployee {
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private FullTimeEmployee manager;
 
-    @OneToOne(fetch=FetchType.LAZY)
+    @OneToOne(fetch = FetchType.LAZY)
     private Company company;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private String title;
 
-    @Basic(fetch=FetchType.LAZY)
+    @Basic(fetch = FetchType.LAZY)
     private Date hireDate;
 
     @Override
@@ -53,7 +53,6 @@ public abstract class Employee extends Person implements IEmployee {
         return this.manager;
     }
 
-
     @Override
     public void setCompany(ICompany company) {
         this.company = (Company) company;
@@ -64,7 +63,6 @@ public abstract class Employee extends Person implements IEmployee {
         return this.company;
     }
 
-
     @Override
     public void setTitle(String title) {
         this.title = title;
@@ -74,7 +72,6 @@ public abstract class Employee extends Person implements IEmployee {
     public String getTitle() {
         return this.title;
     }
-
 
     @Override
     public void setHireDate(Date hireDate) {

@@ -26,10 +26,8 @@ import org.apache.openjpa.kernel.Filters;
 /**
  * Absolute value.
  */
-public class Abs
-    extends UnaryOp {
+public class Abs extends UnaryOp {
 
-    
     private static final long serialVersionUID = 1L;
 
     /**
@@ -43,12 +41,13 @@ public class Abs
     protected Class getType(Class c) {
         Class wrap = Filters.wrap(c);
         if (wrap == Integer.class
-            || wrap == Float.class
-            || wrap == Double.class
-            || wrap == Long.class
-            || wrap == BigDecimal.class
-            || wrap == BigInteger.class)
+                || wrap == Float.class
+                || wrap == Double.class
+                || wrap == Long.class
+                || wrap == BigDecimal.class
+                || wrap == BigInteger.class) {
             return Filters.unwrap(c);
+        }
         return int.class;
     }
 
@@ -62,4 +61,3 @@ public class Abs
         return Val.ABS_VAL;
     }
 }
-

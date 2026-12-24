@@ -75,22 +75,19 @@ public class TestSubQuery extends SingleEMFTestCase {
     void test() {
         EntityManager em = emf.createEntityManager();
 
-        Query query =
-            em
-                .createQuery("SELECT e FROM MaxQueryEntity e, MaxQueryMapEntity map "
-                    + "WHERE "
-//                    + " map.selectCriteria = 'B3' "
-//                    + "  AND map.refEntity = e "
-//                    + "  AND e.revision = ( SELECT MAX(e_.revision)"
-//                    + "                     FROM MaxQueryEntity e_"
-//                    + "                     WHERE e_.domainId = e.domainId )"
-//                    + "  AND "
-                    + " map.revision = ( SELECT MAX(map_.revision)"
-                    + "                       FROM MaxQueryMapEntity map_"
-                    + "                       WHERE map_.refEntity = map.refEntity )"
-                    );
+        Query query = em.createQuery("SELECT e FROM MaxQueryEntity e, MaxQueryMapEntity map "
+                + "WHERE "
+                //                    + " map.selectCriteria = 'B3' "
+                //                    + "  AND map.refEntity = e "
+                //                    + "  AND e.revision = ( SELECT MAX(e_.revision)"
+                //                    + "                     FROM MaxQueryEntity e_"
+                //                    + "                     WHERE e_.domainId = e.domainId )"
+                //                    + "  AND "
+                + " map.revision = ( SELECT MAX(map_.revision)"
+                + "                       FROM MaxQueryMapEntity map_"
+                + "                       WHERE map_.refEntity = map.refEntity )");
 
-//        assertEquals(1, query.getResultList().size());
+        //        assertEquals(1, query.getResultList().size());
         assertEquals(9, query.getResultList().size());
 
         em.close();

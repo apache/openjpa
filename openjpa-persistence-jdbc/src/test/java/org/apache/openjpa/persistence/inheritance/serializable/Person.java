@@ -27,7 +27,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="PERSON_SERIAL")
+@Table(name = "PERSON_SERIAL")
 public class Person implements Serializable {
 
     private static final long serialVersionUID = -862917178229746730L;
@@ -67,10 +67,11 @@ public class Person implements Serializable {
     }
 
     @Version
-    public int getVersion(){
+    public int getVersion() {
         return version;
     }
-    public void setVersion(int v){
+
+    public void setVersion(int v) {
         version = v;
     }
 
@@ -78,35 +79,41 @@ public class Person implements Serializable {
     public int hashCode() {
         final int prime = 31;
         int result = 1;
-        result = prime * result
-                + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
+        result = prime * result + ((getFirstName() == null) ? 0 : getFirstName().hashCode());
         result = prime * result + getId();
-        result = prime * result
-                + ((getLastName() == null) ? 0 : getLastName().hashCode());
+        result = prime * result + ((getLastName() == null) ? 0 : getLastName().hashCode());
         return result;
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj)
+        if (this == obj) {
             return true;
-        if (obj == null)
+        }
+        if (obj == null) {
             return false;
-        if (getClass() != obj.getClass())
+        }
+        if (getClass() != obj.getClass()) {
             return false;
+        }
         final Person other = (Person) obj;
         if (getFirstName() == null) {
-            if (other.getFirstName() != null)
+            if (other.getFirstName() != null) {
                 return false;
-        } else if (!getFirstName().equals(other.getFirstName()))
+            }
+        } else if (!getFirstName().equals(other.getFirstName())) {
             return false;
-        if (getId() != other.getId())
+        }
+        if (getId() != other.getId()) {
             return false;
+        }
         if (getLastName() == null) {
-            if (other.getLastName() != null)
+            if (other.getLastName() != null) {
                 return false;
-        } else if (!getLastName().equals(other.getLastName()))
+            }
+        } else if (!getLastName().equals(other.getLastName())) {
             return false;
+        }
         return true;
     }
 }

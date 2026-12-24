@@ -54,14 +54,11 @@ import org.apache.openjpa.util.UserException;
  *
  * @author Abe White
  */
-public class ClassMappingInfo
-    extends MappingInfo
-    implements SourceTracker, Commentable {
+public class ClassMappingInfo extends MappingInfo implements SourceTracker, Commentable {
 
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (ClassMappingInfo.class);
+    private static final Localizer _loc = Localizer.forPackage(ClassMappingInfo.class);
 
     private String _className = Object.class.getName();
     private DBIdentifier _tableName = DBIdentifier.NULL;
@@ -79,9 +76,9 @@ public class ClassMappingInfo
     private int _colNum = 0;
 
     // Unique constraints indexed by primary or secondary table name
-    private Map<DBIdentifier,List<Unique>> _uniques;
+    private Map<DBIdentifier, List<Unique>> _uniques;
 
-    private Map<DBIdentifier,List<Index>> _indices = new HashMap<>();
+    private Map<DBIdentifier, List<Index>> _indices = new HashMap<>();
 
     // Foreign keys for secondary tables, indexed by secondary table name
     private Map<DBIdentifier, ForeignKey> _secondaryForeignKeys = null;
@@ -180,8 +177,7 @@ public class ClassMappingInfo
      * @since 4.3.0
      */
     public CheckConstraint[] getTableCheckConstraints() {
-        return (_tableChecks == null) ? new CheckConstraint[0]
-            : _tableChecks.toArray(new CheckConstraint[0]);
+        return (_tableChecks == null) ? new CheckConstraint[0] : _tableChecks.toArray(new CheckConstraint[0]);
     }
 
     /**
@@ -242,14 +238,16 @@ public class ClassMappingInfo
      */
     @Deprecated
     public String[] getSecondaryTableNames() {
-        if (_seconds == null)
+        if (_seconds == null) {
             return new String[0];
-        return DBIdentifier.toStringArray(_seconds.keySet().toArray(new DBIdentifier[]{ }));
+        }
+        return DBIdentifier.toStringArray(_seconds.keySet().toArray(new DBIdentifier[] {}));
     }
 
     public DBIdentifier[] getSecondaryTableIdentifiers() {
-        if (_seconds == null)
+        if (_seconds == null) {
             return new DBIdentifier[0];
+        }
         return _seconds.keySet().toArray(new DBIdentifier[_seconds.size()]);
     }
 
@@ -269,10 +267,12 @@ public class ClassMappingInfo
         // if no secondary table joins, bad table name, exact match,
         // or an already-qualified table name, nothing to do
         QualifiedDBIdentifier path = QualifiedDBIdentifier.getPath(tableName);
-        if (_seconds == null || DBIdentifier.isNull(tableName)
-            || _seconds.containsKey(tableName)
-            || !DBIdentifier.isNull(path.getSchemaName()))
+        if (_seconds == null
+                || DBIdentifier.isNull(tableName)
+                || _seconds.containsKey(tableName)
+                || !DBIdentifier.isNull(path.getSchemaName())) {
             return tableName;
+        }
 
         // decide which class-level join table is best match
         DBIdentifier best = tableName;
@@ -286,14 +286,15 @@ public class ClassMappingInfo
             if (joinPath.isUnqualifiedObject() && pts < 2 && fullJoin.equalsIgnoreCase(tableName)) {
                 best = fullJoin;
                 pts = 2;
-            }
-            else if (joinPath.isUnqualifiedObject())
+            } else if (joinPath.isUnqualifiedObject()) {
                 continue;
+            }
 
             // immediately return an exact match with schema
             join = joinPath.getIdentifier();
-            if (join.equals(tableName))
+            if (join.equals(tableName)) {
                 return fullJoin;
+            }
 
             // caseless match with schema worth 1 point
             if (pts < 1 && join.equalsIgnoreCase(tableName)) {
@@ -343,7 +344,7 @@ public class ClassMappingInfo
      */
     @Deprecated
     public void addSecondaryTable(String second) {
-    	setSecondaryTableJoinColumns(DBIdentifier.newTable(second), null);
+        setSecondaryTableJoinColumns(DBIdentifier.newTable(second), null);
     }
 
     public void addSecondaryTable(DBIdentifier second) {
@@ -356,16 +357,19 @@ public class ClassMappingInfo
      */
     @Deprecated
     public void setSecondaryTableJoinColumns(String tableName, List<Column> cols) {
-        if (cols == null)
+        if (cols == null) {
             cols = Collections.emptyList();
+        }
         setSecondaryTableJoinColumns(DBIdentifier.newTable(tableName), cols);
     }
 
     public void setSecondaryTableJoinColumns(DBIdentifier tableName, List<Column> cols) {
-        if (cols == null)
+        if (cols == null) {
             cols = Collections.emptyList();
-        if (_seconds == null)
+        }
+        if (_seconds == null) {
             _seconds = new LinkedHashMap<>();
+        }
         _seconds.put(tableName, cols);
     }
 
@@ -373,8 +377,9 @@ public class ClassMappingInfo
      * Get the foreign key template for a secondary table, or null if none.
      */
     public ForeignKey getSecondaryTableForeignKey(DBIdentifier tableName) {
-        if (_secondaryForeignKeys == null || DBIdentifier.isNull(tableName))
+        if (_secondaryForeignKeys == null || DBIdentifier.isNull(tableName)) {
             return null;
+        }
         return _secondaryForeignKeys.get(tableName);
     }
 
@@ -382,8 +387,9 @@ public class ClassMappingInfo
      * Set the foreign key template for a secondary table.
      */
     public void setSecondaryTableForeignKey(DBIdentifier tableName, ForeignKey fk) {
-        if (_secondaryForeignKeys == null)
+        if (_secondaryForeignKeys == null) {
             _secondaryForeignKeys = new HashMap<>();
+        }
         _secondaryForeignKeys.put(tableName, fk);
     }
 
@@ -443,8 +449,8 @@ public class ClassMappingInfo
      * @since 4.3.0
      */
     public CheckConstraint[] getSecondaryTableCheckConstraints(DBIdentifier tableName) {
-        List<CheckConstraint> checks = (_secondaryChecks == null || DBIdentifier.isNull(tableName))
-            ? null : _secondaryChecks.get(tableName);
+        List<CheckConstraint> checks =
+                (_secondaryChecks == null || DBIdentifier.isNull(tableName)) ? null : _secondaryChecks.get(tableName);
         return (checks == null) ? new CheckConstraint[0] : checks.toArray(new CheckConstraint[0]);
     }
 
@@ -465,39 +471,43 @@ public class ClassMappingInfo
      * @deprecated
      */
     @Deprecated
-    public Table getTable(final ClassMapping cls, String tableName,
-        boolean adapt) {
+    public Table getTable(final ClassMapping cls, String tableName, boolean adapt) {
         return getTable(cls, DBIdentifier.newTable(tableName), adapt);
     }
 
     /**
      * Return the named table for the given class.
      */
-    public Table getTable(final ClassMapping cls, DBIdentifier tableName,
-            boolean adapt) {
+    public Table getTable(final ClassMapping cls, DBIdentifier tableName, boolean adapt) {
 
-        Table t = createTable(cls, new TableDefaults() {
-            @Override
-            public String get(Schema schema) {
-                // delay this so that we don't do schema reflection for unique
-                // table name unless necessary
-                return cls.getMappingRepository().getMappingDefaults().
-                    getTableName(cls, schema);
-            }
-            @Override
-            public DBIdentifier getIdentifier(Schema schema) {
-                return cls.getMappingRepository().getMappingDefaults().
-                    getTableIdentifier(cls, schema);
-            }
-        }, _schemaName, tableName, adapt);
+        Table t = createTable(
+                cls,
+                new TableDefaults() {
+                    @Override
+                    public String get(Schema schema) {
+                        // delay this so that we don't do schema reflection for unique
+                        // table name unless necessary
+                        return cls.getMappingRepository().getMappingDefaults().getTableName(cls, schema);
+                    }
+
+                    @Override
+                    public DBIdentifier getIdentifier(Schema schema) {
+                        return cls.getMappingRepository().getMappingDefaults().getTableIdentifier(cls, schema);
+                    }
+                },
+                _schemaName,
+                tableName,
+                adapt);
         // the options, comment and check constraints of the primary table do
         // not apply to a secondary table; compatibility can ask for the
         // options of 4.2.0
-        if (_seconds != null && !DBIdentifier.isNull(tableName)
-            && _seconds.containsKey(tableName)) {
+        if (_seconds != null && !DBIdentifier.isNull(tableName) && _seconds.containsKey(tableName)) {
             String options = getSecondaryTableOptions(tableName);
-            if (options == null && cls.getMappingRepository().getConfiguration()
-                .getCompatibilityInstance().getSecondaryTablesUseTableOptions()) {
+            if (options == null
+                    && cls.getMappingRepository()
+                            .getConfiguration()
+                            .getCompatibilityInstance()
+                            .getSecondaryTablesUseTableOptions()) {
                 options = _tableOptions;
             }
             if (options != null) {
@@ -530,17 +540,15 @@ public class ClassMappingInfo
      * Return the primary table for the given class.
      */
     public Table getTable(final ClassMapping cls, boolean adapt) {
-    	return getTable(cls, _tableName, adapt);
+        return getTable(cls, _tableName, adapt);
     }
 
     /**
      * Return the datastore identity columns for the given class, based on the
      * given templates.
      */
-    public Column[] getDataStoreIdColumns(ClassMapping cls, Column[] tmplates,
-        Table table, boolean adapt) {
-        cls.getMappingRepository().getMappingDefaults().
-            populateDataStoreIdColumns(cls, table, tmplates);
+    public Column[] getDataStoreIdColumns(ClassMapping cls, Column[] tmplates, Table table, boolean adapt) {
+        cls.getMappingRepository().getMappingDefaults().populateDataStoreIdColumns(cls, table, tmplates);
         return createColumns(cls, "datastoreid", tmplates, table, adapt);
     }
 
@@ -548,29 +556,27 @@ public class ClassMappingInfo
      * Return the join from this class to its superclass. The table for
      * this class must be set.
      */
-    public ForeignKey getSuperclassJoin(final ClassMapping cls, Table table,
-        boolean adapt) {
+    public ForeignKey getSuperclassJoin(final ClassMapping cls, Table table, boolean adapt) {
         ClassMapping sup = cls.getJoinablePCSuperclassMapping();
-        if (sup == null)
+        if (sup == null) {
             return null;
+        }
 
         ForeignKeyDefaults def = new ForeignKeyDefaults() {
             @Override
             public ForeignKey get(Table local, Table foreign, boolean inverse) {
-                return cls.getMappingRepository().getMappingDefaults().
-                    getJoinForeignKey(cls, local, foreign);
+                return cls.getMappingRepository().getMappingDefaults().getJoinForeignKey(cls, local, foreign);
             }
 
             @Override
-            public void populate(Table local, Table foreign, Column col,
-                Object target, boolean inverse, int pos, int cols) {
-                cls.getMappingRepository().getMappingDefaults().
-                    populateJoinColumn(cls, local, foreign, col, target,
-                        pos, cols);
+            public void populate(
+                    Table local, Table foreign, Column col, Object target, boolean inverse, int pos, int cols) {
+                cls.getMappingRepository()
+                        .getMappingDefaults()
+                        .populateJoinColumn(cls, local, foreign, col, target, pos, cols);
             }
         };
-        return createForeignKey(cls, "superclass", getColumns(), def, table,
-            cls, sup, false, adapt);
+        return createForeignKey(cls, "superclass", getColumns(), def, table, cls, sup, false, adapt);
     }
 
     /**
@@ -581,28 +587,25 @@ public class ClassMappingInfo
         clear(false);
 
         ClassMapping sup = cls.getMappedPCSuperclassMapping();
-        if (cls.getTable() != null && (sup == null
-            || sup.getTable() != cls.getTable()))
-            _tableName = cls.getMappingRepository().getDBDictionary().
-                getFullIdentifier(cls.getTable(), true);
+        if (cls.getTable() != null && (sup == null || sup.getTable() != cls.getTable())) {
+            _tableName = cls.getMappingRepository().getDBDictionary().getFullIdentifier(cls.getTable(), true);
+        }
 
         // set io before syncing cols
         setColumnIO(cls.getColumnIO());
-        if (cls.getJoinForeignKey() != null && sup != null
-            && sup.getTable() != null)
-            syncForeignKey(cls, cls.getJoinForeignKey(), cls.getTable(),
-                sup.getTable());
-        else if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE)
+        if (cls.getJoinForeignKey() != null && sup != null && sup.getTable() != null) {
+            syncForeignKey(cls, cls.getJoinForeignKey(), cls.getTable(), sup.getTable());
+        } else if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE) {
             syncColumns(cls, cls.getPrimaryKeyColumns(), false);
+        }
 
         // record inheritance strategy if class does not use default strategy
         // for base classes, and for all subclasses so we can be sure subsequent
         // mapping runs don't think subclass is unmapped
-        String strat = (cls.getStrategy() == null) ? null
-            : cls.getStrategy().getAlias();
-        if (strat != null && (cls.getPCSuperclass() != null
-            || !FullClassStrategy.ALIAS.equals(strat)))
+        String strat = (cls.getStrategy() == null) ? null : cls.getStrategy().getAlias();
+        if (strat != null && (cls.getPCSuperclass() != null || !FullClassStrategy.ALIAS.equals(strat))) {
             setStrategy(strat);
+        }
     }
 
     @Override
@@ -619,14 +622,17 @@ public class ClassMappingInfo
     @Override
     public void copy(MappingInfo info) {
         super.copy(info);
-        if (!(info instanceof ClassMappingInfo))
+        if (!(info instanceof ClassMappingInfo)) {
             return;
+        }
 
         ClassMappingInfo cinfo = (ClassMappingInfo) info;
-        if (DBIdentifier.isNull(_tableName))
+        if (DBIdentifier.isNull(_tableName)) {
             _tableName = cinfo.getTableIdentifier();
-        if (_subStrat == null)
+        }
+        if (_subStrat == null) {
             _subStrat = cinfo.getHierarchyStrategy();
+        }
         if (_tableComment == null) {
             _tableComment = cinfo.getTableComment();
         }
@@ -634,13 +640,15 @@ public class ClassMappingInfo
             _tableChecks = new ArrayList<>(cinfo._tableChecks);
         }
         if (cinfo._seconds != null) {
-            if (_seconds == null)
+            if (_seconds == null) {
                 _seconds = new HashMap<>();
+            }
             DBIdentifier key;
             for (DBIdentifier dbIdentifier : cinfo._seconds.keySet()) {
                 key = dbIdentifier;
-                if (!_seconds.containsKey(key))
+                if (!_seconds.containsKey(key)) {
                     _seconds.put(key, cinfo._seconds.get(key));
+                }
             }
         }
         if (cinfo._secondaryOptions != null) {
@@ -704,16 +712,17 @@ public class ClassMappingInfo
      * @param unique the unique constraint. null means no-op.
      */
     public void addUnique(DBIdentifier table, Unique unique) {
-        if (!DBIdentifier.equal(_tableName, table) &&
-            (_seconds == null || !_seconds.containsKey(table))) {
-            throw new UserException(_loc.get("unique-no-table",
-                    new Object[]{table, _className, _tableName,
-                    ((_seconds == null) ? "" : _seconds.keySet())}));
+        if (!DBIdentifier.equal(_tableName, table) && (_seconds == null || !_seconds.containsKey(table))) {
+            throw new UserException(_loc.get(
+                    "unique-no-table",
+                    new Object[] {table, _className, _tableName, ((_seconds == null) ? "" : _seconds.keySet())}));
         }
-        if (unique == null)
+        if (unique == null) {
             return;
-        if (_uniques == null)
+        }
+        if (_uniques == null) {
             _uniques = new HashMap<>();
+        }
         unique.setTableIdentifier(table);
         List<Unique> uniques = _uniques.get(table);
         if (uniques == null) {
@@ -732,14 +741,14 @@ public class ClassMappingInfo
      * @param idx the index. null means no-op.
      */
     public void addIndex(DBIdentifier table, Index idx) {
-        if (!DBIdentifier.equal(_tableName, table) &&
-           (_seconds == null || !_seconds.containsKey(table))) {
-            throw new UserException(_loc.get("index-no-table",
-                    new Object[]{table, _className, _tableName,
-                    ((_seconds == null) ? "" : _seconds.keySet())}));
+        if (!DBIdentifier.equal(_tableName, table) && (_seconds == null || !_seconds.containsKey(table))) {
+            throw new UserException(_loc.get(
+                    "index-no-table",
+                    new Object[] {table, _className, _tableName, ((_seconds == null) ? "" : _seconds.keySet())}));
         }
-        if (idx == null)
+        if (idx == null) {
             return;
+        }
         idx.setTableIdentifier(table);
         List<Index> indices = _indices.get(table);
         if (indices == null) {
@@ -764,9 +773,9 @@ public class ClassMappingInfo
      * Get the unique constraints of the given primary or secondary table.
      */
     public Unique[] getUniques(DBIdentifier table) {
-        if (_uniques == null || _uniques.isEmpty()
-        || _uniques.containsKey(table))
+        if (_uniques == null || _uniques.isEmpty() || _uniques.containsKey(table)) {
             return new Unique[0];
+        }
         List<Unique> uniques = _uniques.get(table);
         return uniques.toArray(new Unique[uniques.size()]);
     }
@@ -777,30 +786,30 @@ public class ClassMappingInfo
      *
      */
     public Unique[] getUniques(MetaDataContext cm, boolean adapt) {
-        if (_uniques == null || _uniques.isEmpty())
+        if (_uniques == null || _uniques.isEmpty()) {
             return new Unique[0];
+        }
         List<Unique> result = new ArrayList<>();
         for (DBIdentifier tableName : _uniques.keySet()) {
             List<Unique> uniqueConstraints = _uniques.get(tableName);
             for (Unique template : uniqueConstraints) {
                 Column[] templateColumns = template.getColumns();
                 Column[] uniqueColumns = new Column[templateColumns.length];
-                Table table = getTable((ClassMapping)cm, tableName, adapt);
-                for (int i=0; i<uniqueColumns.length; i++) {
+                Table table = getTable((ClassMapping) cm, tableName, adapt);
+                for (int i = 0; i < uniqueColumns.length; i++) {
                     DBIdentifier columnName = templateColumns[i].getIdentifier();
                     if (!table.containsColumn(columnName)) {
                         throw new UserException(_loc.get(
                                 "unique-missing-column",
-                                new Object[]{cm, columnName, tableName,
-                                Arrays.toString(table.getColumnNames())}));
+                                new Object[] {cm, columnName, tableName, Arrays.toString(table.getColumnNames())}));
                     }
                     Column uniqueColumn = table.getColumn(columnName);
                     uniqueColumns[i] = uniqueColumn;
                 }
-                Unique unique = createUnique(cm, "unique", template,
-                        uniqueColumns, adapt);
-                if (unique != null)
+                Unique unique = createUnique(cm, "unique", template, uniqueColumns, adapt);
+                if (unique != null) {
                     result.add(unique);
+                }
             }
         }
         return result.toArray(new Unique[result.size()]);
@@ -812,29 +821,30 @@ public class ClassMappingInfo
      *
      */
     public Index[] getIndices(MetaDataContext cm, boolean adapt) {
-        if (_indices.isEmpty())
+        if (_indices.isEmpty()) {
             return new Index[0];
+        }
         List<Index> result = new ArrayList<>();
         for (DBIdentifier tableName : _indices.keySet()) {
             List<Index> indices = _indices.get(tableName);
             for (Index template : indices) {
                 Column[] templateColumns = template.getColumns();
                 Column[] columns = new Column[templateColumns.length];
-                Table table = getTable((ClassMapping)cm, tableName, adapt);
+                Table table = getTable((ClassMapping) cm, tableName, adapt);
                 for (int i = 0; i < columns.length; i++) {
                     DBIdentifier columnName = templateColumns[i].getIdentifier();
                     if (!table.containsColumn(columnName)) {
                         throw new UserException(_loc.get(
                                 "index-missing-column",
-                                new Object[]{cm, columnName, tableName,
-                                Arrays.toString(table.getColumnNames())}));
+                                new Object[] {cm, columnName, tableName, Arrays.toString(table.getColumnNames())}));
                     }
                     Column column = table.getColumn(columnName);
                     columns[i] = column;
                 }
                 Index idx = createIndex(cm, "index", template, columns, adapt);
-                if (idx != null)
+                if (idx != null) {
                     result.add(idx);
+                }
             }
         }
         return result.toArray(new Index[result.size()]);

@@ -38,15 +38,13 @@ import org.apache.openjpa.util.UserException;
  */
 class ManagedCache implements Serializable {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc =
-        Localizer.forPackage(ManagedCache.class);
+    private static final Localizer _loc = Localizer.forPackage(ManagedCache.class);
 
-    private Map<Object,StateManagerImpl> _main; // oid -> sm
-    private Map<Object,StateManagerImpl> _conflicts = null; // conflict oid -> new sm
-    private Map<Object,StateManagerImpl> _news = null; // tmp id -> new sm
+    private Map<Object, StateManagerImpl> _main; // oid -> sm
+    private Map<Object, StateManagerImpl> _conflicts = null; // conflict oid -> new sm
+    private Map<Object, StateManagerImpl> _news = null; // tmp id -> new sm
     private Collection<StateManagerImpl> _embeds = null; // embedded/non-persistent sms
     private Collection<StateManagerImpl> _untracked = null; // hard refs to untracked sms
     private BrokerImpl broker;
@@ -64,8 +62,9 @@ class ManagedCache implements Serializable {
      * new instances.
      */
     public StateManagerImpl getById(Object oid, boolean allowNew) {
-        if (oid == null)
+        if (oid == null) {
             return null;
+        }
 
         // check main cache for oid
         StateManagerImpl sm = _main.get(oid);
@@ -73,16 +72,19 @@ class ManagedCache implements Serializable {
         if (sm != null) {
             // if it's a new instance, we know it's the only match, because
             // other pers instances override new instances in _cache
-            if (sm.isNew() && !sm.isDeleted())
+            if (sm.isNew() && !sm.isDeleted()) {
                 return (allowNew) ? sm : null;
-            if (!allowNew || !sm.isDeleted())
+            }
+            if (!allowNew || !sm.isDeleted()) {
                 return sm;
+            }
 
             // sm is deleted; check conflict cache
             if (_conflicts != null) {
                 sm2 = _conflicts.get(oid);
-                if (sm2 != null)
+                if (sm2 != null) {
                     return sm2;
+                }
             }
         }
 
@@ -91,8 +93,9 @@ class ManagedCache implements Serializable {
         // instances without permanent oids
         if (allowNew && _news != null && !_news.isEmpty()) {
             sm2 = _news.get(oid);
-            if (sm2 != null)
+            if (sm2 != null) {
                 return sm2;
+            }
         }
         return sm;
     }
@@ -102,14 +105,16 @@ class ManagedCache implements Serializable {
      */
     public void add(StateManagerImpl sm) {
         if (!sm.isIntercepting()) {
-            if (_untracked == null)
+            if (_untracked == null) {
                 _untracked = new HashSet<>();
+            }
             _untracked.add(sm);
         }
 
         if (!sm.isPersistent() || sm.isEmbedded()) {
-            if (_embeds == null)
+            if (_embeds == null) {
                 _embeds = new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
+            }
             _embeds.add(sm);
             return;
         }
@@ -117,8 +122,9 @@ class ManagedCache implements Serializable {
         // initializing new instance; put in new cache because won't have
         // permanent oid yet
         if (sm.isNew()) {
-            if (_news == null)
+            if (_news == null) {
                 _news = new HashMap<>();
+            }
             _news.put(sm.getId(), sm);
             return;
         }
@@ -127,9 +133,9 @@ class ManagedCache implements Serializable {
         StateManagerImpl orig = _main.put(sm.getObjectId(), sm);
         if (orig != null) {
             _main.put(sm.getObjectId(), orig);
-            throw new UserException(_loc.get("dup-load", sm.getObjectId(),
-                Exceptions.toString(orig.getManagedInstance())))
-                .setFailedObject(sm.getManagedInstance());
+            throw new UserException(
+                            _loc.get("dup-load", sm.getObjectId(), Exceptions.toString(orig.getManagedInstance())))
+                    .setFailedObject(sm.getManagedInstance());
         }
     }
 
@@ -141,35 +147,39 @@ class ManagedCache implements Serializable {
         // if it has a permanent oid, remove from main / conflict cache,
         // else remove from embedded/nontrans cache, and if not there
         // remove from new cache
-    	StateManagerImpl orig;
+        StateManagerImpl orig;
         if (sm.getObjectId() != null) {
             orig = _main.remove(id);
             if (orig != sm) {
-                if (orig != null)
+                if (orig != null) {
                     _main.put(id, orig); // put back
+                }
                 if (_conflicts != null) {
                     orig = _conflicts.remove(id);
-                    if (orig != null && orig != sm)
+                    if (orig != null && orig != sm) {
                         _conflicts.put(id, orig); // put back
+                    }
                 }
             }
-        } else if ((_embeds == null || !_embeds.remove(sm))
-            && _news != null) {
+        } else if ((_embeds == null || !_embeds.remove(sm)) && _news != null) {
             orig = _news.remove(id);
-            if (orig != null && orig != sm)
+            if (orig != null && orig != sm) {
                 _news.put(id, orig); // put back
+            }
         }
 
-        if (_untracked != null)
+        if (_untracked != null) {
             _untracked.remove(sm);
+        }
     }
 
     /**
      * An embedded or nonpersistent managed instance has been persisted.
      */
     public void persist(StateManagerImpl sm) {
-        if (_embeds != null)
+        if (_embeds != null) {
             _embeds.remove(sm);
+        }
     }
 
     /**
@@ -181,8 +191,9 @@ class ManagedCache implements Serializable {
         StateManagerImpl orig = null;
         if (_news != null) {
             orig = _news.remove(id);
-            if (orig != null && orig != sm)
+            if (orig != null && orig != sm) {
                 _news.put(id, orig); // put back
+            }
         }
 
         // put in main cache, but make sure we don't replace another
@@ -190,15 +201,16 @@ class ManagedCache implements Serializable {
         orig = _main.put(sm.getObjectId(), sm);
         if (orig != null) {
             _main.put(sm.getObjectId(), orig);
-            if (!orig.isDeleted())
-                throw new UserException(_loc.get("dup-oid-assign",
-                    sm.getObjectId(),
-                    Exceptions.toString(sm.getManagedInstance())))
-                    .setFailedObject(sm.getManagedInstance());
+            if (!orig.isDeleted()) {
+                throw new UserException(_loc.get(
+                                "dup-oid-assign", sm.getObjectId(), Exceptions.toString(sm.getManagedInstance())))
+                        .setFailedObject(sm.getManagedInstance());
+            }
 
             // same oid as deleted instance; put in conflict cache
-            if (_conflicts == null)
+            if (_conflicts == null) {
                 _conflicts = new HashMap<>();
+            }
             _conflicts.put(sm.getObjectId(), sm);
         }
     }
@@ -216,11 +228,10 @@ class ManagedCache implements Serializable {
                 orig = _main.put(id, sm);
                 if (orig != null && !orig.isDeleted()) {
                     _main.put(sm.getObjectId(), orig);
-                    throw new UserException(_loc.get("dup-oid-assign",
-                        sm.getObjectId(), Exceptions.toString(
-                            sm.getManagedInstance())))
-                        .setFailedObject(sm.getManagedInstance())
-                        .setFatal(true);
+                    throw new UserException(_loc.get(
+                                    "dup-oid-assign", sm.getObjectId(), Exceptions.toString(sm.getManagedInstance())))
+                            .setFailedObject(sm.getManagedInstance())
+                            .setFatal(true);
                 }
             }
             return;
@@ -229,17 +240,19 @@ class ManagedCache implements Serializable {
         // oid changed, so it must previously have been a new instance
         // without an assigned oid.  remove it from the new cache; ok if
         // we end up removing another instance with same id
-        if (_news != null)
+        if (_news != null) {
             _news.remove(id);
+        }
 
         // and put into main cache now that id is assigned
         orig = _main.put(sm.getObjectId(), sm);
         if (orig != null && orig != sm && !orig.isDeleted()) {
             // put back orig and throw error
             _main.put(sm.getObjectId(), orig);
-            throw new UserException(_loc.get("dup-oid-assign",
-                sm.getObjectId(), Exceptions.toString(sm.getManagedInstance())))
-                    .setFailedObject(sm.getManagedInstance()).setFatal(true);
+            throw new UserException(
+                            _loc.get("dup-oid-assign", sm.getObjectId(), Exceptions.toString(sm.getManagedInstance())))
+                    .setFailedObject(sm.getManagedInstance())
+                    .setFatal(true);
         }
     }
 
@@ -251,27 +264,38 @@ class ManagedCache implements Serializable {
         // present in other caches too
 
         int size = _main.size();
-        if (_conflicts != null)
+        if (_conflicts != null) {
             size += _conflicts.size();
-        if (_news != null)
+        }
+        if (_news != null) {
             size += _news.size();
-        if (_embeds != null)
+        }
+        if (_embeds != null) {
             size += _embeds.size();
-        if (size == 0)
+        }
+        if (size == 0) {
             return Collections.EMPTY_LIST;
+        }
 
         List<StateManagerImpl> copy = new ArrayList<>(size);
-        for (StateManagerImpl sm : _main.values())
+        for (StateManagerImpl sm : _main.values()) {
             copy.add(sm);
-        if (_conflicts != null && !_conflicts.isEmpty())
-            for (StateManagerImpl sm : _conflicts.values())
+        }
+        if (_conflicts != null && !_conflicts.isEmpty()) {
+            for (StateManagerImpl sm : _conflicts.values()) {
                 copy.add(sm);
-        if (_news != null && !_news.isEmpty())
-        	 for (StateManagerImpl sm : _news.values())
-                 copy.add(sm);
-        if (_embeds != null && !_embeds.isEmpty())
-        	for (StateManagerImpl sm : _embeds)
+            }
+        }
+        if (_news != null && !_news.isEmpty()) {
+            for (StateManagerImpl sm : _news.values()) {
                 copy.add(sm);
+            }
+        }
+        if (_embeds != null && !_embeds.isEmpty()) {
+            for (StateManagerImpl sm : _embeds) {
+                copy.add(sm);
+            }
+        }
         return copy;
     }
 
@@ -280,29 +304,36 @@ class ManagedCache implements Serializable {
      */
     public void clear() {
         _main = (Map<Object, StateManagerImpl>) broker.newManagedObjectCache();
-        if (_conflicts != null)
+        if (_conflicts != null) {
             _conflicts = null;
-        if (_news != null)
+        }
+        if (_news != null) {
             _news = null;
-        if (_embeds != null)
+        }
+        if (_embeds != null) {
             _embeds = null;
-        if (_untracked != null)
+        }
+        if (_untracked != null) {
             _untracked = null;
+        }
     }
 
     /**
      * Clear new instances without permanent oids.
      */
     public void clearNew() {
-        if (_news != null)
+        if (_news != null) {
             _news = null;
+        }
     }
 
     void dirtyCheck() {
-        if (_untracked == null)
+        if (_untracked == null) {
             return;
+        }
 
-        for (StateManagerImpl sm : _untracked)
-        	sm.dirtyCheck();
+        for (StateManagerImpl sm : _untracked) {
+            sm.dirtyCheck();
+        }
     }
 }

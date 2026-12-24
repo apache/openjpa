@@ -28,8 +28,7 @@ import org.apache.openjpa.jdbc.schema.Column;
  */
 final class Columns {
 
-    private Columns() {
-    }
+    private Columns() {}
 
     /**
      * A column of the given JDBC type and size, declared with the given

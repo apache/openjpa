@@ -38,4 +38,3 @@ public class Place implements Serializable {
         this.location = location;
     }
 }
-

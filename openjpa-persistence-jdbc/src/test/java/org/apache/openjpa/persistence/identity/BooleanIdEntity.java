@@ -32,6 +32,7 @@ public class BooleanIdEntity {
 
     @Id
     private boolean id;
+
     private String name;
     private boolean otherBoolean;
 

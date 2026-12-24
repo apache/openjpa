@@ -42,8 +42,7 @@ public class SubclassG extends BaseClass4 {
 
     @Override
     public String toString() {
-        return super.toString() + ";classGName=" + classGName +
-            ";intFieldSup=" + intFieldSup;
+        return super.toString() + ";classGName=" + classGName + ";intFieldSup=" + intFieldSup;
     }
 
     public int getIntFieldSup() {
@@ -53,5 +52,4 @@ public class SubclassG extends BaseClass4 {
     public void setIntFieldSup(int i) {
         this.intFieldSup = i;
     }
-
 }

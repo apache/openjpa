@@ -35,33 +35,29 @@ import org.apache.openjpa.util.OptimisticException;
  *
  * @author Marc Prud'hommeaux
  */
-class DetachedStateAttachStrategy
-    extends AttachStrategy {
+class DetachedStateAttachStrategy extends AttachStrategy {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (DetachedStateAttachStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(DetachedStateAttachStrategy.class);
 
     @Override
-    protected Object getDetachedObjectId(AttachManager manager,
-        Object toAttach) {
-        if (toAttach == null)
+    protected Object getDetachedObjectId(AttachManager manager, Object toAttach) {
+        if (toAttach == null) {
             return null;
+        }
 
         Broker broker = manager.getBroker();
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(toAttach,
-            broker.getConfiguration());
-        ClassMetaData meta = broker.getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(
-                ImplHelper.getManagedInstance(toAttach).getClass(),
-                broker.getClassLoader(), true);
+        PersistenceCapable pc = ImplHelper.toPersistenceCapable(toAttach, broker.getConfiguration());
+        ClassMetaData meta = broker.getConfiguration()
+                .getMetaDataRepositoryInstance()
+                .getMetaData(ImplHelper.getManagedInstance(toAttach).getClass(), broker.getClassLoader(), true);
 
         switch (meta.getIdentityType()) {
             case ClassMetaData.ID_DATASTORE:
                 Object[] state = (Object[]) pc.pcGetDetachedState();
-                if (state == null)
+                if (state == null) {
                     return null;
-                return broker
-                    .newObjectId(toAttach.getClass(), state[0]);
+                }
+                return broker.newObjectId(toAttach.getClass(), state[0]);
             case ClassMetaData.ID_APPLICATION:
                 return ApplicationIds.create(pc, meta);
             default:
@@ -70,19 +66,23 @@ class DetachedStateAttachStrategy
     }
 
     @Override
-    protected void provideField(Object toAttach, StateManagerImpl sm,
-        int field) {
-        sm.provideField(ImplHelper.toPersistenceCapable(toAttach,
-            sm.getContext().getConfiguration()), this, field);
+    protected void provideField(Object toAttach, StateManagerImpl sm, int field) {
+        sm.provideField(
+                ImplHelper.toPersistenceCapable(toAttach, sm.getContext().getConfiguration()), this, field);
     }
 
     @Override
-    public Object attach(AttachManager manager, Object toAttach,
-        ClassMetaData meta, PersistenceCapable into, OpenJPAStateManager owner,
-        ValueMetaData ownerMeta, boolean explicit) {
+    public Object attach(
+            AttachManager manager,
+            Object toAttach,
+            ClassMetaData meta,
+            PersistenceCapable into,
+            OpenJPAStateManager owner,
+            ValueMetaData ownerMeta,
+            boolean explicit) {
         BrokerImpl broker = manager.getBroker();
-        PersistenceCapable pc = ImplHelper.toPersistenceCapable(toAttach,
-            manager.getBroker().getConfiguration());
+        PersistenceCapable pc =
+                ImplHelper.toPersistenceCapable(toAttach, manager.getBroker().getConfiguration());
 
         Object[] state = (Object[]) pc.pcGetDetachedState();
         boolean embedded = ownerMeta != null && ownerMeta.isEmbeddedPC();
@@ -97,22 +97,21 @@ class DetachedStateAttachStrategy
         // also, if the user has attached a detached obj from somewhere
         // else in the graph to an embedded field that was previously null,
         // copy into a new embedded instance
-        if (embedded && (state == null || into == null
-            || broker.getStateManager(into) == null)) {
-            if (into == null)
+        if (embedded && (state == null || into == null || broker.getStateManager(into) == null)) {
+            if (into == null) {
                 into = pc.pcNewInstance(null, false);
+            }
             sm = (StateManagerImpl) broker.embed(into, null, owner, ownerMeta);
             into = sm.getPersistenceCapable();
         } else if (state == null) {
-            sm = persist(manager, pc, meta, ApplicationIds.create(pc, meta),
-                explicit);
+            sm = persist(manager, pc, meta, ApplicationIds.create(pc, meta), explicit);
             into = sm.getPersistenceCapable();
         } else if (!embedded && into == null) {
             Object id = getDetachedObjectId(manager, pc);
-            if (id != null)
-                into =
-                    ImplHelper.toPersistenceCapable(broker.find(id, true, null),
-                        manager.getBroker().getConfiguration());
+            if (id != null) {
+                into = ImplHelper.toPersistenceCapable(
+                        broker.find(id, true, null), manager.getBroker().getConfiguration());
+            }
             if (into == null) {
                 // we mark objects that were new on detach by putting an empty
                 // extra element in their detached state array
@@ -121,10 +120,13 @@ class DetachedStateAttachStrategy
 
                 // attempting to attach an instance that has been deleted
                 // will throw an OVE if it was not PNEW when it was detached
-                if (!isNew)
-                    throw new OptimisticException(_loc.get("attach-deleted",
-                        ImplHelper.getManagedInstance(pc).getClass(), id))
-                        .setFailedObject(id);
+                if (!isNew) {
+                    throw new OptimisticException(_loc.get(
+                                    "attach-deleted",
+                                    ImplHelper.getManagedInstance(pc).getClass(),
+                                    id))
+                            .setFailedObject(id);
+                }
 
                 // if the instance does not exist, we assume that it was
                 // made persistent in a new transaction, detached, and then
@@ -136,10 +138,12 @@ class DetachedStateAttachStrategy
 
                 // nullify the state, since the new instance won't have one
                 state = null;
-            } else
+            } else {
                 sm = manager.assertManaged(into);
-        } else
+            }
+        } else {
             sm = manager.assertManaged(into);
+        }
 
         // mark that we attached the instance *before* we
         // fill in values to avoid endless recursion
@@ -157,11 +161,11 @@ class DetachedStateAttachStrategy
             for (int i = 0; i < fmds.length; i++) {
                 // only attach fields in the FG of the detached instance; new
                 // instances get all their fields attached
-                if (fields == null || fields.get(i))
+                if (fields == null || fields.get(i)) {
                     attachField(manager, pc, sm, fmds[i], true);
+                }
             }
-        }
-        finally {
+        } finally {
             pc.pcReplaceStateManager(null);
         }
 
@@ -172,9 +176,10 @@ class DetachedStateAttachStrategy
             if (fields != null && !fields.equals(sm.getLoaded())) {
                 BitSet toLoad = (BitSet) fields.clone();
                 toLoad.andNot(sm.getLoaded()); // skip already loaded fields
-                if (toLoad.length() > 0)
+                if (toLoad.length() > 0) {
                     sm.loadFields(toLoad, null, LockLevels.LOCK_NONE, null);
-                //### we should calculate lock level above
+                }
+                // ### we should calculate lock level above
             }
             Object version = state[offset];
 

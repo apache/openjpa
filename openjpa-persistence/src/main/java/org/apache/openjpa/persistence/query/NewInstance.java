@@ -27,43 +27,41 @@ import java.util.List;
  * @author Pinaki Poddar
  *
  */
-public class NewInstance extends AbstractVisitable
-	implements SelectItem, Visitable {
-	
+public class NewInstance extends AbstractVisitable implements SelectItem, Visitable {
+
     private static final long serialVersionUID = 1L;
     private final Class _cls;
-	private List<SelectItem> _args;
-	NewInstance(Class cls, SelectItem...args) {
-		_cls = cls;
-		if (args != null) {
-			_args = Arrays.asList(args);
-		}
-	}
+    private List<SelectItem> _args;
 
-	@Override
+    NewInstance(Class cls, SelectItem... args) {
+        _cls = cls;
+        if (args != null) {
+            _args = Arrays.asList(args);
+        }
+    }
+
+    @Override
     public OrderByItem asc() {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-	@Override
+    @Override
     public OrderByItem desc() {
-		throw new UnsupportedOperationException();
-	}
+        throw new UnsupportedOperationException();
+    }
 
-
-	@Override
+    @Override
     public String asProjection(AliasContext ctx) {
-            StringBuilder tmp = new StringBuilder("NEW ").append(_cls.getName())
-		    .append("(");
-		if (_args == null || _args.isEmpty())
-			return tmp.append(")").toString();
-		int i = 0;
-		int N = _args.size();
-		for (SelectItem arg : _args) {
-			i++;
-			tmp.append(((Visitable)arg).asProjection(ctx))
-			   .append(i == N ? ")" : ",");
-		}
-		return tmp.toString();
-	}
+        StringBuilder tmp = new StringBuilder("NEW ").append(_cls.getName()).append("(");
+        if (_args == null || _args.isEmpty()) {
+            return tmp.append(")").toString();
+        }
+        int i = 0;
+        int N = _args.size();
+        for (SelectItem arg : _args) {
+            i++;
+            tmp.append(((Visitable) arg).asProjection(ctx)).append(i == N ? ")" : ",");
+        }
+        return tmp.toString();
+    }
 }

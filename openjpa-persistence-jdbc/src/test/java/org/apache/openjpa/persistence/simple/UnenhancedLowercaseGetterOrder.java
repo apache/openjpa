@@ -34,8 +34,7 @@ public class UnenhancedLowercaseGetterOrder {
     private int id;
     private String description;
 
-    public UnenhancedLowercaseGetterOrder() {
-    }
+    public UnenhancedLowercaseGetterOrder() {}
 
     public UnenhancedLowercaseGetterOrder(int id, String description) {
         this.id = id;

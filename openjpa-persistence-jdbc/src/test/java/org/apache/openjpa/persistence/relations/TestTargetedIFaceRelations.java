@@ -66,10 +66,8 @@ class TestTargetedIFaceRelations extends SingleEMFTestCase {
         assertEquals("parent", parent.getName());
         assertNotNull(parent.getIFace());
         assertEquals("child", parent.getIFace().getName());
-        assertEquals(TargetedIFaceRelationParent.class,
-            parent.getIFace().getClass());
-        assertNull(((TargetedIFaceRelationParent) parent.getIFace()).
-            getIFace());
+        assertEquals(TargetedIFaceRelationParent.class, parent.getIFace().getClass());
+        assertNull(((TargetedIFaceRelationParent) parent.getIFace()).getIFace());
         em.close();
     }
 }

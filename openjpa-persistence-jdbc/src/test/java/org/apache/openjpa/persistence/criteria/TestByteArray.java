@@ -42,11 +42,12 @@ public class TestByteArray extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(BlogUser.class
-            // Using the following property will require corresponding
-            // changes in BlogUser_.java
-//            ,"openjpa.Compatibility", "UseListAttributeForArrays=true"
-            );
+        super.setUp(
+                BlogUser.class
+                // Using the following property will require corresponding
+                // changes in BlogUser_.java
+                //            ,"openjpa.Compatibility", "UseListAttributeForArrays=true"
+                );
         cb = emf.getCriteriaBuilder();
         populate();
     }
@@ -189,5 +190,4 @@ public class TestByteArray extends SingleEMFTestCase {
 
         em.close();
     }
-
 }

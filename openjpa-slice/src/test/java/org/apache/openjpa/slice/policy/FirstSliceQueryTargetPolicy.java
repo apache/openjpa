@@ -28,8 +28,8 @@ import org.apache.openjpa.slice.QueryTargetPolicy;
  */
 public class FirstSliceQueryTargetPolicy implements QueryTargetPolicy {
     @Override
-    public String[] getTargets(String query, Map<Object, Object> params,
-            String language, List<String> slices, Object context) {
-        return new String[]{slices.get(0)};
+    public String[] getTargets(
+            String query, Map<Object, Object> params, String language, List<String> slices, Object context) {
+        return new String[] {slices.get(0)};
     }
 }

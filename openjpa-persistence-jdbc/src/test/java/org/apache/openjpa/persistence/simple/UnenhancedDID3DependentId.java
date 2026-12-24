@@ -32,8 +32,7 @@ public class UnenhancedDID3DependentId implements Serializable {
     String name2;
     UnenhancedDID3EmployeeId emp;
 
-    public UnenhancedDID3DependentId() {
-    }
+    public UnenhancedDID3DependentId() {}
 
     public UnenhancedDID3DependentId(String name2, UnenhancedDID3EmployeeId emp) {
         this.name2 = name2;

@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 
 import org.apache.openjpa.persistence.models.company.IAddress;
 
-@Entity(name="JI_Address")
+@Entity(name = "JI_Address")
 public class Address implements IAddress {
     private static long idCounter = System.currentTimeMillis();
 
@@ -56,7 +56,6 @@ public class Address implements IAddress {
         return this.streetAddress;
     }
 
-
     @Override
     public void setCity(String city) {
         this.city = city;
@@ -66,7 +65,6 @@ public class Address implements IAddress {
     public String getCity() {
         return this.city;
     }
-
 
     @Override
     public void setState(String state) {
@@ -78,7 +76,6 @@ public class Address implements IAddress {
         return this.state;
     }
 
-
     @Override
     public void setPostalCode(String postalCode) {
         this.postalCode = postalCode;
@@ -88,7 +85,6 @@ public class Address implements IAddress {
     public String getPostalCode() {
         return this.postalCode;
     }
-
 
     @Override
     public void setPhoneNumber(String phoneNumber) {
@@ -100,7 +96,6 @@ public class Address implements IAddress {
         return this.phoneNumber;
     }
 
-
     public void setId(long id) {
         this.id = id;
     }
@@ -108,5 +103,4 @@ public class Address implements IAddress {
     public long getId() {
         return this.id;
     }
-
 }

@@ -65,14 +65,12 @@ class TestOSGiManagedRuntime {
     private static final TransactionManager TXN_MANAGER = new TransactionManager() {
 
         @Override
-        public void begin() throws NotSupportedException, SystemException {
-        }
+        public void begin() throws NotSupportedException, SystemException {}
 
         @Override
-        public void commit() throws HeuristicMixedException,
-                HeuristicRollbackException, IllegalStateException,
-                RollbackException, SecurityException, SystemException {
-        }
+        public void commit()
+                throws HeuristicMixedException, HeuristicRollbackException, IllegalStateException, RollbackException,
+                        SecurityException, SystemException {}
 
         @Override
         public int getStatus() throws SystemException {
@@ -85,23 +83,17 @@ class TestOSGiManagedRuntime {
         }
 
         @Override
-        public void resume(Transaction tobj) throws IllegalStateException,
-                InvalidTransactionException, SystemException {
-        }
+        public void resume(Transaction tobj)
+                throws IllegalStateException, InvalidTransactionException, SystemException {}
 
         @Override
-        public void rollback() throws IllegalStateException, SecurityException,
-                SystemException {
-        }
+        public void rollback() throws IllegalStateException, SecurityException, SystemException {}
 
         @Override
-        public void setRollbackOnly() throws IllegalStateException,
-                SystemException {
-        }
+        public void setRollbackOnly() throws IllegalStateException, SystemException {}
 
         @Override
-        public void setTransactionTimeout(int seconds) throws SystemException {
-        }
+        public void setTransactionTimeout(int seconds) throws SystemException {}
 
         @Override
         public Transaction suspend() throws SystemException {
@@ -110,7 +102,7 @@ class TestOSGiManagedRuntime {
 
         @Override
         public String toString() {
-            return TestOSGiManagedRuntime.class.getName()+"::TXN_MANAGER";
+            return TestOSGiManagedRuntime.class.getName() + "::TXN_MANAGER";
         }
     };
 
@@ -151,7 +143,7 @@ class TestOSGiManagedRuntime {
 
         @Override
         public String toString() {
-            return TestOSGiManagedRuntime.class.getName()+"::TXN_SVC_REFERENCE";
+            return TestOSGiManagedRuntime.class.getName() + "::TXN_SVC_REFERENCE";
         }
     };
 
@@ -169,21 +161,21 @@ class TestOSGiManagedRuntime {
             if (transactionManager == null) {
 
                 if (this.serviceListeners != null) {
-                    for (ServiceListener listener :this.serviceListeners) {
-                        listener.serviceChanged(new ServiceEvent(ServiceEvent.UNREGISTERING,TXN_SVC_REFERENCE));
+                    for (ServiceListener listener : this.serviceListeners) {
+                        listener.serviceChanged(new ServiceEvent(ServiceEvent.UNREGISTERING, TXN_SVC_REFERENCE));
                     }
                 }
             }
 
             // test for properly calling ungetReference().
-            assertEquals(0,this.txnRefCount);
+            assertEquals(0, this.txnRefCount);
             this.transactionManager = transactionManager;
 
             if (transactionManager != null) {
 
                 if (this.serviceListeners != null) {
-                    for (ServiceListener listener :this.serviceListeners) {
-                        listener.serviceChanged(new ServiceEvent(ServiceEvent.REGISTERED,TXN_SVC_REFERENCE));
+                    for (ServiceListener listener : this.serviceListeners) {
+                        listener.serviceChanged(new ServiceEvent(ServiceEvent.REGISTERED, TXN_SVC_REFERENCE));
                     }
                 }
             }
@@ -193,8 +185,7 @@ class TestOSGiManagedRuntime {
 
             if (this.serviceListeners == null) {
                 return 0;
-            }
-            else {
+            } else {
                 return this.serviceListeners.size();
             }
         }
@@ -214,8 +205,7 @@ class TestOSGiManagedRuntime {
         }
 
         @Override
-        public Bundle installBundle(String location, InputStream input)
-                throws BundleException {
+        public Bundle installBundle(String location, InputStream input) throws BundleException {
             throw new UnsupportedOperationException();
         }
 
@@ -235,13 +225,13 @@ class TestOSGiManagedRuntime {
         }
 
         @Override
-        public void addServiceListener(ServiceListener listener, String filter)
-                throws InvalidSyntaxException {
+        public void addServiceListener(ServiceListener listener, String filter) throws InvalidSyntaxException {
 
-            assertEquals("(objectClass="+TXN_MANAGER_CLASS_NAME+")",filter);
+            assertEquals("(objectClass=" + TXN_MANAGER_CLASS_NAME + ")", filter);
 
-            if (this.serviceListeners == null)
+            if (this.serviceListeners == null) {
                 this.serviceListeners = new ArrayList<>();
+            }
 
             this.serviceListeners.add(listener);
         }
@@ -255,11 +245,11 @@ class TestOSGiManagedRuntime {
         @Override
         public void removeServiceListener(ServiceListener listener) {
 
-            if (this.serviceListeners == null || ! this.serviceListeners.remove(listener)) {
+            if (this.serviceListeners == null || !this.serviceListeners.remove(listener)) {
                 throw new AssertionFailedError("Try to remove service listener, which has not been added before.");
             }
 
-            assertEquals(0,this.txnRefCount);
+            assertEquals(0, this.txnRefCount);
         }
 
         @Override
@@ -284,47 +274,43 @@ class TestOSGiManagedRuntime {
 
         @Override
         @SuppressWarnings("rawtypes")
-        public ServiceRegistration registerService(String[] clazzes,
-                Object service, Dictionary properties) {
+        public ServiceRegistration registerService(String[] clazzes, Object service, Dictionary properties) {
             throw new UnsupportedOperationException();
         }
 
         @Override
         @SuppressWarnings("rawtypes")
-        public ServiceRegistration registerService(String clazz,
-                Object service, Dictionary properties) {
+        public ServiceRegistration registerService(String clazz, Object service, Dictionary properties) {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public ServiceReference[] getServiceReferences(String clazz,
-                String filter) throws InvalidSyntaxException {
+        public ServiceReference[] getServiceReferences(String clazz, String filter) throws InvalidSyntaxException {
             throw new UnsupportedOperationException();
         }
 
         @Override
-        public ServiceReference[] getAllServiceReferences(String clazz,
-                String filter) throws InvalidSyntaxException {
+        public ServiceReference[] getAllServiceReferences(String clazz, String filter) throws InvalidSyntaxException {
             throw new UnsupportedOperationException();
         }
 
         @Override
         public ServiceReference getServiceReference(String clazz) {
 
-            assertEquals(TXN_MANAGER_CLASS_NAME,clazz);
+            assertEquals(TXN_MANAGER_CLASS_NAME, clazz);
 
             if (this.transactionManager == null) {
                 return null;
             }
 
-            assertEquals(TXN_MANAGER_CLASS_NAME,clazz);
+            assertEquals(TXN_MANAGER_CLASS_NAME, clazz);
             return TXN_SVC_REFERENCE;
         }
 
         @Override
         public Object getService(ServiceReference reference) {
 
-            assertSame(TXN_SVC_REFERENCE,reference);
+            assertSame(TXN_SVC_REFERENCE, reference);
             ++this.txnRefCount;
             return this.transactionManager;
         }
@@ -332,7 +318,7 @@ class TestOSGiManagedRuntime {
         @Override
         public boolean ungetService(ServiceReference reference) {
 
-            assertSame(TXN_SVC_REFERENCE,reference);
+            assertSame(TXN_SVC_REFERENCE, reference);
             --this.txnRefCount;
             return true;
         }
@@ -346,13 +332,12 @@ class TestOSGiManagedRuntime {
         public Filter createFilter(String filter) throws InvalidSyntaxException {
             throw new UnsupportedOperationException();
         }
-
     }
 
     private static void assertTxnManagerAvailable(TestBundleContext context, ManagedRuntime mr) throws Exception {
 
-        assertSame(TXN_MANAGER,mr.getTransactionManager());
-        assertEquals(1,context.getTxnRefCount());
+        assertSame(TXN_MANAGER, mr.getTransactionManager());
+        assertEquals(1, context.getTxnRefCount());
     }
 
     private static void assertTxnManagerUnavailable(TestBundleContext context, ManagedRuntime mr) throws Exception {
@@ -365,7 +350,7 @@ class TestOSGiManagedRuntime {
             ie = e;
         }
         assertNotNull(ie);
-        assertEquals(0,context.getTxnRefCount());
+        assertEquals(0, context.getTxnRefCount());
     }
 
     /**
@@ -386,7 +371,7 @@ class TestOSGiManagedRuntime {
 
         try {
 
-            assertEquals(1,context.getServiceListenerCount());
+            assertEquals(1, context.getServiceListenerCount());
 
             assertTxnManagerAvailable(context, mr);
 
@@ -395,14 +380,13 @@ class TestOSGiManagedRuntime {
             assertTxnManagerUnavailable(context, mr);
 
             OSGiManagedRuntime.deregisterServiceListener(context);
-         }
-        catch(Throwable e) {
+        } catch (Throwable e) {
             // this is her in order to make test repeatable in one JVM, because
             // OSGiManagerRuntime has static properties.
             OSGiManagedRuntime.deregisterServiceListener(context);
             throw e;
         }
-        assertEquals(0,context.getServiceListenerCount());
+        assertEquals(0, context.getServiceListenerCount());
 
         assertTxnManagerUnavailable(context, mr);
     }
@@ -425,19 +409,18 @@ class TestOSGiManagedRuntime {
 
         try {
 
-            assertEquals(1,context.getServiceListenerCount());
+            assertEquals(1, context.getServiceListenerCount());
 
             assertTxnManagerAvailable(context, mr);
 
             OSGiManagedRuntime.deregisterServiceListener(context);
-        }
-        catch(Throwable e) {
+        } catch (Throwable e) {
             // this is her in order to make test repeatable in one JVM, because
             // OSGiManagerRuntime has static properties.
             OSGiManagedRuntime.deregisterServiceListener(context);
             throw e;
         }
-        assertEquals(0,context.getServiceListenerCount());
+        assertEquals(0, context.getServiceListenerCount());
 
         assertTxnManagerUnavailable(context, mr);
     }
@@ -456,8 +439,8 @@ class TestOSGiManagedRuntime {
         OSGiManagedRuntime.registerServiceListener(context);
         ManagedRuntime mr = new OSGiManagedRuntime();
 
-        try{
-            assertEquals(1,context.getServiceListenerCount());
+        try {
+            assertEquals(1, context.getServiceListenerCount());
 
             assertTxnManagerUnavailable(context, mr);
 
@@ -466,14 +449,13 @@ class TestOSGiManagedRuntime {
             assertTxnManagerAvailable(context, mr);
 
             OSGiManagedRuntime.deregisterServiceListener(context);
-        }
-        catch(Throwable e) {
+        } catch (Throwable e) {
             // this is her in order to make test repeatable in one JVM, because
             // OSGiManagerRuntime has static proeprties.
             OSGiManagedRuntime.deregisterServiceListener(context);
             throw e;
         }
-        assertEquals(0,context.getServiceListenerCount());
+        assertEquals(0, context.getServiceListenerCount());
 
         assertTxnManagerUnavailable(context, mr);
     }
@@ -493,7 +475,7 @@ class TestOSGiManagedRuntime {
         ManagedRuntime mr = new OSGiManagedRuntime();
 
         try {
-            assertEquals(1,context.getServiceListenerCount());
+            assertEquals(1, context.getServiceListenerCount());
 
             assertTxnManagerUnavailable(context, mr);
 
@@ -506,14 +488,13 @@ class TestOSGiManagedRuntime {
             assertTxnManagerUnavailable(context, mr);
 
             OSGiManagedRuntime.deregisterServiceListener(context);
-        }
-        catch(Throwable e) {
+        } catch (Throwable e) {
             // this is her in order to make test repeatable in one JVM, because
             // OSGiManagerRuntime has static proeprties.
             OSGiManagedRuntime.deregisterServiceListener(context);
             throw e;
         }
-        assertEquals(0,context.getServiceListenerCount());
+        assertEquals(0, context.getServiceListenerCount());
 
         assertTxnManagerUnavailable(context, mr);
     }

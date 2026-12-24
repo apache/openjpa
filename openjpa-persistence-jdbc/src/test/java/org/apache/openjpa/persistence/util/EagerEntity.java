@@ -46,12 +46,12 @@ public class EagerEntity implements Eager {
     @Embedded
     private EagerEmbedRel eagerEmbedRel;
 
-    @ElementCollection(fetch=FetchType.EAGER)
+    @ElementCollection(fetch = FetchType.EAGER)
     private List<EagerEmbed> eagerEmbedColl;
 
-    @OneToMany(fetch=FetchType.EAGER)
+    @OneToMany(fetch = FetchType.EAGER)
     private List<EagerEntity> eagerSelf;
-    
+
     @Version
     @Column(name = "version_")
     private Integer version;
@@ -60,72 +60,72 @@ public class EagerEntity implements Eager {
     private String transField;
 
     @Override
-	public void setId(int id) {
+    public void setId(int id) {
         this.id = id;
     }
 
     @Override
-	public int getId() {
+    public int getId() {
         return id;
     }
 
     @Override
-	public void setName(String name) {
+    public void setName(String name) {
         this.name = name;
     }
 
     @Override
-	public String getName() {
+    public String getName() {
         return name;
     }
 
     @Override
-	public void setEagerEmbed(EagerEmbed eagerEmbed) {
+    public void setEagerEmbed(EagerEmbed eagerEmbed) {
         this.eagerEmbed = eagerEmbed;
     }
 
     @Override
-	public EagerEmbed getEagerEmbed() {
+    public EagerEmbed getEagerEmbed() {
         return eagerEmbed;
     }
 
     @Override
-	public void setTransField(String transField) {
+    public void setTransField(String transField) {
         this.transField = transField;
     }
 
     @Override
-	public String getTransField() {
+    public String getTransField() {
         return transField;
     }
 
     @Override
-	public void setEagerEmbedColl(List<EagerEmbed> eagerEmbedColl) {
+    public void setEagerEmbedColl(List<EagerEmbed> eagerEmbedColl) {
         this.eagerEmbedColl = eagerEmbedColl;
     }
 
     @Override
-	public List<EagerEmbed> getEagerEmbedColl() {
+    public List<EagerEmbed> getEagerEmbedColl() {
         return eagerEmbedColl;
     }
 
     @Override
-	public void setEagerEmbedRel(EagerEmbedRel eagerEmbedRel) {
+    public void setEagerEmbedRel(EagerEmbedRel eagerEmbedRel) {
         this.eagerEmbedRel = eagerEmbedRel;
     }
 
     @Override
-	public EagerEmbedRel getEagerEmbedRel() {
+    public EagerEmbedRel getEagerEmbedRel() {
         return eagerEmbedRel;
     }
 
-	@Override
-	public Integer getVersion() {
-		return version;
-	}
+    @Override
+    public Integer getVersion() {
+        return version;
+    }
 
-	@Override
-	public void setVersion(Integer version) {
-		this.version = version;
-	}
+    @Override
+    public void setVersion(Integer version) {
+        this.version = version;
+    }
 }

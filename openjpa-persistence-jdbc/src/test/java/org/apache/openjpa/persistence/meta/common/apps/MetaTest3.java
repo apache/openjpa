@@ -23,8 +23,7 @@ import java.util.Map;
 import jakarta.persistence.Entity;
 
 @Entity
-public class MetaTest3
-    extends MetaTest2 {
+public class MetaTest3 extends MetaTest2 {
 
     private Object pcField;
     private Object externalField;

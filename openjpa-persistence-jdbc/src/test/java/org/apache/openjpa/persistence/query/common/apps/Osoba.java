@@ -28,53 +28,54 @@ import jakarta.persistence.ManyToMany;
  */
 @Entity
 public class Osoba {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
-	private int age;
+    private String name;
+    private int age;
 
-	protected Osoba() {
-		this("?", 0);
-	}
+    protected Osoba() {
+        this("?", 0);
+    }
 
-	public Osoba(String name, int age) {
-		super();
-		this.name = name;
-		this.age = age;
-	}
+    public Osoba(String name, int age) {
+        super();
+        this.name = name;
+        this.age = age;
+    }
 
-	@ManyToMany
-	private List<Projekt> projekty;
+    @ManyToMany
+    private List<Projekt> projekty;
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public List<Projekt> getProjekty() {
-		return projekty;
-	}
+    public List<Projekt> getProjekty() {
+        return projekty;
+    }
 
-	public void addProjekty(Projekt projekt) {
-		if (projekty == null)
-			projekty = new ArrayList<>();
-		projekty.add(projekt);
-	}
+    public void addProjekty(Projekt projekt) {
+        if (projekty == null) {
+            projekty = new ArrayList<>();
+        }
+        projekty.add(projekt);
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public int getAge() {
-		return age;
-	}
+    public int getAge() {
+        return age;
+    }
 
-	public void setAge(int age) {
-		this.age = age;
-	}
+    public void setAge(int age) {
+        this.age = age;
+    }
 }

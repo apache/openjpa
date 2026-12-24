@@ -41,17 +41,13 @@ import org.apache.openjpa.persistence.LoadFetchGroup;
 @Entity
 @Table(name = "FETCH_GRP_TOBJ")
 @FetchGroups({
-@FetchGroup(name = "g1", attributes = {
-@FetchAttribute(name = "b"),
-@FetchAttribute(name = "c"),
-@FetchAttribute(name = "d")
-    }),
-@FetchGroup(name = "g2", attributes = {
-@FetchAttribute(name = "e"),
-@FetchAttribute(name = "f"),
-@FetchAttribute(name = "g")
-    })
-    })
+    @FetchGroup(
+            name = "g1",
+            attributes = {@FetchAttribute(name = "b"), @FetchAttribute(name = "c"), @FetchAttribute(name = "d")}),
+    @FetchGroup(
+            name = "g2",
+            attributes = {@FetchAttribute(name = "e"), @FetchAttribute(name = "f"), @FetchAttribute(name = "g")})
+})
 public class FetchGroupTestObject {
 
     @Id
@@ -81,11 +77,13 @@ public class FetchGroupTestObject {
     @LoadFetchGroup("g2")
     private String f;
 
-    @OneToOne(cascade = { CascadeType.PERSIST }, fetch = FetchType.LAZY)
+    @OneToOne(
+            cascade = {CascadeType.PERSIST},
+            fetch = FetchType.LAZY)
     @LoadFetchGroup("g2")
     private FetchGroupTestObject g;
 
-    @OneToOne(cascade = { CascadeType.PERSIST })
+    @OneToOne(cascade = {CascadeType.PERSIST})
     private FetchGroupTestObject h;
 
     public int getId() {

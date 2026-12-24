@@ -20,7 +20,6 @@ package org.apache.openjpa.persistence.jdbc.query.domain;
 
 import java.sql.Time;
 import java.sql.Timestamp;
-import java.util.Date;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -29,37 +28,44 @@ import jakarta.persistence.Id;
 
 @Entity
 public class TimeKeeper {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	@Column(name="D")
-	private java.sql.Date date;
-	@Column(name="T")
-	private Time time;
-	@Column(name="TS")
-	private Timestamp tstamp;
+    @Column(name = "D")
+    private java.sql.Date date;
 
-	public java.sql.Date getDate() {
-		return date;
-	}
-	public void setDate(java.sql.Date date) {
-		this.date = date;
-	}
-	public Time getTime() {
-		return time;
-	}
-	public void setTime(Time time) {
-		this.time = time;
-	}
-	public Timestamp getTstamp() {
-		return tstamp;
-	}
-	public void setTstamp(Timestamp tstamp) {
-		this.tstamp = tstamp;
-	}
-	public long getId() {
-		return id;
-	}
+    @Column(name = "T")
+    private Time time;
 
+    @Column(name = "TS")
+    private Timestamp tstamp;
+
+    public java.sql.Date getDate() {
+        return date;
+    }
+
+    public void setDate(java.sql.Date date) {
+        this.date = date;
+    }
+
+    public Time getTime() {
+        return time;
+    }
+
+    public void setTime(Time time) {
+        this.time = time;
+    }
+
+    public Timestamp getTstamp() {
+        return tstamp;
+    }
+
+    public void setTstamp(Timestamp tstamp) {
+        this.tstamp = tstamp;
+    }
+
+    public long getId() {
+        return id;
+    }
 }

@@ -61,8 +61,7 @@ import java.util.Map;
  * @param <V> the type of the values in this map
  * @since 3.0 (previously in main package v1.0)
  */
-public class LRUMap<K, V>
-        extends AbstractLinkedMap<K, V> implements BoundedMap<K, V>, Serializable, Cloneable {
+public class LRUMap<K, V> extends AbstractLinkedMap<K, V> implements BoundedMap<K, V>, Serializable, Cloneable {
 
     /** Serialisation version */
     private static final long serialVersionUID = -612114643488955218L;
@@ -171,10 +170,7 @@ public class LRUMap<K, V>
      * @throws IllegalArgumentException if the load factor is less than zero
      * @since 4.1
      */
-    public LRUMap(final int maxSize,
-                  final int initialSize,
-                  final float loadFactor,
-                  final boolean scanUntilRemovable) {
+    public LRUMap(final int maxSize, final int initialSize, final float loadFactor, final boolean scanUntilRemovable) {
 
         super(initialSize, loadFactor);
         if (maxSize < 1) {
@@ -216,7 +212,7 @@ public class LRUMap<K, V>
         putAll(map);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the value mapped to the key specified.
      * <p>
@@ -255,7 +251,7 @@ public class LRUMap<K, V>
         return entry.getValue();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Moves an entry to the MRU position at the end of the list.
      * <p>
@@ -267,9 +263,10 @@ public class LRUMap<K, V>
         if (entry.after != header) {
             modCount++;
             // remove
-            if(entry.before == null) {
-                throw new IllegalStateException("Entry.before is null." +
-                    " This should not occur if your keys are immutable, and you have used synchronization properly.");
+            if (entry.before == null) {
+                throw new IllegalStateException(
+                        "Entry.before is null."
+                                + " This should not occur if your keys are immutable, and you have used synchronization properly.");
             }
             entry.before.after = entry.after;
             entry.after.before = entry.before;
@@ -279,8 +276,8 @@ public class LRUMap<K, V>
             header.before.after = entry;
             header.before = entry;
         } else if (entry == header) {
-            throw new IllegalStateException("Can't move header to MRU" +
-                    " This should not occur if your keys are immutable, and you have used synchronization properly.");
+            throw new IllegalStateException("Can't move header to MRU"
+                    + " This should not occur if your keys are immutable, and you have used synchronization properly.");
         }
     }
 
@@ -295,7 +292,7 @@ public class LRUMap<K, V>
      */
     @Override
     protected void updateEntry(final HashEntry<K, V> entry, final V newValue) {
-        moveToMRU((LinkEntry<K, V>) entry);  // handles modCount
+        moveToMRU((LinkEntry<K, V>) entry); // handles modCount
         entry.setValue(newValue);
     }
 
@@ -329,9 +326,10 @@ public class LRUMap<K, V>
                 }
                 if (reuse == null) {
                     throw new IllegalStateException(
-                        "Entry.after=null, header.after=" + header.after + " header.before=" + header.before +
-                        " key=" + key + " value=" + value + " size=" + size + " maxSize=" + maxSize +
-                        " This should not occur if your keys are immutable, and you have used synchronization properly.");
+                            "Entry.after=null, header.after=" + header.after + " header.before=" + header.before
+                                    + " key="
+                                    + key + " value=" + value + " size=" + size + " maxSize=" + maxSize
+                                    + " This should not occur if your keys are immutable, and you have used synchronization properly.");
                 }
             } else {
                 removeLRUEntry = removeLRU(reuse);
@@ -340,10 +338,10 @@ public class LRUMap<K, V>
             if (removeLRUEntry) {
                 if (reuse == null) {
                     throw new IllegalStateException(
-                        "reuse=null, header.after=" + header.after + " header.before=" + header.before +
-                        " key=" + key + " value=" + value + " size=" + size + " maxSize=" + maxSize +
-                        " This should not occur if your keys are immutable, and you have used synchronization properly.");
-            }
+                            "reuse=null, header.after=" + header.after + " header.before=" + header.before + " key="
+                                    + key + " value=" + value + " size=" + size + " maxSize=" + maxSize
+                                    + " This should not occur if your keys are immutable, and you have used synchronization properly.");
+                }
                 reuseMapping(reuse, hashIndex, hashCode, key, value);
             } else {
                 super.addMapping(hashIndex, hashCode, key, value);
@@ -364,14 +362,14 @@ public class LRUMap<K, V>
      * @param key  the key to add
      * @param value  the value to add
      */
-    protected void reuseMapping(final LinkEntry<K, V> entry, final int hashIndex, final int hashCode,
-                                final K key, final V value) {
+    protected void reuseMapping(
+            final LinkEntry<K, V> entry, final int hashIndex, final int hashCode, final K key, final V value) {
         // find the entry before the entry specified in the hash table
         // remember that the parameters (except the first) refer to the new entry,
         // not the old one
         try {
             final int removeIndex = hashIndex(entry.hashCode, data.length);
-            final HashEntry<K, V>[] tmp = data;  // may protect against some sync issues
+            final HashEntry<K, V>[] tmp = data; // may protect against some sync issues
             HashEntry<K, V> loop = tmp[removeIndex];
             HashEntry<K, V> previous = null;
             while (loop != entry && loop != null) {
@@ -380,9 +378,9 @@ public class LRUMap<K, V>
             }
             if (loop == null) {
                 throw new IllegalStateException(
-                    "Entry.next=null, data[removeIndex]=" + data[removeIndex] + " previous=" + previous +
-                    " key=" + key + " value=" + value + " size=" + size + " maxSize=" + maxSize +
-                    " This should not occur if your keys are immutable, and you have used synchronization properly.");
+                        "Entry.next=null, data[removeIndex]=" + data[removeIndex] + " previous=" + previous + " key="
+                                + key + " value=" + value + " size=" + size + " maxSize=" + maxSize
+                                + " This should not occur if your keys are immutable, and you have used synchronization properly.");
             }
 
             // reuse the entry
@@ -391,10 +389,9 @@ public class LRUMap<K, V>
             reuseEntry(entry, hashIndex, hashCode, key, value);
             addEntry(entry, hashIndex);
         } catch (final NullPointerException ex) {
-            throw new IllegalStateException(
-                    "NPE, entry=" + entry + " entryIsHeader=" + (entry==header) +
-                    " key=" + key + " value=" + value + " size=" + size + " maxSize=" + maxSize +
-                    " This should not occur if your keys are immutable, and you have used synchronization properly.");
+            throw new IllegalStateException("NPE, entry=" + entry + " entryIsHeader=" + (entry == header) + " key="
+                    + key + " value=" + value + " size=" + size + " maxSize=" + maxSize
+                    + " This should not occur if your keys are immutable, and you have used synchronization properly.");
         }
     }
 
@@ -436,7 +433,7 @@ public class LRUMap<K, V>
         return true;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Returns true if this map is full and no new mappings can be added.
      *
@@ -468,7 +465,7 @@ public class LRUMap<K, V>
         return scanUntilRemovable;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Clones the map without cloning the keys or values.
      *
@@ -526,5 +523,4 @@ public class LRUMap<K, V>
         maxSize = in.readInt();
         super.doReadObject(in);
     }
-
 }

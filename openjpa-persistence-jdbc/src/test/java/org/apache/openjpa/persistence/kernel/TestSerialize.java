@@ -26,8 +26,6 @@
  */
 package org.apache.openjpa.persistence.kernel;
 
-
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -56,21 +54,19 @@ class TestSerialize extends BaseKernelTest {
     }
 
     @Test
-    void configurationSerializable()
-        throws Exception {
+    void configurationSerializable() throws Exception {
         // validate that the hashCode() and equals() method hold true
         // for the round-trip.
         roundtrip(getConfiguration(), true);
     }
 
     @Test
-    void serialize()
-        throws Exception {
+    void serialize() throws Exception {
         OpenJPAEntityManager pm = getPM();
-        //FIXME jthomas
+        // FIXME jthomas
         /*pm.getFetchPlan().setDetachmentOptions
-                (FetchPlan.DETACH_ALL_FIELDS);
-         */
+               (FetchPlan.DETACH_ALL_FIELDS);
+        */
         RuntimeTest1 a = (RuntimeTest1) pm.find(RuntimeTest1.class, _oid);
 
         assertEquals("1NAME", a.getStringField());

@@ -37,31 +37,33 @@ import org.junit.jupiter.api.Test;
  *
  */
 class TestBulkDelete extends SliceTestCase {
-	private static int SLICES = 3;
-	private static List<String> SLICE_NAMES;
+    private static int SLICES = 3;
+    private static List<String> SLICE_NAMES;
 
-	@Override
-	protected String getPersistenceUnitName() {
-		return "slice";
-	}
+    @Override
+    protected String getPersistenceUnitName() {
+        return "slice";
+    }
 
     @BeforeEach
     public void setUp() throws Exception {
-		super.setUp(PObject.class, CLEAR_TABLES,
-				"openjpa.slice.DistributionPolicy", UniformDistributionPolicy.class.getName());
-
-	}
+        super.setUp(
+                PObject.class,
+                CLEAR_TABLES,
+                "openjpa.slice.DistributionPolicy",
+                UniformDistributionPolicy.class.getName());
+    }
 
     @AfterEach
     public void tearDown() throws Exception {
-		// Delete all instances from all slices
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		String delete = "delete from PObject p";
-		int m = em.createQuery(delete).executeUpdate();
-		em.getTransaction().commit();
-		super.tearDown();
-	}
+        // Delete all instances from all slices
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        String delete = "delete from PObject p";
+        int m = em.createQuery(delete).executeUpdate();
+        em.getTransaction().commit();
+        super.tearDown();
+    }
 
     /**
      * Creates N instances that are distributed in 3 slices.
@@ -69,39 +71,39 @@ class TestBulkDelete extends SliceTestCase {
      */
     @Test
     void bulkDelete() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		DistributedConfiguration conf = (DistributedConfiguration)emf.getConfiguration();
-		SLICE_NAMES = conf.getActiveSliceNames();
-		SLICES = SLICE_NAMES.size();
-		assertTrue(SLICES > 1);
-		int M = 4; // no of instances in each slice
-		int N = SLICES*M; // total number of instances in all 3 slices
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        DistributedConfiguration conf = (DistributedConfiguration) emf.getConfiguration();
+        SLICE_NAMES = conf.getActiveSliceNames();
+        SLICES = SLICE_NAMES.size();
+        assertTrue(SLICES > 1);
+        int M = 4; // no of instances in each slice
+        int N = SLICES * M; // total number of instances in all 3 slices
 
-		for (int i = 0; i < N; i++) {
-			PObject pc = new PObject();
-			em.persist(pc);
-		}
-		em.getTransaction().commit();
-		String jpql = "select count(p) from PObject p";
-		long total = em.createQuery(jpql, Long.class).getSingleResult();
-		assertEquals(N, total);
+        for (int i = 0; i < N; i++) {
+            PObject pc = new PObject();
+            em.persist(pc);
+        }
+        em.getTransaction().commit();
+        String jpql = "select count(p) from PObject p";
+        long total = em.createQuery(jpql, Long.class).getSingleResult();
+        assertEquals(N, total);
 
-		for (int i = 0; i < SLICES; i++) {
-			// Query only on slice SLICE_NAMES.get(i)
-			long count = em.createQuery(jpql,Long.class)
-			               .setHint(SlicePersistence.HINT_TARGET, SLICE_NAMES.get(i))
-			               .getSingleResult();
-			assertEquals(M, count);
-		}
+        for (int i = 0; i < SLICES; i++) {
+            // Query only on slice SLICE_NAMES.get(i)
+            long count = em.createQuery(jpql, Long.class)
+                    .setHint(SlicePersistence.HINT_TARGET, SLICE_NAMES.get(i))
+                    .getSingleResult();
+            assertEquals(M, count);
+        }
 
-		em.getTransaction().begin();
-		// Delete only from slice SLICE_NAMES.get(0)
-		String delete = "delete from PObject p";
-		int m = em.createQuery(delete)
-		  .setHint(SlicePersistence.HINT_TARGET, SLICE_NAMES.get(0))
-		  .executeUpdate();
-		assertEquals(M, m);
-		em.getTransaction().commit();
-	}
+        em.getTransaction().begin();
+        // Delete only from slice SLICE_NAMES.get(0)
+        String delete = "delete from PObject p";
+        int m = em.createQuery(delete)
+                .setHint(SlicePersistence.HINT_TARGET, SLICE_NAMES.get(0))
+                .executeUpdate();
+        assertEquals(M, m);
+        em.getTransaction().commit();
+    }
 }

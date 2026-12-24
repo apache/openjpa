@@ -29,7 +29,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="CACHE_EXC_PURC")
+@Table(name = "CACHE_EXC_PURC")
 public class Purchase {
 
     @Id

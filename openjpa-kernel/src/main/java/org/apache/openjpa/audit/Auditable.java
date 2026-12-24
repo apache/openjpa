@@ -37,5 +37,5 @@ import java.lang.annotation.Target;
 @Target({TYPE})
 @Retention(RUNTIME)
 public @interface Auditable {
-	AuditableOperation[] values() default AuditableOperation.ALL;
+    AuditableOperation[] values() default AuditableOperation.ALL;
 }

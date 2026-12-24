@@ -86,7 +86,7 @@ public class SchemaTool {
     public static final String ACTION_DELETE_TABLE_CONTENTS = "deleteTableContents";
     public static final String ACTION_EXECUTE_SCRIPT = "executeScript";
 
-    public static final String[] ACTIONS = new String[]{
+    public static final String[] ACTIONS = new String[] {
         ACTION_ADD,
         ACTION_DROP,
         ACTION_DROP_SCHEMA,
@@ -114,16 +114,14 @@ public class SchemaTool {
     // expected to see what it dropped. It is therefore static, but keyed by
     // the database it describes, so that two persistence units on different
     // databases neither consume nor clear one another's entries.
-    private static final java.util.Map<String, java.util.Set<String>> _droppedTables =
-        new java.util.HashMap<>();
+    private static final java.util.Map<String, java.util.Set<String>> _droppedTables = new java.util.HashMap<>();
 
     /**
      * The set of tables dropped on the database the given configuration
      * connects to. Callers must hold the monitor of {@link #_droppedTables}.
      */
     private static java.util.Set<String> droppedTables(JDBCConfiguration conf) {
-        return _droppedTables.computeIfAbsent(trackingKey(conf),
-            k -> new java.util.HashSet<>());
+        return _droppedTables.computeIfAbsent(trackingKey(conf), k -> new java.util.HashSet<>());
     }
 
     /**
@@ -141,8 +139,10 @@ public class SchemaTool {
     static String trackingKey(JDBCConfiguration conf) {
         String[] candidates = new String[] {
             conf.getId(),
-            conf.getConnectionFactory2Name(), conf.getConnection2URL(),
-            conf.getConnectionFactoryName(), conf.getConnectionURL(),
+            conf.getConnectionFactory2Name(),
+            conf.getConnection2URL(),
+            conf.getConnectionFactoryName(),
+            conf.getConnectionURL(),
         };
         for (String candidate : candidates) {
             if (!StringUtil.isEmpty(candidate)) {
@@ -160,16 +160,21 @@ public class SchemaTool {
         String upper = sql.toUpperCase(Locale.ROOT).trim();
         if (upper.startsWith("DROP TABLE")) {
             String tableName = sql.trim()
-                .substring("DROP TABLE".length()).trim()
-                .replaceAll("(?i)\\s*(IF EXISTS|CASCADE).*", "")
-                .trim().toUpperCase(Locale.ROOT);
+                    .substring("DROP TABLE".length())
+                    .trim()
+                    .replaceAll("(?i)\\s*(IF EXISTS|CASCADE).*", "")
+                    .trim()
+                    .toUpperCase(Locale.ROOT);
             synchronized (_droppedTables) {
                 droppedTables(conf).add(tableName);
             }
         } else if (upper.startsWith("CREATE TABLE")) {
             String tableName = sql.trim()
-                .substring("CREATE TABLE".length()).trim()
-                .split("\\s*\\(")[0].trim().toUpperCase(Locale.ROOT);
+                    .substring("CREATE TABLE".length())
+                    .trim()
+                    .split("\\s*\\(")[0]
+                    .trim()
+                    .toUpperCase(Locale.ROOT);
             synchronized (_droppedTables) {
                 droppedTables(conf).remove(tableName);
             }
@@ -185,9 +190,7 @@ public class SchemaTool {
     static boolean isDroppedTable(JDBCConfiguration conf, String tableName) {
         synchronized (_droppedTables) {
             java.util.Set<String> dropped = droppedTables(conf);
-            return conf.isSpecCompliantSchemaGeneration()
-                ? dropped.contains(tableName)
-                : dropped.remove(tableName);
+            return conf.isSpecCompliantSchemaGeneration() ? dropped.contains(tableName) : dropped.remove(tableName);
         }
     }
 
@@ -270,7 +273,7 @@ public class SchemaTool {
     public void clear() {
         if (_ds != null && _ds instanceof DelegatingDataSource) {
             try {
-                ((DelegatingDataSource)_ds).close();
+                ((DelegatingDataSource) _ds).close();
             } catch (Exception e) {
                 // no-op
             }
@@ -346,8 +349,9 @@ public class SchemaTool {
      */
     public void setDropSequences(boolean dropSeqs) {
         _dropSeqs = dropSeqs;
-        if (dropSeqs)
+        if (dropSeqs) {
             setSequences(true);
+        }
     }
 
     /**
@@ -441,16 +445,17 @@ public class SchemaTool {
      * executed against the database.
      */
     public void setWriter(Writer writer) {
-        if (writer == null)
+        if (writer == null) {
             _writer = null;
-        else if (writer instanceof PrintWriter)
+        } else if (writer instanceof PrintWriter) {
             _writer = (PrintWriter) writer;
-        else
+        } else {
             _writer = new PrintWriter(writer);
+        }
     }
 
     public void setSQLTerminator(String t) {
-    	_sqlTerminator = t;
+        _sqlTerminator = t;
     }
 
     public void setScriptToExecute(String scriptToExecute) {
@@ -486,30 +491,30 @@ public class SchemaTool {
     /**
      * Run the tool action.
      */
-    public void run()
-        throws SQLException {
-        if (_action == null)
+    public void run() throws SQLException {
+        if (_action == null) {
             return;
+        }
 
-        if (ACTION_ADD.equals(_action))
+        if (ACTION_ADD.equals(_action)) {
             add();
-        else if (ACTION_DROP.equals(_action))
+        } else if (ACTION_DROP.equals(_action)) {
             drop();
-        else if (ACTION_DROP_SCHEMA.equals(_action))
+        } else if (ACTION_DROP_SCHEMA.equals(_action)) {
             dropSchema();
-        else if (ACTION_RETAIN.equals(_action))
+        } else if (ACTION_RETAIN.equals(_action)) {
             retain();
-        else if (ACTION_REFRESH.equals(_action))
+        } else if (ACTION_REFRESH.equals(_action)) {
             refresh();
-        else if (ACTION_BUILD.equals(_action))
+        } else if (ACTION_BUILD.equals(_action)) {
             build();
-        else if (ACTION_CREATEDB.equals(_action))
+        } else if (ACTION_CREATEDB.equals(_action)) {
             createDB();
-        else if (ACTION_DROPDB.equals(_action))
+        } else if (ACTION_DROPDB.equals(_action)) {
             dropDB();
-        else if (ACTION_DELETE_TABLE_CONTENTS.equals(_action))
+        } else if (ACTION_DELETE_TABLE_CONTENTS.equals(_action)) {
             deleteTableContents();
-        else if (ACTION_EXECUTE_SCRIPT.equals(_action)) {
+        } else if (ACTION_EXECUTE_SCRIPT.equals(_action)) {
             executeScript();
         }
     }
@@ -518,8 +523,7 @@ public class SchemaTool {
      * Adds any components present in the schema repository but absent from
      * the database.
      */
-    protected void add()
-        throws SQLException {
+    protected void add() throws SQLException {
         add(getDBSchemaGroup(false), assertSchemaGroup());
     }
 
@@ -527,8 +531,7 @@ public class SchemaTool {
      * Drops all schema components in the schema repository that also exist
      * in the database.
      */
-    protected void drop()
-        throws SQLException {
+    protected void drop() throws SQLException {
         // When writing to a script file, don't consider database state
         // so that FK constraint drops are always generated regardless
         // of whether the tables currently exist in the DB.
@@ -539,8 +542,7 @@ public class SchemaTool {
     /**
      * Drops all schema components in the schema repository.
      */
-    protected void dropSchema()
-        throws SQLException {
+    protected void dropSchema() throws SQLException {
         drop(getDBSchemaGroup(false), assertSchemaGroup(), false);
     }
 
@@ -548,18 +550,15 @@ public class SchemaTool {
      * Drops database components that are not mentioned in the schema
      * repository.
      */
-    protected void retain()
-        throws SQLException {
-        retain(getDBSchemaGroup(true), assertSchemaGroup(),
-            getDropTables(), getDropSequences());
+    protected void retain() throws SQLException {
+        retain(getDBSchemaGroup(true), assertSchemaGroup(), getDropTables(), getDropSequences());
     }
 
     /**
      * Adds any components present in the schema repository but absent from
      * the database, and drops unused database components.
      */
-    protected void refresh()
-        throws SQLException {
+    protected void refresh() throws SQLException {
         SchemaGroup local = assertSchemaGroup();
         SchemaGroup db = getDBSchemaGroup(true);
         retain(db, local, getDropTables(), getDropSequences());
@@ -570,8 +569,7 @@ public class SchemaTool {
      * Re-execute all SQL used for the creation of the current database;
      * this action is usually used when creating SQL scripts.
      */
-    protected void createDB()
-        throws SQLException {
+    protected void createDB() throws SQLException {
         SchemaGroup group = new SchemaGroup();
         group.addSchema();
         add(group, getDBSchemaGroup(true));
@@ -581,8 +579,7 @@ public class SchemaTool {
      * Re-execute all SQL used for the creation of the current database;
      * this action is usually used when creating SQL scripts.
      */
-    protected void build()
-        throws SQLException {
+    protected void build() throws SQLException {
         SchemaGroup group = new SchemaGroup();
         group.addSchema();
         buildSchema(group, assertSchemaGroup(), true);
@@ -591,16 +588,14 @@ public class SchemaTool {
     /**
      * Drop the current database.
      */
-    protected void dropDB()
-        throws SQLException {
+    protected void dropDB() throws SQLException {
         retain(getDBSchemaGroup(true), new SchemaGroup(), true, true);
     }
 
     /**
      * Issue DELETE statement against all known tables.
      */
-    protected void deleteTableContents()
-        throws SQLException {
+    protected void deleteTableContents() throws SQLException {
         SchemaGroup group = getSchemaGroup();
         Schema[] schemas = group.getSchemas();
         Collection<Table> tables = new LinkedHashSet<>();
@@ -618,8 +613,7 @@ public class SchemaTool {
         boolean savedIgnore = _ignoreErrs;
         _ignoreErrs = true;
         try {
-            String[] sql = _conf.getDBDictionaryInstance()
-                .getDeleteTableContentsSQL(tableArray, conn);
+            String[] sql = _conf.getDBDictionaryInstance().getDeleteTableContentsSQL(tableArray, conn);
             if (!executeSQL(sql)) {
                 _log.warn(_loc.get("delete-table-contents"));
             }
@@ -651,8 +645,8 @@ public class SchemaTool {
             // Fall back to classloader resource lookup
             if (url == null) {
                 url = _conf.getClassResolverInstance()
-                    .getClassLoader(SchemaTool.class, null)
-                    .getResource(_scriptToExecute);
+                        .getClassLoader(SchemaTool.class, null)
+                        .getResource(_scriptToExecute);
             }
             if (url == null) {
                 _log.error(_loc.get("generating-execute-script-not-found", _scriptToExecute));
@@ -720,8 +714,7 @@ public class SchemaTool {
                 }
                 // Accumulate lines into statements, split on ;
                 if (line.endsWith(";")) {
-                    stmt.append(' ')
-                        .append(line, 0, line.length() - 1);
+                    stmt.append(' ').append(line, 0, line.length() - 1);
                     String sql = stmt.toString().trim();
                     if (!sql.isEmpty()) {
                         script.add(sql);
@@ -747,16 +740,16 @@ public class SchemaTool {
      * Record the changes made to the DB in the current {@link SchemaFactory}.
      */
     public void record() {
-        if (_db != null && _writer == null)
+        if (_db != null && _writer == null) {
             _conf.getSchemaFactoryInstance().storeSchema(_db);
+        }
     }
 
     /**
      * Adds all database components in the repository schema that are not
      * present in the given database schema to the database.
      */
-    protected void add(SchemaGroup db, SchemaGroup repos)
-        throws SQLException {
+    protected void add(SchemaGroup db, SchemaGroup repos) throws SQLException {
 
         buildSchema(db, repos, true);
     }
@@ -776,12 +769,13 @@ public class SchemaTool {
 
                     if (createSequence(seq)) {
                         schema = db.getSchema(seq.getSchemaIdentifier());
-                        if (schema == null)
+                        if (schema == null) {
                             schema = db.addSchema(seq.getSchemaIdentifier());
+                        }
                         schema.importSequence(seq);
-                    }
-                    else
+                    } else {
                         _log.warn(_loc.get("add-seq", seq));
+                    }
                 }
             }
         }
@@ -804,16 +798,15 @@ public class SchemaTool {
                         DBIdentifier colName = column.getIdentifier();
                         col = dbTable.getColumn(colName);
                         if (col == null) {
-                            if (addColumn(column))
+                            if (addColumn(column)) {
                                 dbTable.importColumn(column);
-                            else
-                                _log.warn(_loc.get("add-col", column,
-                                        tab));
-                        }
-                        else if (!column.equalsColumn(_dict, col)) {
-                            _log.warn(_loc.get("bad-col", new Object[]{
-                                    col, dbTable, col.getDescription(),
-                                    column.getDescription()}));
+                            } else {
+                                _log.warn(_loc.get("add-col", column, tab));
+                            }
+                        } else if (!column.equalsColumn(_dict, col)) {
+                            _log.warn(_loc.get(
+                                    "bad-col",
+                                    new Object[] {col, dbTable, col.getDescription(), column.getDescription()}));
                         }
                     }
                 }
@@ -831,14 +824,13 @@ public class SchemaTool {
                         dbTable = db.findTable(value, tab.getQualifiedPath());
                     }
                     if (pk != null && !pk.isLogical() && dbTable != null) {
-                        if (dbTable.getPrimaryKey() == null
-                                && addPrimaryKey(pk))
+                        if (dbTable.getPrimaryKey() == null && addPrimaryKey(pk)) {
                             dbTable.importPrimaryKey(pk);
-                        else if (dbTable.getPrimaryKey() == null)
+                        } else if (dbTable.getPrimaryKey() == null) {
                             _log.warn(_loc.get("add-pk", pk, tab));
-                        else if (!pk.equalsPrimaryKey(dbTable.getPrimaryKey()))
-                            _log.warn(_loc.get("bad-pk",
-                                    dbTable.getPrimaryKey(), dbTable));
+                        } else if (!pk.equalsPrimaryKey(dbTable.getPrimaryKey())) {
+                            _log.warn(_loc.get("bad-pk", dbTable.getPrimaryKey(), dbTable));
+                        }
                     }
                 }
             }
@@ -856,12 +848,13 @@ public class SchemaTool {
                 if (createTable(tab)) {
                     newTables.add(tab);
                     schema = db.getSchema(tab.getSchemaIdentifier());
-                    if (schema == null)
+                    if (schema == null) {
                         schema = db.addSchema(tab.getSchemaIdentifier());
+                    }
                     schema.importTable(tab);
-                }
-                else
+                } else {
                     _log.warn(_loc.get("add-table", tab));
+                }
             }
         }
 
@@ -873,8 +866,9 @@ public class SchemaTool {
             for (Table tab : tabs) {
                 // create indexes on new tables even if indexes
                 // have been turned off
-                if (!_indexes && !newTables.contains(tab))
+                if (!_indexes && !newTables.contains(tab)) {
                     continue;
+                }
 
                 idxs = tab.getIndexes();
                 if (considerDatabaseState) {
@@ -884,14 +878,14 @@ public class SchemaTool {
                     if (dbTable != null) {
                         idx = findIndex(dbTable, index);
                         if (idx == null) {
-                            if (createIndex(index, dbTable, tab.getUniques()))
+                            if (createIndex(index, dbTable, tab.getUniques())) {
                                 dbTable.importIndex(index);
-                            else
-                                _log.warn(_loc.get("add-index", index,
-                                        tab));
-                        }
-                        else if (!index.equalsIndex(idx))
+                            } else {
+                                _log.warn(_loc.get("add-index", index, tab));
+                            }
+                        } else if (!index.equalsIndex(idx)) {
                             _log.warn(_loc.get("bad-index", idx, dbTable));
+                        }
                     }
                 }
             }
@@ -908,13 +902,15 @@ public class SchemaTool {
                 }
 
                 uniques = tab.getUniques();
-                if (uniques == null || uniques.length == 0)
+                if (uniques == null || uniques.length == 0) {
                     continue;
+                }
                 if (considerDatabaseState) {
                     dbTable = db.findTable(tab);
                 }
-                if (dbTable == null)
+                if (dbTable == null) {
                     continue;
+                }
                 for (Unique unique : uniques) {
                     dbTable.importUnique(unique);
                 }
@@ -942,20 +938,20 @@ public class SchemaTool {
                     // logical FKs when writing to a script
                     // (e.g. @SecondaryTable FK)
                     boolean include = !foreignKey.isLogical()
-                        || (_writer != null
-                            && (!DBIdentifier.isNull(foreignKey.getIdentifier())
-                                || foreignKey.getDefinition() != null));
+                            || (_writer != null
+                                    && (!DBIdentifier.isNull(foreignKey.getIdentifier())
+                                            || foreignKey.getDefinition() != null));
                     if (include && dbTable != null) {
                         fk = findForeignKey(dbTable, foreignKey);
                         if (fk == null) {
-                            if (addForeignKey(foreignKey))
+                            if (addForeignKey(foreignKey)) {
                                 dbTable.importForeignKey(foreignKey);
-                            else
-                                _log.warn(_loc.get("add-fk",
-                                        foreignKey, tab));
-                        }
-                        else if (!foreignKey.equalsForeignKey(fk))
+                            } else {
+                                _log.warn(_loc.get("add-fk", foreignKey, tab));
+                            }
+                        } else if (!foreignKey.equalsForeignKey(fk)) {
                             _log.warn(_loc.get("bad-fk", fk, dbTable));
+                        }
                     }
                     // Script mode: add named FK even without dbTable
                     else if (include && _writer != null && dbTable == null) {
@@ -970,22 +966,22 @@ public class SchemaTool {
      * Drops all database components that are in the given database schema
      * but not in the repository schema.
      */
-    protected void retain(SchemaGroup db, SchemaGroup repos, boolean tables,
-        boolean sequences)
-        throws SQLException {
+    protected void retain(SchemaGroup db, SchemaGroup repos, boolean tables, boolean sequences) throws SQLException {
         Schema[] schemas = db.getSchemas();
         if (_seqs && sequences) {
             Sequence[] seqs;
             for (Schema schema : schemas) {
                 seqs = schema.getSequences();
                 for (Sequence seq : seqs) {
-                    if (!isDroppable(seq))
+                    if (!isDroppable(seq)) {
                         continue;
+                    }
                     if (repos.findSequence(seq) == null) {
-                        if (dropSequence(seq))
+                        if (dropSequence(seq)) {
                             schema.removeSequence(seq);
-                        else
+                        } else {
                             _log.warn(_loc.get("drop-seq", seq));
+                        }
                     }
                 }
             }
@@ -1000,27 +996,30 @@ public class SchemaTool {
             for (Schema schema : schemas) {
                 tabs = schema.getTables();
                 for (Table tab : tabs) {
-                    if (!isDroppable(tab))
+                    if (!isDroppable(tab)) {
                         continue;
+                    }
                     fks = tab.getForeignKeys();
                     reposTable = repos.findTable(tab);
-                    if (!tables && reposTable == null)
+                    if (!tables && reposTable == null) {
                         continue;
+                    }
 
                     for (ForeignKey foreignKey : fks) {
-                        if (foreignKey.isLogical())
+                        if (foreignKey.isLogical()) {
                             continue;
+                        }
 
                         fk = null;
-                        if (reposTable != null)
+                        if (reposTable != null) {
                             fk = findForeignKey(reposTable, foreignKey);
-                        if (reposTable == null || fk == null
-                                || !foreignKey.equalsForeignKey(fk)) {
-                            if (dropForeignKey(foreignKey))
+                        }
+                        if (reposTable == null || fk == null || !foreignKey.equalsForeignKey(fk)) {
+                            if (dropForeignKey(foreignKey)) {
                                 tab.removeForeignKey(foreignKey);
-                            else
-                                _log.warn(_loc.get("drop-fk", foreignKey,
-                                        tab));
+                            } else {
+                                _log.warn(_loc.get("drop-fk", foreignKey, tab));
+                            }
                         }
                     }
                 }
@@ -1033,20 +1032,24 @@ public class SchemaTool {
             for (Schema schema : schemas) {
                 tabs = schema.getTables();
                 for (Table tab : tabs) {
-                    if (!isDroppable(tab))
+                    if (!isDroppable(tab)) {
                         continue;
+                    }
                     pk = tab.getPrimaryKey();
-                    if (pk != null && pk.isLogical())
+                    if (pk != null && pk.isLogical()) {
                         continue;
+                    }
 
                     reposTable = repos.findTable(tab);
-                    if (pk != null && reposTable != null
+                    if (pk != null
+                            && reposTable != null
                             && (reposTable.getPrimaryKey() == null
-                            || !pk.equalsPrimaryKey(reposTable.getPrimaryKey()))) {
-                        if (dropPrimaryKey(pk))
+                                    || !pk.equalsPrimaryKey(reposTable.getPrimaryKey()))) {
+                        if (dropPrimaryKey(pk)) {
                             tab.removePrimaryKey();
-                        else
+                        } else {
                             _log.warn(_loc.get("drop-pk", pk, tab));
+                        }
                     }
                 }
             }
@@ -1059,21 +1062,22 @@ public class SchemaTool {
         for (Schema value : schemas) {
             tabs = value.getTables();
             for (Table tab : tabs) {
-                if (!isDroppable(tab))
+                if (!isDroppable(tab)) {
                     continue;
+                }
                 cols = tab.getColumns();
                 reposTable = repos.findTable(tab);
                 if (reposTable != null) {
                     for (Column column : cols) {
                         col = reposTable.getColumn(column.getIdentifier());
                         if (col == null || !column.equalsColumn(_dict, col)) {
-                            if (tab.getColumns().length == 1)
+                            if (tab.getColumns().length == 1) {
                                 drops.add(tab);
-                            else if (dropColumn(column))
+                            } else if (dropColumn(column)) {
                                 tab.removeColumn(column);
-                            else
-                                _log.warn(_loc.get("drop-col", column,
-                                        tab));
+                            } else {
+                                _log.warn(_loc.get("drop-col", column, tab));
+                            }
                         }
                     }
                 }
@@ -1084,17 +1088,17 @@ public class SchemaTool {
         if (tables) {
             for (Schema schema : schemas) {
                 tabs = schema.getTables();
-                for (Table tab : tabs)
-                    if (isDroppable(tab)
-                            && repos.findTable(tab) == null)
+                for (Table tab : tabs) {
+                    if (isDroppable(tab) && repos.findTable(tab) == null) {
                         drops.add(tab);
+                    }
+                }
             }
         }
         dropTables(drops, db);
     }
 
-    protected void drop(SchemaGroup db, SchemaGroup repos)
-        throws SQLException {
+    protected void drop(SchemaGroup db, SchemaGroup repos) throws SQLException {
 
         drop(db, repos, true);
     }
@@ -1102,8 +1106,7 @@ public class SchemaTool {
     /**
      * Drops all database components in the given repository schema.
      */
-    private void drop(SchemaGroup db, SchemaGroup repos, boolean considerDatabaseState)
-        throws SQLException {
+    private void drop(SchemaGroup db, SchemaGroup repos, boolean considerDatabaseState) throws SQLException {
         // drop sequences
         Schema[] schemas = repos.getSchemas();
         if (_seqs) {
@@ -1112,16 +1115,17 @@ public class SchemaTool {
             for (Schema schema : schemas) {
                 seqs = schema.getSequences();
                 for (Sequence seq : seqs) {
-                    if (!isDroppable(seq))
+                    if (!isDroppable(seq)) {
                         continue;
+                    }
                     dbSeq = db.findSequence(seq);
                     if (dbSeq != null) {
-                        if (dropSequence(seq))
+                        if (dropSequence(seq)) {
                             dbSeq.getSchema().removeSequence(dbSeq);
-                        else
+                        } else {
                             _log.warn(_loc.get("drop-seq", seq));
-                    }
-                    else if (_writer != null) {
+                        }
+                    } else if (_writer != null) {
                         dropSequence(seq);
                     }
                 }
@@ -1139,8 +1143,9 @@ public class SchemaTool {
             tabs = value.getTables();
             tables:
             for (Table tab : tabs) {
-                if (!isDroppable(tab))
+                if (!isDroppable(tab)) {
                     continue;
+                }
 
                 if (!considerDatabaseState) {
                     drops.add(tab);
@@ -1157,9 +1162,10 @@ public class SchemaTool {
 
                 dbCols = dbTable.getColumns();
                 for (Column dbCol : dbCols) {
-                    if (!dbCol.getIdentifier().getName().equals(_dict.getIdentityColumnName()) &&
-                            !tab.containsColumn(dbCol))
+                    if (!dbCol.getIdentifier().getName().equals(_dict.getIdentityColumnName())
+                            && !tab.containsColumn(dbCol)) {
                         continue tables;
+                    }
                 }
                 drops.add(tab);
             }
@@ -1173,32 +1179,36 @@ public class SchemaTool {
             for (Schema schema : schemas) {
                 tabs = schema.getTables();
                 for (Table tab : tabs) {
-                    if (!isDroppable(tab))
+                    if (!isDroppable(tab)) {
                         continue;
+                    }
                     fks = tab.getForeignKeys();
                     dbTable = db.findTable(tab);
                     for (ForeignKey foreignKey : fks) {
                         // Skip logical FKs, but include named logical
                         // FKs when writing to a script (e.g. @SecondaryTable)
                         if (foreignKey.isLogical()) {
-                            if (_writer == null || DBIdentifier.isNull(
-                                    foreignKey.getIdentifier()))
+                            if (_writer == null || DBIdentifier.isNull(foreignKey.getIdentifier())) {
                                 continue;
+                            }
                         }
 
                         fk = null;
-                        if (dbTable != null)
+                        if (dbTable != null) {
                             fk = findForeignKey(dbTable, foreignKey);
+                        }
                         // When writing to a script, always generate FK drops
                         // from metadata regardless of DB state
                         if (_writer != null) {
                             dropForeignKey(foreignKey);
-                            if (fk != null && dbTable != null)
+                            if (fk != null && dbTable != null) {
                                 dbTable.removeForeignKey(fk);
+                            }
                             continue;
                         }
-                        if (dbTable == null || fk == null)
+                        if (dbTable == null || fk == null) {
                             continue;
+                        }
 
                         if (dropForeignKey(foreignKey) && dbTable != null) {
                             dbTable.removeForeignKey(fk);
@@ -1212,16 +1222,18 @@ public class SchemaTool {
             for (Table drop : drops) {
                 tab = drop;
                 dbTable = db.findTable(tab);
-                if (dbTable == null && _writer == null)
+                if (dbTable == null && _writer == null) {
                     continue;
+                }
 
                 if (dbTable != null) {
                     fks = db.findExportedForeignKeys(dbTable.getPrimaryKey());
                     for (ForeignKey foreignKey : fks) {
-                        if (dropForeignKey(foreignKey))
+                        if (dropForeignKey(foreignKey)) {
                             dbTable.removeForeignKey(foreignKey);
-                        else
+                        } else {
                             _log.warn(_loc.get("drop-fk", foreignKey, dbTable));
+                        }
                     }
                 }
             }
@@ -1265,17 +1277,20 @@ public class SchemaTool {
      */
     protected boolean isDroppable(Table table) {
         return _openjpaTables
-            || (!DBIdentifier.toUpper(table.getIdentifier()).getName().startsWith("OPENJPA_")
-            && !DBIdentifier.toUpper(table.getIdentifier()).getName().startsWith("JDO_")); // legacy
+                || (!DBIdentifier.toUpper(table.getIdentifier()).getName().startsWith("OPENJPA_")
+                        && !DBIdentifier.toUpper(table.getIdentifier())
+                                .getName()
+                                .startsWith("JDO_")); // legacy
     }
 
     /**
      * Return true if the sequence is droppable.
      */
     protected boolean isDroppable(Sequence seq) {
-        return _openjpaTables || (!DBIdentifier.toUpper(seq.getIdentifier()).getName().startsWith("OPENJPA_")
-                && _dict.isDroppable(seq)
-                && !DBIdentifier.toUpper(seq.getIdentifier()).getName().startsWith("JDO_")); // legacy
+        return _openjpaTables
+                || (!DBIdentifier.toUpper(seq.getIdentifier()).getName().startsWith("OPENJPA_")
+                        && _dict.isDroppable(seq)
+                        && !DBIdentifier.toUpper(seq.getIdentifier()).getName().startsWith("JDO_")); // legacy
     }
 
     /**
@@ -1283,9 +1298,11 @@ public class SchemaTool {
      */
     protected Index findIndex(Table dbTable, Index idx) {
         Index[] idxs = dbTable.getIndexes();
-        for (Index index : idxs)
-            if (idx.columnsMatch(index.getColumns()))
+        for (Index index : idxs) {
+            if (idx.columnsMatch(index.getColumns())) {
                 return index;
+            }
+        }
         return null;
     }
 
@@ -1293,14 +1310,15 @@ public class SchemaTool {
      * Find a foreign key in the given table that matches the given one.
      */
     protected ForeignKey findForeignKey(Table dbTable, ForeignKey fk) {
-        if (fk.getConstantColumns().length > 0
-            || fk.getConstantPrimaryKeyColumns().length > 0)
+        if (fk.getConstantColumns().length > 0 || fk.getConstantPrimaryKeyColumns().length > 0) {
             return null;
+        }
         ForeignKey[] fks = dbTable.getForeignKeys();
-        for (ForeignKey foreignKey : fks)
-            if (fk.columnsMatch(foreignKey.getColumns(),
-                    foreignKey.getPrimaryKeyColumns()))
+        for (ForeignKey foreignKey : fks) {
+            if (fk.columnsMatch(foreignKey.getColumns(), foreignKey.getPrimaryKeyColumns())) {
                 return foreignKey;
+            }
+        }
         return null;
     }
 
@@ -1308,10 +1326,10 @@ public class SchemaTool {
      * Remove the given collection of tables from the database schema. Orders
      * the removals according to foreign key constraints on the tables.
      */
-    protected void dropTables(Collection<Table> tables, SchemaGroup change)
-        throws SQLException {
-        if (tables.isEmpty())
+    protected void dropTables(Collection<Table> tables, SchemaGroup change) throws SQLException {
+        if (tables.isEmpty()) {
             return;
+        }
 
         Table table;
         Table changeTable;
@@ -1319,11 +1337,12 @@ public class SchemaTool {
             table = value;
             if (dropTable(table)) {
                 changeTable = change.findTable(table);
-                if (changeTable != null)
+                if (changeTable != null) {
                     changeTable.getSchema().removeTable(changeTable);
-            }
-            else
+                }
+            } else {
                 _log.warn(_loc.get("drop-table", table));
+            }
         }
     }
 
@@ -1332,13 +1351,12 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean createTable(Table table)
-        throws SQLException {
+    public boolean createTable(Table table) throws SQLException {
         String tableName = table.getFullIdentifier().getName().toUpperCase(Locale.ROOT);
         if (ACTION_ADD.equals(_action) && isDroppedTable(_conf, tableName)) {
             if (_log.isTraceEnabled()) {
                 _log.trace("createTable: " + tableName + " action=" + _action
-                    + " was dropped by a schema generation script; not created");
+                        + " was dropped by a schema generation script; not created");
             }
             return false;
         }
@@ -1350,8 +1368,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropTable(Table table)
-        throws SQLException {
+    public boolean dropTable(Table table) throws SQLException {
         return executeSQL(_dict.getDropTableSQL(table));
     }
 
@@ -1360,8 +1377,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean createSequence(Sequence seq)
-        throws SQLException {
+    public boolean createSequence(Sequence seq) throws SQLException {
         return executeSQL(_dict.getCreateSequenceSQL(seq));
     }
 
@@ -1370,8 +1386,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropSequence(Sequence seq)
-        throws SQLException {
+    public boolean dropSequence(Sequence seq) throws SQLException {
         return executeSQL(_dict.getDropSequenceSQL(seq));
     }
 
@@ -1380,24 +1395,24 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean createIndex(Index idx, Table table)
-        throws SQLException {
+    public boolean createIndex(Index idx, Table table) throws SQLException {
         return createIndex(idx, table, null);
     }
 
-    public boolean createIndex(Index idx, Table table, Unique[] uniques)
-        throws SQLException {
+    public boolean createIndex(Index idx, Table table, Unique[] uniques) throws SQLException {
         // Informix will automatically create a unique index for the
         // primary key, so don't create another index again
 
-        if (!_dict.needsToCreateIndex(idx,table,uniques))
+        if (!_dict.needsToCreateIndex(idx, table, uniques)) {
             return false;
+        }
 
         int max = _dict.maxIndexesPerTable;
 
         int len = table.getIndexes().length;
-        if (table.getPrimaryKey() != null)
+        if (table.getPrimaryKey() != null) {
             len += table.getPrimaryKey().getColumns().length;
+        }
 
         if (len >= max) {
             _log.warn(_loc.get("too-many-indexes", idx, table, max + ""));
@@ -1412,8 +1427,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropIndex(Index idx)
-        throws SQLException {
+    public boolean dropIndex(Index idx) throws SQLException {
         return executeSQL(_dict.getDropIndexSQL(idx));
     }
 
@@ -1422,8 +1436,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean addColumn(Column col)
-        throws SQLException {
+    public boolean addColumn(Column col) throws SQLException {
         return executeSQL(_dict.getAddColumnSQL(col));
     }
 
@@ -1432,8 +1445,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropColumn(Column col)
-        throws SQLException {
+    public boolean dropColumn(Column col) throws SQLException {
         return executeSQL(_dict.getDropColumnSQL(col));
     }
 
@@ -1442,8 +1454,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean addPrimaryKey(PrimaryKey pk)
-        throws SQLException {
+    public boolean addPrimaryKey(PrimaryKey pk) throws SQLException {
         return executeSQL(_dict.getAddPrimaryKeySQL(pk));
     }
 
@@ -1452,8 +1463,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropPrimaryKey(PrimaryKey pk)
-        throws SQLException {
+    public boolean dropPrimaryKey(PrimaryKey pk) throws SQLException {
         return executeSQL(_dict.getDropPrimaryKeySQL(pk));
     }
 
@@ -1462,8 +1472,7 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean addForeignKey(ForeignKey fk)
-        throws SQLException {
+    public boolean addForeignKey(ForeignKey fk) throws SQLException {
         return executeSQL(_dict.getAddForeignKeySQL(fk));
     }
 
@@ -1472,15 +1481,13 @@ public class SchemaTool {
      *
      * @return true if the operation was successful, false otherwise
      */
-    public boolean dropForeignKey(ForeignKey fk)
-        throws SQLException {
+    public boolean dropForeignKey(ForeignKey fk) throws SQLException {
         Connection conn = _ds.getConnection();
         try {
-            return executeSQL(_dict.getDropForeignKeySQL(fk,conn));
+            return executeSQL(_dict.getDropForeignKeySQL(fk, conn));
         } finally {
             closeConnection(conn);
         }
-
     }
 
     /**
@@ -1499,8 +1506,9 @@ public class SchemaTool {
      */
     public void setDBSchemaGroup(SchemaGroup db) {
         _db = db;
-        if (db != null)
+        if (db != null) {
             _fullDB = true;
+        }
     }
 
     /**
@@ -1509,16 +1517,15 @@ public class SchemaTool {
      * @param full if false, only the tables named in the set schema
      * repository will be generated
      */
-    protected SchemaGroup getDBSchemaGroup(boolean full)
-        throws SQLException {
+    protected SchemaGroup getDBSchemaGroup(boolean full) throws SQLException {
         if (_db == null || (full && !_fullDB)) {
             SchemaGenerator gen = new SchemaGenerator(_conf);
             gen.setPrimaryKeys(_pks);
             gen.setForeignKeys(_fks);
             gen.setIndexes(_indexes);
-            if (full)
+            if (full) {
                 gen.generateSchemas();
-            else {
+            } else {
                 // generate only the tables in the given repository
                 // group; some may not exist yet, which is OK; we just need
                 // to make sure we can detect the changes to the ones that
@@ -1532,15 +1539,15 @@ public class SchemaTool {
                     for (Table tab : tabs) {
                         if (DBIdentifier.isNull(tab.getSchemaIdentifier())) {
                             tables.add(tab.getIdentifier());
-                        }
-                        else {
+                        } else {
                             DBIdentifier sName = tab.getFullIdentifier();
                             tables.add(sName);
                         }
                     }
                 }
-                if (!tables.isEmpty())
+                if (!tables.isEmpty()) {
                     gen.generateSchemas(tables.toArray(new DBIdentifier[tables.size()]));
+                }
             }
             _db = gen.getSchemaGroup();
         }
@@ -1549,8 +1556,9 @@ public class SchemaTool {
 
     protected SchemaGroup assertSchemaGroup() {
         SchemaGroup local = getSchemaGroup();
-        if (local == null)
+        if (local == null) {
             throw new InvalidStateException(_loc.get("tool-norepos"));
+        }
         return local;
     }
 
@@ -1565,11 +1573,11 @@ public class SchemaTool {
      * @return true if there was SQL to execute and the calls were
      * successful, false otherwise
      */
-    protected boolean executeSQL(String[] sql)
-        throws SQLException {
+    protected boolean executeSQL(String[] sql) throws SQLException {
         // if no sql, probably b/c dictionary doesn't support operation
-        if (sql.length == 0)
+        if (sql.length == 0) {
             return false;
+        }
 
         boolean err = false;
         if (_writer == null) {
@@ -1597,16 +1605,15 @@ public class SchemaTool {
                             // connection pool may have issued some validation SQL.
                             try {
                                 conn.rollback();
-                            }
-                            catch (Exception e) {
+                            } catch (Exception e) {
                             }
                         }
 
                         statement = conn.createStatement();
                         if (_log.isTraceEnabled()) {
                             _log.trace("Executing DDL: " + s
-                                + " [autoCommit=" + conn.getAutoCommit()
-                                + ", conn=" + conn.getClass().getName() + "]");
+                                    + " [autoCommit=" + conn.getAutoCommit()
+                                    + ", conn=" + conn.getClass().getName() + "]");
                         }
                         statement.executeUpdate(s);
                         // Track DROP/CREATE TABLE for drop-then-rebuild flows
@@ -1623,31 +1630,27 @@ public class SchemaTool {
                         // this limitation.
                         try {
                             conn.commit();
-                        }
-                        catch (Exception e) {
+                        } catch (Exception e) {
                             if (_log.isTraceEnabled()) {
                                 _log.trace("commit after DDL: " + e.getMessage());
                             }
                         }
-                    }
-                    catch (SQLException se) {
+                    } catch (SQLException se) {
                         err = true;
                         if (_log.isTraceEnabled()) {
                             _log.trace("DDL failed: " + se.getMessage());
                         }
                         handleException(se);
-                    }
-                    finally {
-                        if (statement != null)
+                    } finally {
+                        if (statement != null) {
                             try {
                                 statement.close();
+                            } catch (SQLException se) {
                             }
-                            catch (SQLException se) {
-                            }
+                        }
                     }
                 }
-            }
-            finally {
+            } finally {
                 if (_rollbackBeforeDDL && !wasAuto) {
                     conn.setAutoCommit(false);
                 }
@@ -1655,7 +1658,7 @@ public class SchemaTool {
                 try {
                     closeConnection(conn);
                 } catch (SQLException se) {
-                    //X TODO why catch silently?
+                    // X TODO why catch silently?
                 }
             }
         } else {
@@ -1672,10 +1675,10 @@ public class SchemaTool {
      * Handle the given exception, logging it and optionally ignoring it,
      * depending on the flags this SchemaTool was created with.
      */
-    protected void handleException(SQLException sql)
-        throws SQLException {
-        if (!_ignoreErrs)
+    protected void handleException(SQLException sql) throws SQLException {
+        if (!_ignoreErrs) {
             throw sql;
+        }
         _log.warn(sql.getMessage(), sql);
     }
 
@@ -1779,12 +1782,10 @@ public class SchemaTool {
      * myschema.xml</code></li>
      * </ul>
      */
-    public static void main(String[] args)
-        throws IOException, SQLException {
+    public static void main(String[] args) throws IOException, SQLException {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -1796,9 +1797,9 @@ public class SchemaTool {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("tool-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -1807,43 +1808,31 @@ public class SchemaTool {
      *
      * @see #main
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Options opts)
-        throws IOException, SQLException {
+    public static boolean run(JDBCConfiguration conf, String[] args, Options opts) throws IOException, SQLException {
         Flags flags = new Flags();
-        flags.dropTables = opts.removeBooleanProperty
-            ("dropTables", "dt", flags.dropTables);
-        flags.dropSequences = opts.removeBooleanProperty
-            ("dropSequences", "dsq", flags.dropSequences);
-        flags.rollbackBeforeDDL = opts.removeBooleanProperty
-            ("rollbackBeforeDDL", "rbddl", flags.rollbackBeforeDDL);
-        flags.ignoreErrors = opts.removeBooleanProperty
-            ("ignoreErrors", "i", flags.ignoreErrors);
-        flags.openjpaTables = opts.removeBooleanProperty
-            ("openjpaTables", "ot", flags.openjpaTables);
-        flags.primaryKeys = opts.removeBooleanProperty
-            ("primaryKeys", "pk", flags.primaryKeys);
-        flags.foreignKeys = opts.removeBooleanProperty
-            ("foreignKeys", "fks", flags.foreignKeys);
-        flags.indexes = opts.removeBooleanProperty
-            ("indexes", "ix", flags.indexes);
-        flags.sequences = opts.removeBooleanProperty
-            ("sequences", "sq", flags.sequences);
+        flags.dropTables = opts.removeBooleanProperty("dropTables", "dt", flags.dropTables);
+        flags.dropSequences = opts.removeBooleanProperty("dropSequences", "dsq", flags.dropSequences);
+        flags.rollbackBeforeDDL = opts.removeBooleanProperty("rollbackBeforeDDL", "rbddl", flags.rollbackBeforeDDL);
+        flags.ignoreErrors = opts.removeBooleanProperty("ignoreErrors", "i", flags.ignoreErrors);
+        flags.openjpaTables = opts.removeBooleanProperty("openjpaTables", "ot", flags.openjpaTables);
+        flags.primaryKeys = opts.removeBooleanProperty("primaryKeys", "pk", flags.primaryKeys);
+        flags.foreignKeys = opts.removeBooleanProperty("foreignKeys", "fks", flags.foreignKeys);
+        flags.indexes = opts.removeBooleanProperty("indexes", "ix", flags.indexes);
+        flags.sequences = opts.removeBooleanProperty("sequences", "sq", flags.sequences);
         flags.record = opts.removeBooleanProperty("record", "r", flags.record);
         String fileName = opts.removeProperty("file", "f", null);
         String schemas = opts.removeProperty("s");
-        if (schemas != null)
+        if (schemas != null) {
             opts.setProperty("schemas", schemas);
+        }
 
-        String[] actions = opts.removeProperty("action", "a", flags.action)
-            .split(",");
+        String[] actions = opts.removeProperty("action", "a", flags.action).split(",");
 
         // setup a configuration instance with cmd-line info
         Configurations.populateConfiguration(conf, opts);
 
         // create script writer
-        ClassLoader loader = conf.getClassResolverInstance().
-            getClassLoader(SchemaTool.class, null);
+        ClassLoader loader = conf.getClassResolverInstance().getClassLoader(SchemaTool.class, null);
         flags.writer = Files.getWriter(fileName, loader);
 
         boolean returnValue = true;
@@ -1858,15 +1847,18 @@ public class SchemaTool {
     /**
      * Run the tool. Return false if invalid options were given.
      */
-    public static boolean run(JDBCConfiguration conf, String[] args,
-        Flags flags, ClassLoader loader)
-        throws IOException, SQLException {
+    public static boolean run(JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader)
+            throws IOException, SQLException {
         Log log = conf.getLog(OpenJPAConfiguration.LOG_TOOL);
         if (ACTION_REFLECT.equals(flags.action)) {
-            if (args.length > 0)
+            if (args.length > 0) {
                 return false;
-            if (flags.writer == null)
+            }
+            if (flags.writer == null) {
+                // spotless:off
                 flags.writer = new PrintWriter(System.out);
+                // spotless:on
+            }
 
             SchemaGenerator gen = new SchemaGenerator(conf);
             gen.setPrimaryKeys(flags.primaryKeys);
@@ -1876,8 +1868,9 @@ public class SchemaTool {
             gen.setOpenJPATables(flags.openjpaTables);
 
             String schemas = conf.getSchemas();
-            if (StringUtil.isEmpty(schemas))
+            if (StringUtil.isEmpty(schemas)) {
                 schemas = "all";
+            }
             log.info(_loc.get("sch-reflect", schemas));
             gen.generateSchemas();
 
@@ -1890,11 +1883,12 @@ public class SchemaTool {
         }
 
         if (args.length == 0
-            && !ACTION_CREATEDB.equals(flags.action)
-            && !ACTION_DROPDB.equals(flags.action)
-            && !ACTION_EXPORT.equals(flags.action)
-            && !ACTION_DELETE_TABLE_CONTENTS.equals(flags.action))
+                && !ACTION_CREATEDB.equals(flags.action)
+                && !ACTION_DROPDB.equals(flags.action)
+                && !ACTION_EXPORT.equals(flags.action)
+                && !ACTION_DELETE_TABLE_CONTENTS.equals(flags.action)) {
             return false;
+        }
 
         // parse in the arguments
         SchemaParser parser = new XMLSchemaParser(conf);
@@ -1914,8 +1908,11 @@ public class SchemaTool {
             return true;
         }
         if (ACTION_EXPORT.equals(flags.action)) {
-            if (flags.writer == null)
+            if (flags.writer == null) {
+                // spotless:off
                 flags.writer = new PrintWriter(System.out);
+                // spotless:on
+            }
 
             log.info(_loc.get("tool-export-gen"));
             SchemaGroup schema = conf.getSchemaFactoryInstance().readSchema();
@@ -1937,10 +1934,12 @@ public class SchemaTool {
         tool.setForeignKeys(flags.foreignKeys);
         tool.setIndexes(flags.indexes);
         tool.setOpenJPATables(flags.openjpaTables);
-        if (args.length > 0)
+        if (args.length > 0) {
             tool.setSchemaGroup(parser.getSchemaGroup());
-        if (flags.writer != null)
+        }
+        if (flags.writer != null) {
             tool.setWriter(flags.writer);
+        }
 
         log.info(_loc.get("tool-action", flags.action));
         try {
@@ -1951,8 +1950,9 @@ public class SchemaTool {
                 tool.record();
             }
         }
-        if (flags.writer != null)
+        if (flags.writer != null) {
             flags.writer.flush();
+        }
 
         return true;
     }

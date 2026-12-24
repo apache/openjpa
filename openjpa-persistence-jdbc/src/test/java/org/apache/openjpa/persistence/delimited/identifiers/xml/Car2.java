@@ -18,7 +18,7 @@
  */
 package org.apache.openjpa.persistence.delimited.identifiers.xml;
 
-//@SqlResultSetMapping(name="CarResultSet",
+// @SqlResultSetMapping(name="CarResultSet",
 //    entities={@EntityResult(entityClass=Car2.class,
 //        fields={
 //        @FieldResult(name="model", column="car model"),
@@ -27,12 +27,12 @@ package org.apache.openjpa.persistence.delimited.identifiers.xml;
 //    discriminatorColumn="discr col")},
 //    columns={@ColumnResult(name="model year")})
 //
-//@Entity
-//@Inheritance
-//@DiscriminatorColumn(name="discr col", columnDefinition="VARCHAR(10)")
-//@Table(name="Car2")
+// @Entity
+// @Inheritance
+// @DiscriminatorColumn(name="discr col", columnDefinition="VARCHAR(10)")
+// @Table(name="Car2")
 public class Car2 {
-//    @Id
+    //    @Id
     private int id;
 
     protected String model;
@@ -85,5 +85,4 @@ public class Car2 {
     public void setName(String color) {
         this.color = color;
     }
-
 }

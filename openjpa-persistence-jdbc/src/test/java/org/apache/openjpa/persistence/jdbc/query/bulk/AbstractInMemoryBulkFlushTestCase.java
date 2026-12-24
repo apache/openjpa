@@ -32,11 +32,9 @@ import org.apache.openjpa.persistence.test.SQLListenerTestCase;
  */
 public abstract class AbstractInMemoryBulkFlushTestCase extends SQLListenerTestCase {
 
-    protected static final String DELETE_IN_MEMORY =
-        "delete from BulkDeleteCompositeOwner o where o.name=:name";
+    protected static final String DELETE_IN_MEMORY = "delete from BulkDeleteCompositeOwner o where o.name=:name";
 
-    protected static final String UPDATE_ALL =
-        "update BulkDeleteCompositeOwner o set o.name='changed'";
+    protected static final String UPDATE_ALL = "update BulkDeleteCompositeOwner o set o.name='changed'";
 
     /**
      * An owner with a composite primary key, whose owned collection table
@@ -79,14 +77,12 @@ public abstract class AbstractInMemoryBulkFlushTestCase extends SQLListenerTestC
     }
 
     protected int deleteInMemory(EntityManager em) {
-        return em.createQuery(DELETE_IN_MEMORY)
-            .setParameter("name", "owner").executeUpdate();
+        return em.createQuery(DELETE_IN_MEMORY).setParameter("name", "owner").executeUpdate();
     }
 
     protected String ownerName() {
         try (EntityManager em = emf.createEntityManager()) {
-            BulkDeleteCompositeOwner owner =
-                em.find(BulkDeleteCompositeOwner.class, ownerId());
+            BulkDeleteCompositeOwner owner = em.find(BulkDeleteCompositeOwner.class, ownerId());
             return owner == null ? null : owner.getName();
         }
     }

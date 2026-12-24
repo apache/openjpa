@@ -44,19 +44,17 @@ public class ConvertEmbedEntity implements java.io.Serializable {
     protected Integer value;
 
     @Embedded
-    @Converts(value = {
-        @Convert(attributeName = "street",
-            converter = DotConverter.class),
-        @Convert(attributeName = "state",
-            converter = NumberToStateConverter.class)
-    })
+    @Converts(
+            value = {
+                @Convert(attributeName = "street", converter = DotConverter.class),
+                @Convert(attributeName = "state", converter = NumberToStateConverter.class)
+            })
     protected ConvertAddress address;
 
     @Embedded
     protected ConvertSelfAddress selfAddress;
 
-    public ConvertEmbedEntity() {
-    }
+    public ConvertEmbedEntity() {}
 
     public ConvertEmbedEntity(String id, String name, int value) {
         this.id = id;
@@ -64,8 +62,7 @@ public class ConvertEmbedEntity implements java.io.Serializable {
         this.value = value;
     }
 
-    public ConvertEmbedEntity(String id, String name, int value,
-            ConvertAddress addr) {
+    public ConvertEmbedEntity(String id, String name, int value, ConvertAddress addr) {
         this.id = id;
         this.name = name;
         this.value = value;
@@ -110,9 +107,6 @@ public class ConvertEmbedEntity implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "ConvertEmbedEntity[id=" + id
-            + ", name=" + name
-            + ", value=" + value
-            + ", address=" + address + "]";
+        return "ConvertEmbedEntity[id=" + id + ", name=" + name + ", value=" + value + ", address=" + address + "]";
     }
 }

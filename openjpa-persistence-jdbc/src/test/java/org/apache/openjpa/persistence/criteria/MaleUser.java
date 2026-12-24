@@ -22,13 +22,11 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorValue(value="M")
-public class MaleUser extends CompUser
-{
-	public MaleUser(){}
+@DiscriminatorValue(value = "M")
+public class MaleUser extends CompUser {
+    public MaleUser() {}
 
-	public MaleUser(String name, String cname, Address add, int age, int id)
-	{
-		super(name, cname, add, age);
-	}
+    public MaleUser(String name, String cname, Address add, int age, int id) {
+        super(name, cname, add, age);
+    }
 }

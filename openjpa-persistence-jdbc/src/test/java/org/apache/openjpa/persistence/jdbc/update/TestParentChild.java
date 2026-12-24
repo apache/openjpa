@@ -83,18 +83,15 @@ class TestParentChild extends SQLListenerTestCase {
     private static String Key_PersistOrder = "persist-order";
 
     private static String[] Option_MappingDefaults = {
-            "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict",
-            "ForeignKeyDeleteAction=none, JoinForeignKeyDeleteAction=none" };
+        "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict",
+        "ForeignKeyDeleteAction=none, JoinForeignKeyDeleteAction=none"
+    };
 
-    private static String[] Option_SchemaFactory = {
-            "native(ForeignKeys=false)",
-            "native(ForeignKeys=true)" };
+    private static String[] Option_SchemaFactory = {"native(ForeignKeys=false)", "native(ForeignKeys=true)"};
 
-    private static String[] Option_UpdateManager = {
-            "operation-order",
-            "constraint" };
+    private static String[] Option_UpdateManager = {"operation-order", "constraint"};
 
-    private static enum PersistOrder {
+    private enum PersistOrder {
         IMPLICIT_CASCADE,
         CHILD_THEN_PARENT,
         PARENT_THEN_CHILD
@@ -185,8 +182,7 @@ class TestParentChild extends SQLListenerTestCase {
      * for certain combinations of configurations.
      */
     void assertPhysicalForeignKeyCreation() {
-        String regex = "ALTER TABLE .* ADD FOREIGN KEY \\(PARENT_ID\\) "
-                + "REFERENCES Parent \\(id\\)(\\sDEFERRABLE)?";
+        String regex = "ALTER TABLE .* ADD FOREIGN KEY \\(PARENT_ID\\) " + "REFERENCES Parent \\(id\\)(\\sDEFERRABLE)?";
         if (getMappingDefaults().contains("restrict")) {
             assertSQL(regex);
         } else {
@@ -200,8 +196,7 @@ class TestParentChild extends SQLListenerTestCase {
      */
     void assertPostInsertUpdate() {
         if (PersistOrder.CHILD_THEN_PARENT.equals(getPersistOrder())
-                && getMappingDefaults().contains("restrict"))
-        {
+                && getMappingDefaults().contains("restrict")) {
             assertSQL("UPDATE .* SET PARENT_ID .* WHERE .*");
         }
     }
@@ -214,10 +209,11 @@ class TestParentChild extends SQLListenerTestCase {
         ForeignKey fk = getChildParentForeignKey();
         boolean physicalKeyExists = getMappingDefaults().contains("restrict");
         boolean keyRead = getSchemaFactory().contains("ForeignKeys=true");
-        if (physicalKeyExists && keyRead)
+        if (physicalKeyExists && keyRead) {
             assertFalse(fk.isLogical());
-        else if (keyRead)
+        } else if (keyRead) {
             assertTrue(fk.isLogical());
+        }
     }
 
     ForeignKey getChildParentForeignKey() {

@@ -56,11 +56,12 @@ public class TransactionWrapper implements InvocationInterceptor {
     ManagedRuntime runtime;
 
     @Override
-    public void interceptTestMethod(Invocation<Void> invocation,
+    public void interceptTestMethod(
+            Invocation<Void> invocation,
             ReflectiveInvocationContext<Method> invocationContext,
-            ExtensionContext extensionContext) throws Throwable
-    {
-        SingleEMFTestCase test = (SingleEMFTestCase)extensionContext.getRequiredTestInstance();
+            ExtensionContext extensionContext)
+            throws Throwable {
+        SingleEMFTestCase test = (SingleEMFTestCase) extensionContext.getRequiredTestInstance();
         OpenJPAEntityManagerFactorySPI emf = test.getEmf();
         runtime = emf.getConfiguration().getManagedRuntimeInstance();
         assertNotNull(runtime);

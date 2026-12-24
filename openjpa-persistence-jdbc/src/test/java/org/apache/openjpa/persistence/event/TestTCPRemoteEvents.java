@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.event;
 
-
 import org.apache.openjpa.event.TCPRemoteCommitProvider;
 import org.apache.openjpa.persistence.event.common.apps.RuntimeTest1;
 import org.apache.openjpa.persistence.test.AllowFailure;
@@ -34,8 +33,9 @@ class TestTCPRemoteEvents extends RemoteEventBase {
 
     @Test
     void events() {
-        doTest(TCPRemoteCommitProvider.class,
-            "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636",
-            "Port=6636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
+        doTest(
+                TCPRemoteCommitProvider.class,
+                "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636",
+                "Port=6636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
     }
 }

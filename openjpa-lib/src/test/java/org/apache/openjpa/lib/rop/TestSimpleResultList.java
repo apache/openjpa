@@ -29,5 +29,4 @@ public class TestSimpleResultList extends ResultListTest {
     protected ResultList getResultList(ResultObjectProvider provider) {
         return new SimpleResultList(provider);
     }
-
 }

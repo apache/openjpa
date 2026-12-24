@@ -25,7 +25,6 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -88,8 +87,7 @@ import org.apache.openjpa.util.ImplHelper;
  * @author Marc Prud'hommeaux
  */
 public class EntityManagerFactoryImpl
-    implements OpenJPAEntityManagerFactory, OpenJPAEntityManagerFactorySPI,
-    Closeable, PersistenceUnitUtil {
+        implements OpenJPAEntityManagerFactory, OpenJPAEntityManagerFactorySPI, Closeable, PersistenceUnitUtil {
 
     private static final long serialVersionUID = 1L;
 
@@ -105,8 +103,8 @@ public class EntityManagerFactoryImpl
     private transient volatile MetamodelImpl _metaModel;
     // internal lock: must stay serializable, this factory is serialized as-is
     private final ReentrantLock _metaModelLock = new ReentrantLock();
-    private final java.util.concurrent.ConcurrentHashMap<String, EntityGraphImpl<?>>
-        _entityGraphs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<String, EntityGraphImpl<?>> _entityGraphs =
+            new java.util.concurrent.ConcurrentHashMap<>();
     private volatile boolean _entityGraphsInitialized;
     // internal lock: must stay serializable, this factory is serialized as-is
     private final ReentrantLock _namedQueriesLock = new ReentrantLock();
@@ -118,8 +116,7 @@ public class EntityManagerFactoryImpl
     /**
      * Default constructor provided for auto-instantiation.
      */
-    public EntityManagerFactoryImpl() {
-    }
+    public EntityManagerFactoryImpl() {}
 
     /**
      * Supply delegate on construction.
@@ -139,8 +136,7 @@ public class EntityManagerFactoryImpl
      * Delegate must be provided before use.
      */
     public void setBrokerFactory(BrokerFactory factory) {
-        _factory = new DelegatingBrokerFactory(factory,
-            PersistenceExceptions.TRANSLATOR);
+        _factory = new DelegatingBrokerFactory(factory, PersistenceExceptions.TRANSLATOR);
         register(this);
     }
 
@@ -170,14 +166,15 @@ public class EntityManagerFactoryImpl
      * @return null if no factory of the persistence unit is open
      * @since 4.3.0
      */
-    public static MetamodelImpl findMetamodel(String unitName, String metamodelId,
-        Collection<String> managedClasses) {
+    public static MetamodelImpl findMetamodel(String unitName, String metamodelId, Collection<String> managedClasses) {
         List<EntityManagerFactoryImpl> candidates = new ArrayList<>();
         synchronized (_factories) {
             _factories.removeIf(EntityManagerFactoryImpl::isClosed);
             for (int i = _factories.size() - 1; i >= 0; i--) {
                 EntityManagerFactoryImpl emf = _factories.get(i).get();
-                if (emf != null && emf.isOpen() && Objects.equals(unitName, emf.getConfiguration().getId())) {
+                if (emf != null
+                        && emf.isOpen()
+                        && Objects.equals(unitName, emf.getConfiguration().getId())) {
                     candidates.add(emf);
                 }
             }
@@ -193,8 +190,8 @@ public class EntityManagerFactoryImpl
         for (EntityManagerFactoryImpl emf : candidates) {
             MetamodelImpl model = emf.getMetamodel();
             long count = model.getManagedTypes().stream()
-                .filter(type -> managedClasses.contains(type.getJavaType().getName()))
-                .count();
+                    .filter(type -> managedClasses.contains(type.getJavaType().getName()))
+                    .count();
             if (count > bestCount) {
                 best = model;
                 bestCount = count;
@@ -209,13 +206,12 @@ public class EntityManagerFactoryImpl
     }
 
     @Override
-    public Map<String,Object> getProperties() {
+    public Map<String, Object> getProperties() {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
         if (properties == null) {
-            Map<String,Object> props = _factory.getProperties();
+            Map<String, Object> props = _factory.getProperties();
             // Keep factory properties scoped to the factory. EntityManager properties
             // are runtime values and may not be valid factory configuration inputs.
             // no need to sync or volatile, worse case concurrent threads create 2 instances
@@ -241,8 +237,8 @@ public class EntityManagerFactoryImpl
         try {
             if (_cache == null) {
                 OpenJPAConfiguration conf = _factory.getConfiguration();
-                _cache = new StoreCacheImpl(this,
-                    conf.getDataCacheManagerInstance().getSystemDataCache());
+                _cache = new StoreCacheImpl(
+                        this, conf.getDataCacheManagerInstance().getSystemDataCache());
             }
             return _cache;
         } finally {
@@ -252,18 +248,19 @@ public class EntityManagerFactoryImpl
 
     @Override
     public StoreCache getStoreCache(String cacheName) {
-        return new StoreCacheImpl(this, _factory.getConfiguration().
-            getDataCacheManagerInstance().getDataCache(cacheName, true));
+        return new StoreCacheImpl(
+                this, _factory.getConfiguration().getDataCacheManagerInstance().getDataCache(cacheName, true));
     }
 
     @Override
     public QueryResultCache getQueryResultCache() {
         _factory.lock();
         try {
-            if (_queryCache == null)
-                _queryCache = new QueryResultCacheImpl(_factory.
-                    getConfiguration().getDataCacheManagerInstance().
-                    getSystemQueryCache());
+            if (_queryCache == null) {
+                _queryCache = new QueryResultCacheImpl(_factory.getConfiguration()
+                        .getDataCacheManagerInstance()
+                        .getSystemQueryCache());
+            }
             return _queryCache;
         } finally {
             _factory.unlock();
@@ -285,7 +282,6 @@ public class EntityManagerFactoryImpl
         return doCreateEM(props, false);
     }
 
-
     /**
      * Creates and configures a entity manager with the given properties.
      *
@@ -296,8 +292,7 @@ public class EntityManagerFactoryImpl
     @Override
     public OpenJPAEntityManagerSPI createEntityManager(SynchronizationType synchronizationType, Map props) {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
         if (synchronizationType == null) {
             throw new NullPointerException("SynchronizationType must not be null");
@@ -305,27 +300,23 @@ public class EntityManagerFactoryImpl
         // Per JPA spec, SynchronizationType is only for JTA EntityManagerFactories.
         // A RESOURCE_LOCAL EMF must throw IllegalStateException for any type.
         if (getTransactionType() == PersistenceUnitTransactionType.RESOURCE_LOCAL) {
-            throw new IllegalStateException(
-                "createEntityManager(SynchronizationType) is not supported for " +
-                "RESOURCE_LOCAL EntityManagerFactory.");
+            throw new IllegalStateException("createEntityManager(SynchronizationType) is not supported for "
+                    + "RESOURCE_LOCAL EntityManagerFactory.");
         }
         if (SynchronizationType.UNSYNCHRONIZED.equals(synchronizationType)) {
-            throw new IllegalStateException(
-                "SynchronizationType.UNSYNCHRONIZED is not yet supported.");
+            throw new IllegalStateException("SynchronizationType.UNSYNCHRONIZED is not yet supported.");
         }
         return doCreateEM(props, false);
     }
 
     private OpenJPAEntityManagerSPI doCreateEM(Map props, boolean byPassSynchronizeMappings) {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
 
         if (props == null) {
             props = Collections.EMPTY_MAP;
-        }
-        else if (!props.isEmpty()) {
+        } else if (!props.isEmpty()) {
             props = new HashMap(props);
         }
 
@@ -334,17 +325,19 @@ public class EntityManagerFactoryImpl
         OpenJPAConfiguration conf = getConfiguration();
         Log log = conf.getLog(OpenJPAConfiguration.LOG_RUNTIME);
         String user = (String) Configurations.removeProperty("ConnectionUserName", props);
-        if (user == null)
+        if (user == null) {
             user = conf.getConnectionUserName();
+        }
         String pass = (String) Configurations.removeProperty("ConnectionPassword", props);
-        if (pass == null)
+        if (pass == null) {
             pass = conf.getConnectionPassword();
+        }
 
         String str = (String) Configurations.removeProperty("TransactionMode", props);
         boolean managed;
-        if (str == null)
+        if (str == null) {
             managed = conf.isTransactionModeManaged();
-        else {
+        } else {
             Value val = conf.getValue("TransactionMode");
             managed = Boolean.parseBoolean(val.unalias(str));
         }
@@ -360,37 +353,37 @@ public class EntityManagerFactoryImpl
             try {
                 retainMode = Integer.parseInt(val.unalias((String) obj));
             } catch (Exception e) {
-                throw new ArgumentException(_loc.get("bad-em-prop", "openjpa.ConnectionRetainMode", obj),
-                    new Throwable[]{ e }, obj, true);
+                throw new ArgumentException(
+                        _loc.get("bad-em-prop", "openjpa.ConnectionRetainMode", obj), new Throwable[] {e}, obj, true);
             }
         }
 
         // jakarta.persistence.jtaDataSource and openjpa.ConnectionFactory name are equivalent.
         // prefer jakarta.persistence for now.
         String cfName = (String) Configurations.removeProperty("jtaDataSource", props);
-        if(cfName == null) {
+        if (cfName == null) {
             cfName = (String) Configurations.removeProperty("ConnectionFactoryName", props);
         }
 
         String cf2Name = (String) Configurations.removeProperty("nonJtaDataSource", props);
 
-        if(cf2Name == null) {
+        if (cf2Name == null) {
             cf2Name = (String) Configurations.removeProperty("ConnectionFactory2Name", props);
         }
 
         if (log != null && log.isTraceEnabled()) {
-            if(StringUtil.isNotEmpty(cfName)) {
+            if (StringUtil.isNotEmpty(cfName)) {
                 log.trace("Found ConnectionFactoryName from props: " + cfName);
             }
-            if(StringUtil.isNotEmpty(cf2Name)) {
+            if (StringUtil.isNotEmpty(cf2Name)) {
                 log.trace("Found ConnectionFactory2Name from props: " + cf2Name);
             }
         }
         validateCfNameProps(conf, cfName, cf2Name);
 
-        Broker broker = byPassSynchronizeMappings ?
-                conf.newBrokerInstance(user, pass) :
-                _factory.newBroker(user, pass, managed, retainMode, false, cfName, cf2Name);
+        Broker broker = byPassSynchronizeMappings
+                ? conf.newBrokerInstance(user, pass)
+                : _factory.newBroker(user, pass, managed, retainMode, false, cfName, cf2Name);
 
         // add autodetach for close and rollback conditions to the configuration
         broker.setAutoDetach(AutoDetach.DETACH_CLOSE, true);
@@ -449,8 +442,7 @@ public class EntityManagerFactoryImpl
     @Override
     public void close() {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is already closed.");
+            throw new IllegalStateException("EntityManagerFactory is already closed.");
         }
         Log log = _factory.getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
         if (log.isTraceEnabled()) {
@@ -471,45 +463,48 @@ public class EntityManagerFactoryImpl
 
     @Override
     public boolean equals(Object other) {
-        if (other == this)
+        if (other == this) {
             return true;
-        if ((other == null) || (other.getClass() != this.getClass()))
+        }
+        if ((other == null) || (other.getClass() != this.getClass())) {
             return false;
-        if (_factory == null)
+        }
+        if (_factory == null) {
             return false;
+        }
         return _factory.equals(((EntityManagerFactoryImpl) other)._factory);
     }
 
     /**
      * Create a store-specific facade for the given fetch configuration.
-	 * If no facade class exists, we use the default {@link FetchPlan}.
+     * If no facade class exists, we use the default {@link FetchPlan}.
      */
     FetchPlan toFetchPlan(Broker broker, FetchConfiguration fetch) {
-        if (fetch == null)
+        if (fetch == null) {
             return null;
+        }
 
-        if (fetch instanceof DelegatingFetchConfiguration)
-            fetch = ((DelegatingFetchConfiguration) fetch).
-                getInnermostDelegate();
+        if (fetch instanceof DelegatingFetchConfiguration) {
+            fetch = ((DelegatingFetchConfiguration) fetch).getInnermostDelegate();
+        }
 
         try {
             if (_plan == null) {
-                Class storeType = (broker == null) ? null : broker.
-                    getStoreManager().getInnermostDelegate().getClass();
-                Class cls = _factory.getConfiguration().
-                    getStoreFacadeTypeRegistry().
-                    getImplementation(FetchPlan.class, storeType,
-                    		FetchPlanImpl.class);
+                Class storeType = (broker == null)
+                        ? null
+                        : broker.getStoreManager().getInnermostDelegate().getClass();
+                Class cls = _factory.getConfiguration()
+                        .getStoreFacadeTypeRegistry()
+                        .getImplementation(FetchPlan.class, storeType, FetchPlanImpl.class);
                 _plan = cls.getConstructor(FetchConfiguration.class);
             }
             return _plan.newInstance(fetch);
         } catch (InvocationTargetException ite) {
-            throw PersistenceExceptions.toPersistenceException
-                (ite.getTargetException());
+            throw PersistenceExceptions.toPersistenceException(ite.getTargetException());
         } catch (Exception e) {
             throw PersistenceExceptions.toPersistenceException(e);
         }
-	}
+    }
 
     @Override
     public Cache getCache() {
@@ -520,8 +515,7 @@ public class EntityManagerFactoryImpl
     @Override
     public OpenJPACriteriaBuilder getCriteriaBuilder() {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
         return new CriteriaBuilderImpl().setMetaModel(getMetamodel());
     }
@@ -539,8 +533,7 @@ public class EntityManagerFactoryImpl
     @Override
     public MetamodelImpl getMetamodel() {
         if (!isOpen()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
         MetamodelImpl mm = _metaModel;
         if (mm != null) {
@@ -555,8 +548,8 @@ public class EntityManagerFactoryImpl
                 mdr.setResolve(MetaDataModes.MODE_MAPPING_INIT, true);
                 MetamodelImpl created = new MetamodelImpl(mdr);
                 // set the TypedQueryReference and EntityGraph fields before the metamodel is published
-                created.populateNamedReferences(this::getNamedQueryReferences,
-                    () -> getNamedEntityGraphReferences(created));
+                created.populateNamedReferences(
+                        this::getNamedQueryReferences, () -> getNamedEntityGraphReferences(created));
                 _metaModel = created;
             }
             return _metaModel;
@@ -572,7 +565,8 @@ public class EntityManagerFactoryImpl
     private List<MetamodelImpl.NamedReference> getNamedQueryReferences() {
         Map<String, TypedQueryReference<Object>> queries = getNamedQueries(Object.class);
         List<MetamodelImpl.NamedReference> result = new ArrayList<>();
-        for (QueryMetaData qmd : getConfiguration().getMetaDataRepositoryInstance().getQueryMetaDatas()) {
+        for (QueryMetaData qmd :
+                getConfiguration().getMetaDataRepositoryInstance().getQueryMetaDatas()) {
             TypedQueryReference<Object> query = queries.get(qmd.getName());
             if (query == null) {
                 continue;
@@ -595,8 +589,8 @@ public class EntityManagerFactoryImpl
         initEntityGraphs(mm);
         List<MetamodelImpl.NamedReference> result = new ArrayList<>();
         for (Map.Entry<String, EntityGraphImpl<?>> entry : _entityGraphs.entrySet()) {
-            result.add(new MetamodelImpl.NamedReference(entry.getKey(), entry.getValue().getEntityType(),
-                entry.getValue()));
+            result.add(new MetamodelImpl.NamedReference(
+                    entry.getKey(), entry.getValue().getEntityType(), entry.getValue()));
         }
         return result;
     }
@@ -624,14 +618,13 @@ public class EntityManagerFactoryImpl
 
     @Override
     public String getName() {
-    	return (String) _factory.getProperties().get("openjpa.Id");
+        return (String) _factory.getProperties().get("openjpa.Id");
     }
 
     @Override
     public PersistenceUnitUtil getPersistenceUnitUtil() {
         if (_factory.isClosed()) {
-            throw new IllegalStateException(
-                "EntityManagerFactory is closed.");
+            throw new IllegalStateException("EntityManagerFactory is closed.");
         }
         return this;
     }
@@ -688,9 +681,11 @@ public class EntityManagerFactoryImpl
         }
 
         // Remove any existing query with this name, then add the new one
-        repos.removeQueryMetaData(repos.getQueryMetaData(null, name,
-            _factory.getConfiguration().getClassResolverInstance()
-                .getClassLoader(null, null), false));
+        repos.removeQueryMetaData(repos.getQueryMetaData(
+                null,
+                name,
+                _factory.getConfiguration().getClassResolverInstance().getClassLoader(null, null),
+                false));
         repos.addQueryMetaData(metaData);
     }
 
@@ -710,8 +705,7 @@ public class EntityManagerFactoryImpl
             EntityGraphImpl<T> copy = ((EntityGraphImpl<T>) entityGraph).copyWithName(graphName);
             registerEntityGraph(copy);
         } else {
-            throw new IllegalArgumentException("Unknown EntityGraph implementation: "
-                + entityGraph.getClass());
+            throw new IllegalArgumentException("Unknown EntityGraph implementation: " + entityGraph.getClass());
         }
     }
 
@@ -763,18 +757,15 @@ public class EntityManagerFactoryImpl
             if (_entityGraphsInitialized) {
                 return;
             }
-            MetaDataRepository mdr = getConfiguration()
-                .getMetaDataRepositoryInstance();
+            MetaDataRepository mdr = getConfiguration().getMetaDataRepositoryInstance();
 
             // First, check MDR for annotation-parser-sourced metadata
-            Collection<EntityGraphMetaData> metas =
-                mdr.getEntityGraphMetaDatas();
+            Collection<EntityGraphMetaData> metas = mdr.getEntityGraphMetaDatas();
 
             if (metas.stream().noneMatch(egm -> egm.getSourceType() == SourceTracker.SRC_ANNOTATIONS)) {
                 // Annotation parser may not have run in the right mode.
                 // Scan entity classes directly for @NamedEntityGraph.
-                for (org.apache.openjpa.meta.ClassMetaData cmd
-                        : mdr.getMetaDatas()) {
+                for (org.apache.openjpa.meta.ClassMetaData cmd : mdr.getMetaDatas()) {
                     Class<?> cls = cmd.getDescribedType();
                     scanNamedEntityGraphs(cls, mdr);
                 }
@@ -799,30 +790,26 @@ public class EntityManagerFactoryImpl
         _entityGraphs.put(graph.getName(), graph);
     }
 
-    private void scanNamedEntityGraphs(Class<?> cls,
-            MetaDataRepository mdr) {
-        jakarta.persistence.NamedEntityGraphs negs =
-            cls.getAnnotation(jakarta.persistence.NamedEntityGraphs.class);
+    private void scanNamedEntityGraphs(Class<?> cls, MetaDataRepository mdr) {
+        jakarta.persistence.NamedEntityGraphs negs = cls.getAnnotation(jakarta.persistence.NamedEntityGraphs.class);
         if (negs != null) {
             for (jakarta.persistence.NamedEntityGraph neg : negs.value()) {
                 addEntityGraphFromAnnotation(cls, neg, mdr);
             }
         }
-        jakarta.persistence.NamedEntityGraph neg =
-            cls.getAnnotation(jakarta.persistence.NamedEntityGraph.class);
+        jakarta.persistence.NamedEntityGraph neg = cls.getAnnotation(jakarta.persistence.NamedEntityGraph.class);
         if (neg != null) {
             addEntityGraphFromAnnotation(cls, neg, mdr);
         }
     }
 
-    private void addEntityGraphFromAnnotation(Class<?> cls,
-            jakarta.persistence.NamedEntityGraph graph,
-            MetaDataRepository mdr) {
+    private void addEntityGraphFromAnnotation(
+            Class<?> cls, jakarta.persistence.NamedEntityGraph graph, MetaDataRepository mdr) {
         String graphName = graph.name();
         if (graphName == null || graphName.isEmpty()) {
-            jakarta.persistence.Entity entityAnno =
-                cls.getAnnotation(jakarta.persistence.Entity.class);
-            if (entityAnno != null && entityAnno.name() != null
+            jakarta.persistence.Entity entityAnno = cls.getAnnotation(jakarta.persistence.Entity.class);
+            if (entityAnno != null
+                    && entityAnno.name() != null
                     && !entityAnno.name().isEmpty()) {
                 graphName = entityAnno.name();
             } else {
@@ -841,34 +828,27 @@ public class EntityManagerFactoryImpl
         egm.setIncludeAllAttributes(graph.includeAllAttributes());
         egm.setSourceType(SourceTracker.SRC_ANNOTATIONS);
 
-        for (jakarta.persistence.NamedAttributeNode node
-                : graph.attributeNodes()) {
-            egm.getAttributeNodes().add(
-                new EntityGraphMetaData.AttributeNodeData(
-                    node.value(), node.subgraph(), node.keySubgraph()));
+        for (jakarta.persistence.NamedAttributeNode node : graph.attributeNodes()) {
+            egm.getAttributeNodes()
+                    .add(new EntityGraphMetaData.AttributeNodeData(node.value(), node.subgraph(), node.keySubgraph()));
         }
 
         for (jakarta.persistence.NamedSubgraph sg : graph.subgraphs()) {
-            EntityGraphMetaData.SubgraphData sgData =
-                new EntityGraphMetaData.SubgraphData(sg.name(), sg.type());
-            for (jakarta.persistence.NamedAttributeNode node
-                    : sg.attributeNodes()) {
-                sgData.getAttributeNodes().add(
-                    new EntityGraphMetaData.AttributeNodeData(
-                        node.value(), node.subgraph(), node.keySubgraph()));
+            EntityGraphMetaData.SubgraphData sgData = new EntityGraphMetaData.SubgraphData(sg.name(), sg.type());
+            for (jakarta.persistence.NamedAttributeNode node : sg.attributeNodes()) {
+                sgData.getAttributeNodes()
+                        .add(new EntityGraphMetaData.AttributeNodeData(
+                                node.value(), node.subgraph(), node.keySubgraph()));
             }
             egm.getSubgraphs().add(sgData);
         }
 
-        for (jakarta.persistence.NamedSubgraph sg
-                : graph.subclassSubgraphs()) {
-            EntityGraphMetaData.SubgraphData sgData =
-                new EntityGraphMetaData.SubgraphData(sg.name(), sg.type());
-            for (jakarta.persistence.NamedAttributeNode node
-                    : sg.attributeNodes()) {
-                sgData.getAttributeNodes().add(
-                    new EntityGraphMetaData.AttributeNodeData(
-                        node.value(), node.subgraph(), node.keySubgraph()));
+        for (jakarta.persistence.NamedSubgraph sg : graph.subclassSubgraphs()) {
+            EntityGraphMetaData.SubgraphData sgData = new EntityGraphMetaData.SubgraphData(sg.name(), sg.type());
+            for (jakarta.persistence.NamedAttributeNode node : sg.attributeNodes()) {
+                sgData.getAttributeNodes()
+                        .add(new EntityGraphMetaData.AttributeNodeData(
+                                node.value(), node.subgraph(), node.keySubgraph()));
             }
             egm.getSubclassSubgraphs().add(sgData);
         }
@@ -914,11 +894,14 @@ public class EntityManagerFactoryImpl
      * Attach the subgraph and key subgraph referenced by the given named attribute node to the given node.
      * A subgraph without a type takes the target type of the attribute, its key type for a key subgraph.
      */
-    private void wireSubgraphs(AttributeNodeImpl<?> node, Class<?> owner,
-        EntityGraphMetaData.AttributeNodeData nodeData,
-        Map<String, List<EntityGraphMetaData.SubgraphData>> named,
-        Map<List<Object>, SubgraphImpl<?>> built, MetamodelImpl mm) {
-        for (boolean key : new boolean[] { false, true }) {
+    private void wireSubgraphs(
+            AttributeNodeImpl<?> node,
+            Class<?> owner,
+            EntityGraphMetaData.AttributeNodeData nodeData,
+            Map<String, List<EntityGraphMetaData.SubgraphData>> named,
+            Map<List<Object>, SubgraphImpl<?>> built,
+            MetamodelImpl mm) {
+        for (boolean key : new boolean[] {false, true}) {
             String ref = key ? nodeData.keySubgraphName() : nodeData.subgraphName();
             if (ref == null || ref.isEmpty() || !named.containsKey(ref)) {
                 continue;
@@ -948,13 +931,15 @@ public class EntityManagerFactoryImpl
         }
     }
 
-    private void fillSubgraph(SubgraphImpl<?> sg, EntityGraphMetaData.SubgraphData sgData,
-        Map<String, List<EntityGraphMetaData.SubgraphData>> named,
-        Map<List<Object>, SubgraphImpl<?>> built, MetamodelImpl mm) {
+    private void fillSubgraph(
+            SubgraphImpl<?> sg,
+            EntityGraphMetaData.SubgraphData sgData,
+            Map<String, List<EntityGraphMetaData.SubgraphData>> named,
+            Map<List<Object>, SubgraphImpl<?>> built,
+            MetamodelImpl mm) {
         for (EntityGraphMetaData.AttributeNodeData nodeData : sgData.getAttributeNodes()) {
             sg.addAttributeNodeDirect(nodeData.attributeName());
-            wireSubgraphs(sg.getOrCreateNode(nodeData.attributeName()), sg.getClassType(), nodeData,
-                named, built, mm);
+            wireSubgraphs(sg.getOrCreateNode(nodeData.attributeName()), sg.getClassType(), nodeData, named, built, mm);
         }
     }
 
@@ -1021,8 +1006,9 @@ public class EntityManagerFactoryImpl
         }
         ClassMetaData meta = manageable ? getEntityMetaData(entity.getClass()) : null;
         if (meta == null) {
-            throw new IllegalArgumentException(_loc.get("invalid_entity_argument",
-                    method, entity == null ? "null" : Exceptions.toString(entity)).getMessage());
+            throw new IllegalArgumentException(
+                    _loc.get("invalid_entity_argument", method, entity == null ? "null" : Exceptions.toString(entity))
+                            .getMessage());
         }
         return meta;
     }
@@ -1052,8 +1038,9 @@ public class EntityManagerFactoryImpl
     private void assertManagedEntity(String method, Object entity) {
         assertEntity(method, entity);
         if (!OpenJPAPersistenceUtil.isManagedBy(this, entity)) {
-            throw new jakarta.persistence.PersistenceException(_loc.get("invalid_entity_argument",
-                    method, Exceptions.toString(entity)).getMessage());
+            throw new jakarta.persistence.PersistenceException(
+                    _loc.get("invalid_entity_argument", method, Exceptions.toString(entity))
+                            .getMessage());
         }
     }
 
@@ -1063,15 +1050,13 @@ public class EntityManagerFactoryImpl
      */
     private Object getIdentifierFromFields(Object entity) {
         try {
-            MetaDataRepository repos = _factory.getConfiguration()
-                .getMetaDataRepositoryInstance();
+            MetaDataRepository repos = _factory.getConfiguration().getMetaDataRepositoryInstance();
             Class<?> cls = entity.getClass();
             ClassMetaData meta = repos.getMetaData(cls, null, false);
             if (meta == null) {
                 return null;
             }
-            org.apache.openjpa.meta.FieldMetaData[] pkFields =
-                meta.getPrimaryKeyFields();
+            org.apache.openjpa.meta.FieldMetaData[] pkFields = meta.getPrimaryKeyFields();
             if (pkFields == null || pkFields.length == 0) {
                 return null;
             }
@@ -1117,109 +1102,109 @@ public class EntityManagerFactoryImpl
         if (entity == null) {
             return false;
         }
-        return (OpenJPAPersistenceUtil.isManagedBy(this, entity) &&
-                (OpenJPAPersistenceUtil.isLoaded(entity, attribute) == LoadState.LOADED));
+        return (OpenJPAPersistenceUtil.isManagedBy(this, entity)
+                && (OpenJPAPersistenceUtil.isLoaded(entity, attribute) == LoadState.LOADED));
     }
 
     @Override
     public <E> boolean isLoaded(E entity, Attribute<? super E, ?> attribute) {
-    	return isLoaded(entity, attribute.getName());
+        return isLoaded(entity, attribute.getName());
     }
 
     @Override
     public SchemaManager getSchemaManager() {
-    	if (!this.isOpen()) {
-    		throw new IllegalStateException("EntityManagerFactory is closed.");
-    	}
-    	return new SchemaManagerImpl(_factory);
+        if (!this.isOpen()) {
+            throw new IllegalStateException("EntityManagerFactory is closed.");
+        }
+        return new SchemaManagerImpl(_factory);
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public <R> R callInTransaction(Function<EntityManager, R> work) {
-    	EntityManager em = createEntityManager();
-    	boolean startedTransaction = false;
-    	boolean jtaTransaction = getTransactionType() == PersistenceUnitTransactionType.JTA;
-    	Broker broker = em.unwrap(Broker.class);
-    	try {
-    		if (jtaTransaction) {
-    			if (!broker.syncWithManagedTransaction()) {
-    				broker.begin();
-    				startedTransaction = true;
-    			}
-    		} else {
-    			em.getTransaction().begin();
-    			startedTransaction = true;
-    		}
-    		R result = work.apply(em);
-    		if (startedTransaction) {
-    			if (jtaTransaction) {
-    				broker.commit();
-    			} else {
-    				em.getTransaction().commit();
-    			}
-    		}
-    		// For unenhanced (runtime-subclassed) entities, the user's function
-    		// may return an original POJO that was passed to persist().
-    		// Entities loaded via find() on other EMs are subclass instances,
-    		// causing getClass() mismatches in equals(). To ensure consistent
-    		// class identity, re-find managed entities from the database so that
-    		// the returned instance is a subclass (matching what find() returns).
-    		// Enhanced entities implements PersistenceCapable directly according
-    		// to OpenJPAPersistenceUtil#toPC
-    		if (result != null
-    				&& !(result instanceof PersistenceCapable)
-    				&& ImplHelper.isManagedType(getConfiguration(), result.getClass())
-    				&& em.contains(result)) {
-    			try {
-    				Object id = getPersistenceUnitUtil().getIdentifier(result);
-    				if (id != null) {
-    					Class<R> entityClass = (Class<R>) result.getClass();
-    					em.clear();
-    					R refound = em.find(entityClass, id);
-    					if (refound != null) {
-    						result = refound;
-    					}
-    				}
-    			} catch (Exception e) {
-    				// If re-find fails, return original result
-    			}
-    		}
-    		return result;
-    	} catch (Throwable ex) {
-    		// roll back and rethrow the exception or error of the function or
-    		// of the commit unchanged, as required by the specification
-    		try {
-    			if (jtaTransaction) {
-    				if (startedTransaction) {
-    					broker.rollback();
-    				} else {
-    					broker.setRollbackOnly();
-    				}
-    			} else if (em.getTransaction().isActive()) {
-    				em.getTransaction().rollback();
-    			}
-    		} catch (Exception rollbackEx) {
-    			ex.addSuppressed(rollbackEx);
-    		}
-    		throw ex;
-    	} finally {
-    		em.close();
-    	}
+        EntityManager em = createEntityManager();
+        boolean startedTransaction = false;
+        boolean jtaTransaction = getTransactionType() == PersistenceUnitTransactionType.JTA;
+        Broker broker = em.unwrap(Broker.class);
+        try {
+            if (jtaTransaction) {
+                if (!broker.syncWithManagedTransaction()) {
+                    broker.begin();
+                    startedTransaction = true;
+                }
+            } else {
+                em.getTransaction().begin();
+                startedTransaction = true;
+            }
+            R result = work.apply(em);
+            if (startedTransaction) {
+                if (jtaTransaction) {
+                    broker.commit();
+                } else {
+                    em.getTransaction().commit();
+                }
+            }
+            // For unenhanced (runtime-subclassed) entities, the user's function
+            // may return an original POJO that was passed to persist().
+            // Entities loaded via find() on other EMs are subclass instances,
+            // causing getClass() mismatches in equals(). To ensure consistent
+            // class identity, re-find managed entities from the database so that
+            // the returned instance is a subclass (matching what find() returns).
+            // Enhanced entities implements PersistenceCapable directly according
+            // to OpenJPAPersistenceUtil#toPC
+            if (result != null
+                    && !(result instanceof PersistenceCapable)
+                    && ImplHelper.isManagedType(getConfiguration(), result.getClass())
+                    && em.contains(result)) {
+                try {
+                    Object id = getPersistenceUnitUtil().getIdentifier(result);
+                    if (id != null) {
+                        Class<R> entityClass = (Class<R>) result.getClass();
+                        em.clear();
+                        R refound = em.find(entityClass, id);
+                        if (refound != null) {
+                            result = refound;
+                        }
+                    }
+                } catch (Exception e) {
+                    // If re-find fails, return original result
+                }
+            }
+            return result;
+        } catch (Throwable ex) {
+            // roll back and rethrow the exception or error of the function or
+            // of the commit unchanged, as required by the specification
+            try {
+                if (jtaTransaction) {
+                    if (startedTransaction) {
+                        broker.rollback();
+                    } else {
+                        broker.setRollbackOnly();
+                    }
+                } else if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+            } catch (Exception rollbackEx) {
+                ex.addSuppressed(rollbackEx);
+            }
+            throw ex;
+        } finally {
+            em.close();
+        }
     }
 
     @Override
     public void runInTransaction(Consumer<EntityManager> work) {
-    	callInTransaction(em -> {
-    		work.accept(em);
-    		return null;
-    	});
+        callInTransaction(em -> {
+            work.accept(em);
+            return null;
+        });
     }
 
     @Override
     public <T> Class<? extends T> getClass(T entity) {
-    	assertManagedEntity("getClass", entity);
-    	return OpenJPAPersistenceUtil.getClass(this, entity);
+        assertManagedEntity("getClass", entity);
+        return OpenJPAPersistenceUtil.getClass(this, entity);
     }
 
     /**
@@ -1251,7 +1236,8 @@ public class EntityManagerFactoryImpl
         _factory.assertOpen();
         loadQueryMetaData();
         Map<String, TypedQueryReference<R>> result = new HashMap<>();
-        for (QueryMetaData qmd : getConfiguration().getMetaDataRepositoryInstance().getQueryMetaDatas()) {
+        for (QueryMetaData qmd :
+                getConfiguration().getMetaDataRepositoryInstance().getQueryMetaDatas()) {
             Class<?> declared = qmd.getResultType();
             if (declared == null) {
                 declared = qmd.getCandidateType();
@@ -1268,8 +1254,8 @@ public class EntityManagerFactoryImpl
             for (int i = 0; i < keys.length && i < values.length; i++) {
                 hints.put(keys[i], values[i]);
             }
-            result.put(qmd.getName(),
-                new TypedQueryReferenceImpl<>(qmd.getName(), (Class<? extends R>) declared, hints));
+            result.put(
+                    qmd.getName(), new TypedQueryReferenceImpl<>(qmd.getName(), (Class<? extends R>) declared, hints));
         }
         return result;
     }
@@ -1302,9 +1288,9 @@ public class EntityManagerFactoryImpl
 
     @Override
     public PersistenceUnitTransactionType getTransactionType() {
-    	return "managed".equalsIgnoreCase(_factory.getConfiguration().getTransactionMode())
-    			? PersistenceUnitTransactionType.JTA
-    			: PersistenceUnitTransactionType.RESOURCE_LOCAL;
+        return "managed".equalsIgnoreCase(_factory.getConfiguration().getTransactionMode())
+                ? PersistenceUnitTransactionType.JTA
+                : PersistenceUnitTransactionType.RESOURCE_LOCAL;
     }
 
     @Override
@@ -1321,8 +1307,11 @@ public class EntityManagerFactoryImpl
     public boolean isInstance(Object entity, Class<?> entityClass) {
         assertManagedEntity("isInstance", entity);
         if (getEntityMetaData(entityClass) == null) {
-            throw new IllegalArgumentException(_loc.get("invalid_entity_class_argument",
-                    "isInstance", entityClass == null ? "null" : entityClass.getName()).getMessage());
+            throw new IllegalArgumentException(_loc.get(
+                            "invalid_entity_class_argument",
+                            "isInstance",
+                            entityClass == null ? "null" : entityClass.getName())
+                    .getMessage());
         }
         // Use the metadata's described type to handle unenhanced entity subclasses
         Class<?> entityType = OpenJPAPersistenceUtil.getClass(this, entity);
@@ -1334,46 +1323,49 @@ public class EntityManagerFactoryImpl
 
     @Override
     public void load(Object entity) {
-    	assertManagedEntity("load", entity);
-    	OpenJPAPersistenceUtil.load(this, entity);
+        assertManagedEntity("load", entity);
+        OpenJPAPersistenceUtil.load(this, entity);
     }
 
     @Override
     public void load(Object entity, String attributeName) {
-    	assertManagedEntity("load", entity);
-    	OpenJPAPersistenceUtil.load(this, entity, attributeName);
+        assertManagedEntity("load", entity);
+        OpenJPAPersistenceUtil.load(this, entity, attributeName);
     }
 
     @Override
     public <E> void load(E entity, Attribute<? super E, ?> attribute) {
-    	load(entity, attribute.getName());
+        load(entity, attribute.getName());
     }
 
     private void validateCfNameProps(OpenJPAConfiguration conf, String cfName, String cf2Name) {
         if (StringUtil.isNotEmpty(cfName) || StringUtil.isNotEmpty(cf2Name)) {
             if (conf.getDataCache() != "false" && conf.getDataCache() != null) {
-                throw new ArgumentException(_loc.get("invalid-cfname-prop", new Object[] {
-                    "openjpa.DataCache (L2 Cache)",
-                    cfName,
-                    cf2Name }), null, null, true);
-
+                throw new ArgumentException(
+                        _loc.get("invalid-cfname-prop", new Object[] {"openjpa.DataCache (L2 Cache)", cfName, cf2Name}),
+                        null,
+                        null,
+                        true);
             }
             if (conf.getQueryCache() != "false" && conf.getQueryCache() != null) {
-                throw new ArgumentException(_loc.get("invalid-cfname-prop", new Object[] {
-                    "openjpa.QueryCache",
-                    cfName,
-                    cf2Name }), null, null, true);
+                throw new ArgumentException(
+                        _loc.get("invalid-cfname-prop", new Object[] {"openjpa.QueryCache", cfName, cf2Name}),
+                        null,
+                        null,
+                        true);
             }
             // check the effective value: the properties map holds the default "false"
             // once it was filled with the defaults, and "false" synchronizes nothing
             Value syncMap = conf.getValue("jdbc.SynchronizeMappings");
             if (syncMap != null && syncMap.get() != null) {
-                throw new ArgumentException(_loc.get("invalid-cfname-prop", new Object[] {
-                    "openjpa.jdbc.SynchronizeMappings",
-                    cfName,
-                    cf2Name }), null, null, true);
+                throw new ArgumentException(
+                        _loc.get(
+                                "invalid-cfname-prop",
+                                new Object[] {"openjpa.jdbc.SynchronizeMappings", cfName, cf2Name}),
+                        null,
+                        null,
+                        true);
             }
         }
     }
-
 }

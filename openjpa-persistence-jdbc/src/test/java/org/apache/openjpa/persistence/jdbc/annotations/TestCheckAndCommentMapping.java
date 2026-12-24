@@ -54,32 +54,33 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
 
     @Test
     void checksAndCommentsInSchema() {
-        try (OpenJPAEntityManagerFactorySPI emf = createEMF(CheckCommentJoinOwner.class,
-            CheckCommentJoinTarget.class, DROP_TABLES)) {
-            ClassMapping mapping = (ClassMapping) emf.getConfiguration().getMetaDataRepositoryInstance()
-                .getMetaData(CheckCommentJoinOwner.class, null, true);
+        try (OpenJPAEntityManagerFactorySPI emf =
+                createEMF(CheckCommentJoinOwner.class, CheckCommentJoinTarget.class, DROP_TABLES)) {
+            ClassMapping mapping = (ClassMapping) emf.getConfiguration()
+                    .getMetaDataRepositoryInstance()
+                    .getMetaData(CheckCommentJoinOwner.class, null, true);
 
             Table table = mapping.getTable();
             assertEquals("CCJ owner comment", table.getComment());
-            assertArrayEquals(new String[] { "CCJ_QTY >= 0" }, constraints(table.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCJ_QTY >= 0"}, constraints(table.getCheckConstraints()));
 
             Table secondary = mapping.getFieldMapping("extra").getColumns()[0].getTable();
             assertEquals("CCJ_OWNER_SEC", secondary.getIdentifier().getName());
             assertEquals("CCJ secondary comment", secondary.getComment());
-            assertArrayEquals(new String[] { "CCJ_EXTRA <> 'bad'" }, constraints(secondary.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCJ_EXTRA <> 'bad'"}, constraints(secondary.getCheckConstraints()));
 
             Column joinCol = mapping.getFieldMapping("target").getColumns()[0];
             assertEquals("CCJ join column comment", joinCol.getComment());
-            assertArrayEquals(new String[] { "CCJ_TARGET_ID > 0" }, constraints(joinCol.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCJ_TARGET_ID > 0"}, constraints(joinCol.getCheckConstraints()));
 
             Table joinTable = mapping.getFieldMapping("targets").getTable();
             assertEquals("CCJ_JT", joinTable.getIdentifier().getName());
             assertEquals("CCJ join table comment", joinTable.getComment());
-            assertArrayEquals(new String[] { "CCJ_JT_OWNER <> CCJ_JT_TARGET" },
-                constraints(joinTable.getCheckConstraints()));
+            assertArrayEquals(
+                    new String[] {"CCJ_JT_OWNER <> CCJ_JT_TARGET"}, constraints(joinTable.getCheckConstraints()));
             Column joinTableCol = joinTable.getColumn("CCJ_JT_OWNER");
             assertEquals("CCJ join table column comment", joinTableCol.getComment());
-            assertArrayEquals(new String[] { "CCJ_JT_OWNER > 0" }, constraints(joinTableCol.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCJ_JT_OWNER > 0"}, constraints(joinTableCol.getCheckConstraints()));
             Column inverseCol = joinTable.getColumn("CCJ_JT_TARGET");
             assertNull(inverseCol.getComment());
             assertEquals(0, inverseCol.getCheckConstraints().length);
@@ -88,11 +89,12 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
             assertEquals("CCJ_TAGS", collectionTable.getIdentifier().getName());
             Column ownerCol = collectionTable.getColumn("CCJ_TAGS_OWNER");
             assertEquals("CCJ collection table column comment", ownerCol.getComment());
-            assertArrayEquals(new String[] { "CCJ_TAGS_OWNER > 0" }, constraints(ownerCol.getCheckConstraints()));
-            Column elementCol = mapping.getFieldMapping("tags").getElementMapping().getColumns()[0];
+            assertArrayEquals(new String[] {"CCJ_TAGS_OWNER > 0"}, constraints(ownerCol.getCheckConstraints()));
+            Column elementCol =
+                    mapping.getFieldMapping("tags").getElementMapping().getColumns()[0];
             assertEquals("CCJ_TAG", elementCol.getIdentifier().getName());
             assertEquals("CCJ element column comment", elementCol.getComment());
-            assertArrayEquals(new String[] { "CCJ_TAG <> 'bad'" }, constraints(elementCol.getCheckConstraints()));
+            assertArrayEquals(new String[] {"CCJ_TAG <> 'bad'"}, constraints(elementCol.getCheckConstraints()));
 
             DBDictionary dict = getDbDictionary(emf);
             if (dict.supportsCheckConstraints) {
@@ -111,8 +113,8 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
 
     @Test
     void checkConstraintsAreEnforced() {
-        try (OpenJPAEntityManagerFactorySPI emf = createEMF(CheckCommentJoinOwner.class,
-            CheckCommentJoinTarget.class, DROP_TABLES)) {
+        try (OpenJPAEntityManagerFactorySPI emf =
+                createEMF(CheckCommentJoinOwner.class, CheckCommentJoinTarget.class, DROP_TABLES)) {
             assumeTrue(getDbDictionary(emf).supportsCheckConstraints);
             try (EntityManager em = emf.createEntityManager()) {
                 em.getTransaction().begin();
@@ -128,7 +130,7 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
             assertViolation(emf, 11, 1, o -> o.setQty(-1));
             assertViolation(emf, 12, 1, o -> o.setExtra("bad"));
             // the join column check
-            assertViolation(emf, 13, 0, o -> { });
+            assertViolation(emf, 13, 0, o -> {});
             // the join table check, the owner and the target have the same id
             assertViolation(emf, 2, 2, o -> o.getTargets().add(o.getTarget()));
             // the check of the element column of the collection table
@@ -159,15 +161,17 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
         return owner;
     }
 
-    private static void assertViolation(OpenJPAEntityManagerFactorySPI emf, long id, long targetId,
-        Consumer<CheckCommentJoinOwner> change) {
+    private static void assertViolation(
+            OpenJPAEntityManagerFactorySPI emf, long id, long targetId, Consumer<CheckCommentJoinOwner> change) {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             CheckCommentJoinOwner owner = newOwner(em, id, targetId);
             change.accept(owner);
             em.persist(owner);
-            assertThrows(PersistenceException.class, () -> em.getTransaction().commit(),
-                "owner " + id + " should violate a check constraint");
+            assertThrows(
+                    PersistenceException.class,
+                    () -> em.getTransaction().commit(),
+                    "owner " + id + " should violate a check constraint");
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
             }
@@ -179,7 +183,10 @@ class TestCheckAndCommentMapping extends AbstractPersistenceTestCase {
     }
 
     private static String ddl(DBDictionary dict, ClassMapping mapping, Table table) {
-        return String.join("\n", dict.getCreateTableSQL(table, mapping.getMappingRepository().getSchemaGroup()))
-            .toUpperCase(Locale.ROOT);
+        return String.join(
+                        "\n",
+                        dict.getCreateTableSQL(
+                                table, mapping.getMappingRepository().getSchemaGroup()))
+                .toUpperCase(Locale.ROOT);
     }
 }

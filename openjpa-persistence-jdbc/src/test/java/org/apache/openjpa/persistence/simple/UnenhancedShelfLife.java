@@ -35,8 +35,7 @@ public class UnenhancedShelfLife implements java.io.Serializable {
     private Date inceptionDate;
     private Date soldDate;
 
-    public UnenhancedShelfLife() {
-    }
+    public UnenhancedShelfLife() {}
 
     public UnenhancedShelfLife(Date d1, Date d2) {
         inceptionDate = d1;

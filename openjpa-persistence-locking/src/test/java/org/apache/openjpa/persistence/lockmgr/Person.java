@@ -29,9 +29,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
-
 @Entity
-@Table(name="LOCK_PSN")
+@Table(name = "LOCK_PSN")
 public class Person implements Externalizable {
 
     private int id;
@@ -66,25 +65,24 @@ public class Person implements Externalizable {
     }
 
     @ManyToMany(mappedBy = "owners")
-    public List<PhoneNumber> getPhoneNumbers(){
+    public List<PhoneNumber> getPhoneNumbers() {
         return phoneNumbers;
     }
 
-    public void setPhoneNumbers(List<PhoneNumber> numbers){
+    public void setPhoneNumbers(List<PhoneNumber> numbers) {
         phoneNumbers = numbers;
     }
 
     @Override
     public String toString() {
         return this.getClass().getName() + '@'
-            + Integer.toHexString(System.identityHashCode(this)) + "[id="
-            + getId() + "] first=" + getFirstName()
-            + ", last=" + getLastName() + " phone numbers="+phoneNumbers.toString();
+                + Integer.toHexString(System.identityHashCode(this)) + "[id="
+                + getId() + "] first=" + getFirstName()
+                + ", last=" + getLastName() + " phone numbers=" + phoneNumbers.toString();
     }
 
     @Override
-    public void readExternal(ObjectInput in) throws IOException,
-        ClassNotFoundException {
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
         id = in.readInt();
         firstName = (String) in.readObject();
         lastName = (String) in.readObject();

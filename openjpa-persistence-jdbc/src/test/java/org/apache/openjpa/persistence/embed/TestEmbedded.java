@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
 class TestEmbedded extends SQLListenerTestCase {
     @BeforeEach
     public void setUp() {
-        super.setUp(BaseEntity.class, Address.class, Geocode.class,
-                CLEAR_TABLES);
+        super.setUp(BaseEntity.class, Address.class, Geocode.class, CLEAR_TABLES);
     }
 
     @Test
@@ -80,8 +79,8 @@ class TestEmbedded extends SQLListenerTestCase {
         persistAddress(a);
 
         Address a2 = queryAddresses(
-                "select address from Address address" +
-                " where address.streetAddress = '456 Main St'").get(0);
+                        "select address from Address address" + " where address.streetAddress = '456 Main St'")
+                .get(0);
 
         assertEquals(1.0f, a2.getGeocode().getLatitude());
     }
@@ -102,8 +101,8 @@ class TestEmbedded extends SQLListenerTestCase {
             a.setState(states[i]);
             a.setZip(zips[i]);
             Geocode g = new Geocode();
-            g.setLatitude(i+1.0f);
-            g.setLongtitude(i+6.0f);
+            g.setLatitude(i + 1.0f);
+            g.setLongtitude(i + 6.0f);
             a.setGeocode(g);
             em.persist(a);
         }
@@ -114,8 +113,8 @@ class TestEmbedded extends SQLListenerTestCase {
         em.getTransaction().begin();
         sql.clear();
         int count = em.createQuery("DELETE FROM Address a WHERE a.zip=:zip")
-            .setParameter("zip", zips[0])
-            .executeUpdate();
+                .setParameter("zip", zips[0])
+                .executeUpdate();
         assertEquals(1, count);
         em.getTransaction().commit();
         assertEquals(1, sql.size());
@@ -123,8 +122,8 @@ class TestEmbedded extends SQLListenerTestCase {
         em.getTransaction().begin();
         sql.clear();
         count = em.createQuery("DELETE FROM Address").executeUpdate();
-        assertEquals(streets.length-1, count);
-        assertTrue(count>1);
+        assertEquals(streets.length - 1, count);
+        assertTrue(count > 1);
         em.getTransaction().commit();
         assertEquals(1, sql.size());
         em.close();
@@ -155,8 +154,7 @@ class TestEmbedded extends SQLListenerTestCase {
         tx.begin();
 
         try {
-            final List<Address> list = (List<Address>) em.createQuery(query)
-                            .getResultList();
+            final List<Address> list = (List<Address>) em.createQuery(query).getResultList();
             tx.commit();
             return list;
         } finally {

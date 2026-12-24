@@ -28,113 +28,103 @@ import org.apache.openjpa.persistence.kernel.common.apps.ByteArray;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-class TestEJBByteArray
-    extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
-	private int _null;
-	private int _empty;
-	private int _small;
-	private int _large;
+class TestEJBByteArray extends org.apache.openjpa.persistence.jdbc.kernel.BaseJDBCTest {
+    private int _null;
+    private int _empty;
+    private int _small;
+    private int _large;
 
     @BeforeEach
-    void setUp() throws Exception
-	{
-		deleteAll(ByteArray.class);
+    void setUp() throws Exception {
+        deleteAll(ByteArray.class);
 
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
 
-		ByteArray pc = new ByteArray ("Null", 1);
-		pm.persist (pc);
-		_null = 1;
+        ByteArray pc = new ByteArray("Null", 1);
+        pm.persist(pc);
+        _null = 1;
 
-		pc = new ByteArray ("Empty", 2);
-		pc.setBytes (new byte[0]);
-		pm.persist (pc);
-		_empty = 2;
+        pc = new ByteArray("Empty", 2);
+        pc.setBytes(new byte[0]);
+        pm.persist(pc);
+        _empty = 2;
 
-		pc = new ByteArray ("Small", 3);
-		pc.setBytes (pc.getString ().getBytes ());
-		pm.persist (pc);
-		_small = 3;
+        pc = new ByteArray("Small", 3);
+        pc.setBytes(pc.getString().getBytes());
+        pm.persist(pc);
+        _small = 3;
 
-		byte[] bytes = new byte [10000];
-		for (int i = 0; i < bytes.length; i++)
-			bytes[i] = (byte) (i % 8);
+        byte[] bytes = new byte[10000];
+        for (int i = 0; i < bytes.length; i++) {
+            bytes[i] = (byte) (i % 8);
+        }
 
-		pc = new ByteArray ("Large", 4);
-		pc.setBytes (bytes);
-		pm.persist (pc);
-		_large = 4;
+        pc = new ByteArray("Large", 4);
+        pc.setBytes(bytes);
+        pm.persist(pc);
+        _large = 4;
 
-		endTx(pm);
-		endEm(pm);
-	}
-
-    @Test
-    void testNull()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-
-		ByteArray pc = pm.find(ByteArray.class, _null);
-		assertNull (pc.getBytes ());
-
-
-		pc.setBytes ("Not Null".getBytes ());
-		endTx(pm);
-		endEm(pm);
-
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ByteArray.class, _null);
-
-		assertEquals ("Not Null", new String (pc.getBytes ()));
-
-		endTx(pm);
-		endEm(pm);
-	}
+        endTx(pm);
+        endEm(pm);
+    }
 
     @Test
-    void empty()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
+    void testNull() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
 
-		ByteArray pc = pm.find(ByteArray.class, _empty);
-		byte [] bytes = pc.getBytes ();
-		assertNotNull (bytes);
-		assertEquals (0, bytes.length);
+        ByteArray pc = pm.find(ByteArray.class, _null);
+        assertNull(pc.getBytes());
 
-		pc.setBytes ("Not Empty".getBytes ());
-		endTx(pm);
-		endEm(pm);
+        pc.setBytes("Not Null".getBytes());
+        endTx(pm);
+        endEm(pm);
 
-		pm = currentEntityManager();
-		startTx(pm);
-		pc = pm.find(ByteArray.class, _empty);
-		assertEquals ("Not Empty", new String (pc.getBytes ()));
-		endTx(pm);
-		endEm(pm);
-	}
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ByteArray.class, _null);
+
+        assertEquals("Not Null", new String(pc.getBytes()));
+
+        endTx(pm);
+        endEm(pm);
+    }
 
     @Test
-    void large()
-	{
-		EntityManager pm = currentEntityManager();
-		startTx(pm);
-		ByteArray pc = pm.find(ByteArray.class, _large);
-		byte [] bytes = pc.getBytes ();
-		assertNotNull (bytes);
-		assertEquals (10000, bytes.length);
-		for (int i = 0; i < bytes.length; i++)
-			assertEquals (bytes[i], (byte) (i % 8));
-		endTx(pm);
-		endEm(pm);
-	}
+    void empty() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
 
+        ByteArray pc = pm.find(ByteArray.class, _empty);
+        byte[] bytes = pc.getBytes();
+        assertNotNull(bytes);
+        assertEquals(0, bytes.length);
 
+        pc.setBytes("Not Empty".getBytes());
+        endTx(pm);
+        endEm(pm);
 
+        pm = currentEntityManager();
+        startTx(pm);
+        pc = pm.find(ByteArray.class, _empty);
+        assertEquals("Not Empty", new String(pc.getBytes()));
+        endTx(pm);
+        endEm(pm);
+    }
 
-
-
+    @Test
+    void large() {
+        EntityManager pm = currentEntityManager();
+        startTx(pm);
+        ByteArray pc = pm.find(ByteArray.class, _large);
+        byte[] bytes = pc.getBytes();
+        assertNotNull(bytes);
+        assertEquals(10000, bytes.length);
+        for (int i = 0; i < bytes.length; i++) {
+            assertEquals(bytes[i], (byte) (i % 8));
+        }
+        endTx(pm);
+        endEm(pm);
+    }
 }

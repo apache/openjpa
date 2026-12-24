@@ -32,8 +32,7 @@ import org.apache.openjpa.util.proxy.ProxyCalendar;
  *
  * @author Abe White
  */
-public class InstanceResultObjectProvider
-    extends SelectResultObjectProvider {
+public class InstanceResultObjectProvider extends SelectResultObjectProvider {
 
     private final ClassMapping _mapping;
     private final boolean _skipFetchJoinRows;
@@ -50,8 +49,8 @@ public class InstanceResultObjectProvider
      * @param store the store to delegate loading to
      * @param fetch the fetch configuration, or null for default
      */
-    public InstanceResultObjectProvider(SelectExecutor sel,
-        ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch) {
+    public InstanceResultObjectProvider(
+            SelectExecutor sel, ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch) {
         this(sel, mapping, store, fetch, true);
     }
 
@@ -67,14 +66,17 @@ public class InstanceResultObjectProvider
      * other to-many relations itself, whose rows are results of their own
      * @since 4.3.0
      */
-    public InstanceResultObjectProvider(SelectExecutor sel,
-        ClassMapping mapping, JDBCStore store, JDBCFetchConfiguration fetch,
-        boolean oneRowPerInstance) {
+    public InstanceResultObjectProvider(
+            SelectExecutor sel,
+            ClassMapping mapping,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            boolean oneRowPerInstance) {
         super(sel, store, fetch);
         _mapping = mapping;
-        _skipFetchJoinRows = oneRowPerInstance && hasEagerToManyJoin(sel)
-            && store.getConfiguration().getCompatibilityInstance()
-                .getFetchJoinRootOnce();
+        _skipFetchJoinRows = oneRowPerInstance
+                && hasEagerToManyJoin(sel)
+                && store.getConfiguration().getCompatibilityInstance().getFetchJoinRootOnce();
     }
 
     private static boolean hasEagerToManyJoin(SelectExecutor sel) {
@@ -90,8 +92,7 @@ public class InstanceResultObjectProvider
     }
 
     @Override
-    public void open()
-        throws SQLException {
+    public void open() throws SQLException {
         _lastOid = null;
         super.open();
     }
@@ -103,8 +104,7 @@ public class InstanceResultObjectProvider
      * would otherwise be returned once per joined row.
      */
     @Override
-    public boolean next()
-        throws SQLException {
+    public boolean next() throws SQLException {
         if (!_skipFetchJoinRows) {
             return super.next();
         }
@@ -119,19 +119,18 @@ public class InstanceResultObjectProvider
     }
 
     @Override
-    public boolean absolute(int pos)
-        throws SQLException {
+    public boolean absolute(int pos) throws SQLException {
         _lastOid = null;
         return super.absolute(pos);
     }
 
     @Override
-    public Object getResultObject()
-        throws SQLException {
+    public Object getResultObject() throws SQLException {
         Result res = getResult();
         ClassMapping mapping = res.getBaseMapping();
-        if (mapping == null)
+        if (mapping == null) {
             mapping = _mapping;
+        }
         Object ret = res.load(mapping, getStore(), getFetchConfiguration());
         if (ret != null && ret instanceof ProxyCalendar) {
             ret = ((ProxyCalendar) ret).copy(ret);
@@ -143,8 +142,7 @@ public class InstanceResultObjectProvider
      * The id of the instance in the current row, as
      * {@link JDBCStoreManager#load} computes it.
      */
-    private Object getObjectId(Result res)
-        throws SQLException {
+    private Object getObjectId(Result res) throws SQLException {
         ClassMapping base = res.getBaseMapping();
         if (base == null) {
             base = _mapping;

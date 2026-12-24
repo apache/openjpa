@@ -29,10 +29,6 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
@@ -40,118 +36,123 @@ import jakarta.persistence.PersistenceConfiguration;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.metamodel.Attribute;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 class TestEntityManagerFactoryLoading {
 
-	private static final int MANAGERS_COUNT = 3;
+    private static final int MANAGERS_COUNT = 3;
 
-	private static final int EMPLOYEES_PER_MANAGER = 5;
+    private static final int EMPLOYEES_PER_MANAGER = 5;
 
-	private static final int EMPLOYEES_COUNT = MANAGERS_COUNT * EMPLOYEES_PER_MANAGER;
+    private static final int EMPLOYEES_COUNT = MANAGERS_COUNT * EMPLOYEES_PER_MANAGER;
 
-	private EntityManagerFactory emf;
+    private EntityManagerFactory emf;
 
-	private Map<Integer, FGManager> managers = new HashMap<>();
+    private Map<Integer, FGManager> managers = new HashMap<>();
 
-	private Set<FGEmployee> employees = new HashSet<FGEmployee>();
+    private Set<FGEmployee> employees = new HashSet<FGEmployee>();
 
     @BeforeEach
     void beforeEach() {
-		PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
-		conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
-		conf.managedClass(FGManager.class);
-		conf.managedClass(FGDepartment.class);
-		conf.managedClass(FGEmployee.class);
-		conf.managedClass(FGAddress.class);
+        PersistenceConfiguration conf = new PersistenceConfiguration("dynamicaly-created-pu");
+        conf.property(PersistenceConfiguration.SCHEMAGEN_DATABASE_ACTION, "drop-and-create");
+        conf.managedClass(FGManager.class);
+        conf.managedClass(FGDepartment.class);
+        conf.managedClass(FGEmployee.class);
+        conf.managedClass(FGAddress.class);
 
-		emf = Persistence.createEntityManagerFactory(conf);
-		emf.runInTransaction(this::loadTestData);
-	}
+        emf = Persistence.createEntityManagerFactory(conf);
+        emf.runInTransaction(this::loadTestData);
+    }
 
     @AfterEach
     void afterEach() {
-		if (emf != null && emf.isOpen()) {
-			emf.close();
-		}
-	}
+        if (emf != null && emf.isOpen()) {
+            emf.close();
+        }
+    }
 
     @Test
     void loadingLazyAttributeByName() {
-		assertNotNull(emf);
-		EntityManager em = null;
-		try {
-			em = emf.createEntityManager();
+        assertNotNull(emf);
+        EntityManager em = null;
+        try {
+            em = emf.createEntityManager();
 
-			FGManager manager = em.find(FGManager.class, 1);
+            FGManager manager = em.find(FGManager.class, 1);
 
-			assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager, "employees"));
+            assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager, "employees"));
 
-			emf.getPersistenceUnitUtil().load(manager, "employees");
+            emf.getPersistenceUnitUtil().load(manager, "employees");
 
-			assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager, "employees"));
+            assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager, "employees"));
 
-			assertEquals(EMPLOYEES_PER_MANAGER, manager.getEmployees().size());
-		} finally {
-			if (em != null && em.isOpen()) {
-				em.close();
-			}
-		}
-	}
+            assertEquals(EMPLOYEES_PER_MANAGER, manager.getEmployees().size());
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
+    }
 
     @Test
     void loadingLazyAttribute() {
-		assertNotNull(emf);
-		EntityManager em = null;
-		try {
-			em = emf.createEntityManager();
+        assertNotNull(emf);
+        EntityManager em = null;
+        try {
+            em = emf.createEntityManager();
 
-			FGManager manager = em.find(FGManager.class, 1);
-			Attribute<? super FGManager,?> attribute = em.getMetamodel().entity(FGManager.class).getCollection("employees");
+            FGManager manager = em.find(FGManager.class, 1);
+            Attribute<? super FGManager, ?> attribute =
+                    em.getMetamodel().entity(FGManager.class).getCollection("employees");
 
-			assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager, attribute));
+            assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager, attribute));
 
-			emf.getPersistenceUnitUtil().load(manager, attribute);
+            emf.getPersistenceUnitUtil().load(manager, attribute);
 
-			assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager, attribute));
+            assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager, attribute));
 
-			assertEquals(EMPLOYEES_PER_MANAGER, manager.getEmployees().size());
-		} finally {
-			if (em != null && em.isOpen()) {
-				em.close();
-			}
-		}
-	}
+            assertEquals(EMPLOYEES_PER_MANAGER, manager.getEmployees().size());
+        } finally {
+            if (em != null && em.isOpen()) {
+                em.close();
+            }
+        }
+    }
 
     @Test
     void loadingUnmanagedEntity() {
-		FGManager manager = new FGManager();
-		manager.setId(1);
+        FGManager manager = new FGManager();
+        manager.setId(1);
 
-		PersistenceException ex = assertThrows(PersistenceException.class,
-			() -> emf.getPersistenceUnitUtil().load(manager));
-		assertTrue(ex.getMessage().contains("not persistent"));
-	}
+        PersistenceException ex = assertThrows(
+                PersistenceException.class, () -> emf.getPersistenceUnitUtil().load(manager));
+        assertTrue(ex.getMessage().contains("not persistent"));
+    }
 
     @Test
     void loadingEntity() {
-		try (EntityManager em = emf.createEntityManager()) {
-			FGManager manager = em.getReference(FGManager.class, 1);
-			assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager));
-			emf.getPersistenceUnitUtil().load(manager);
-			assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager));
+        try (EntityManager em = emf.createEntityManager()) {
+            FGManager manager = em.getReference(FGManager.class, 1);
+            assertFalse(emf.getPersistenceUnitUtil().isLoaded(manager));
+            emf.getPersistenceUnitUtil().load(manager);
+            assertTrue(emf.getPersistenceUnitUtil().isLoaded(manager));
 
-			// loading a managed entity must not discard changes of its state
-			manager.setFirstName("Changed name");
-			emf.getPersistenceUnitUtil().load(manager);
-			assertEquals("Changed name", manager.getFirstName());
-		}
-	}
+            // loading a managed entity must not discard changes of its state
+            manager.setFirstName("Changed name");
+            emf.getPersistenceUnitUtil().load(manager);
+            assertEquals("Changed name", manager.getFirstName());
+        }
+    }
 
     private void loadTestData(EntityManager em) {
 
-    	managers.clear();
-    	employees.clear();
+        managers.clear();
+        employees.clear();
 
-    	int empIdIndex = 1;
+        int empIdIndex = 1;
 
         // Create Managers
         for (int i = 0; i < MANAGERS_COUNT; i++) {
@@ -203,7 +204,6 @@ class TestEntityManagerFactoryLoading {
 
             employees.add(emp);
         }
-
     }
 
     private FGAddress createAddress(int id) {
@@ -224,5 +224,4 @@ class TestEntityManagerFactoryLoading {
 
         return dept;
     }
-
 }

@@ -40,17 +40,13 @@ class TestDerivedIdEx2c extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES,
-            DID2cEmployee.class,
-            DID2cDependent.class,
-            DID2cDependentId.class);
+        setUp(DROP_TABLES, DID2cEmployee.class, DID2cDependent.class, DID2cDependentId.class);
     }
 
     private DID2cDependent create(EntityManager em) {
         DID2cEmployeeId eId = new DID2cEmployeeId("Sam", "Vaughn");
         DID2cEmployee emp = new DID2cEmployee(eId);
-        DID2cDependent dep = new DID2cDependent(
-            new DID2cDependentId("Joe", eId), emp);
+        DID2cDependent dep = new DID2cDependent(new DID2cDependentId("Joe", eId), emp);
         em.persist(emp);
         em.persist(dep);
         em.flush();
@@ -64,8 +60,8 @@ class TestDerivedIdEx2c extends SingleEMFTestCase {
         create(em);
         em.clear();
 
-        DID2cDependent found = em.find(DID2cDependent.class,
-            new DID2cDependentId("Joe", new DID2cEmployeeId("Sam", "Vaughn")));
+        DID2cDependent found =
+                em.find(DID2cDependent.class, new DID2cDependentId("Joe", new DID2cEmployeeId("Sam", "Vaughn")));
         assertNotNull(found, "Should find dependent by EmbeddedId key");
         assertNotNull(found.getId().getEmpPK());
         assertEquals("Sam", found.getId().getEmpPK().getFirstName());
@@ -82,11 +78,10 @@ class TestDerivedIdEx2c extends SingleEMFTestCase {
         create(em);
 
         List<?> depList = em.createQuery(
-            "select d from DID2cDependent d where d.id.name = :n "
-            + "and d.id.empPK.firstName = :fn")
-            .setParameter("n", "Joe")
-            .setParameter("fn", "Sam")
-            .getResultList();
+                        "select d from DID2cDependent d where d.id.name = :n " + "and d.id.empPK.firstName = :fn")
+                .setParameter("n", "Joe")
+                .setParameter("fn", "Sam")
+                .getResultList();
         assertEquals(1, depList.size());
 
         em.getTransaction().commit();
@@ -99,10 +94,9 @@ class TestDerivedIdEx2c extends SingleEMFTestCase {
         em.getTransaction().begin();
         create(em);
 
-        List<?> depList = em.createQuery(
-            "select d from DID2cDependent d where d.emp.firstName = :fn")
-            .setParameter("fn", "Sam")
-            .getResultList();
+        List<?> depList = em.createQuery("select d from DID2cDependent d where d.emp.firstName = :fn")
+                .setParameter("fn", "Sam")
+                .getResultList();
         assertEquals(1, depList.size());
 
         em.getTransaction().commit();

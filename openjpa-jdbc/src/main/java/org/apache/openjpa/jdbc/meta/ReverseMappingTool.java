@@ -21,7 +21,6 @@ package org.apache.openjpa.jdbc.meta;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -153,23 +152,22 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Access type for generated source, defaults to field-based access.
      */
     public static final String ACCESS_TYPE_FIELD = "field";
+
     public static final String ACCESS_TYPE_PROPERTY = "property";
 
-    private static Localizer _loc = Localizer.forPackage
-        (ReverseMappingTool.class);
+    private static Localizer _loc = Localizer.forPackage(ReverseMappingTool.class);
 
     // map java keywords to related words to use in their place
     private static final Map _javaKeywords = new HashMap();
 
     static {
-        InputStream in = ReverseMappingTool.class.getResourceAsStream
-            ("java-keywords.rsrc");
+        InputStream in = ReverseMappingTool.class.getResourceAsStream("java-keywords.rsrc");
         try {
-            String[] keywords = StringUtil.split(new BufferedReader
-                (new InputStreamReader(in)).readLine(), ",", 0);
+            String[] keywords = StringUtil.split(new BufferedReader(new InputStreamReader(in)).readLine(), ",", 0);
 
-            for (int i = 0; i < keywords.length; i += 2)
+            for (int i = 0; i < keywords.length; i += 2) {
                 _javaKeywords.put(keywords[i], keywords[i + 1]);
+            }
         } catch (IOException ioe) {
             throw new InternalException(ioe);
         } finally {
@@ -231,8 +229,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Return the internal strategy installer.
      */
     private StrategyInstaller getStrategyInstaller() {
-        if (_strat == null)
+        if (_strat == null) {
             _strat = new ReverseStrategyInstaller(getRepository());
+        }
         return _strat;
     }
 
@@ -546,8 +545,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Defaults to field-based access.
      */
     public void setAccessType(String accessType) {
-        this._accessType = ACCESS_TYPE_PROPERTY.equalsIgnoreCase(accessType) ?
-            ACCESS_TYPE_PROPERTY : ACCESS_TYPE_FIELD;
+        this._accessType = ACCESS_TYPE_PROPERTY.equalsIgnoreCase(accessType) ? ACCESS_TYPE_PROPERTY : ACCESS_TYPE_FIELD;
     }
 
     /**
@@ -576,8 +574,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * should already be set.
      */
     public void setCustomizer(ReverseCustomizer customizer) {
-        if (customizer != null)
+        if (customizer != null) {
             customizer.setTool(this);
+        }
         _custom = customizer;
     }
 
@@ -588,7 +587,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * to preserve backwards compatibility).
      */
     public boolean getUseSchemaElement() {
-    	return _useSchemaElement;
+        return _useSchemaElement;
     }
 
     /**
@@ -597,7 +596,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * corresponding XML mapping files.
      */
     public void setUseSchemaElement(boolean useSchemaElement) {
-    	_useSchemaElement = useSchemaElement;
+        _useSchemaElement = useSchemaElement;
     }
 
     /**
@@ -634,8 +633,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             try {
                 gen.generateSchemas();
             } catch (SQLException se) {
-                throw SQLExceptions.getStore(se,
-                    _conf.getDBDictionaryInstance());
+                throw SQLExceptions.getStore(se, _conf.getDBDictionaryInstance());
             }
             _schema = gen.getSchemaGroup();
         }
@@ -665,9 +663,11 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         Table[] tables;
         for (Schema schema2 : schemas) {
             tables = schema2.getTables();
-            for (Table table : tables)
-                if (isBaseTable(table))
+            for (Table table : tables) {
+                if (isBaseTable(table)) {
                     mapBaseClass(table);
+                }
+            }
         }
 
         // map vertical subclasses
@@ -675,16 +675,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         for (Schema schema1 : schemas) {
             tables = schema1.getTables();
             for (Table table : tables) {
-                if (!_tables.containsKey(table)
-                        && getSecondaryType(table, false) == TABLE_SUBCLASS) {
-                    if (subs == null)
+                if (!_tables.containsKey(table) && getSecondaryType(table, false) == TABLE_SUBCLASS) {
+                    if (subs == null) {
                         subs = new HashSet();
+                    }
                     subs.add(table);
                 }
             }
         }
-        if (subs != null)
+        if (subs != null) {
             mapSubclasses(subs);
+        }
 
         // map fields in the primary tables of the classes
         ClassMapping cls;
@@ -696,9 +697,11 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         // map association tables, join tables, and secondary tables
         for (Schema element : schemas) {
             tables = element.getTables();
-            for (Table table : tables)
-                if (!_tables.containsKey(table))
+            for (Table table : tables) {
+                if (!_tables.containsKey(table)) {
                     mapTable(table, getSecondaryType(table, false));
+                }
+            }
         }
 
         // map discriminators and versions, make sure identity type is correct,
@@ -708,27 +711,28 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         for (Object item : _tables.values()) {
             cls = (ClassMapping) item;
             cls.refSchemaComponents();
-            if (cls.getDiscriminator().getStrategy() == null)
-                getStrategyInstaller().installStrategy
-                        (cls.getDiscriminator());
+            if (cls.getDiscriminator().getStrategy() == null) {
+                getStrategyInstaller().installStrategy(cls.getDiscriminator());
+            }
             cls.getDiscriminator().refSchemaComponents();
-            if (cls.getVersion().getStrategy() == null)
+            if (cls.getVersion().getStrategy() == null) {
                 getStrategyInstaller().installStrategy(cls.getVersion());
+            }
             cls.getVersion().refSchemaComponents();
 
             // double-check identity type; if it was set for builtin identity
             // it might have to switch to std application identity if pk field
             // not compatible
-            if (cls.getPCSuperclass() == null
-                    && cls.getIdentityType() == ClassMetaData.ID_APPLICATION) {
-                if (cls.getPrimaryKeyFields().length == 0)
+            if (cls.getPCSuperclass() == null && cls.getIdentityType() == ClassMetaData.ID_APPLICATION) {
+                if (cls.getPrimaryKeyFields().length == 0) {
                     throw new MetaDataException(_loc.get("no-pk-fields", cls));
-                if (cls.getObjectIdType() == null
-                        || (cls.isOpenJPAIdentity() && !isBuiltinIdentity(cls)))
+                }
+                if (cls.getObjectIdType() == null || (cls.isOpenJPAIdentity() && !isBuiltinIdentity(cls))) {
                     setObjectIdType(cls);
-            }
-            else if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE)
+                }
+            } else if (cls.getIdentityType() == ClassMetaData.ID_DATASTORE) {
                 cls.getPrimaryKeyColumns()[0].setJavaType(JavaTypes.LONG);
+            }
 
             // set java types for simple fields;
             fields = cls.getDeclaredFieldMappings();
@@ -749,8 +753,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             for (FieldMapping field : fields) {
                 setForeignKeyJavaType(field.getJoinForeignKey());
                 setForeignKeyJavaType(field.getForeignKey());
-                setForeignKeyJavaType(field.getElementMapping().
-                        getForeignKey());
+                setForeignKeyJavaType(field.getElementMapping().getForeignKey());
             }
         }
 
@@ -763,20 +766,24 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             for (Table table : tables) {
                 unmappedCols.clear();
                 cols = table.getColumns();
-                for (Column col : cols)
-                    if (col.getRefCount() == 0)
+                for (Column col : cols) {
+                    if (col.getRefCount() == 0) {
                         unmappedCols.add(col);
+                    }
+                }
 
                 if (unmappedCols.size() == cols.length) {
-                    if (_custom == null || !_custom.unmappedTable(table))
+                    if (_custom == null || !_custom.unmappedTable(table)) {
                         _log.info(_loc.get("unmap-table", table));
-                }
-                else if (unmappedCols.size() > 0)
+                    }
+                } else if (unmappedCols.size() > 0) {
                     _log.info(_loc.get("unmap-cols", table, unmappedCols));
+                }
             }
         }
-        if (_custom != null)
+        if (_custom != null) {
             _custom.close();
+        }
 
         // resolve mappings
         for (Object o : _tables.values()) {
@@ -804,8 +811,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private static boolean isBuiltinIdentity(ClassMapping cls) {
         FieldMapping[] fields = cls.getPrimaryKeyFieldMappings();
-        if (fields.length != 1)
+        if (fields.length != 1) {
             return false;
+        }
         switch (fields[0].getDeclaredTypeCode()) {
             case JavaTypes.BYTE:
             case JavaTypes.CHAR:
@@ -829,21 +837,25 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private static void setColumnJavaType(ValueMapping vm) {
         Column[] cols = vm.getColumns();
-        if (cols.length == 1)
+        if (cols.length == 1) {
             cols[0].setJavaType(vm.getDeclaredTypeCode());
+        }
     }
 
     /**
      * Set the Java type of the foreign key columns.
      */
     private static void setForeignKeyJavaType(ForeignKey fk) {
-        if (fk == null)
+        if (fk == null) {
             return;
+        }
         Column[] cols = fk.getColumns();
         Column[] pks = fk.getPrimaryKeyColumns();
-        for (int i = 0; i < cols.length; i++)
-            if (cols[i].getJavaType() == JavaTypes.OBJECT)
+        for (int i = 0; i < cols.length; i++) {
+            if (cols[i].getJavaType() == JavaTypes.OBJECT) {
                 cols[i].setJavaType(pks[i].getJavaType());
+            }
+        }
     }
 
     /**
@@ -866,31 +878,32 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * {@link String} that contains the generated code
      * @return a list of {@link File} instances that were written
      */
-    public List recordCode(Map<Class<?>, String> output)
-        throws IOException {
+    public List recordCode(Map<Class<?>, String> output) throws IOException {
         List written = new LinkedList();
 
         ClassMapping[] mappings = getMappings();
         ReverseCodeGenerator gen;
         for (ClassMapping mapping : mappings) {
-            if (_log.isInfoEnabled())
+            if (_log.isInfoEnabled()) {
                 _log.info(_loc.get("class-code", mapping));
+            }
 
             ApplicationIdTool aid = newApplicationIdTool(mapping);
-            if (getGenerateAnnotations())
+            if (getGenerateAnnotations()) {
                 gen = new AnnotatedCodeGenerator(mapping, aid);
-            else
+            } else {
                 gen = new ReverseCodeGenerator(mapping, aid);
+            }
 
             gen.generateCode();
 
             if (output == null) {
                 gen.writeCode();
                 written.add(gen.getFile());
-                if (aid != null && !aid.isInnerClass())
+                if (aid != null && !aid.isInnerClass()) {
                     aid.record();
-            }
-            else {
+                }
+            } else {
                 StringWriter writer = new StringWriter();
                 gen.writeCode(writer);
                 output.put(mapping.getDescribedType(), writer.toString());
@@ -899,8 +912,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
                     writer = new StringWriter();
                     aid.setWriter(writer);
                     aid.record();
-                    output.put(mapping.getObjectIdType(),
-                            writer.toString());
+                    output.put(mapping.getObjectIdType(), writer.toString());
                 }
             }
         }
@@ -912,8 +924,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      *
      * @return the set of metadata {@link File}s that were written
      */
-    public Collection recordMetaData(boolean perClass)
-        throws IOException {
+    public Collection recordMetaData(boolean perClass) throws IOException {
         return recordMetaData(perClass, null);
     }
 
@@ -927,8 +938,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * {@link String} that contains the generated code
      * @return the set of metadata {@link File}s that were written
      */
-    public Collection recordMetaData(boolean perClass, Map output)
-        throws IOException {
+    public Collection recordMetaData(boolean perClass, Map output) throws IOException {
         // pretend mappings are all resolved
         ClassMapping[] mappings = getMappings();
         for (ClassMapping classMapping : mappings) {
@@ -939,15 +949,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         MetaDataFactory mdf = _conf.newMetaDataFactoryInstance();
         mdf.setRepository(getRepository());
         mdf.setStoreDirectory(_dir);
-        if (perClass)
+        if (perClass) {
             mdf.setStoreMode(MetaDataFactory.STORE_PER_CLASS);
-        mdf.store(mappings, new QueryMetaData[0], new SequenceMetaData[0],
-            MODE_META | MODE_MAPPING, output);
+        }
+        mdf.store(mappings, new QueryMetaData[0], new SequenceMetaData[0], MODE_META | MODE_MAPPING, output);
 
         Set files = new TreeSet();
-        for (ClassMapping mapping : mappings)
-            if (mapping.getSourceFile() != null)
+        for (ClassMapping mapping : mappings) {
+            if (mapping.getSourceFile() != null) {
                 files.add(mapping.getSourceFile());
+            }
+        }
         return files;
     }
 
@@ -963,8 +975,12 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         MetaDataFactory mdf = _conf.newMetaDataFactoryInstance();
         mdf.setRepository(getRepository());
         mdf.setStoreDirectory(_dir);
-        mdf.store(mappings, new QueryMetaData[0], new SequenceMetaData[0],
-            MODE_META | MODE_MAPPING | MODE_ANN_MAPPING, output);
+        mdf.store(
+                mappings,
+                new QueryMetaData[0],
+                new SequenceMetaData[0],
+                MODE_META | MODE_MAPPING | MODE_ANN_MAPPING,
+                output);
         _annos = output;
     }
 
@@ -972,8 +988,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Returns a list of stringified annotations for specified meta.
      */
     public List getAnnotationsForMeta(Object meta) {
-        if (null == _annos)
+        if (null == _annos) {
             return null;
+        }
         return (List) _annos.get(meta);
     }
 
@@ -983,14 +1000,14 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
     private ApplicationIdTool newApplicationIdTool(ClassMapping mapping) {
         ApplicationIdTool tool;
         if (mapping.getIdentityType() == ClassMetaData.ID_APPLICATION
-            && !mapping.isOpenJPAIdentity()
-            && mapping.getPCSuperclass() == null) {
-            tool = new ApplicationIdTool(_conf, mapping.getDescribedType(),
-                mapping);
+                && !mapping.isOpenJPAIdentity()
+                && mapping.getPCSuperclass() == null) {
+            tool = new ApplicationIdTool(_conf, mapping.getDescribedType(), mapping);
             tool.setDirectory(_dir);
             tool.setCodeFormat(_format);
-            if (!tool.run())
+            if (!tool.run()) {
                 return null;
+            }
             return tool;
         }
         return null;
@@ -1014,13 +1031,15 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
     public ClassMapping newClassMapping(Class cls, Table table) {
         ClassMapping mapping = (ClassMapping) getRepository().addMetaData(cls);
         Class sup = mapping.getDescribedType().getSuperclass();
-        if (sup == Object.class)
+        if (sup == Object.class) {
             setObjectIdType(mapping);
-        else
+        } else {
             mapping.setPCSuperclass(sup);
+        }
         mapping.setTable(table);
-        if (_detachable)
+        if (_detachable) {
             mapping.setDetachable(true);
+        }
         _tables.put(table, mapping);
         return mapping;
     }
@@ -1030,8 +1049,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private void setObjectIdType(ClassMapping cls) {
         String name = cls.getDescribedType().getName();
-        if (_inner)
+        if (_inner) {
             name += "$";
+        }
         name += _idSuffix;
         cls.setObjectIdType(generateClass(name, null), false);
     }
@@ -1057,16 +1077,13 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
     private void addDefaultConstructor(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
         // find the default constructor
-        final boolean hasDefaultCt = classNode.methods.stream()
-                .anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
+        final boolean hasDefaultCt =
+                classNode.methods.stream().anyMatch(m -> m.name.equals("<init>") && m.desc.equals("()V"));
         if (!hasDefaultCt) {
-            MethodNode ctNode = new MethodNode(Opcodes.ACC_PUBLIC,
-                                               "<init>",
-                                               Type.getMethodDescriptor(Type.VOID_TYPE),
-                                               null, null);
+            MethodNode ctNode =
+                    new MethodNode(Opcodes.ACC_PUBLIC, "<init>", Type.getMethodDescriptor(Type.VOID_TYPE), null, null);
             ctNode.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName,
-                                                       "<init>", "()V"));
+            ctNode.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, classNode.superName, "<init>", "()V"));
             ctNode.instructions.add(new InsnNode(Opcodes.RETURN));
             classNode.methods.add(ctNode);
         }
@@ -1077,16 +1094,21 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     public boolean isUnique(ForeignKey fk) {
         PrimaryKey pk = fk.getTable().getPrimaryKey();
-        if (pk != null && pk.columnsMatch(fk.getColumns()))
+        if (pk != null && pk.columnsMatch(fk.getColumns())) {
             return true;
+        }
         Index[] idx = fk.getTable().getIndexes();
-        for (Index index : idx)
-            if (index.isUnique() && index.columnsMatch(fk.getColumns()))
+        for (Index index : idx) {
+            if (index.isUnique() && index.columnsMatch(fk.getColumns())) {
                 return true;
+            }
+        }
         Unique[] unq = fk.getTable().getUniques();
-        for (Unique unique : unq)
-            if (unique.columnsMatch(fk.getColumns()))
+        for (Unique unique : unq) {
+            if (unique.columnsMatch(fk.getColumns())) {
                 return true;
+            }
+        }
         return false;
     }
 
@@ -1100,14 +1122,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         ForeignKey unq = null;
         int count = 0;
         for (ForeignKey fk : fks) {
-            if (pk != null && pk.columnsMatch(fk.getColumns()))
+            if (pk != null && pk.columnsMatch(fk.getColumns())) {
                 return fk;
-            if (!isUnique(fk))
+            }
+            if (!isUnique(fk)) {
                 continue;
+            }
 
             count++;
-            if (unq == null)
+            if (unq == null) {
                 unq = fk;
+            }
         }
         return (count == 1) ? unq : null;
     }
@@ -1117,43 +1142,50 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     public void addJoinConstraints(FieldMapping field) {
         ForeignKey fk = field.getJoinForeignKey();
-        if (fk == null)
+        if (fk == null) {
             return;
+        }
 
         Index idx = findIndex(fk.getColumns());
-        if (idx != null)
+        if (idx != null) {
             field.setJoinIndex(idx);
+        }
         Unique unq = findUnique(fk.getColumns());
-        if (unq != null)
+        if (unq != null) {
             field.setJoinUnique(unq);
+        }
     }
 
     /**
      * Add existing unique constraints and indexes to the given value.
      */
     public void addConstraints(ValueMapping vm) {
-        Column[] cols = (vm.getForeignKey() != null)
-            ? vm.getForeignKey().getColumns() : vm.getColumns();
+        Column[] cols = (vm.getForeignKey() != null) ? vm.getForeignKey().getColumns() : vm.getColumns();
         Index idx = findIndex(cols);
-        if (idx != null)
+        if (idx != null) {
             vm.setValueIndex(idx);
+        }
         Unique unq = findUnique(cols);
-        if (unq != null)
+        if (unq != null) {
             vm.setValueUnique(unq);
+        }
     }
 
     /**
      * Return the index with the given columns.
      */
     private Index findIndex(Column[] cols) {
-        if (cols == null || cols.length == 0)
+        if (cols == null || cols.length == 0) {
             return null;
+        }
 
         Table table = cols[0].getTable();
         Index[] idxs = table.getIndexes();
-        for (Index idx : idxs)
-            if (idx.columnsMatch(cols))
+        for (Index idx : idxs) {
+            if (idx.columnsMatch(cols)) {
                 return idx;
+            }
+        }
         return null;
     }
 
@@ -1161,14 +1193,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Return the unique constriant with the given columns.
      */
     private Unique findUnique(Column[] cols) {
-        if (cols == null || cols.length == 0)
+        if (cols == null || cols.length == 0) {
             return null;
+        }
 
         Table table = cols[0].getTable();
         Unique[] unqs = table.getUniques();
-        for (Unique unq : unqs)
-            if (unq.columnsMatch(cols))
+        for (Unique unq : unqs) {
+            if (unq.columnsMatch(cols)) {
                 return unq;
+            }
+        }
         return null;
     }
 
@@ -1180,13 +1215,16 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Return whether the given table is a base class table.
      */
     public boolean isBaseTable(Table table) {
-        if (table.getPrimaryKey() == null)
+        if (table.getPrimaryKey() == null) {
             return false;
+        }
         int type = getSecondaryType(table, true);
-        if (type != -1)
+        if (type != -1) {
             return type == TABLE_BASE;
-        if (_custom != null)
+        }
+        if (_custom != null) {
             return _custom.getTableType(table, TABLE_BASE) == TABLE_BASE;
+        }
         return true;
     }
 
@@ -1197,22 +1235,23 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         int type;
         ForeignKey[] fks = table.getForeignKeys();
         if (fks.length == 2
-            && (table.getPrimaryKey() == null || _pkOnJoin)
-            && fks[0].getColumns().length + fks[1].getColumns().length
-            == table.getColumns().length
-            && (!isUnique(fks[0]) || !isUnique(fks[1])))
+                && (table.getPrimaryKey() == null || _pkOnJoin)
+                && fks[0].getColumns().length + fks[1].getColumns().length == table.getColumns().length
+                && (!isUnique(fks[0]) || !isUnique(fks[1]))) {
             type = TABLE_ASSOCIATION;
-        else if (maybeBase && table.getPrimaryKey() != null)
+        } else if (maybeBase && table.getPrimaryKey() != null) {
             type = -1;
-        else if (getUniqueForeignKey(table) != null)
+        } else if (getUniqueForeignKey(table) != null) {
             type = TABLE_SECONDARY;
-        else if (fks.length == 1)
+        } else if (fks.length == 1) {
             type = TABLE_NONE;
-        else
+        } else {
             type = -1;
+        }
 
-        if (_custom != null && type != -1)
+        if (_custom != null && type != -1) {
             type = _custom.getTableType(table, type);
+        }
         return type;
     }
 
@@ -1221,8 +1260,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private void mapBaseClass(Table table) {
         ClassMapping cls = newClassMapping(table, null);
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
 
         // check for datastore identity and builtin identity; for now
         // we assume that any non-datastore single primary key column will use
@@ -1231,15 +1271,16 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         // an application identity class
         Column[] pks = table.getPrimaryKey().getColumns();
         cls.setPrimaryKeyColumns(pks);
-        if (pks.length == 1 && _datastore
-            && pks[0].isCompatible(Types.BIGINT, null, 0, 0)) {
+        if (pks.length == 1 && _datastore && pks[0].isCompatible(Types.BIGINT, null, 0, 0)) {
             cls.setObjectIdType(null, false);
             cls.setIdentityType(ClassMetaData.ID_DATASTORE);
-        } else if (pks.length == 1 && _builtin)
+        } else if (pks.length == 1 && _builtin) {
             cls.setObjectIdType(null, false);
+        }
         cls.setStrategy(new FullClassStrategy(), null);
-        if (_custom != null)
+        if (_custom != null) {
             _custom.customize(cls);
+        }
     }
 
     /**
@@ -1254,14 +1295,14 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         while (!tables.isEmpty()) {
             // find a table with a foreign key linking to a mapped table
             base = null;
-            for (Iterator itr = tables.iterator(); itr.hasNext();) {
+            for (Iterator itr = tables.iterator(); itr.hasNext(); ) {
                 table = (Table) itr.next();
                 fk = getUniqueForeignKey(table);
-                if (fk == null && table.getForeignKeys().length == 1)
+                if (fk == null && table.getForeignKeys().length == 1) {
                     fk = table.getForeignKeys()[0];
-                else if (fk == null)
+                } else if (fk == null) {
                     itr.remove();
-                else {
+                } else {
                     base = (ClassMapping) _tables.get(fk.getPrimaryKeyTable());
                     if (base != null) {
                         itr.remove();
@@ -1270,16 +1311,18 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
                 }
             }
             // if no tables link to a base table, nothing left to do
-            if (base == null)
+            if (base == null) {
                 return;
+            }
 
             sub = newClassMapping(table, base.getDescribedType());
             sub.setJoinForeignKey(fk);
             sub.setPrimaryKeyColumns(fk.getColumns());
             sub.setIdentityType(base.getIdentityType());
             sub.setStrategy(new VerticalClassStrategy(), null);
-            if (_custom != null)
+            if (_custom != null) {
                 _custom.customize(sub);
+            }
         }
     }
 
@@ -1288,22 +1331,20 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private void mapAssociationTable(Table table) {
         ForeignKey[] fks = table.getForeignKeys();
-        if (fks.length != 2)
+        if (fks.length != 2) {
             return;
+        }
 
-        ClassMapping cls1 = (ClassMapping) _tables.get
-            (fks[0].getPrimaryKeyTable());
-        ClassMapping cls2 = (ClassMapping) _tables.get
-            (fks[1].getPrimaryKeyTable());
-        if (cls1 == null || cls2 == null)
+        ClassMapping cls1 = (ClassMapping) _tables.get(fks[0].getPrimaryKeyTable());
+        ClassMapping cls2 = (ClassMapping) _tables.get(fks[1].getPrimaryKeyTable());
+        if (cls1 == null || cls2 == null) {
             return;
+        }
 
         // add a relation from each class to the other through the
         // association table
-        String name = getRelationName(cls2.getDescribedType(), true, fks[1],
-            false, cls1);
-        FieldMapping field1 = newFieldMapping(name, Set.class, null, fks[1],
-            cls1);
+        String name = getRelationName(cls2.getDescribedType(), true, fks[1], false, cls1);
+        FieldMapping field1 = newFieldMapping(name, Set.class, null, fks[1], cls1);
         if (field1 != null) {
             field1.setJoinForeignKey(fks[0]);
             addJoinConstraints(field1);
@@ -1311,18 +1352,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             vm.setDeclaredType(cls2.getDescribedType());
             vm.setForeignKey(fks[1]);
             addConstraints(vm);
-            field1.setStrategy(new RelationCollectionTableFieldStrategy(),
-                null);
-            if (_custom != null)
+            field1.setStrategy(new RelationCollectionTableFieldStrategy(), null);
+            if (_custom != null) {
                 _custom.customize(field1);
+            }
         }
 
-        name = getRelationName(cls1.getDescribedType(), true, fks[0],
-            false, cls2);
-        FieldMapping field2 = newFieldMapping(name, Set.class, null, fks[0],
-            cls2);
-        if (field2 == null)
+        name = getRelationName(cls1.getDescribedType(), true, fks[0], false, cls2);
+        FieldMapping field2 = newFieldMapping(name, Set.class, null, fks[0], cls2);
+        if (field2 == null) {
             return;
+        }
 
         field2.setJoinForeignKey(fks[1]);
         addJoinConstraints(field2);
@@ -1330,11 +1370,13 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         vm.setDeclaredType(cls1.getDescribedType());
         vm.setForeignKey(fks[0]);
         addConstraints(vm);
-        if (field1 != null && field1.getMappedBy() == null)
+        if (field1 != null && field1.getMappedBy() == null) {
             field2.setMappedBy(field1.getName());
+        }
         field2.setStrategy(new RelationCollectionTableFieldStrategy(), null);
-        if (_custom != null)
+        if (_custom != null) {
             _custom.customize(field2);
+        }
     }
 
     /**
@@ -1342,26 +1384,29 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private void mapSecondaryTable(Table table, boolean outer) {
         ForeignKey fk = getUniqueForeignKey(table);
-        if (fk == null && table.getForeignKeys().length == 1)
+        if (fk == null && table.getForeignKeys().length == 1) {
             fk = table.getForeignKeys()[0];
-        else if (fk == null)
+        } else if (fk == null) {
             return;
+        }
         ClassMapping cls = (ClassMapping) _tables.get(fk.getPrimaryKeyTable());
-        if (cls == null)
+        if (cls == null) {
             return;
+        }
         mapColumns(cls, table, fk, outer);
     }
 
     /**
      * Map the columns of the given table to fields of the given type.
      */
-    private void mapColumns(ClassMapping cls, Table table, ForeignKey join,
-        boolean outer) {
+    private void mapColumns(ClassMapping cls, Table table, ForeignKey join, boolean outer) {
         // first map foreign keys to relations
         ForeignKey[] fks = table.getForeignKeys();
-        for (ForeignKey fk : fks)
-            if (fk != join && fk != cls.getJoinForeignKey())
+        for (ForeignKey fk : fks) {
+            if (fk != join && fk != cls.getJoinForeignKey()) {
                 mapForeignKey(cls, fk, join, outer);
+            }
+        }
 
         // map any columns not controlled by foreign keys; also force primary
         // key cols to get mapped to simple fields even if the columns are
@@ -1371,11 +1416,12 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         Column[] cols = table.getColumns();
         for (Column col : cols) {
             pkcol = pk != null && pk.containsColumn(col);
-            if (pkcol && cls.getIdentityType() == ClassMetaData.ID_DATASTORE)
+            if (pkcol && cls.getIdentityType() == ClassMetaData.ID_DATASTORE) {
                 continue;
-            if ((cls.getPCSuperclass() == null && pkcol)
-                    || !isForeignKeyColumn(col))
+            }
+            if ((cls.getPCSuperclass() == null && pkcol) || !isForeignKeyColumn(col)) {
                 mapColumn(cls, col, join, outer);
+            }
         }
     }
 
@@ -1384,25 +1430,25 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private static boolean isForeignKeyColumn(Column col) {
         ForeignKey[] fks = col.getTable().getForeignKeys();
-        for (ForeignKey fk : fks)
-            if (fk.containsColumn(col))
+        for (ForeignKey fk : fks) {
+            if (fk.containsColumn(col)) {
                 return true;
+            }
+        }
         return false;
     }
 
     /**
      * Map a foreign key to a relation.
      */
-    private void mapForeignKey(ClassMapping cls, ForeignKey fk,
-        ForeignKey join, boolean outer) {
+    private void mapForeignKey(ClassMapping cls, ForeignKey fk, ForeignKey join, boolean outer) {
         ClassMapping rel = (ClassMapping) _tables.get(fk.getPrimaryKeyTable());
-        if (rel == null)
+        if (rel == null) {
             return;
+        }
 
-        String name = getRelationName(rel.getDescribedType(), false, fk,
-            false, cls);
-        FieldMapping field1 = newFieldMapping(name, rel.getDescribedType(),
-            null, fk, cls);
+        String name = getRelationName(rel.getDescribedType(), false, fk, false, cls);
+        FieldMapping field1 = newFieldMapping(name, rel.getDescribedType(), null, fk, cls);
         if (field1 != null) {
             field1.setJoinForeignKey(join);
             field1.setJoinOuter(outer);
@@ -1410,21 +1456,25 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             field1.setForeignKey(fk);
             addConstraints(field1);
             field1.setStrategy(new RelationFieldStrategy(), null);
-            if (_custom != null)
+            if (_custom != null) {
                 _custom.customize(field1);
+            }
         }
-        if (!_inverse || join != null)
+        if (!_inverse || join != null) {
             return;
+        }
 
         // create inverse relation
         boolean unq = isUnique(fk);
         name = getRelationName(cls.getDescribedType(), !unq, fk, true, rel);
         Class type = (unq) ? cls.getDescribedType() : Set.class;
         FieldMapping field2 = newFieldMapping(name, type, null, fk, rel);
-        if (field2 == null)
+        if (field2 == null) {
             return;
-        if (field1 != null)
+        }
+        if (field1 != null) {
             field2.setMappedBy(field1.getName());
+        }
         if (unq) {
             field2.setForeignKey(fk);
             field2.setJoinDirection(ValueMapping.JOIN_INVERSE);
@@ -1434,18 +1484,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             vm.setDeclaredType(cls.getDescribedType());
             vm.setForeignKey(fk);
             vm.setJoinDirection(ValueMapping.JOIN_EXPECTED_INVERSE);
-            field2.setStrategy(new RelationCollectionInverseKeyFieldStrategy(),
-                null);
+            field2.setStrategy(new RelationCollectionInverseKeyFieldStrategy(), null);
         }
-        if (_custom != null)
+        if (_custom != null) {
             _custom.customize(field2);
+        }
     }
 
     /**
      * Map a column to a simple field.
      */
-    private void mapColumn(ClassMapping cls, Column col, ForeignKey join,
-        boolean outer) {
+    private void mapColumn(ClassMapping cls, Column col, ForeignKey join, boolean outer) {
         String name = getFieldName(col.getName(), cls);
         Class type = getFieldType(col, false);
         FieldMapping field = newFieldMapping(name, type, col, null, cls);
@@ -1453,28 +1502,28 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         field.setJoinForeignKey(join);
         field.setJoinOuter(outer);
         addJoinConstraints(field);
-        field.setColumns(new Column[]{ col });
+        field.setColumns(new Column[] {col});
         addConstraints(field);
-        if (col.isPrimaryKey()
-            && cls.getIdentityType() != ClassMetaData.ID_DATASTORE)
+        if (col.isPrimaryKey() && cls.getIdentityType() != ClassMetaData.ID_DATASTORE) {
             field.setPrimaryKey(true);
+        }
 
         FieldStrategy strat;
-        if (type.isPrimitive())
+        if (type.isPrimitive()) {
             strat = new PrimitiveFieldStrategy();
-        else if (col.getType() == Types.CLOB
-            && _conf.getDBDictionaryInstance().maxEmbeddedClobSize != -1)
+        } else if (col.getType() == Types.CLOB && _conf.getDBDictionaryInstance().maxEmbeddedClobSize != -1) {
             strat = new MaxEmbeddedClobFieldStrategy();
-        else if (col.isLob()
-            && _conf.getDBDictionaryInstance().maxEmbeddedBlobSize != -1)
+        } else if (col.isLob() && _conf.getDBDictionaryInstance().maxEmbeddedBlobSize != -1) {
             strat = new MaxEmbeddedBlobFieldStrategy();
-        else if (type == String.class)
+        } else if (type == String.class) {
             strat = new StringFieldStrategy();
-        else
+        } else {
             strat = new HandlerFieldStrategy();
+        }
         field.setStrategy(strat, null);
-        if (_custom != null)
+        if (_custom != null) {
             _custom.customize(field);
+        }
     }
 
     /**
@@ -1483,10 +1532,12 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private ClassMapping newClassMapping(Table table, Class parent) {
         String name = getClassName(table);
-        if (_custom != null)
+        if (_custom != null) {
             name = _custom.getClassName(table, name);
-        if (name == null)
+        }
+        if (name == null) {
             return null;
+        }
         return newClassMapping(generateClass(name, parent), table);
     }
 
@@ -1494,19 +1545,18 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Create a field mapping for the given info, or return null if
      * customizer rejects.
      */
-    public FieldMapping newFieldMapping(String name, Class type, Column col,
-        ForeignKey fk, ClassMapping dec) {
+    public FieldMapping newFieldMapping(String name, Class type, Column col, ForeignKey fk, ClassMapping dec) {
         if (_custom != null) {
-            Column[] cols = (fk == null) ? new Column[]{ col }
-                : fk.getColumns();
+            Column[] cols = (fk == null) ? new Column[] {col} : fk.getColumns();
             String newName = _custom.getFieldName(dec, cols, fk, name);
             if (newName == null || !newName.equals(name)) {
-                if (_abandonedFieldNames == null)
+                if (_abandonedFieldNames == null) {
                     _abandonedFieldNames = new HashSet();
-                _abandonedFieldNames.add(dec.getDescribedType().getName()
-                    + "." + name);
-                if (newName == null)
+                }
+                _abandonedFieldNames.add(dec.getDescribedType().getName() + "." + name);
+                if (newName == null) {
                     return null;
+                }
                 name = newName;
             }
         }
@@ -1522,14 +1572,16 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private String getClassName(Table table) {
         StringBuilder buf = new StringBuilder();
-        if (getPackageName() != null)
+        if (getPackageName() != null) {
             buf.append(getPackageName()).append(".");
+        }
 
         String[] subs;
         String name = replaceInvalidCharacters(table.getSchemaName());
         if (_useSchema && name != null) {
-            if (allUpperCase(name))
+            if (allUpperCase(name)) {
                 name = name.toLowerCase(Locale.ROOT);
+            }
             subs = StringUtil.split(name, "_", 0);
             for (String sub : subs) {
                 buf.append(StringUtil.capitalize(sub));
@@ -1537,14 +1589,16 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         }
 
         name = replaceInvalidCharacters(table.getName());
-        if (allUpperCase(name))
+        if (allUpperCase(name)) {
             name = name.toLowerCase(Locale.ROOT);
+        }
         subs = StringUtil.split(name, "_", 0);
         for (int i = 0; i < subs.length; i++) {
             // make sure the name can't conflict with generated id class names;
             // if the name would end in 'Id', make it end in 'Ident'
-            if (i == subs.length - 1 && subs[i].equalsIgnoreCase("id"))
+            if (i == subs.length - 1 && subs[i].equalsIgnoreCase("id")) {
                 subs[i] = "ident";
+            }
             buf.append(StringUtil.capitalize(subs[i]));
         }
 
@@ -1557,16 +1611,18 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     public String getFieldName(String name, ClassMapping dec) {
         name = replaceInvalidCharacters(name);
-        if (allUpperCase(name))
+        if (allUpperCase(name)) {
             name = name.toLowerCase(Locale.ROOT);
-        else
+        } else {
             name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+        }
 
         StringBuilder buf = new StringBuilder();
         String[] subs = StringUtil.split(name, "_", 0);
         for (int i = 0; i < subs.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 subs[i] = StringUtil.capitalize(subs[i]);
+            }
             buf.append(subs[i]);
         }
         return getUniqueName(buf.toString(), dec);
@@ -1576,14 +1632,14 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Return a default java identifier-formatted field relation name
      * for the given class name.
      */
-    private String getRelationName(Class fieldType, boolean coll,
-        ForeignKey fk, boolean inverse, ClassMapping dec) {
+    private String getRelationName(Class fieldType, boolean coll, ForeignKey fk, boolean inverse, ClassMapping dec) {
         if (_useFK && fk.getName() != null) {
             String name = getFieldName(fk.getName(), dec);
-            if (inverse && coll)
-                name = name + "Inverses";
-            else if (inverse)
-                name = name + "Inverse";
+            if (inverse && coll) {
+                name += "Inverses";
+            } else if (inverse) {
+                name += "Inverse";
+            }
             return getUniqueName(name, dec);
         }
 
@@ -1593,8 +1649,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
 
         // make the first character lowercase and pluralize if a collection
         name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
-        if (coll && !name.endsWith("s"))
+        if (coll && !name.endsWith("s")) {
             name += "s";
+        }
 
         return getUniqueName(name, dec);
     }
@@ -1604,9 +1661,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private static boolean allUpperCase(String str) {
         for (int i = 0; i < str.length(); i++) {
-            if (Character.isLetter(str.charAt(i))
-                && !Character.isUpperCase(str.charAt(i)))
+            if (Character.isLetter(str.charAt(i)) && !Character.isUpperCase(str.charAt(i))) {
                 return false;
+            }
         }
         return true;
     }
@@ -1616,28 +1673,33 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * package-private for testing.
      */
     static String replaceInvalidCharacters(String str) {
-        if (StringUtil.isEmpty(str))
+        if (StringUtil.isEmpty(str)) {
             return str;
+        }
 
         StringBuilder buf = new StringBuilder(str);
         char c;
         for (int i = 0; i < buf.length(); i++) {
             c = buf.charAt(i);
-            if (c == '$' || !Character.isJavaIdentifierPart(str.charAt(i)))
+            if (c == '$' || !Character.isJavaIdentifierPart(str.charAt(i))) {
                 buf.setCharAt(i, '_');
+            }
         }
 
         // strip leading and trailing underscores
         int start = 0;
-        while (start < buf.length() && buf.charAt(start) == '_')
+        while (start < buf.length() && buf.charAt(start) == '_') {
             start++;
+        }
         int end = buf.length() - 1;
-        while (end >= 0 && buf.charAt(end) == '_')
+        while (end >= 0 && buf.charAt(end) == '_') {
             end--;
+        }
 
         // possible that all chars in name are invalid
-        if (start > end)
+        if (start > end) {
             return "x";
+        }
         return buf.substring(start, end + 1);
     }
 
@@ -1647,20 +1709,23 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      */
     private String getUniqueName(String name, ClassMapping dec) {
         // make sure the name isn't a keyword
-        if (_javaKeywords.containsKey(name))
+        if (_javaKeywords.containsKey(name)) {
             name = (String) _javaKeywords.get(name);
+        }
 
         // this is the same algorithm used in DBDictionary to get unique names
         String prefix = dec.getDescribedType().getName() + ".";
         for (int version = 2, chars = 1;
-            dec.getDeclaredField(name) != null
-                || (_abandonedFieldNames != null
-                && _abandonedFieldNames.contains(prefix + name)); version++) {
-            if (version > 2)
+                dec.getDeclaredField(name) != null
+                        || (_abandonedFieldNames != null && _abandonedFieldNames.contains(prefix + name));
+                version++) {
+            if (version > 2) {
                 name = name.substring(0, name.length() - chars);
-            if (version >= Math.pow(10, chars))
+            }
+            if (version >= Math.pow(10, chars)) {
                 chars++;
-            name = name + version;
+            }
+            name += version;
         }
         return name;
     }
@@ -1674,9 +1739,8 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         Class type = null;
         if (_typeMap != null) {
             // first try "TYPE(SIZE,DECIMALS)", then "TYPE(SIZE), then "TYPE"
-            String[] propNames = new String[]{
-                col.getTypeName() + "(" + col.getSize() + ","
-                    + col.getDecimalDigits() + ")",
+            String[] propNames = new String[] {
+                col.getTypeName() + "(" + col.getSize() + "," + col.getDecimalDigits() + ")",
                 col.getTypeName() + "(" + col.getSize() + ")",
                 col.getTypeName()
             };
@@ -1685,67 +1749,72 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             String typeSpec = null;
             int nameIdx = 0;
             for (; typeSpec == null && nameIdx < propNames.length; nameIdx++) {
-                if (propNames[nameIdx] == null)
+                if (propNames[nameIdx] == null) {
                     continue;
+                }
 
-                typeSpec = StringUtil.trimToNull(_typeMap.getProperty
-                    (propNames[nameIdx]));
-                if (typeSpec != null)
+                typeSpec = StringUtil.trimToNull(_typeMap.getProperty(propNames[nameIdx]));
+                if (typeSpec != null) {
                     typeName = propNames[nameIdx];
+                }
             }
-            if (typeSpec != null)
+            if (typeSpec != null) {
                 _log.info(_loc.get("reverse-type", typeName, typeSpec));
-            else
-                _log.trace(_loc.get("no-reverse-type",
-                    propNames[propNames.length - 1]));
+            } else {
+                _log.trace(_loc.get("no-reverse-type", propNames[propNames.length - 1]));
+            }
 
-            if (typeSpec != null)
-                type = ClassUtil.toClass(typeSpec, _conf.
-                    getClassResolverInstance().getClassLoader
-                    (ReverseMappingTool.class, null));
+            if (typeSpec != null) {
+                type = ClassUtil.toClass(
+                        typeSpec, _conf.getClassResolverInstance().getClassLoader(ReverseMappingTool.class, null));
+            }
         }
 
-        if (type == null)
-            type = Schemas.getJavaType(col.getType(), col.getSize(),
-                col.getDecimalDigits());
+        if (type == null) {
+            type = Schemas.getJavaType(col.getType(), col.getSize(), col.getDecimalDigits());
+        }
         if (type == Object.class) {
-            if (!_blobAsObj)
+            if (!_blobAsObj) {
                 return byte[].class;
+            }
             return type;
         }
 
         // treat chars specially; if the dictionary has storeCharsAsNumbers
         // set, then we can't reverse map into a char; use a string and tell
         // the user why we are doing so
-        if (type == char.class
-            && _conf.getDBDictionaryInstance().storeCharsAsNumbers) {
+        if (type == char.class && _conf.getDBDictionaryInstance().storeCharsAsNumbers) {
             type = String.class;
-            if (_log.isWarnEnabled())
+            if (_log.isWarnEnabled()) {
                 _log.warn(_loc.get("cant-use-char", col.getFullName()));
+            }
         }
 
-        if (!type.isPrimitive())
+        if (!type.isPrimitive()) {
             return type;
-        if (!forceObject && (col.isNotNull() || !_nullAsObj))
+        }
+        if (!forceObject && (col.isNotNull() || !_nullAsObj)) {
             return type;
+        }
 
         // convert the type into the appropriate wrapper class
         switch (type.getName().charAt(0)) {
-            case'b':
-                if (type == boolean.class)
+            case 'b':
+                if (type == boolean.class) {
                     return Boolean.class;
+                }
                 return Byte.class;
-            case'c':
+            case 'c':
                 return Character.class;
-            case'd':
+            case 'd':
                 return Double.class;
-            case'f':
+            case 'f':
                 return Float.class;
-            case'i':
+            case 'i':
                 return Integer.class;
-            case'l':
+            case 'l':
                 return Long.class;
-            case's':
+            case 's':
                 return Short.class;
             default:
                 throw new InternalException();
@@ -1877,12 +1946,10 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * the database schemas defined by the system configuration will be
      * reverse-mapped.
      */
-    public static void main(String[] args)
-        throws IOException, SQLException {
+    public static void main(String[] args) throws IOException, SQLException {
         Options opts = new Options();
         final String[] arguments = opts.setFromCmdLine(args);
-        boolean ret = Configurations.runAgainstAllAnchors(opts,
-            new Configurations.Runnable() {
+        boolean ret = Configurations.runAgainstAllAnchors(opts, new Configurations.Runnable() {
             @Override
             public boolean run(Options opts) throws Exception {
                 JDBCConfiguration conf = new JDBCConfigurationImpl();
@@ -1894,9 +1961,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("revtool-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -1915,64 +1982,48 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * @see #main
      */
     public static boolean run(JDBCConfiguration conf, String[] args, Options opts, Map<Class<?>, String> output)
-        throws IOException, SQLException {
+            throws IOException, SQLException {
         // flags
         Flags flags = new Flags();
-        flags.packageName = opts.removeProperty
-            ("package", "pkg", flags.packageName);
-        flags.directory = Files.getFile
-            (opts.removeProperty("directory", "d", null), null);
-        flags.useSchemaName = opts.removeBooleanProperty
-            ("useSchemaName", "sn", flags.useSchemaName);
-        flags.useForeignKeyName = opts.removeBooleanProperty
-            ("useForeignKeyName", "fkn", flags.useForeignKeyName);
-        flags.nullableAsObject = opts.removeBooleanProperty
-            ("nullableAsObject", "no", flags.nullableAsObject);
-        flags.blobAsObject = opts.removeBooleanProperty
-            ("blobAsObject", "bo", flags.blobAsObject);
-        flags.useGenericCollections = opts.removeBooleanProperty
-            ("useGenericCollections", "gc", flags.useGenericCollections);
-        flags.primaryKeyOnJoin = opts.removeBooleanProperty
-            ("primaryKeyOnJoin", "pkj", flags.primaryKeyOnJoin);
-        flags.useDataStoreIdentity = opts.removeBooleanProperty
-            ("useDatastoreIdentity", "ds", flags.useDataStoreIdentity);
-        flags.useBuiltinIdentityClass = opts.removeBooleanProperty
-            ("useBuiltinIdentityClass", "bic", flags.useBuiltinIdentityClass);
-        flags.innerIdentityClasses = opts.removeBooleanProperty
-            ("innerIdentityClasses", "inn", flags.innerIdentityClasses);
-        flags.identityClassSuffix = opts.removeProperty
-            ("identityClassSuffix", "is", flags.identityClassSuffix);
-        flags.inverseRelations = opts.removeBooleanProperty
-            ("inverseRelations", "ir", flags.inverseRelations);
-        flags.detachable = opts.removeBooleanProperty
-            ("detachable", "det", flags.detachable);
-        flags.discriminatorStrategy = opts.removeProperty
-            ("discriminatorStrategy", "ds", flags.discriminatorStrategy);
-        flags.versionStrategy = opts.removeProperty
-            ("versionStrategy", "vs", flags.versionStrategy);
-        flags.metaDataLevel = opts.removeProperty
-            ("metadata", "md", flags.metaDataLevel);
-        flags.generateAnnotations = opts.removeBooleanProperty
-            ("annotations", "ann", flags.generateAnnotations);
-        flags.accessType = opts.removeProperty
-            ("accessType", "access", flags.accessType);
-        flags.useSchemaElement = opts.removeBooleanProperty
-        	("useSchemaElement", "se", flags.useSchemaElement);
+        flags.packageName = opts.removeProperty("package", "pkg", flags.packageName);
+        flags.directory = Files.getFile(opts.removeProperty("directory", "d", null), null);
+        flags.useSchemaName = opts.removeBooleanProperty("useSchemaName", "sn", flags.useSchemaName);
+        flags.useForeignKeyName = opts.removeBooleanProperty("useForeignKeyName", "fkn", flags.useForeignKeyName);
+        flags.nullableAsObject = opts.removeBooleanProperty("nullableAsObject", "no", flags.nullableAsObject);
+        flags.blobAsObject = opts.removeBooleanProperty("blobAsObject", "bo", flags.blobAsObject);
+        flags.useGenericCollections =
+                opts.removeBooleanProperty("useGenericCollections", "gc", flags.useGenericCollections);
+        flags.primaryKeyOnJoin = opts.removeBooleanProperty("primaryKeyOnJoin", "pkj", flags.primaryKeyOnJoin);
+        flags.useDataStoreIdentity =
+                opts.removeBooleanProperty("useDatastoreIdentity", "ds", flags.useDataStoreIdentity);
+        flags.useBuiltinIdentityClass =
+                opts.removeBooleanProperty("useBuiltinIdentityClass", "bic", flags.useBuiltinIdentityClass);
+        flags.innerIdentityClasses =
+                opts.removeBooleanProperty("innerIdentityClasses", "inn", flags.innerIdentityClasses);
+        flags.identityClassSuffix = opts.removeProperty("identityClassSuffix", "is", flags.identityClassSuffix);
+        flags.inverseRelations = opts.removeBooleanProperty("inverseRelations", "ir", flags.inverseRelations);
+        flags.detachable = opts.removeBooleanProperty("detachable", "det", flags.detachable);
+        flags.discriminatorStrategy = opts.removeProperty("discriminatorStrategy", "ds", flags.discriminatorStrategy);
+        flags.versionStrategy = opts.removeProperty("versionStrategy", "vs", flags.versionStrategy);
+        flags.metaDataLevel = opts.removeProperty("metadata", "md", flags.metaDataLevel);
+        flags.generateAnnotations = opts.removeBooleanProperty("annotations", "ann", flags.generateAnnotations);
+        flags.accessType = opts.removeProperty("accessType", "access", flags.accessType);
+        flags.useSchemaElement = opts.removeBooleanProperty("useSchemaElement", "se", flags.useSchemaElement);
 
         String typeMap = opts.removeProperty("typeMap", "typ", null);
-        if (typeMap != null)
+        if (typeMap != null) {
             flags.typeMap = Configurations.parseProperties(typeMap);
+        }
 
         // remap the -s shortcut to the "schemas" property name so that it
         // gets set into the configuration
-        if (opts.containsKey("s"))
+        if (opts.containsKey("s")) {
             opts.put("schemas", opts.get("s"));
+        }
 
         // customizer
-        String customCls = opts.removeProperty("customizerClass", "cc",
-            PropertiesReverseCustomizer.class.getName());
-        File customFile = Files.getFile
-            (opts.removeProperty("customizerProperties", "cp", null), null);
+        String customCls = opts.removeProperty("customizerClass", "cc", PropertiesReverseCustomizer.class.getName());
+        File customFile = Files.getFile(opts.removeProperty("customizerProperties", "cp", null), null);
         Properties customProps = new Properties();
         if (customFile != null && customFile.exists()) {
             FileInputStream fis = new FileInputStream(customFile);
@@ -1984,7 +2035,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         Options formatOpts = new Options();
         Map.Entry entry;
         String key;
-        for (Iterator itr = opts.entrySet().iterator(); itr.hasNext();) {
+        for (Iterator itr = opts.entrySet().iterator(); itr.hasNext(); ) {
             entry = (Map.Entry) itr.next();
             key = (String) entry.getKey();
             if (key.startsWith("customizer.")) {
@@ -2010,15 +2061,12 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
 
         // setup a configuration instance with cmd-line info
         Configurations.populateConfiguration(conf, opts);
-        ClassLoader loader = conf.getClassResolverInstance().
-            getClassLoader(ReverseMappingTool.class, null);
+        ClassLoader loader = conf.getClassResolverInstance().getClassLoader(ReverseMappingTool.class, null);
 
         // customizer
-        flags.customizer = (ReverseCustomizer) Configurations.
-            newInstance(customCls, loader);
+        flags.customizer = (ReverseCustomizer) Configurations.newInstance(customCls, loader);
         if (flags.customizer != null) {
-            Configurations.configureInstance(flags.customizer, conf,
-                customOpts);
+            Configurations.configureInstance(flags.customizer, conf, customOpts);
             flags.customizer.setConfiguration(customProps);
         }
 
@@ -2029,16 +2077,17 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
     /**
      * Run the tool.
      */
-    public static void run(JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader) throws IOException,
-        SQLException {
+    public static void run(JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader)
+            throws IOException, SQLException {
         run(conf, args, flags, loader, null);
     }
 
     /**
      * Run the tool and write to the optionally provided map
      */
-    public static void run(JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader,
-        Map<Class<?>, String> output) throws IOException, SQLException {
+    public static void run(
+            JDBCConfiguration conf, String[] args, Flags flags, ClassLoader loader, Map<Class<?>, String> output)
+            throws IOException, SQLException {
         // parse the schema to reverse-map
         Log log = conf.getLog(OpenJPAConfiguration.LOG_TOOL);
         SchemaGroup schema;
@@ -2132,9 +2181,7 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Used to install discriminator and version strategies on
      * reverse-mapped classes.
      */
-    private class ReverseStrategyInstaller
-        extends StrategyInstaller {
-
+    private class ReverseStrategyInstaller extends StrategyInstaller {
 
         private static final long serialVersionUID = 1L;
 
@@ -2155,33 +2202,29 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         @Override
         public void installStrategy(Version version) {
             ClassMapping cls = version.getClassMapping();
-            if (cls.getPCSuperclass() != null)
+            if (cls.getPCSuperclass() != null) {
                 version.setStrategy(new SuperclassVersionStrategy(), null);
-            else if (_versStrat != null) {
-                VersionStrategy strat = repos.instantiateVersionStrategy
-                    (_versStrat, version);
+            } else if (_versStrat != null) {
+                VersionStrategy strat = repos.instantiateVersionStrategy(_versStrat, version);
                 version.setStrategy(strat, null);
-            } else
-                version.setStrategy(new StateComparisonVersionStrategy(),
-                    null);
+            } else {
+                version.setStrategy(new StateComparisonVersionStrategy(), null);
+            }
         }
 
         @Override
         public void installStrategy(Discriminator discrim) {
             ClassMapping cls = discrim.getClassMapping();
             if (cls.getPCSuperclass() != null) {
-                discrim.setStrategy(new SuperclassDiscriminatorStrategy(),
-                    null);
+                discrim.setStrategy(new SuperclassDiscriminatorStrategy(), null);
             } else if (!hasSubclasses(cls)) {
-                discrim.setStrategy(NoneDiscriminatorStrategy.getInstance(),
-                    null);
+                discrim.setStrategy(NoneDiscriminatorStrategy.getInstance(), null);
             } else if (_discStrat != null) {
-                DiscriminatorStrategy strat = repos.
-                    instantiateDiscriminatorStrategy(_discStrat, discrim);
+                DiscriminatorStrategy strat = repos.instantiateDiscriminatorStrategy(_discStrat, discrim);
                 discrim.setStrategy(strat, null);
-            } else
-                discrim.setStrategy(new SubclassJoinDiscriminatorStrategy(),
-                    null);
+            } else {
+                discrim.setStrategy(new SubclassJoinDiscriminatorStrategy(), null);
+            }
         }
 
         /**
@@ -2189,9 +2232,11 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
          */
         private boolean hasSubclasses(ClassMapping cls) {
             ClassMetaData[] metas = repos.getMetaDatas();
-            for (ClassMetaData meta : metas)
-                if (meta.getPCSuperclass() == cls.getDescribedType())
+            for (ClassMetaData meta : metas) {
+                if (meta.getPCSuperclass() == cls.getDescribedType()) {
                     return true;
+                }
+            }
             return false;
         }
     }
@@ -2200,23 +2245,22 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
      * Extension of the {@link CodeGenerator} to allow users to customize
      * the formatting of their generated classes.
      */
-    private class ReverseCodeGenerator
-        extends CodeGenerator {
+    private class ReverseCodeGenerator extends CodeGenerator {
 
         protected final ClassMapping _mapping;
         protected final ApplicationIdTool _appid;
 
-        public ReverseCodeGenerator(ClassMapping mapping,
-            ApplicationIdTool aid) {
+        public ReverseCodeGenerator(ClassMapping mapping, ApplicationIdTool aid) {
             super(mapping);
             super.setDirectory(_dir);
             super.setCodeFormat(_format);
 
             _mapping = mapping;
-            if (aid != null && aid.isInnerClass())
+            if (aid != null && aid.isInnerClass()) {
                 _appid = aid;
-            else
+            } else {
                 _appid = null;
+            }
         }
 
         /**
@@ -2241,8 +2285,9 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         @Override
         public Set getImportPackages() {
             Set pkgs = super.getImportPackages();
-            if (_appid != null)
+            if (_appid != null) {
                 pkgs.addAll(_appid.getImportPackages());
+            }
             return pkgs;
         }
 
@@ -2253,22 +2298,25 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
 
         @Override
         protected String getInitialValue(FieldMetaData field) {
-            if (_custom == null)
+            if (_custom == null) {
                 return null;
+            }
             return _custom.getInitialValue((FieldMapping) field);
         }
 
         @Override
         protected String getDeclaration(FieldMetaData field) {
-            if (_custom == null)
+            if (_custom == null) {
                 return null;
+            }
             return _custom.getDeclaration((FieldMapping) field);
         }
 
         @Override
         protected String getFieldCode(FieldMetaData field) {
-            if (_custom == null)
+            if (_custom == null) {
                 return null;
+            }
             return _custom.getFieldCode((FieldMapping) field);
         }
 
@@ -2278,12 +2326,10 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         }
     }
 
-    private class AnnotatedCodeGenerator
-        extends ReverseCodeGenerator {
+    private class AnnotatedCodeGenerator extends ReverseCodeGenerator {
 
-        public AnnotatedCodeGenerator (ClassMapping mapping,
-            ApplicationIdTool aid) {
-            super (mapping, aid);
+        public AnnotatedCodeGenerator(ClassMapping mapping, ApplicationIdTool aid) {
+            super(mapping, aid);
         }
 
         @Override
@@ -2304,9 +2350,8 @@ public class ReverseMappingTool implements MetaDataModes, Cloneable {
         }
 
         @Override
-        protected boolean usePropertyBasedAccess () {
+        protected boolean usePropertyBasedAccess() {
             return ACCESS_TYPE_PROPERTY.equals(_accessType);
         }
-
     }
 }

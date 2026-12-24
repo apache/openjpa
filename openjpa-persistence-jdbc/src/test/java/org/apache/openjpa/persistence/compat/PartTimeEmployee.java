@@ -36,4 +36,3 @@ public class PartTimeEmployee extends Employee {
         this.hourlyWage = hourlyWage;
     }
 }
-

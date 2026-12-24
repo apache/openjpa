@@ -51,12 +51,13 @@ public final class CodeFormat implements Cloneable {
      * characters. Defaults to 0.
      */
     public void setTabSpaces(int tab) {
-        if (tab == 0)
+        if (tab == 0) {
             _tab = "\t";
-        else {
+        } else {
             StringBuilder tabs = new StringBuilder(tab);
-            for (int i = 0; i < tab; i++)
+            for (int i = 0; i < tab; i++) {
                 tabs.append(" ");
+            }
             _tab = tabs.toString();
         }
     }
@@ -162,14 +163,17 @@ public final class CodeFormat implements Cloneable {
      * Return the given number of new line characters.
      */
     public String getEndl(int num) {
-        if (num == 0)
+        if (num == 0) {
             return "";
-        if (num == 1)
+        }
+        if (num == 1) {
             return _sep;
+        }
 
         StringBuilder buf = new StringBuilder(_sep.length() * num);
-        for (int i = 0; i < num; i++)
+        for (int i = 0; i < num; i++) {
             buf.append(_sep);
+        }
         return buf.toString();
     }
 
@@ -193,12 +197,15 @@ public final class CodeFormat implements Cloneable {
      * and within parentheses.
      */
     public String getOpenParen(boolean methodOrIf) {
-        if ((_spaceBeforeParen && methodOrIf) && _spaceInParen)
+        if ((_spaceBeforeParen && methodOrIf) && _spaceInParen) {
             return " ( ";
-        if (_spaceBeforeParen && methodOrIf)
+        }
+        if (_spaceBeforeParen && methodOrIf) {
             return " (";
-        if (_spaceInParen)
+        }
+        if (_spaceInParen) {
             return "( ";
+        }
         return "(";
     }
 
@@ -207,8 +214,9 @@ public final class CodeFormat implements Cloneable {
      * parentheses.
      */
     public String getCloseParen() {
-        if (_spaceInParen)
+        if (_spaceInParen) {
             return " )";
+        }
         return ")";
     }
 
@@ -217,8 +225,9 @@ public final class CodeFormat implements Cloneable {
      * to place spaces before parentheses.
      */
     public String getParens() {
-        if (_spaceBeforeParen)
+        if (_spaceBeforeParen) {
             return " ()";
+        }
         return "()";
     }
 
@@ -229,10 +238,12 @@ public final class CodeFormat implements Cloneable {
      * @param tabLevel the tab level of code within the brace
      */
     public String getOpenBrace(int tabLevel) {
-        if (_braceOnSameLine)
+        if (_braceOnSameLine) {
             return " {";
-        if (_braceAtSameTabLevel)
+        }
+        if (_braceAtSameTabLevel) {
             return getEndl() + getTab(tabLevel) + "{";
+        }
         return getEndl() + getTab(tabLevel - 1) + "{";
     }
 
@@ -243,8 +254,9 @@ public final class CodeFormat implements Cloneable {
      * @param tabLevel the tab level of code within the brace
      */
     public String getCloseBrace(int tabLevel) {
-        if (_braceAtSameTabLevel)
+        if (_braceAtSameTabLevel) {
             return getTab(tabLevel) + "}";
+        }
         return getTab(tabLevel - 1) + "}";
     }
 
@@ -253,10 +265,12 @@ public final class CodeFormat implements Cloneable {
      * but prints "extends" instead of a brace.
      */
     public String getExtendsDec(int tabLevel) {
-        if (_braceOnSameLine)
+        if (_braceOnSameLine) {
             return " extends";
-        if (_braceAtSameTabLevel)
+        }
+        if (_braceAtSameTabLevel) {
             return getEndl() + getTab(tabLevel) + "extends";
+        }
         return getEndl() + getTab(tabLevel) + "extends";
     }
 
@@ -265,10 +279,12 @@ public final class CodeFormat implements Cloneable {
      * but prints "implements" instead of a brace.
      */
     public String getImplementsDec(int tabLevel) {
-        if (_braceOnSameLine)
+        if (_braceOnSameLine) {
             return " implements";
-        if (_braceAtSameTabLevel)
+        }
+        if (_braceAtSameTabLevel) {
             return getEndl() + getTab(tabLevel) + "implements";
+        }
         return getEndl() + getTab(tabLevel) + "implements";
     }
 
@@ -277,10 +293,12 @@ public final class CodeFormat implements Cloneable {
      * but prints "throws" instead of a brace.
      */
     public String getThrowsDec(int tabLevel) {
-        if (_braceOnSameLine)
+        if (_braceOnSameLine) {
             return " throws";
-        if (_braceAtSameTabLevel)
+        }
+        if (_braceAtSameTabLevel) {
             return getEndl() + getTab(tabLevel) + "throws";
+        }
         return getEndl() + getTab(tabLevel) + "throws";
     }
 
@@ -297,17 +315,19 @@ public final class CodeFormat implements Cloneable {
      * @param tabLevel the number of tabs
      */
     public String getTab(int tabLevel) {
-        if (tabLevel == 0)
+        if (tabLevel == 0) {
             return "";
-        if (tabLevel == 1)
+        }
+        if (tabLevel == 1) {
             return _tab;
+        }
 
         StringBuilder tabs = new StringBuilder(_tab.length() * tabLevel);
-        for (int i = 0; i < tabLevel; i++)
+        for (int i = 0; i < tabLevel; i++) {
             tabs.append(_tab);
+        }
         return tabs.toString();
     }
-
 
     /**
      * Returns parametrized type string for given type(s).
@@ -316,8 +336,9 @@ public final class CodeFormat implements Cloneable {
         StringBuilder buf = new StringBuilder();
         buf.append("<");
         for (int i = 0; i < typenames.length; i++) {
-            if (i > 0)
+            if (i > 0) {
                 buf.append(", ");
+            }
             buf.append(typenames[i]);
         }
         buf.append(">");

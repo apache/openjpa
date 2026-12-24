@@ -18,6 +18,4 @@
  */
 package org.apache.openjpa.lib.identifier;
 
-public class DefaultTestIdRule extends IdentifierRule {
-
-}
+public class DefaultTestIdRule extends IdentifierRule {}

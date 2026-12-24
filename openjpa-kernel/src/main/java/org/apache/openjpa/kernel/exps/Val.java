@@ -20,7 +20,6 @@ package org.apache.openjpa.kernel.exps;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Map;
 
 import org.apache.openjpa.kernel.StoreContext;
 import org.apache.openjpa.meta.ClassMetaData;
@@ -30,9 +29,7 @@ import org.apache.openjpa.meta.ClassMetaData;
  *
  * @author Abe White
  */
-public abstract class Val
-    implements Value {
-
+public abstract class Val implements Value {
 
     private static final long serialVersionUID = 1L;
     private ClassMetaData _meta = null;
@@ -41,8 +38,7 @@ public abstract class Val
     /**
      * Return this value as a projection on the given candidate.
      */
-    public final Object evaluate(Object candidate, Object orig,
-        StoreContext ctx, Object[] params) {
+    public final Object evaluate(Object candidate, Object orig, StoreContext ctx, Object[] params) {
         try {
             return eval(candidate, candidate, ctx, params);
         } catch (NullPointerException | ClassCastException npe) {
@@ -54,12 +50,12 @@ public abstract class Val
      * Return this value as an aggregate projection on the given group
      * of candidates.
      */
-    public final Object evaluate(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    public final Object evaluate(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         try {
             Collection c = eval(candidates, orig, ctx, params);
-            if (c.isEmpty())
+            if (c.isEmpty()) {
                 return null;
+            }
             return c.iterator().next();
         } catch (NullPointerException | ClassCastException npe) {
             return null;
@@ -69,8 +65,7 @@ public abstract class Val
     /**
      * Return this value for the given candidate.
      */
-    protected abstract Object eval(Object candidate, Object orig,
-        StoreContext ctx, Object[] params);
+    protected abstract Object eval(Object candidate, Object orig, StoreContext ctx, Object[] params);
 
     /**
      * Return a list of values resulting from evaluating each given
@@ -79,14 +74,12 @@ public abstract class Val
      * each instance and packs the return value into a new list. Aggregates
      * should override.
      */
-    protected Collection eval(Collection candidates, Object orig,
-        StoreContext ctx, Object[] params) {
+    protected Collection eval(Collection candidates, Object orig, StoreContext ctx, Object[] params) {
         Collection ret = new ArrayList(candidates.size());
         Object candidate;
         for (Object o : candidates) {
             candidate = o;
-            ret.add(evaluate(candidate, (orig == null) ? candidate : orig,
-                    ctx, params));
+            ret.add(evaluate(candidate, (orig == null) ? candidate : orig, ctx, params));
         }
         return ret;
     }
@@ -99,7 +92,7 @@ public abstract class Val
     @Override
     public void setMetaData(ClassMetaData meta) {
         _meta = meta;
-	}
+    }
 
     @Override
     public boolean isVariable() {

@@ -32,8 +32,10 @@ import jakarta.persistence.OneToMany;
 public class Entity10 {
     @Id
     private long id;
+
     private String name;
-    @OneToMany(cascade=(CascadeType.ALL))
+
+    @OneToMany(cascade = (CascadeType.ALL))
     private Collection<Entity8> collection;
 
     private Collection<Integer> intCollection;

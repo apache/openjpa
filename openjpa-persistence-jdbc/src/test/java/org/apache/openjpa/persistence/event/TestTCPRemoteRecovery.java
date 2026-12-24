@@ -40,10 +40,10 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-@AllowFailure(message="surefire excluded")
+@AllowFailure(message = "surefire excluded")
 public class TestTCPRemoteRecovery extends AbstractTestCase {
 
-	private static final Logger logger = Logger.getLogger(TestTCPRemoteRecovery.class.getCanonicalName());
+    private static final Logger logger = Logger.getLogger(TestTCPRemoteRecovery.class.getCanonicalName());
 
     public TestTCPRemoteRecovery() {
         super("eventcactusapp");
@@ -54,9 +54,8 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
         deleteAll(RuntimeTest1.class);
     }
 
-    public void tearDownTestClass()
-        throws Exception {
-        //super.tearDownTestClass();
+    public void tearDownTestClass() throws Exception {
+        // super.tearDownTestClass();
     }
 
     private static final int NUM_OBJECTS = 1;
@@ -75,27 +74,25 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
     void receiverRecovers() {
         // Create two pmfs in a cluster that are using RCPTCP.
         OpenJPAEntityManagerFactory pmfSender = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
+                TCPRemoteCommitProvider.class, "Port=5636, Addresses=127.0.0.1:5636;127.0.0.1:6636");
         OpenJPAEntityManagerFactory pmfReceiver = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
+                TCPRemoteCommitProvider.class, "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
 
         // Register a RCEListener with the RCEM. Our RCEListener will
         // record the total number of a,d, and u recevied from each
         // RCE as the sending PM performs commits.
-        RemoteCommitListenerTestImpl listenerAtReceiver
-            = new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) pmfReceiver).getConfiguration()
-            .getRemoteCommitEventManager().
-            addListener(listenerAtReceiver);
+        RemoteCommitListenerTestImpl listenerAtReceiver = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) pmfReceiver)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listenerAtReceiver);
 
         EntityManager pmSender = pmfSender.createEntityManager();
 
         logger.fine("-------------------");
         logger.fine("2 PMFs created, acting as a cluster using ports 5636 and 6636");
         logger.fine("Testing scenario where receiver is failed, then recovered after two "
-        		+ "timeouts all the while with the sending pm continuing to send.");
+                + "timeouts all the while with the sending pm continuing to send.");
 
         // Perform a set of transactions. Events will be communicated
         performAddsModifiesDeletes(pmSender, NUM_OBJECTS);
@@ -141,13 +138,13 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
         logger.fine("Recovering receiver pmf.");
         // Recreate the listener pmf of the cluster.
         pmfReceiver = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
+                TCPRemoteCommitProvider.class, "Port=6636, Addresses=127.0.0.1:6636;127.0.0.1:5636");
         pause(1.0);
         // reRegister the same listener
-        ((OpenJPAEntityManagerFactorySPI) pmfReceiver).getConfiguration()
-            .getRemoteCommitEventManager().
-            addListener(listenerAtReceiver);
+        ((OpenJPAEntityManagerFactorySPI) pmfReceiver)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listenerAtReceiver);
         assertEquals(1, listenerAtReceiver.totalAddedClasses);
         assertEquals(NUM_OBJECTS, listenerAtReceiver.totalDeleted);
         assertEquals(NUM_OBJECTS, listenerAtReceiver.totalUpdated);
@@ -176,17 +173,15 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
     void senderRecovers() {
         // Create two pmfs in a cluster that are using RCPTCP.
         OpenJPAEntityManagerFactory pmfSender = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=5637, Addresses=127.0.0.1:5637;127.0.0.1:6637");
+                TCPRemoteCommitProvider.class, "Port=5637, Addresses=127.0.0.1:5637;127.0.0.1:6637");
         OpenJPAEntityManagerFactory pmfReceiver = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=6637, Addresses=127.0.0.1:6637;127.0.0.1:5637");
+                TCPRemoteCommitProvider.class, "Port=6637, Addresses=127.0.0.1:6637;127.0.0.1:5637");
 
-        RemoteCommitListenerTestImpl listenerAtReceiver
-            = new RemoteCommitListenerTestImpl();
-        ((OpenJPAEntityManagerFactorySPI) pmfReceiver).getConfiguration()
-            .getRemoteCommitEventManager().
-            addListener(listenerAtReceiver);
+        RemoteCommitListenerTestImpl listenerAtReceiver = new RemoteCommitListenerTestImpl();
+        ((OpenJPAEntityManagerFactorySPI) pmfReceiver)
+                .getConfiguration()
+                .getRemoteCommitEventManager()
+                .addListener(listenerAtReceiver);
 
         EntityManager pmSender = pmfSender.createEntityManager();
 
@@ -214,8 +209,7 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
         logger.fine("Recovering the sender pmf.");
 
         pmfSender = createDistinctFactory(
-            TCPRemoteCommitProvider.class,
-            "Port=5637, Addresses=127.0.0.1:5637;127.0.0.1:6637");
+                TCPRemoteCommitProvider.class, "Port=5637, Addresses=127.0.0.1:5637;127.0.0.1:6637");
         pmSender = pmfSender.createEntityManager();
         // Perform a second set of transactions. Events in the cluster will be
         // communicated
@@ -234,12 +228,10 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
         pmfReceiver.close();
     }
 
-    protected double performAddsModifiesDeletes(EntityManager pm,
-        int numObjects) {
+    protected double performAddsModifiesDeletes(EntityManager pm, int numObjects) {
         // Perform a series of transactions that will trigger adds,
         // deletes, and udpates
-        Duration timeToAMD = new Duration(
-            "Adds, removes, and dletes for " + numObjects + " objects.");
+        Duration timeToAMD = new Duration("Adds, removes, and dletes for " + numObjects + " objects.");
         timeToAMD.start();
 
         // create objects
@@ -275,31 +267,27 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
 
     static int _fetchGroupSerial = 0;
 
-    protected OpenJPAEntityManagerFactory createDistinctFactory(
-        Class providerClass, String classProps1) {
+    protected OpenJPAEntityManagerFactory createDistinctFactory(Class providerClass, String classProps1) {
         Map propsMap;
 
         if (providerClass != null) {
 
             propsMap = new HashMap();
-            propsMap.put("openjpa.RemoteCommitProvider", Configurations.
-                getPlugin(providerClass.getName(), classProps1));
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put(
+                    "openjpa.RemoteCommitProvider", Configurations.getPlugin(providerClass.getName(), classProps1));
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         } else {
             // No RCP
             propsMap = new HashMap();
             propsMap.put("openjpa.RemoteCommitProvider", "sjvm");
-            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" +
-                _fetchGroupSerial);
+            propsMap.put("openjpa.FetchGroups", "differentiatingFetchGroup" + _fetchGroupSerial);
         }
         _fetchGroupSerial += 1;
 
         return getEmf(propsMap);
     }
 
-    protected static class RemoteCommitListenerTestImpl
-        implements RemoteCommitListener {
+    protected static class RemoteCommitListenerTestImpl implements RemoteCommitListener {
 
         Collection updated;
         Collection deleted;
@@ -319,13 +307,12 @@ public class TestTCPRemoteRecovery extends AbstractTestCase {
         }
 
         @Override
-        public void close() {
-        }
+        public void close() {}
 
         @Override
         public String toString() {
-            String returnString = "Added clsses " + totalAddedClasses +
-                " Dels " + totalDeleted + " Ups " + totalUpdated;
+            String returnString =
+                    "Added clsses " + totalAddedClasses + " Dels " + totalDeleted + " Ups " + totalUpdated;
             return returnString;
         }
     }

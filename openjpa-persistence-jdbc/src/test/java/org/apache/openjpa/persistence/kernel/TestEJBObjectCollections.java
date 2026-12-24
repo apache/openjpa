@@ -46,12 +46,14 @@ public class TestEJBObjectCollections extends AbstractTestCase {
 
     @Test
     void hashSet() {
-        assertEquals(1, add(new Object[]{ "Foo" }, 1).getHashSet().size());
-        assertEquals(1, add(new Object[]{ "Foo" }, 2).getHashSet().size());
+        assertEquals(1, add(new Object[] {"Foo"}, 1).getHashSet().size());
+        assertEquals(1, add(new Object[] {"Foo"}, 2).getHashSet().size());
 
-        assertEquals(2, add(
-            new Object[]{ "Foo", new AllFieldsTypeTest() }, 3)
-            .getHashSet().size());
+        assertEquals(
+                2,
+                add(new Object[] {"Foo", new AllFieldsTypeTest()}, 3)
+                        .getHashSet()
+                        .size());
     }
 
     @BeforeEach
@@ -78,7 +80,6 @@ public class TestEJBObjectCollections extends AbstractTestCase {
 
         pm = currentEntityManager();
         startTx(pm);
-        return (ObjectCollectionHolder) pm
-            .find(ObjectCollectionHolder.class, id);
+        return (ObjectCollectionHolder) pm.find(ObjectCollectionHolder.class, id);
     }
 }

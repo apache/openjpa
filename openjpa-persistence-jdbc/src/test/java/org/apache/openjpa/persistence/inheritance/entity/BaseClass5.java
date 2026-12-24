@@ -65,9 +65,7 @@ public class BaseClass5 {
 
     @Override
     public String toString() {
-        return "Id=" + id +
-               ";Version=" + version +
-               ";Name=" + name;
+        return "Id=" + id + ";Version=" + version + ";Name=" + name;
     }
 
     public void setSubclassh(SubclassH subclassh) {
@@ -77,5 +75,4 @@ public class BaseClass5 {
     public SubclassH getSubclassh() {
         return subclassh;
     }
-
 }

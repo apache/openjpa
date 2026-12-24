@@ -27,8 +27,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 
-
-
 @Entity
 public class Bi_1ToM_Map_RelKey_JT {
 
@@ -38,7 +36,7 @@ public class Bi_1ToM_Map_RelKey_JT {
 
     private String name;
 
-    @OneToMany(mappedBy="bi1mjt", fetch=FetchType.EAGER)
+    @OneToMany(mappedBy = "bi1mjt", fetch = FetchType.EAGER)
     private Map<EntityC, EntityC_B1M_Map_RelKey_JT> entityCs = null;
 
     public long getId() {
@@ -68,16 +66,23 @@ public class Bi_1ToM_Map_RelKey_JT {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Bi_1ToM_Map_RelKey_JT)) return false;
-        Bi_1ToM_Map_RelKey_JT b = (Bi_1ToM_Map_RelKey_JT)o;
-        if (!b.name.equals(name)) return false;
-        if (b.entityCs.size() != entityCs.size()) return false;
+        if (!(o instanceof Bi_1ToM_Map_RelKey_JT)) {
+            return false;
+        }
+        Bi_1ToM_Map_RelKey_JT b = (Bi_1ToM_Map_RelKey_JT) o;
+        if (!b.name.equals(name)) {
+            return false;
+        }
+        if (b.entityCs.size() != entityCs.size()) {
+            return false;
+        }
         Set<EntityC> coll = b.entityCs.keySet();
         for (EntityC cKey : coll) {
-            Object val = getValue(b.entityCs, cKey); //b.entityCs.get(cKey);
-            Object val1 = getValue(entityCs, cKey); //entityCs.get(cKey);
-            if (!val.equals(val1))
+            Object val = getValue(b.entityCs, cKey); // b.entityCs.get(cKey);
+            Object val1 = getValue(entityCs, cKey); // entityCs.get(cKey);
+            if (!val.equals(val1)) {
                 return false;
+            }
         }
         return true;
     }
@@ -85,8 +90,9 @@ public class Bi_1ToM_Map_RelKey_JT {
     private Object getValue(Map map, Object mkey) {
         Set<Map.Entry> entries = map.entrySet();
         for (Map.Entry entry : entries) {
-            if (entry.getKey().equals(mkey))
+            if (entry.getKey().equals(mkey)) {
                 return entry.getValue();
+            }
         }
         return null;
     }

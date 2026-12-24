@@ -65,11 +65,9 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @since 0.4.0
  */
-public abstract class AbstractCFMetaDataFactory
-    extends AbstractMetaDataFactory {
+public abstract class AbstractCFMetaDataFactory extends AbstractMetaDataFactory {
 
-    private static final Localizer _loc = Localizer.forPackage
-        (AbstractMetaDataFactory.class);
+    private static final Localizer _loc = Localizer.forPackage(AbstractMetaDataFactory.class);
 
     protected Collection<File> files = null;
     protected Collection<URL> urls = null;
@@ -93,17 +91,18 @@ public abstract class AbstractCFMetaDataFactory
      * directories supplied by user via auto-configuration.
      */
     public void setFiles(String files) {
-        if (StringUtil.isEmpty(files))
+        if (StringUtil.isEmpty(files)) {
             this.files = null;
-        else {
+        } else {
             String[] strs = StringUtil.split(files, ";", 0);
             this.files = new HashSet<>((int) (strs.length * 1.33 + 1));
 
             File file;
             for (String str : strs) {
                 file = new File(str);
-                if (file.exists())
+                if (file.exists()) {
                     this.files.add(file);
+                }
             }
         }
     }
@@ -120,9 +119,9 @@ public abstract class AbstractCFMetaDataFactory
      * supplied by user via auto-configuration.
      */
     public void setURLs(String urls) {
-        if (StringUtil.isEmpty(urls))
+        if (StringUtil.isEmpty(urls)) {
             this.urls = null;
-        else {
+        } else {
             String[] strs = StringUtil.split(urls, ";", 0);
             this.urls = new HashSet<>((int) (strs.length * 1.33 + 1));
             try {
@@ -148,8 +147,8 @@ public abstract class AbstractCFMetaDataFactory
      */
     public void setResources(String rsrcs) {
         // keep list mutable so subclasses can add implicit locations
-        this.rsrcs = (StringUtil.isEmpty(rsrcs)) ? null
-          : new ArrayList<>(Arrays.asList(StringUtil.split(rsrcs, ";", 0)));
+        this.rsrcs =
+                (StringUtil.isEmpty(rsrcs)) ? null : new ArrayList<>(Arrays.asList(StringUtil.split(rsrcs, ";", 0)));
     }
 
     /**
@@ -166,25 +165,30 @@ public abstract class AbstractCFMetaDataFactory
      */
     public void setClasspathScan(String cpath) {
         // keep list mutable so subclasses can add implicit locations
-        this.cpath = (StringUtil.isEmpty(cpath)) ? null
-          : new ArrayList<>(Arrays.asList(StringUtil.split(cpath, ";", 0)));
+        this.cpath =
+                (StringUtil.isEmpty(cpath)) ? null : new ArrayList<>(Arrays.asList(StringUtil.split(cpath, ";", 0)));
     }
 
     @Override
-    public boolean store(ClassMetaData[] metas, QueryMetaData[] queries,
-        SequenceMetaData[] seqs, int mode, Map<File,String> output) {
-        if (mode == MODE_NONE)
+    public boolean store(
+            ClassMetaData[] metas,
+            QueryMetaData[] queries,
+            SequenceMetaData[] seqs,
+            int mode,
+            Map<File, String> output) {
+        if (mode == MODE_NONE) {
             return true;
-        if (isMappingOnlyFactory() && (mode & MODE_MAPPING) == 0)
+        }
+        if (isMappingOnlyFactory() && (mode & MODE_MAPPING) == 0) {
             return true;
+        }
 
-        if (!strict && (mode & MODE_META) != 0)
+        if (!strict && (mode & MODE_META) != 0) {
             mode |= MODE_MAPPING;
+        }
         Class<?> cls = (metas.length == 0) ? null : metas[0].getDescribedType();
-        ClassLoader loader = repos.getConfiguration().
-            getClassResolverInstance().getClassLoader(cls, null);
-        Map<String,ClassMetaData> clsNames = new HashMap<>
-        	((int) (metas.length * 1.33 + 1));
+        ClassLoader loader = repos.getConfiguration().getClassResolverInstance().getClassLoader(cls, null);
+        Map<String, ClassMetaData> clsNames = new HashMap<>((int) (metas.length * 1.33 + 1));
         for (ClassMetaData classMetaData : metas) {
             clsNames.put(classMetaData.getDescribedType().getName(), classMetaData);
         }
@@ -192,11 +196,12 @@ public abstract class AbstractCFMetaDataFactory
         // the files would have to be read already to create the metadatas)
         Set metaFiles = null;
         Set queryFiles = null;
-        if (isMappingOnlyFactory() || (mode & MODE_META) != 0)
-            metaFiles = assignDefaultMetaDataFiles(metas, queries, seqs, mode,
-                clsNames);
-        if (!isMappingOnlyFactory() && (mode & MODE_QUERY) != 0)
+        if (isMappingOnlyFactory() || (mode & MODE_META) != 0) {
+            metaFiles = assignDefaultMetaDataFiles(metas, queries, seqs, mode, clsNames);
+        }
+        if (!isMappingOnlyFactory() && (mode & MODE_QUERY) != 0) {
             queryFiles = assignDefaultQueryFiles(queries, clsNames);
+        }
 
         // parse all files to be sure we don't delete existing metadata when
         // writing out new metadata, then serialize
@@ -204,10 +209,11 @@ public abstract class AbstractCFMetaDataFactory
         Parser parser;
         if (mode != MODE_QUERY) {
             int sermode = (isMappingOnlyFactory()) ? mode : mode | MODE_META;
-            if ((mode & MODE_ANN_MAPPING) != 0)
+            if ((mode & MODE_ANN_MAPPING) != 0) {
                 ser = newAnnotationSerializer();
-            else
+            } else {
                 ser = newSerializer();
+            }
             ser.setMode(sermode);
             if (metaFiles != null) {
                 parser = newParser(false);
@@ -217,39 +223,47 @@ public abstract class AbstractCFMetaDataFactory
 
                 MetaDataRepository pr = parser.getRepository();
                 pr.setSourceMode(mode);
-                if (isMappingOnlyFactory())
+                if (isMappingOnlyFactory()) {
                     pr.setResolve(MODE_NONE);
-                else
+                } else {
                     pr.setResolve(MODE_MAPPING, false);
+                }
                 ser.addAll(pr);
             }
 
-            for (ClassMetaData meta : metas) ser.addMetaData(meta);
-            if ((mode & MODE_MAPPING) != 0)
+            for (ClassMetaData meta : metas) {
+                ser.addMetaData(meta);
+            }
+            if ((mode & MODE_MAPPING) != 0) {
                 for (SequenceMetaData seq : seqs) {
                     ser.addSequenceMetaData(seq);
                 }
-            for (QueryMetaData query : queries)
-                if (query.getSourceMode() != MODE_QUERY
-                        && (query.getSourceMode() & mode) != 0)
+            }
+            for (QueryMetaData query : queries) {
+                if (query.getSourceMode() != MODE_QUERY && (query.getSourceMode() & mode) != 0) {
                     ser.addQueryMetaData(query);
+                }
+            }
 
             int flags = MetaDataSerializer.PRETTY;
-            if ((store & STORE_VERBOSE) != 0)
+            if ((store & STORE_VERBOSE) != 0) {
                 flags |= MetaDataSerializer.VERBOSE;
+            }
             serialize(ser, output, flags);
         }
 
         // do we have any queries stored in query files?
         if (!isMappingOnlyFactory()) {
             boolean qFiles = queryFiles != null;
-            for (int i = 0; !qFiles && i < queries.length; i++)
+            for (int i = 0; !qFiles && i < queries.length; i++) {
                 qFiles = queries[i].getSourceMode() == MODE_QUERY;
+            }
             if (qFiles) {
-                if ((mode & MODE_ANN_MAPPING) != 0)
+                if ((mode & MODE_ANN_MAPPING) != 0) {
                     ser = newAnnotationSerializer();
-                else
+                } else {
                     ser = newSerializer();
+                }
                 ser.setMode(MODE_QUERY);
                 if (queryFiles != null) {
                     parser = newParser(false);
@@ -258,9 +272,11 @@ public abstract class AbstractCFMetaDataFactory
                     parse(parser, queryFiles);
                     ser.addAll(parser.getRepository());
                 }
-                for (QueryMetaData query : queries)
-                    if (query.getSourceMode() == MODE_QUERY)
+                for (QueryMetaData query : queries) {
+                    if (query.getSourceMode() == MODE_QUERY) {
                         ser.addQueryMetaData(query);
+                    }
+                }
                 serialize(ser, output, MetaDataSerializer.PRETTY);
             }
         }
@@ -269,10 +285,12 @@ public abstract class AbstractCFMetaDataFactory
 
     @Override
     public boolean drop(Class[] cls, int mode, ClassLoader envLoader) {
-        if (mode == MODE_NONE)
+        if (mode == MODE_NONE) {
             return true;
-        if (isMappingOnlyFactory() && (mode & MODE_MAPPING) == 0)
+        }
+        if (isMappingOnlyFactory() && (mode & MODE_MAPPING) == 0) {
             return true;
+        }
 
         Parser parser = newParser(false);
         MetaDataRepository pr = parser.getRepository();
@@ -281,8 +299,7 @@ public abstract class AbstractCFMetaDataFactory
 
         // parse metadata for all these classes
         if ((mode & (MODE_META | MODE_MAPPING)) != 0) {
-            parser.setMode((isMappingOnlyFactory()) ? mode
-                : MODE_META | MODE_MAPPING | MODE_QUERY);
+            parser.setMode((isMappingOnlyFactory()) ? mode : MODE_META | MODE_MAPPING | MODE_QUERY);
             parse(parser, cls);
         }
         if (!isMappingOnlyFactory() && (mode & MODE_QUERY) != 0) {
@@ -297,39 +314,42 @@ public abstract class AbstractCFMetaDataFactory
             clsNames = new HashSet((int) (cls.length * 1.33 + 1));
             ClassMetaData meta;
             for (Class cl : cls) {
-                if (cl == null)
+                if (cl == null) {
                     clsNames.add(null);
-                else
+                } else {
                     clsNames.add(cl.getName());
+                }
                 meta = pr.getMetaData(cl, envLoader, false);
                 if (meta != null) {
-                    if (getSourceFile(meta) != null)
+                    if (getSourceFile(meta) != null) {
                         files.add(getSourceFile(meta));
-                    if ((mode & MODE_META) != 0)
+                    }
+                    if ((mode & MODE_META) != 0) {
                         pr.removeMetaData(meta);
-                    else if (!isMappingOnlyFactory())
+                    } else if (!isMappingOnlyFactory()) {
                         clearMapping(meta);
+                    }
                 }
             }
         }
 
         // remove query mode metadatas so we can store them separately
         QueryMetaData[] queries = pr.getQueryMetaDatas();
-        List qqs = (!isMappingOnlyFactory() && (mode & MODE_QUERY) == 0)
-            ? null : new ArrayList();
+        List qqs = (!isMappingOnlyFactory() && (mode & MODE_QUERY) == 0) ? null : new ArrayList();
         boolean rem;
         Class def;
         for (QueryMetaData query : queries) {
-            if (!isMappingOnlyFactory() && query.getSourceFile() != null)
+            if (!isMappingOnlyFactory() && query.getSourceFile() != null) {
                 files.add(query.getSourceFile());
+            }
             def = query.getDefiningType();
-            rem = (query.getSourceMode() & mode) != 0
-                    && clsNames.contains((def == null) ? null : def.getName());
-            if (rem || (!isMappingOnlyFactory()
-                    && query.getSourceMode() == MODE_QUERY))
+            rem = (query.getSourceMode() & mode) != 0 && clsNames.contains((def == null) ? null : def.getName());
+            if (rem || (!isMappingOnlyFactory() && query.getSourceMode() == MODE_QUERY)) {
                 pr.removeQueryMetaData(query);
-            if (qqs != null && query.getSourceMode() == MODE_QUERY && !rem)
+            }
+            if (qqs != null && query.getSourceMode() == MODE_QUERY && !rem) {
                 qqs.add(query);
+            }
         }
 
         // write new metadata without removed instances
@@ -341,10 +361,11 @@ public abstract class AbstractCFMetaDataFactory
             ser.addAll(pr);
             // remove from serializer rather than from repository above so that
             // calling code can take advantage of metadata still in repos
-            if (isMappingOnlyFactory())
-                for (Class cl : cls)
-                    ser.removeMetaData(pr.getMetaData(cl, envLoader,
-                            false));
+            if (isMappingOnlyFactory()) {
+                for (Class cl : cls) {
+                    ser.removeMetaData(pr.getMetaData(cl, envLoader, false));
+                }
+            }
             serialize(ser, null, MetaDataSerializer.PRETTY);
         }
         if (qqs != null && !qqs.isEmpty()) {
@@ -365,42 +386,48 @@ public abstract class AbstractCFMetaDataFactory
      * @return set of existing files used by these metadatas, or
      * null if no existing files
      */
-    private Set assignDefaultMetaDataFiles(ClassMetaData[] metas,
-        QueryMetaData[] queries, SequenceMetaData[] seqs, int mode,
-        Map clsNames) {
+    private Set assignDefaultMetaDataFiles(
+            ClassMetaData[] metas, QueryMetaData[] queries, SequenceMetaData[] seqs, int mode, Map clsNames) {
         Set files = null;
         for (ClassMetaData meta : metas) {
-            if (getSourceFile(meta) == null)
+            if (getSourceFile(meta) == null) {
                 setSourceFile(meta, defaultSourceFile(meta));
+            }
             if (getSourceFile(meta).exists()) {
-                if (files == null)
+                if (files == null) {
                     files = new HashSet();
+                }
                 files.add(getSourceFile(meta));
             }
         }
         for (QueryMetaData query : queries) {
-            if (query.getSourceMode() == MODE_QUERY
-                    || (mode & query.getSourceMode()) == 0)
+            if (query.getSourceMode() == MODE_QUERY || (mode & query.getSourceMode()) == 0) {
                 continue;
+            }
             if (query.getSourceFile() == null) {
                 File defaultFile = defaultSourceFile(query, clsNames);
-                query.setSource(defaultFile, query.getSourceScope(), query.getSourceType(),
+                query.setSource(
+                        defaultFile,
+                        query.getSourceScope(),
+                        query.getSourceType(),
                         defaultFile == null ? "" : defaultFile.getPath());
             }
             if (query.getSourceFile().exists()) {
-                if (files == null)
+                if (files == null) {
                     files = new HashSet();
+                }
                 files.add(query.getSourceFile());
             }
         }
         if ((mode & MODE_MAPPING) != 0) {
             for (SequenceMetaData seq : seqs) {
-                if (getSourceFile(seq) == null)
-                    setSourceFile(seq, defaultSourceFile(seq,
-                            clsNames));
+                if (getSourceFile(seq) == null) {
+                    setSourceFile(seq, defaultSourceFile(seq, clsNames));
+                }
                 if (getSourceFile(seq).exists()) {
-                    if (files == null)
+                    if (files == null) {
                         files = new HashSet();
+                    }
                     files.add(getSourceFile(seq));
                 }
             }
@@ -415,20 +442,24 @@ public abstract class AbstractCFMetaDataFactory
      * @return set of existing files used by these metadatas, or
      * null if no existing files
      */
-    private Set assignDefaultQueryFiles(QueryMetaData[] queries,
-        Map clsNames) {
+    private Set assignDefaultQueryFiles(QueryMetaData[] queries, Map clsNames) {
         Set files = null;
         for (QueryMetaData query : queries) {
-            if (query.getSourceMode() != MODE_QUERY)
+            if (query.getSourceMode() != MODE_QUERY) {
                 continue;
+            }
             if (query.getSourceFile() == null) {
                 File defaultFile = defaultSourceFile(query, clsNames);
-                query.setSource(defaultFile, query.getSourceScope(), query.getSourceType(),
+                query.setSource(
+                        defaultFile,
+                        query.getSourceScope(),
+                        query.getSourceType(),
                         defaultFile == null ? "" : defaultFile.getPath());
             }
             if (query.getSourceFile().exists()) {
-                if (files == null)
+                if (files == null) {
                     files = new HashSet();
+                }
                 files.add(query.getSourceFile());
             }
         }
@@ -479,13 +510,13 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Tell the given serialier to write its metadatas.
      */
-    protected void serialize(MetaDataSerializer ser, Map<File, String> output,
-        int flags) {
+    protected void serialize(MetaDataSerializer ser, Map<File, String> output, int flags) {
         try {
-            if (output == null)
+            if (output == null) {
                 ser.serialize(flags);
-            else
+            } else {
                 ser.serialize(output, flags);
+            }
         } catch (IOException ioe) {
             throw new GeneralException(ioe);
         }
@@ -498,8 +529,9 @@ public abstract class AbstractCFMetaDataFactory
         File file;
         for (Object o : files) {
             file = (File) o;
-            if (Files.backup(file, false) != null)
+            if (Files.backup(file, false) != null) {
                 file.delete();
+            }
         }
     }
 
@@ -521,8 +553,7 @@ public abstract class AbstractCFMetaDataFactory
      * Set the current source file of the given metadata.
      */
     protected void setSourceFile(ClassMetaData meta, File sourceFile) {
-        meta.setSource(sourceFile, meta.getSourceType(), sourceFile != null ?
-            sourceFile.getPath() : "");
+        meta.setSource(sourceFile, meta.getSourceType(), sourceFile != null ? sourceFile.getPath() : "");
     }
 
     /**
@@ -536,8 +567,7 @@ public abstract class AbstractCFMetaDataFactory
      * Set the current source file of the given metadata.
      */
     protected void setSourceFile(SequenceMetaData meta, File sourceFile) {
-        meta.setSource(sourceFile, meta.getSourceScope(),
-            meta.getSourceType());
+        meta.setSource(sourceFile, meta.getSourceScope(), meta.getSourceType());
     }
 
     /**
@@ -548,14 +578,12 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Return a default file for the given query.
      */
-    protected abstract File defaultSourceFile(QueryMetaData query,
-        Map clsNames);
+    protected abstract File defaultSourceFile(QueryMetaData query, Map clsNames);
 
     /**
      * Return a default file for the given sequence.
      */
-    protected abstract File defaultSourceFile(SequenceMetaData seq,
-        Map clsNames);
+    protected abstract File defaultSourceFile(SequenceMetaData seq, Map clsNames);
 
     /**
      * Create a new metadata parser.
@@ -580,19 +608,20 @@ public abstract class AbstractCFMetaDataFactory
      *
      * @param clsNames map of class names to metadatas
      */
-    protected ClassMetaData getDefiningMetaData(QueryMetaData query,
-        Map clsNames) {
+    protected ClassMetaData getDefiningMetaData(QueryMetaData query, Map clsNames) {
         Class def = query.getDefiningType();
-        if (def != null)
+        if (def != null) {
             return (ClassMetaData) clsNames.get(def.getName());
+        }
 
         Map.Entry entry;
         String pkg;
         for (Object o : clsNames.entrySet()) {
             entry = (Map.Entry) o;
             pkg = ClassUtil.getPackageName((String) entry.getKey());
-            if (pkg.length() == 0)
+            if (pkg.isEmpty()) {
                 return (ClassMetaData) entry.getValue();
+            }
         }
         return null;
     }
@@ -602,25 +631,26 @@ public abstract class AbstractCFMetaDataFactory
         // some configured locations might be implicit in spec, so return
         // null if we don't find any classes, rather than if we don't have
         // any locations
-        if (_typeNames != null)
+        if (_typeNames != null) {
             return (_typeNames.isEmpty()) ? null : _typeNames;
+        }
 
         try {
-            ClassLoader loader = repos.getConfiguration().
-                getClassResolverInstance().getClassLoader(getClass(),
-                envLoader);
+            ClassLoader loader =
+                    repos.getConfiguration().getClassResolverInstance().getClassLoader(getClass(), envLoader);
             long start = System.currentTimeMillis();
 
             Set names = parsePersistentTypeNames(loader);
-            if (names.isEmpty() && devpath)
-                scan(new ClasspathMetaDataIterator(null, newMetaDataFilter()),
-                    newClassArgParser(), names, false, null);
-            else // we don't cache a full dev cp scan
+            if (names.isEmpty() && devpath) {
+                scan(new ClasspathMetaDataIterator(null, newMetaDataFilter()), newClassArgParser(), names, false, null);
+            } else { // we don't cache a full dev cp scan
                 _typeNames = names;
+            }
 
-            if (log.isTraceEnabled())
-                log.trace(_loc.get("found-pcs", String.valueOf(names.size()),
-                    String.valueOf(System.currentTimeMillis() - start)));
+            if (log.isTraceEnabled()) {
+                log.trace(_loc.get(
+                        "found-pcs", String.valueOf(names.size()), String.valueOf(System.currentTimeMillis() - start)));
+            }
             return (names.isEmpty()) ? null : names;
         } catch (IOException ioe) {
             throw new GeneralException(ioe);
@@ -630,8 +660,7 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Parse persistent type names.
      */
-    protected Set<String> parsePersistentTypeNames(ClassLoader loader)
-        throws IOException {
+    protected Set<String> parsePersistentTypeNames(ClassLoader loader) throws IOException {
         ClassArgParser cparser = newClassArgParser();
         String[] clss;
         Set<String> names = new HashSet<>();
@@ -640,29 +669,28 @@ public abstract class AbstractCFMetaDataFactory
             for (File value : files) {
                 file = value;
                 if (file.isDirectory()) {
-                    if (log.isTraceEnabled())
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scanning-directory", file));
-                    scan(new FileMetaDataIterator(file, newMetaDataFilter()),
-                            cparser, names, true, file);
-                }
-                else if (file.getName().endsWith(".jar")) {
-                    if (log.isTraceEnabled())
+                    }
+                    scan(new FileMetaDataIterator(file, newMetaDataFilter()), cparser, names, true, file);
+                } else if (file.getName().endsWith(".jar")) {
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scanning-jar", file));
+                    }
                     ZipFile zFile = new ZipFile(file);
-                    scan(new ZipFileMetaDataIterator(zFile,
-                            newMetaDataFilter()), cparser, names, true, file);
-                }
-                else {
-                    if (log.isTraceEnabled())
+                    scan(new ZipFileMetaDataIterator(zFile, newMetaDataFilter()), cparser, names, true, file);
+                } else {
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scanning-file", file));
-                    clss = cparser.parseTypeNames(new FileMetaDataIterator
-                            (file));
+                    }
+                    clss = cparser.parseTypeNames(new FileMetaDataIterator(file));
                     List<String> newNames = Arrays.asList(clss);
-                    if (log.isTraceEnabled())
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scan-found-names", newNames, file));
+                    }
                     names.addAll(newNames);
                     File f = file.getAbsoluteFile();
-                	mapPersistentTypeNames(f.toURI().toURL(), clss);
+                    mapPersistentTypeNames(f.toURI().toURL(), clss);
                 }
             }
         }
@@ -672,14 +700,14 @@ public abstract class AbstractCFMetaDataFactory
                 url = value;
                 if ("file".equals(url.getProtocol())) {
                     File file = new File(url.getFile()).getAbsoluteFile();
-                    
+
                     if (files != null && files.contains(file)) {
                         continue;
                     } else if (file.isDirectory()) {
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-directory", file));
-                        scan(new FileMetaDataIterator(file, newMetaDataFilter()),
-                                cparser, names, true, file);
+                        }
+                        scan(new FileMetaDataIterator(file, newMetaDataFilter()), cparser, names, true, file);
                         continue;
                     }
                 }
@@ -690,21 +718,21 @@ public abstract class AbstractCFMetaDataFactory
 
                     final URL finalUrl = url;
                     if (url.toString().endsWith(".jar")) {
-                    	ZipInputStream zis = null;
-                    	try {
-                    		Class vfs = Class.forName("org.jboss.vfs.VFS");
-                    		Method getChild = vfs.getDeclaredMethod("getChild", URL.class);
-                    		Object jarFile = getChild.invoke(null, finalUrl);
-                    		
-                    		Class virtualFileClass = Class.forName("org.jboss.vfs.VirtualFile");
-                    		Method openStream = virtualFileClass.getDeclaredMethod("openStream");
-                    		zis = (ZipInputStream) openStream.invoke(jarFile);
-                    	} catch (Exception e) {
-                    		log.error(_loc.get("while-scanning-vfs-url", finalUrl), e);
-                    		zis = null;
-                    	}
+                        ZipInputStream zis = null;
+                        try {
+                            Class vfs = Class.forName("org.jboss.vfs.VFS");
+                            Method getChild = vfs.getDeclaredMethod("getChild", URL.class);
+                            Object jarFile = getChild.invoke(null, finalUrl);
 
-                    	if (zis != null) {
+                            Class virtualFileClass = Class.forName("org.jboss.vfs.VirtualFile");
+                            Method openStream = virtualFileClass.getDeclaredMethod("openStream");
+                            zis = (ZipInputStream) openStream.invoke(jarFile);
+                        } catch (Exception e) {
+                            log.error(_loc.get("while-scanning-vfs-url", finalUrl), e);
+                            zis = null;
+                        }
+
+                        if (zis != null) {
                             scan(new ZipStreamMetaDataIterator(zis, newMetaDataFilter()), cparser, names, true, url);
                         }
                     } else {
@@ -719,7 +747,7 @@ public abstract class AbstractCFMetaDataFactory
                             log.error(_loc.get("while-scanning-vfs-url", finalUrl), e);
                             file = null;
                         }
-                        
+
                         if (file != null) {
                             scan(new FileMetaDataIterator(file, newMetaDataFilter()), cparser, names, true, file);
                         }
@@ -728,27 +756,28 @@ public abstract class AbstractCFMetaDataFactory
                 }
                 if ("jar".equals(url.getProtocol())) {
                     if (url.getPath().endsWith("!/")) {
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-jar-url", url));
-                        scan(new ZipFileMetaDataIterator(url,
-                                newMetaDataFilter()), cparser, names, true, url);
-                    }
-                    else {
-                        if (log.isTraceEnabled())
+                        }
+                        scan(new ZipFileMetaDataIterator(url, newMetaDataFilter()), cparser, names, true, url);
+                    } else {
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-jar-url", url));
-                        scan(new JarFileURLMetaDataIterator(url,
-                                newMetaDataFilter()), cparser, names, true, url);
+                        }
+                        scan(new JarFileURLMetaDataIterator(url, newMetaDataFilter()), cparser, names, true, url);
                     }
-                }
-                else if (url.getPath().endsWith(".jar")) {
-                    if (log.isTraceEnabled())
+                } else if (url.getPath().endsWith(".jar")) {
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scanning-jar-at-url", url));
+                    }
                     InputStream is = (InputStream) url.openStream();
-                    scan(new ZipStreamMetaDataIterator(
-                            new ZipInputStream(is),
-                            newMetaDataFilter()), cparser, names, true, url);
-                }
-                else {
+                    scan(
+                            new ZipStreamMetaDataIterator(new ZipInputStream(is), newMetaDataFilter()),
+                            cparser,
+                            names,
+                            true,
+                            url);
+                } else {
                     // Open an InputStream from the URL and sniff for a zip header.  If it is, then this is
                     // a URL with a jar-formated InputStream, as per the JPA specification.  Otherwise, fall back
                     // to URLMetaDataIterator.
@@ -756,25 +785,31 @@ public abstract class AbstractCFMetaDataFactory
 
                     // Check for zip header magic 0x50 0x4b 0x03 0x04
                     is.mark(0);
-                    boolean zipHeaderMatch = is.read() == 0x50 && is.read() == 0x4b && is.read() == 0x03 &&
-                            is.read() == 0x04;
+                    boolean zipHeaderMatch =
+                            is.read() == 0x50 && is.read() == 0x4b && is.read() == 0x03 && is.read() == 0x04;
                     is.reset();
 
                     if (zipHeaderMatch) {
                         // The URL provides a Jar-formatted InputStream, consume it with ZipStreamMetaDataIterator
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-jar-at-url", url));
-                        scan(new ZipStreamMetaDataIterator(new ZipInputStream(is), newMetaDataFilter()),
-                                cparser, names, true, url);
-                    }
-                    else {
+                        }
+                        scan(
+                                new ZipStreamMetaDataIterator(new ZipInputStream(is), newMetaDataFilter()),
+                                cparser,
+                                names,
+                                true,
+                                url);
+                    } else {
                         // Fall back to URLMetaDataIterator
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-url", url));
+                        }
                         clss = cparser.parseTypeNames(new URLMetaDataIterator(url));
                         List<String> newNames = Arrays.asList(clss);
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scan-found-names", newNames, url));
+                        }
                         names.addAll(newNames);
                         mapPersistentTypeNames(url, clss);
                     }
@@ -787,32 +822,36 @@ public abstract class AbstractCFMetaDataFactory
             for (String s : rsrcs) {
                 rsrc = s;
                 if (rsrc.endsWith(".jar")) {
-                	url = loader.getResource(rsrc);
+                    url = loader.getResource(rsrc);
                     if (url != null) {
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("scanning-jar-stream-url", url));
+                        }
                         InputStream is = (InputStream) url.openStream();
-                        scan(new ZipStreamMetaDataIterator
-                                        (new ZipInputStream(is),
-                                                newMetaDataFilter()), cparser, names, true,
+                        scan(
+                                new ZipStreamMetaDataIterator(new ZipInputStream(is), newMetaDataFilter()),
+                                cparser,
+                                names,
+                                true,
                                 url);
                     }
-                }
-                else {
-                    if (log.isTraceEnabled())
+                } else {
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("scanning-resource", rsrc));
+                    }
                     mitr = new ResourceMetaDataIterator(rsrc, loader);
                     OpenJPAConfiguration conf = repos.getConfiguration();
                     Map peMap = null;
-                    if (conf instanceof OpenJPAConfigurationImpl)
+                    if (conf instanceof OpenJPAConfigurationImpl) {
                         peMap = ((OpenJPAConfigurationImpl) conf).getPersistenceEnvironment();
+                    }
                     URL puUrl = peMap == null ? null : (URL) peMap.get(PERSISTENCE_UNIT_ROOT_URL);
-                    List<String> mappingFileNames =
-                            peMap == null ? null : (List<String>) peMap.get(MAPPING_FILE_NAMES);
+                    List<String> mappingFileNames = peMap == null ? null : (List<String>) peMap.get(MAPPING_FILE_NAMES);
                     List<URL> jars = peMap == null ? null : (List<URL>) peMap.get(JAR_FILE_URLS);
                     String puUrlString = puUrl == null ? null : puUrl.toString();
-                    if (log.isTraceEnabled())
+                    if (log.isTraceEnabled()) {
                         log.trace(_loc.get("pu-root-url", puUrlString));
+                    }
 
                     URL puORMUrl = null;
                     try {
@@ -828,36 +867,39 @@ public abstract class AbstractCFMetaDataFactory
                     while (mitr.hasNext()) {
                         url = (URL) mitr.next();
                         String urlString = url.toString();
-                        if (log.isTraceEnabled())
+                        if (log.isTraceEnabled()) {
                             log.trace(_loc.get("resource-url", urlString));
+                        }
                         if (peMap != null) {
-                            //OPENJPA-2102: decode the URL to remove such things a spaces (' ') encoded as '%20'
+                            // OPENJPA-2102: decode the URL to remove such things a spaces (' ') encoded as '%20'
                             if (puUrlString != null && decode(urlString).indexOf(decode(puUrlString)) != -1) {
                                 urls.add(url);
-                            }
-                            else if (puORMUrl != null && puORMUrl.equals(url)) {
+                            } else if (puORMUrl != null && puORMUrl.equals(url)) {
                                 // Check URL equality to support encapsulating URL protocols
                                 urls.add(url);
                             }
                             if (mappingFileNames != null && mappingFileNames.size() != 0) {
                                 for (String mappingFileName : mappingFileNames) {
-                                    if (log.isTraceEnabled())
+                                    if (log.isTraceEnabled()) {
                                         log.trace(_loc.get("mapping-file-name", mappingFileName));
-                                    if (urlString.indexOf(mappingFileName) != -1)
+                                    }
+                                    if (urlString.indexOf(mappingFileName) != -1) {
                                         urls.add(url);
+                                    }
                                 }
                             }
 
                             if (jars != null && jars.size() != 0) {
                                 for (URL jarUrl : jars) {
-                                    if (log.isTraceEnabled())
+                                    if (log.isTraceEnabled()) {
                                         log.trace(_loc.get("jar-file-url", jarUrl));
-                                    if (urlString.indexOf(jarUrl.toString()) != -1)
+                                    }
+                                    if (urlString.indexOf(jarUrl.toString()) != -1) {
                                         urls.add(url);
+                                    }
                                 }
                             }
-                        }
-                        else {
+                        } else {
                             urls.add(url);
                         }
                     }
@@ -865,12 +907,11 @@ public abstract class AbstractCFMetaDataFactory
 
                     for (Object obj : urls) {
                         url = (URL) obj;
-                        clss = cparser.parseTypeNames(new URLMetaDataIterator
-                                (url));
+                        clss = cparser.parseTypeNames(new URLMetaDataIterator(url));
                         List<String> newNames = Arrays.asList(clss);
-                        if (log.isTraceEnabled())
-                            log.trace(_loc.get("scan-found-names", newNames,
-                                    rsrc));
+                        if (log.isTraceEnabled()) {
+                            log.trace(_loc.get("scan-found-names", newNames, rsrc));
+                        }
                         names.addAll(newNames);
                         mapPersistentTypeNames(url, clss);
                     }
@@ -879,14 +920,15 @@ public abstract class AbstractCFMetaDataFactory
         }
         if (cpath != null) {
             String[] dirs = (String[]) cpath.toArray(new String[cpath.size()]);
-            scan(new ClasspathMetaDataIterator(dirs, newMetaDataFilter()),
-                cparser, names, true, dirs);
+            scan(new ClasspathMetaDataIterator(dirs, newMetaDataFilter()), cparser, names, true, dirs);
         }
-        if (types != null)
+        if (types != null) {
             names.addAll(types);
+        }
 
-        if (log.isTraceEnabled())
+        if (log.isTraceEnabled()) {
             log.trace(_loc.get("parse-found-names", names));
+        }
 
         return names;
     }
@@ -894,9 +936,8 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Scan for persistent type names using the given metadata iterator.
      */
-    private void scan(MetaDataIterator mitr, ClassArgParser cparser, Set names,
-        boolean mapNames, Object debugContext)
-        throws IOException {
+    private void scan(MetaDataIterator mitr, ClassArgParser cparser, Set names, boolean mapNames, Object debugContext)
+            throws IOException {
         Map map;
         try {
             map = cparser.mapTypeNames(mitr);
@@ -907,12 +948,13 @@ public abstract class AbstractCFMetaDataFactory
         Map.Entry entry;
         for (Object o : map.entrySet()) {
             entry = (Map.Entry) o;
-            if (mapNames)
-                mapPersistentTypeNames(entry.getKey(), (String[])
-                        entry.getValue());
+            if (mapNames) {
+                mapPersistentTypeNames(entry.getKey(), (String[]) entry.getValue());
+            }
             List newNames = Arrays.asList((String[]) entry.getValue());
-            if (log.isTraceEnabled())
+            if (log.isTraceEnabled()) {
                 log.trace(_loc.get("scan-found-names", newNames, debugContext));
+            }
             names.addAll(newNames);
         }
     }
@@ -925,56 +967,56 @@ public abstract class AbstractCFMetaDataFactory
      * @return String decoded - the decoded string.
      */
     public static String decode(String s) {
-       if (s == null) {
-          return null;
-       }
+        if (s == null) {
+            return null;
+        }
 
-       int i = s.indexOf('%');
-       if (i == -1) {
-          return s;
-       }
+        int i = s.indexOf('%');
+        if (i == -1) {
+            return s;
+        }
 
-       StringBuilder builder = new StringBuilder();
-       int begin = 0;
+        StringBuilder builder = new StringBuilder();
+        int begin = 0;
 
-       do {
-          builder.append(s, begin, i);
-          begin = i + 3;
+        do {
+            builder.append(s, begin, i);
+            begin = i + 3;
 
-          char ch = (char) Integer.parseInt(s.substring(i + 1, begin), 16);
+            char ch = (char) Integer.parseInt(s.substring(i + 1, begin), 16);
 
-          if ((ch & 0x80) != 0) {
-             // Decode "modified UTF-8".
+            if ((ch & 0x80) != 0) {
+                // Decode "modified UTF-8".
 
-             if (s.charAt(begin++) != '%') {
-                throw new IllegalArgumentException();
-             }
-
-             char ch2 = (char) Integer.parseInt(s.substring(begin, begin + 2), 16);
-             begin += 2;
-
-             if ((ch & 0xe0) == 0xc0) {
-                ch = (char) (((ch & 0x1f) << 6) | (ch2 & 0x3f));
-             } else if ((ch & 0xf0) == 0xe0) {
                 if (s.charAt(begin++) != '%') {
-                   throw new IllegalArgumentException();
+                    throw new IllegalArgumentException();
                 }
 
-                char ch3 = (char) Integer.parseInt(s.substring(begin, begin + 2), 16);
+                char ch2 = (char) Integer.parseInt(s.substring(begin, begin + 2), 16);
                 begin += 2;
 
-                ch = (char) (((ch & 0x0f) << 12) | ((ch2 & 0x3f) << 6) | (ch3 & 0x3f));
-             } else {
-                throw new IllegalArgumentException();
-             }
-          }
+                if ((ch & 0xe0) == 0xc0) {
+                    ch = (char) (((ch & 0x1f) << 6) | (ch2 & 0x3f));
+                } else if ((ch & 0xf0) == 0xe0) {
+                    if (s.charAt(begin++) != '%') {
+                        throw new IllegalArgumentException();
+                    }
 
-          builder.append(ch);
-       } while ((i = s.indexOf('%', begin)) != -1);
+                    char ch3 = (char) Integer.parseInt(s.substring(begin, begin + 2), 16);
+                    begin += 2;
 
-       builder.append(s, begin, s.length());
+                    ch = (char) (((ch & 0x0f) << 12) | ((ch2 & 0x3f) << 6) | (ch3 & 0x3f));
+                } else {
+                    throw new IllegalArgumentException();
+                }
+            }
 
-       return builder.toString();
+            builder.append(ch);
+        } while ((i = s.indexOf('%', begin)) != -1);
+
+        builder.append(s, begin, s.length());
+
+        return builder.toString();
     }
 
     /**
@@ -982,8 +1024,7 @@ public abstract class AbstractCFMetaDataFactory
      * types contained within them. The method will be called when
      * {@link #getPersistentTypeNames} is invoked.
      */
-    protected void mapPersistentTypeNames(Object rsrc, String[] names) {
-    }
+    protected void mapPersistentTypeNames(Object rsrc, String[] names) {}
 
     /**
      * Return a metadata filter that identifies metadata resources when
@@ -1000,8 +1041,7 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Internal parser interface.
      */
-    public interface Parser
-        extends MetaDataParser {
+    public interface Parser extends MetaDataParser {
 
         /**
          * Returns the repository for this parser. If none has been set,
@@ -1018,8 +1058,7 @@ public abstract class AbstractCFMetaDataFactory
     /**
      * Internal serializer interface.
      */
-    public interface Serializer
-        extends MetaDataSerializer {
+    public interface Serializer extends MetaDataSerializer {
 
         /**
          * The serialization mode according to the expected document type. The
@@ -1051,6 +1090,6 @@ public abstract class AbstractCFMetaDataFactory
          * Add all components in the given repository to the set to be
          * serialized.
          */
-        void addAll (MetaDataRepository repos);
+        void addAll(MetaDataRepository repos);
     }
 }

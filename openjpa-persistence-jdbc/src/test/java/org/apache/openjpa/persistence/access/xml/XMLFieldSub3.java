@@ -35,13 +35,14 @@ public class XMLFieldSub3 extends XMLSuperPropertyEntity {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof XMLFieldSub3) {
-            XMLFieldSub3 ps = (XMLFieldSub3)obj;
-            String crtDateString = ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
-            if (!crtDate.toString().equals(crtDateString))
+            XMLFieldSub3 ps = (XMLFieldSub3) obj;
+            String crtDateString =
+                    ps.getCreateDate() != null ? ps.getCreateDate().toString() : null;
+            if (!crtDate.toString().equals(crtDateString)) {
                 return false;
+            }
             return super.equals(obj);
         }
         return false;
     }
-
 }

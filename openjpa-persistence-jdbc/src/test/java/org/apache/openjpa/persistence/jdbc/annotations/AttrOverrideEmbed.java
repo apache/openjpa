@@ -32,8 +32,7 @@ public class AttrOverrideEmbed implements java.io.Serializable {
     private String city;
     private int zipCode;
 
-    public AttrOverrideEmbed() {
-    }
+    public AttrOverrideEmbed() {}
 
     public AttrOverrideEmbed(String street, String city, int zipCode) {
         this.street = street;

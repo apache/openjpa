@@ -54,8 +54,9 @@ public abstract class SingleEMFTestCase extends PersistenceTestCase {
      */
     @AfterEach
     public void tearDown() throws Exception {
-        if (emf == null)
+        if (emf == null) {
             return;
+        }
 
         try {
             clear(emf);
@@ -66,7 +67,7 @@ public abstract class SingleEMFTestCase extends PersistenceTestCase {
 
     protected ClassMapping getMapping(String name) {
         return (ClassMapping) emf.getConfiguration()
-                .getMetaDataRepositoryInstance().getMetaData(name,
-                        getClass().getClassLoader(), true);
+                .getMetaDataRepositoryInstance()
+                .getMetaData(name, getClass().getClassLoader(), true);
     }
 }

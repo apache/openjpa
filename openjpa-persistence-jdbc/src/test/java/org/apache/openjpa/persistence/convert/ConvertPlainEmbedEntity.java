@@ -48,11 +48,9 @@ public class ConvertPlainEmbedEntity implements java.io.Serializable {
     @Embedded
     protected ConvertSelfAddress selfAddress;
 
-    public ConvertPlainEmbedEntity() {
-    }
+    public ConvertPlainEmbedEntity() {}
 
-    public ConvertPlainEmbedEntity(String id, String name,
-            ConvertAddress addr) {
+    public ConvertPlainEmbedEntity(String id, String name, ConvertAddress addr) {
         this.id = id;
         this.name = name;
         this.address = addr;
@@ -88,8 +86,6 @@ public class ConvertPlainEmbedEntity implements java.io.Serializable {
 
     @Override
     public String toString() {
-        return "ConvertPlainEmbedEntity[id=" + id
-            + ", name=" + name
-            + ", address=" + address + "]";
+        return "ConvertPlainEmbedEntity[id=" + id + ", name=" + name + ", address=" + address + "]";
     }
 }

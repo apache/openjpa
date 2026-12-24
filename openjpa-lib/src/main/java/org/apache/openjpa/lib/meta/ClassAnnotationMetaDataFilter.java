@@ -30,7 +30,6 @@ import org.apache.xbean.asm9.ClassVisitor;
 import org.apache.xbean.asm9.Opcodes;
 import org.apache.xbean.asm9.Type;
 
-
 /**
  * Filter that looks for classes with one of a set of annotations.
  * See JDK 1.5 JVM spec for details on annotation bytecode:<br />
@@ -49,7 +48,7 @@ public class ClassAnnotationMetaDataFilter implements MetaDataFilter {
      * Constructor; supply annotation to match against.
      */
     public ClassAnnotationMetaDataFilter(Class<?> anno) {
-        this(new Class[]{ anno });
+        this(new Class[] {anno});
     }
 
     /**
@@ -74,8 +73,6 @@ public class ClassAnnotationMetaDataFilter implements MetaDataFilter {
 
         return classVisitor.matches;
     }
-
-
 
     public Log getLog() {
         return _log;

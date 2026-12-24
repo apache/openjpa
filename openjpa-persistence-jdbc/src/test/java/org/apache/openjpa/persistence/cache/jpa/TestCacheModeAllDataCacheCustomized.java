@@ -37,20 +37,22 @@ public class TestCacheModeAllDataCacheCustomized extends TestCacheModeAll {
     @Override
     public OpenJPAEntityManagerFactorySPI getEntityManagerFactory() {
         Map<String, Object> props = new HashMap<>();
-        props.put("openjpa.DataCache",
-            "org.apache.openjpa.persistence.cache.jpa.DataCacheTestExtension(CacheSize=5000, "
-                + "ExcludedTypes=org.apache.openjpa.persistence.cache.jpa.model.UncacheableEntity)");
+        props.put(
+                "openjpa.DataCache",
+                "org.apache.openjpa.persistence.cache.jpa.DataCacheTestExtension(CacheSize=5000, "
+                        + "ExcludedTypes=org.apache.openjpa.persistence.cache.jpa.model.UncacheableEntity)");
         props.put("openjpa.RemoteCommitProvider", "sjvm");
         if (emf == null) {
             emf = createEntityManagerFactory("cache-mode-all", props);
             assertNotNull(emf);
-            ConcurrentDataCache dataCache =
-                (ConcurrentDataCache) emf.getConfiguration().getDataCacheManagerInstance().getDataCache("default");
+            ConcurrentDataCache dataCache = (ConcurrentDataCache)
+                    emf.getConfiguration().getDataCacheManagerInstance().getDataCache("default");
             assertNotNull(dataCache);
             assertEquals(5000, dataCache.getCacheSize());
-            assertEquals("org.apache.openjpa.persistence.cache.jpa.DataCacheTestExtension(CacheSize=5000, "
-                + "ExcludedTypes=org.apache.openjpa.persistence.cache.jpa.model.UncacheableEntity)", emf
-                .getConfiguration().getDataCache());
+            assertEquals(
+                    "org.apache.openjpa.persistence.cache.jpa.DataCacheTestExtension(CacheSize=5000, "
+                            + "ExcludedTypes=org.apache.openjpa.persistence.cache.jpa.model.UncacheableEntity)",
+                    emf.getConfiguration().getDataCache());
             cache = emf.getCache();
             assertNotNull(cache);
         }

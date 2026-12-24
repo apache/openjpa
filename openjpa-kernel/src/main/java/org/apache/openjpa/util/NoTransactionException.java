@@ -27,10 +27,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @since 0.4.0
  * @author Abe White
  */
-public class NoTransactionException
-    extends InvalidStateException {
+public class NoTransactionException extends InvalidStateException {
 
-    
     private static final long serialVersionUID = 1L;
 
     public NoTransactionException(Message msg) {

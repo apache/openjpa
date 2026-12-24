@@ -40,7 +40,9 @@ public class Employee implements Serializable {
 
     @Id
     private int empno;
+
     private String name;
+
     @Version
     private int version;
 
@@ -92,7 +94,6 @@ public class Employee implements Serializable {
 
     @Override
     public String toString() {
-        return "[Employee:id=" + empno + ", version=" + version + ", name="
-                + name + ']';
+        return "[Employee:id=" + empno + ", version=" + version + ", name=" + name + ']';
     }
 }

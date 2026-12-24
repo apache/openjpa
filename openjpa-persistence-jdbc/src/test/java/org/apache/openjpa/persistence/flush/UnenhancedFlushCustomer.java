@@ -40,11 +40,9 @@ public class UnenhancedFlushCustomer {
     private String id;
     private String name;
     private UnenhancedFlushSpouse spouse;
-    private Collection<UnenhancedFlushOrder> orders =
-        new ArrayList<>();
+    private Collection<UnenhancedFlushOrder> orders = new ArrayList<>();
 
-    public UnenhancedFlushCustomer() {
-    }
+    public UnenhancedFlushCustomer() {}
 
     public UnenhancedFlushCustomer(String id, String name) {
         this.id = id;

@@ -37,29 +37,29 @@ import org.apache.openjpa.persistence.jdbc.VersionStrategy;
  *
  */
 @Entity
-@Table(name="MCV")
+@Table(name = "MCV")
 @VersionStrategy("version-numbers")
 @VersionColumns({
-	@VersionColumn(name="v1"),
-	@VersionColumn(name="v2"),
-    @VersionColumn(name="v3", columnDefinition="FLOAT", scale=3, precision=10)
+    @VersionColumn(name = "v1"),
+    @VersionColumn(name = "v2"),
+    @VersionColumn(name = "v3", columnDefinition = "FLOAT", scale = 3, precision = 10)
 })
 public class MultiColumnVersionPC {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 }

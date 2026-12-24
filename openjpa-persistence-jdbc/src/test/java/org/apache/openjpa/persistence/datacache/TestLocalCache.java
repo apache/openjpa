@@ -23,9 +23,8 @@ import org.apache.openjpa.persistence.test.AllowFailure;
 /**
  * Test the local cache. Tests only a single PMF.
  */
-@AllowFailure(message="surefire excluded")
-public class TestLocalCache
-    extends CacheTest {
+@AllowFailure(message = "surefire excluded")
+public class TestLocalCache extends CacheTest {
 
     public TestLocalCache() {
         super();
@@ -33,7 +32,7 @@ public class TestLocalCache
 
     @Override
     protected String[] getConfs() {
-        return new String[]{
+        return new String[] {
             "openjpa.DataCache", "true",
             "openjpa.QueryCache", "true",
             "openjpa.RemoteCommitProvider", "sjvm",
@@ -43,7 +42,7 @@ public class TestLocalCache
 
     @Override
     protected String[] getConfs2() {
-        return new String[]{
+        return new String[] {
             "openjpa.DataCache", "true",
             "openjpa.QueryCache", "true",
             "openjpa.RemoteCommitProvider", "sjvm",

@@ -21,5 +21,4 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "BULK_MAP_SUB")
-public class BulkDeleteMapSub extends BulkDeleteMapBase {
-}
+public class BulkDeleteMapSub extends BulkDeleteMapBase {}

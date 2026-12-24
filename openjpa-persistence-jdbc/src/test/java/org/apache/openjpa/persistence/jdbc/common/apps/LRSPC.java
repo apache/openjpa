@@ -33,8 +33,7 @@ import jakarta.persistence.Entity;
  * @author Abe White
  */
 @Entity
-public class LRSPC
-    implements LRSPCIntf {
+public class LRSPC implements LRSPCIntf {
 
     private String stringField;
     private Set stringSet = new HashSet();
@@ -44,8 +43,7 @@ public class LRSPC
     private Map stringMap = new HashMap();
     private Map relMap = new HashMap();
 
-    private LRSPC() {
-    }
+    private LRSPC() {}
 
     public LRSPC(String str) {
         stringField = str;

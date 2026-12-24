@@ -28,15 +28,14 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="S277Comp")
+@Table(name = "S277Comp")
 public class Company {
     @Id
     int id;
 
-    @OneToMany(mappedBy="co")
-    @MapKey(name="div")
-    Map<Division, VicePresident> orgs =
-        new HashMap<>();
+    @OneToMany(mappedBy = "co")
+    @MapKey(name = "div")
+    Map<Division, VicePresident> orgs = new HashMap<>();
 
     public int getId() {
         return id;
@@ -62,4 +61,3 @@ public class Company {
         return orgs.get(d);
     }
 }
-

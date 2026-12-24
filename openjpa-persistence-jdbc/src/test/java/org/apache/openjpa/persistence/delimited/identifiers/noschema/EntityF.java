@@ -37,26 +37,33 @@ import jakarta.persistence.TableGenerator;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="\"nsprimary entityF\"",
-    uniqueConstraints=
-        @UniqueConstraint(columnNames={"\"nsf name\"", "nsf_nonDelimName"}))
-@SecondaryTable(name="\"nssecondary entityF\"",
-    uniqueConstraints=
-        @UniqueConstraint(name="\"nssec unq\"",
-            columnNames={"\"nssecondary name\""}))
+@Table(
+        name = "\"nsprimary entityF\"",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"\"nsf name\"", "nsf_nonDelimName"}))
+@SecondaryTable(
+        name = "\"nssecondary entityF\"",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "\"nssec unq\"",
+                        columnNames = {"\"nssecondary name\""}))
 public class EntityF {
-    @TableGenerator(name = "f_id_gen", table = "\"nsf id gen\"",
-        pkColumnName = "\"nsgen pk\"", valueColumnName = "\"nsgen value\"")
+    @TableGenerator(
+            name = "f_id_gen",
+            table = "\"nsf id gen\"",
+            pkColumnName = "\"nsgen pk\"",
+            valueColumnName = "\"nsgen value\"")
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "f_id_gen")
     @Id
     private int id;
     // Note: Delimited columnDefinition is not supported on some DBs
     // TODO: copy into a separate entity and conditionally run a different test
-    @Column(name="\"nsf name\"", columnDefinition="varchar(15)")
+    @Column(name = "\"nsf name\"", columnDefinition = "varchar(15)")
     private String name;
-    @Column(name="nsf_nonDelimName")
+
+    @Column(name = "nsf_nonDelimName")
     private String nonDelimName;
-    @Column(name="\"nssecondary name\"", table="\"nssecondary entityF\"")
+
+    @Column(name = "\"nssecondary name\"", table = "\"nssecondary entityF\"")
     private String secName;
 
     @ElementCollection
@@ -65,7 +72,7 @@ public class EntityF {
     private Set<String> nscs = new HashSet<>();
 
     @ElementCollection
-    @CollectionTable(name="\"nsc DelSet\"")
+    @CollectionTable(name = "\"nsc DelSet\"")
     private Set<String> nscds = new HashSet<>();
 
     @ElementCollection
@@ -77,9 +84,8 @@ public class EntityF {
     // Note: Delimited column definition is not supported on some DBs, so
     // it is not delimited here
     // TODO: create a separate entity and conditionally run the test on a supported DB
-    @MapKeyColumn(name="\"nsmap Key\"", columnDefinition="varchar(20)", table="\"nsd c map\"")
-    private Map<String, String> delimCollectionMap =
-        new HashMap<>();
+    @MapKeyColumn(name = "\"nsmap Key\"", columnDefinition = "varchar(20)", table = "\"nsd c map\"")
+    private Map<String, String> delimCollectionMap = new HashMap<>();
 
     public EntityF(String name) {
         this.name = name;

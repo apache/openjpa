@@ -34,9 +34,12 @@ import jakarta.persistence.TableGenerator;
 public class EntityWithBadGeneratorIndex {
     @Id
     @GeneratedValue(strategy = GenerationType.TABLE, generator = "IdxBadGen")
-    @TableGenerator(name = "IdxBadGen", table = "IDX_BAD_GEN",
-        pkColumnName = "GEN_NAME", valueColumnName = "GEN_VAL",
-        indexes = @Index(name = "IDX_BAD_GEN_COL", columnList = "NO_SUCH_COL"))
+    @TableGenerator(
+            name = "IdxBadGen",
+            table = "IDX_BAD_GEN",
+            pkColumnName = "GEN_NAME",
+            valueColumnName = "GEN_VAL",
+            indexes = @Index(name = "IDX_BAD_GEN_COL", columnList = "NO_SUCH_COL"))
     private long id;
 
     public long getId() {

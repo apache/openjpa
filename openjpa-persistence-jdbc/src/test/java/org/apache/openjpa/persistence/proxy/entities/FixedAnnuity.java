@@ -28,22 +28,22 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue(value = "FIXED")
 public class FixedAnnuity extends Annuity implements IFixedAnnuity {
 
-	private static final long serialVersionUID = 1527245835840605452L;
+    private static final long serialVersionUID = 1527245835840605452L;
 
-	private Double rate;
+    private Double rate;
 
-	@Override
-    @Column(name="FIXED_RATE")
-	public Double getRate() {
-		return rate;
-	}
+    @Override
+    @Column(name = "FIXED_RATE")
+    public Double getRate() {
+        return rate;
+    }
 
-	@Override
+    @Override
     public void setRate(Double rate) {
-		this.rate = rate;
-		if (this.rate != null) {
-			DecimalFormat df = new DecimalFormat("#.##");
-			this.rate= Double.valueOf(df.format(rate));
-		}
-	}
+        this.rate = rate;
+        if (this.rate != null) {
+            DecimalFormat df = new DecimalFormat("#.##");
+            this.rate = Double.valueOf(df.format(rate));
+        }
+    }
 }

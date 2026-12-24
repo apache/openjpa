@@ -52,11 +52,12 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyEnumeratedWithSharedTable() {
-        setUp(DROP_TABLES,
-            MkeDepartment.class,
-            MkeDepartmentOrdinal.class,
-            MkeEmployee.class,
-            MkeEmployeeOrdinal.class);
+        setUp(
+                DROP_TABLES,
+                MkeDepartment.class,
+                MkeDepartmentOrdinal.class,
+                MkeEmployee.class,
+                MkeEmployeeOrdinal.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -106,12 +107,9 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         MkeDepartment found = em.find(MkeDepartment.class, 1);
         assertNotNull(found, "Department should be found");
         assertNotNull(found.getLastNameEmployees(), "Map should not be null");
-        assertEquals(3, found.getLastNameEmployees().size(),
-            "Map should have 3 entries");
-        assertNotNull(found.getLastNameEmployees().get(MapKeyEnum.ONE),
-            "Key ONE should exist");
-        assertEquals("Smith", found.getLastNameEmployees()
-            .get(MapKeyEnum.ONE).getLastName());
+        assertEquals(3, found.getLastNameEmployees().size(), "Map should have 3 entries");
+        assertNotNull(found.getLastNameEmployees().get(MapKeyEnum.ONE), "Key ONE should exist");
+        assertEquals("Smith", found.getLastNameEmployees().get(MapKeyEnum.ONE).getLastName());
 
         em.close();
     }
@@ -123,9 +121,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyTemporalOneToMany() {
-        setUp(DROP_TABLES,
-            MktDepartment.class,
-            MktEmployee.class);
+        setUp(DROP_TABLES, MktDepartment.class, MktEmployee.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -156,8 +152,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         MktDepartment found = em.find(MktDepartment.class, 1);
         assertNotNull(found, "Department should be found");
         assertNotNull(found.getLastNameEmployees(), "Map should not be null");
-        assertEquals(2, found.getLastNameEmployees().size(),
-            "Map should have 2 entries");
+        assertEquals(2, found.getLastNameEmployees().size(), "Map should have 2 entries");
 
         em.close();
     }
@@ -168,19 +163,15 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyEnumeratedElementCollection() {
-        setUp(DROP_TABLES,
-            MapKeyEnumEntity.class,
-            MapValueEmbeddable.class);
+        setUp(DROP_TABLES, MapKeyEnumEntity.class, MapValueEmbeddable.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
 
         MapKeyEnumEntity dept = new MapKeyEnumEntity(1, "Engineering");
         Map<MapKeyEnum, MapValueEmbeddable> employees = new HashMap<>();
-        employees.put(MapKeyEnum.ONE,
-            new MapValueEmbeddable(100, "Alice"));
-        employees.put(MapKeyEnum.TWO,
-            new MapValueEmbeddable(200, "Bob"));
+        employees.put(MapKeyEnum.ONE, new MapValueEmbeddable(100, "Alice"));
+        employees.put(MapKeyEnum.TWO, new MapValueEmbeddable(200, "Bob"));
         dept.setLastNameEmployees(employees);
         em.persist(dept);
 
@@ -192,8 +183,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         assertNotNull(found.getLastNameEmployees());
         assertEquals(2, found.getLastNameEmployees().size());
 
-        MapValueEmbeddable alice = found.getLastNameEmployees().get(
-            MapKeyEnum.ONE);
+        MapValueEmbeddable alice = found.getLastNameEmployees().get(MapKeyEnum.ONE);
         assertNotNull(alice);
         assertEquals(100, alice.employeeId);
         assertEquals("Alice", alice.employeeName);
@@ -207,9 +197,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyTemporalElementCollection() {
-        setUp(DROP_TABLES,
-            MapKeyTemporalEntity.class,
-            MapValueEmbeddable.class);
+        setUp(DROP_TABLES, MapKeyTemporalEntity.class, MapValueEmbeddable.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -218,10 +206,8 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         Map<Date, MapValueEmbeddable> employees = new HashMap<>();
         Date date1 = new Date(1000000000000L);
         Date date2 = new Date(1100000000000L);
-        employees.put(date1,
-            new MapValueEmbeddable(300, "Charlie"));
-        employees.put(date2,
-            new MapValueEmbeddable(400, "Diana"));
+        employees.put(date1, new MapValueEmbeddable(300, "Charlie"));
+        employees.put(date2, new MapValueEmbeddable(400, "Diana"));
         dept.setLastNameEmployees(employees);
         em.persist(dept);
 
@@ -244,11 +230,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
      */
     @Test
     void mapKeyTemporalSharedTable() {
-        setUp(DROP_TABLES,
-            MktDeptShared.class,
-            MktDeptShared2.class,
-            MktEmpShared.class,
-            MktEmpShared2.class);
+        setUp(DROP_TABLES, MktDeptShared.class, MktDeptShared2.class, MktEmpShared.class, MktEmpShared2.class);
 
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
@@ -302,8 +284,7 @@ class TestMapKeyEnumeratedTemporal extends SingleEMFTestCase {
         MktDeptShared found1 = em.find(MktDeptShared.class, 1);
         assertNotNull(found1, "Department1 should be found");
         assertNotNull(found1.getLastNameEmployees(), "Map should not be null");
-        assertEquals(2, found1.getLastNameEmployees().size(),
-            "Map should have 2 entries");
+        assertEquals(2, found1.getLastNameEmployees().size(), "Map should have 2 entries");
 
         em.close();
     }

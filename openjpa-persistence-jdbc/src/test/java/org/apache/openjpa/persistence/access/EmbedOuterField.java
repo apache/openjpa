@@ -39,7 +39,7 @@ public class EmbedOuterField {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof EmbedOuterField) {
-            EmbedOuterField ps = (EmbedOuterField)obj;
+            EmbedOuterField ps = (EmbedOuterField) obj;
             return getOuterName().equals(ps.getOuterName());
         }
         return false;

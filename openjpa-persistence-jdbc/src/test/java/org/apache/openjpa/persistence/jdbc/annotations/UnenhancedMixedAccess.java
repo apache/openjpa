@@ -25,9 +25,11 @@ import jakarta.persistence.Transient;
 @Entity
 public class UnenhancedMixedAccess {
 
-    @Id private int id;
+    @Id
+    private int id;
 
-    @Transient public String getStringField() {
+    @Transient
+    public String getStringField() {
         throw new UnsupportedOperationException();
     }
 

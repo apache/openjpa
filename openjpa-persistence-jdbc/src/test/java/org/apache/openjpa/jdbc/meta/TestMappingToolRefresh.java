@@ -47,7 +47,8 @@ class TestMappingToolRefresh extends AbstractPersistenceTestCase {
      */
     @Test
     void schemaCreation() throws Exception {
-        Map<String, Object> emfProps = getPropertiesMap(EntityBoolChar.class,
+        Map<String, Object> emfProps = getPropertiesMap(
+                EntityBoolChar.class,
                 "openjpa.jdbc.SynchronizeMappings",
                 "buildSchema(ForeignKeys=true, SchemaAction='add,deleteTableContents')",
                 "openjpa.jdbc.DBDictionary",
@@ -94,8 +95,9 @@ class TestMappingToolRefresh extends AbstractPersistenceTestCase {
             jdbcConf.setMetaDataFactory(metaDataFactory);
 
             String[] entityClassFiles = new String[1];
-            URL entityClassUrl = this.getClass().getClassLoader().
-                    getResource(EntityBoolChar.class.getName().replace(".", "/") + ".class");
+            URL entityClassUrl = this.getClass()
+                    .getClassLoader()
+                    .getResource(EntityBoolChar.class.getName().replace(".", "/") + ".class");
             entityClassFiles[0] = entityClassUrl.getFile();
 
             MappingTool.Flags flags = new MappingTool.Flags();
@@ -105,14 +107,10 @@ class TestMappingToolRefresh extends AbstractPersistenceTestCase {
             flags.sqlWriter = new StringWriter();
             flags.schemaWriter = new StringWriter();
 
-            boolean ok = MappingTool.run(jdbcConf, entityClassFiles, flags, this.getClass().getClassLoader());
+            boolean ok = MappingTool.run(
+                    jdbcConf, entityClassFiles, flags, this.getClass().getClassLoader());
             assertTrue(ok);
             assertTrue(flags.sqlWriter.toString().isEmpty());
-
-
         }
-
     }
-
-
 }

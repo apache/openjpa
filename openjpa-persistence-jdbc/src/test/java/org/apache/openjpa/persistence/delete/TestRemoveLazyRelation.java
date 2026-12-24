@@ -41,11 +41,16 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(RemoveCustomer.class, RemoveProduct.class, RemoveOrder.class, RemoveOrderLine.class,
-            "openjpa.jdbc.MappingDefaults",
-            "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict",
-            "openjpa.jdbc.DBDictionary", "batchLimit=50",
-            CLEAR_TABLES);
+        setUp(
+                RemoveCustomer.class,
+                RemoveProduct.class,
+                RemoveOrder.class,
+                RemoveOrderLine.class,
+                "openjpa.jdbc.MappingDefaults",
+                "ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict",
+                "openjpa.jdbc.DBDictionary",
+                "batchLimit=50",
+                CLEAR_TABLES);
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
             RemoveCustomer customer = new RemoveCustomer(1, "customer");
@@ -70,8 +75,8 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
     void removeDoesNotLoadLazyToOneRelations() {
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
-            List<RemoveOrder> orders = em.createQuery(
-                "select o from RemoveOrder o", RemoveOrder.class).getResultList();
+            List<RemoveOrder> orders = em.createQuery("select o from RemoveOrder o", RemoveOrder.class)
+                    .getResultList();
             resetSQL();
             for (RemoveOrder order : orders) {
                 em.remove(order);
@@ -84,12 +89,16 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
             for (int o = 1; o <= ORDERS; o++) {
                 assertNull(em.find(RemoveOrder.class, (long) o), "order " + o + " not removed");
             }
-            assertEquals(0L, em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
-                "lines not removed");
-            assertEquals(1L, em.createQuery("select count(c) from RemoveCustomer c").getSingleResult(),
-                "customer removed");
-            assertEquals((long) LINES, em.createQuery("select count(p) from RemoveProduct p").getSingleResult(),
-                "products removed");
+            assertEquals(
+                    0L,
+                    em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
+                    "lines not removed");
+            assertEquals(
+                    1L, em.createQuery("select count(c) from RemoveCustomer c").getSingleResult(), "customer removed");
+            assertEquals(
+                    (long) LINES,
+                    em.createQuery("select count(p) from RemoveProduct p").getSingleResult(),
+                    "products removed");
         }
     }
 
@@ -104,7 +113,8 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
             em.getTransaction().begin();
             RemoveProduct product = em.find(RemoveProduct.class, 1L);
             List<RemoveOrderLine> lines = em.createQuery(
-                "select l from RemoveOrderLine l where l.product.id = 1", RemoveOrderLine.class).getResultList();
+                            "select l from RemoveOrderLine l where l.product.id = 1", RemoveOrderLine.class)
+                    .getResultList();
             assertEquals(ORDERS, lines.size(), "lines of product");
             resetSQL();
             em.remove(product);
@@ -127,9 +137,10 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
 
         try (EntityManager em = emf.createEntityManager()) {
             assertNull(em.find(RemoveProduct.class, 1L), "product not removed");
-            assertEquals((long) ORDERS * (LINES - 1),
-                em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
-                "lines of product not removed");
+            assertEquals(
+                    (long) ORDERS * (LINES - 1),
+                    em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
+                    "lines of product not removed");
         }
     }
 
@@ -144,7 +155,8 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
             em.getTransaction().begin();
             RemoveProduct product = em.find(RemoveProduct.class, 1L);
             List<RemoveOrderLine> lines = em.createQuery(
-                "select l from RemoveOrderLine l where l.product.id = 1", RemoveOrderLine.class).getResultList();
+                            "select l from RemoveOrderLine l where l.product.id = 1", RemoveOrderLine.class)
+                    .getResultList();
             assertEquals(ORDERS, lines.size(), "lines of product");
             resetSQL();
             em.remove(product);
@@ -172,9 +184,10 @@ class TestRemoveLazyRelation extends SQLListenerTestCase {
         try (EntityManager em = emf.createEntityManager()) {
             RemoveProduct product = em.find(RemoveProduct.class, 1L);
             assertEquals("again", product.getSku(), "new product not stored");
-            assertEquals((long) ORDERS * (LINES - 1),
-                em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
-                "lines of product not removed");
+            assertEquals(
+                    (long) ORDERS * (LINES - 1),
+                    em.createQuery("select count(l) from RemoveOrderLine l").getSingleResult(),
+                    "lines of product not removed");
         }
     }
 }

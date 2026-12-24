@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.enhance.identity;
+
 import java.io.Serializable;
 
 import jakarta.persistence.Entity;
@@ -31,13 +32,14 @@ import jakarta.persistence.ManyToOne;
 public class Dependent5 implements Serializable {
 
     private static final long serialVersionUID = 1L;
+
     @Id
     String name;
 
     @Id
     @JoinColumns({
-       @JoinColumn(name="FIRSTNAME", referencedColumnName="FIRSTNAME"),
-       @JoinColumn(name="LASTNAME", referencedColumnName="LASTNAME")
+        @JoinColumn(name = "FIRSTNAME", referencedColumnName = "FIRSTNAME"),
+        @JoinColumn(name = "LASTNAME", referencedColumnName = "LASTNAME")
     })
     @ManyToOne
     Employee5 emp;
@@ -47,7 +49,7 @@ public class Dependent5 implements Serializable {
         this.emp = emp;
     }
 
-    public Dependent5(DependentId5 dId, Employee5 emp){
+    public Dependent5(DependentId5 dId, Employee5 emp) {
         this.name = dId.getName();
         this.emp = emp;
     }

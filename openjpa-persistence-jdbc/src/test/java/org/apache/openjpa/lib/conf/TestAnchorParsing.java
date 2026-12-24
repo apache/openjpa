@@ -43,8 +43,7 @@ class TestAnchorParsing {
         String fqLoc = "META-INF/persistence.xml#test";
         Options opts = new Options();
         opts.setProperty("p", fqLoc);
-        List<String> locs =
-            Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
+        List<String> locs = Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
         assertNotNull(locs);
         assertEquals(1, locs.size());
         assertEquals(fqLoc, locs.get(0));
@@ -62,44 +61,34 @@ class TestAnchorParsing {
 
     private void allHelper(String resource) {
         Options opts = new Options();
-        if (resource != null)
+        if (resource != null) {
             opts.setProperty("p", resource);
-        List<String> locs =
-            Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
+        }
+        List<String> locs = Configurations.getFullyQualifiedAnchorsInPropertiesLocation(opts);
         assertNotNull(locs);
         // approximate so that if someone adds more units, this doesn't break
         assertTrue(locs.size() >= 4);
         assertTrue(locs.contains("META-INF/persistence.xml#test"));
-        assertTrue(locs.contains(
-            "META-INF/persistence.xml#second-persistence-unit"));
-        assertTrue(locs.contains(
-            "META-INF/persistence.xml#third-persistence-unit"));
+        assertTrue(locs.contains("META-INF/persistence.xml#second-persistence-unit"));
+        assertTrue(locs.contains("META-INF/persistence.xml#third-persistence-unit"));
         assertTrue(locs.contains("META-INF/persistence.xml#invalid"));
     }
 
     @Test
     void productDerivationsLoadResource() {
-        ProductDerivations.load(
-            "org/apache/openjpa/lib/conf/product-derivations-load.xml",
-            "foo", null);
+        ProductDerivations.load("org/apache/openjpa/lib/conf/product-derivations-load.xml", "foo", null);
 
-        ProductDerivations.load(
-            "org/apache/openjpa/lib/conf/product-derivations-load.xml",
-            null, null);
+        ProductDerivations.load("org/apache/openjpa/lib/conf/product-derivations-load.xml", null, null);
 
         try {
-            ProductDerivations.load(
-                "org/apache/openjpa/lib/conf/product-derivations-load.xml",
-                "nonexistant", null);
+            ProductDerivations.load("org/apache/openjpa/lib/conf/product-derivations-load.xml", "nonexistant", null);
             fail("pu 'nonexistant' does not exist");
         } catch (MissingResourceException mre) {
             // expected
         }
 
         try {
-            ProductDerivations.load(
-                "org/apache/openjpa/lib/conf/product-derivations-load.xml",
-                "", null);
+            ProductDerivations.load("org/apache/openjpa/lib/conf/product-derivations-load.xml", "", null);
             fail("pu '' does not exist");
         } catch (MissingResourceException mre) {
             // expected
@@ -118,8 +107,7 @@ class TestAnchorParsing {
 
     @Test
     void productDerivationsLoadFile() throws Exception {
-        File validFile = resourceToTemporaryFile(
-            "org/apache/openjpa/lib/conf/product-derivations-load.xml");
+        File validFile = resourceToTemporaryFile("org/apache/openjpa/lib/conf/product-derivations-load.xml");
 
         ProductDerivations.load(validFile, "foo", null);
 
@@ -160,8 +148,9 @@ class TestAnchorParsing {
         byte[] bytes = new byte[1024];
         while (true) {
             int count = in.read(bytes);
-            if (count < 0)
+            if (count < 0) {
                 break;
+            }
             out.write(bytes, 0, count);
         }
         in.close();

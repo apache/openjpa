@@ -40,38 +40,45 @@ class TestAutoApplyConverterContainers extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp(DROP_TABLES, ConvertAutoApplyHolder.class, ConvertAutoApplyChild.class,
-            AutoApplyStringConverter.class, AutoApplyIntegerConverter.class,
-            AutoApplyColorConverter.class, StringPrefixConverter.class);
+        setUp(
+                DROP_TABLES,
+                ConvertAutoApplyHolder.class,
+                ConvertAutoApplyChild.class,
+                AutoApplyStringConverter.class,
+                AutoApplyIntegerConverter.class,
+                AutoApplyColorConverter.class,
+                StringPrefixConverter.class);
     }
 
     @Test
     void converterIsAppliedToPrimitivesAndContainers() {
         ClassMapping cm = getMapping(ConvertAutoApplyHolder.class);
-        assertEquals(AutoApplyIntegerConverter.class,
-            cm.getFieldMapping("primitiveCount").getConverter());
-        assertEquals(AutoApplyIntegerConverter.class,
-            cm.getFieldMapping("boxedCount").getConverter());
+        assertEquals(
+                AutoApplyIntegerConverter.class,
+                cm.getFieldMapping("primitiveCount").getConverter());
+        assertEquals(
+                AutoApplyIntegerConverter.class,
+                cm.getFieldMapping("boxedCount").getConverter());
         assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("tags").getConverter());
-        assertEquals(AutoApplyIntegerConverter.class,
-            cm.getFieldMapping("counts").getConverter());
+        assertEquals(
+                AutoApplyIntegerConverter.class, cm.getFieldMapping("counts").getConverter());
         assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("attrs").getConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("attrs").getKeyConverter());
+        assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("attrs").getKeyConverter());
         assertNull(cm.getFieldMapping("plainValues").getConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("plainValues").getKeyConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("plainKeys").getConverter());
+        assertEquals(
+                AutoApplyStringConverter.class,
+                cm.getFieldMapping("plainValues").getKeyConverter());
+        assertEquals(
+                AutoApplyStringConverter.class, cm.getFieldMapping("plainKeys").getConverter());
         assertNull(cm.getFieldMapping("plainKeys").getKeyConverter());
-        assertEquals(AutoApplyColorConverter.class,
-            cm.getFieldMapping("colorKeys").getKeyConverter());
+        assertEquals(
+                AutoApplyColorConverter.class, cm.getFieldMapping("colorKeys").getKeyConverter());
         assertNull(cm.getFieldMapping("enumKeys").getKeyConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("enumKeys").getConverter());
+        assertEquals(
+                AutoApplyStringConverter.class, cm.getFieldMapping("enumKeys").getConverter());
         assertNull(cm.getFieldMapping("children").getConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("children").getKeyConverter());
+        assertEquals(
+                AutoApplyStringConverter.class, cm.getFieldMapping("children").getKeyConverter());
         // the key is the converted attribute of the target
         assertNull(cm.getFieldMapping("namedChildren").getKeyConverter());
     }
@@ -79,14 +86,17 @@ class TestAutoApplyConverterContainers extends SingleEMFTestCase {
     @Test
     void explicitConvertersAreAppliedToKeysAndValues() {
         ClassMapping cm = getMapping(ConvertAutoApplyHolder.class);
-        assertEquals(StringPrefixConverter.class,
-            cm.getFieldMapping("explicitValues").getConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("explicitValues").getKeyConverter());
-        assertEquals(AutoApplyStringConverter.class,
-            cm.getFieldMapping("explicitKeys").getConverter());
-        assertEquals(StringPrefixConverter.class,
-            cm.getFieldMapping("explicitKeys").getKeyConverter());
+        assertEquals(
+                StringPrefixConverter.class,
+                cm.getFieldMapping("explicitValues").getConverter());
+        assertEquals(
+                AutoApplyStringConverter.class,
+                cm.getFieldMapping("explicitValues").getKeyConverter());
+        assertEquals(
+                AutoApplyStringConverter.class,
+                cm.getFieldMapping("explicitKeys").getConverter());
+        assertEquals(
+                StringPrefixConverter.class, cm.getFieldMapping("explicitKeys").getKeyConverter());
 
         try (EntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();
@@ -152,8 +162,8 @@ class TestAutoApplyConverterContainers extends SingleEMFTestCase {
         emf.getCache().evictAll();
 
         try (EntityManager em = emf.createEntityManager()) {
-            Object[] row = (Object[]) em.createNativeQuery(
-                "SELECT PRIMITIVECOUNT, BOXEDCOUNT FROM CONV_AA_HOLDER").getSingleResult();
+            Object[] row = (Object[]) em.createNativeQuery("SELECT PRIMITIVECOUNT, BOXEDCOUNT FROM CONV_AA_HOLDER")
+                    .getSingleResult();
             assertEquals(1005, ((Number) row[0]).intValue());
             assertEquals(1006, ((Number) row[1]).intValue());
             assertEquals("AA_t", single(em, "SELECT TAG FROM CONV_AA_TAGS"));
@@ -192,15 +202,32 @@ class TestAutoApplyConverterContainers extends SingleEMFTestCase {
         }
 
         try (EntityManager em = emf.createEntityManager()) {
-            assertEquals(1, em.createQuery("SELECT h FROM ConvertAutoApplyHolder h"
-                + " WHERE h.primitiveCount = :c", ConvertAutoApplyHolder.class)
-                .setParameter("c", 5).getResultList().size());
-            assertEquals(1, em.createQuery("SELECT h FROM ConvertAutoApplyHolder h"
-                + " JOIN h.tags t WHERE t = :t", ConvertAutoApplyHolder.class)
-                .setParameter("t", "t").getResultList().size());
-            assertEquals(1, em.createQuery("SELECT h FROM ConvertAutoApplyHolder h"
-                + " JOIN h.attrs a WHERE KEY(a) = :k AND VALUE(a) = :v", ConvertAutoApplyHolder.class)
-                .setParameter("k", "k").setParameter("v", "v").getResultList().size());
+            assertEquals(
+                    1,
+                    em.createQuery(
+                                    "SELECT h FROM ConvertAutoApplyHolder h" + " WHERE h.primitiveCount = :c",
+                                    ConvertAutoApplyHolder.class)
+                            .setParameter("c", 5)
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery(
+                                    "SELECT h FROM ConvertAutoApplyHolder h" + " JOIN h.tags t WHERE t = :t",
+                                    ConvertAutoApplyHolder.class)
+                            .setParameter("t", "t")
+                            .getResultList()
+                            .size());
+            assertEquals(
+                    1,
+                    em.createQuery(
+                                    "SELECT h FROM ConvertAutoApplyHolder h"
+                                            + " JOIN h.attrs a WHERE KEY(a) = :k AND VALUE(a) = :v",
+                                    ConvertAutoApplyHolder.class)
+                            .setParameter("k", "k")
+                            .setParameter("v", "v")
+                            .getResultList()
+                            .size());
         }
     }
 

@@ -31,9 +31,7 @@ import jakarta.persistence.metamodel.ManagedType;
 import jakarta.persistence.metamodel.Metamodel;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
-import org.apache.openjpa.enhance.ManagedClassSubclasser;
 import org.apache.openjpa.enhance.PCEnhancer;
-import org.apache.openjpa.enhance.PersistenceCapable;
 import org.apache.openjpa.meta.AccessCode;
 import org.apache.openjpa.meta.ClassMetaData;
 import org.apache.openjpa.meta.MetaDataModes;
@@ -61,9 +59,7 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() throws Exception {
-        setUp(FieldAccessColumnOnGetterEntity.class,
-              FieldAccessColumnOnGetter.class,
-              CLEAR_TABLES);
+        setUp(FieldAccessColumnOnGetterEntity.class, FieldAccessColumnOnGetter.class, CLEAR_TABLES);
     }
 
     /**
@@ -76,16 +72,13 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
         try {
             em.getTransaction().begin();
             FieldAccessColumnOnGetterEntity e =
-                new FieldAccessColumnOnGetterEntity(
-                    1, "John", "Doe",
-                    Date.valueOf("2020-01-15"), "Engineering");
+                    new FieldAccessColumnOnGetterEntity(1, "John", "Doe", Date.valueOf("2020-01-15"), "Engineering");
             em.persist(e);
             em.getTransaction().commit();
 
             em.clear();
 
-            FieldAccessColumnOnGetterEntity found =
-                em.find(FieldAccessColumnOnGetterEntity.class, 1);
+            FieldAccessColumnOnGetterEntity found = em.find(FieldAccessColumnOnGetterEntity.class, 1);
             assertNotNull(found);
             assertEquals("John", found.getFirstName());
             assertEquals("Doe", found.getLastName());
@@ -108,7 +101,7 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
         assertNotNull(metamodel);
 
         EntityType<FieldAccessColumnOnGetterEntity> entityType =
-            metamodel.entity(FieldAccessColumnOnGetterEntity.class);
+                metamodel.entity(FieldAccessColumnOnGetterEntity.class);
         assertNotNull(entityType);
 
         // Verify attributes from the MappedSuperclass are accessible
@@ -126,8 +119,7 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
                 break;
             }
         }
-        assertTrue(foundMappedSuper,
-                   "MappedSuperclass should be in managed types");
+        assertTrue(foundMappedSuper, "MappedSuperclass should be in managed types");
     }
 
     /**
@@ -143,20 +135,16 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
         repos.setSourceMode(MetaDataModes.MODE_META);
 
         // Load the metadata for the entity subclass
-        ClassMetaData meta = repos.getMetaData(
-            FieldAccessColumnOnGetterEntity.class, null, true);
+        ClassMetaData meta = repos.getMetaData(FieldAccessColumnOnGetterEntity.class, null, true);
         assertNotNull(meta, "Metadata should exist for entity");
 
         // Verify the entity has property access (from @Access(PROPERTY))
-        assertTrue(AccessCode.isProperty(meta.getAccessType()),
-            "Entity should use property access");
+        assertTrue(AccessCode.isProperty(meta.getAccessType()), "Entity should use property access");
 
         // Verify the MappedSuperclass has field access
-        ClassMetaData superMeta = repos.getMetaData(
-            FieldAccessColumnOnGetter.class, null, true);
+        ClassMetaData superMeta = repos.getMetaData(FieldAccessColumnOnGetter.class, null, true);
         if (superMeta != null) {
-            assertTrue(AccessCode.isField(superMeta.getAccessType()),
-                "MappedSuperclass should use field access");
+            assertTrue(AccessCode.isField(superMeta.getAccessType()), "MappedSuperclass should use field access");
         }
 
         // Create a PCEnhancer and run it — this should NOT throw
@@ -164,10 +152,7 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
         // its MappedSuperclass. The enhancer's validateProperties()
         // must skip inherited field-access fields.
         EnhancementProject project = new EnhancementProject();
-        PCEnhancer enhancer = new PCEnhancer(
-            conf,
-            project.loadClass(FieldAccessColumnOnGetterEntity.class),
-            repos);
+        PCEnhancer enhancer = new PCEnhancer(conf, project.loadClass(FieldAccessColumnOnGetterEntity.class), repos);
 
         enhancer.setCreateSubclass(true);
         enhancer.setAddDefaultConstructor(true);
@@ -179,8 +164,8 @@ class TestFieldAccessColumnOnGetter extends SingleEMFTestCase {
             enhancer.run();
         } catch (Exception e) {
             fail("PCEnhancer should not fail for property-access entity "
-                + "inheriting field-access fields from MappedSuperclass: "
-                + e.getMessage());
+                    + "inheriting field-access fields from MappedSuperclass: "
+                    + e.getMessage());
         }
     }
 }

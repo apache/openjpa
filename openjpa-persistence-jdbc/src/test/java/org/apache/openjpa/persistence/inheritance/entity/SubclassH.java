@@ -44,8 +44,7 @@ public class SubclassH extends MidClass2 {
 
     @Override
     public String toString() {
-        return super.toString() + ";classHName=" + classHName +
-            ";intFieldSup=" + intFieldSup;
+        return super.toString() + ";classHName=" + classHName + ";intFieldSup=" + intFieldSup;
     }
 
     public int getIntFieldSup() {
@@ -63,5 +62,4 @@ public class SubclassH extends MidClass2 {
     public BaseClass5 getBaseclass5() {
         return baseclass5;
     }
-
 }

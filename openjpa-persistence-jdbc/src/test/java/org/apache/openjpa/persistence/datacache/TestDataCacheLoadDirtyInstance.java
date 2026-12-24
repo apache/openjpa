@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
-import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +40,13 @@ class TestDataCacheLoadDirtyInstance extends SQLListenerTestCase {
     public void setUp() {
         // RefreshFromDataCache lets a refresh go through the data cache, so
         // that its loaded state is cached
-        super.setUp(CLEAR_TABLES, CachedLazyEntity.class, "openjpa.DataCache", "true",
-            "openjpa.RefreshFromDataCache", "true");
+        super.setUp(
+                CLEAR_TABLES,
+                CachedLazyEntity.class,
+                "openjpa.DataCache",
+                "true",
+                "openjpa.RefreshFromDataCache",
+                "true");
 
         try (OpenJPAEntityManager em = emf.createEntityManager()) {
             em.getTransaction().begin();

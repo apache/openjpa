@@ -44,5 +44,4 @@ public interface DistributedStoreManager extends StoreManager {
      *
      */
     SliceStoreManager addSlice(Slice slice);
-
 }

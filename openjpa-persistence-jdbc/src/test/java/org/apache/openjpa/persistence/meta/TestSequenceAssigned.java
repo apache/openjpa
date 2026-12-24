@@ -18,7 +18,6 @@
  */
 package org.apache.openjpa.persistence.meta;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -47,12 +46,10 @@ public class TestSequenceAssigned extends AbstractTestCase {
     @Test
     void getObjectId() {
         SequenceAssigned pc = new SequenceAssigned();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
-        SequenceAssigned.Id id = (SequenceAssigned.Id)
-            pm.getObjectId(pc);
+        SequenceAssigned.Id id = (SequenceAssigned.Id) pm.getObjectId(pc);
         assertTrue(0 != id.pk);
         assertTrue(0 != pc.getPK());
         assertEquals(pc.getPK(), id.pk);
@@ -63,8 +60,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
     @Test
     void getValue() {
         SequenceAssigned pc = new SequenceAssigned();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         assertEquals(0, pc.getPK());
         pm.persist(pc);
@@ -77,8 +73,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
     void primitive() {
         SequenceAssigned pc = new SequenceAssigned();
         SequenceAssigned pc2 = new SequenceAssigned();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -94,8 +89,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
     void manualAssign() {
         SequenceAssigned pc = new SequenceAssigned();
         SequenceAssigned3 pc2 = new SequenceAssigned3();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pc.setPK(-100);
         pc2.setPK((long) -100);
@@ -118,8 +112,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
     void inheritance() {
         SequenceAssigned2 pc = new SequenceAssigned2();
         SequenceAssigned2 pc2 = new SequenceAssigned2();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -135,8 +128,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
     void wrapper() {
         SequenceAssigned3 pc = new SequenceAssigned3();
         SequenceAssigned3 pc2 = new SequenceAssigned3();
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         pm.persist(pc2);
@@ -152,8 +144,7 @@ public class TestSequenceAssigned extends AbstractTestCase {
 
     @Test
     void getObjectById() {
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         SequenceAssigned pc = new SequenceAssigned();
         pm.persist(pc);
@@ -172,13 +163,11 @@ public class TestSequenceAssigned extends AbstractTestCase {
         SequenceAssigned pc = new SequenceAssigned();
         SequenceAssigned pc2 = new SequenceAssigned();
         pc.setOther(pc2);
-        OpenJPAEntityManager pm =
-            (OpenJPAEntityManager) currentEntityManager();
+        OpenJPAEntityManager pm = (OpenJPAEntityManager) currentEntityManager();
         startTx(pm);
         pm.persist(pc);
         endTx(pm);
-        SequenceAssigned.Id id = (SequenceAssigned.Id)
-            pm.getObjectId(pc2);
+        SequenceAssigned.Id id = (SequenceAssigned.Id) pm.getObjectId(pc2);
         assertTrue(0 != id.pk);
         assertTrue(0 != pc2.getPK());
         assertEquals(pc2.getPK(), id.pk);

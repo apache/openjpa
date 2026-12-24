@@ -26,10 +26,8 @@ import org.apache.openjpa.lib.util.Localizer.Message;
  * @author Marc Prud'hommeaux
  * @since 0.2.5
  */
-public class UserException
-    extends OpenJPAException {
+public class UserException extends OpenJPAException {
 
-    
     private static final long serialVersionUID = 1L;
     public static final int METADATA = 1;
     public static final int INVALID_STATE = 2;
@@ -38,8 +36,7 @@ public class UserException
     public static final int NO_RESULT = 5;
     public static final int NON_UNIQUE_RESULT = 6;
 
-    public UserException() {
-    }
+    public UserException() {}
 
     public UserException(String msg) {
         super(msg);

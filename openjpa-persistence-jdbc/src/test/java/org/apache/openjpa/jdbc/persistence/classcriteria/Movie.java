@@ -64,5 +64,4 @@ public class Movie extends Item {
     public void setArtist(Artist artist) {
         this.artist = artist;
     }
-
 }

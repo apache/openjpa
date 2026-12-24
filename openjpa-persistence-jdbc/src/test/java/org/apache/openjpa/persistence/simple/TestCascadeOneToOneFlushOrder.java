@@ -18,8 +18,8 @@
  */
 package org.apache.openjpa.persistence.simple;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.sql.Connection;
 import java.sql.Statement;
@@ -29,6 +29,7 @@ import java.util.Map;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
+
 import org.junit.jupiter.api.Test;
 
 /**
@@ -53,8 +54,7 @@ class TestCascadeOneToOneFlushOrder {
      * Creates the schema with explicit FK constraints,
      * mimicking the TCK's derby.ddl.persistence.sql.
      */
-    private void createSchemaWithFKConstraints(
-            EntityManagerFactory emf) throws Exception {
+    private void createSchemaWithFKConstraints(EntityManagerFactory emf) throws Exception {
         EntityManager em = emf.createEntityManager();
         em.getTransaction().begin();
         try {
@@ -63,45 +63,51 @@ class TestCascadeOneToOneFlushOrder {
 
             // Drop tables if they exist (ignore errors)
             try {
-                stmt.execute("ALTER TABLE UTCK_CUSTOMER "
-                    + "DROP CONSTRAINT FK5_FOR_CUST");
-            } catch (Exception e) { /* ignore */ }
+                stmt.execute("ALTER TABLE UTCK_CUSTOMER " + "DROP CONSTRAINT FK5_FOR_CUST");
+            } catch (Exception e) {
+                /* ignore */
+            }
             try {
-                stmt.execute("ALTER TABLE UTCK_CUSTOMER "
-                    + "DROP CONSTRAINT FK6_FOR_CUST");
-            } catch (Exception e) { /* ignore */ }
+                stmt.execute("ALTER TABLE UTCK_CUSTOMER " + "DROP CONSTRAINT FK6_FOR_CUST");
+            } catch (Exception e) {
+                /* ignore */
+            }
             try {
                 stmt.execute("DROP TABLE UTCK_CUSTOMER");
-            } catch (Exception e) { /* ignore */ }
+            } catch (Exception e) {
+                /* ignore */
+            }
             try {
                 stmt.execute("DROP TABLE UTCK_ADDRESS");
-            } catch (Exception e) { /* ignore */ }
+            } catch (Exception e) {
+                /* ignore */
+            }
 
             // Create tables like the TCK DDL
             stmt.execute("CREATE TABLE UTCK_ADDRESS ("
-                + "ID VARCHAR(255) PRIMARY KEY NOT NULL, "
-                + "STREET VARCHAR(255), "
-                + "CITY VARCHAR(255), "
-                + "STATE VARCHAR(255), "
-                + "ZIP VARCHAR(255))");
+                    + "ID VARCHAR(255) PRIMARY KEY NOT NULL, "
+                    + "STREET VARCHAR(255), "
+                    + "CITY VARCHAR(255), "
+                    + "STATE VARCHAR(255), "
+                    + "ZIP VARCHAR(255))");
 
             stmt.execute("CREATE TABLE UTCK_CUSTOMER ("
-                + "ID VARCHAR(255) PRIMARY KEY NOT NULL, "
-                + "NAME VARCHAR(255), "
-                + "country VARCHAR(255), "
-                + "code VARCHAR(255), "
-                + "FK5_FOR_CUSTOMER_TABLE VARCHAR(255), "
-                + "FK6_FOR_CUSTOMER_TABLE VARCHAR(255))");
+                    + "ID VARCHAR(255) PRIMARY KEY NOT NULL, "
+                    + "NAME VARCHAR(255), "
+                    + "country VARCHAR(255), "
+                    + "code VARCHAR(255), "
+                    + "FK5_FOR_CUSTOMER_TABLE VARCHAR(255), "
+                    + "FK6_FOR_CUSTOMER_TABLE VARCHAR(255))");
 
             // Add FK constraints like the TCK does
             stmt.execute("ALTER TABLE UTCK_CUSTOMER "
-                + "ADD CONSTRAINT FK5_FOR_CUST "
-                + "FOREIGN KEY (FK5_FOR_CUSTOMER_TABLE) "
-                + "REFERENCES UTCK_ADDRESS (ID)");
+                    + "ADD CONSTRAINT FK5_FOR_CUST "
+                    + "FOREIGN KEY (FK5_FOR_CUSTOMER_TABLE) "
+                    + "REFERENCES UTCK_ADDRESS (ID)");
             stmt.execute("ALTER TABLE UTCK_CUSTOMER "
-                + "ADD CONSTRAINT FK6_FOR_CUST "
-                + "FOREIGN KEY (FK6_FOR_CUSTOMER_TABLE) "
-                + "REFERENCES UTCK_ADDRESS (ID)");
+                    + "ADD CONSTRAINT FK6_FOR_CUST "
+                    + "FOREIGN KEY (FK6_FOR_CUSTOMER_TABLE) "
+                    + "REFERENCES UTCK_ADDRESS (ID)");
 
             stmt.close();
             em.getTransaction().commit();
@@ -118,16 +124,16 @@ class TestCascadeOneToOneFlushOrder {
     private EntityManagerFactory createEMF() {
         Map<String, Object> props = new HashMap<>();
         // Use buildSchema but the schema already exists with FKs
-        props.put("openjpa.jdbc.SynchronizeMappings",
-            "buildSchema");
+        props.put("openjpa.jdbc.SynchronizeMappings", "buildSchema");
         props.put("openjpa.RuntimeUnenhancedClasses", "supported");
         props.put("openjpa.DynamicEnhancementAgent", "false");
-        props.put("openjpa.MetaDataFactory",
-            "jpa(Types="
-                + UnenhancedTCKCustomer.class.getName() + ";"
-                + UnenhancedTCKAddress.class.getName() + ";"
-                + UnenhancedTCKCountry.class.getName()
-                + ")");
+        props.put(
+                "openjpa.MetaDataFactory",
+                "jpa(Types="
+                        + UnenhancedTCKCustomer.class.getName() + ";"
+                        + UnenhancedTCKAddress.class.getName() + ";"
+                        + UnenhancedTCKCountry.class.getName()
+                        + ")");
         return Persistence.createEntityManagerFactory("test", props);
     }
 
@@ -138,8 +144,7 @@ class TestCascadeOneToOneFlushOrder {
      * 3. Flush — must insert Address rows BEFORE Customer
      */
     @Test
-    void persistCustomerWithCascadedAddresses()
-        throws Exception {
+    void persistCustomerWithCascadedAddresses() throws Exception {
         EntityManagerFactory emf = createEMF();
 
         // Pre-create schema with FK constraints like the TCK
@@ -149,17 +154,11 @@ class TestCascadeOneToOneFlushOrder {
         try {
             em.getTransaction().begin();
 
-            UnenhancedTCKAddress home = new UnenhancedTCKAddress(
-                "1", "1 Oak Road", "Bedford", "MA", "02155");
-            UnenhancedTCKAddress work = new UnenhancedTCKAddress(
-                "2", "1 Network Drive", "Burlington", "MA",
-                "00252");
-            UnenhancedTCKCountry country = new UnenhancedTCKCountry(
-                "United States", "USA");
+            UnenhancedTCKAddress home = new UnenhancedTCKAddress("1", "1 Oak Road", "Bedford", "MA", "02155");
+            UnenhancedTCKAddress work = new UnenhancedTCKAddress("2", "1 Network Drive", "Burlington", "MA", "00252");
+            UnenhancedTCKCountry country = new UnenhancedTCKCountry("United States", "USA");
 
-            UnenhancedTCKCustomer customer =
-                new UnenhancedTCKCustomer(
-                    "1", "Alan E. Frechette", home, work, country);
+            UnenhancedTCKCustomer customer = new UnenhancedTCKCustomer("1", "Alan E. Frechette", home, work, country);
 
             // Only persist the customer — addresses should be
             // cascaded automatically via cascade=ALL
@@ -174,18 +173,14 @@ class TestCascadeOneToOneFlushOrder {
             em.clear();
 
             // Verify the data was persisted correctly
-            UnenhancedTCKCustomer found = em.find(
-                UnenhancedTCKCustomer.class, "1");
+            UnenhancedTCKCustomer found = em.find(UnenhancedTCKCustomer.class, "1");
             assertNotNull(found, "Customer should be found");
             assertEquals("Alan E. Frechette", found.getName());
-            assertNotNull(found.getHome(),
-                "Home address should be loaded");
+            assertNotNull(found.getHome(), "Home address should be loaded");
             assertEquals("1", found.getHome().getId());
-            assertNotNull(found.getWork(),
-                "Work address should be loaded");
+            assertNotNull(found.getWork(), "Work address should be loaded");
             assertEquals("2", found.getWork().getId());
-            assertNotNull(found.getCountry(),
-                "Country should be loaded");
+            assertNotNull(found.getCountry(), "Country should be loaded");
             assertEquals("USA", found.getCountry().getCode());
         } finally {
             if (em.getTransaction().isActive()) {
@@ -202,8 +197,7 @@ class TestCascadeOneToOneFlushOrder {
      * Schema pre-created with FK constraints.
      */
     @Test
-    void persistMultipleCustomersWithFlushAfterEach()
-        throws Exception {
+    void persistMultipleCustomersWithFlushAfterEach() throws Exception {
         EntityManagerFactory emf = createEMF();
 
         // Pre-create schema with FK constraints like the TCK
@@ -215,21 +209,13 @@ class TestCascadeOneToOneFlushOrder {
 
             for (int i = 1; i <= 5; i++) {
                 UnenhancedTCKAddress home = new UnenhancedTCKAddress(
-                    String.valueOf(i * 2 - 1),
-                    i + " Home St", "City" + i, "ST",
-                    "0000" + i);
-                UnenhancedTCKAddress work = new UnenhancedTCKAddress(
-                    String.valueOf(i * 2),
-                    i + " Work Ave", "City" + i, "ST",
-                    "1000" + i);
-                UnenhancedTCKCountry country =
-                    new UnenhancedTCKCountry(
-                        "Country" + i, "C" + i);
+                        String.valueOf(i * 2 - 1), i + " Home St", "City" + i, "ST", "0000" + i);
+                UnenhancedTCKAddress work =
+                        new UnenhancedTCKAddress(String.valueOf(i * 2), i + " Work Ave", "City" + i, "ST", "1000" + i);
+                UnenhancedTCKCountry country = new UnenhancedTCKCountry("Country" + i, "C" + i);
 
                 UnenhancedTCKCustomer customer =
-                    new UnenhancedTCKCustomer(
-                        String.valueOf(i), "Customer " + i,
-                        home, work, country);
+                        new UnenhancedTCKCustomer(String.valueOf(i), "Customer " + i, home, work, country);
 
                 em.persist(customer);
                 em.flush();
@@ -240,15 +226,10 @@ class TestCascadeOneToOneFlushOrder {
 
             // Verify all 5 customers
             for (int i = 1; i <= 5; i++) {
-                UnenhancedTCKCustomer found = em.find(
-                    UnenhancedTCKCustomer.class,
-                    String.valueOf(i));
-                assertNotNull(found,
-                    "Customer " + i + " should exist");
-                assertNotNull(found.getHome(),
-                    "Customer " + i + " home address");
-                assertNotNull(found.getWork(),
-                    "Customer " + i + " work address");
+                UnenhancedTCKCustomer found = em.find(UnenhancedTCKCustomer.class, String.valueOf(i));
+                assertNotNull(found, "Customer " + i + " should exist");
+                assertNotNull(found.getHome(), "Customer " + i + " home address");
+                assertNotNull(found.getWork(), "Customer " + i + " work address");
             }
         } finally {
             if (em.getTransaction().isActive()) {

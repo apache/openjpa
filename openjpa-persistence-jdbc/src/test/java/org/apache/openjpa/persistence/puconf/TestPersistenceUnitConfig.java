@@ -31,8 +31,7 @@ public class TestPersistenceUnitConfig extends AbstractPersistenceTestCase {
     private String persistenceXmlResource;
 
     public TestPersistenceUnitConfig() {
-        persistenceXmlResource = getClass().getPackage().getName().replaceAll("\\.", "/") +
-        "/META-INF/persistence.xml";
+        persistenceXmlResource = getClass().getPackage().getName().replaceAll("\\.", "/") + "/META-INF/persistence.xml";
     }
 
     public EntityManagerFactory createEmf(String unitName) {
@@ -117,34 +116,35 @@ public class TestPersistenceUnitConfig extends AbstractPersistenceTestCase {
 
     @Test
     void createEMFWithCustomInjectScope() {
-    	EntityManagerFactory emf = null;
-    	try {
-    		emf = createEmf("PUTest-New-Scope");
-    	} catch (Throwable t) {
-    		fail(t.getMessage());
-    	} finally {
-    		if (emf != null) {
-    			try {
-    				emf.close();
-    			} catch (Throwable e) {}
-    		}
-    	}
+        EntityManagerFactory emf = null;
+        try {
+            emf = createEmf("PUTest-New-Scope");
+        } catch (Throwable t) {
+            fail(t.getMessage());
+        } finally {
+            if (emf != null) {
+                try {
+                    emf.close();
+                } catch (Throwable e) {
+                }
+            }
+        }
     }
 
     @Test
     void createEMFWithCustomQualifiers() {
-    	EntityManagerFactory emf = null;
-    	try {
-    		emf = createEmf("PUTest-Qualifiers");
-    	} catch (Throwable t) {
-    		fail(t.getMessage());
-    	} finally {
-    		if (emf != null) {
-    			try {
-    				emf.close();
-    			} catch (Throwable e) {}
-    		}
-    	}
+        EntityManagerFactory emf = null;
+        try {
+            emf = createEmf("PUTest-Qualifiers");
+        } catch (Throwable t) {
+            fail(t.getMessage());
+        } finally {
+            if (emf != null) {
+                try {
+                    emf.close();
+                } catch (Throwable e) {
+                }
+            }
+        }
     }
-
 }

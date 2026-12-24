@@ -76,7 +76,7 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
     @Override
     public boolean setQuery(Object meta) {
         if (meta == null || meta instanceof MultiQueryMetaData) {
-            _meta = (MultiQueryMetaData)meta;
+            _meta = (MultiQueryMetaData) meta;
             return true;
         } else {
             throw new InternalException("Unknown " + meta);
@@ -84,7 +84,7 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
     }
 
     @Override
-    public Executor newDataStoreExecutor(ClassMetaData meta,  boolean subclasses) {
+    public Executor newDataStoreExecutor(ClassMetaData meta, boolean subclasses) {
         List<QueryResultMapping> mappings = null;
         List<Class<?>> classes = null;
         if (_meta != null) {
@@ -96,8 +96,8 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
                 for (QueryMetaData part : parts) {
                     String mappingName = part.getResultSetMappingName();
                     if (mappingName != null) {
-                        QueryResultMapping mapping = repos.getQueryResultMapping(
-                            ctx.getResultMappingScope(), mappingName, null, true);
+                        QueryResultMapping mapping =
+                                repos.getQueryResultMapping(ctx.getResultMappingScope(), mappingName, null, true);
                         if (mapping != null) {
                             mappings.add(mapping);
                         }
@@ -131,13 +131,12 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
         return false;
     }
 
-
-    public class StoredProcedureQueryExecutor  extends AbstractExecutor {
+    public class StoredProcedureQueryExecutor extends AbstractExecutor {
         private final List<Class<?>> _resultClasses;
         private final List<QueryResultMapping> _resultMappings;
 
-        public StoredProcedureQueryExecutor(StoredProcedureQuery q, List<QueryResultMapping> resultMapping,
-                                            List<Class<?>> classes) {
+        public StoredProcedureQueryExecutor(
+                StoredProcedureQuery q, List<QueryResultMapping> resultMapping, List<Class<?>> classes) {
             QueryContext ctx = q.getContext();
             _resultMappings = resultMapping;
             _resultClasses = classes;
@@ -219,7 +218,8 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
                     }
                 }
 
-                JDBCFetchConfiguration fetch = (JDBCFetchConfiguration)q.getContext().getFetchConfiguration();
+                JDBCFetchConfiguration fetch =
+                        (JDBCFetchConfiguration) q.getContext().getFetchConfiguration();
                 XROP rop = new XROP(_resultMappings, _resultClasses, _store, fetch, stmnt);
                 if (cursorPositions != null) {
                     rop.setCursorOutParams(cursorPositions);
@@ -268,11 +268,15 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
 
         @Override
         public Object[] toParameterArray(StoreQuery q, Map<?, ?> userParams) {
-            if (userParams == null || userParams.isEmpty()) return NO_PARAM;
+            if (userParams == null || userParams.isEmpty()) {
+                return NO_PARAM;
+            }
             StoredProcedureQuery storedProcedureQuery = (StoredProcedureQuery) q;
             Column[] inCols = storedProcedureQuery.getProcedure().getInColumns();
             Column[] inOutCols = storedProcedureQuery.getProcedure().getInOutColumns();
-            if (inCols.length + inOutCols.length == 0) return NO_PARAM;
+            if (inCols.length + inOutCols.length == 0) {
+                return NO_PARAM;
+            }
             // the values are indexed by the parameter position, OUT parameters leave a gap
             int paramCount = 0;
             for (final Column[] columns : asList(inCols, inOutCols)) {
@@ -299,6 +303,5 @@ public class StoredProcedureQuery extends AbstractStoreQuery {
             }
             return array;
         }
-
     }
 }

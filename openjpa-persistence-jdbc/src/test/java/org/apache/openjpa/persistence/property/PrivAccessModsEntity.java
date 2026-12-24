@@ -26,7 +26,7 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
 @Entity
-@Table(name="PRIV_TBL")
+@Table(name = "PRIV_TBL")
 public class PrivAccessModsEntity {
 
     private int id;
@@ -51,7 +51,7 @@ public class PrivAccessModsEntity {
         this.pubString = pubString;
     }
 
-    @Column(name="PUB_COL")
+    @Column(name = "PUB_COL")
     public String getPubString() {
         return pubString;
     }
@@ -60,7 +60,7 @@ public class PrivAccessModsEntity {
         this.protString = protString;
     }
 
-    @Column(name="PROT_COL")
+    @Column(name = "PROT_COL")
     protected String getProtString() {
         return protString;
     }
@@ -69,7 +69,7 @@ public class PrivAccessModsEntity {
         this.privString = privString;
     }
 
-    @Column(name="PRIV_COL")
+    @Column(name = "PRIV_COL")
     private String getPrivString() {
         return privString;
     }

@@ -28,14 +28,13 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="m2mEmp")
+@Table(name = "m2mEmp")
 public class Employee {
     @Id
     int empId;
 
     @ManyToMany // Bidirectional
-    Map<Division, PhoneNumber> phones =
-        new HashMap<>();
+    Map<Division, PhoneNumber> phones = new HashMap<>();
 
     public Map<Division, PhoneNumber> getPhoneNumbers() {
         return phones;
@@ -61,16 +60,18 @@ public class Employee {
     public boolean equals(Object o) {
         Employee e = (Employee) o;
         Map<Division, PhoneNumber> map = e.getPhoneNumbers();
-        if (map.size() != phones.size())
+        if (map.size() != phones.size()) {
             return false;
+        }
         Collection<Map.Entry<Division, PhoneNumber>> entries =
-            (Collection<Map.Entry<Division, PhoneNumber>>) phones.entrySet();
+                (Collection<Map.Entry<Division, PhoneNumber>>) phones.entrySet();
         for (Map.Entry<Division, PhoneNumber> entry : entries) {
             Division key = entry.getKey();
             PhoneNumber p = entry.getValue();
             PhoneNumber p0 = map.get(key);
-            if (p.getNumber() != p0.getNumber())
+            if (p.getNumber() != p0.getNumber()) {
                 return false;
+            }
         }
         return true;
     }

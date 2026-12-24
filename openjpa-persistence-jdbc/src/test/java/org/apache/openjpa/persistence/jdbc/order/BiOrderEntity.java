@@ -23,7 +23,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public  class BiOrderEntity implements java.io.Serializable {
+public class BiOrderEntity implements java.io.Serializable {
 
     private static final long serialVersionUID = -1059986449941927485L;
 
@@ -35,8 +35,7 @@ public  class BiOrderEntity implements java.io.Serializable {
     @ManyToOne
     private BiOrderMappedByEntity bo2mbEntity;
 
-    public BiOrderEntity() {
-    }
+    public BiOrderEntity() {}
 
     public BiOrderEntity(String name) {
         this.id = name.charAt(0) - 'A' + 1;
@@ -70,11 +69,9 @@ public  class BiOrderEntity implements java.io.Serializable {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof BiOrderEntity) {
-            BiOrderEntity boe = (BiOrderEntity)obj;
-            return boe.getId() == getId() &&
-                boe.getName().equals(getName());
+            BiOrderEntity boe = (BiOrderEntity) obj;
+            return boe.getId() == getId() && boe.getName().equals(getName());
         }
         return false;
     }
 }
-

@@ -50,22 +50,20 @@ public class TestOrderedMergedResultObjectProvider extends ResultListTest {
         Collections.sort(list3, comp);
         Collections.sort(list4, comp);
 
-        ResultObjectProvider[] rops = new ResultObjectProvider[]{
+        ResultObjectProvider[] rops = new ResultObjectProvider[] {
             new ListResultObjectProvider(list1),
             new ListResultObjectProvider(list2),
             new ListResultObjectProvider(list3),
-            new ListResultObjectProvider(list4), };
-        return new ResultObjectProvider[]{
-            new MergedResultObjectProvider(rops, comp)
+            new ListResultObjectProvider(list4),
         };
+        return new ResultObjectProvider[] {new MergedResultObjectProvider(rops, comp)};
     }
 
     private static class IntValueComparator implements Comparator {
 
         @Override
         public int compare(Object o1, Object o2) {
-            return Integer.valueOf(o1.toString()).
-                compareTo(Integer.valueOf(o2.toString()));
+            return Integer.valueOf(o1.toString()).compareTo(Integer.valueOf(o2.toString()));
         }
     }
 }

@@ -48,36 +48,29 @@ public class TestUniqueConstraint extends SQLListenerTestCase {
 
     @Test
     void mapping() {
-		EntityManager em = emf.createEntityManager();
-		em.getTransaction().begin();
-		em.getTransaction().commit();
-		em.close();
-		// The above should trigger schema definition
+        EntityManager em = emf.createEntityManager();
+        em.getTransaction().begin();
+        em.getTransaction().commit();
+        em.close();
+        // The above should trigger schema definition
 
-		List<String> sqls = super.sql;
+        List<String> sqls = super.sql;
 
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A",
-				"UNIQUE .*\\(f1, f2\\)",
-				"UNIQUE .*\\(f3, f4\\).*");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B",
-				"UNIQUE .*\\(f1, f2\\).*");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_SECONDARY",
-				"UNIQUE .*\\(sf1\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_GENERATOR",
-				"UNIQUE .*\\(GEN1, GEN2\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_JOINTABLE",
-				"UNIQUE .*\\(FK_A, FK_B\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A",
-			    "UNIQUE .*\\(f1\\)");
-		assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B",
-			    "UNIQUE .*\\(f1\\)");
-	}
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A", "UNIQUE .*\\(f1, f2\\)", "UNIQUE .*\\(f3, f4\\).*");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B", "UNIQUE .*\\(f1, f2\\).*");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_SECONDARY", "UNIQUE .*\\(sf1\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_GENERATOR", "UNIQUE .*\\(GEN1, GEN2\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_JOINTABLE", "UNIQUE .*\\(FK_A, FK_B\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_A", "UNIQUE .*\\(f1\\)");
+        assertSQLFragnments(sqls, "CREATE TABLE UNIQUE_B", "UNIQUE .*\\(f1\\)");
+    }
 
-	void assertSQLFragnments(List<String> list, String... keys) {
-		if (SQLSniffer.matches(list, keys))
-			return;
-		fail("None of the following " + sql.size() + " SQL \r\n" +
-				toString(sql) + "\r\n contains all keys \r\n"
-				+ toString(Arrays.asList(keys)));
-	}
+    void assertSQLFragnments(List<String> list, String... keys) {
+        if (SQLSniffer.matches(list, keys)) {
+            return;
+        }
+        fail("None of the following " + sql.size() + " SQL \r\n" + toString(sql)
+                + "\r\n contains all keys \r\n"
+                + toString(Arrays.asList(keys)));
+    }
 }

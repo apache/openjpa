@@ -26,10 +26,8 @@ import java.util.TreeMap;
 import jakarta.persistence.Entity;
 
 @Entity
-public class AttachB
-    extends AttachA {
+public class AttachB extends AttachA {
 
-    
     private static final long serialVersionUID = 1L;
     private String bstr;
     private int bint;

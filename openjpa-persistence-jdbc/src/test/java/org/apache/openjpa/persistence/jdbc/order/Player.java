@@ -29,15 +29,14 @@ public class Player extends Person {
 
     private int playerNumber;
 
-    @ManyToMany(mappedBy="playersTrained")
+    @ManyToMany(mappedBy = "playersTrained")
     private List<Trainer> trainers;
 
-    @ManyToMany(mappedBy="playedIn")
-    @OrderColumn(name="playedInOrder")
+    @ManyToMany(mappedBy = "playedIn")
+    @OrderColumn(name = "playedInOrder")
     private List<Game> gamesPlayedIn;
 
-    public Player() {
-    }
+    public Player() {}
 
     public Player(String name, int number) {
         setName(name);
@@ -63,9 +62,8 @@ public class Player extends Person {
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Player) {
-            Player player = (Player)obj;
-            return super.equals(obj) &&
-                player.getPlayerNumber() == playerNumber;
+            Player player = (Player) obj;
+            return super.equals(obj) && player.getPlayerNumber() == playerNumber;
         }
         return false;
     }

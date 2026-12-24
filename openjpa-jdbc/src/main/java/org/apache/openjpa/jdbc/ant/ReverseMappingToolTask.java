@@ -62,15 +62,13 @@ import org.apache.tools.ant.types.EnumeratedAttribute;
  * </ul> The task also accepts an embedded <code>codeFormat</code> element with
  * attributes for the bean properties of the {@link CodeFormat}.
  */
-public class ReverseMappingToolTask
-    extends AbstractTask {
+public class ReverseMappingToolTask extends AbstractTask {
 
     protected ReverseMappingTool.Flags flags = new ReverseMappingTool.Flags();
     protected String dirName = null;
     protected String typeMap = null;
     protected String customizerProperties = null;
-    protected String customizerClass =
-        PropertiesReverseCustomizer.class.getName();
+    protected String customizerClass = PropertiesReverseCustomizer.class.getName();
 
     /**
      * Default constructor.
@@ -105,7 +103,7 @@ public class ReverseMappingToolTask
      * Set whether to use the schema name in generated files
      */
     public void setUseSchemaElement(boolean useSchemaElement) {
-    	flags.useSchemaElement = useSchemaElement;
+        flags.useSchemaElement = useSchemaElement;
     }
 
     /**
@@ -257,13 +255,14 @@ public class ReverseMappingToolTask
     }
 
     @Override
-    protected void executeOn(String[] files)
-        throws Exception {
+    protected void executeOn(String[] files) throws Exception {
         ClassLoader loader = getClassLoader();
-        if (!StringUtil.isEmpty(dirName))
+        if (!StringUtil.isEmpty(dirName)) {
             flags.directory = Files.getFile(dirName, loader);
-        if (!StringUtil.isEmpty(typeMap))
+        }
+        if (!StringUtil.isEmpty(typeMap)) {
             flags.typeMap = Configurations.parseProperties(typeMap);
+        }
 
         // load customizer properties
         Properties customProps = new Properties();
@@ -275,36 +274,28 @@ public class ReverseMappingToolTask
 
         // create and configure customizer
         JDBCConfiguration conf = (JDBCConfiguration) getConfiguration();
-        flags.customizer = (ReverseCustomizer) Configurations.
-            newInstance(customizerClass, conf, (String) null, ReverseCustomizer.class.getClassLoader());
-        if (flags.customizer != null)
+        flags.customizer = (ReverseCustomizer) Configurations.newInstance(
+                customizerClass, conf, (String) null, ReverseCustomizer.class.getClassLoader());
+        if (flags.customizer != null) {
             flags.customizer.setConfiguration(customProps);
+        }
 
         ReverseMappingTool.run(conf, files, flags, loader);
     }
 
-    public static class Level
-        extends EnumeratedAttribute {
+    public static class Level extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {
-            return new String[]{
-                "package",
-                "class",
-                "none"
-            };
+            return new String[] {"package", "class", "none"};
         }
     }
 
-    public static class AccessType
-        extends EnumeratedAttribute {
+    public static class AccessType extends EnumeratedAttribute {
 
         @Override
         public String[] getValues() {
-            return new String[]{
-                "field",
-                "property"
-            };
+            return new String[] {"field", "property"};
         }
     }
 }

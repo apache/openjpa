@@ -68,7 +68,6 @@ import org.apache.openjpa.util.OpenJPAException;
 import org.apache.openjpa.util.UnsupportedException;
 import org.apache.openjpa.util.UserException;
 
-
 /**
  * Implementation of the {@link Query} interface.
  *
@@ -81,8 +80,8 @@ public class QueryImpl implements Query {
 
     private final String _language;
     private final StoreQuery _storeQuery;
-    private transient final BrokerImpl _broker;
-    private transient final Log _log;
+    private final transient BrokerImpl _broker;
+    private final transient Log _log;
     private transient ClassLoader _loader = null;
 
     // query has its own internal lock
@@ -105,8 +104,8 @@ public class QueryImpl implements Query {
     private transient Extent _extent = null;
 
     // listeners
-    private Map<String,FilterListener> _filtListeners = null;
-    private Map<String,AggregateListener> _aggListeners = null;
+    private Map<String, FilterListener> _filtListeners = null;
+    private Map<String, AggregateListener> _aggListeners = null;
 
     // configuration for loading objects
     private FetchConfiguration _fc = null;
@@ -124,8 +123,8 @@ public class QueryImpl implements Query {
 
     // remember the list of all the results we have returned so we
     // can free their resources when close or closeAll is called
-    private transient final Collection<RemoveOnCloseResultList> _resultLists =
-        new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
+    private final transient Collection<RemoveOnCloseResultList> _resultLists =
+            new ReferenceHashSet(AbstractReferenceMap.ReferenceStrength.WEAK);
 
     private boolean _printParameters = false;
     /**
@@ -139,8 +138,9 @@ public class QueryImpl implements Query {
         _log = broker.getConfiguration().getLog(OpenJPAConfiguration.LOG_QUERY);
         _storeQuery.setContext(this);
         _printParameters = _broker.getPrintParameters();
-        if (_broker != null && _broker.getMultithreaded())
+        if (_broker != null && _broker.getMultithreaded()) {
             _lock = new ReentrantLock();
+        }
     }
 
     /**
@@ -221,8 +221,9 @@ public class QueryImpl implements Query {
         try {
             assertOpen();
             assertNotReadOnly();
-            if (_filtListeners == null)
+            if (_filtListeners == null) {
                 _filtListeners = new HashMap<>(5);
+            }
             _filtListeners.put(listener.getTag(), listener);
         } finally {
             unlock();
@@ -235,8 +236,9 @@ public class QueryImpl implements Query {
         try {
             assertOpen();
             assertNotReadOnly();
-            if (_filtListeners != null)
+            if (_filtListeners != null) {
                 _filtListeners.remove(listener.getTag());
+            }
         } finally {
             unlock();
         }
@@ -244,10 +246,11 @@ public class QueryImpl implements Query {
 
     @Override
     public Collection<FilterListener> getFilterListeners() {
-        if (_filtListeners == null)
+        if (_filtListeners == null) {
             return Collections.emptyList();
-        else
+        } else {
             return _filtListeners.values();
+        }
     }
 
     @Override
@@ -255,16 +258,18 @@ public class QueryImpl implements Query {
         // first check listeners for this query
         if (_filtListeners != null) {
             FilterListener listen = _filtListeners.get(tag);
-            if (listen != null)
+            if (listen != null) {
                 return listen;
+            }
         }
 
         // check user-defined listeners from configuration
-        FilterListener[] confListeners = _broker.getConfiguration().
-            getFilterListenerInstances();
-        for (FilterListener confListener : confListeners)
-            if (confListener.getTag().equals(tag))
+        FilterListener[] confListeners = _broker.getConfiguration().getFilterListenerInstances();
+        for (FilterListener confListener : confListeners) {
+            if (confListener.getTag().equals(tag)) {
                 return confListener;
+            }
+        }
 
         // check store listeners
         return _storeQuery.getFilterListener(tag);
@@ -276,8 +281,9 @@ public class QueryImpl implements Query {
         try {
             assertOpen();
             assertNotReadOnly();
-            if (_aggListeners == null)
+            if (_aggListeners == null) {
                 _aggListeners = new HashMap<>(5);
+            }
             _aggListeners.put(listener.getTag(), listener);
         } finally {
             unlock();
@@ -290,8 +296,9 @@ public class QueryImpl implements Query {
         try {
             assertOpen();
             assertNotReadOnly();
-            if (_aggListeners != null)
+            if (_aggListeners != null) {
                 _aggListeners.remove(listener.getTag());
+            }
         } finally {
             unlock();
         }
@@ -299,28 +306,30 @@ public class QueryImpl implements Query {
 
     @Override
     public Collection<AggregateListener> getAggregateListeners() {
-        if (_aggListeners == null)
+        if (_aggListeners == null) {
             return Collections.emptyList();
-        else
+        } else {
             return _aggListeners.values();
+        }
     }
 
     @Override
     public AggregateListener getAggregateListener(String tag) {
         // first check listeners for this query
         if (_aggListeners != null) {
-            AggregateListener listen = _aggListeners.
-                get(tag);
-            if (listen != null)
+            AggregateListener listen = _aggListeners.get(tag);
+            if (listen != null) {
                 return listen;
+            }
         }
 
         // check user-defined listeners from configuration
-        AggregateListener[] confListeners = _broker.getConfiguration().
-            getAggregateListenerInstances();
-        for (AggregateListener confListener : confListeners)
-            if (confListener.getTag().equals(tag))
+        AggregateListener[] confListeners = _broker.getConfiguration().getAggregateListenerInstances();
+        for (AggregateListener confListener : confListeners) {
+            if (confListener.getTag().equals(tag)) {
                 return confListener;
+            }
+        }
 
         // check store listeners
         return _storeQuery.getAggregateListener(tag);
@@ -335,12 +344,10 @@ public class QueryImpl implements Query {
         lock();
         try {
             Class<?> cls = getCandidateType();
-            if (_extent == null && _collection == null && _broker != null
-                && cls != null) {
+            if (_extent == null && _collection == null && _broker != null && cls != null) {
                 _extent = _broker.newExtent(cls, _subclasses);
                 _extent.setIgnoreChanges(_ignoreChanges);
-            } else if (_extent != null
-                && _extent.getIgnoreChanges() != _ignoreChanges && cls != null){
+            } else if (_extent != null && _extent.getIgnoreChanges() != _ignoreChanges && cls != null) {
                 _extent = _broker.newExtent(cls, _extent.hasSubclasses());
                 _extent.setIgnoreChanges(_ignoreChanges);
             }
@@ -357,8 +364,9 @@ public class QueryImpl implements Query {
             assertOpen();
             assertNotReadOnly();
 
-            if (candidateExtent == _extent)
+            if (candidateExtent == _extent) {
                 return;
+            }
             if (candidateExtent == null) {
                 _extent = null;
                 return;
@@ -378,8 +386,9 @@ public class QueryImpl implements Query {
                 _subclasses = _extent.hasSubclasses();
                 invalidate = true;
             }
-            if (invalidate)
+            if (invalidate) {
                 invalidateCompilation();
+            }
         } finally {
             unlock();
         }
@@ -393,9 +402,9 @@ public class QueryImpl implements Query {
 
     @Override
     public void setCandidateCollection(Collection<?> candidateCollection) {
-        if (!_storeQuery.supportsInMemoryExecution())
-            throw new UnsupportedException(_loc.get("query-nosupport",
-                _language));
+        if (!_storeQuery.supportsInMemoryExecution()) {
+            throw new UnsupportedException(_loc.get("query-nosupport", _language));
+        }
 
         lock();
         try {
@@ -403,8 +412,9 @@ public class QueryImpl implements Query {
 
             // if collection then not extent
             _collection = candidateCollection;
-            if (_collection != null)
+            if (_collection != null) {
                 _extent = null;
+            }
         } finally {
             unlock();
         }
@@ -415,9 +425,9 @@ public class QueryImpl implements Query {
         lock();
         try {
             assertOpen();
-            if (_class != null || _compiled != null || _query == null
-                || _broker == null)
+            if (_class != null || _compiled != null || _query == null || _broker == null) {
                 return _class;
+            }
 
             // check again after compilation; maybe encoded in string
             compileForCompilation();
@@ -477,22 +487,26 @@ public class QueryImpl implements Query {
         lock();
         try {
             assertOpen();
-            if (_unique != null)
+            if (_unique != null) {
                 return _unique;
-            if ((_query == null && _language.endsWith("JPQL")) || _compiling || _broker == null)
+            }
+            if ((_query == null && _language.endsWith("JPQL")) || _compiling || _broker == null) {
                 return false;
+            }
 
             // check again after compilation; maybe encoded in string
             if (_compiled == null) {
                 compileForCompilation();
-                if (_unique != null)
+                if (_unique != null) {
                     return _unique;
+                }
             }
 
             // no explicit setting; default
             StoreQuery.Executor ex = compileForExecutor();
-            if (!ex.isAggregate(_storeQuery))
+            if (!ex.isAggregate(_storeQuery)) {
                 return false;
+            }
             return !ex.hasGrouping(_storeQuery);
         } finally {
             unlock();
@@ -523,9 +537,9 @@ public class QueryImpl implements Query {
         lock();
         try {
             assertOpen();
-            if (_resultClass != null || _compiled != null || _query == null
-                || _broker == null)
+            if (_resultClass != null || _compiled != null || _query == null || _broker == null) {
                 return _resultClass;
+            }
 
             // check again after compilation; maybe encoded in string
             compileForCompilation();
@@ -562,13 +576,13 @@ public class QueryImpl implements Query {
 
     @Override
     public void setRange(long start, long end) {
-        if (start < 0 || end < 0)
-            throw new UserException(_loc.get("invalid-range",
-                String.valueOf(start), String.valueOf(end)));
+        if (start < 0 || end < 0) {
+            throw new UserException(_loc.get("invalid-range", String.valueOf(start), String.valueOf(end)));
+        }
 
-        if (end - start > Integer.MAX_VALUE && end != Long.MAX_VALUE)
-            throw new UserException(_loc.get("range-too-big",
-                String.valueOf(start), String.valueOf(end)));
+        if (end - start > Integer.MAX_VALUE && end != Long.MAX_VALUE) {
+            throw new UserException(_loc.get("range-too-big", String.valueOf(start), String.valueOf(end)));
+        }
 
         lock();
         try {
@@ -587,9 +601,9 @@ public class QueryImpl implements Query {
         lock();
         try {
             assertOpen();
-            if (_params != null || _compiled != null || _compiling
-                || _broker == null)
+            if (_params != null || _compiled != null || _compiling || _broker == null) {
                 return _params;
+            }
 
             // check again after compilation; maybe encoded in string
             compileForCompilation();
@@ -601,9 +615,9 @@ public class QueryImpl implements Query {
 
     @Override
     public void declareParameters(String params) {
-        if (!_storeQuery.supportsParameterDeclarations())
-            throw new UnsupportedException(_loc.get("query-nosupport",
-                _language));
+        if (!_storeQuery.supportsParameterDeclarations()) {
+            throw new UnsupportedException(_loc.get("query-nosupport", _language));
+        }
 
         lock();
         try {
@@ -643,8 +657,9 @@ public class QueryImpl implements Query {
      * Compile query properties.
      */
     private Compilation compileForCompilation() {
-        if (_compiled != null || _compiling)
+        if (_compiled != null || _compiling) {
             return _compiled;
+        }
 
         assertNotSerialized();
         assertOpen();
@@ -724,21 +739,27 @@ public class QueryImpl implements Query {
     private StoreQuery.Executor compileForExecutor() {
         Compilation comp = compileForCompilation();
         if (_collection == null) {
-            if (comp.datastore != null)
+            if (comp.datastore != null) {
                 return comp.datastore;
-            if (comp.memory != null)
+            }
+            if (comp.memory != null) {
                 return comp.memory;
-            if (_storeQuery.supportsDataStoreExecution())
+            }
+            if (_storeQuery.supportsDataStoreExecution()) {
                 return compileForDataStore(comp);
+            }
             return compileForInMemory(comp);
         }
 
-        if (comp.memory != null)
+        if (comp.memory != null) {
             return comp.memory;
-        if (comp.datastore != null)
+        }
+        if (comp.datastore != null) {
             return comp.datastore;
-        if (_storeQuery.supportsInMemoryExecution())
+        }
+        if (_storeQuery.supportsInMemoryExecution()) {
             return compileForInMemory(comp);
+        }
         return compileForDataStore(comp);
     }
 
@@ -746,8 +767,9 @@ public class QueryImpl implements Query {
      * Create an expression tree for datastore execution.
      */
     private StoreQuery.Executor compileForDataStore(Compilation comp) {
-        if (comp.datastore == null)
+        if (comp.datastore == null) {
             comp.datastore = createExecutor(false);
+        }
         return comp.datastore;
     }
 
@@ -755,8 +777,9 @@ public class QueryImpl implements Query {
      * Create an expression tree for in-memory execution.
      */
     private StoreQuery.Executor compileForInMemory(Compilation comp) {
-        if (comp.memory == null)
+        if (comp.memory == null) {
             comp.memory = createExecutor(true);
+        }
         return comp.memory;
     }
 
@@ -766,39 +789,39 @@ public class QueryImpl implements Query {
     private StoreQuery.Executor createExecutor(boolean inMem) {
         assertCandidateType();
 
-        MetaDataRepository repos = _broker.getConfiguration().
-            getMetaDataRepositoryInstance();
-        ClassMetaData meta = repos.getMetaData(_class,
-            _broker.getClassLoader(), false);
+        MetaDataRepository repos = _broker.getConfiguration().getMetaDataRepositoryInstance();
+        ClassMetaData meta = repos.getMetaData(_class, _broker.getClassLoader(), false);
 
         ClassMetaData[] metas;
-        if (_class == null || _storeQuery.supportsAbstractExecutors())
-            metas = new ClassMetaData[]{ meta };
-        else if (_subclasses && (meta == null || meta.isManagedInterface()))
-            metas = repos.getImplementorMetaDatas(_class,
-                _broker.getClassLoader(), true);
-        else if (meta != null && (_subclasses || meta.isMapped()))
-            metas = new ClassMetaData[]{ meta };
-        else
+        if (_class == null || _storeQuery.supportsAbstractExecutors()) {
+            metas = new ClassMetaData[] {meta};
+        } else if (_subclasses && (meta == null || meta.isManagedInterface())) {
+            metas = repos.getImplementorMetaDatas(_class, _broker.getClassLoader(), true);
+        } else if (meta != null && (_subclasses || meta.isMapped())) {
+            metas = new ClassMetaData[] {meta};
+        } else {
             metas = StoreQuery.EMPTY_METAS;
+        }
 
-        if (metas.length == 0)
+        if (metas.length == 0) {
             throw new UserException(_loc.get("no-impls", _class));
+        }
         try {
             if (metas.length == 1) {
-                if (inMem)
-                    return _storeQuery.newInMemoryExecutor(metas[0],
-                        _subclasses);
+                if (inMem) {
+                    return _storeQuery.newInMemoryExecutor(metas[0], _subclasses);
+                }
                 return _storeQuery.newDataStoreExecutor(metas[0], _subclasses);
             }
 
             // multiple implementors
             StoreQuery.Executor[] es = new StoreQuery.Executor[metas.length];
             for (int i = 0; i < es.length; i++) {
-                if (inMem)
+                if (inMem) {
                     es[i] = _storeQuery.newInMemoryExecutor(metas[i], true);
-                else
+                } else {
                     es[i] = _storeQuery.newDataStoreExecutor(metas[i], true);
+                }
             }
             return new MergedExecutor(es);
         } catch (OpenJPAException ke) {
@@ -817,8 +840,9 @@ public class QueryImpl implements Query {
      * @since 0.3.0
      */
     private boolean invalidateCompilation() {
-        if (_compiling)
+        if (_compiling) {
             return false;
+        }
         _storeQuery.invalidateCompilation();
         _compiled = null;
         _packer = null;
@@ -841,8 +865,9 @@ public class QueryImpl implements Query {
     }
 
     private Object execute(int operation, Object[] params) {
-        if (params == null)
+        if (params == null) {
             params = StoreQuery.EMPTY_OBJECTS;
+        }
 
         lock();
         try {
@@ -854,20 +879,22 @@ public class QueryImpl implements Query {
 
                 // get executor
                 Compilation comp = compileForCompilation();
-                StoreQuery.Executor ex = (isInMemory(operation))
-                    ? compileForInMemory(comp) : compileForDataStore(comp);
+                StoreQuery.Executor ex = (isInMemory(operation)) ? compileForInMemory(comp) : compileForDataStore(comp);
 
                 assertParameters(_storeQuery, ex, params);
-                if (_log.isTraceEnabled())
-                    logExecution(operation, ex.getOrderedParameterTypes(_storeQuery),
-                        params);
+                if (_log.isTraceEnabled()) {
+                    logExecution(operation, ex.getOrderedParameterTypes(_storeQuery), params);
+                }
 
-                if (operation == OP_SELECT)
+                if (operation == OP_SELECT) {
                     return execute(_storeQuery, ex, params);
-                if (operation == OP_DELETE)
+                }
+                if (operation == OP_DELETE) {
                     return delete(_storeQuery, ex, params);
-                if (operation == OP_UPDATE)
+                }
+                if (operation == OP_UPDATE) {
                     return update(_storeQuery, ex, params);
+                }
                 throw new UnsupportedException();
             } catch (OpenJPAException ke) {
                 throw ke;
@@ -876,15 +903,15 @@ public class QueryImpl implements Query {
             } finally {
                 _broker.endOperation();
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
 
     private Object execute(int operation, Map params) {
-        if (params == null)
+        if (params == null) {
             params = Collections.EMPTY_MAP;
+        }
 
         lock();
         try {
@@ -896,32 +923,32 @@ public class QueryImpl implements Query {
 
                 // get executor
                 Compilation comp = compileForCompilation();
-                StoreQuery.Executor ex = (isInMemory(operation))
-                    ? compileForInMemory(comp) : compileForDataStore(comp);
+                StoreQuery.Executor ex = (isInMemory(operation)) ? compileForInMemory(comp) : compileForDataStore(comp);
 
                 assertParameters(_storeQuery, ex, params);
-                Object[] arr = (params.isEmpty()) ? StoreQuery.EMPTY_OBJECTS :
-                    ex.toParameterArray(_storeQuery, params);
-                if (_log.isTraceEnabled())
+                Object[] arr = (params.isEmpty()) ? StoreQuery.EMPTY_OBJECTS : ex.toParameterArray(_storeQuery, params);
+                if (_log.isTraceEnabled()) {
                     logExecution(operation, params);
+                }
 
-                if (operation == OP_SELECT)
+                if (operation == OP_SELECT) {
                     return execute(_storeQuery, ex, arr);
-                if (operation == OP_DELETE)
+                }
+                if (operation == OP_DELETE) {
                     return delete(_storeQuery, ex, arr);
-                if (operation == OP_UPDATE)
+                }
+                if (operation == OP_UPDATE) {
                     return update(_storeQuery, ex, arr);
+                }
                 throw new UnsupportedException();
             } catch (OpenJPAException ke) {
                 throw ke;
             } catch (Exception e) {
-                throw new UserException(_loc.get("query-execution-error",
-                        _query), e);
+                throw new UserException(_loc.get("query-execution-error", _query), e);
             } finally {
                 _broker.endOperation();
             }
-        }
-        finally {
+        } finally {
             unlock();
         }
     }
@@ -1020,28 +1047,26 @@ public class QueryImpl implements Query {
     private boolean isInMemory(int operation) {
         // if there are any dirty instances in the current trans that are
         // involved in this query, we have to execute in memory or flush
-        boolean inMem = !_storeQuery.supportsDataStoreExecution()
-            || _collection != null;
+        boolean inMem = !_storeQuery.supportsDataStoreExecution() || _collection != null;
         int flush = _fc.getFlushBeforeQueries();
-        if (!inMem && (!_ignoreChanges || operation != OP_SELECT)
-            && _broker.isActive() && isAccessPathDirty()) {
+        if (!inMem && (!_ignoreChanges || operation != OP_SELECT) && _broker.isActive() && isAccessPathDirty()) {
             if ((flush == FLUSH_TRUE
-                || (flush == FLUSH_WITH_CONNECTION && _broker.hasConnection())
-                || operation != OP_SELECT
-                || !_storeQuery.supportsInMemoryExecution())
-                && _broker.getConfiguration().supportedOptions().
-                contains(OpenJPAConfiguration.OPTION_INC_FLUSH)) {
+                            || (flush == FLUSH_WITH_CONNECTION && _broker.hasConnection())
+                            || operation != OP_SELECT
+                            || !_storeQuery.supportsInMemoryExecution())
+                    && _broker.getConfiguration().supportedOptions().contains(OpenJPAConfiguration.OPTION_INC_FLUSH)) {
                 _broker.flush();
             } else {
-                if (_log.isInfoEnabled())
+                if (_log.isInfoEnabled()) {
                     _log.info(_loc.get("force-in-mem", _class));
+                }
                 inMem = true;
             }
         }
 
-        if (inMem && !_storeQuery.supportsInMemoryExecution())
-            throw new InvalidStateException(_loc.get("cant-exec-inmem",
-                _language));
+        if (inMem && !_storeQuery.supportsInMemoryExecution()) {
+            throw new InvalidStateException(_loc.get("cant-exec-inmem", _language));
+        }
         return inMem;
     }
 
@@ -1050,15 +1075,15 @@ public class QueryImpl implements Query {
      * values. All other execute methods delegate to this one or to
      * {@link #execute(int, Map)} after validation and locking.
      */
-    private Object execute(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params)
-        throws Exception {
+    private Object execute(StoreQuery q, StoreQuery.Executor ex, Object[] params) throws Exception {
         // if this is an impossible result range, return null / empty list
         StoreQuery.Range range = new StoreQuery.Range(_startIdx, _endIdx);
-        if (!_rangeSet)
+        if (!_rangeSet) {
             ex.getRange(q, params, range);
-        if (range.start >= range.end)
+        }
+        if (range.start >= range.end) {
             return emptyResult(q, ex);
+        }
 
         // execute; if we have a result class or we have only one result
         // and so need to remove it from its array, wrap in a packing rop
@@ -1067,8 +1092,12 @@ public class QueryImpl implements Query {
         try {
             return toResult(q, ex, rop, range);
         } catch (Exception e) {
-            if (rop != null)
-                try { rop.close(); } catch (Exception e2) {}
+            if (rop != null) {
+                try {
+                    rop.close();
+                } catch (Exception e2) {
+                }
+            }
             throw e;
         }
     }
@@ -1080,19 +1109,18 @@ public class QueryImpl implements Query {
      * The return value will be a Number indicating the number of
      * instances deleted.
      */
-    private Number delete(StoreQuery q, StoreQuery.Executor ex, Object[] params)
-        throws Exception {
+    private Number delete(StoreQuery q, StoreQuery.Executor ex, Object[] params) throws Exception {
         assertBulkModify(q, ex, params);
         return ex.executeDelete(q, params);
     }
 
     @Override
-    public Number deleteInMemory(StoreQuery q, StoreQuery.Executor executor,
-        Object[] params) {
+    public Number deleteInMemory(StoreQuery q, StoreQuery.Executor executor, Object[] params) {
         try {
             Object o = execute(q, executor, params);
-            if (!(o instanceof Collection))
+            if (!(o instanceof Collection)) {
                 o = Collections.singleton(o);
+            }
 
             // Per JPA spec (section 4.10), bulk delete operations do NOT
             // cascade to related entities. Use a no-cascade callback to
@@ -1100,8 +1128,9 @@ public class QueryImpl implements Query {
             // which avoids FK ordering issues during flush.
             OpCallbacks noCascade = (op, arg, sm) -> OpCallbacks.ACT_RUN;
             int size = 0;
-            for (Iterator i = ((Collection) o).iterator(); i.hasNext(); size++)
+            for (Iterator i = ((Collection) o).iterator(); i.hasNext(); size++) {
                 _broker.delete(i.next(), noCascade);
+            }
             // The in-memory path marks the managed instances for deletion
             // rather than deleting rows, so without a flush the returned
             // count has not reached the database and the deletes are lost
@@ -1126,23 +1155,23 @@ public class QueryImpl implements Query {
      * The return value will be a Number indicating the number of
      * instances updated.
      */
-    private Number update(StoreQuery q, StoreQuery.Executor ex, Object[] params)
-        throws Exception {
+    private Number update(StoreQuery q, StoreQuery.Executor ex, Object[] params) throws Exception {
         assertBulkModify(q, ex, params);
         return ex.executeUpdate(q, params);
     }
 
     @Override
-    public Number updateInMemory(StoreQuery q, StoreQuery.Executor executor,
-        Object[] params) {
+    public Number updateInMemory(StoreQuery q, StoreQuery.Executor executor, Object[] params) {
         try {
             Object o = execute(q, executor, params);
-            if (!(o instanceof Collection))
+            if (!(o instanceof Collection)) {
                 o = Collections.singleton(o);
+            }
 
             int size = 0;
-            for (Iterator i = ((Collection) o).iterator(); i.hasNext(); size++)
+            for (Iterator i = ((Collection) o).iterator(); i.hasNext(); size++) {
                 updateInMemory(i.next(), params, q);
+            }
             // see the comment in deleteInMemory(): the updates only live in
             // the managed instances until the context is flushed
             if (size > 0) {
@@ -1173,8 +1202,7 @@ public class QueryImpl implements Query {
      * failing it, which is the behaviour of the option turned off.
      */
     private void flushAfterInMemoryBulkOperation() {
-        if (!_broker.getConfiguration().getCompatibilityInstance()
-            .getFlushAfterInMemoryBulkOperation()) {
+        if (!_broker.getConfiguration().getCompatibilityInstance().getFlushAfterInMemoryBulkOperation()) {
             return;
         }
         if (!_broker.isFlushSupported()) {
@@ -1202,68 +1230,61 @@ public class QueryImpl implements Query {
             Object val;
             Object value = e.getValue();
             if (value instanceof Val) {
-                val = ((Val) value).
-                        evaluate(ob, null, getStoreContext(), params);
-            }
-            else if (value instanceof Literal) {
+                val = ((Val) value).evaluate(ob, null, getStoreContext(), params);
+            } else if (value instanceof Literal) {
                 val = ((Literal) value).getValue();
-            }
-            else if (value instanceof Constant) {
+            } else if (value instanceof Constant) {
                 val = ((Constant) value).getValue(params);
-            }
-            else {
+            } else {
                 try {
                     val = q.evaluate(value, ob, params, sm);
-                }
-                catch (UnsupportedException e1) {
-                    throw new UserException(
-                            _loc.get("fail-to-get-update-value"));
+                } catch (UnsupportedException e1) {
+                    throw new UserException(_loc.get("fail-to-get-update-value"));
                 }
             }
 
             int i = fmd.getIndex();
-            PersistenceCapable into = ImplHelper.toPersistenceCapable(ob,
-                    _broker.getConfiguration());
+            PersistenceCapable into = ImplHelper.toPersistenceCapable(ob, _broker.getConfiguration());
 
             // set the actual field in the instance
             int set = OpenJPAStateManager.SET_USER;
             switch (fmd.getDeclaredTypeCode()) {
                 case JavaTypes.BOOLEAN:
-                    sm.settingBooleanField(into, i, sm.fetchBooleanField(i),
-                            val != null && (Boolean) val,
-                            set);
+                    sm.settingBooleanField(into, i, sm.fetchBooleanField(i), val != null && (Boolean) val, set);
                     break;
                 case JavaTypes.BYTE:
-                    sm.settingByteField(into, i, sm.fetchByteField(i),
-                            val == null ? 0 : ((Number) val).byteValue(), set);
+                    sm.settingByteField(
+                            into, i, sm.fetchByteField(i), val == null ? 0 : ((Number) val).byteValue(), set);
                     break;
                 case JavaTypes.CHAR:
-                    sm.settingCharField(into, i, sm.fetchCharField(i),
-                            val == null ? 0 : val.toString().charAt(0), set);
+                    sm.settingCharField(
+                            into,
+                            i,
+                            sm.fetchCharField(i),
+                            val == null ? 0 : val.toString().charAt(0),
+                            set);
                     break;
                 case JavaTypes.DOUBLE:
-                    sm.settingDoubleField(into, i, sm.fetchDoubleField(i),
-                            val == null ? 0 : ((Number) val).doubleValue(), set);
+                    sm.settingDoubleField(
+                            into, i, sm.fetchDoubleField(i), val == null ? 0 : ((Number) val).doubleValue(), set);
                     break;
                 case JavaTypes.FLOAT:
-                    sm.settingFloatField(into, i, sm.fetchFloatField(i),
-                            val == null ? 0 : ((Number) val).floatValue(), set);
+                    sm.settingFloatField(
+                            into, i, sm.fetchFloatField(i), val == null ? 0 : ((Number) val).floatValue(), set);
                     break;
                 case JavaTypes.INT:
-                    sm.settingIntField(into, i, sm.fetchIntField(i),
-                            val == null ? 0 : ((Number) val).intValue(), set);
+                    sm.settingIntField(into, i, sm.fetchIntField(i), val == null ? 0 : ((Number) val).intValue(), set);
                     break;
                 case JavaTypes.LONG:
-                    sm.settingLongField(into, i, sm.fetchLongField(i),
-                            val == null ? 0 : ((Number) val).longValue(), set);
+                    sm.settingLongField(
+                            into, i, sm.fetchLongField(i), val == null ? 0 : ((Number) val).longValue(), set);
                     break;
                 case JavaTypes.SHORT:
-                    sm.settingShortField(into, i, sm.fetchShortField(i),
-                            val == null ? 0 : ((Number) val).shortValue(), set);
+                    sm.settingShortField(
+                            into, i, sm.fetchShortField(i), val == null ? 0 : ((Number) val).shortValue(), set);
                     break;
                 case JavaTypes.STRING:
-                    sm.settingStringField(into, i, sm.fetchStringField(i),
-                            val == null ? null : val.toString(), set);
+                    sm.settingStringField(into, i, sm.fetchStringField(i), val == null ? null : val.toString(), set);
                     break;
                 case JavaTypes.DATE:
                 case JavaTypes.NUMBER:
@@ -1281,8 +1302,7 @@ public class QueryImpl implements Query {
                 case JavaTypes.OBJECT:
                 case JavaTypes.OID:
                 case JavaTypes.ENUM:
-                    sm.settingObjectField(into, i, sm.fetchObjectField(i), val,
-                            set);
+                    sm.settingObjectField(into, i, sm.fetchObjectField(i), val, set);
                     break;
                 default:
                     throw new UserException(_loc.get("only-update-primitives"));
@@ -1302,8 +1322,9 @@ public class QueryImpl implements Query {
                     pmap.put(o, params[i++]);
                 }
             } else {
-                for (int i = 0; i < params.length; i++)
+                for (int i = 0; i < params.length; i++) {
                     pmap.put(String.valueOf(i), params[i]);
+                }
             }
         }
         logExecution(op, pmap);
@@ -1314,8 +1335,9 @@ public class QueryImpl implements Query {
      */
     private void logExecution(int op, Map<Object, Object> params) {
         String s = _query;
-        if (StringUtil.isEmpty(s))
+        if (StringUtil.isEmpty(s)) {
             s = toString();
+        }
 
         String msg = "executing-query";
         if (!params.isEmpty()) {
@@ -1333,16 +1355,14 @@ public class QueryImpl implements Query {
     private boolean isLRS(long start, long end) {
         long range = end - start;
         return _fc.getFetchBatchSize() >= 0
-            && !(range <= _fc.getFetchBatchSize()
-            || (_fc.getFetchBatchSize() == 0 && range <= 50));
+                && !(range <= _fc.getFetchBatchSize() || (_fc.getFetchBatchSize() == 0 && range <= 50));
     }
 
     /**
      * Return the query result for the given result object provider.
      */
-    protected Object toResult(StoreQuery q, StoreQuery.Executor ex,
-        ResultObjectProvider rop, StoreQuery.Range range)
-        throws Exception {
+    protected Object toResult(StoreQuery q, StoreQuery.Executor ex, ResultObjectProvider rop, StoreQuery.Range range)
+            throws Exception {
         if (rop instanceof BatchedResultObjectProvider) {
             return new QueryResultCallback(this, q, ex, (BatchedResultObjectProvider) rop, range);
         }
@@ -1350,25 +1370,24 @@ public class QueryImpl implements Query {
         String[] aliases = ex.getProjectionAliases(q);
         if (!ex.isPacking(q)) {
             ResultPacker packer = getResultPacker(q, ex);
-            if (packer != null || aliases.length == 1)
-                rop = new PackingResultObjectProvider(rop, packer,
-                    aliases.length);
+            if (packer != null || aliases.length == 1) {
+                rop = new PackingResultObjectProvider(rop, packer, aliases.length);
+            }
         }
 
         // if single result, extract it
-        if (_unique == Boolean.TRUE || (aliases.length > 0
-            && !ex.hasGrouping(q) && ex.isAggregate(q)))
+        if (_unique == Boolean.TRUE || (aliases.length > 0 && !ex.hasGrouping(q) && ex.isAggregate(q))) {
             return singleResult(rop, range);
+        }
 
         // now that we've executed the query, we can call isAggregate and
         // hasGrouping efficiently
-        boolean detach = (_broker.getAutoDetach() &
-            AutoDetach.DETACH_NONTXREAD) > 0 && !_broker.isActive();
+        boolean detach = (_broker.getAutoDetach() & AutoDetach.DETACH_NONTXREAD) > 0 && !_broker.isActive();
         boolean lrs = range.lrs && !ex.isAggregate(q) && !ex.hasGrouping(q);
         ResultList<?> res;
         try {
             res = (!detach && lrs) ? _fc.newResultList(rop) : new EagerResultList(rop);
-            res.setUserObject(new Object[]{rop,ex});
+            res.setUserObject(new Object[] {rop, ex});
             _resultLists.add(decorateResultList(res));
         } catch (OpenJPAException e) {
             if (e.getFailedObject() == null) {
@@ -1390,19 +1409,20 @@ public class QueryImpl implements Query {
      * Return a result packer for this projection, or null.
      */
     private ResultPacker getResultPacker(StoreQuery q, StoreQuery.Executor ex) {
-        if (_packer != null)
+        if (_packer != null) {
             return _packer;
+        }
 
-        Class<?> resultClass = (_resultClass != null) ? _resultClass
-            : ex.getResultClass(q);
-        if (resultClass == null)
+        Class<?> resultClass = (_resultClass != null) ? _resultClass : ex.getResultClass(q);
+        if (resultClass == null) {
             return null;
+        }
 
         String[] aliases = ex.getProjectionAliases(q);
         ResultShape<?> shape = ex.getResultShape(q);
         if (shape != null) { // using JPA2.0 style result shape for packing
             if (aliases.length == 0) {
-                _packer = new ResultShapePacker(new Class[]{_class}, new String[]{""}, resultClass, shape);
+                _packer = new ResultShapePacker(new Class[] {_class}, new String[] {""}, resultClass, shape);
             } else {
                 _packer = new ResultShapePacker(ex.getProjectionTypes(q), aliases, resultClass, shape);
             }
@@ -1423,9 +1443,9 @@ public class QueryImpl implements Query {
      * Create an empty result for this query.
      */
     private Object emptyResult(StoreQuery q, StoreQuery.Executor ex) {
-        if (_unique == Boolean.TRUE || (_unique == null
-            && !ex.hasGrouping(q) && ex.isAggregate(q)))
+        if (_unique == Boolean.TRUE || (_unique == null && !ex.hasGrouping(q) && ex.isAggregate(q))) {
             return null;
+        }
         return Collections.EMPTY_LIST;
     }
 
@@ -1433,9 +1453,7 @@ public class QueryImpl implements Query {
      * Extract an expected single result from the given provider. Used when
      * the result is an ungrouped aggregate or the unique flag is set to true.
      */
-    private Object singleResult(ResultObjectProvider rop,
-        StoreQuery.Range range)
-        throws Exception {
+    private Object singleResult(ResultObjectProvider rop, StoreQuery.Range range) throws Exception {
         rop.open();
         try {
             // move to expected result
@@ -1447,17 +1465,18 @@ public class QueryImpl implements Query {
             Object single = null;
             if (next) {
                 single = rop.getResultObject();
-                if (range.end != range.start + 1 && rop.next())
-                    throw new NonUniqueResultException(_loc.get("not-unique",
-                        _class, _query));
-            } else if (_unique == Boolean.TRUE)
-                throw new NoResultException(_loc.get("no-result",
-                    _class, _query));
+                if (range.end != range.start + 1 && rop.next()) {
+                    throw new NonUniqueResultException(_loc.get("not-unique", _class, _query));
+                }
+            } else if (_unique == Boolean.TRUE) {
+                throw new NoResultException(_loc.get("no-result", _class, _query));
+            }
 
             // if unique set to false, use collection
             if (_unique == Boolean.FALSE) {
-                if (!next)
+                if (!next) {
                     return Collections.EMPTY_LIST;
+                }
                 // Collections.singletonList is JDK 1.3, so...
                 return Arrays.asList(single);
             }
@@ -1480,40 +1499,48 @@ public class QueryImpl implements Query {
         return isAccessPathDirty(_broker, getAccessPathMetaDatas());
     }
 
-    public static boolean isAccessPathDirty(Broker broker,
-        ClassMetaData[] accessMetas) {
+    public static boolean isAccessPathDirty(Broker broker, ClassMetaData[] accessMetas) {
         Collection<Class<?>> persisted = broker.getPersistedTypes();
         Collection<Class<?>> updated = broker.getUpdatedTypes();
         Collection<Class<?>> deleted = broker.getDeletedTypes();
-        if (persisted.isEmpty() && updated.isEmpty() && deleted.isEmpty())
+        if (persisted.isEmpty() && updated.isEmpty() && deleted.isEmpty()) {
             return false;
+        }
 
         // if no access metas, assume every dirty object affects path just
         // to be safe
-        if (accessMetas.length == 0)
+        if (accessMetas.length == 0) {
             return true;
+        }
 
         // compare dirty classes to the access path classes
         Class<?> accClass;
         for (ClassMetaData accessMeta : accessMetas) {
-            if (accessMeta == null)
+            if (accessMeta == null) {
                 continue;
+            }
             // shortcut if actual class is dirty
             accClass = accessMeta.getDescribedType();
-            if (persisted.contains(accClass) || updated.contains(accClass)
-                    || deleted.contains(accClass))
+            if (persisted.contains(accClass) || updated.contains(accClass) || deleted.contains(accClass)) {
                 return true;
+            }
 
             // check for dirty subclass
-            for (Class<?> item : persisted)
-                if (accClass.isAssignableFrom(item))
+            for (Class<?> item : persisted) {
+                if (accClass.isAssignableFrom(item)) {
                     return true;
-            for (Class<?> value : updated)
-                if (accClass.isAssignableFrom(value))
+                }
+            }
+            for (Class<?> value : updated) {
+                if (accClass.isAssignableFrom(value)) {
                     return true;
-            for (Class<?> aClass : deleted)
-                if (accClass.isAssignableFrom(aClass))
+                }
+            }
+            for (Class<?> aClass : deleted) {
+                if (accClass.isAssignableFrom(aClass)) {
                     return true;
+                }
+            }
         }
 
         // no intersection
@@ -1541,8 +1568,9 @@ public class QueryImpl implements Query {
             RemoveOnCloseResultList res;
             for (RemoveOnCloseResultList resultList : _resultLists) {
                 res = resultList;
-                if (force || res.isProviderOpen())
+                if (force || res.isProviderOpen()) {
                     res.close(false);
+                }
             }
             _resultLists.clear();
         } finally {
@@ -1552,8 +1580,9 @@ public class QueryImpl implements Query {
 
     @Override
     public String[] getDataStoreActions(Map params) {
-        if (params == null)
+        if (params == null) {
             params = Collections.EMPTY_MAP;
+        }
 
         lock();
         try {
@@ -1564,8 +1593,9 @@ public class QueryImpl implements Query {
             assertParameters(_storeQuery, ex, params);
             Object[] arr = ex.toParameterArray(_storeQuery, params);
             StoreQuery.Range range = new StoreQuery.Range(_startIdx, _endIdx);
-            if (!_rangeSet)
+            if (!_rangeSet) {
                 ex.getRange(_storeQuery, arr, range);
+            }
             return ex.getDataStoreActions(_storeQuery, arr, range);
         } catch (OpenJPAException ke) {
             throw ke;
@@ -1586,12 +1616,14 @@ public class QueryImpl implements Query {
             if (query == null || query instanceof String) {
                 invalidateCompilation();
                 _query = (String) query;
-                if (_query != null)
+                if (_query != null) {
                     _query = _query.trim();
+                }
                 return true;
             }
-            if (!(query instanceof QueryImpl q))
+            if (!(query instanceof QueryImpl q)) {
                 return _storeQuery.setQuery(query);
+            }
 
             // copy all non-transient state from the given query
             invalidateCompilation();
@@ -1608,10 +1640,12 @@ public class QueryImpl implements Query {
 
             // don't share mutable objects
             _fc.copy(q._fc);
-            if (q._filtListeners != null)
+            if (q._filtListeners != null) {
                 _filtListeners = new HashMap<>(q._filtListeners);
-            if (q._aggListeners != null)
+            }
+            if (q._aggListeners != null) {
                 _aggListeners = new HashMap<>(q._aggListeners);
+            }
             return true;
         } finally {
             unlock();
@@ -1623,8 +1657,9 @@ public class QueryImpl implements Query {
         lock();
         try {
             String alias = compileForExecutor().getAlias(_storeQuery);
-            if (alias == null)
+            if (alias == null) {
                 alias = ClassUtil.getClassName(_class);
+            }
             return alias;
         } finally {
             unlock();
@@ -1681,7 +1716,6 @@ public class QueryImpl implements Query {
         }
     }
 
-
     @Override
     public boolean hasGrouping() {
         lock();
@@ -1696,8 +1730,7 @@ public class QueryImpl implements Query {
     public ClassMetaData[] getAccessPathMetaDatas() {
         lock();
         try {
-            ClassMetaData[] metas = compileForExecutor().
-                getAccessPathMetaDatas(_storeQuery);
+            ClassMetaData[] metas = compileForExecutor().getAccessPathMetaDatas(_storeQuery);
             return (metas == null) ? StoreQuery.EMPTY_METAS : metas;
         } finally {
             unlock();
@@ -1705,7 +1738,7 @@ public class QueryImpl implements Query {
     }
 
     @Override
-    public OrderedMap<Object,Class<?>> getOrderedParameterTypes() {
+    public OrderedMap<Object, Class<?>> getOrderedParameterTypes() {
         lock();
         try {
             return compileForExecutor().getOrderedParameterTypes(_storeQuery);
@@ -1726,7 +1759,6 @@ public class QueryImpl implements Query {
         }
     }
 
-
     @Override
     public Map getUpdates() {
         lock();
@@ -1739,28 +1771,29 @@ public class QueryImpl implements Query {
 
     @Override
     public void lock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.lock();
+        }
     }
 
     @Override
     public void unlock() {
-        if (_lock != null)
+        if (_lock != null) {
             _lock.unlock();
+        }
     }
 
     public synchronized void startLocking() {
-    	if (_lock == null) {
-    		_lock = new ReentrantLock();
-    	}
+        if (_lock == null) {
+            _lock = new ReentrantLock();
+        }
     }
 
     public synchronized void stopLocking() {
-    	if (_lock != null && !_broker.getMultithreaded())
-    		_lock = null;
+        if (_lock != null && !_broker.getMultithreaded()) {
+            _lock = null;
+        }
     }
-
-
 
     /////////
     // Utils
@@ -1770,29 +1803,32 @@ public class QueryImpl implements Query {
     public Class classForName(String name, String[] imports) {
         // full class name or primitive type?
         Class type = toClass(name);
-        if (type != null)
+        if (type != null) {
             return type;
+        }
 
         // first check the aliases map in the MetaDataRepository
         ClassLoader loader = (_class == null) ? _loader : _class.getClassLoader();
-        ClassMetaData meta = _broker.getConfiguration().
-            getMetaDataRepositoryInstance().getMetaData(name, loader, false);
-        if (meta != null)
+        ClassMetaData meta =
+                _broker.getConfiguration().getMetaDataRepositoryInstance().getMetaData(name, loader, false);
+        if (meta != null) {
             return meta.getDescribedType();
+        }
 
         // try the name in the package of the candidate class
         if (_class != null) {
-            String fullName = _class.getName().substring
-                (0, _class.getName().lastIndexOf('.') + 1) + name;
+            String fullName = _class.getName().substring(0, _class.getName().lastIndexOf('.') + 1) + name;
             type = toClass(fullName);
-            if (type != null)
+            if (type != null) {
                 return type;
+            }
         }
 
         // try java.lang
         type = toClass("java.lang." + name);
-        if (type != null)
+        if (type != null) {
             return type;
+        }
 
         // try each import
         if (imports != null && imports.length > 0) {
@@ -1802,16 +1838,16 @@ public class QueryImpl implements Query {
                 importName = anImport;
 
                 // full class name import
-                if (importName.endsWith(dotName))
+                if (importName.endsWith(dotName)) {
                     type = toClass(importName);
                     // wildcard; strip to package
-                else if (importName.endsWith(".*")) {
-                    importName = importName.substring
-                            (0, importName.length() - 1);
+                } else if (importName.endsWith(".*")) {
+                    importName = importName.substring(0, importName.length() - 1);
                     type = toClass(importName + name);
                 }
-                if (type != null)
+                if (type != null) {
                     return type;
+                }
             }
         }
         return null;
@@ -1821,9 +1857,11 @@ public class QueryImpl implements Query {
      * Return the {@link Class} for the given name, or null if name not valid.
      */
     private Class toClass(String name) {
-        if (_loader == null)
-            _loader = _broker.getConfiguration().getClassResolverInstance().
-                getClassLoader(_class, _broker.getClassLoader());
+        if (_loader == null) {
+            _loader = _broker.getConfiguration()
+                    .getClassResolverInstance()
+                    .getClassLoader(_class, _broker.getClassLoader());
+        }
         try {
             return ClassUtil.toClass(name, _loader);
         } catch (RuntimeException | NoClassDefFoundError re) {
@@ -1833,111 +1871,112 @@ public class QueryImpl implements Query {
 
     @Override
     public void assertOpen() {
-        if (_broker != null)
+        if (_broker != null) {
             _broker.assertOpen();
+        }
     }
 
     @Override
     public void assertNotReadOnly() {
-        if (_readOnly)
+        if (_readOnly) {
             throw new InvalidStateException(_loc.get("read-only"));
+        }
     }
 
     @Override
     public void assertNotSerialized() {
-        if (_broker == null)
+        if (_broker == null) {
             throw new InvalidStateException(_loc.get("serialized"));
+        }
     }
 
     /**
      * Check that a candidate class has been set for the query.
      */
     private void assertCandidateType() {
-        if (_class == null && _storeQuery.requiresCandidateType())
+        if (_class == null && _storeQuery.requiresCandidateType()) {
             throw new InvalidStateException(_loc.get("no-class"));
+        }
     }
 
     /**
      * Check that we are in a state to be able to perform a bulk operation;
      * also flush the current modfications if any elements are currently dirty.
      */
-    private void assertBulkModify(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params) {
+    private void assertBulkModify(StoreQuery q, StoreQuery.Executor ex, Object[] params) {
         _broker.assertActiveTransaction();
-        if (_startIdx != 0 || _endIdx != Long.MAX_VALUE)
+        if (_startIdx != 0 || _endIdx != Long.MAX_VALUE) {
             throw new UserException(_loc.get("no-modify-range"));
-        if (_resultClass != null)
+        }
+        if (_resultClass != null) {
             throw new UserException(_loc.get("no-modify-resultclass"));
+        }
         StoreQuery.Range range = new StoreQuery.Range();
         ex.getRange(q, params, range);
-        if (range.start != 0 || range.end != Long.MAX_VALUE)
+        if (range.start != 0 || range.end != Long.MAX_VALUE) {
             throw new UserException(_loc.get("no-modify-range"));
+        }
     }
 
     /**
      * Checks that the passed parameters match the declarations.
      */
-    protected void assertParameters(StoreQuery q, StoreQuery.Executor ex,
-        Object[] params) {
-        if (!q.requiresParameterDeclarations() || !isParsedQuery())
+    protected void assertParameters(StoreQuery q, StoreQuery.Executor ex, Object[] params) {
+        if (!q.requiresParameterDeclarations() || !isParsedQuery()) {
             return;
+        }
 
-        OrderedMap<Object,Class<?>> paramTypes = ex.getOrderedParameterTypes(q);
+        OrderedMap<Object, Class<?>> paramTypes = ex.getOrderedParameterTypes(q);
         int typeCount = paramTypes.size();
-        if (typeCount > params.length)
-            throw new UserException(_loc.get("unbound-params",
-                paramTypes.keySet()));
+        if (typeCount > params.length) {
+            throw new UserException(_loc.get("unbound-params", paramTypes.keySet()));
+        }
 
-        Iterator<Map.Entry<Object,Class<?>>> itr = paramTypes.entrySet().iterator();
-        Map.Entry<Object,Class<?>> entry;
+        Iterator<Map.Entry<Object, Class<?>>> itr = paramTypes.entrySet().iterator();
+        Map.Entry<Object, Class<?>> entry;
         for (int i = 0; itr.hasNext(); i++) {
             entry = itr.next();
-            if (entry.getValue().isPrimitive() && params[i] == null)
+            if (entry.getValue().isPrimitive() && params[i] == null) {
                 throw new UserException(_loc.get("null-primitive-param", entry.getKey()));
+            }
         }
     }
 
     protected void assertParameters(StoreQuery q, StoreQuery.Executor ex, Map params) {
-        if (!q.requiresParameterDeclarations())
+        if (!q.requiresParameterDeclarations()) {
             return;
+        }
 
-        OrderedMap<Object,Class<?>> paramTypes = ex.getOrderedParameterTypes(q);
+        OrderedMap<Object, Class<?>> paramTypes = ex.getOrderedParameterTypes(q);
         for (Object actual : params.keySet()) {
             if (!paramTypes.containsKey(actual)) {
-                throw new UserException(_loc.get("undeclared-param",
-                    actual, paramTypes.keySet()));
+                throw new UserException(_loc.get("undeclared-param", actual, paramTypes.keySet()));
             }
         }
         for (Object expected : paramTypes.keySet()) {
             if (!params.containsKey(expected)) {
-                throw new UserException(_loc.get("unbound-params",
-                    expected, paramTypes.keySet()));
+                throw new UserException(_loc.get("unbound-params", expected, paramTypes.keySet()));
             }
         }
 
         for (Entry<Object, Class<?>> entry : paramTypes.entrySet()) {
-            if (entry.getValue().isPrimitive()
-                && params.get(entry.getKey()) == null)
+            if (entry.getValue().isPrimitive() && params.get(entry.getKey()) == null) {
                 throw new UserException(_loc.get("null-primitive-param", entry.getKey()));
+            }
         }
     }
 
-
     @Override
     public String toString() {
-        String buf = "Query: " + super.toString() +
-                "; candidate class: " + _class +
-                "; query: " + _query;
+        String buf = "Query: " + super.toString() + "; candidate class: " + _class + "; query: " + _query;
         return buf;
     }
 
     /**
      * Struct of compiled query properties.
      */
-    protected static class Compilation
-        implements Serializable {
+    protected static class Compilation implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public StoreQuery.Executor memory = null;
         public StoreQuery.Executor datastore = null;
@@ -1947,10 +1986,8 @@ public class QueryImpl implements Query {
     /**
      * Struct to hold the unparsed properties associated with a query.
      */
-    private static class CompilationKey
-        implements Serializable {
+    private static class CompilationKey implements Serializable {
 
-        
         private static final long serialVersionUID = 1L;
         public Class queryType = null;
         public Class candidateType = null;
@@ -1966,33 +2003,38 @@ public class QueryImpl implements Query {
             rs = 37 * rs + ((query == null) ? 0 : query.hashCode());
             rs = 37 * rs + ((language == null) ? 0 : language.hashCode());
             rs = 37 * rs + ((storeKey == null) ? 0 : storeKey.hashCode());
-            if (subclasses)
-              rs++;
+            if (subclasses) {
+                rs++;
+            }
             return rs;
         }
 
         @Override
         public boolean equals(Object other) {
-            if (other == this)
+            if (other == this) {
                 return true;
-            if (other == null || other.getClass() != getClass())
+            }
+            if (other == null || other.getClass() != getClass()) {
                 return false;
+            }
 
             CompilationKey key = (CompilationKey) other;
             if (key.queryType != queryType
-                || !Objects.equals(key.query, query)
-                || !Objects.equals(key.language, language))
+                    || !Objects.equals(key.query, query)
+                    || !Objects.equals(key.language, language)) {
                 return false;
-            if (key.subclasses != subclasses)
+            }
+            if (key.subclasses != subclasses) {
                 return false;
-            if (!Objects.equals(key.storeKey, storeKey))
+            }
+            if (!Objects.equals(key.storeKey, storeKey)) {
                 return false;
+            }
 
             // allow either candidate type to be null because it might be
             // encoded in the query string, but if both are set then they
             // must be equal
-            return key.candidateType == null || candidateType == null
-                || key.candidateType == candidateType;
+            return key.candidateType == null || candidateType == null || key.candidateType == candidateType;
         }
     }
 
@@ -2014,214 +2056,213 @@ public class QueryImpl implements Query {
      *
      * @author Marc Prud'hommeaux
      */
-        private record MergedExecutor(StoreQuery.Executor[] _executors)
-            implements StoreQuery.Executor {
+    private record MergedExecutor(StoreQuery.Executor[] _executors) implements StoreQuery.Executor {
 
         @Override
-            public QueryExpressions[] getQueryExpressions() {
-                return _executors[0].getQueryExpressions();
-            }
-
-            @Override
-            public ResultObjectProvider executeQuery(StoreQuery q,
-                                                     Object[] params, StoreQuery.Range range) {
-                if (_executors.length == 1)
-                    return _executors[0].executeQuery(q, params, range);
-
-                // use lrs settings if we couldn't take advantage of the start index
-                // so that hopefully the skip to the start will be efficient
-                StoreQuery.Range ropRange = new StoreQuery.Range(0, range.end);
-                ropRange.lrs = range.lrs || (range.start > 0 && q.getContext().
-                        getFetchConfiguration().getFetchBatchSize() >= 0);
-
-                // execute the query; we cannot use the lower bound of the result
-                // range, but we can take advantage of the upper bound
-                ResultObjectProvider[] rops =
-                        new ResultObjectProvider[_executors.length];
-                for (int i = 0; i < _executors.length; i++)
-                    rops[i] = _executors[i].executeQuery(q, params, ropRange);
-
-                boolean[] asc = _executors[0].getAscending(q);
-                ResultObjectProvider rop;
-                if (asc.length == 0)
-                    rop = new MergedResultObjectProvider(rops);
-                else
-                    rop = new OrderingMergedResultObjectProvider(rops, asc,
-                            _executors, q, params);
-
-                // if there is a lower bound, wrap in range rop
-                if (range.start != 0)
-                    rop = new RangeResultObjectProvider(rop, range.start,
-                            range.end);
-                return rop;
-            }
-
-            @Override
-            public Number executeDelete(StoreQuery q, Object[] params) {
-                long num = 0;
-                for (StoreQuery.Executor executor : _executors) {
-                    num += executor.executeDelete(q, params).longValue();
-                }
-                return num;
-            }
-
-            @Override
-            public Number executeUpdate(StoreQuery q, Object[] params) {
-                long num = 0;
-                for (StoreQuery.Executor executor : _executors) {
-                    num += executor.executeUpdate(q, params).longValue();
-                }
-                return num;
-            }
-
-            @Override
-            public String[] getDataStoreActions(StoreQuery q, Object[] params,
-                                                StoreQuery.Range range) {
-                if (_executors.length == 1)
-                    return _executors[0].getDataStoreActions(q, params, range);
-
-                List results = new ArrayList(_executors.length);
-                StoreQuery.Range ropRange = new StoreQuery.Range(0L, range.end);
-                String[] actions;
-                for (StoreQuery.Executor executor : _executors) {
-                    actions = executor.getDataStoreActions(q, params, ropRange);
-                    if (actions != null && actions.length > 0)
-                        results.addAll(Arrays.asList(actions));
-                }
-                return (String[]) results.toArray(new String[results.size()]);
-            }
-
-            @Override
-            public void validate(StoreQuery q) {
-                _executors[0].validate(q);
-            }
-
-            @Override
-            public void getRange(StoreQuery q, Object[] params,
-                                 StoreQuery.Range range) {
-                _executors[0].getRange(q, params, range);
-            }
-
-            @Override
-            public Object getOrderingValue(StoreQuery q, Object[] params,
-                                           Object resultObject, int idx) {
-                // unfortunately, at this point (must be a merged rop containing
-                // other merged rops) we have no idea which executor to extract
-                // the value from
-                return _executors[0].getOrderingValue(q, params, resultObject, idx);
-            }
-
-            @Override
-            public boolean[] getAscending(StoreQuery q) {
-                return _executors[0].getAscending(q);
-            }
-
-            @Override
-            public String getAlias(StoreQuery q) {
-                return _executors[0].getAlias(q);
-            }
-
-            @Override
-            public String[] getProjectionAliases(StoreQuery q) {
-                return _executors[0].getProjectionAliases(q);
-            }
-
-            @Override
-            public Class getResultClass(StoreQuery q) {
-                return _executors[0].getResultClass(q);
-            }
-
-            @Override
-            public ResultShape<?> getResultShape(StoreQuery q) {
-                return _executors[0].getResultShape(q);
-            }
-
-            @Override
-            public Class[] getProjectionTypes(StoreQuery q) {
-                return _executors[0].getProjectionTypes(q);
-            }
-
-            @Override
-            public boolean isPacking(StoreQuery q) {
-                return _executors[0].isPacking(q);
-            }
-
-            @Override
-            public ClassMetaData[] getAccessPathMetaDatas(StoreQuery q) {
-                if (_executors.length == 1)
-                    return _executors[0].getAccessPathMetaDatas(q);
-
-                // create set of base class metadatas in access path
-                List metas = null;
-                for (StoreQuery.Executor executor : _executors)
-                    metas = Filters.addAccessPathMetaDatas(metas, executor.
-                            getAccessPathMetaDatas(q));
-                if (metas == null)
-                    return StoreQuery.EMPTY_METAS;
-                return (ClassMetaData[]) metas.toArray
-                        (new ClassMetaData[metas.size()]);
-            }
-
-            @Override
-            public boolean isAggregate(StoreQuery q) {
-                if (!_executors[0].isAggregate(q))
-                    return false;
-
-                // we can't merge aggregates
-                throw new UnsupportedException(_loc.get("merged-aggregate",
-                        q.getContext().getCandidateType(),
-                        q.getContext().getQueryString()));
-            }
-
-            @Override
-            public boolean isDistinct(StoreQuery q) {
-                return _executors[0].isDistinct(q);
-            }
-
-            @Override
-            public int getOperation(StoreQuery q) {
-                return _executors[0].getOperation(q);
-            }
-
-            @Override
-            public boolean hasGrouping(StoreQuery q) {
-                return _executors[0].hasGrouping(q);
-            }
-
-            @Override
-            public OrderedMap<Object, Class<?>> getOrderedParameterTypes(StoreQuery q) {
-                return _executors[0].getOrderedParameterTypes(q);
-            }
-
-            @Override
-            public LinkedMap getParameterTypes(StoreQuery q) {
-                return _executors[0].getParameterTypes(q);
-            }
-
-            @Override
-            public Object[] toParameterArray(StoreQuery q, Map userParams) {
-                return _executors[0].toParameterArray(q, userParams);
-            }
-
-
-            @Override
-            public Map getUpdates(StoreQuery q) {
-                return _executors[0].getUpdates(q);
-            }
+        public QueryExpressions[] getQueryExpressions() {
+            return _executors[0].getQueryExpressions();
         }
+
+        @Override
+        public ResultObjectProvider executeQuery(StoreQuery q, Object[] params, StoreQuery.Range range) {
+            if (_executors.length == 1) {
+                return _executors[0].executeQuery(q, params, range);
+            }
+
+            // use lrs settings if we couldn't take advantage of the start index
+            // so that hopefully the skip to the start will be efficient
+            StoreQuery.Range ropRange = new StoreQuery.Range(0, range.end);
+            ropRange.lrs = range.lrs
+                    || (range.start > 0
+                            && q.getContext().getFetchConfiguration().getFetchBatchSize() >= 0);
+
+            // execute the query; we cannot use the lower bound of the result
+            // range, but we can take advantage of the upper bound
+            ResultObjectProvider[] rops = new ResultObjectProvider[_executors.length];
+            for (int i = 0; i < _executors.length; i++) {
+                rops[i] = _executors[i].executeQuery(q, params, ropRange);
+            }
+
+            boolean[] asc = _executors[0].getAscending(q);
+            ResultObjectProvider rop;
+            if (asc.length == 0) {
+                rop = new MergedResultObjectProvider(rops);
+            } else {
+                rop = new OrderingMergedResultObjectProvider(rops, asc, _executors, q, params);
+            }
+
+            // if there is a lower bound, wrap in range rop
+            if (range.start != 0) {
+                rop = new RangeResultObjectProvider(rop, range.start, range.end);
+            }
+            return rop;
+        }
+
+        @Override
+        public Number executeDelete(StoreQuery q, Object[] params) {
+            long num = 0;
+            for (StoreQuery.Executor executor : _executors) {
+                num += executor.executeDelete(q, params).longValue();
+            }
+            return num;
+        }
+
+        @Override
+        public Number executeUpdate(StoreQuery q, Object[] params) {
+            long num = 0;
+            for (StoreQuery.Executor executor : _executors) {
+                num += executor.executeUpdate(q, params).longValue();
+            }
+            return num;
+        }
+
+        @Override
+        public String[] getDataStoreActions(StoreQuery q, Object[] params, StoreQuery.Range range) {
+            if (_executors.length == 1) {
+                return _executors[0].getDataStoreActions(q, params, range);
+            }
+
+            List results = new ArrayList(_executors.length);
+            StoreQuery.Range ropRange = new StoreQuery.Range(0L, range.end);
+            String[] actions;
+            for (StoreQuery.Executor executor : _executors) {
+                actions = executor.getDataStoreActions(q, params, ropRange);
+                if (actions != null && actions.length > 0) {
+                    results.addAll(Arrays.asList(actions));
+                }
+            }
+            return (String[]) results.toArray(new String[results.size()]);
+        }
+
+        @Override
+        public void validate(StoreQuery q) {
+            _executors[0].validate(q);
+        }
+
+        @Override
+        public void getRange(StoreQuery q, Object[] params, StoreQuery.Range range) {
+            _executors[0].getRange(q, params, range);
+        }
+
+        @Override
+        public Object getOrderingValue(StoreQuery q, Object[] params, Object resultObject, int idx) {
+            // unfortunately, at this point (must be a merged rop containing
+            // other merged rops) we have no idea which executor to extract
+            // the value from
+            return _executors[0].getOrderingValue(q, params, resultObject, idx);
+        }
+
+        @Override
+        public boolean[] getAscending(StoreQuery q) {
+            return _executors[0].getAscending(q);
+        }
+
+        @Override
+        public String getAlias(StoreQuery q) {
+            return _executors[0].getAlias(q);
+        }
+
+        @Override
+        public String[] getProjectionAliases(StoreQuery q) {
+            return _executors[0].getProjectionAliases(q);
+        }
+
+        @Override
+        public Class getResultClass(StoreQuery q) {
+            return _executors[0].getResultClass(q);
+        }
+
+        @Override
+        public ResultShape<?> getResultShape(StoreQuery q) {
+            return _executors[0].getResultShape(q);
+        }
+
+        @Override
+        public Class[] getProjectionTypes(StoreQuery q) {
+            return _executors[0].getProjectionTypes(q);
+        }
+
+        @Override
+        public boolean isPacking(StoreQuery q) {
+            return _executors[0].isPacking(q);
+        }
+
+        @Override
+        public ClassMetaData[] getAccessPathMetaDatas(StoreQuery q) {
+            if (_executors.length == 1) {
+                return _executors[0].getAccessPathMetaDatas(q);
+            }
+
+            // create set of base class metadatas in access path
+            List metas = null;
+            for (StoreQuery.Executor executor : _executors) {
+                metas = Filters.addAccessPathMetaDatas(metas, executor.getAccessPathMetaDatas(q));
+            }
+            if (metas == null) {
+                return StoreQuery.EMPTY_METAS;
+            }
+            return (ClassMetaData[]) metas.toArray(new ClassMetaData[metas.size()]);
+        }
+
+        @Override
+        public boolean isAggregate(StoreQuery q) {
+            if (!_executors[0].isAggregate(q)) {
+                return false;
+            }
+
+            // we can't merge aggregates
+            throw new UnsupportedException(_loc.get(
+                    "merged-aggregate",
+                    q.getContext().getCandidateType(),
+                    q.getContext().getQueryString()));
+        }
+
+        @Override
+        public boolean isDistinct(StoreQuery q) {
+            return _executors[0].isDistinct(q);
+        }
+
+        @Override
+        public int getOperation(StoreQuery q) {
+            return _executors[0].getOperation(q);
+        }
+
+        @Override
+        public boolean hasGrouping(StoreQuery q) {
+            return _executors[0].hasGrouping(q);
+        }
+
+        @Override
+        public OrderedMap<Object, Class<?>> getOrderedParameterTypes(StoreQuery q) {
+            return _executors[0].getOrderedParameterTypes(q);
+        }
+
+        @Override
+        public LinkedMap getParameterTypes(StoreQuery q) {
+            return _executors[0].getParameterTypes(q);
+        }
+
+        @Override
+        public Object[] toParameterArray(StoreQuery q, Map userParams) {
+            return _executors[0].toParameterArray(q, userParams);
+        }
+
+        @Override
+        public Map getUpdates(StoreQuery q) {
+            return _executors[0].getUpdates(q);
+        }
+    }
 
     /**
      * Result object provider that packs results before returning them.
      */
-    public static class PackingResultObjectProvider
-        implements ResultObjectProvider {
+    public static class PackingResultObjectProvider implements ResultObjectProvider {
 
         private final ResultObjectProvider _delegate;
         private final ResultPacker _packer;
         private final int _len;
 
-        public PackingResultObjectProvider(ResultObjectProvider delegate,
-            ResultPacker packer, int resultLength) {
+        public PackingResultObjectProvider(ResultObjectProvider delegate, ResultPacker packer, int resultLength) {
             _delegate = delegate;
             _packer = packer;
             _len = resultLength;
@@ -2233,51 +2274,47 @@ public class QueryImpl implements Query {
         }
 
         @Override
-        public void open()
-            throws Exception {
+        public void open() throws Exception {
             _delegate.open();
         }
 
         @Override
-        public Object getResultObject()
-            throws Exception {
+        public Object getResultObject() throws Exception {
             Object ob = _delegate.getResultObject();
-            if (_packer == null && _len == 1)
+            if (_packer == null && _len == 1) {
                 return ((Object[]) ob)[0];
-            if (_packer == null)
+            }
+            if (_packer == null) {
                 return ob;
-            if (_len == 0)
+            }
+            if (_len == 0) {
                 return _packer.pack(ob);
+            }
             return _packer.pack((Object[]) ob);
         }
 
         @Override
-        public boolean next()
-            throws Exception {
+        public boolean next() throws Exception {
             return _delegate.next();
         }
 
         @Override
-        public boolean absolute(int pos)
-            throws Exception {
+        public boolean absolute(int pos) throws Exception {
             return _delegate.absolute(pos);
         }
 
         @Override
-        public int size()
-            throws Exception {
+        public int size() throws Exception {
             return _delegate.size();
         }
 
         @Override
-        public void reset()
-            throws Exception {
+        public void reset() throws Exception {
             _delegate.reset();
         }
 
         @Override
-        public void close()
-            throws Exception {
+        public void close() throws Exception {
             _delegate.close();
         }
 
@@ -2295,10 +2332,8 @@ public class QueryImpl implements Query {
      * Result list that removes itself from the query's open result list
      * when it is closed. Public for testing.
      */
-    public class RemoveOnCloseResultList
-        implements ResultList {
+    public class RemoveOnCloseResultList implements ResultList {
 
-        
         private static final long serialVersionUID = 1L;
         private final ResultList _res;
 
@@ -2336,19 +2371,21 @@ public class QueryImpl implements Query {
         }
 
         public void close(boolean remove) {
-            if (isClosed())
+            if (isClosed()) {
                 return;
+            }
 
             _res.close();
-            if (!remove)
+            if (!remove) {
                 return;
+            }
 
             lock();
             try {
                 // don't use standard _resultLists.remove method b/c relies on
                 // collection equality, which relies on element equality, which
                 // means we end up traversing entire result lists!
-                for (Iterator itr = _resultLists.iterator(); itr.hasNext();) {
+                for (Iterator itr = _resultLists.iterator(); itr.hasNext(); ) {
                     if (itr.next() == this) {
                         itr.remove();
                         break;
@@ -2485,14 +2522,12 @@ public class QueryImpl implements Query {
         }
 
         @Override
-        public String toString ()
-		{
-			return _res.toString ();
-		}
+        public String toString() {
+            return _res.toString();
+        }
 
-		public Object writeReplace ()
-		{
-			return _res;
-		}
-	}
+        public Object writeReplace() {
+            return _res;
+        }
+    }
 }

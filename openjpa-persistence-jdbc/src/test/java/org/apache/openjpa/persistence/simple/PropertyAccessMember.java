@@ -41,8 +41,7 @@ public class PropertyAccessMember implements java.io.Serializable {
     private Integer version;
     private String memberName;
 
-    public PropertyAccessMember() {
-    }
+    public PropertyAccessMember() {}
 
     public PropertyAccessMember(int memberId, String memberName) {
         this.memberId = memberId;
@@ -80,12 +79,16 @@ public class PropertyAccessMember implements java.io.Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
+        if (this == o) {
+            return true;
+        }
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
         PropertyAccessMember member = (PropertyAccessMember) o;
         return memberId == member.memberId
-            && Objects.equals(version, member.version)
-            && Objects.equals(memberName, member.memberName);
+                && Objects.equals(version, member.version)
+                && Objects.equals(memberName, member.memberName);
     }
 
     @Override

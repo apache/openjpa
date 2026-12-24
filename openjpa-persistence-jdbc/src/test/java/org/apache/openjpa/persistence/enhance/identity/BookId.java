@@ -32,11 +32,10 @@ import java.io.Serializable;
  *
  */
 public final class BookId implements Serializable {
-    
+
     private static final long serialVersionUID = 1L;
     private String name;
     private String library;
-
 
     @Override
     public boolean equals(Object o) {
@@ -44,7 +43,7 @@ public final class BookId implements Serializable {
             return false;
         }
 
-        BookId other = (BookId)o;
+        BookId other = (BookId) o;
 
         if (!(getName().equals(other.getName()))) {
             return false;
@@ -79,6 +78,6 @@ public final class BookId implements Serializable {
     }
 
     private int safeHash(Object o) {
-    	return (o == null) ? 31 : o.hashCode();
+        return (o == null) ? 31 : o.hashCode();
     }
 }

@@ -20,9 +20,8 @@ package org.apache.openjpa.persistence.discriminator;
 
 import jakarta.persistence.Entity;
 
-@Entity(name="chrLeaf")
-public class CharLeafEntity
-    extends CharRootEntity {
+@Entity(name = "chrLeaf")
+public class CharLeafEntity extends CharRootEntity {
 
     private int subInt;
 

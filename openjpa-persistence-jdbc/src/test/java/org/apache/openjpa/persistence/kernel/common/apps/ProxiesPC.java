@@ -63,7 +63,7 @@ public class ProxiesPC implements Comparable {
     @PersistentCollection
     private Set<String> stringSet = new HashSet();
 
-    @OneToMany(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     private TreeSet<ProxiesPC> proxySet = new TreeSet();
 
     @PersistentMap
@@ -71,7 +71,7 @@ public class ProxiesPC implements Comparable {
     private Map<String, String> stringMap = new HashMap();
 
     //    @PersistentMap
-    @OneToMany(cascade = { CascadeType.PERSIST, CascadeType.REMOVE })
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.REMOVE})
     @KeyColumn(name = "prxykey")
     private TreeMap<String, ProxiesPC> proxyMap = new TreeMap();
 
@@ -89,8 +89,7 @@ public class ProxiesPC implements Comparable {
     private java.sql.Date sqlDate = null;
     private java.sql.Timestamp timestamp = null;
 
-    public ProxiesPC() {
-    }
+    public ProxiesPC() {}
 
     public ProxiesPC(String name) {
         this.name = name;

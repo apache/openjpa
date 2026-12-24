@@ -36,11 +36,9 @@ import org.apache.openjpa.persistence.FetchGroups;
  */
 @Entity
 @FetchGroups({
-@FetchGroup(name = "department.employees",
-    attributes = @FetchAttribute(name = "employees")),
-@FetchGroup(name = "department.company",
-    attributes = @FetchAttribute(name = "company"))
-    })
+    @FetchGroup(name = "department.employees", attributes = @FetchAttribute(name = "employees")),
+    @FetchGroup(name = "department.company", attributes = @FetchAttribute(name = "company"))
+})
 public class PCDepartment {
 
     private String name;
@@ -85,8 +83,9 @@ public class PCDepartment {
     }
 
     public void addEmployee(PCEmployee emp) {
-        if (employees == null)
+        if (employees == null) {
             employees = new HashSet();
+        }
         employees.add(emp);
         emp.setDepartment(this);
     }
@@ -96,8 +95,9 @@ public class PCDepartment {
     }
 
     public static Object reflect(PCDepartment instance, String name) {
-        if (instance == null)
+        if (instance == null) {
             return null;
+        }
         try {
             return PCDepartment.class.getDeclaredField(name).get(instance);
         } catch (Exception e) {

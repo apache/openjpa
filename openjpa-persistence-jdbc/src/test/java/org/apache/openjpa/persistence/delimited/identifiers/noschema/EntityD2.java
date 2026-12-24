@@ -26,11 +26,12 @@ import jakarta.persistence.PrimaryKeyJoinColumn;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="\"nsentity d2\"")
+@Table(name = "\"nsentity d2\"")
 public class EntityD2 {
     @Id
-    @Column(name="\"nsentityD2 id\"")
+    @Column(name = "\"nsentityD2 id\"")
     private int id;
+
     private String name;
 
     @OneToOne

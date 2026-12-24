@@ -61,9 +61,6 @@ public class BaseClass4 {
 
     @Override
     public String toString() {
-        return "Id=" + id +
-               ";Version=" + version +
-               ";Name=" + name;
+        return "Id=" + id + ";Version=" + version + ";Name=" + name;
     }
-
 }

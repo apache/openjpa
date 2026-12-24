@@ -42,8 +42,7 @@ public class ReadOnlyJoinEmployee {
     @JoinColumn(name = "FK_DEPT", insertable = false, updatable = false)
     private ReadOnlyJoinDept department;
 
-    public ReadOnlyJoinEmployee() {
-    }
+    public ReadOnlyJoinEmployee() {}
 
     public ReadOnlyJoinEmployee(int id, String lastName) {
         this.id = id;

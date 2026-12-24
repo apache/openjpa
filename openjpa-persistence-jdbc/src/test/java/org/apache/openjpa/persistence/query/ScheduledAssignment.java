@@ -35,6 +35,7 @@ public class ScheduledAssignment {
     @GeneratedValue
     @Column(name = "scheduledassignmentid")
     private Integer id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "autoassignid")
     private ScheduledAssignment parentScheduledAssignment;
@@ -42,6 +43,7 @@ public class ScheduledAssignment {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "scheduledayid", nullable = false)
     private ScheduleDay scheduleDay;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "caseid")
     private Case caze;
@@ -49,6 +51,7 @@ public class ScheduledAssignment {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "roleid", nullable = false)
     private Role role;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "lookupId")
     private Lookup brokenRuleLookup;

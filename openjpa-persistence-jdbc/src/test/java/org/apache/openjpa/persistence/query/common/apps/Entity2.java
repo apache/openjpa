@@ -25,9 +25,9 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
-//@Entity(name="entity2ExplicitName")
+// @Entity(name="entity2ExplicitName")
 
-//@Inheritance(strategy=InheritanceType.SINGLE_TABLE)
+// @Inheritance(strategy=InheritanceType.SINGLE_TABLE)
 /**
  * FIX-ME
  * <p/>
@@ -36,7 +36,6 @@ import jakarta.persistence.Id;
 @Entity
 public class Entity2 implements Serializable {
 
-    
     private static final long serialVersionUID = 4723739219953167343L;
 
     @Id
@@ -49,8 +48,7 @@ public class Entity2 implements Serializable {
     @Basic
     protected int intField;
 
-    public Entity2() {
-    }
+    public Entity2() {}
 
     public Entity2(long pk, String stringField, int intField) {
         this.pk = pk;
@@ -80,7 +78,6 @@ public class Entity2 implements Serializable {
 
     @Override
     public String toString() {
-        return ("PK: " + pk + " StringField: " + stringField + " IntField: " +
-            intField);
+        return ("PK: " + pk + " StringField: " + stringField + " IntField: " + intField);
     }
 }

@@ -34,25 +34,39 @@ class TestXmlConvertCompat extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        setUp("openjpa.MetaDataFactory",
-            "Resources=org/apache/openjpa/persistence/convert/xml-convert-orm.xml;"
-            + "org/apache/openjpa/persistence/convert/xml-converter-orm.xml",
-            "openjpa.Compatibility", "ApplyXmlConverters=false",
-            XmlConvertEntity.class, XmlConvertKey.class, ConvertAddress.class,
-            XmlAutoApplyEntity.class, AutoApplyStringConverter.class,
-            AutoApplyColorConverter.class, DROP_TABLES);
+        setUp(
+                "openjpa.MetaDataFactory",
+                "Resources=org/apache/openjpa/persistence/convert/xml-convert-orm.xml;"
+                        + "org/apache/openjpa/persistence/convert/xml-converter-orm.xml",
+                "openjpa.Compatibility",
+                "ApplyXmlConverters=false",
+                XmlConvertEntity.class,
+                XmlConvertKey.class,
+                ConvertAddress.class,
+                XmlAutoApplyEntity.class,
+                AutoApplyStringConverter.class,
+                AutoApplyColorConverter.class,
+                DROP_TABLES);
     }
 
     @Test
     void convertElementsAreIgnored() {
         ClassMapping cm = getMapping(XmlConvertEntity.class);
         assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("name").getConverter());
-        assertEquals(StringPrefixConverter.class, cm.getFieldMapping("overridden").getConverter());
+        assertEquals(
+                StringPrefixConverter.class, cm.getFieldMapping("overridden").getConverter());
         assertEquals(StringPrefixConverter.class, cm.getFieldMapping("disabled").getConverter());
-        assertEquals(AutoApplyStringConverter.class, cm.getFieldMapping("entityLevel").getConverter());
-        assertEquals(StringPrefixConverter.class, cm.getFieldMapping("classAnno").getConverter());
-        assertEquals(StringPrefixConverter.class, cm.getFieldMapping("address")
-            .getEmbeddedMapping().getFieldMapping("street").getConverter());
+        assertEquals(
+                AutoApplyStringConverter.class,
+                cm.getFieldMapping("entityLevel").getConverter());
+        assertEquals(
+                StringPrefixConverter.class, cm.getFieldMapping("classAnno").getConverter());
+        assertEquals(
+                StringPrefixConverter.class,
+                cm.getFieldMapping("address")
+                        .getEmbeddedMapping()
+                        .getFieldMapping("street")
+                        .getConverter());
     }
 
     @Test

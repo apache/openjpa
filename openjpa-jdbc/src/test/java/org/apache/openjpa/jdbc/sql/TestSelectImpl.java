@@ -18,18 +18,19 @@
  */
 package org.apache.openjpa.jdbc.sql;
 
+import static org.apache.openjpa.jdbc.sql.Select.FROM_SELECT_ALIAS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+
 import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.conf.JDBCConfigurationImpl;
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.Table;
 import org.junit.jupiter.api.Test;
-
-import static org.apache.openjpa.jdbc.sql.Select.FROM_SELECT_ALIAS;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Unit tests about SelectImpl.
@@ -44,15 +45,23 @@ class TestSelectImpl {
         // tests with additional select in from
         verifySelectResultGetColumnAlias(false, true /* fromSelect */, false, -1, "Col", 18, null);
         verifySelectResultGetColumnAlias(false, true, false, 92, "Col", 18, "t92_Col");
-        verifySelectResultGetColumnAlias(false, true, true /* requiresAliasForSubselect */, 92, "Col", 18, FROM_SELECT_ALIAS + ".t92_Col");
+        verifySelectResultGetColumnAlias(
+                false, true, true /* requiresAliasForSubselect */, 92, "Col", 18, FROM_SELECT_ALIAS + ".t92_Col");
 
         verifySelectResultGetColumnAlias(true, true, false, -1, "Col", 18, null);
         verifySelectResultGetColumnAlias(true, true, false, 92, "Col", 18, "t92_Col");
-        verifySelectResultGetColumnAlias(true, true, true /* requiresAliasForSubselect */, 92, "Col", 18, FROM_SELECT_ALIAS + ".t92_Col");
+        verifySelectResultGetColumnAlias(
+                true, true, true /* requiresAliasForSubselect */, 92, "Col", 18, FROM_SELECT_ALIAS + ".t92_Col");
     }
 
-    private void verifySelectResultGetColumnAlias(boolean delimitIdentifiers, boolean fromSelect, boolean requiresAliasForSubselect,
-            int fromSelectTableIndex, String colName, int tableIndex, String expected) {
+    private void verifySelectResultGetColumnAlias(
+            boolean delimitIdentifiers,
+            boolean fromSelect,
+            boolean requiresAliasForSubselect,
+            int fromSelectTableIndex,
+            String colName,
+            int tableIndex,
+            String expected) {
         DBDictionary dict = new DBDictionary();
         dict.setDelimitIdentifiers(delimitIdentifiers);
         dict.requiresAliasForSubselect = requiresAliasForSubselect;

@@ -45,8 +45,7 @@ public class UnenhancedEGEmployee implements java.io.Serializable {
 
     private UnenhancedEGDepartment department;
 
-    public UnenhancedEGEmployee() {
-    }
+    public UnenhancedEGEmployee() {}
 
     public UnenhancedEGEmployee(int id, String firstName, String lastName) {
         this.id = id;

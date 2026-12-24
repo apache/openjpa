@@ -26,7 +26,6 @@ import jakarta.persistence.EnumeratedValue;
  * to the ordinal is detected.
  */
 public enum EnumeratedValueIntStatus {
-
     ACTIVE(10),
     INACTIVE(20),
     PENDING(30);

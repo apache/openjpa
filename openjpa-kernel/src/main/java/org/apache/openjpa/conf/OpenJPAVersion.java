@@ -23,7 +23,6 @@ import java.io.InputStream;
 import java.util.Properties;
 import java.util.StringTokenizer;
 
-import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
 
 /**
@@ -49,8 +48,8 @@ public class OpenJPAVersion {
     static {
         Properties revisionProps = new Properties();
         try {
-            InputStream in = OpenJPAVersion.class.getResourceAsStream
-                ("/META-INF/org.apache.openjpa.revision.properties");
+            InputStream in =
+                    OpenJPAVersion.class.getResourceAsStream("/META-INF/org.apache.openjpa.revision.properties");
             if (in != null) {
                 try {
                     revisionProps.load(in);
@@ -62,8 +61,9 @@ public class OpenJPAVersion {
         }
 
         String vers = revisionProps.getProperty("openjpa.version");
-        if (vers == null || "".equals(vers.trim()))
+        if (vers == null || "".equals(vers.trim())) {
             vers = "0.0.0";
+        }
         VERSION_NUMBER = vers;
 
         StringTokenizer tok = new StringTokenizer(VERSION_NUMBER, ".-");
@@ -97,9 +97,9 @@ public class OpenJPAVersion {
     }
 
     public static void main(String[] args) {
-        // START - ALLOW PRINT STATEMENTS
+        // spotless:off
         System.out.println(new OpenJPAVersion().toString());
-        // STOP - ALLOW PRINT STATEMENTS
+        // spotless:on
     }
 
     @Override
@@ -116,8 +116,7 @@ public class OpenJPAVersion {
         appendProperty("java.vendor", buf).append("\n\n");
 
         buf.append("java.class.path:\n");
-        StringTokenizer tok =
-            new StringTokenizer(System.getProperty("java.class.path"), File.pathSeparator);
+        StringTokenizer tok = new StringTokenizer(System.getProperty("java.class.path"), File.pathSeparator);
         while (tok.hasMoreTokens()) {
             buf.append("\t").append(tok.nextToken());
             buf.append("\n");

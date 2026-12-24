@@ -41,14 +41,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class MaxEmbeddedByteArrayFieldStrategy
-    extends MaxEmbeddedLobFieldStrategy {
+public class MaxEmbeddedByteArrayFieldStrategy extends MaxEmbeddedLobFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MaxEmbeddedByteArrayFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(MaxEmbeddedByteArrayFieldStrategy.class);
 
     private int _maxSize = 0;
 
@@ -58,42 +55,37 @@ public class MaxEmbeddedByteArrayFieldStrategy
     }
 
     @Override
-    protected void update(OpenJPAStateManager sm, Row row)
-        throws SQLException {
+    protected void update(OpenJPAStateManager sm, Row row) throws SQLException {
         byte[] b = (byte[]) getValue(sm);
-         if (b == null)
+        if (b == null) {
             row.setBytes(field.getColumns()[0], null);
-        else
+        } else {
             row.setBytes(field.getColumns()[0], b);
+        }
     }
 
     @Override
     protected Boolean isCustom(OpenJPAStateManager sm, JDBCStore store) {
         Object val = sm.fetchObject(field.getIndex());
-        return (val != null && Array.getLength(val) > _maxSize) ? null
-            : Boolean.FALSE;
+        return (val != null && Array.getLength(val) > _maxSize) ? null : Boolean.FALSE;
     }
 
     @Override
-    protected void putData(OpenJPAStateManager sm, ResultSet rs,
-        DBDictionary dict)
-        throws SQLException {
+    protected void putData(OpenJPAStateManager sm, ResultSet rs, DBDictionary dict) throws SQLException {
         Blob blob = rs.getBlob(1);
-        dict.putBytes(blob, PrimitiveWrapperArrays.toByteArray(sm.fetchObject
-            (field.getIndex())));
+        dict.putBytes(blob, PrimitiveWrapperArrays.toByteArray(sm.fetchObject(field.getIndex())));
     }
 
     @Override
-    protected Object load(Column col, Result res, Joins joins)
-        throws SQLException {
-        return PrimitiveWrapperArrays.toObjectValue(field,
-            res.getBytes(col, joins));
+    protected Object load(Column col, Result res, Joins joins) throws SQLException {
+        return PrimitiveWrapperArrays.toObjectValue(field, res.getBytes(col, joins));
     }
 
     @Override
     public void map(boolean adapt) {
-        if (field.getType() != byte[].class && field.getType() != Byte[].class)
+        if (field.getType() != byte[].class && field.getType() != Byte[].class) {
             throw new MetaDataException(_loc.get("not-bytes", field));
+        }
         super.map(adapt);
     }
 
@@ -105,10 +97,10 @@ public class MaxEmbeddedByteArrayFieldStrategy
 
     @Override
     protected Object getValue(OpenJPAStateManager sm) {
-        byte[] b = PrimitiveWrapperArrays.toByteArray(sm.fetchObject
-                (field.getIndex()));
-        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull()))
+        byte[] b = PrimitiveWrapperArrays.toByteArray(sm.fetchObject(field.getIndex()));
+        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull())) {
             return null;
+        }
         return b;
     }
 }

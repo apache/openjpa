@@ -23,8 +23,7 @@ package org.apache.openjpa.conf;
  *
  * @since 1.1.0
  */
-public class NoOpCacheMarshaller
-    implements CacheMarshaller {
+public class NoOpCacheMarshaller implements CacheMarshaller {
 
     private String id;
 
@@ -44,10 +43,8 @@ public class NoOpCacheMarshaller
     }
 
     @Override
-    public void setValidationPolicy(String policy) {
-    }
+    public void setValidationPolicy(String policy) {}
 
     @Override
-    public void store(Object o) {
-    }
+    public void store(Object o) {}
 }

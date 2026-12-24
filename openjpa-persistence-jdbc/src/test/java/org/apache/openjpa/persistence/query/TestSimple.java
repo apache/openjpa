@@ -52,8 +52,8 @@ class TestSimple extends BaseQueryTest {
             EntityManager em = currentEntityManager();
             startTx(em);
             em.persist(new Entity1(1, "testSimple", 12));
-            List<Entity1> l =
-                em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple'", Entity1.class)
+            List<Entity1> l = em.createQuery(
+                            "SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple'", Entity1.class)
                     .getResultList();
             assertSize(2, l);
             rollbackTx(em);
@@ -61,24 +61,21 @@ class TestSimple extends BaseQueryTest {
             endEm(em);
         }
 
-
         // test Update
         {
             EntityManager em = currentEntityManager();
             startTx(em);
-            ((Entity1) em.createQuery("SELECT o FROM Entity1 o "
-                + "WHERE o.stringField = 'testSimple'").getSingleResult())
-                .setStringField("testSimple2");
+            ((Entity1) em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple'")
+                            .getSingleResult())
+                    .setStringField("testSimple2");
             endTx(em);
             endEm(em);
 
             em = currentEntityManager();
             startTx(em);
-            q = em.createQuery("SELECT o FROM Entity1 o "
-                + "WHERE o.stringField = 'testSimple'");
+            q = em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple'");
             assertSize(0, q);
-            q = em.createQuery("SELECT o FROM Entity1 o "
-                + "WHERE o.stringField = 'testSimple2'");
+            q = em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple2'");
             assertSize(1, q);
             endTx(em);
             endEm(em);
@@ -88,16 +85,15 @@ class TestSimple extends BaseQueryTest {
         {
             EntityManager em = currentEntityManager();
             startTx(em);
-            em.remove(em.createQuery("SELECT o FROM Entity1 o "
-                + "WHERE o.stringField = 'testSimple2'").getSingleResult());
+            em.remove(em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple2'")
+                    .getSingleResult());
             endTx(em);
             endEm(em);
 
             em = currentEntityManager();
             startTx(em);
 
-            q = em.createQuery("SELECT o FROM Entity1 o "
-                + "WHERE o.stringField = 'testSimple2'");
+            q = em.createQuery("SELECT o FROM Entity1 o " + "WHERE o.stringField = 'testSimple2'");
             assertSize(0, q);
             endTx(em);
             endEm(em);

@@ -29,17 +29,17 @@ import jakarta.persistence.NamedQuery;
 import jakarta.persistence.SqlResultSetMapping;
 
 @Entity
-@SqlResultSetMapping(name = "MetamodelConstantsEntity.resultMapping",
-    columns = @ColumnResult(name = "name"))
+@SqlResultSetMapping(name = "MetamodelConstantsEntity.resultMapping", columns = @ColumnResult(name = "name"))
 @NamedQueries({
-    @NamedQuery(name = "MetamodelConstantsEntity.findAll",
-        query = "SELECT e FROM MetamodelConstantsEntity e"),
-    @NamedQuery(name = "MetamodelConstantsEntity.findByName",
-        query = "SELECT e FROM MetamodelConstantsEntity e WHERE e.name = :name")
+    @NamedQuery(name = "MetamodelConstantsEntity.findAll", query = "SELECT e FROM MetamodelConstantsEntity e"),
+    @NamedQuery(
+            name = "MetamodelConstantsEntity.findByName",
+            query = "SELECT e FROM MetamodelConstantsEntity e WHERE e.name = :name")
 })
-@NamedNativeQuery(name = "MetamodelConstantsEntity.findNative",
-    query = "SELECT * FROM MetamodelConstantsEntity",
-    resultClass = MetamodelConstantsEntity.class)
+@NamedNativeQuery(
+        name = "MetamodelConstantsEntity.findNative",
+        query = "SELECT * FROM MetamodelConstantsEntity",
+        resultClass = MetamodelConstantsEntity.class)
 @NamedEntityGraph(name = "MetamodelConstantsEntity.withName", attributeNodes = @NamedAttributeNode("name"))
 public class MetamodelConstantsEntity {
 

@@ -57,8 +57,7 @@ class TestCalendarFields extends BaseKernelTest {
 
         pm = getPM();
         startTx(pm);
-        cal.setSingapore(Calendar.
-            getInstance(TimeZone.getTimeZone("America/New_York")));
+        cal.setSingapore(Calendar.getInstance(TimeZone.getTimeZone("America/New_York")));
         pm.persist(cal);
         int id = cal.getId();
         endTx(pm);
@@ -66,8 +65,7 @@ class TestCalendarFields extends BaseKernelTest {
 
         pm = getPM();
         cal = pm.find(CalendarFields.class, id);
-        assertEquals(TimeZone.getTimeZone("Asia/Singapore"),
-            cal.getSingapore().getTimeZone());
+        assertEquals(TimeZone.getTimeZone("Asia/Singapore"), cal.getSingapore().getTimeZone());
         endEm(pm);
     }
 
@@ -113,46 +111,44 @@ class TestCalendarFields extends BaseKernelTest {
 
         pm = getPM();
 
-        //FIXME jthomas
+        // FIXME jthomas
         Date date = new Date(time + 100000);
         Calendar cals = Calendar.getInstance();
         cals.setTime(date);
 
-        String query =
-            "SELECT o FROM CalendarFields o WHERE o.singapore < :cal";
-        int size = pm.createQuery(query).setParameter("cal", cals).
-            getResultList().size();
+        String query = "SELECT o FROM CalendarFields o WHERE o.singapore < :cal";
+        int size =
+                pm.createQuery(query).setParameter("cal", cals).getResultList().size();
 
         assertEquals(1, size);
 
-//        assertSize(0, pm.newQuery(CalendarFields.class,
-//            "singapore < :date").execute(new Date(time - 100000)));
-//
-//        assertSize(0, pm.newQuery(CalendarFields.class,
-//            "singapore > :date").execute(new Date(time + 100000)));
-//        assertSize(1, pm.newQuery(CalendarFields.class,
-//            "singapore > :date").execute(new Date(time - 100000)));
-//
-//        assertSize(1, pm.newQuery(CalendarFields.class,
-//            "singapore < :date").execute(newCalendar(new Date(time + 100000),
-//            null)));
-//        assertSize(0, pm.newQuery(CalendarFields.class,
-//            "singapore < :date").execute(newCalendar(new Date(time - 100000),
-//             null)));
-//
-//        assertSize(0, pm.newQuery(CalendarFields.class,
-//            "singapore > :date").execute(newCalendar(new Date(time + 100000),
-//            null)));
-//        assertSize(1, pm.newQuery(CalendarFields.class,
-//            "singapore > :date").execute(newCalendar(new Date(time - 100000),
-//            null)));
+        //        assertSize(0, pm.newQuery(CalendarFields.class,
+        //            "singapore < :date").execute(new Date(time - 100000)));
+        //
+        //        assertSize(0, pm.newQuery(CalendarFields.class,
+        //            "singapore > :date").execute(new Date(time + 100000)));
+        //        assertSize(1, pm.newQuery(CalendarFields.class,
+        //            "singapore > :date").execute(new Date(time - 100000)));
+        //
+        //        assertSize(1, pm.newQuery(CalendarFields.class,
+        //            "singapore < :date").execute(newCalendar(new Date(time + 100000),
+        //            null)));
+        //        assertSize(0, pm.newQuery(CalendarFields.class,
+        //            "singapore < :date").execute(newCalendar(new Date(time - 100000),
+        //             null)));
+        //
+        //        assertSize(0, pm.newQuery(CalendarFields.class,
+        //            "singapore > :date").execute(newCalendar(new Date(time + 100000),
+        //            null)));
+        //        assertSize(1, pm.newQuery(CalendarFields.class,
+        //            "singapore > :date").execute(newCalendar(new Date(time - 100000),
+        //            null)));
 
         endEm(pm);
     }
 
     private static Calendar newCalendar(Date date, String tz) {
-        Calendar cal = Calendar.getInstance(
-            tz == null ? TimeZone.getDefault() : TimeZone.getTimeZone(tz));
+        Calendar cal = Calendar.getInstance(tz == null ? TimeZone.getDefault() : TimeZone.getTimeZone(tz));
         cal.setTime(date);
         return cal;
     }
@@ -177,8 +173,7 @@ class TestCalendarFields extends BaseKernelTest {
 
         OpenJPAStateManager sm = getStateManager(c1, pm);
 
-        assertFalse(sm.getDirty().get(sm.getMetaData().
-            getField("gmt").getIndex()));
+        assertFalse(sm.getDirty().get(sm.getMetaData().getField("gmt").getIndex()));
 
         // test setting to same value doesn't dirty the field
         /*
@@ -190,40 +185,31 @@ class TestCalendarFields extends BaseKernelTest {
 
         // test changing time
         setTimeInMillis(c1.getGmt(), 12345);
-        assertTrue(sm.getDirty().get(sm.getMetaData().
-            getField("gmt").getIndex()));
+        assertTrue(sm.getDirty().get(sm.getMetaData().getField("gmt").getIndex()));
 
-        assertFalse(sm.getDirty().get(sm.getMetaData().
-            getField("newYork").getIndex()));
+        assertFalse(sm.getDirty().get(sm.getMetaData().getField("newYork").getIndex()));
         // test mutate via "add()" method
         c1.getNewYork().add(Calendar.SECOND, -1);
-        assertTrue(sm.getDirty().get(sm.getMetaData().
-            getField("newYork").getIndex()));
+        assertTrue(sm.getDirty().get(sm.getMetaData().getField("newYork").getIndex()));
 
-        assertFalse(sm.getDirty().get(sm.getMetaData().
-            getField("berlin").getIndex()));
+        assertFalse(sm.getDirty().get(sm.getMetaData().getField("berlin").getIndex()));
         // test mutate via "setTimeZone()" method
         c1.getBerlin().setTimeZone(TimeZone.getTimeZone("GMT"));
-        assertTrue(sm.getDirty().get(sm.getMetaData().
-            getField("berlin").getIndex()));
+        assertTrue(sm.getDirty().get(sm.getMetaData().getField("berlin").getIndex()));
 
         // Calendar.set can only be subclassed in JDK 1.4+ (it is final in
         // 1.3), so we only run this test in JDK 1.4+
         if (JavaVersions.VERSION >= 4) {
-            assertFalse(sm.getDirty().get(sm.getMetaData().
-                getField("singapore").getIndex()));
+            assertFalse(sm.getDirty().get(sm.getMetaData().getField("singapore").getIndex()));
             // test mutate via "set()" method
             c1.getSingapore().set(Calendar.YEAR, 1998);
-            assertTrue(sm.getDirty().get(sm.getMetaData().
-                getField("singapore").getIndex()));
+            assertTrue(sm.getDirty().get(sm.getMetaData().getField("singapore").getIndex()));
         }
 
-        assertFalse(sm.getDirty().get(sm.getMetaData().
-            getField("pacific").getIndex()));
+        assertFalse(sm.getDirty().get(sm.getMetaData().getField("pacific").getIndex()));
         // test mutate via "roll()" method
         c1.getPacific().roll(Calendar.YEAR, 5);
-        assertTrue(sm.getDirty().get(sm.getMetaData().
-            getField("pacific").getIndex()));
+        assertTrue(sm.getDirty().get(sm.getMetaData().getField("pacific").getIndex()));
 
         endTx(pm);
         endEm(pm);
@@ -233,9 +219,9 @@ class TestCalendarFields extends BaseKernelTest {
         // "setTimeInMillis" is protected in JDK 1.3, put public in 1.4 & 1.5
         try {
             // Equivalent to: cal.setTimeInMillis (millis);
-            cal.getClass().getMethod("setTimeInMillis",
-                new Class[]{ long.class }).invoke(cal,
-                new Object[]{millis});
+            cal.getClass()
+                    .getMethod("setTimeInMillis", new Class[] {long.class})
+                    .invoke(cal, new Object[] {millis});
         } catch (Exception e) {
             cal.setTime(new Date(millis));
         }
@@ -246,9 +232,9 @@ class TestCalendarFields extends BaseKernelTest {
             Calendar cal1 = (Calendar) c1.getCalendars().get(i);
             Calendar cal2 = (Calendar) c2.getCalendars().get(i);
 
-            if (cal1 != null && cal2 != null)
-                assertEquals(cal1.getTimeZone().getID(),
-                    cal2.getTimeZone().getID());
+            if (cal1 != null && cal2 != null) {
+                assertEquals(cal1.getTimeZone().getID(), cal2.getTimeZone().getID());
+            }
         }
     }
 }

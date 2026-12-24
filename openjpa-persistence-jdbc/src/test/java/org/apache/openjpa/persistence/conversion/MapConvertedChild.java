@@ -29,8 +29,7 @@ public class MapConvertedChild {
 
     private String name;
 
-    public MapConvertedChild() {
-    }
+    public MapConvertedChild() {}
 
     public MapConvertedChild(long id, String name) {
         this.id = id;

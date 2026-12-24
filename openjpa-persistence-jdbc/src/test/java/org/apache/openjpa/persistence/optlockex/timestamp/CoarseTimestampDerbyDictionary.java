@@ -45,19 +45,27 @@ public class CoarseTimestampDerbyDictionary extends DerbyDictionary {
     }
 
     @Override
-    public Column[] getColumns(DatabaseMetaData meta, DBIdentifier catalog, DBIdentifier schemaName,
-        DBIdentifier tableName, DBIdentifier columnName, Connection conn) throws SQLException {
-        if (!DBIdentifier.isNull(columnName) && !DBIdentifier.isNull(tableName)
-            && tableName.getName().toUpperCase().startsWith("OJ3034_TSV")) {
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
+        if (!DBIdentifier.isNull(columnName)
+                && !DBIdentifier.isNull(tableName)
+                && tableName.getName().toUpperCase().startsWith("OJ3034_TSV")) {
             COLUMN_LOOKUPS.incrementAndGet();
         }
         Column[] cols = super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
         for (int i = 0; cols != null && i < cols.length; i++) {
             if ("OJ3034_TSV".equalsIgnoreCase(cols[i].getTableIdentifier().getName())
-                && cols[i].getType() == java.sql.Types.TIMESTAMP) {
+                    && cols[i].getType() == java.sql.Types.TIMESTAMP) {
                 cols[i].setDecimalDigits(0);
-            } else if ("OJ3034_TSVS".equalsIgnoreCase(cols[i].getTableIdentifier().getName())
-                && cols[i].getType() == java.sql.Types.TIMESTAMP) {
+            } else if ("OJ3034_TSVS"
+                            .equalsIgnoreCase(cols[i].getTableIdentifier().getName())
+                    && cols[i].getType() == java.sql.Types.TIMESTAMP) {
                 cols[i].setDecimalDigits(1);
             }
         }
@@ -71,8 +79,9 @@ public class CoarseTimestampDerbyDictionary extends DerbyDictionary {
      */
     @Override
     public int getTimestampPrecision(Column col) {
-        if (col != null && col.getPrecision() == 1
-            && "TIMESTAMP".equalsIgnoreCase(col.getTypeIdentifier().getName())) {
+        if (col != null
+                && col.getPrecision() == 1
+                && "TIMESTAMP".equalsIgnoreCase(col.getTypeIdentifier().getName())) {
             return HALF_SECOND;
         }
         return super.getTimestampPrecision(col);

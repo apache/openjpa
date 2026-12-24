@@ -31,15 +31,17 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CRIT_RES_ORD")
+@Table(name = "CRIT_RES_ORD")
 public class Order {
     @Id
     long id;
+
     boolean filled;
-    @Column(name="CDATE")
+
+    @Column(name = "CDATE")
     Date date;
 
-    @OneToMany(cascade=CascadeType.PERSIST)
+    @OneToMany(cascade = CascadeType.PERSIST)
     Set<Item> items;
 
     @ManyToOne
@@ -86,6 +88,6 @@ public class Order {
     }
 
     public String toPrettyString() {
-        return String.format("Order: %s date=%s filled=%s",getId(), getDate(), isFilled());
+        return String.format("Order: %s date=%s filled=%s", getId(), getDate(), isFilled());
     }
 }

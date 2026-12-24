@@ -27,7 +27,7 @@ public class RuntimeTest5 {
 
     private String name;
 
-    @OneToOne(cascade = { CascadeType.ALL })
+    @OneToOne(cascade = {CascadeType.ALL})
     private RuntimeTest4 runtimeTest4;
 
     public RuntimeTest5(String str) {

@@ -25,16 +25,15 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class IsNullExpression extends UnaryExpressionPredicate {
-	
+
     private static final long serialVersionUID = 1L;
 
     public IsNullExpression(Expression op) {
-		super(op, UnaryConditionalOperator.ISNULL,
-			UnaryConditionalOperator.ISNULL_NOT);
-	}
+        super(op, UnaryConditionalOperator.ISNULL, UnaryConditionalOperator.ISNULL_NOT);
+    }
 
-	@Override
-	public String asExpression(AliasContext ctx) {
-		return ((Visitable)_e).asExpression(ctx) + SPACE + _op;
-	}
+    @Override
+    public String asExpression(AliasContext ctx) {
+        return ((Visitable) _e).asExpression(ctx) + SPACE + _op;
+    }
 }

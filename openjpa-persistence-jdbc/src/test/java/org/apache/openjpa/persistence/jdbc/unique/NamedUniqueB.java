@@ -32,26 +32,39 @@ import jakarta.persistence.TableGenerator;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name="N_UNIQUE_B",
-	   uniqueConstraints={@UniqueConstraint(name="ucb_f1_f2", columnNames={"f1","f2"})})
+@Table(
+        name = "N_UNIQUE_B",
+        uniqueConstraints = {
+            @UniqueConstraint(
+                    name = "ucb_f1_f2",
+                    columnNames = {"f1", "f2"})
+        })
 public class NamedUniqueB {
-	@Id
-    @GeneratedValue(strategy=GenerationType.TABLE, generator="namedTestGenerator")
-	@TableGenerator(name="namedTestGenerator", table="N_UNIQUE_GENERATOR",
-			pkColumnName="GEN1", valueColumnName="GEN2",
-            uniqueConstraints={@UniqueConstraint(name="ucb_gen1_gen2", columnNames={"GEN1","GEN2"})})
-	private int bid;
+    @Id
+    @GeneratedValue(strategy = GenerationType.TABLE, generator = "namedTestGenerator")
+    @TableGenerator(
+            name = "namedTestGenerator",
+            table = "N_UNIQUE_GENERATOR",
+            pkColumnName = "GEN1",
+            valueColumnName = "GEN2",
+            uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "ucb_gen1_gen2",
+                        columnNames = {"GEN1", "GEN2"})
+            })
+    private int bid;
 
-	// Same named field in UniqueA also is defined as unique
-	@Column(unique=true, nullable=false)
-	private int f1;
+    // Same named field in UniqueA also is defined as unique
+    @Column(unique = true, nullable = false)
+    private int f1;
 
-	@Column(nullable=false)
-	private int f2;
+    @Column(nullable = false)
+    private int f2;
 
-	@CollectionTable(name="N_U_COLL_TBL", uniqueConstraints=
-	    {@UniqueConstraint(name="ucb_f3", columnNames="f3")})
-	@ElementCollection
-	@Column(name="f3", nullable=false)
-	private Set<String> f3;
+    @CollectionTable(
+            name = "N_U_COLL_TBL",
+            uniqueConstraints = {@UniqueConstraint(name = "ucb_f3", columnNames = "f3")})
+    @ElementCollection
+    @Column(name = "f3", nullable = false)
+    private Set<String> f3;
 }

@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
+
 import org.junit.jupiter.api.Test;
 
 class TestFetchJoin extends CriteriaTest {

@@ -59,15 +59,23 @@ public class CustomerXml {
     @Override
     public boolean equals(Object obj) {
         CustomerXml c0 = (CustomerXml) obj;
-        if (c0 == null) return false;
-        if (c0.getId() != id) return false;
-        if (!c0.getName().equals(name)) return false;
-        Set<OrderXml> orders0 = c0.getOrders();
-        if (orders0.size() != orders.size())
+        if (c0 == null) {
             return false;
+        }
+        if (c0.getId() != id) {
+            return false;
+        }
+        if (!c0.getName().equals(name)) {
+            return false;
+        }
+        Set<OrderXml> orders0 = c0.getOrders();
+        if (orders0.size() != orders.size()) {
+            return false;
+        }
         for (OrderXml o : orders) {
-            if (!contains(orders0, o))
+            if (!contains(orders0, o)) {
                 return false;
+            }
         }
         return true;
     }
@@ -75,11 +83,10 @@ public class CustomerXml {
     private boolean contains(Set<OrderXml> orders0, OrderXml o) {
         int id = o.getId();
         for (OrderXml o0 : orders0) {
-            if (o0.getId() == id)
+            if (o0.getId() == id) {
                 return true;
+            }
         }
         return false;
     }
 }
-
-

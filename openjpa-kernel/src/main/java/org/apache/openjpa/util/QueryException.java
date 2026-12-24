@@ -29,14 +29,11 @@ import org.apache.openjpa.lib.util.Localizer;
  *
  * @since 2.0.0
  */
-public class QueryException
-    extends StoreException {
+public class QueryException extends StoreException {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final transient Localizer _loc =
-            Localizer.forPackage(QueryException.class);
+    private static final transient Localizer _loc = Localizer.forPackage(QueryException.class);
 
     private int timeout = -1;
 
@@ -74,18 +71,17 @@ public class QueryException
     @Override
     public String toString() {
         String str = super.toString();
-        if (timeout < 0)
+        if (timeout < 0) {
             return str;
+        }
         return str + Exceptions.SEP + "Query Timeout: " + timeout;
     }
 
-    private void writeObject(ObjectOutputStream out)
-        throws IOException {
+    private void writeObject(ObjectOutputStream out) throws IOException {
         out.writeInt(timeout);
     }
 
-    private void readObject(ObjectInputStream in)
-        throws IOException, ClassNotFoundException {
+    private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {
         timeout = in.readInt();
     }
 }

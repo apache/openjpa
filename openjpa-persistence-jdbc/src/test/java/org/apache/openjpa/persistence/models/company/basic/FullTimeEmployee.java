@@ -23,9 +23,8 @@ import jakarta.persistence.Entity;
 
 import org.apache.openjpa.persistence.models.company.IFullTimeEmployee;
 
-@Entity(name="BAS_FullTimeEmployee")
-public class FullTimeEmployee extends Employee
-    implements IFullTimeEmployee {
+@Entity(name = "BAS_FullTimeEmployee")
+public class FullTimeEmployee extends Employee implements IFullTimeEmployee {
     @Basic
     private float salary;
 

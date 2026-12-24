@@ -45,70 +45,72 @@ import org.apache.openjpa.persistence.jdbc.ElementJoinColumn;
  *
  */
 @Entity
-public class ParentWithSequenceIdentity  implements IParent {
-	@Id
-	@GeneratedValue(strategy=GenerationType.SEQUENCE)
-	private long id;
+public class ParentWithSequenceIdentity implements IParent {
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    private long id;
 
-	private String name;
+    private String name;
 
-	/**
+    /**
      * This field is <em>not</em> mapped by the child. The child's table will
      * hold an <em>implicit</em> foreign key linking to the primary key of this
-	 * Parent's table.
-	 */
-	@OneToMany(cascade = CascadeType.ALL, fetch=FetchType.LAZY)
-    @ElementJoinColumn(name="FK_PARENT_SEQ_ID", referencedAttributeName="id")
-	private Set<Child> children;
+     * Parent's table.
+     */
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @ElementJoinColumn(name = "FK_PARENT_SEQ_ID", referencedAttributeName = "id")
+    private Set<Child> children;
 
-	@Override
+    @Override
     public long getId() {
-		return id;
-	}
+        return id;
+    }
 
-	@Override
+    @Override
     public String getName() {
-		return name;
-	}
+        return name;
+    }
 
-	@Override
+    @Override
     public void setId(long id) {
-        throw new RuntimeException(getClass() + ".setId() is not to be " +
-            "invoked directly. This class is using SEQ Generation Starategy");
-	}
+        throw new RuntimeException(getClass() + ".setId() is not to be "
+                + "invoked directly. This class is using SEQ Generation Starategy");
+    }
 
-	@Override
+    @Override
     public void setName(String name) {
-		this.name = name;
-	}
+        this.name = name;
+    }
 
-	@Override
+    @Override
     public Collection<Child> getChildren() {
-		return children;
-	}
+        return children;
+    }
 
-	@Override
+    @Override
     public void addChild(Child child) {
-		if (children == null)
-			children = new HashSet<>();
-		children.add(child);
-	}
+        if (children == null) {
+            children = new HashSet<>();
+        }
+        children.add(child);
+    }
 
-	public boolean removeChild(Child child) {
-		return children != null && children.remove(child);
-	}
+    public boolean removeChild(Child child) {
+        return children != null && children.remove(child);
+    }
 
-	/**
-	 * This method will be called back after database has assigned identity
-	 * to this instance.
-	 */
-	@PreUpdate
-	@PostPersist
-	public void postPersist() {
-		if (children == null)
-			return;
-		for (Child child : children) {
-			child.setSeqParentId(this.getId());
-		}
-	}
+    /**
+     * This method will be called back after database has assigned identity
+     * to this instance.
+     */
+    @PreUpdate
+    @PostPersist
+    public void postPersist() {
+        if (children == null) {
+            return;
+        }
+        for (Child child : children) {
+            child.setSeqParentId(this.getId());
+        }
+    }
 }

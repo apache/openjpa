@@ -31,7 +31,7 @@ import java.lang.annotation.Target;
  * @since 0.4.0
  * @published
  */
-@Target({ TYPE })
+@Target({TYPE})
 @Retention(RUNTIME)
 public @interface VersionColumn {
 
@@ -51,5 +51,5 @@ public @interface VersionColumn {
 
     int scale() default 0; // decimal scale
 
-    String table() default  "";
+    String table() default "";
 }

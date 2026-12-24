@@ -17,6 +17,7 @@
  * under the License.
  */
 package org.apache.openjpa.persistence.criteria;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -25,26 +26,26 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
 @Entity
-@Table(name="CR_PRD")
+@Table(name = "CR_PRD")
 public class Product {
-	@Id
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private int pid;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int pid;
 
-	private String productType;
+    private String productType;
 
-	@Version
-	private long version;
+    @Version
+    private long version;
 
-	public String getProductType() {
-		return productType;
-	}
+    public String getProductType() {
+        return productType;
+    }
 
-	public void setProductType(String productType) {
-		this.productType = productType;
-	}
+    public void setProductType(String productType) {
+        this.productType = productType;
+    }
 
-	public int getPid() {
-		return pid;
-	}
+    public int getPid() {
+        return pid;
+    }
 }

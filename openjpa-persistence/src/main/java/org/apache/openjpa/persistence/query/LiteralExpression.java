@@ -25,10 +25,10 @@ package org.apache.openjpa.persistence.query;
  *
  */
 public class LiteralExpression extends ConstantExpression {
-	
+
     private static final long serialVersionUID = 1L;
 
     public LiteralExpression(Object literal) {
-		super(literal);
-	}
+        super(literal);
+    }
 }

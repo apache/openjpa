@@ -24,7 +24,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="CR_SMT")
+@Table(name = "CR_SMT")
 public class Semester {
     @Id
     @GeneratedValue

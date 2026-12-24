@@ -21,15 +21,13 @@ package org.apache.openjpa.persistence.common.apps;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
-@Entity(name="FemUser")
-@DiscriminatorValue(value="F")
-public class FemaleUser extends CompUser
-{
+@Entity(name = "FemUser")
+@DiscriminatorValue(value = "F")
+public class FemaleUser extends CompUser {
 
-	public FemaleUser(){}
+    public FemaleUser() {}
 
-    public FemaleUser(String name, String cname, Address add, int age, int id)
-	{
-		super(name, cname, add, age);
-	}
+    public FemaleUser(String name, String cname, Address add, int age, int id) {
+        super(name, cname, add, age);
+    }
 }

@@ -34,24 +34,37 @@ import org.apache.openjpa.persistence.query.SimpleEntity;
 @Entity
 public interface ManagedIface extends ManagedInterfaceSup {
     int getIntField();
+
     void setIntField(int i);
 
-    @Embedded ManagedInterfaceEmbed getEmbed();
+    @Embedded
+    ManagedInterfaceEmbed getEmbed();
+
     void setEmbed(ManagedInterfaceEmbed embed);
 
-    @OneToOne(cascade=CascadeType.PERSIST) ManagedIface getSelf();
+    @OneToOne(cascade = CascadeType.PERSIST)
+    ManagedIface getSelf();
+
     void setSelf(ManagedIface iface);
 
-    @PersistentCollection Set<Integer> getSetInteger();
+    @PersistentCollection
+    Set<Integer> getSetInteger();
+
     void setSetInteger(Set<Integer> collection);
 
-    @OneToMany(cascade=CascadeType.PERSIST) Set<SimpleEntity> getSetPC();
+    @OneToMany(cascade = CascadeType.PERSIST)
+    Set<SimpleEntity> getSetPC();
+
     void setSetPC(Set<SimpleEntity> collection);
 
-    @OneToMany(cascade=CascadeType.PERSIST) Set<ManagedIface> getSetI();
+    @OneToMany(cascade = CascadeType.PERSIST)
+    Set<ManagedIface> getSetI();
+
     void setSetI(Set<ManagedIface> collection);
 
-    @OneToOne(cascade=CascadeType.PERSIST) SimpleEntity getPC();
+    @OneToOne(cascade = CascadeType.PERSIST)
+    SimpleEntity getPC();
+
     void setPC(SimpleEntity pc);
 
     void unimplemented();

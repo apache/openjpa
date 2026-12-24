@@ -55,7 +55,7 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
             "openjpa.jdbc.DBDictionary",
             NativeJoinDerbyDictionary.class.getName(),
             "openjpa.jdbc.JDBCListeners",
-            new JDBCListener[] { new FilteringJDBCListener(_sql) },
+            new JDBCListener[] {new FilteringJDBCListener(_sql)},
         };
     }
 
@@ -67,25 +67,26 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
     @Test
     void leftJoinOnUsesSQL92Joins() {
         _sql.clear();
-        assertEquals(List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
-            rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.quantity > 5"));
+        assertEquals(
+                List.of("o1 li1", "o2 null", "o3 li4", "o4 null"),
+                rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l" + " ON l.quantity > 5"));
         assertSQL("SELECT t0.id, t1.id FROM TORDER t0"
-            + " LEFT OUTER JOIN TLINEITEM t1"
-            + " ON t0.id = t1.ORDER_ID AND (t1.quantity > ?)");
+                + " LEFT OUTER JOIN TLINEITEM t1"
+                + " ON t0.id = t1.ORDER_ID AND (t1.quantity > ?)");
     }
 
     @Test
     void leftJoinOnInSubqueryUsesSQL92Joins() {
         _sql.clear();
-        assertEquals(List.of("o2", "o4"),
-            rows("SELECT o.id FROM TOrder o WHERE o.id IN"
-                + " (SELECT o2.id FROM TOrder o2 LEFT JOIN o2.lineItems l"
-                + " ON l.quantity > 5 WHERE l.id IS NULL)"));
+        assertEquals(
+                List.of("o2", "o4"),
+                rows("SELECT o.id FROM TOrder o WHERE o.id IN"
+                        + " (SELECT o2.id FROM TOrder o2 LEFT JOIN o2.lineItems l"
+                        + " ON l.quantity > 5 WHERE l.id IS NULL)"));
         assertSQL("SELECT t0.id FROM TORDER t0 WHERE (t0.id IN"
-            + " (SELECT t1.id FROM TORDER t1 LEFT OUTER JOIN TLINEITEM t2"
-            + " ON t1.id = t2.ORDER_ID AND (t2.quantity > ?)"
-            + " WHERE (t2.id IS NULL AND 1 = 1)))");
+                + " (SELECT t1.id FROM TORDER t1 LEFT OUTER JOIN TLINEITEM t2"
+                + " ON t1.id = t2.ORDER_ID AND (t2.quantity > ?)"
+                + " WHERE (t2.id IS NULL AND 1 = 1)))");
     }
 
     /**
@@ -95,10 +96,10 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
     @Test
     void otherQueriesKeepNativeJoins() {
         _sql.clear();
-        assertEquals(List.of("o1 li1", "o1 li2", "o2 li3", "o3 li4"),
-            rows("SELECT o.id, l.id FROM TOrder o JOIN o.lineItems l"));
-        assertSQL("SELECT t0.id, t1.id FROM TORDER t0, TLINEITEM t1"
-            + " WHERE t0.id = t1.ORDER_ID");
+        assertEquals(
+                List.of("o1 li1", "o1 li2", "o2 li3", "o3 li4"),
+                rows("SELECT o.id, l.id FROM TOrder o JOIN o.lineItems l"));
+        assertSQL("SELECT t0.id, t1.id FROM TORDER t0, TLINEITEM t1" + " WHERE t0.id = t1.ORDER_ID");
 
         // a LEFT JOIN without ON condition is rendered with the native
         // syntax, which this dictionary does not have for outer joins
@@ -106,8 +107,7 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
             rows("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l");
             fail("expected the native outer join to be used");
         } catch (RuntimeException e) {
-            assertTrue(hasCause(e, NativeJoinDerbyDictionary.NO_OUTER_JOIN),
-                e.toString());
+            assertTrue(hasCause(e, NativeJoinDerbyDictionary.NO_OUTER_JOIN), e.toString());
         }
     }
 
@@ -118,28 +118,40 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
     @Test
     void traditionalJoinSyntaxKeepsConditionInWhere() {
         List<String> sql = new ArrayList<>();
-        OpenJPAEntityManagerFactorySPI tradEMF = createEMF(TProduct.class,
-            TSoftwareProduct.class, TLineItem.class, TOrder.class,
-            "openjpa.jdbc.DBDictionary", "derby(JoinSyntax=traditional)",
-            "openjpa.jdbc.JDBCListeners",
-            new JDBCListener[] { new FilteringJDBCListener(sql) });
+        OpenJPAEntityManagerFactorySPI tradEMF = createEMF(
+                TProduct.class,
+                TSoftwareProduct.class,
+                TLineItem.class,
+                TOrder.class,
+                "openjpa.jdbc.DBDictionary",
+                "derby(JoinSyntax=traditional)",
+                "openjpa.jdbc.JDBCListeners",
+                new JDBCListener[] {new FilteringJDBCListener(sql)});
         try (EntityManager em = tradEMF.createEntityManager()) {
-            assertEquals(List.of("o1 li1", "o3 li4"), toRows(em.createQuery(
-                "SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.quantity > 5").getResultList()));
-            assertEquals(List.of("o1 li1", "o3 li4"), toRows(em.createQuery(
-                "SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
-                + " ON l.product.name LIKE 'Software%'").getResultList()));
+            assertEquals(
+                    List.of("o1 li1", "o3 li4"),
+                    toRows(em.createQuery(
+                                    "SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l" + " ON l.quantity > 5")
+                            .getResultList()));
+            assertEquals(
+                    List.of("o1 li1", "o3 li4"),
+                    toRows(em.createQuery("SELECT o.id, l.id FROM TOrder o LEFT JOIN o.lineItems l"
+                                    + " ON l.product.name LIKE 'Software%'")
+                            .getResultList()));
         } finally {
             closeEMF(tradEMF);
         }
-        assertTrue(sql.contains("SELECT t0.id, t1.id"
-            + " FROM TORDER t0, TLINEITEM t1"
-            + " WHERE (t1.quantity > ?) AND t0.id = t1.ORDER_ID"), sql.toString());
-        assertTrue(sql.contains("SELECT t0.id, t1.id"
-            + " FROM TORDER t0, TLINEITEM t1, TPRODUCT t2"
-            + " WHERE (t2.name LIKE ?) AND t0.id = t1.ORDER_ID"
-            + " AND t1.PRODUCT_ID = t2.id"), sql.toString());
+        assertTrue(
+                sql.contains("SELECT t0.id, t1.id"
+                        + " FROM TORDER t0, TLINEITEM t1"
+                        + " WHERE (t1.quantity > ?) AND t0.id = t1.ORDER_ID"),
+                sql.toString());
+        assertTrue(
+                sql.contains("SELECT t0.id, t1.id"
+                        + " FROM TORDER t0, TLINEITEM t1, TPRODUCT t2"
+                        + " WHERE (t2.name LIKE ?) AND t0.id = t1.ORDER_ID"
+                        + " AND t1.PRODUCT_ID = t2.id"),
+                sql.toString());
     }
 
     private void assertSQL(String expected) {
@@ -163,8 +175,7 @@ class TestLeftJoinOnDatabaseJoinSyntax extends TestLeftJoinOn {
      * the Oracle dictionary. An inner join is rendered in the WHERE clause.
      * Derby has no native outer join, so rendering one fails.
      */
-    public static class NativeJoinDerbyDictionary
-        extends DerbyDictionary {
+    public static class NativeJoinDerbyDictionary extends DerbyDictionary {
 
         static final String NO_OUTER_JOIN = "Derby has no native outer join";
 

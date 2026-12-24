@@ -90,8 +90,8 @@ public class AttributeNodeImpl<T> implements AttributeNode<T> {
         return clone;
     }
 
-    private static void copySubgraphs(Map<Class, Subgraph> source, Map<Class, Subgraph> target,
-        Map<SubgraphImpl<?>, SubgraphImpl<?>> copies) {
+    private static void copySubgraphs(
+            Map<Class, Subgraph> source, Map<Class, Subgraph> target, Map<SubgraphImpl<?>, SubgraphImpl<?>> copies) {
         for (Map.Entry<Class, Subgraph> entry : source.entrySet()) {
             Subgraph<?> sg = entry.getValue();
             target.put(entry.getKey(), sg instanceof SubgraphImpl<?> impl ? impl.copy(copies) : sg);

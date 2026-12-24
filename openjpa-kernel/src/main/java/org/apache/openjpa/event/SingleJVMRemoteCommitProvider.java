@@ -34,8 +34,7 @@ import org.apache.openjpa.lib.util.concurrent.ConcurrentReferenceHashSet;
  * @author Patrick Linskey
  * @since 0.2.5.0
  */
-public class SingleJVMRemoteCommitProvider
-    extends AbstractRemoteCommitProvider {
+public class SingleJVMRemoteCommitProvider extends AbstractRemoteCommitProvider {
 
     private static Set s_providers = new ConcurrentReferenceHashSet(ReferenceStrength.HARD);
 
@@ -52,8 +51,9 @@ public class SingleJVMRemoteCommitProvider
             // don't notify this object -- this provider's factory
             // should not be notified of commits that originated
             // with one of its brokers
-            if (provider == this)
+            if (provider == this) {
                 continue;
+            }
 
             provider.fireEvent(event);
         }

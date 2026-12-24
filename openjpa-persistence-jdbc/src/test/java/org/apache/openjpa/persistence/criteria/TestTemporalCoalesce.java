@@ -60,7 +60,8 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
             set.setDue(Timestamp.valueOf("2025-04-08 11:56:02.0"));
             set.setDueDate(Date.valueOf("2025-04-08"));
             set.setDueTime(Time.valueOf("11:56:02"));
-            set.setDueUtilDate(new java.util.Date(Timestamp.valueOf("2025-04-08 11:56:02.0").getTime()));
+            set.setDueUtilDate(new java.util.Date(
+                    Timestamp.valueOf("2025-04-08 11:56:02.0").getTime()));
             set.setDueLocalDateTime(LocalDateTime.of(2025, 4, 8, 11, 56, 2));
             set.setDueLocalDate(LocalDate.of(2025, 4, 8));
             set.setDueLocalTime(LocalTime.of(11, 56, 2));
@@ -88,7 +89,9 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
 
     @Test
     void utilDate() {
-        verify("dueUtilDate", new java.util.Date(Timestamp.valueOf("2025-04-08 11:56:02.0").getTime()),
+        verify(
+                "dueUtilDate",
+                new java.util.Date(Timestamp.valueOf("2025-04-08 11:56:02.0").getTime()),
                 new java.util.Date(Timestamp.valueOf("2020-01-02 03:04:05.0").getTime()));
     }
 
@@ -110,13 +113,12 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
     @Test
     void timestampInCase() {
         Timestamp fallback = Timestamp.valueOf("2020-01-02 03:04:05.0");
-        for (boolean limit : new boolean[] { false, true }) {
+        for (boolean limit : new boolean[] {false, true}) {
             CriteriaQuery<Tuple> cq = cb.createTupleQuery();
             Root<TemporalHolder> root = cq.from(TemporalHolder.class);
             Expression<Timestamp> due = root.get("due");
-            Expression<Timestamp> expr = cb.<Timestamp> selectCase()
-                    .when(cb.isNull(due), fallback)
-                    .otherwise(due);
+            Expression<Timestamp> expr =
+                    cb.<Timestamp>selectCase().when(cb.isNull(due), fallback).otherwise(due);
             cq.multiselect(root.get("name"), expr);
             cq.orderBy(cb.asc(expr), cb.asc(root.get("id")));
             assertOrdered(cq, limit, fallback);
@@ -129,10 +131,10 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
      */
     @Test
     void character() {
-        for (boolean limit : new boolean[] { false, true }) {
+        for (boolean limit : new boolean[] {false, true}) {
             CriteriaQuery<Tuple> cq = cb.createTupleQuery();
             Root<TemporalHolder> root = cq.from(TemporalHolder.class);
-            Expression<Character> expr = cb.coalesce(root.<Character> get("code"), 'A');
+            Expression<Character> expr = cb.coalesce(root.<Character>get("code"), 'A');
             cq.multiselect(root.get("name"), expr);
             cq.orderBy(cb.asc(expr), cb.asc(root.get("id")));
             assertOrdered(cq, limit, 'A');
@@ -140,8 +142,8 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
     }
 
     private <T> void verify(String attribute, T stored, T fallback) {
-        for (boolean literal : new boolean[] { false, true }) {
-            for (boolean limit : new boolean[] { false, true }) {
+        for (boolean literal : new boolean[] {false, true}) {
+            for (boolean limit : new boolean[] {false, true}) {
                 // in the selection and the ordering
                 CriteriaQuery<Tuple> cq = cb.createTupleQuery();
                 Root<TemporalHolder> root = cq.from(TemporalHolder.class);
@@ -176,8 +178,10 @@ class TestTemporalCoalesce extends SingleEMFTestCase {
                 root = cq.from(TemporalHolder.class);
                 Expression<String> name = root.get("name");
                 Expression<T> cse = literal
-                        ? cb.<String, T> selectCase(name).when("set", cb.literal(stored)).otherwise(cb.literal(fallback))
-                        : cb.<String, T> selectCase(name).when("set", stored).otherwise(fallback);
+                        ? cb.<String, T>selectCase(name)
+                                .when("set", cb.literal(stored))
+                                .otherwise(cb.literal(fallback))
+                        : cb.<String, T>selectCase(name).when("set", stored).otherwise(fallback);
                 cq.multiselect(name, cse);
                 cq.orderBy(cb.asc(cse), cb.asc(root.get("id")));
                 assertOrdered(cq, limit, fallback);

@@ -66,4 +66,3 @@ public class Security1 {
         this.symbol = symbol;
     }
 }
-

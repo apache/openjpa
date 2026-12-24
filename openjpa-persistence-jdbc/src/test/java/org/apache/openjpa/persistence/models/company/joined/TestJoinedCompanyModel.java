@@ -20,6 +20,4 @@ package org.apache.openjpa.persistence.models.company.joined;
 
 import org.apache.openjpa.persistence.models.company.CompanyModelTest;
 
-public class TestJoinedCompanyModel extends CompanyModelTest {
-}
-
+public class TestJoinedCompanyModel extends CompanyModelTest {}

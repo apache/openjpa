@@ -29,6 +29,7 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Fetch;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Root;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,18 +59,26 @@ class TestDistinctCriteria extends CriteriaTest {
     void createDataForTestDistinct() {
         em.getTransaction().begin();
 
-        Address a1 = new Address(); a1.setState("NY");
-        Address a2 = new Address(); a2.setState("RI");
+        Address a1 = new Address();
+        a1.setState("NY");
+        Address a2 = new Address();
+        a2.setState("RI");
 
-        Customer c1 = new Customer(); c1.setAddress(a1);
-        Customer c2 = new Customer(); c2.setAddress(a2);
+        Customer c1 = new Customer();
+        c1.setAddress(a1);
+        Customer c2 = new Customer();
+        c2.setAddress(a2);
 
-        Order o1 = new Order(); o1.setCustomer(c1);
-        Order o2 = new Order(); o2.setCustomer(c1);
-        Order o3 = new Order(); o3.setCustomer(c2);
+        Order o1 = new Order();
+        o1.setCustomer(c1);
+        Order o2 = new Order();
+        o2.setCustomer(c1);
+        Order o3 = new Order();
+        o3.setCustomer(c2);
 
         Set<Order> orders = new HashSet<>();
-        orders.add(o1); orders.add(o2);
+        orders.add(o1);
+        orders.add(o2);
         c1.setOrders(orders);
         orders.clear();
         orders.add(o3);
@@ -93,7 +102,6 @@ class TestDistinctCriteria extends CriteriaTest {
         em.createQuery("delete from Order o").executeUpdate();
         em.getTransaction().commit();
     }
-
 
     @Test
     void distinct() {

@@ -28,16 +28,14 @@ import jakarta.persistence.Lob;
  */
 @Embeddable
 public class LocalizedText {
-	
+
     @Lob
     String textEn;
 
     @Lob
     String textDe;
 
-    public LocalizedText() {
-    }
-
+    public LocalizedText() {}
 
     public String getTextDe() {
         return textDe;

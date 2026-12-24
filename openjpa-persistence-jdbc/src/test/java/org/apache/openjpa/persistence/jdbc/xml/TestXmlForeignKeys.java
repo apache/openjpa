@@ -54,13 +54,16 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
     @Test
     void namedForeignKeysAndIndex(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
         String script = writeScript(tempDir, "foreign-keys-orm.xml");
-        assertTrue(Pattern.compile("FKX_CODE_IDX ON (\\S+\\.)?FKX_OWNER \\(FKX_CODE\\)").matcher(script).find(),
-            "index FKX_CODE_IDX is missing in the create script:\n" + script);
+        assertTrue(
+                Pattern.compile("FKX_CODE_IDX ON (\\S+\\.)?FKX_OWNER \\(FKX_CODE\\)")
+                        .matcher(script)
+                        .find(),
+                "index FKX_CODE_IDX is missing in the create script:\n" + script);
         assertForeignKey(script, "FKX_PARENT_FK", "FKX_PARENT_ID");
         // the foreign-key-definition is used as the definition of the constraint
         String definition = "FOREIGN KEY (FKX_PARENT_ID) REFERENCES FKX_TARGET (FKX_ID) ON DELETE CASCADE";
-        String expected = consNameAfter ? definition + " CONSTRAINT FKX_PARENT_FK"
-            : "CONSTRAINT FKX_PARENT_FK " + definition;
+        String expected =
+                consNameAfter ? definition + " CONSTRAINT FKX_PARENT_FK" : "CONSTRAINT FKX_PARENT_FK " + definition;
         assertTrue(script.contains(expected), expected + " is missing in the create script:\n" + script);
         assertForeignKey(script, "FKX_JT_OWNER_FK", "FKX_OWNER_ID");
         assertForeignKey(script, "FKX_JT_TARGET_FK", "FKX_TARGET_ID");
@@ -69,23 +72,34 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
 
     @Test
     void constraintModes(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
-        String script = writeScript(tempDir, "foreign-key-modes-orm.xml",
-            "openjpa.jdbc.MappingDefaults", "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict");
+        String script = writeScript(
+                tempDir,
+                "foreign-key-modes-orm.xml",
+                "openjpa.jdbc.MappingDefaults",
+                "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict");
         assertForeignKey(script, "FKX_PARENT_ASSOC_FK", "FKX_PARENT_ID");
         assertForeignKey(script, "FKX_SEC_PK_FK", "FKX_SEC_ID");
         // the default foreign key of the inverse join column is kept
-        assertTrue(script.contains("FOREIGN KEY (FKX_TARGET_ID)"),
-            "foreign key on FKX_TARGET_ID is missing in the create script:\n" + script);
-        assertFalse(script.contains("FOREIGN KEY (FKX_OWNER_ID)"),
-            "NO_CONSTRAINT foreign key on FKX_OWNER_ID is in the create script:\n" + script);
+        assertTrue(
+                script.contains("FOREIGN KEY (FKX_TARGET_ID)"),
+                "foreign key on FKX_TARGET_ID is missing in the create script:\n" + script);
+        assertFalse(
+                script.contains("FOREIGN KEY (FKX_OWNER_ID)"),
+                "NO_CONSTRAINT foreign key on FKX_OWNER_ID is in the create script:\n" + script);
     }
 
     @Test
     void relationsAndOverrides(@TempDir(cleanup = CleanupMode.ALWAYS) File tempDir) throws Exception {
-        String script = writeScript(tempDir, "foreign-key-relations-orm.xml",
-            ForeignKeyHolder.class, ForeignKeyBase.class, ForeignKeyEmbed.class, ForeignKeyPairTarget.class,
-            ForeignKeyChild.class,
-            "openjpa.jdbc.MappingDefaults", "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict");
+        String script = writeScript(
+                tempDir,
+                "foreign-key-relations-orm.xml",
+                ForeignKeyHolder.class,
+                ForeignKeyBase.class,
+                ForeignKeyEmbed.class,
+                ForeignKeyPairTarget.class,
+                ForeignKeyChild.class,
+                "openjpa.jdbc.MappingDefaults",
+                "ForeignKeyDeleteAction=restrict,JoinForeignKeyDeleteAction=restrict");
         assertForeignKey(script, "FKX_BASE_FK", "FKX_BASE_ID");
         assertForeignKey(script, "FKX_SINGLE_FK", "FKX_SINGLE_ID");
         assertForeignKey(script, "FKX_MANY_FK", "FKX_HOLDER_ID");
@@ -93,8 +107,9 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
         assertForeignKey(script, "FKX_PAIR_FK", "FKX_PAIR_A, FKX_PAIR_B");
         // the override of an embedded attribute is applied once the embeddable is mapped
         assertForeignKey(script, "FKX_EMB_REF_FK", "FKX_EMB_REF_ID");
-        assertFalse(script.contains("FOREIGN KEY (FKX_LOOSE_ID)"),
-            "NO_CONSTRAINT foreign key on FKX_LOOSE_ID is in the create script:\n" + script);
+        assertFalse(
+                script.contains("FOREIGN KEY (FKX_LOOSE_ID)"),
+                "NO_CONSTRAINT foreign key on FKX_LOOSE_ID is in the create script:\n" + script);
         // the foreign keys of a collection table, a map key join column and a
         // primary key join column; the foreign-key element of the collection
         // table, map-key-foreign-key and primary-key-foreign-key override
@@ -110,8 +125,12 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
 
     @Test
     void mappedTablesAreUsable() {
-        try (OpenJPAEntityManagerFactorySPI emf = createEMF(ForeignKeyOwner.class, ForeignKeyTarget.class,
-            "openjpa.MetaDataFactory", "Resources=" + RSRC + "foreign-keys-orm.xml", DROP_TABLES)) {
+        try (OpenJPAEntityManagerFactorySPI emf = createEMF(
+                ForeignKeyOwner.class,
+                ForeignKeyTarget.class,
+                "openjpa.MetaDataFactory",
+                "Resources=" + RSRC + "foreign-keys-orm.xml",
+                DROP_TABLES)) {
             try (EntityManager em = emf.createEntityManager()) {
                 em.getTransaction().begin();
                 ForeignKeyTarget parent = new ForeignKeyTarget();
@@ -146,18 +165,23 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
     private String writeScript(File dir, String mappingFile, Object... props) throws Exception {
         File target = new File(dir, "create.sql");
         List<Object> all = new ArrayList<>(Arrays.asList(props));
-        all.addAll(Arrays.asList(ForeignKeyOwner.class, ForeignKeyTarget.class,
-            "openjpa.MetaDataFactory", "Resources=" + RSRC + mappingFile,
-            "jakarta.persistence.schema-generation.database.action", "none",
-            "jakarta.persistence.schema-generation.scripts.action", "create",
-            "jakarta.persistence.schema-generation.scripts.create-target", target.toURI().toString()));
+        all.addAll(Arrays.asList(
+                ForeignKeyOwner.class,
+                ForeignKeyTarget.class,
+                "openjpa.MetaDataFactory",
+                "Resources=" + RSRC + mappingFile,
+                "jakarta.persistence.schema-generation.database.action",
+                "none",
+                "jakarta.persistence.schema-generation.scripts.action",
+                "create",
+                "jakarta.persistence.schema-generation.scripts.create-target",
+                target.toURI().toString()));
         try (OpenJPAEntityManagerFactorySPI emf = createEMF(all.toArray());
-             EntityManager em = emf.createEntityManager()) {
+                EntityManager em = emf.createEntityManager()) {
             assertTrue(em.isOpen());
             consNameAfter = DBDictionary.CONS_NAME_AFTER.equals(getDbDictionary(emf).constraintNameMode);
         }
-        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8)
-            .toUpperCase(Locale.ROOT);
+        return new String(Files.readAllBytes(target.toPath()), StandardCharsets.UTF_8).toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -166,8 +190,7 @@ class TestXmlForeignKeys extends AbstractPersistenceTestCase {
      * get the name checked.
      */
     private void assertForeignKey(String script, String name, String column) {
-        String expected = consNameAfter ? "CONSTRAINT " + name
-            : "CONSTRAINT " + name + " FOREIGN KEY (" + column + ")";
+        String expected = consNameAfter ? "CONSTRAINT " + name : "CONSTRAINT " + name + " FOREIGN KEY (" + column + ")";
         assertTrue(script.contains(expected), expected + " is missing in the create script:\n" + script);
     }
 }

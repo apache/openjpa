@@ -72,8 +72,8 @@ class TestMultipleSameTypedEmbeddedWithEagerRelations extends SingleEMFTestCase 
     void query() {
         EntityManager em = emf.createEntityManager();
         Query q = em.createQuery("select m from MultipleSameTypedEmbedded m "
-            + "where m.embed1.rel.name = 'm1' "
-            + "and m.embed2.rel.name = 'm2'");
+                + "where m.embed1.rel.name = 'm1' "
+                + "and m.embed2.rel.name = 'm2'");
         List res = q.getResultList();
         assertEquals(1, res.size());
 

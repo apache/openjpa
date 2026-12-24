@@ -51,10 +51,10 @@ public class TestRestoreValues extends BaseKernelTest {
         pc.setC(new BigInteger("100"));
 
         OpenJPAEntityManager pm = getPM();
-        //pm.getTransaction().begin();
+        // pm.getTransaction().begin();
         startTx(pm);
         pm.persist(pc);
-        //pm.getTransaction().commit();
+        // pm.getTransaction().commit();
         endTx(pm);
         _oid = pm.getObjectId(pc);
         endEm(pm);
@@ -64,8 +64,8 @@ public class TestRestoreValues extends BaseKernelTest {
     public OpenJPAEntityManager getPM() {
         OpenJPAEntityManager pm = super.getPM();
         pm.setOptimistic(true);
-        //pm.setRestoreValues(true);
-        //pm.setRetainValues(true);
+        // pm.setRestoreValues(true);
+        // pm.setRetainValues(true);
         pm.setRestoreState(RestoreStateType.ALL);
         pm.setRetainState(true);
 
@@ -75,8 +75,7 @@ public class TestRestoreValues extends BaseKernelTest {
     @Test
     void unloadedFieldDirtiedBeforeLoadedField() {
         OpenJPAEntityManager pm = getPM();
-        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find
-            (FetchGroupTestObject.class, _oid);
+        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find(FetchGroupTestObject.class, _oid);
 
         assertNotNull(pc, "fetch object is null");
 
@@ -94,8 +93,7 @@ public class TestRestoreValues extends BaseKernelTest {
     @Test
     void unloadedFieldDirtiedAfterLoadedField() {
         OpenJPAEntityManager pm = getPM();
-        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find
-            (FetchGroupTestObject.class, _oid);
+        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find(FetchGroupTestObject.class, _oid);
 
         startTx(pm);
         pc.setA(2);
@@ -111,8 +109,7 @@ public class TestRestoreValues extends BaseKernelTest {
     @Test
     void loadedFieldDirtiedAfterLoadedField() {
         OpenJPAEntityManager pm = getPM();
-        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find
-            (FetchGroupTestObject.class, _oid);
+        FetchGroupTestObject pc = (FetchGroupTestObject) pm.find(FetchGroupTestObject.class, _oid);
 
         startTx(pm);
         pc.setA(2);

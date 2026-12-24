@@ -34,15 +34,15 @@ import org.apache.openjpa.persistence.query.QueryBuilder;
  * @since 0.4.0
  * @published
  */
-public interface OpenJPAEntityManagerFactory
-    extends EntityManagerFactory, Serializable {
+public interface OpenJPAEntityManagerFactory extends EntityManagerFactory, Serializable {
 
     /**
      * Return properties describing this entity manager factory runtime. Entity-manager
      * settings are available from {@link OpenJPAEntityManager#getProperties()} instead;
      * returned runtime values are not guaranteed to be configuration inputs.
      */
-    @Override Map<String, Object> getProperties();
+    @Override
+    Map<String, Object> getProperties();
 
     /**
      * Put the specified key-value pair into the map of user objects.
@@ -70,7 +70,8 @@ public interface OpenJPAEntityManagerFactory
      */
     QueryResultCache getQueryResultCache();
 
-    @Override OpenJPAEntityManager createEntityManager();
+    @Override
+    OpenJPAEntityManager createEntityManager();
 
     /**
      * Return an entity manager with the provided additional configuration
@@ -83,52 +84,61 @@ public interface OpenJPAEntityManagerFactory
      * <li>openjpa.TransactionMode</li>
      * </ul>
      */
-    @Override OpenJPAEntityManager createEntityManager(Map props);
+    @Override
+    OpenJPAEntityManager createEntityManager(Map props);
 
     /**
      * @deprecated use {@link ConnectionRetainMode} enums instead.
      */
-    @Deprecated int CONN_RETAIN_DEMAND = 0;
+    @Deprecated
+    int CONN_RETAIN_DEMAND = 0;
 
     /**
      * @deprecated use {@link ConnectionRetainMode} enums instead.
      */
-    @Deprecated int CONN_RETAIN_TRANS = 1;
+    @Deprecated
+    int CONN_RETAIN_TRANS = 1;
 
     /**
      * @deprecated use {@link ConnectionRetainMode} enums instead.
      */
-    @Deprecated int CONN_RETAIN_ALWAYS = 2;
+    @Deprecated
+    int CONN_RETAIN_ALWAYS = 2;
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerFactorySPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated org.apache.openjpa.conf.OpenJPAConfiguration getConfiguration();
+    @Deprecated
+    org.apache.openjpa.conf.OpenJPAConfiguration getConfiguration();
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerFactorySPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void addLifecycleListener(Object listener, Class... classes);
+    @Deprecated
+    void addLifecycleListener(Object listener, Class... classes);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerFactorySPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void removeLifecycleListener(Object listener);
+    @Deprecated
+    void removeLifecycleListener(Object listener);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerFactorySPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void addTransactionListener(Object listener);
+    @Deprecated
+    void addTransactionListener(Object listener);
 
     /**
      * @deprecated cast to {@link OpenJPAEntityManagerFactorySPI} instead. This
      * method pierces the published-API boundary, as does the SPI cast.
      */
-    @Deprecated void removeTransactionListener(Object listener);
+    @Deprecated
+    void removeTransactionListener(Object listener);
 
     /**
      * Gets a builder for dynamic queries.
@@ -140,12 +150,13 @@ public interface OpenJPAEntityManagerFactory
      *
      * @since 2.0.0
      */
-    @Override OpenJPACriteriaBuilder getCriteriaBuilder();
+    @Override
+    OpenJPACriteriaBuilder getCriteriaBuilder();
 
     /**
      * Get the properties supported by this runtime.
      *
      * @since 2.0.0
-    */
+     */
     Set<String> getSupportedProperties();
 }

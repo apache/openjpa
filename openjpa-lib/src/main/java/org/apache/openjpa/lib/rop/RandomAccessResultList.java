@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-
 /**
  * Random-access result list implementation. It maintains a map
  * of the items that we have already instantiated.
@@ -95,16 +94,18 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
     @Override
     protected Object getInternal(int index) {
         if (_full != null) {
-            if (index >= _full.length)
+            if (index >= _full.length) {
                 return PAST_END;
+            }
             return _full[index];
         }
 
         Integer i = index;
         Object ret = _rows.get(i);
         if (ret != null) {
-            if (ret instanceof Null)
+            if (ret instanceof Null) {
                 return null;
+            }
             return ret;
         }
 
@@ -118,12 +119,14 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
     private Object instantiateRow(Integer i) {
         _requests++;
         try {
-            if (!_rop.absolute(i))
+            if (!_rop.absolute(i)) {
                 return PAST_END;
+            }
 
             Object ob = _rop.getResultObject();
-            if (ob == null)
+            if (ob == null) {
                 ob = new Null();
+            }
 
             // cache the result
             _rows.put(i, ob);
@@ -149,8 +152,9 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
      */
     private void checkComplete() {
         // only check if we've actually gotten the size for some reason already
-        if (_size == -1 || _rows.size() != _size)
+        if (_size == -1 || _rows.size() != _size) {
             return;
+        }
 
         Object[] full = new Object[_size];
         int count = 0;
@@ -172,10 +176,12 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
     @Override
     public int size() {
         assertOpen();
-        if (_size != -1)
+        if (_size != -1) {
             return _size;
-        if (_full != null)
+        }
+        if (_full != null) {
             return _full.length;
+        }
         try {
             _size = _rop.size();
             return _size;
@@ -201,8 +207,9 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
     }
 
     public Object writeReplace() throws ObjectStreamException {
-        if (_full != null)
+        if (_full != null) {
             return new ListResultList(Arrays.asList(_full));
+        }
         ArrayList list = new ArrayList();
         for (Object o : this) {
             list.add(o);
@@ -213,9 +220,9 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
     @Override
     public String toString() {
         return getClass().getName()
-            + "; identity: " + System.identityHashCode(this)
-            + "; cached: " + _rows.size()
-            + "; requests: " + _requests;
+                + "; identity: " + System.identityHashCode(this)
+                + "; cached: " + _rows.size()
+                + "; requests: " + _requests;
     }
 
     @Override
@@ -236,8 +243,5 @@ public class RandomAccessResultList extends AbstractNonSequentialResultList {
      * nulls, and they'll never get GC'd; this is bad in the unlikely
      * event of a huge result set with lots of nulls.
      */
-    private static class Null {
-
-    }
+    private static class Null {}
 }
-

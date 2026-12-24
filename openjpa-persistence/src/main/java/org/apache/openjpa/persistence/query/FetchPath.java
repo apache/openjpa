@@ -26,22 +26,16 @@ import static org.apache.openjpa.persistence.query.PathOperator.NAVIGATION;
  * @author Pinaki Poddar
  *
  */
-public class FetchPath extends AbstractDomainObject
-    implements FetchJoinObject, Visitable {
-    
+public class FetchPath extends AbstractDomainObject implements FetchJoinObject, Visitable {
+
     private static final long serialVersionUID = 1L;
 
     FetchPath(AbstractDomainObject parent, PathOperator joinType, String attr) {
-		super(parent.getOwner(), parent, joinType, attr);
-	}
+        super(parent.getOwner(), parent, joinType, attr);
+    }
 
-	@Override
-	public String asJoinable(AliasContext ctx) {
-		return getOperator()
-		     + getParent().asProjection(ctx)
-		     + NAVIGATION
-		     + getLastSegment()
-		     + SPACE;
-	}
-
+    @Override
+    public String asJoinable(AliasContext ctx) {
+        return getOperator() + getParent().asProjection(ctx) + NAVIGATION + getLastSegment() + SPACE;
+    }
 }

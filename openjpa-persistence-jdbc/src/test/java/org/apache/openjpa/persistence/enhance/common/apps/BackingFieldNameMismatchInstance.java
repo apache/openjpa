@@ -32,8 +32,7 @@ import jakarta.persistence.Version;
  */
 @Entity
 @Table(name = "BACKINGMISMATCH")
-public class BackingFieldNameMismatchInstance
-    implements SubclassTestInstance {
+public class BackingFieldNameMismatchInstance implements SubclassTestInstance {
 
     protected long _id; // protected since we don't have a setter
     private int _version;

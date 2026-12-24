@@ -45,13 +45,13 @@ import java.util.Comparator;
 public class ComparableComparator<E extends Comparable<? super E>> implements Comparator<E>, Serializable {
 
     /** Serialization version. */
-    private static final long serialVersionUID=-291439688585137865L;
+    private static final long serialVersionUID = -291439688585137865L;
 
     /** The singleton instance. */
     @SuppressWarnings("rawtypes")
     public static final ComparableComparator INSTANCE = new ComparableComparator();
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Gets the singleton instance of a ComparableComparator.
      * <p>
@@ -67,7 +67,7 @@ public class ComparableComparator<E extends Comparable<? super E>> implements Co
         return INSTANCE;
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Constructor whose use should be avoided.
      * <p>
@@ -77,7 +77,7 @@ public class ComparableComparator<E extends Comparable<? super E>> implements Co
         super();
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Compare the two {@link Comparable Comparable} arguments.
      * This method is equivalent to:
@@ -96,7 +96,7 @@ public class ComparableComparator<E extends Comparable<? super E>> implements Co
         return obj1.compareTo(obj2);
     }
 
-    //-----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
     /**
      * Implement a hash code for this comparator that is consistent with
      * {@link #equals(Object) equals}.
@@ -124,8 +124,6 @@ public class ComparableComparator<E extends Comparable<? super E>> implements Co
      */
     @Override
     public boolean equals(final Object object) {
-        return this == object ||
-               null != object && object.getClass().equals(this.getClass());
+        return this == object || null != object && object.getClass().equals(this.getClass());
     }
-
 }

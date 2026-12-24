@@ -38,14 +38,11 @@ import org.apache.openjpa.util.MetaDataException;
  * @author Abe White
  * @since 0.4.0
  */
-public class MaxEmbeddedBlobFieldStrategy
-    extends MaxEmbeddedLobFieldStrategy {
+public class MaxEmbeddedBlobFieldStrategy extends MaxEmbeddedLobFieldStrategy {
 
-    
     private static final long serialVersionUID = 1L;
 
-    private static final Localizer _loc = Localizer.forPackage
-        (MaxEmbeddedBlobFieldStrategy.class);
+    private static final Localizer _loc = Localizer.forPackage(MaxEmbeddedBlobFieldStrategy.class);
 
     private int _maxSize = 0;
 
@@ -55,15 +52,13 @@ public class MaxEmbeddedBlobFieldStrategy
     }
 
     @Override
-    protected void update(OpenJPAStateManager sm, Row row)
-        throws SQLException {
+    protected void update(OpenJPAStateManager sm, Row row) throws SQLException {
         byte[] b = (byte[]) sm.getImplData(field.getIndex());
-        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull()))
+        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull())) {
             row.setNull(field.getColumns()[0], true);
-        else {
+        } else {
             sm.setImplData(field.getIndex(), null);
-            DBDictionary.SerializedData dat =
-                new DBDictionary.SerializedData(b);
+            DBDictionary.SerializedData dat = new DBDictionary.SerializedData(b);
             row.setObject(field.getColumns()[0], dat);
         }
     }
@@ -74,8 +69,9 @@ public class MaxEmbeddedBlobFieldStrategy
         byte[] b = (byte[]) sm.getImplData(field.getIndex());
         if (b == null) {
             Object o = sm.fetch(field.getIndex());
-            if (o == null)
+            if (o == null) {
                 return Boolean.FALSE;
+            }
 
             // serialize field value
             DBDictionary dict = field.getMappingRepository().getDBDictionary();
@@ -92,9 +88,7 @@ public class MaxEmbeddedBlobFieldStrategy
     }
 
     @Override
-    protected void putData(OpenJPAStateManager sm, ResultSet rs,
-        DBDictionary dict)
-        throws SQLException {
+    protected void putData(OpenJPAStateManager sm, ResultSet rs, DBDictionary dict) throws SQLException {
         byte[] b = (byte[]) sm.setImplData(field.getIndex(), null);
         Blob blob = rs.getBlob(1);
         dict.putBytes(blob, b);
@@ -102,8 +96,9 @@ public class MaxEmbeddedBlobFieldStrategy
 
     @Override
     public void map(boolean adapt) {
-        if (!field.isSerialized())
+        if (!field.isSerialized()) {
             throw new MetaDataException(_loc.get("not-serialized", field));
+        }
         super.map(adapt);
     }
 
@@ -117,8 +112,9 @@ public class MaxEmbeddedBlobFieldStrategy
     @Override
     protected Object getValue(OpenJPAStateManager sm) {
         byte[] b = (byte[]) sm.getImplData(field.getIndex());
-        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull()))
+        if (b == null || (b.length > _maxSize && !field.getColumns()[0].isNotNull())) {
             return null;
+        }
         sm.setImplData(field.getIndex(), null);
         DBDictionary.SerializedData dat = new DBDictionary.SerializedData(b);
         return dat;

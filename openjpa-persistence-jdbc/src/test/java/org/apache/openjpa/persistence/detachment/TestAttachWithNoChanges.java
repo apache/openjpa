@@ -33,8 +33,7 @@ import org.junit.jupiter.api.Test;
  *
  * @author Abe White
  */
-class TestAttachWithNoChanges
-    extends SingleEMFTestCase {
+class TestAttachWithNoChanges extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
@@ -55,8 +54,7 @@ class TestAttachWithNoChanges
         em.flush();
         em.clear();
 
-        DetachmentOneManyChild changed = em.find(DetachmentOneManyChild.class,
-            e.getId());
+        DetachmentOneManyChild changed = em.find(DetachmentOneManyChild.class, e.getId());
         changed.setName("newname");
         em.flush();
 
@@ -67,8 +65,9 @@ class TestAttachWithNoChanges
         } catch (OptimisticLockException ole) {
             // expected
         } finally {
-            if (em.getTransaction().isActive())
+            if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();
+            }
             em.close();
         }
     }

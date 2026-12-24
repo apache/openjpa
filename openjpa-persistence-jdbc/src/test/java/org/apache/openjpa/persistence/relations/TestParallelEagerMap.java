@@ -32,18 +32,16 @@ class TestParallelEagerMap extends SingleEMFTestCase {
 
     @BeforeEach
     public void setUp() {
-        super.setUp(CLEAR_TABLES, MapKeyParent.class, MapKeyChild.class,
-            "openjpa.jdbc.EagerFetchMode", "parallel");
+        super.setUp(CLEAR_TABLES, MapKeyParent.class, MapKeyChild.class, "openjpa.jdbc.EagerFetchMode", "parallel");
     }
 
     @Test
     void parentNotNull() {
 
-        MapKeyParent[] parents = { new MapKeyParent(), new MapKeyParent() };
+        MapKeyParent[] parents = {new MapKeyParent(), new MapKeyParent()};
         for (MapKeyParent parent : parents) {
-            Map<String, MapKeyChild> children =
-                new HashMap<>();
-            for (String key : new String[] { "childA" }) {
+            Map<String, MapKeyChild> children = new HashMap<>();
+            for (String key : new String[] {"childA"}) {
                 MapKeyChild child = new MapKeyChild();
                 child.setParent(parent);
                 child.setMapKey(key);
@@ -61,10 +59,10 @@ class TestParallelEagerMap extends SingleEMFTestCase {
         em.close();
 
         em = emf.createEntityManager();
-        MapKeyParent parent2 =
-            (MapKeyParent) em.createQuery(
-                "SELECT p FROM MapKeyParent p WHERE p.id=" + parents[0].getId()
-                    + " OR p.id=" + parents[1].getId()).getResultList().get(1);
+        MapKeyParent parent2 = (MapKeyParent) em.createQuery("SELECT p FROM MapKeyParent p WHERE p.id="
+                        + parents[0].getId() + " OR p.id=" + parents[1].getId())
+                .getResultList()
+                .get(1);
         em.close();
 
         for (MapKeyChild child : parent2.getChildren().values()) {

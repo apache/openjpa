@@ -25,7 +25,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="FK_SIMPLE")
+@Table(name = "FK_SIMPLE")
 public class SimpleEntity implements Serializable {
     private static final long serialVersionUID = -7535244143281520213L;
 

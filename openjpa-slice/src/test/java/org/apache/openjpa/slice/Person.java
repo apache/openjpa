@@ -27,51 +27,51 @@ import jakarta.persistence.Version;
 
 @Entity
 public class Person {
-	@Id
-	@GeneratedValue
-	private long id;
+    @Id
+    @GeneratedValue
+    private long id;
 
-	private String name;
+    private String name;
 
-	@Version
-	private long version;
+    @Version
+    private long version;
 
-	@OneToOne(cascade=CascadeType.ALL)
-	private Address address;
+    @OneToOne(cascade = CascadeType.ALL)
+    private Address address;
 
-	public Person() {
-		this("?");
-	}
+    public Person() {
+        this("?");
+    }
 
-	public Person(String name) {
-		setName(name);
-	}
+    public Person(String name) {
+        setName(name);
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public void setName(String name) {
-		this.name = name;
-	}
+    public void setName(String name) {
+        this.name = name;
+    }
 
-	public Address getAddress() {
-		return address;
-	}
+    public Address getAddress() {
+        return address;
+    }
 
-	public void setAddress(Address address) {
-		this.address = address;
-		address.setOwner(this);
-	}
+    public void setAddress(Address address) {
+        this.address = address;
+        address.setOwner(this);
+    }
 
-	public long getId() {
-		return id;
-	}
+    public long getId() {
+        return id;
+    }
 
-	@Override
+    @Override
     public String toString() {
-		return name;
-	}
+        return name;
+    }
 
     public long getVersion() {
         return version;

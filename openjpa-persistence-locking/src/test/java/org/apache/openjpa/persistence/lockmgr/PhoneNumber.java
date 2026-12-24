@@ -29,8 +29,7 @@ import jakarta.persistence.ManyToMany;
 public class PhoneNumber implements Serializable {
     private static final long serialVersionUID = 6918497432632022604L;
 
-    PhoneNumber() {
-    }
+    PhoneNumber() {}
 
     public PhoneNumber(String p) {
         number = p;

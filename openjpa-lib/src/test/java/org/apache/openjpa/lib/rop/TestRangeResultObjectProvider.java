@@ -28,7 +28,6 @@ import java.util.List;
  */
 public class TestRangeResultObjectProvider extends ResultListTest {
 
-
     @Override
     protected ResultList getResultList(ResultObjectProvider provider) {
         return new WindowResultList(provider, 10);
@@ -41,26 +40,25 @@ public class TestRangeResultObjectProvider extends ResultListTest {
         // 2. 0 to N
         // 3. N to N + X
         ResultObjectProvider[] ranges = new ResultObjectProvider[3];
-        ranges[0] = new RangeResultObjectProvider
-            (new ListResultObjectProvider(list), 0, Integer.MAX_VALUE);
+        ranges[0] = new RangeResultObjectProvider(new ListResultObjectProvider(list), 0, Integer.MAX_VALUE);
 
         List copy = new ArrayList(list.size() + 10);
         copy.addAll(list);
-        for (int i = list.size(); i < list.size() + 10; i++)
+        for (int i = list.size(); i < list.size() + 10; i++) {
             copy.add(String.valueOf(i));
-        ranges[1] = new RangeResultObjectProvider
-            (new ListResultObjectProvider(copy), 0, list.size());
+        }
+        ranges[1] = new RangeResultObjectProvider(new ListResultObjectProvider(copy), 0, list.size());
 
         copy = new ArrayList(list.size() + 20);
-        for (int i = -10; i < 0; i++)
+        for (int i = -10; i < 0; i++) {
             copy.add(String.valueOf(i));
+        }
         copy.addAll(list);
-        for (int i = list.size(); i < list.size() + 10; i++)
+        for (int i = list.size(); i < list.size() + 10; i++) {
             copy.add(String.valueOf(i));
-        ranges[2] = new RangeResultObjectProvider
-            (new ListResultObjectProvider(copy), 10, list.size() + 10);
+        }
+        ranges[2] = new RangeResultObjectProvider(new ListResultObjectProvider(copy), 10, list.size() + 10);
 
         return ranges;
     }
-
 }

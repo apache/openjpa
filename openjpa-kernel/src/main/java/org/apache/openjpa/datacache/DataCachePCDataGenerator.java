@@ -59,11 +59,20 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
 
     public static final String POSTFIX = "datacache";
 
-    private static final Set _synchs = new HashSet(Arrays.asList
-        (new String []{ "getData", "setData", "clearData", "getImplData",
-            "setImplData", "setIntermediate", "getIntermediate",
-            "isLoaded", "setLoaded", "setVersion", "getVersion", "store"
-        }));
+    private static final Set _synchs = new HashSet(Arrays.asList(new String[] {
+        "getData",
+        "setData",
+        "clearData",
+        "getImplData",
+        "setImplData",
+        "setIntermediate",
+        "getIntermediate",
+        "isLoaded",
+        "setLoaded",
+        "setVersion",
+        "getVersion",
+        "store"
+    }));
 
     public DataCachePCDataGenerator(OpenJPAConfiguration conf) {
         super(conf);
@@ -77,10 +86,11 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
     @Override
     protected void finish(DynamicPCData data, ClassMetaData meta) {
         int timeout = meta.getDataCacheTimeout();
-        if (timeout > 0)
+        if (timeout > 0) {
             ((Timed) data).setTimeout(timeout + System.currentTimeMillis());
-        else
+        } else {
             ((Timed) data).setTimeout(-1);
+        }
     }
 
     @Override
@@ -91,39 +101,46 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         addSynchronization(cnt);
         addTimeout(cnt);
 
-        //X TODO REMOVE
-/*
-        BCClass _bc = new Project().loadClass(cnt.getClassNode().name.replace("/", "."));
-        AsmHelper.readIntoBCClass(cnt, _bc);
+        // X TODO REMOVE
+        /*
+                BCClass _bc = new Project().loadClass(cnt.getClassNode().name.replace("/", "."));
+                AsmHelper.readIntoBCClass(cnt, _bc);
 
 
-        cnt.setClassNode(AsmHelper.toClassNode(cnt.getProject(), _bc).getClassNode());
-*/
+                cnt.setClassNode(AsmHelper.toClassNode(cnt.getProject(), _bc).getClassNode());
+        */
     }
 
     private void enhanceToData(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "toData",
-                                         Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                  Type.getType(FieldMetaData.class),
-                                                                  AsmHelper.TYPE_OBJECT,
-                                                                  Type.getType(StoreContext.class)),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "toData",
+                Type.getMethodDescriptor(
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(FieldMetaData.class),
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(StoreContext.class)),
+                null,
+                null);
         classNode.methods.add(meth);
         final InsnList instructions = meth.instructions;
 
         // if (fmd.isLRS ()))
         // 		return NULL;
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, FieldMetaData
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL,
-                                            Type.getInternalName(FieldMetaData.class),
-                                            "isLRS",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEVIRTUAL,
+                Type.getInternalName(FieldMetaData.class),
+                "isLRS",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE)));
         LabelNode lblEndIfEq = new LabelNode();
         instructions.add(new JumpInsnNode(Opcodes.IFEQ, lblEndIfEq));
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(AbstractPCData.class),
-                                           "NULL", AsmHelper.TYPE_OBJECT.getDescriptor()));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC,
+                Type.getInternalName(AbstractPCData.class),
+                "NULL",
+                AsmHelper.TYPE_OBJECT.getDescriptor()));
         instructions.add(new InsnNode(Opcodes.ARETURN));
 
         instructions.add(lblEndIfEq);
@@ -132,25 +149,30 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, FieldMetaData
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param, Object
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 3)); // 3rd param, StoreContext
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(AbstractPCData.class),
-                                            "toData",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                     Type.getType(FieldMetaData.class),
-                                                                     AsmHelper.TYPE_OBJECT,
-                                                                     Type.getType(StoreContext.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(AbstractPCData.class),
+                "toData",
+                Type.getMethodDescriptor(
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(FieldMetaData.class),
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(StoreContext.class))));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
     private void enhanceToNestedData(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "toNestedData",
-                                         Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                  Type.getType(ValueMetaData.class),
-                                                                  AsmHelper.TYPE_OBJECT,
-                                                                  Type.getType(StoreContext.class)),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "toNestedData",
+                Type.getMethodDescriptor(
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(ValueMetaData.class),
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(StoreContext.class)),
+                null,
+                null);
         classNode.methods.add(meth);
         final InsnList instructions = meth.instructions;
 
@@ -166,10 +188,11 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         instructions.add(lblEndIfNN);
         // int type = vmd.getDeclaredTypeCode ();
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, ValueMetaData
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(ValueMetaData.class),
-                                            "getDeclaredTypeCode",
-                                            Type.getMethodDescriptor(Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(ValueMetaData.class),
+                "getDeclaredTypeCode",
+                Type.getMethodDescriptor(Type.INT_TYPE)));
         int varPos = AsmHelper.getLocalVarPos(meth);
         instructions.add(new VarInsnNode(Opcodes.ISTORE, varPos));
 
@@ -195,48 +218,57 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param, ValueMetaData
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 2)); // 2nd param, Object
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 3)); // 3rd param, StoreContext
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(AbstractPCData.class),
-                                            "toNestedData",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT,
-                                                                     Type.getType(ValueMetaData.class),
-                                                                     AsmHelper.TYPE_OBJECT,
-                                                                     Type.getType(StoreContext.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(AbstractPCData.class),
+                "toNestedData",
+                Type.getMethodDescriptor(
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(ValueMetaData.class),
+                        AsmHelper.TYPE_OBJECT,
+                        Type.getType(StoreContext.class))));
         instructions.add(new InsnNode(Opcodes.ARETURN));
 
         // end if
         instructions.add(lblEndIf);
-        instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, Type.getInternalName(AbstractPCData.class),
-                                           "NULL", AsmHelper.TYPE_OBJECT.getDescriptor()));
+        instructions.add(new FieldInsnNode(
+                Opcodes.GETSTATIC,
+                Type.getInternalName(AbstractPCData.class),
+                "NULL",
+                AsmHelper.TYPE_OBJECT.getDescriptor()));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
     private void replaceNewEmbeddedPCData(ClassNodeTracker cnt) {
         ClassNode classNode = cnt.getClassNode();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "newEmbeddedPCData",
-                                         Type.getMethodDescriptor(Type.getType(AbstractPCData.class),
-                                                                  Type.getType(OpenJPAStateManager.class)),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC,
+                "newEmbeddedPCData",
+                Type.getMethodDescriptor(Type.getType(AbstractPCData.class), Type.getType(OpenJPAStateManager.class)),
+                null,
+                null);
         classNode.methods.add(meth);
         final InsnList instructions = meth.instructions;
 
         instructions.add(new TypeInsnNode(Opcodes.NEW, Type.getInternalName(DataCachePCDataImpl.class)));
         instructions.add(new InsnNode(Opcodes.DUP));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "getId",
-                                            Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "getId",
+                Type.getMethodDescriptor(AsmHelper.TYPE_OBJECT)));
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); // 1st param
-        instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,
-                                            Type.getInternalName(OpenJPAStateManager.class),
-                                            "getMetaData",
-                                            Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(DataCachePCDataImpl.class),
-                                            "<init>",
-                                            Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.getType(ClassMetaData.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKEINTERFACE,
+                Type.getInternalName(OpenJPAStateManager.class),
+                "getMetaData",
+                Type.getMethodDescriptor(Type.getType(ClassMetaData.class))));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(DataCachePCDataImpl.class),
+                "<init>",
+                Type.getMethodDescriptor(Type.VOID_TYPE, AsmHelper.TYPE_OBJECT, Type.getType(ClassMetaData.class))));
         instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
@@ -246,14 +278,11 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
 
         FieldNode field = addBeanField(cnt, "timeout", long.class);
 
-
         ClassNode classNode = cnt.getClassNode();
 
         // public boolean isTimedOut ();
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC,
-                                         "isTimedOut",
-                                         Type.getMethodDescriptor(Type.BOOLEAN_TYPE),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC, "isTimedOut", Type.getMethodDescriptor(Type.BOOLEAN_TYPE), null, null);
         classNode.methods.add(meth);
         final InsnList instructions = meth.instructions;
 
@@ -269,10 +298,11 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         // ... && timeout < System.currentTimeMillis ())
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new FieldInsnNode(Opcodes.GETFIELD, classNode.name, field.name, field.desc));
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
-                                            Type.getInternalName(System.class),
-                                            "currentTimeMillis",
-                                            Type.getMethodDescriptor(Type.LONG_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESTATIC,
+                Type.getInternalName(System.class),
+                "currentTimeMillis",
+                Type.getMethodDescriptor(Type.LONG_TYPE)));
         instructions.add(new InsnNode(Opcodes.LCMP));
         instructions.add(new JumpInsnNode(Opcodes.IFGE, lblEndIf));
 
@@ -299,19 +329,22 @@ public class DataCachePCDataGenerator extends PCDataGenerator {
         // {
         // 		return super.isLoaded (field);
         // }
-        MethodNode meth = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
-                                         "isLoaded",
-                                         Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE),
-                                         null, null);
+        MethodNode meth = new MethodNode(
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED,
+                "isLoaded",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE),
+                null,
+                null);
         classNode.methods.add(meth);
         InsnList instructions = meth.instructions;
 
         instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); // this
         instructions.add(new VarInsnNode(Opcodes.ILOAD, 1)); // 1st parameter int
-        instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL,
-                                            Type.getInternalName(AbstractPCData.class),
-                                            "isLoaded",
-                                            Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
+        instructions.add(new MethodInsnNode(
+                Opcodes.INVOKESPECIAL,
+                Type.getInternalName(AbstractPCData.class),
+                "isLoaded",
+                Type.getMethodDescriptor(Type.BOOLEAN_TYPE, Type.INT_TYPE)));
         instructions.add(new InsnNode(Opcodes.IRETURN));
     }
 

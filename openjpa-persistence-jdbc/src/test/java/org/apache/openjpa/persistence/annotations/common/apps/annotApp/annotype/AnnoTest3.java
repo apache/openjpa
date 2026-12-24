@@ -16,8 +16,7 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package
-    org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
+package org.apache.openjpa.persistence.annotations.common.apps.annotApp.annotype;
 
 import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
@@ -32,8 +31,7 @@ import jakarta.persistence.Table;
 @Entity
 @DiscriminatorValue("ANNO3")
 @Table(name = "ANNOTEST3")
-@PrimaryKeyJoinColumns(@PrimaryKeyJoinColumn(name = "SUB_PK",
-    referencedColumnName = "PK"))
+@PrimaryKeyJoinColumns(@PrimaryKeyJoinColumn(name = "SUB_PK", referencedColumnName = "PK"))
 public class AnnoTest3 extends AnnoTest1 {
 
     @Basic
@@ -43,8 +41,7 @@ public class AnnoTest3 extends AnnoTest1 {
     @OneToOne(fetch = FetchType.LAZY)
     protected AnnoTest2 subOneOne;
 
-    public AnnoTest3() {
-    }
+    public AnnoTest3() {}
 
     public AnnoTest3(long pk) {
         super(pk);

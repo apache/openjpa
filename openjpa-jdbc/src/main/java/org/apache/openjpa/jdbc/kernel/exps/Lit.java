@@ -115,7 +115,7 @@ public class Lit extends Const implements Literal {
         super.calculateValue(sel, ctx, state, other, otherState);
         LitExpState lstate = (LitExpState) state;
         if (other != null) {
-            lstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState,_val);
+            lstate.sqlValue = other.toDataStoreValue(sel, ctx, otherState, _val);
             lstate.otherLength = other.length(sel, ctx, otherState);
         } else {
             lstate.sqlValue = _val;
@@ -138,8 +138,11 @@ public class Lit extends Const implements Literal {
                     lstate.sqlValue = toRawString(ctx, _val, lstate.sqlValue);
                     break;
                 case Literal.TYPE_BOOLEAN:
-                    Boolean boolVal = (Boolean)_val;
-                    Object dbRepresentation = ctx.store.getDBDictionary().getBooleanRepresentation().getRepresentation(boolVal);
+                    Boolean boolVal = (Boolean) _val;
+                    Object dbRepresentation = ctx.store
+                            .getDBDictionary()
+                            .getBooleanRepresentation()
+                            .getRepresentation(boolVal);
                     if (dbRepresentation instanceof String) {
                         lstate.sqlValue = new Raw("'" + dbRepresentation.toString() + "'");
                     } else if (dbRepresentation instanceof Boolean || dbRepresentation instanceof Integer) {
@@ -159,7 +162,8 @@ public class Lit extends Const implements Literal {
                 case Literal.TYPE_DATE:
                 case Literal.TYPE_TIME:
                 case Literal.TYPE_TIMESTAMP:
-                    lstate.sqlValue = new Raw(ctx.store.getDBDictionary().toJDBCEscapedDateTimeLiteral(_val.toString(), parseType));
+                    lstate.sqlValue = new Raw(
+                            ctx.store.getDBDictionary().toJDBCEscapedDateTimeLiteral(_val.toString(), parseType));
                     break;
                 case Literal.TYPE_NUMBER:
                     lstate.sqlValue = new Raw(_val.toString());
@@ -183,7 +187,7 @@ public class Lit extends Const implements Literal {
             }
         }
         Object useLiteral = ctx.fetch.getHint(QueryHints.HINT_USE_LITERAL_IN_SQL);
-        boolean useParamToken = useLiteral != null ? !(Boolean)useLiteral : true;
+        boolean useParamToken = useLiteral != null ? !(Boolean) useLiteral : true;
         sql.appendValue(lstate.sqlValue, lstate.getColumn(index), null, useParamToken);
     }
 

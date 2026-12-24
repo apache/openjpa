@@ -19,6 +19,7 @@ package org.apache.openjpa.persistence.jdbc.query.bulk;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import jakarta.persistence.EntityManager;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,9 +45,7 @@ class TestBulkDeleteCompositeId extends AbstractBulkDeleteTestCase {
 
     @Test
     void compositeKeyCandidateIsDeletedInMemory() {
-        assertEquals(1, delete(
-            "delete from BulkDeleteCompositeOwner o where o.name=:n",
-            "n", "owner"));
+        assertEquals(1, delete("delete from BulkDeleteCompositeOwner o where o.name=:n", "n", "owner"));
 
         assertEquals(1, count(BulkDeleteCompositeOwner.class));
         assertEquals(0, countRows("BULK_CID_TAGS"));
@@ -78,8 +77,9 @@ class TestBulkDeleteCompositeId extends AbstractBulkDeleteTestCase {
         owner.setTenant(1L);
         owner.setNumber(1L);
         owner.setName("owner");
-        for (int i = 0; i < TAG_COUNT; i++)
+        for (int i = 0; i < TAG_COUNT; i++) {
             owner.getTags().add("tag" + i);
+        }
         em.persist(owner);
 
         BulkDeleteCompositeOwner other = new BulkDeleteCompositeOwner();

@@ -41,8 +41,7 @@ import org.apache.openjpa.util.Proxy;
  *
  * @author Abe White
  */
-public interface OpenJPAStateManager
-    extends StateManager, FieldManager {
+public interface OpenJPAStateManager extends StateManager, FieldManager {
 
     /**
      * A user is setting the field.
@@ -237,7 +236,8 @@ public interface OpenJPAStateManager
     /**
      * Return the current version indicator for this instance.
      */
-    @Override Object getVersion();
+    @Override
+    Object getVersion();
 
     /**
      * Set the version indicator for this instance, as loaded from the
@@ -496,7 +496,7 @@ public interface OpenJPAStateManager
      *
      * @since 0.3.1
      */
-    void setRemote (int field, Object value);
+    void setRemote(int field, Object value);
 
     /**
      * Some field types (collection proxies) support delayed loading.  Delayed loading
@@ -524,6 +524,6 @@ public interface OpenJPAStateManager
     /**
      * Fetch an object field by index.
      */
-    @Override Object fetchObjectField(int field);
+    @Override
+    Object fetchObjectField(int field);
 }
-
