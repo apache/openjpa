@@ -276,43 +276,48 @@ class TestPostgresDictionary {
      * java.sql.DatabaseMetaData#getColumns}.
      */
     private static ResultSet columnMetaData(final int dataType, final String typeName) {
-        return (ResultSet) Proxy.newProxyInstance(TestPostgresDictionary.class.getClassLoader(),
-            new Class<?>[] { ResultSet.class }, new DefaultHandler() {
-                @Override
-                protected Object handle(Method method, Object[] args) {
-                    switch (method.getName()) {
-                        case "getString":
-                            String column = (String) args[0];
-                            if ("TABLE_SCHEM".equals(column))
-                                return "public";
-                            if ("TABLE_NAME".equals(column))
-                                return "t";
-                            if ("COLUMN_NAME".equals(column))
-                                return "c";
-                            if ("TYPE_NAME".equals(column))
-                                return typeName;
-                            return "";
-                        case "getInt":
-                            if ("DATA_TYPE".equals(args[0]))
-                                return dataType;
-                            if ("COLUMN_SIZE".equals(args[0]))
-                                return 1;
-                            return 0;
-                        case "next":
-                            return true;
-                        default:
-                            return null;
+        return (ResultSet) Proxy.newProxyInstance(
+                TestPostgresDictionary.class.getClassLoader(), new Class<?>[] {ResultSet.class}, new DefaultHandler() {
+                    @Override
+                    protected Object handle(Method method, Object[] args) {
+                        switch (method.getName()) {
+                            case "getString":
+                                String column = (String) args[0];
+                                if ("TABLE_SCHEM".equals(column)) {
+                                    return "public";
+                                }
+                                if ("TABLE_NAME".equals(column)) {
+                                    return "t";
+                                }
+                                if ("COLUMN_NAME".equals(column)) {
+                                    return "c";
+                                }
+                                if ("TYPE_NAME".equals(column)) {
+                                    return typeName;
+                                }
+                                return "";
+                            case "getInt":
+                                if ("DATA_TYPE".equals(args[0])) {
+                                    return dataType;
+                                }
+                                if ("COLUMN_SIZE".equals(args[0])) {
+                                    return 1;
+                                }
+                                return 0;
+                            case "next":
+                                return true;
+                            default:
+                                return null;
+                        }
                     }
-                }
-            });
+                });
     }
 
     /**
      * Runs {@link PostgresDictionary#newColumn(ResultSet)} on a synthetic result
      * set and returns the resulting column.
      */
-    private static Column newColumn(PostgresDictionary dict, int dataType, String typeName)
-        throws Exception {
+    private static Column newColumn(PostgresDictionary dict, int dataType, String typeName) throws Exception {
         return dict.newColumn(columnMetaData(dataType, typeName));
     }
 
