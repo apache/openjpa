@@ -710,6 +710,7 @@ public class Column extends ReferenceCounter {
         // to dynamically-populating subclasses
         switch (getType()) {
             case Types.BIT:
+            case Types.BOOLEAN:
             case Types.TINYINT:
             case Types.BIGINT:
             case Types.INTEGER:
@@ -721,6 +722,7 @@ public class Column extends ReferenceCounter {
             case Types.REAL:
                 switch (type) {
                     case Types.BIT:
+                    case Types.BOOLEAN:
                     case Types.TINYINT:
                     case Types.BIGINT:
                     case Types.INTEGER:
@@ -858,8 +860,10 @@ public class Column extends ReferenceCounter {
         if (!isCompatible(col.getType(), col.getTypeIdentifier().getName(), col.getSize(),
             col.getDecimalDigits())) {
             // do an additional lookup in case the java.sql.Types are different but
-            // they map to the same representation in the DB
-            if (dict.getTypeName(this).equals(dict.getTypeName(col))) {
+            // they map to the same representation in the DB. Type names are
+            // compared case-insensitively because the same native type may be
+            // reported in different cases (e.g. PostgreSQL "bool" vs "BOOL").
+            if (dict.getTypeName(this).equalsIgnoreCase(dict.getTypeName(col))) {
                 return true;
             }
             return false;
