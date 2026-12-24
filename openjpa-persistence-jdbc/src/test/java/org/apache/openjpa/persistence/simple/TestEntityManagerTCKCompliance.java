@@ -19,10 +19,12 @@
 package org.apache.openjpa.persistence.simple;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.RollbackException;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 
@@ -75,6 +77,29 @@ class TestEntityManagerTCKCompliance extends SingleEMFTestCase {
             assertTrue(em.isJoinedToTransaction());
             em.getTransaction().rollback();
             assertFalse(em.isJoinedToTransaction(), "Should be false after rollback");
+        } finally {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            em.close();
+        }
+    }
+
+    /**
+     * isJoinedToTransaction should return false after a commit that failed
+     * and true again in the next transaction.
+     */
+    @Test
+    void isJoinedToTransactionAfterFailedCommit() {
+        EntityManager em = emf.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            em.getTransaction().setRollbackOnly();
+            assertTrue(em.isJoinedToTransaction(), "Should be true when marked for rollback");
+            assertThrows(RollbackException.class, () -> em.getTransaction().commit());
+            assertFalse(em.isJoinedToTransaction(), "Should be false after a failed commit");
+            em.getTransaction().begin();
+            assertTrue(em.isJoinedToTransaction(), "Should be true in the next transaction");
         } finally {
             if (em.getTransaction().isActive()) {
                 em.getTransaction().rollback();

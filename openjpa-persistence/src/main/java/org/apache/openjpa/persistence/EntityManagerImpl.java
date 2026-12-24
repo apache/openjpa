@@ -143,7 +143,6 @@ public class EntityManagerImpl
     private final Map<FetchConfiguration, FetchPlan> _plans = new IdentityHashMap<>(1);
     protected RuntimeExceptionTranslator _ret = PersistenceExceptions.getRollbackTranslator(this);
     private boolean _convertPositionalParams = false;
-    private boolean _isJoinedToTransaction;
     private boolean _closedMethodCall;
     private Integer _txTimeout;
     private Map<String, Object> properties;
@@ -926,12 +925,6 @@ public class EntityManagerImpl
 
     @Override
     public void joinTransaction() {
-        if (!_broker.syncWithManagedTransaction()) {
-            throw new TransactionRequiredException(_loc.get("no-managed-trans"), null, null, false);
-        } else {
-            _isJoinedToTransaction = true;
-        }
-
         assertNotCloseInvoked();
         if (!_broker.syncWithManagedTransaction()) {
             throw new TransactionRequiredException(_loc.get("no-managed-trans"), null, null, false);
@@ -941,13 +934,14 @@ public class EntityManagerImpl
     @Override
     public boolean isJoinedToTransaction() {
         assertNotCloseInvoked();
-        return isActive() && _isJoinedToTransaction;
+        // the broker is active exactly as long as it takes part in a transaction,
+        // no matter whether it joined on creation, on request or by begin()
+        return isActive();
     }
 
     @Override
     public void begin() {
         _broker.begin();
-        _isJoinedToTransaction = true;
     }
 
     @Override
@@ -977,15 +971,12 @@ public class EntityManagerImpl
             }
 
             throw new RollbackException(e).setFailedObject(failedObject);
-        } finally {
-            _isJoinedToTransaction = false;
         }
     }
 
     @Override
     public void rollback() {
         _broker.rollback();
-        _isJoinedToTransaction = false;
     }
 
     @Override
