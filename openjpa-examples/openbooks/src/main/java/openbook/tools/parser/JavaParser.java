@@ -19721,7 +19721,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred157_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19738,7 +19740,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred211_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19755,7 +19759,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred249_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19772,7 +19778,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred243_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19789,7 +19797,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred5_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19806,7 +19816,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred229_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19823,7 +19835,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred178_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19840,7 +19854,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred215_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19857,7 +19873,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred113_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19874,7 +19892,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred151_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19891,7 +19911,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred117_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19908,7 +19930,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred162_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19925,7 +19949,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred217_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19942,7 +19968,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred186_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19959,7 +19987,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred188_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19976,7 +20006,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred212_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -19993,7 +20025,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred163_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20010,7 +20044,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred152_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20027,7 +20063,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred242_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20044,7 +20082,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred199_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20061,7 +20101,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred216_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20078,7 +20120,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred236_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20095,7 +20139,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred262_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20112,7 +20158,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred198_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20129,7 +20177,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred233_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20146,7 +20196,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred180_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20163,7 +20215,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred128_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20180,7 +20234,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred200_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20197,7 +20253,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred234_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20214,7 +20272,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred182_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20231,7 +20291,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred181_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);
@@ -20248,7 +20310,9 @@ public class JavaParser extends DebugParser {
         try {
             synpred237_Java_fragment(); // can never throw exception
         } catch (RecognitionException re) {
+            // spotless:off
             System.err.println("impossible: " + re);
+            // spotless:on
         }
         boolean success = !state.failed;
         input.rewind(start);

@@ -185,11 +185,13 @@ public abstract class SourceRenderer {
 
     protected void verbose(String s) {
         if (verbose) {
-            System.err.println(s);
+            warn(s);
         }
     }
 
     protected void warn(String s) {
+        // spotless:off
         System.err.println(s);
+        // spotless:on
     }
 }

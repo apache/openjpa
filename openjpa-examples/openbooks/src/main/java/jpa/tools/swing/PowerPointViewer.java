@@ -232,7 +232,9 @@ public class PowerPointViewer extends JPanel {
         if (imgURL == null) {
             imgURL = getClass().getResource(path);
             if (imgURL == null) {
+                // spotless:off
                 System.err.println("Couldn't find file: " + path);
+                // spotless:on
                 return null;
             }
         }

@@ -57,7 +57,9 @@ public class ParseTokenListener extends BlankDebugEventListener {
      * @param renderer a renderer to render the tokens.
      */
     ParseTokenListener(TokenRenderer renderer) {
+        // spotless:off
         this(renderer, System.out);
+        // spotless:on
     }
 
     /**

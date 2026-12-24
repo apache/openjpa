@@ -184,7 +184,9 @@ abstract class PersistenceService implements Serializable {
 
     protected void assertTrue(String s, boolean p) {
         if (!p) {
+            // spotless:off
             System.err.println(s);
+            // spotless:on
             throw new RuntimeException(s);
         }
     }

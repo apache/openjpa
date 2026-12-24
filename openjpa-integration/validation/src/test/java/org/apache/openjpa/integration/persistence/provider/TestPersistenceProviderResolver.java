@@ -177,7 +177,9 @@ class TestPersistenceProviderResolver {
             bw.flush();
             bw.close();
         } catch (IOException e) {
+            // spotless:off
             System.out.println("Problem writing to file: " + persistenceProviderFile.getAbsolutePath());
+            // spotless:on
             throw e;
         }
         assertTrue(persistenceProviderFile.exists());

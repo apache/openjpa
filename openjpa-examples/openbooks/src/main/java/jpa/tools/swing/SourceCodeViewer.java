@@ -128,7 +128,9 @@ public class SourceCodeViewer extends JPanel {
             _visited.add(anchor);
             _anchors.put(anchor, uri);
         } catch (Exception ex) {
+            // spotless:off
             System.err.println("Anchor = " + anchor + " URI " + uri);
+            // spotless:on
             ex.printStackTrace();
         }
     }

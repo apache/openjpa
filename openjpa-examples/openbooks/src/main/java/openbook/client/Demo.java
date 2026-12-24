@@ -533,7 +533,9 @@ public class Demo extends JFrame {
                     _powerpoint = new PowerPointViewer(dir, slides);
                 } catch (Exception e1) {
                     _showPresentation = false;
+                    // spotless:off
                     System.err.println("Error while opening slide deck at " + dir + ". \r\n" + e1);
+                    // spotless:on
                 }
             }
             showTab(_tabbedPane, "Home", _powerpoint != null ? _powerpoint : _logoLabel);

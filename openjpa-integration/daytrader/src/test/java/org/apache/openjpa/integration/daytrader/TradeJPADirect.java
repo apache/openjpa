@@ -744,19 +744,6 @@ public class TradeJPADirect {
         if (log.isTraceEnabled()) {
             log.trace("TradeJPADirect:updateAccountProfileData - profileData=" + profileData);
         }
-        /*
-         * // Retrieve the previous account profile in order to get account
-         * data... hook it into new object AccountProfileDataBean temp =
-         * entityManager.find(AccountProfileDataBean.class,
-         * profileData.getUserID()); // In order for the object to merge
-         * correctly, the account has to be hooked into the temp object... // -
-         * may need to reverse this and obtain the full object first
-         *
-         * profileData.setAccount(temp.getAccount());
-         *
-         * //TODO this might not be correct temp =
-         * entityManager.merge(profileData); //System.out.println(temp);
-         */
 
         AccountProfileDataBean temp = entityManager.find(AccountProfileDataBean.class, profileData.getUserID());
         temp.setAddress(profileData.getAddress());

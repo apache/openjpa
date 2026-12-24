@@ -117,7 +117,9 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         Integer stockMax = PropertyHelper.getInteger(config, "openbook.Inventory.Max", STOCK_RANGE.getMaximum());
         Integer stockMin = PropertyHelper.getInteger(config, "openbook.Inventory.Min", STOCK_RANGE.getMinimum());
 
+        // spotless:off
         System.err.println("Creating " + nCustomer + " new Customer");
+        // spotless:on
         for (int i = 1; i < nCustomer; i++) {
             Customer customer = new Customer();
             customer.setName("Customer-" + i);
@@ -125,15 +127,19 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         }
 
         List<Author> allAuthors = new ArrayList<>();
+        // spotless:off
         System.err.println("Creating " + nAuthor + " new Authors");
+        // spotless:on
         for (int i = 1; i <= nAuthor; i++) {
             Author author = new Author();
             author.setName("Author-" + i);
             allAuthors.add(author);
             em.persist(author);
         }
+        // spotless:off
         System.err.println("Creating " + nBook + " new Books");
         System.err.println("Linking at most " + nAuthorPerBook + " Authors per Book");
+        // spotless:on
         for (int i = 1; i <= nBook; i++) {
             Book book = new Book(
                     Randomizer.randomString(4, 2),
@@ -429,7 +435,9 @@ class OpenBookServiceImpl extends PersistenceService implements OpenBookService 
         EntityManager em = begin();
         Set<EntityType<?>> entities = em.getMetamodel().getEntities();
         for (EntityType<?> type : entities) {
+            // spotless:off
             System.err.println("Deleting all instances of " + type.getName());
+            // spotless:on
             em.createQuery("delete from " + type.getName() + " p").executeUpdate();
         }
         commit();

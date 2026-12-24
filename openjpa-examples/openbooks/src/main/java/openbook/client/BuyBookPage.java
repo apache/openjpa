@@ -258,7 +258,9 @@ public final class BuyBookPage extends JPanel {
             try {
                 return Double.parseDouble(field.getText());
             } catch (NumberFormatException e) {
+                // spotless:off
                 System.err.println("Can not convert [" + field.getText() + "] to a double");
+                // spotless:on
             }
             return null;
         }

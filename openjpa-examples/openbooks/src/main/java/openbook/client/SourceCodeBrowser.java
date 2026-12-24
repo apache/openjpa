@@ -88,7 +88,9 @@ public class SourceCodeBrowser {
      * @param uri the URI of the page content.
      */
     public void showPage(String key, URI uri) {
+        // spotless:off
         System.err.println("Going to show [" + uri + "] for anchor " + key);
+        // spotless:on
         try {
             if (_useExternal) {
                 Desktop.getDesktop().browse(uri);

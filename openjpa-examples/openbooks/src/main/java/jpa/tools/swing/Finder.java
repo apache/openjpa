@@ -52,6 +52,7 @@ public class Finder {
     private static final boolean DEBUG = false;
 
     private static void usage() {
+        // spotless:off
         System.err.println("Searches a given class in the given directories."
                 + "\r\nIf a given directory contains jar then searches within the jar."
                 + "\r\nIf a given directory contains other directories then searches "
@@ -63,6 +64,7 @@ public class Finder {
         System.err.println("   dir name of a directory");
         System.err.println("\r\n Example:");
         System.err.println(" $ java find.Finder java.lang.Object c:\\java");
+        // spotless:on
     }
 
     public static void main(String[] args) throws Exception {
@@ -88,7 +90,9 @@ public class Finder {
         for (File c : classes) {
             String name = c.getName().replace(File.separatorChar, DOT);
             if (name.endsWith(clsName)) {
+                // spotless:off
                 System.err.println(cls + " found in " + c.getAbsolutePath());
+                // spotless:on
             }
         }
 
@@ -126,14 +130,18 @@ public class Finder {
                 debug("  " + entryName);
             }
             if (entryName.equals(clsName)) {
+                // spotless:off
                 System.err.println(cls + " found in " + jar.getName());
+                // spotless:on
             }
         }
     }
 
     private void debug(String s) {
         if (DEBUG) {
+            // spotless:off
             System.err.println(s);
+            // spotless:on
         }
     }
 }

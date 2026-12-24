@@ -200,17 +200,23 @@ public class EntityDataModel<T> extends AbstractTableModel implements TableModel
      */
     Object getValueByReflection(int rowIndex, Object o, int columnIndex, Method m) {
         if (o == null) {
+            // spotless:off
             System.err.println("Row " + rowIndex + " is null");
+            // spotless:on
             return null;
         }
         if (m == null) {
+            // spotless:off
             System.err.println("Column " + columnIndex + ":" + getColumnName(columnIndex) + " method is null");
+            // spotless:on
             return null;
         }
         try {
             return m.invoke(o, EMPTY_ARGS);
         } catch (Exception e) {
+            // spotless:off
             System.err.println("Can not extract value at [" + rowIndex + "," + columnIndex + "] due to " + e);
+            // spotless:on
             e.printStackTrace();
         }
         return null;

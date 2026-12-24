@@ -95,7 +95,9 @@ public class Images {
             if (imgURL != null) {
                 return new ImageIcon(imgURL);
             } else {
+                // spotless:off
                 System.err.println("Couldn't find file: " + path);
+                // spotless:on
                 return null;
             }
         }

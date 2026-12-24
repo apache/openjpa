@@ -122,7 +122,9 @@ public class PropertyHelper {
             }
             p.load(stream);
         } catch (Exception e) {
+            // spotless:off
             System.err.println("Error reading " + resource + " due to " + e);
+            // spotless:on
         }
         return toMap(p);
     }
@@ -250,7 +252,9 @@ public class PropertyHelper {
         try {
             Integer.parseInt(index);
         } catch (NumberFormatException e) {
+            // spotless:off
             System.err.println("Bad index " + index + " in " + key);
+            // spotless:on
             return false;
         }
         return true;
