@@ -215,7 +215,6 @@ class TestRedefineLoadedUnenhancedClass {
                 movie.setTitle("Pulp Fiction");
                 movie.setYear(1994);
                 em.getTransaction().commit();
-                em.close();
             } catch (RuntimeException e) {
                 // spotless:off
                 e.printStackTrace(System.out);
