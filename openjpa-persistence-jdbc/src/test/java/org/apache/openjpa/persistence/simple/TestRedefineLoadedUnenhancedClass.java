@@ -216,8 +216,13 @@ class TestRedefineLoadedUnenhancedClass {
                 movie.setYear(1994);
                 em.getTransaction().commit();
                 em.close();
-
-                em = emf.createEntityManager();
+            } catch (RuntimeException e) {
+                // spotless:off
+                e.printStackTrace(System.out);
+                // spotless:on
+                System.exit(1);
+            }
+            try (EntityManager em = emf.createEntityManager()) {
                 UnenhancedRedefinedMovie found = em.find(UnenhancedRedefinedMovie.class, 1L);
                 if (found == null || !"Pulp Fiction".equals(found.getTitle()) || found.getYear() != 1994) {
                     // spotless:off

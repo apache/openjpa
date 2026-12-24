@@ -80,8 +80,6 @@ import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.meta.ValueMetaData;
 import org.apache.openjpa.util.InternalException;
 import org.apache.openjpa.util.UserException;
-import org.apache.tools.ant.filters.ReplaceTokens.Token;
-import org.w3c.dom.Node;
 
 /**
  * Builder for JPQL expressions. This class takes the query parsed
