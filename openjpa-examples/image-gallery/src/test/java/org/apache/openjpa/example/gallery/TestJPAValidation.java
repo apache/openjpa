@@ -22,6 +22,7 @@ package org.apache.openjpa.example.gallery;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Set;
+import java.util.logging.Logger;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
@@ -34,6 +35,7 @@ import org.apache.openjpa.example.gallery.model.Location;
 import org.junit.jupiter.api.Test;
 
 class TestJPAValidation {
+    private static final Logger logger = Logger.getLogger(TestJPAValidation.class.getCanonicalName());
 
     /**
      * Shows usage of BV constraints with JPA at pre-update, pre-remove,
@@ -61,7 +63,7 @@ class TestJPAValidation {
         // *** PERSIST ***
         try {
             em.getTransaction().begin();
-            System.out.println("Persisting an entity with non-matching extension and type");
+            logger.info("Persisting an entity with non-matching extension and type");
             em.persist(img);
             fail();
         } catch (ConstraintViolationException cve) {
@@ -70,11 +72,11 @@ class TestJPAValidation {
             em.getTransaction().rollback();
             handleConstraintViolation(cve);
             em.getTransaction().begin();
-            System.out.println("Fixing the file type and re-attempting the persist.");
+            logger.info("Fixing the file type and re-attempting the persist.");
             img.setType(ImageType.GIF);
             em.persist(img);
             em.getTransaction().commit();
-            System.out.println("Persist was successful");
+            logger.info("Persist was successful");
         }
 
         // *** UPDATE ***
@@ -82,15 +84,15 @@ class TestJPAValidation {
             em.getTransaction().begin();
             // Modify the file name to a non-matching file name
             // and commit to trigger an update
-            System.out.println("Modifying file name to use an extension that does not");
-            System.out.println("match the file type.  This will cause a CVE.");
+            logger.info("Modifying file name to use an extension that does not");
+            logger.info("match the file type.  This will cause a CVE.");
             img.setFileName("Winter_01.jpg");
             em.getTransaction().commit();
             fail();
         } catch (ConstraintViolationException cve) {
             // Handle the exception.  The commit failed so the transaction
             // was already rolled back.
-            System.out.println("Update failed as expected");
+            logger.info("Update failed as expected");
             handleConstraintViolation(cve);
         }
         // The update failure caused img to be detached. It must be merged back
@@ -101,36 +103,36 @@ class TestJPAValidation {
         em.getTransaction().begin();
         try {
             // Remove the type and commit to trigger removal
-            System.out.println("Setting the type to an invalid type.  This will cause a");
-            System.out.println("validation exception upon removal");
+            logger.info("Setting the type to an invalid type.  This will cause a");
+            logger.info("validation exception upon removal");
             img.setType(null);
             em.remove(img);
             fail();
         } catch (ConstraintViolationException cve) {
             // Rollback the active transaction and handle the exception
             em.getTransaction().rollback();
-            System.out.println("Remove failed as expected");
+            logger.info("Remove failed as expected");
             handleConstraintViolation(cve);
         }
         em.close();
         emf.close();
-        System.out.println("Done");
+        logger.info("Done");
     }
 
     // Handles constraint violations by printing out violation information
     private static void handleConstraintViolation(ConstraintViolationException cve) {
         Set<ConstraintViolation<?>> cvs = cve.getConstraintViolations();
         for (ConstraintViolation<?> cv : cvs) {
-            System.out.println("------------------------------------------------");
-            System.out.println("Violation: " + cv.getMessage());
-            System.out.println("Entity: " + cv.getRootBeanClass().getSimpleName());
+            logger.info("------------------------------------------------");
+            logger.info("Violation: " + cv.getMessage());
+            logger.info("Entity: " + cv.getRootBeanClass().getSimpleName());
             // The violation occurred on a leaf bean (embeddable)
             if (cv.getLeafBean() != null && cv.getRootBean() != cv.getLeafBean()) {
-                System.out.println("Embeddable: " + cv.getLeafBean().getClass().getSimpleName());
+                logger.info("Embeddable: " + cv.getLeafBean().getClass().getSimpleName());
             }
-            System.out.println("Attribute: " + cv.getPropertyPath());
-            System.out.println("Invalid value: " + cv.getInvalidValue());
-            System.out.println("------------------------------------------------");
+            logger.info("Attribute: " + cv.getPropertyPath());
+            logger.info("Invalid value: " + cv.getInvalidValue());
+            logger.info("------------------------------------------------");
         }
     }
 

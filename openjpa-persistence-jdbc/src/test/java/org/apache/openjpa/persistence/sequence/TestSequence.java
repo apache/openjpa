@@ -490,7 +490,9 @@ class TestSequence extends SingleEMFTestCase {
 
         @Override
         public void printStackTrace() {
+            // spotless:off
             printStackTrace(System.out);
+            // spotless:on
         }
 
         @Override

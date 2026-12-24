@@ -18,12 +18,17 @@
  */
 package org.apache.openjpa.persistence.sequence;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import jakarta.persistence.EntityManager;
 
@@ -64,7 +69,7 @@ import org.junit.jupiter.api.Test;
  * @see <a href="https://issues.apache.org/jira/browse/OPENJPA-3014">OPENJPA-3014</a>
  */
 class TestNamedSequenceGenerator extends SQLListenerTestCase {
-
+    private static final Logger logger = Logger.getLogger(TestNamedSequenceGenerator.class.getCanonicalName());
     private static final int ENTITY1_COUNT = 10;
     private static final int ENTITY2_COUNT = 5;
     private static final String SEQUENCE_TABLE = "OPENJPA_SEQUENCES_TABLE";
@@ -105,7 +110,7 @@ class TestNamedSequenceGenerator extends SQLListenerTestCase {
     }
 
     private void skip(String reason) {
-        System.out.println(getClass().getName() + "." + getTestName() + " skipped: " + reason);
+        logger.warning(getClass().getName() + "." + getTestName() + " skipped: " + reason);
     }
 
     /**

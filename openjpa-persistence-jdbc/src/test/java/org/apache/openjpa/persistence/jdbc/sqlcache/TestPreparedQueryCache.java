@@ -1299,8 +1299,6 @@ public class TestPreparedQueryCache extends AbstractPersistenceTestCase {
         long delta = (without == 0) ? 0 : (without - with) * 100 / without;
 
         String jpql = getJPQLString(query, isNamed);
-        //        System.err.println((delta < 0 ? "***WARN " : "") + Math.abs(delta) + "% " +
-        //                (delta < 0 ? "degradation" : "improvement") + " for ["+ jpql + "]");
         assertTrue(!FAIL_IF_PERF_DEGRADE || delta > 0, Math.abs(delta) + "% degradation for [" + jpql + "]");
     }
 

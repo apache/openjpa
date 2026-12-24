@@ -118,7 +118,6 @@ public class TestInheritanceTypeJoinedQuery extends SQLListenerTestCase {
             rs = q.getResultList();
         } catch (ArgumentException e) {
             // as expected
-            // System.out.println(e.getMessage());
         }
 
         qS = "SELECT p FROM Person p where TYPE(p) = Contractor AND p.name = 'Name ctr0'";
@@ -211,7 +210,6 @@ public class TestInheritanceTypeJoinedQuery extends SQLListenerTestCase {
         qS = "SELECT c FROM Department d, Contractor c  where d.OID = c.dept.OID and d.description = 'IT'";
         q = em.createQuery(qS);
         for (Contractor aResult : (List<Contractor>) q.getResultList()) {
-            // System.out.println(aResult.getDescription() + ", " + aResult.getOID());
             assertEquals(dept.getOID(), aResult.getDept().getOID());
         }
         qS = "SELECT c FROM Contractor c, Department d  where d.OID = c.dept.OID and d.description = 'IT'";
@@ -266,7 +264,6 @@ public class TestInheritanceTypeJoinedQuery extends SQLListenerTestCase {
         q = em.createQuery(qS);
         q.setParameter(1, contractor);
         for (Object[] aResult : (List<Object[]>) q.getResultList()) {
-            // System.out.println(((Department)aResult[0]).getOID() + ", " + ((Contractor)aResult[1]).getOID());
             assertEquals(contractor, aResult[1]);
         }
 
@@ -275,7 +272,6 @@ public class TestInheritanceTypeJoinedQuery extends SQLListenerTestCase {
         q = em.createQuery(qS);
         q.setParameter(1, contractor);
         for (Object[] aResult : (List<Object[]>) q.getResultList()) {
-            // System.out.println(((Contractor)aResult[0]).getOID() + ", " + ((Department)aResult[1]).getOID());
             assertEquals(contractor, aResult[0]);
         }
 

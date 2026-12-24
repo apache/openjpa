@@ -84,7 +84,6 @@ class TestJava8TimeTypes extends SingleEMFTestCase {
         entity2.setId(2);
         entity2.setOldDateField(new Date());
         final LocalTime lt = LocalTime.now().minusMinutes(GAP_MINUTES);
-        System.err.println(lt);
         entity2.setLocalTimeField(
                 lt.isAfter(LocalTime.now()) // we are ~ at 00:01:00 and subtructing 2 minutes
                                 || LocalTime.now()

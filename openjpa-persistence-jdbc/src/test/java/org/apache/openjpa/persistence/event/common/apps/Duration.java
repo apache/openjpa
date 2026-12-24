@@ -200,32 +200,4 @@ public class Duration implements Cloneable {
 
         return buf.toString();
     }
-
-    /* Example usage:
-
-       public static void main (String[] args)
-
-        throws Exception
-
-    {
-
-        Duration test = new Duration ("hello, count to 1 million");
-
-        System.out.println (test);
-
-        test.start ();
-
-        for (int i = 0; i < 1000000000; i++)
-
-            {
-
-            }
-
-        test.stop ();
-
-        System.out.println (test);
-
-    }
-
-    */
 }

@@ -200,7 +200,6 @@ public class TestFieldRange2 extends BaseKernelTest {
         int i1 = (int) (testDate.getTime() / 1000);
         int i2 = (int) (retrievedObject.getTestDate().getTime() / 1000);
 
-        // System.out.println("i1 : " + i1 + "\ni2 : " + i2);
         assertEquals(
                 (int) (testDate.getTime() / 1000),
                 (int) (retrievedObject.getTestDate().getTime() / 1000),

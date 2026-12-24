@@ -94,7 +94,6 @@ public class TestEntityTypeExpression extends AbstractTestCase {
             fail("Should have thrown an exception here.");
         } catch (Exception e) {
             // as expected
-            // System.out.println(e.getMessage());
         }
     }
 

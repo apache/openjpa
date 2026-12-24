@@ -121,8 +121,6 @@ public class TestDerivedIdentity extends SQLListenerTestCase {
                     name = ((EDSQLDateID) e).getName();
                     oid = ((EDSQLDateID) e).getRid().getId();
                 }
-                // System.out.println(name);
-                // System.out.println(oid.toString());
                 assertTrue(name.startsWith("Rel"));
             }
         }

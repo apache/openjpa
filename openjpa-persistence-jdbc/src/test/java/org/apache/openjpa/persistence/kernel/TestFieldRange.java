@@ -339,8 +339,6 @@ public class TestFieldRange extends BaseKernelTest {
         int retrievedObjectMonth = retrievedObject.getTestDate().getMonth();
         int retrievedObjectYear = retrievedObject.getTestDate().getYear();
 
-        // System.out.println("i1 : " + i1 + "\ni2 : " + i2);
-
         // CR346162. In this CR, it was stated that @Temporal(DATE) fields will
         // be equal for year, month, day but not for hours,
         // minutes, seconds. So, we removed the time check and checked only for

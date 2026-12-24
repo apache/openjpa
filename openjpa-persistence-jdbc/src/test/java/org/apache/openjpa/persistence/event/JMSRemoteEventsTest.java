@@ -18,6 +18,8 @@
  */
 package org.apache.openjpa.persistence.event;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.logging.Logger;
 
 import jakarta.jms.JMSException;
@@ -75,7 +77,6 @@ public class JMSRemoteEventsTest extends RemoteEventBase {
         TopicSubscriber s = session.createSubscriber(topic, null, /* noLocal: */ false);
         s.setMessageListener(new DebugMessageListener());
         connection.start();
-        System.out.println("started listening on topic/KodoCommitProviderTopic");
     }
 
     private static class DebugMessageListener implements MessageListener {
@@ -90,8 +91,9 @@ public class JMSRemoteEventsTest extends RemoteEventBase {
                     logger.fine("received bad message: " + m);
                 }
             } catch (JMSException e) {
-                logger.fine("Exception while processing message");
-                e.printStackTrace(System.err);
+                StringWriter sw = new StringWriter();
+                e.printStackTrace(new PrintWriter(sw));
+                logger.fine("Exception while processing message: " + sw.toString());
             }
         }
     }

@@ -28,6 +28,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import jakarta.persistence.EntityManager;
 
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
  * than by a row of the OpenJPA sequence table (OPENJPA-3034).
  */
 class TestDerbyNativeSequence extends SQLListenerTestCase {
+    private static final Logger logger = Logger.getLogger(TestDerbyNativeSequence.class.getCanonicalName());
 
     @BeforeEach
     public void setUp() throws Exception {
@@ -68,7 +70,7 @@ class TestDerbyNativeSequence extends SQLListenerTestCase {
         if (dict() instanceof DerbyDictionary) {
             return true;
         }
-        System.out.println(getClass().getName() + "." + getTestName() + " skipped: not running on Apache Derby");
+        logger.warning(getClass().getName() + "." + getTestName() + " skipped: not running on Apache Derby");
         return false;
     }
 

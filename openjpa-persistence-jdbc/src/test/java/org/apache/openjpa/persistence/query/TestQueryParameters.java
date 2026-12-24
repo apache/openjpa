@@ -18,7 +18,11 @@
  */
 package org.apache.openjpa.persistence.query;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.Parameter;
@@ -359,24 +363,10 @@ class TestQueryParameters extends SingleEMFTestCase {
     }
 
     void assertSetParameterFails(Query q, String name, Object v) {
-        try {
-            q.setParameter(name, v);
-            fail("Expected " + IllegalArgumentException.class.getName());
-        } catch (IllegalArgumentException e) {
-            // good
-            // Following is expected exception, uncomment to verify error message
-            // System.err.println(e);
-        }
+        assertThrows(IllegalArgumentException.class, () -> q.setParameter(name, v));
     }
 
     void assertSetParameterFails(Query q, int pos, Object v) {
-        try {
-            q.setParameter(pos, v);
-            fail("Expected " + IllegalArgumentException.class.getName());
-        } catch (IllegalArgumentException e) {
-            // good
-            // Following is expected exception, uncomment to verify error message
-            // System.err.println(e);
-        }
+        assertThrows(IllegalArgumentException.class, () -> q.setParameter(pos, v));
     }
 }

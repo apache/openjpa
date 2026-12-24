@@ -67,7 +67,9 @@ public class Main {
         // Go through each of the entities and print out each of their
         // messages, as well as the date on which it was created
         for (Message m : (List<Message>) q.getResultList()) {
+            // spotless:off
             System.out.println(m.getMessage() + " (created on: " + m.getCreated() + ")");
+            // spotless:on
         }
 
         // Again, it is always good to clean up after ourselves

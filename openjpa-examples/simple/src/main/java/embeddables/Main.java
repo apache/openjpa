@@ -40,13 +40,17 @@ public class Main {
 
         List<User> res = q.getResultList();
         for (User b : res) {
+            // spotless:off
             System.out.println(b);
+            // spotless:on
         }
 
         Query q1 = em.createQuery("SELECT u FROM User u , in (u.addresses) a " + "WHERE a.coordinates.longitude='38'");
         List<User> res1 = q1.getResultList();
         for (User b : res1) {
+            // spotless:off
             System.out.println(b);
+            // spotless:on
         }
 
         // Find users who's conatctInfo cell phone is 507-555-5555
@@ -55,7 +59,9 @@ public class Main {
                 + "AND u.contactInfo.homePhone.type='cell'");
         res = q.getResultList();
         for (User b : res) {
+            // spotless:off
             System.out.println(b);
+            // spotless:on
         }
 
         // Find users who's conatctInfo cell phone is 507-555-5555
@@ -64,7 +70,9 @@ public class Main {
                 + "AND u.contactInfo.homePhone.type='cell'");
         res = q.getResultList();
         for (User b : res) {
+            // spotless:off
             System.out.println(b);
+            // spotless:on
         }
     }
 

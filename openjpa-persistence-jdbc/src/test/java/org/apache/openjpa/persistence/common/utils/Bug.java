@@ -45,7 +45,9 @@ public class Bug extends AssertionFailedError {
         this.trackingId = trackingId;
         error = t;
 
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     public static Bug bug(int trackingId, Throwable t, String message) {

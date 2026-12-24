@@ -151,11 +151,15 @@ public class TestPessimisticLocking extends BaseKernelTest {
         }
 
         getLog().trace("checking if thread is alive");
+        // spotless:off
         System.out.flush();
+        // spotless:on
 
         if (t1.isAlive() || t2.isAlive()) {
             getLog().trace("thread is still alive");
+            // spotless:off
             System.out.flush();
+            // spotless:on
 
             // do out best to clean them up
             try {

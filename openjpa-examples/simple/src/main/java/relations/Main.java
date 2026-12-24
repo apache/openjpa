@@ -130,8 +130,9 @@ public class Main {
      * @param  em  the EntityManager to use
      */
     public static void runQueries(EntityManager em) {
-
+        // spotless:off
         System.out.println("Running query to find all instances..");
+        // spotless:on
 
         // Perform a simple query for all the Deity entities
         Query q = em.createQuery("select x from Deity x");
@@ -139,13 +140,17 @@ public class Main {
         // Go through each of the entities and print out each of their
         // messages, as well as the date on which it was created
         for (Deity m : (List<Deity>) q.getResultList()) {
+            // spotless:off
             System.out.println(m.getName());
+            // spotless:on
         }
 
         q = em.createQuery("select x from Deity x " + "where x.father.name = 'Zeus'");
 
         for (Deity m : (List<Deity>) q.getResultList()) {
+            // spotless:off
             System.out.println("Child of Zeus: " + m.getName());
+            // spotless:on
         }
 
         q = em.createNamedQuery("siblings").setParameter(1, em.getReference(Deity.class, "Rhea"));
@@ -153,19 +158,25 @@ public class Main {
         for (Deity m : (List<Deity>) em.createNamedQuery("siblings")
                 .setParameter(1, em.getReference(Deity.class, "Rhea"))
                 .getResultList()) {
+            // spotless:off
             System.out.println("Siblings of Rhea: " + m.getName());
+            // spotless:on
         }
 
         for (Deity m : (List<Deity>) em.createNamedQuery("half-siblings")
                 .setParameter(1, em.getReference(Deity.class, "Apollo"))
                 .getResultList()) {
+            // spotless:off
             System.out.println("Half-siblings of Apollo: " + m.getName());
+            // spotless:on
         }
 
         for (Deity m : (List<Deity>) em.createNamedQuery("cousins")
                 .setParameter(1, em.getReference(Deity.class, "Leto"))
                 .getResultList()) {
+            // spotless:off
             System.out.println("Cousins of Leto: " + m.getName());
+            // spotless:on
         }
     }
 }

@@ -31,6 +31,8 @@ import org.apache.openjpa.persistence.test.SingleEMFTestCase;
 import org.apache.openjpa.util.UserException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TestPartitionedDataCache extends SingleEMFTestCase {
 
@@ -45,44 +47,18 @@ class TestPartitionedDataCache extends SingleEMFTestCase {
                 "org.apache.openjpa.persistence.datacache.TestPartitionedDataCache$TestPolicy");
     }
 
-    @Test
-    void propertyParsing() {
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "(name=a,cacheSize=100),(name=b,cacheSize=200", // missing last bracket
+                "(name=a,cacheSize=100)(name=b,cacheSize=200)", // missing comma
+                "(cacheSize=100),(name=b,cacheSize=200)", // missing name
+                "(name=a,cacheSize=100),(name=a,cacheSize=200)", // duplicate name
+                "(name=default,cacheSize=100),(name=a,cacheSize=200)", // default name
+            })
+    void propertyParsing(String badProperty) {
         PartitionedDataCache cache = new PartitionedDataCache();
-        String badProperty = "(name=a,cacheSize=100),(name=b,cacheSize=200"; // missing last bracket
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=a,cacheSize=100)(name=b,cacheSize=200)"; // missing comma
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(cacheSize=100),(name=b,cacheSize=200)"; // missing name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=a,cacheSize=100),(name=a,cacheSize=200)"; // duplicate name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
-        badProperty = "(name=default,cacheSize=100),(name=a,cacheSize=200)"; // default name
-        try {
-            cache.setPartitions(badProperty);
-            fail("Expected parse error on " + badProperty);
-        } catch (UserException e) {
-            e.printStackTrace(System.err);
-        }
+        assertThrows(UserException.class, () -> cache.setPartitions(badProperty));
     }
 
     @Test

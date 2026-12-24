@@ -129,7 +129,9 @@ class TestRedefineLoadedUnenhancedClass {
             // load the entity class before the persistence unit is created
             Class<?> cls = Class.forName(UnenhancedRedefinedMovie.class.getName());
             if (PersistenceCapable.class.isAssignableFrom(cls)) {
+                // spotless:off
                 System.out.println("entity class was enhanced at build time");
+                // spotless:on
                 System.exit(1);
             }
 
@@ -176,11 +178,15 @@ class TestRedefineLoadedUnenhancedClass {
             Instrumentation inst =
                     InstrumentationFactory.getInstrumentation(conf.getLog(OpenJPAConfiguration.LOG_ENHANCE));
             if (inst == null) {
+                // spotless:off
                 System.out.println("no instrumentation available");
+                // spotless:on
                 System.exit(1);
             }
             if (transformers.isEmpty()) {
+                // spotless:off
                 System.out.println("no class transformer registered");
+                // spotless:on
                 System.exit(1);
             }
             for (ClassTransformer transformer : transformers) {
@@ -198,9 +204,8 @@ class TestRedefineLoadedUnenhancedClass {
                 });
             }
 
-            try {
+            try (EntityManager em = emf.createEntityManager()) {
                 // the persistent types are loaded and redefined here
-                EntityManager em = emf.createEntityManager();
                 em.getTransaction().begin();
                 UnenhancedRedefinedMovie movie = new UnenhancedRedefinedMovie(1, "Reservoir Dogs", 1992);
                 em.persist(movie);
@@ -215,22 +220,27 @@ class TestRedefineLoadedUnenhancedClass {
                 em = emf.createEntityManager();
                 UnenhancedRedefinedMovie found = em.find(UnenhancedRedefinedMovie.class, 1L);
                 if (found == null || !"Pulp Fiction".equals(found.getTitle()) || found.getYear() != 1994) {
+                    // spotless:off
                     System.out.println("change of the managed instance was not stored: "
                             + (found == null ? null : found.getTitle() + " " + found.getYear()));
+                    // spotless:on
                     System.exit(1);
                 }
-                em.close();
             } catch (RuntimeException e) {
+                // spotless:off
                 e.printStackTrace(System.out);
+                // spotless:on
                 System.exit(1);
-            } finally {
-                emf.close();
             }
             if (PersistenceCapable.class.isAssignableFrom(cls)) {
+                // spotless:off
                 System.out.println("PersistenceCapable was added to the loaded entity class");
+                // spotless:on
                 System.exit(1);
             }
+            // spotless:off
             System.out.println(SUCCESS);
+            // spotless:on
         }
     }
 }

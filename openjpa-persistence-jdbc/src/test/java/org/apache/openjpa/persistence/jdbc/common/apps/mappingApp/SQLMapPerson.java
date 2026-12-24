@@ -83,8 +83,4 @@ public class SQLMapPerson implements Serializable {
     public void setPartner(SQLMapPerson partner) {
         this.partner = partner;
     }
-    //	@PostLoad
-    //	protected void inform() {
-    //		System.out.println("Loaded" + this);
-    //	}
 }

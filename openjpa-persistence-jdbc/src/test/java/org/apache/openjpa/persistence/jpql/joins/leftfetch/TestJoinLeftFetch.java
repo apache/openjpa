@@ -60,19 +60,9 @@ public class TestJoinLeftFetch extends SingleEMFTestCase {
     public void verifySize(List<DepartmentTest> depts) {
         for (DepartmentTest department : depts) {
             if (department.getPrimaryKey().equals("001")) {
-                //                System.out.println("Dept: " + department.getName());
-                //              Iterator i = department.getPersons().iterator();
-                //            while (i.hasNext()){
-                //              System.out.println("i.next() = " + i.next());
-                //        }
                 assertEquals(3, department.getPersons().size(), "Size should be 3");
             }
             if (department.getPrimaryKey().equals("002")) {
-                //                System.out.println("Dept: " + department.getName());
-                //              Iterator i = department.getPersons().iterator();
-                //            while (i.hasNext()){
-                //              System.out.println("i.next() = " + i.next());
-                //        }
                 assertEquals(2, department.getPersons().size(), "Size should be 2");
             }
         }

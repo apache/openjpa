@@ -1073,15 +1073,6 @@ public class TestQueryTimeout extends SQLListenerTestCase {
      */
     public static int delay(int secs, int value) throws SQLException {
         try {
-            /*
-            if (value >= 0) {
-                System.out.println("  Native SQL called delay(secs=" + secs +
-                ",value=" + value + ")");
-            } else {
-                System.out.println("   Trigger called delay(secs=" + secs +
-                ",value=" + value + ")");
-            }
-            */
             Thread.sleep(secs * 1000);
         } catch (InterruptedException e) {
             // Ignore

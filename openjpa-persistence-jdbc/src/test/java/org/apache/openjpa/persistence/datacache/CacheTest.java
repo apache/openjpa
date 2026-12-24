@@ -749,9 +749,6 @@ public abstract class CacheTest extends AbstractTestCase {
             q2p2 = System.currentTimeMillis() - start;
 
             assertEquals(origSize, l2.size());
-            // System.out.println ("inCache: " + inCache + ";\t q1p1: " + q1p1
-            // + ";\t q1p2: " + q1p2 + ";\t q2p1: " + q2p1 + ";\t q2p2: "
-            // + q2p2);
         } finally {
             endEm(em);
         }

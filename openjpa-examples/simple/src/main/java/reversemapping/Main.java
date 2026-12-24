@@ -31,7 +31,9 @@ import jakarta.persistence.*;
 public class Main {
 
     private static void print(String msg) {
+        // spotless:off
         System.out.println(msg);
+        // spotless:on
     }
 
     @SuppressWarnings("unchecked")

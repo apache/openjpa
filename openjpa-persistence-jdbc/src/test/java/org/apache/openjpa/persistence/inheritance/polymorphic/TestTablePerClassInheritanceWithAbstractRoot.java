@@ -194,7 +194,6 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends SingleEMFTestC
                     .getResultList();
         } catch (ArgumentException e) {
             // as expected
-            // System.out.println(e.getMessage());
         }
 
         query = "select tr from Translatable tr join tr.translations t where " + "TYPE(tr) <> EnglishParagraph";
@@ -202,7 +201,6 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends SingleEMFTestC
             rs = em.createQuery(query).getResultList();
         } catch (ArgumentException e) {
             // as expected
-            // System.out.println(e.getMessage());
         }
 
         String query1 = "select t from Translation t where TYPE(t.translatable) = EnglishParagraph";
@@ -210,7 +208,6 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends SingleEMFTestC
             rs = em.createQuery(query1).getResultList();
         } catch (ArgumentException e) {
             // as expected
-            // System.out.println(e.getMessage());
         }
 
         query1 = "select tr from Translatable tr join tr.translations t where " + "TYPE(tr) in ?1";
@@ -221,7 +218,6 @@ public class TestTablePerClassInheritanceWithAbstractRoot extends SingleEMFTestC
             rs = em.createQuery(query).setParameter(1, params).getResultList();
         } catch (ArgumentException e) {
             // as expected
-            // System.out.println("e.getMessages()");
         } finally {
             em.close();
         }

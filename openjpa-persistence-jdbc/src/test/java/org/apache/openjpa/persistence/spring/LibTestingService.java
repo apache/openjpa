@@ -128,7 +128,6 @@ public class LibTestingService {
         } catch (RuntimeException e) {
             logger.warning("Unable to repopulate the database");
             logger.warning("Caught exception: " + e.getMessage());
-            e.printStackTrace(System.err);
             throw e;
         } finally {
             if (tx != null && tx.isActive()) {

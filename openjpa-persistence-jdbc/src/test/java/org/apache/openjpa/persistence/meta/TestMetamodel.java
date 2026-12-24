@@ -357,69 +357,60 @@ class TestMetamodel extends SingleEMFTestCase {
     }
 
     @Test
-    void notFoundErrorMessage() {
+    void notFoundErrorMessage() throws Exception {
         IdentifiableType<ImplicitFieldAccessBase> e0 = model.entity(ImplicitFieldAccessBase.class);
         String name = "unknown";
-        try {
-            Method[] getters = {
-                e0.getClass().getMethod("getAttribute", String.class),
-                e0.getClass().getMethod("getCollection", String.class),
-                e0.getClass().getMethod("getList", String.class),
-                e0.getClass().getMethod("getSet", String.class),
-                e0.getClass().getMethod("getSingularAttribute", String.class),
-                e0.getClass().getMethod("getDeclaredAttribute", String.class),
-                e0.getClass().getMethod("getDeclaredCollection", String.class),
-                e0.getClass().getMethod("getDeclaredList", String.class),
-                e0.getClass().getMethod("getDeclaredSet", String.class),
-                e0.getClass().getMethod("getDeclaredSingularAttribute", String.class),
-                e0.getClass().getMethod("getAttribute", String.class, Class.class),
-                e0.getClass().getMethod("getCollection", String.class, Class.class),
-                e0.getClass().getMethod("getList", String.class, Class.class),
-                e0.getClass().getMethod("getSet", String.class, Class.class),
-                e0.getClass().getMethod("getSingularAttribute", String.class, Class.class),
-                e0.getClass().getMethod("getDeclaredAttribute", String.class, Class.class),
-                e0.getClass().getMethod("getDeclaredCollection", String.class, Class.class),
-                e0.getClass().getMethod("getDeclaredList", String.class, Class.class),
-                e0.getClass().getMethod("getDeclaredSet", String.class, Class.class),
-                e0.getClass().getMethod("getDeclaredSingularAttribute", String.class, Class.class),
-                e0.getClass().getMethod("getMap", String.class),
-                e0.getClass().getMethod("getMap", String.class, Class.class, Class.class),
-                e0.getClass().getMethod("getDeclaredMap", String.class),
-                e0.getClass().getMethod("getDeclaredMap", String.class, Class.class, Class.class),
-            };
-            //                 e0.getClass().getMethod("getDeclaredVersion", new Class<?>[]{Class.class}),
+        Method[] getters = {
+            e0.getClass().getMethod("getAttribute", String.class),
+            e0.getClass().getMethod("getCollection", String.class),
+            e0.getClass().getMethod("getList", String.class),
+            e0.getClass().getMethod("getSet", String.class),
+            e0.getClass().getMethod("getSingularAttribute", String.class),
+            e0.getClass().getMethod("getDeclaredAttribute", String.class),
+            e0.getClass().getMethod("getDeclaredCollection", String.class),
+            e0.getClass().getMethod("getDeclaredList", String.class),
+            e0.getClass().getMethod("getDeclaredSet", String.class),
+            e0.getClass().getMethod("getDeclaredSingularAttribute", String.class),
+            e0.getClass().getMethod("getAttribute", String.class, Class.class),
+            e0.getClass().getMethod("getCollection", String.class, Class.class),
+            e0.getClass().getMethod("getList", String.class, Class.class),
+            e0.getClass().getMethod("getSet", String.class, Class.class),
+            e0.getClass().getMethod("getSingularAttribute", String.class, Class.class),
+            e0.getClass().getMethod("getDeclaredAttribute", String.class, Class.class),
+            e0.getClass().getMethod("getDeclaredCollection", String.class, Class.class),
+            e0.getClass().getMethod("getDeclaredList", String.class, Class.class),
+            e0.getClass().getMethod("getDeclaredSet", String.class, Class.class),
+            e0.getClass().getMethod("getDeclaredSingularAttribute", String.class, Class.class),
+            e0.getClass().getMethod("getMap", String.class),
+            e0.getClass().getMethod("getMap", String.class, Class.class, Class.class),
+            e0.getClass().getMethod("getDeclaredMap", String.class),
+            e0.getClass().getMethod("getDeclaredMap", String.class, Class.class, Class.class),
+        };
+        //                 e0.getClass().getMethod("getDeclaredVersion", new Class<?>[]{Class.class}),
 
-            for (int i = 0; i < getters.length; i++) {
-                Object[] args;
-                if (i < 10) {
-                    args = new Object[] {name};
-                } else if (i < 20) {
-                    args = new Object[] {name, Object.class};
-                } else if (i % 2 == 0) {
-                    args = new Object[] {name};
-                } else {
-                    args = new Object[] {name, Object.class, String.class};
-                }
-                try {
-                    getters[i].invoke(e0, args);
-                    fail("Should have thrown an InvocationTargetException here.");
-                } catch (InvocationTargetException e) {
-                    // System.err.println("Expeceted:" + e.getTargetException());
-                }
+        for (int i = 0; i < getters.length; i++) {
+            Object[] args;
+            if (i < 10) {
+                args = new Object[] {name};
+            } else if (i < 20) {
+                args = new Object[] {name, Object.class};
+            } else if (i % 2 == 0) {
+                args = new Object[] {name};
+            } else {
+                args = new Object[] {name, Object.class, String.class};
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-            fail();
+            try {
+                getters[i].invoke(e0, args);
+                fail("Should have thrown an InvocationTargetException here.");
+            } catch (InvocationTargetException e) {
+            }
         }
     }
 
     void assertFails(ManagedType<?> type, String name, boolean dec) {
-        try {
+        assertThrows(IllegalArgumentException.class, () -> {
             Attribute<?, ?> a = dec ? type.getDeclaredAttribute(name) : type.getAttribute(name);
-            fail("Expected to fail " + name + " on " + type);
-        } catch (IllegalArgumentException e) {
-            // System.err.println("Expeceted:" + e);
-        }
+        });
     }
 
     PersistenceType categorize(Class<?> c) {

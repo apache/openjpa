@@ -586,9 +586,6 @@ class TestSchemaGenerationScripts extends SingleEMFTestCase {
 
         assertTrue(createFile.exists(), "Create script should exist");
         String createSql = new String(Files.readAllBytes(createFile.toPath()));
-        System.out.println("=== JoinTable Create Script ===");
-        System.out.println(createSql);
-        System.out.println("=== End ===");
 
         String createUpper = createSql.toUpperCase(Locale.ROOT);
         assertTrue(createUpper.contains("CREATE TABLE SCHEMAGENCOURSE"), "Should contain CREATE TABLE SCHEMAGENCOURSE");
@@ -610,9 +607,7 @@ class TestSchemaGenerationScripts extends SingleEMFTestCase {
                 "Should contain CONSTRAINT STUDENTIDCONSTRAINT" + fkSuffix);
 
         String dropSql = new String(Files.readAllBytes(dropFile.toPath()));
-        System.out.println("=== JoinTable Drop Script ===");
-        System.out.println(dropSql);
-        System.out.println("=== End ===");
+        assertTrue(dropSql.toUpperCase(Locale.ROOT).contains("DROP TABLE"), "Drop script should contain DROP TABLE");
     }
 
     /**
@@ -642,9 +637,6 @@ class TestSchemaGenerationScripts extends SingleEMFTestCase {
 
         assertTrue(createFile.exists(), "Create script should exist");
         String createSql = new String(Files.readAllBytes(createFile.toPath()));
-        System.out.println("=== Index Create Script ===");
-        System.out.println(createSql);
-        System.out.println("=== End ===");
 
         assertTrue(
                 createSql.toUpperCase(Locale.ROOT).contains("CREATE TABLE"),
@@ -657,9 +649,6 @@ class TestSchemaGenerationScripts extends SingleEMFTestCase {
                 "Create script should contain CREATE INDEX for IDX_MULTI");
 
         String dropSql = new String(Files.readAllBytes(dropFile.toPath()));
-        System.out.println("=== Index Drop Script ===");
-        System.out.println(dropSql);
-        System.out.println("=== End ===");
         assertTrue(dropSql.toUpperCase(Locale.ROOT).contains("DROP TABLE"), "Drop script should contain DROP TABLE");
     }
 

@@ -75,14 +75,18 @@ class TestJEST {
     void setUp() throws Exception {
         if (container == null) {
             String resource = System.getProperty("jest.web.xml", DEFAULT_WEB_XML);
+            // spotless:off
             System.err.println("Starting Servlet Container from " + resource);
+            // spotless:on
             InputStream wdesc = Thread.currentThread().getContextClassLoader().getResourceAsStream(resource);
             assertNotNull(wdesc, resource + " not loadable at thread context classpath");
             container = new ServletRunner(wdesc);
             assertNotNull(container, "Servlet engine could not be started");
 
             baseURI = System.getProperty("jest.base.uri", DEFAULT_BASE_URI);
+            // spotless:off
             System.err.println("Base URI  " + baseURI);
+            // spotless:on
 
             _xmlParser = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             _xpathFactory = XPathFactory.newInstance();
@@ -101,7 +105,6 @@ class TestJEST {
     void domain() throws Exception {
         WebResponse response = getResponse(uri("domain"));
         assertNotNull(response);
-        System.err.println(response.getText());
         assertEquals("text/xml", response.getContentType());
         Document doc = _xmlParser.parse(response.getInputStream());
         assertNotNull(doc);
