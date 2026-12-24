@@ -19,6 +19,7 @@
 package org.apache.openjpa.persistence.jdbc;
 
 import org.apache.openjpa.jdbc.sql.JoinSyntaxes;
+import org.apache.openjpa.persistence.OpenJPAEnum;
 
 /**
  * Type of join syntax to use.
@@ -26,7 +27,7 @@ import org.apache.openjpa.jdbc.sql.JoinSyntaxes;
  * @since 1.0.0
  * @published
  */
-public enum JoinSyntax {
+public enum JoinSyntax implements OpenJPAEnum<JoinSyntax> {
     SQL92(JoinSyntaxes.SYNTAX_SQL92),
     TRADITIONAL(JoinSyntaxes.SYNTAX_TRADITIONAL),
     DATABASE(JoinSyntaxes.SYNTAX_DATABASE);
@@ -37,7 +38,8 @@ public enum JoinSyntax {
         joinSyntaxConstant = value;
     }
 
-    int toKernelConstant() {
+    @Override
+    public int toKernelConstant() {
         return joinSyntaxConstant;
     }
 
@@ -55,5 +57,21 @@ public enum JoinSyntax {
             default:
                 throw new IllegalArgumentException(kernelConstant + "");
         }
+    }
+
+    @Override
+    public int convertToKernelConstant(int i) {
+        return fromKernelConstant(i).toKernelConstant();
+    }
+
+    @Override
+    public int convertToKernelConstant(String s) {
+        for (JoinSyntax constant : values()) {
+            if (constant.name().equalsIgnoreCase(s)
+                    || String.valueOf(constant.toKernelConstant()).equals(s)) {
+                return constant.toKernelConstant();
+            }
+        }
+        throw new IllegalArgumentException(s + " is not a valid name for " + JoinSyntax.class.getName());
     }
 }

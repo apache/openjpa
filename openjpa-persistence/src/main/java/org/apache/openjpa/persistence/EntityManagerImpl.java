@@ -34,6 +34,7 @@ import java.sql.Connection;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,6 +42,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.persistence.AttributeNode;
@@ -93,6 +95,7 @@ import org.apache.openjpa.kernel.QueryFlushModes;
 import org.apache.openjpa.kernel.QueryLanguages;
 import org.apache.openjpa.kernel.Seq;
 import org.apache.openjpa.kernel.jpql.JPQLParser;
+import org.apache.openjpa.lib.conf.Value;
 import org.apache.openjpa.lib.log.Log;
 import org.apache.openjpa.lib.util.Closeable;
 import org.apache.openjpa.lib.util.Localizer;
@@ -2607,6 +2610,80 @@ public class EntityManagerImpl
     }
 
     /**
+     * Sets the properties this new entity manager is created with. The map may be the one returned by
+     * {@link #getProperties()} of another entity manager. Such a map can hold two entries for the same property:
+     * the configured value under the configuration key, and the value in effect. The entries are therefore set in
+     * the order of their {@link #getPrecedence(String, Object) precedence}.
+     */
+    void setInitialProperties(Map<?, ?> props) {
+        props.entrySet().stream()
+                .sorted(Comparator.comparingInt(
+                        entry -> getPrecedence(entry.getKey().toString(), entry.getValue())))
+                .forEachOrdered(entry -> setInitialProperty(entry.getKey().toString(), entry.getValue()));
+    }
+
+    /**
+     * Gets the precedence of an entry over other entries for the same property, lowest first: a value that only
+     * repeats the configuration, the hints of the fetch plan, a value under the plain bean property name as
+     * returned by {@link #getProperties()}, and any other value.
+     */
+    private int getPrecedence(String key, Object value) {
+        if (isConfiguredValue(key, value)) {
+            return 0;
+        }
+        if ("Hints".equals(key)) {
+            return 1;
+        }
+        return key.indexOf('.') == -1 ? 2 : 3;
+    }
+
+    /**
+     * Affirms if the given value is the one the configuration has for the given key.
+     */
+    private boolean isConfiguredValue(String key, Object value) {
+        if (value == null || key.indexOf('.') == -1) {
+            return false;
+        }
+        Value conf = getConfiguration().getValue(key.startsWith("openjpa.") ? key.substring("openjpa.".length()) : key);
+        if (conf == null) {
+            return false;
+        }
+        return conf.isHidden()
+                ? Value.INVISIBLE.equals(value)
+                : value.equals(conf.get()) || value.equals(conf.getString());
+    }
+
+    private void setInitialProperty(String key, Object value) {
+        String beanProp = getBeanPropertyName(key);
+        Object target = this;
+        Method setter = Reflection.findSetter(getClass(), beanProp, false);
+        if (setter == null) {
+            target = getFetchPlan();
+            setter = Reflection.findSetter(target.getClass(), beanProp, false);
+        }
+        if (setter == null) {
+            // a setting of the factory is in effect already, there is nothing to warn about
+            if (!isConfiguredValue(key, value)) {
+                setProperty(key, value);
+            }
+            return;
+        }
+        // some values cannot be set in, or without, an active transaction even if they are in effect already
+        Object kValue = convertUserValue(key, value, setter.getParameterTypes()[0]);
+        if (Objects.equals(kValue, Reflection.get(target, Reflection.findGetter(target.getClass(), beanProp, true)))) {
+            JPAProperties.record(beanProp, key);
+        } else if (kValue instanceof LockModeType && !_broker.isActive()) {
+            // the lock modes of a fetch plan end with the transaction
+            Log log = getConfiguration().getLog(OpenJPAConfiguration.LOG_RUNTIME);
+            if (log.isWarnEnabled()) {
+                log.warn(_loc.get("ignored-em-lock-mode", key, value));
+            }
+        } else {
+            setProperty(key, value);
+        }
+    }
+
+    /**
      * Attempt to set the given property and value to the given target instance.
      * The original property is transposed to a bean-style property name.
      * The original value is transformed to a type consumable by the target.
@@ -2672,16 +2749,38 @@ public class EntityManagerImpl
                 }
                 return StringUtil.parse(val, targetType);
             }
-        } else if (value instanceof AutoDetachType) {
+        } else if (value instanceof AutoDetachType autoDetachType) {
             EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
-            autoDetachFlags.add((AutoDetachType) value);
+            autoDetachFlags.add(autoDetachType);
             return autoDetachFlags;
-        } else if (value instanceof AutoDetachType[]) {
+        } else if (value instanceof AutoDetachType[] autoDetachTypes) {
             EnumSet<AutoDetachType> autoDetachFlags = EnumSet.noneOf(AutoDetachType.class);
-            autoDetachFlags.addAll(Arrays.asList((AutoDetachType[]) value));
+            autoDetachFlags.addAll(Arrays.asList(autoDetachTypes));
             return autoDetachFlags;
+        } else if (targetType.isEnum() && !targetType.isInstance(value)) {
+            if (value instanceof Enum<?> constant) {
+                // e.g. kernel DataCacheStoreMode -> jakarta CacheStoreMode; the constant names are identical
+                return JPAProperties.toEnumValue(targetType, key, constant.name());
+            } else if (value instanceof Number number && OpenJPAEnum.class.isAssignableFrom(targetType)) {
+                return fromKernelConstant(targetType, key, number.intValue());
+            }
         }
         return value;
+    }
+
+    /**
+     * Converts the given kernel constant, which is how the configuration holds the value, to a constant of the
+     * given enumerated type.
+     */
+    private static Object fromKernelConstant(Class<?> type, String key, int kernelConstant) {
+        for (Object constant : type.getEnumConstants()) {
+            if (((OpenJPAEnum<?>) constant).toKernelConstant() == kernelConstant) {
+                return constant;
+            }
+        }
+        throw new IllegalArgumentException(
+                _loc.get("bad-jpa-prop-value", kernelConstant, key, Arrays.toString(type.getEnumConstants()))
+                        .getMessage());
     }
 
     private Map<String, Object> cloneProperties(Map<String, Object> properties) {

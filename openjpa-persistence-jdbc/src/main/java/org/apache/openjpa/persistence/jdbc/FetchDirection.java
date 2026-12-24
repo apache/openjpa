@@ -20,13 +20,15 @@ package org.apache.openjpa.persistence.jdbc;
 
 import java.sql.ResultSet;
 
+import org.apache.openjpa.persistence.OpenJPAEnum;
+
 /**
  * The fetch direction to request when creating statements.
  *
  * @since 1.0.0
  * @published
  */
-public enum FetchDirection {
+public enum FetchDirection implements OpenJPAEnum<FetchDirection> {
     FORWARD(ResultSet.FETCH_FORWARD),
     REVERSE(ResultSet.FETCH_REVERSE),
     UNKNOWN(ResultSet.FETCH_UNKNOWN);
@@ -37,7 +39,8 @@ public enum FetchDirection {
         resultSetConstant = value;
     }
 
-    int toKernelConstant() {
+    @Override
+    public int toKernelConstant() {
         return resultSetConstant;
     }
 
@@ -55,5 +58,21 @@ public enum FetchDirection {
             default:
                 throw new IllegalArgumentException(kernelConstant + "");
         }
+    }
+
+    @Override
+    public int convertToKernelConstant(int i) {
+        return fromKernelConstant(i).toKernelConstant();
+    }
+
+    @Override
+    public int convertToKernelConstant(String s) {
+        for (FetchDirection constant : values()) {
+            if (constant.name().equalsIgnoreCase(s)
+                    || String.valueOf(constant.toKernelConstant()).equals(s)) {
+                return constant.toKernelConstant();
+            }
+        }
+        throw new IllegalArgumentException(s + " is not a valid name for " + FetchDirection.class.getName());
     }
 }
