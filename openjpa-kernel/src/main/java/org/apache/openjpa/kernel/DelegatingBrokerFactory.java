@@ -178,6 +178,27 @@ public class DelegatingBrokerFactory implements BrokerFactory {
     }
 
     @Override
+    public Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cfName,
+            String cf2Name,
+            boolean unsynchronized) {
+        // subclasses may override the method without the synchronization type
+        if (!unsynchronized) {
+            return newBroker(user, pass, managed, connRetainMode, findExisting, cfName, cf2Name);
+        }
+        try {
+            return _factory.newBroker(user, pass, managed, connRetainMode, findExisting, cfName, cf2Name, true);
+        } catch (RuntimeException re) {
+            throw translate(re);
+        }
+    }
+
+    @Override
     public void addLifecycleListener(Object listener, Class[] classes) {
         try {
             _factory.addLifecycleListener(listener, classes);

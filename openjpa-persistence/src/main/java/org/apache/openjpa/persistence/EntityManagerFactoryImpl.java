@@ -279,7 +279,7 @@ public class EntityManagerFactoryImpl
 
     @Override
     public OpenJPAEntityManagerSPI createEntityManager(Map props) {
-        return doCreateEM(props, false);
+        return doCreateEM(props, false, false);
     }
 
     /**
@@ -303,13 +303,10 @@ public class EntityManagerFactoryImpl
             throw new IllegalStateException("createEntityManager(SynchronizationType) is not supported for "
                     + "RESOURCE_LOCAL EntityManagerFactory.");
         }
-        if (SynchronizationType.UNSYNCHRONIZED.equals(synchronizationType)) {
-            throw new IllegalStateException("SynchronizationType.UNSYNCHRONIZED is not yet supported.");
-        }
-        return doCreateEM(props, false);
+        return doCreateEM(props, false, synchronizationType == SynchronizationType.UNSYNCHRONIZED);
     }
 
-    private OpenJPAEntityManagerSPI doCreateEM(Map props, boolean byPassSynchronizeMappings) {
+    private OpenJPAEntityManagerSPI doCreateEM(Map props, boolean byPassSynchronizeMappings, boolean unsynchronized) {
         if (_factory.isClosed()) {
             throw new IllegalStateException("EntityManagerFactory is closed.");
         }
@@ -383,7 +380,7 @@ public class EntityManagerFactoryImpl
 
         Broker broker = byPassSynchronizeMappings
                 ? conf.newBrokerInstance(user, pass)
-                : _factory.newBroker(user, pass, managed, retainMode, false, cfName, cf2Name);
+                : _factory.newBroker(user, pass, managed, retainMode, false, cfName, cf2Name, unsynchronized);
 
         // add autodetach for close and rollback conditions to the configuration
         broker.setAutoDetach(AutoDetach.DETACH_CLOSE, true);
