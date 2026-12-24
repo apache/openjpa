@@ -66,6 +66,7 @@ public class HandlerCollectionTableFieldStrategy extends StoreCollectionFieldStr
     private static final Localizer _loc = Localizer.forPackage(HandlerCollectionTableFieldStrategy.class);
 
     private Column[] _cols = null;
+    private int[] _types = null;
     private ColumnIO _io = null;
     private boolean _load = false;
     private boolean _lob = false;
@@ -101,7 +102,8 @@ public class HandlerCollectionTableFieldStrategy extends StoreCollectionFieldStr
     public Object loadElement(
             OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
             throws SQLException {
-        return HandlerStrategies.loadObject(field.getElementMapping(), sm, store, fetch, res, joins, _cols, _load);
+        return HandlerStrategies.loadObject(
+                field.getElementMapping(), sm, store, fetch, res, joins, _cols, _types, _load);
     }
 
     @Override
@@ -137,6 +139,7 @@ public class HandlerCollectionTableFieldStrategy extends StoreCollectionFieldStr
         field.mapJoin(adapt, true);
         _io = new ColumnIO();
         _cols = HandlerStrategies.map(elem, "element", _io, adapt);
+        _types = HandlerStrategies.getJavaTypes(_cols);
 
         FieldMappingInfo finfo = field.getMappingInfo();
         Column orderCol = finfo.getOrderColumn(field, field.getTable(), adapt);

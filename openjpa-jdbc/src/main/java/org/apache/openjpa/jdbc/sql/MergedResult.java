@@ -562,6 +562,11 @@ public class MergedResult implements Result {
     }
 
     @Override
+    public Object getObject(Column col, int metaType, Object arg, Joins joins) throws SQLException {
+        return _res[_idx].getObject(col, metaType, arg, joins);
+    }
+
+    @Override
     public Object getSQLObject(Column col, Map map, Joins joins) throws SQLException {
         return _res[_idx].getSQLObject(col, map, joins);
     }

@@ -528,6 +528,23 @@ public interface Result extends Closeable {
     Object getObject(Column col, Object arg, Joins joins) throws SQLException;
 
     /**
+     * Return the value stored in the given column, read as the given type
+     * instead of the column's recorded java type. Mappings that use the same
+     * column with different java types share the {@link Column}, so its java
+     * type can be that of another mapping.
+     *
+     * @param col the column whose data to fetch
+     * @param metaType the type code from
+     * {@link org.apache.openjpa.meta.JavaTypes} or {@link JavaSQLTypes} for the
+     * type of the data
+     * @param arg some JDBC data access methods use an argument, such
+     * as a {@link Calendar} or {@link Map}
+     */
+    default Object getObject(Column col, int metaType, Object arg, Joins joins) throws SQLException {
+        return getObject(col, arg, joins);
+    }
+
+    /**
      * Return the value stored in the given column; may not be supported
      * by results that are not backed by a SQL result set.
      */

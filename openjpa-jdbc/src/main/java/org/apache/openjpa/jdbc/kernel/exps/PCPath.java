@@ -35,6 +35,7 @@ import org.apache.openjpa.jdbc.meta.ValueMapping;
 import org.apache.openjpa.jdbc.meta.strats.ConverterElementHandler;
 import org.apache.openjpa.jdbc.meta.strats.HandlerCollectionTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.HandlerHandlerMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.ImmutableValueHandler;
 import org.apache.openjpa.jdbc.meta.strats.LRSMapFieldStrategy;
 import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.ForeignKey;
@@ -1025,8 +1026,7 @@ public class PCPath extends CandidatePath implements JDBCPath {
         }
 
         Object ret;
-        if (_key && pstate.field.getKeyMapping().getHandler() instanceof ConverterElementHandler) {
-            // the key handler converts the key
+        if (_key && isKeyLoadedByStrategy(pstate.field.getKeyMapping())) {
             ret = pstate.field.loadKeyProjection(ctx.store, ctx.fetch, res, pstate.joins);
         } else if (_key) {
             // Map key is a java primitive type
@@ -1044,6 +1044,17 @@ public class PCPath extends CandidatePath implements JDBCPath {
             ret = Filters.convert(ret, _cast);
         }
         return ret;
+    }
+
+    /**
+     * Whether the key has to be loaded by the strategy of the map: a converter
+     * handler converts the key, and the column of a simple key can have the
+     * java type of another mapping. The strategy cannot load a key that is a
+     * field of the value.
+     */
+    private static boolean isKeyLoadedByStrategy(ValueMapping key) {
+        return key.getHandler() instanceof ConverterElementHandler
+                || (key.getHandler() instanceof ImmutableValueHandler && key.getValueMappedBy() == null);
     }
 
     private void validateMapStrategy(Strategy strategy) {

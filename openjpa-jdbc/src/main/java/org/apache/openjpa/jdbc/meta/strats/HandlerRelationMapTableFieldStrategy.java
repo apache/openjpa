@@ -66,6 +66,7 @@ public class HandlerRelationMapTableFieldStrategy extends MapTableFieldStrategy 
     private static final Localizer _loc = Localizer.forPackage(HandlerRelationMapTableFieldStrategy.class);
 
     private Column[] _kcols = null;
+    private int[] _ktypes = null;
     private ColumnIO _kio = null;
     private boolean _kload = false;
 
@@ -156,7 +157,8 @@ public class HandlerRelationMapTableFieldStrategy extends MapTableFieldStrategy 
     public Object loadKey(
             OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
             throws SQLException {
-        return HandlerStrategies.loadObject(field.getKeyMapping(), sm, store, fetch, res, joins, _kcols, _kload);
+        return HandlerStrategies.loadObject(
+                field.getKeyMapping(), sm, store, fetch, res, joins, _kcols, _ktypes, _kload);
     }
 
     @Override
@@ -213,6 +215,7 @@ public class HandlerRelationMapTableFieldStrategy extends MapTableFieldStrategy 
         }
         _kio = new ColumnIO();
         _kcols = HandlerStrategies.map(key, getDefaultKeyColumnName().getName(), _kio, adapt);
+        _ktypes = HandlerStrategies.getJavaTypes(_kcols);
 
         field.mapPrimaryKey(adapt);
     }

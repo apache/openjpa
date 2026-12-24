@@ -693,18 +693,34 @@ class MappedQueryResultObjectProvider implements ResultObjectProvider {
         }
 
         @Override
+        public Object getObject(Column col, int metaType, Object arg, Joins joins) throws SQLException {
+            Object obj = translate(col, joins);
+            if (obj instanceof Column column) {
+                return _res.getObject(toResultColumn(column), metaType, arg, joins);
+            }
+            return _res.getObject(obj, metaType, arg);
+        }
+
+        @Override
         protected Object getObjectInternal(Object obj, int metaTypeCode, Object arg, Joins joins) throws SQLException {
-            if (obj instanceof Column) {
-                Column col = (Column) obj;
-                Object resultCol = _pc.getMapping(col.toString());
-                if (resultCol != null) {
-                    int javaType = col.getJavaType();
-                    col = new Column(DBIdentifier.newColumn(resultCol.toString()), col.getTable());
-                    col.setJavaType(javaType);
-                }
-                return _res.getObject(col, arg, joins);
+            if (obj instanceof Column column) {
+                return _res.getObject(toResultColumn(column), arg, joins);
             }
             return _res.getObject(obj, metaTypeCode, arg);
+        }
+
+        /**
+         * Return the column that the result set mapping gives for the given
+         * column, or the given column itself if it is not mapped.
+         */
+        private Column toResultColumn(Column col) {
+            Object resultCol = _pc.getMapping(col.toString());
+            if (resultCol == null) {
+                return col;
+            }
+            Column mapped = new Column(DBIdentifier.newColumn(resultCol.toString()), col.getTable());
+            mapped.setJavaType(col.getJavaType());
+            return mapped;
         }
 
         @Override
