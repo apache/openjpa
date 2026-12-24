@@ -479,9 +479,9 @@ public class TableSchemaFactory implements SchemaFactory, Configurable {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("sch-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 

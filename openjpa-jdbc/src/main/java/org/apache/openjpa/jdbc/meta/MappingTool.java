@@ -1103,9 +1103,9 @@ public class MappingTool implements MetaDataModes {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.err.println(_loc.get("tool-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 

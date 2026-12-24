@@ -75,15 +75,21 @@ class TestDynamicEnhancementAgent {
         public static void main(String[] args) throws Exception {
             CapturingLog log = new CapturingLog();
             if (!PCEnhancerAgent.loadDynamicAgent(log)) {
+                // spotless:off
                 System.out.println("agent not loaded: " + log.messages);
+                // spotless:on
                 System.exit(1);
             }
             Class<?> cls = Class.forName(AgentMain.class.getPackage().getName() + ".DynamicAgentEntity");
             if (!PersistenceCapable.class.isAssignableFrom(cls)) {
+                // spotless:off
                 System.out.println("entity not enhanced: " + log.messages);
+                // spotless:on
                 System.exit(2);
             }
+            // spotless:off
             System.out.println(SUCCESS);
+            // spotless:on
         }
     }
 

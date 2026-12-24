@@ -484,9 +484,9 @@ public class NativeJDBCSeq extends AbstractJDBCSeq implements Configurable {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("native-seq-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -519,9 +519,9 @@ public class NativeJDBCSeq extends AbstractJDBCSeq implements Configurable {
             Connection conn = conf.getDataSource2(null).getConnection();
             try {
                 long cur = seq.getSequence(conn);
-                // START - ALLOW PRINT STATEMENTS
+                // spotless:off
                 System.out.println(cur);
-                // STOP - ALLOW PRINT STATEMENTS
+                // spotless:on
             } finally {
                 try {
                     conn.close();

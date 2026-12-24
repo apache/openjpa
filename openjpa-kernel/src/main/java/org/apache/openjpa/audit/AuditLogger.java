@@ -28,6 +28,7 @@ import org.apache.openjpa.kernel.Audited;
 import org.apache.openjpa.kernel.Broker;
 import org.apache.openjpa.lib.conf.Configuration;
 
+// spotless:off
 /**
  * A default auditor that simply prints the audited instances.
  * The output could be directed to a file, defaults to <tt>System.out</tt>.
@@ -35,8 +36,11 @@ import org.apache.openjpa.lib.conf.Configuration;
  * @author Pinaki Poddar
  *
  */
+// spotless:on
 public class AuditLogger implements Auditor {
+    // spotless:off
     private PrintStream _out = System.out;
+    // spotless:on
     private String _file;
 
     @Override
@@ -81,8 +85,10 @@ public class AuditLogger implements Auditor {
 
     @Override
     public void close() throws Exception {
+        // spotless:off
         if (_out != System.out) {
             _out.close();
         }
+        // spotless:on
     }
 }

@@ -114,10 +114,14 @@ class TestInstrumentationFactory {
             CapturingLog log = new CapturingLog();
             Instrumentation inst = InstrumentationFactory.getInstrumentation(log);
             if (inst == null || !inst.isRedefineClassesSupported()) {
+                // spotless:off
                 System.out.println("no instrumentation: " + log.messages);
+                // spotless:on
                 System.exit(1);
             }
+            // spotless:off
             System.out.println(SUCCESS);
+            // spotless:on
         }
     }
 

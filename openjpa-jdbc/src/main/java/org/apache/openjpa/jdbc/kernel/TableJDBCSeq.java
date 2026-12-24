@@ -897,9 +897,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("seq-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -933,9 +933,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
             try {
                 long cur = seq.getSequence(null, conn);
                 if (ACTION_GET.equals(action)) {
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.out.println(cur);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 } else {
                     long set;
                     if (args.length > 0) {
@@ -950,9 +950,9 @@ public class TableJDBCSeq extends AbstractJDBCSeq implements Configurable {
                         seq.setSequence(null, stat, (int) (set - cur), true, conn);
                         set = stat.seq;
                     }
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println(set);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 }
             } catch (NumberFormatException nfe) {
                 return false;

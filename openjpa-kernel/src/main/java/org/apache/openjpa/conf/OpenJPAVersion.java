@@ -97,9 +97,9 @@ public class OpenJPAVersion {
     }
 
     public static void main(String[] args) {
-        // START - ALLOW PRINT STATEMENTS
+        // spotless:off
         System.out.println(new OpenJPAVersion().toString());
-        // STOP - ALLOW PRINT STATEMENTS
+        // spotless:on
     }
 
     @Override

@@ -2473,10 +2473,6 @@ public class SelectImpl implements Select, PathJoins {
 
         // not found; create alias
         i = aliasSize(false, null);
-        //        System.out.println("GetTableIndex\t"+
-        //                ((_parent != null) ? "Sub" :"") +
-        //                " created alias: "+
-        //                i.intValue()+ " "+ key);
         recordTableAlias(table, key, i);
         return i;
     }
@@ -2553,10 +2549,6 @@ public class SelectImpl implements Select, PathJoins {
 
     private int createAlias(Table table, Object key) {
         Integer i = ctx().nextAlias();
-        //        System.out.println("\t"+
-        //                ((_parent != null) ? "Sub" :"") +
-        //                "Query created alias: "+
-        //                i.intValue()+ " "+ key);
         recordTableAlias(table, key, i);
         return i;
     }

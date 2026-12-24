@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.Exceptions;
@@ -35,7 +34,7 @@ import org.apache.openjpa.util.UserException;
  * @author Abe White
  * @since 0.4.0
  */
-public class NoResultException extends jakarta.persistence.NoResultException implements Serializable, ExceptionInfo {
+public class NoResultException extends jakarta.persistence.NoResultException implements ExceptionInfo {
 
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
@@ -86,7 +85,9 @@ public class NoResultException extends jakarta.persistence.NoResultException imp
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override

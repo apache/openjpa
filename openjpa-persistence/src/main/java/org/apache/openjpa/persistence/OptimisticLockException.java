@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.Exceptions;
@@ -35,8 +34,7 @@ import org.apache.openjpa.util.StoreException;
  * @author Abe White
  * @since 0.4.0
  */
-public class OptimisticLockException extends jakarta.persistence.OptimisticLockException
-        implements Serializable, ExceptionInfo {
+public class OptimisticLockException extends jakarta.persistence.OptimisticLockException implements ExceptionInfo {
 
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
@@ -87,7 +85,9 @@ public class OptimisticLockException extends jakarta.persistence.OptimisticLockE
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override

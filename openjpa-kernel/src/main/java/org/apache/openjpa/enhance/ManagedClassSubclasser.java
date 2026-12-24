@@ -319,9 +319,9 @@ public class ManagedClassSubclasser {
             dir.mkdirs();
             File f = new File(dir, cnt.getClassNode().name + ".class");
 
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.err.println("Writing to " + f);
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
 
             Files.write(f.toPath(), classBytes, StandardOpenOption.WRITE);
         }

@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import jakarta.persistence.Query;
 
@@ -36,8 +35,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @since 2.0.0
  */
-public class QueryTimeoutException extends jakarta.persistence.QueryTimeoutException
-        implements Serializable, ExceptionInfo {
+public class QueryTimeoutException extends jakarta.persistence.QueryTimeoutException implements ExceptionInfo {
 
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
@@ -92,7 +90,9 @@ public class QueryTimeoutException extends jakarta.persistence.QueryTimeoutExcep
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override

@@ -416,9 +416,9 @@ public class XMLFormatter implements ObjectFormatter<Document> {
 
                 case JavaTypes.PC_UNTYPED:
                 case JavaTypes.OBJECT:
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println("Not handled " + fmd.getName() + " of type " + fmd.getDeclaredType());
-                // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
             }
 
             if (child != null) {

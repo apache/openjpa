@@ -84,7 +84,9 @@ public class PessimisticLockException extends jakarta.persistence.PessimisticLoc
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override

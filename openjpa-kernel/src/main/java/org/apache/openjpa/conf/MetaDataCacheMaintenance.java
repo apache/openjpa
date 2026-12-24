@@ -101,10 +101,10 @@ public class MetaDataCacheMaintenance {
     }
 
     private static int usage() {
-        // START - ALLOW PRINT STATEMENTS
+        // spotless:off
         System.err.println("Usage: java MetaDataCacheMaintenance "
                 + "[-scanDevPath t|f] [-<openjpa.PropertyName> value] store | dump");
-        // STOP - ALLOW PRINT STATEMENTS
+        // spotless:on
         return -1;
     }
 

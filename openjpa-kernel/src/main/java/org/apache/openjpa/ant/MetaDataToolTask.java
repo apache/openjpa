@@ -68,9 +68,13 @@ public class MetaDataToolTask extends AbstractTask {
     protected void executeOn(String[] files) throws IOException {
         ClassLoader loader = getClassLoader();
         if ("stdout".equals(fileName)) {
+            // spotless:off
             flags.writer = new PrintWriter(System.out);
+            // spotless:on
         } else if ("stderr".equals(fileName)) {
+            // spotless:off
             flags.writer = new PrintWriter(System.err);
+            // spotless:on
         } else if (fileName != null) {
             flags.file = Files.getFile(fileName, loader);
         }

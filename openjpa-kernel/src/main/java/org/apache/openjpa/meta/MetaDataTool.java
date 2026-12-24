@@ -269,9 +269,9 @@ public class MetaDataTool implements MetaDataModes {
                     }
                 });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.err.println(_loc.get("tool-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -283,10 +283,14 @@ public class MetaDataTool implements MetaDataModes {
         flags.action = opts.removeProperty("action", "a", flags.action);
         String fileName = opts.removeProperty("file", "f", null);
         if ("stdout".equals(fileName)) {
+            // spotless:off
             flags.writer = new PrintWriter(System.out);
+            // spotless:on
             fileName = null;
         } else if ("stderr".equals(fileName)) {
+            // spotless:off
             flags.writer = new PrintWriter(System.err);
+            // spotless:on
             fileName = null;
         }
 

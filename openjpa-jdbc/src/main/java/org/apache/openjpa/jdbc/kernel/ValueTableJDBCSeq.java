@@ -131,9 +131,9 @@ public class ValueTableJDBCSeq extends TableJDBCSeq {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("clstable-seq-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -175,9 +175,9 @@ public class ValueTableJDBCSeq extends TableJDBCSeq {
             try {
                 long cur = seq.getSequence(null, conn);
                 if (ACTION_GET.equals(action)) {
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.out.println(seq.getPrimaryKeyValue() + ": " + cur);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 } else {
                     long set;
                     if (args.length > 1) {
@@ -192,9 +192,9 @@ public class ValueTableJDBCSeq extends TableJDBCSeq {
                         seq.setSequence(null, stat, (int) (set - cur), true, conn);
                         set = stat.seq;
                     }
-                    // START - ALLOW PRINT STATEMENTS
+                    // spotless:off
                     System.err.println(seq.getPrimaryKeyValue() + ": " + set);
-                    // STOP - ALLOW PRINT STATEMENTS
+                    // spotless:on
                 }
             } catch (NumberFormatException nfe) {
                 return false;

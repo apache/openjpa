@@ -1797,9 +1797,9 @@ public class SchemaTool {
             }
         });
         if (!ret) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.out.println(_loc.get("tool-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 
@@ -1855,7 +1855,9 @@ public class SchemaTool {
                 return false;
             }
             if (flags.writer == null) {
+                // spotless:off
                 flags.writer = new PrintWriter(System.out);
+                // spotless:on
             }
 
             SchemaGenerator gen = new SchemaGenerator(conf);
@@ -1907,7 +1909,9 @@ public class SchemaTool {
         }
         if (ACTION_EXPORT.equals(flags.action)) {
             if (flags.writer == null) {
+                // spotless:off
                 flags.writer = new PrintWriter(System.out);
+                // spotless:on
             }
 
             log.info(_loc.get("tool-export-gen"));

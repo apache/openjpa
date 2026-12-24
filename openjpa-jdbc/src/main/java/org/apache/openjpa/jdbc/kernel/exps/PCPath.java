@@ -613,7 +613,6 @@ public class PCPath extends CandidatePath implements JDBCPath {
                 }
 
                 if (sel.getParent() != null && action.var != null && sel.ctx().getVariable(action.var) == null) {
-                    // System.out.println("Correlated action var="+action.var);
                     isCorrelatedPath = true;
                     pstate.joins = pstate.joins.setCorrelatedVariable(var.getName());
                 } else {

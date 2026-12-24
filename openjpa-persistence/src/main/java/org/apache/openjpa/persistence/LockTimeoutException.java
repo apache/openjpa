@@ -23,7 +23,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
-import java.io.Serializable;
 
 import org.apache.openjpa.util.ExceptionInfo;
 import org.apache.openjpa.util.Exceptions;
@@ -34,8 +33,7 @@ import org.apache.openjpa.util.StoreException;
  *
  * @since 2.0.0
  */
-public class LockTimeoutException extends jakarta.persistence.LockTimeoutException
-        implements Serializable, ExceptionInfo {
+public class LockTimeoutException extends jakarta.persistence.LockTimeoutException implements ExceptionInfo {
 
     private static final long serialVersionUID = 1L;
     private transient boolean _fatal = false;
@@ -85,7 +83,9 @@ public class LockTimeoutException extends jakarta.persistence.LockTimeoutExcepti
 
     @Override
     public void printStackTrace() {
+        // spotless:off
         printStackTrace(System.err);
+        // spotless:on
     }
 
     @Override

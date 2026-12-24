@@ -1661,11 +1661,11 @@ public class ApplicationIdTool {
                 }
             }
         });
-        // START - ALLOW PRINT STATEMENTS
         if (!ret) {
+            // spotless:off
             System.err.println(_loc.get("appid-usage"));
+            // spotless:on
         }
-        // STOP - ALLOW PRINT STATEMENTS
     }
 
     /**

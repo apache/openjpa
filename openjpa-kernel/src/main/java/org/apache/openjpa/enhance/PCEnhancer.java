@@ -5856,9 +5856,9 @@ public class PCEnhancer {
         Options opts = new Options();
         args = opts.setFromCmdLine(args);
         if (!run(args, opts)) {
-            // START - ALLOW PRINT STATEMENTS
+            // spotless:off
             System.err.println(_loc.get("enhance-usage"));
-            // STOP - ALLOW PRINT STATEMENTS
+            // spotless:on
         }
     }
 

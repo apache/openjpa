@@ -676,9 +676,9 @@ public class PersistenceProductDerivation extends AbstractProductDerivation impl
      */
     private static void log(String msg) {
         // at this point logging isn't configured yet
-        // START - ALLOW PRINT STATEMENTS
+        // spotless:off
         System.err.println(msg);
-        // STOP - ALLOW PRINT STATEMENTS
+        // spotless:on
     }
 
     private void addPuNameCollision(String puName, String file1, String file2) {
