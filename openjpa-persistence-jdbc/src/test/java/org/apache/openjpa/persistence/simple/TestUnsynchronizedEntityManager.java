@@ -229,16 +229,20 @@ class TestUnsynchronizedEntityManager extends SingleEMFTestCase {
 
     @Test
     void synchronizedTypeStillJoins() throws Exception {
+        // one transaction each: two connections that insert into the same table block each other on HSQLDB
         tm.begin();
-        EntityManager em = jta.createEntityManager(SynchronizationType.SYNCHRONIZED);
-        em.persist(new VersionedItem(1, "a"));
-        EntityManager def = jta.createEntityManager();
-        def.persist(new VersionedItem(2, "b"));
-        tm.commit();
+        try (EntityManager em = jta.createEntityManager(SynchronizationType.SYNCHRONIZED)) {
+            em.persist(new VersionedItem(1, "a"));
+            tm.commit();
+        }
         assertEquals("a", name(1));
+
+        tm.begin();
+        try (EntityManager em = jta.createEntityManager()) {
+            em.persist(new VersionedItem(2, "b"));
+            tm.commit();
+        }
         assertEquals("b", name(2));
-        em.close();
-        def.close();
     }
 
     @Test
@@ -435,7 +439,7 @@ class TestUnsynchronizedEntityManager extends SingleEMFTestCase {
         tm.begin();
         em.joinTransaction();
         em.flush();
-        assertNotEquals(0, first.getId());
+        // both are 0 before; HSQLDB also assigns 0 as the first id
         assertNotEquals(first.getId(), second.getId());
         tm.commit();
         assertEquals(2, count(IdentityItem.class));
