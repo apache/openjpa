@@ -171,7 +171,7 @@ public class JPAProperties {
      * @throws IllegalArgumentException if the given name does not denote a constant of the given type.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Object toEnumValue(Class<?> type, String key, String name) {
+    static Object toEnumValue(Class<?> type, String key, String name) {
         try {
             return Enum.valueOf((Class<Enum>) type, name.trim().toUpperCase(Locale.ENGLISH));
         } catch (IllegalArgumentException iae) {

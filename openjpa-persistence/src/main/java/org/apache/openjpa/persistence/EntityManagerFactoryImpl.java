@@ -330,19 +330,23 @@ public class EntityManagerFactoryImpl
             pass = conf.getConnectionPassword();
         }
 
-        String str = (String) Configurations.removeProperty("TransactionMode", props);
+        Object obj = Configurations.removeProperty("TransactionMode", props);
         boolean managed;
-        if (str == null) {
+        if (obj == null) {
             managed = conf.isTransactionModeManaged();
+        } else if (obj instanceof Boolean bool) {
+            managed = bool;
         } else {
             Value val = conf.getValue("TransactionMode");
-            managed = Boolean.parseBoolean(val.unalias(str));
+            managed = Boolean.parseBoolean(val.unalias((String) obj));
         }
 
-        Object obj = Configurations.removeProperty("ConnectionRetainMode", props);
+        obj = Configurations.removeProperty("ConnectionRetainMode", props);
         int retainMode;
-        if (obj instanceof Number) {
-            retainMode = ((Number) obj).intValue();
+        if (obj instanceof Number number) {
+            retainMode = number.intValue();
+        } else if (obj instanceof ConnectionRetainMode mode) {
+            retainMode = mode.toKernelConstant();
         } else if (obj == null) {
             retainMode = conf.getConnectionRetainModeConstant();
         } else {
@@ -367,6 +371,13 @@ public class EntityManagerFactoryImpl
         if (cf2Name == null) {
             cf2Name = (String) Configurations.removeProperty("ConnectionFactory2Name", props);
         }
+        // the names the factory is configured with do not switch the data source
+        if (cfName != null && cfName.equals(conf.getConnectionFactoryName())) {
+            cfName = null;
+        }
+        if (cf2Name != null && cf2Name.equals(conf.getConnectionFactory2Name())) {
+            cf2Name = null;
+        }
 
         if (log != null && log.isTraceEnabled()) {
             if (StringUtil.isNotEmpty(cfName)) {
@@ -387,20 +398,17 @@ public class EntityManagerFactoryImpl
         broker.setAutoDetach(AutoDetach.DETACH_ROLLBACK, true);
         broker.setDetachedNew(false);
 
-        OpenJPAEntityManagerSPI em = newEntityManagerImpl(broker);
+        EntityManagerImpl em = newEntityManagerImpl(broker);
 
         // allow setting of other bean properties of EM
         if (!props.isEmpty()) {
-            Set<Map.Entry> entrySet = props.entrySet();
-            for (Map.Entry entry : entrySet) {
-                em.setProperty(entry.getKey().toString(), entry.getValue());
-            }
+            em.setInitialProperties(props);
         }
         if (canCacheGetProperties) {
             if (emEmptyPropsProperties == null) {
                 emEmptyPropsProperties = em.getProperties();
-            } else if (em instanceof EntityManagerImpl) {
-                ((EntityManagerImpl) em).setProperties(emEmptyPropsProperties);
+            } else {
+                em.setProperties(emEmptyPropsProperties);
             }
         }
         if (log != null && log.isTraceEnabled()) {

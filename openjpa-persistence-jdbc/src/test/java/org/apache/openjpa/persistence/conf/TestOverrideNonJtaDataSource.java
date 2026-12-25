@@ -205,6 +205,23 @@ public class TestOverrideNonJtaDataSource extends SingleEMFTestCase {
         }
     }
 
+    /**
+     * The map of getProperties() has the configured name, which does not switch the data source.
+     */
+    @Test
+    void configuredNameWithDataCache() {
+        EntityManagerFactory emf1 = getEmf("openjpa.DataCache", "true");
+        try (EntityManager em = emf1.createEntityManager()) {
+            Map<String, Object> props = em.getProperties();
+            assertEquals(defaultJndiName, props.get("openjpa.ConnectionFactoryName"));
+            try (EntityManager em1 = emf1.createEntityManager(props)) {
+                assertNull(em1.find(Person.class, 1));
+            }
+        } finally {
+            closeEMF(emf1);
+        }
+    }
+
     @Test
     void dataCache() {
         EntityManagerFactory emf1 = null;
