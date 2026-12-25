@@ -24,6 +24,8 @@ import java.util.Set;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.util.Closeable;
+import org.apache.openjpa.lib.util.Localizer;
+import org.apache.openjpa.util.UnsupportedException;
 
 /**
  * Factory for {@link Broker} instances.
@@ -101,6 +103,38 @@ public interface BrokerFactory extends Serializable, Closeable {
             boolean findExisting,
             String cfName,
             String cf2Name);
+
+    /**
+     * Return a broker like
+     * {@link #newBroker(String, String, boolean, int, boolean, String, String)}
+     * does, and optionally one that is not synchronized with managed
+     * transactions. An unsynchronized broker takes part in a managed
+     * transaction only after an explicit call of
+     * {@link Broker#syncWithManagedTransaction()} and until the end of that
+     * transaction. It is always a new broker, even if <code>findExisting</code>
+     * is set.
+     * <br>
+     * The default implementation does not support unsynchronized brokers.
+     *
+     * @param unsynchronized Whether the broker must not join managed
+     *     transactions on its own.
+     * @since 4.3.0
+     */
+    default Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cfName,
+            String cf2Name,
+            boolean unsynchronized) {
+        if (unsynchronized) {
+            throw new UnsupportedException(Localizer.forPackage(BrokerFactory.class)
+                    .get("unsynchronized-not-supported", getClass().getName()));
+        }
+        return newBroker(user, pass, managed, connRetainMode, findExisting, cfName, cf2Name);
+    }
 
     /**
      * Register a listener for lifecycle-related events on the specified

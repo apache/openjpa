@@ -194,6 +194,36 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             boolean findExisting,
             String cf1Name,
             String cf2Name) {
+        return createBroker(user, pass, managed, connRetainMode, findExisting, cf1Name, cf2Name, false);
+    }
+
+    @Override
+    public Broker newBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cf1Name,
+            String cf2Name,
+            boolean unsynchronized) {
+        // subclasses may override the method without the synchronization type
+        if (!unsynchronized) {
+            return newBroker(user, pass, managed, connRetainMode, findExisting, cf1Name, cf2Name);
+        }
+        // a broker of the current transaction is already joined, so never reuse one
+        return createBroker(user, pass, managed, connRetainMode, false, cf1Name, cf2Name, true);
+    }
+
+    private Broker createBroker(
+            String user,
+            String pass,
+            boolean managed,
+            int connRetainMode,
+            boolean findExisting,
+            String cf1Name,
+            String cf2Name,
+            boolean unsynchronized) {
         try {
             assertOpen();
 
@@ -213,7 +243,9 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
                 broker = findBroker(user, pass, managed);
             }
             if (broker == null) {
-                broker = newBrokerImpl(user, pass);
+                BrokerImpl impl = newBrokerImpl(user, pass);
+                impl.setUnsynchronized(unsynchronized);
+                broker = impl;
                 broker.setConnectionFactoryName(cf1Name);
                 broker.setConnectionFactory2Name(cf2Name);
                 initializeBroker(managed, connRetainMode, broker, false);
@@ -643,6 +675,10 @@ public abstract class AbstractBrokerFactory implements BrokerFactory {
             // we don't need to synchronize on brokers since one JTA transaction
             // can never be active on multiple concurrent threads.
             for (Broker broker : brokers) {
+                // an unsynchronized broker that joined belongs to its caller
+                if (broker instanceof BrokerImpl impl && impl.isUnsynchronized()) {
+                    continue;
+                }
                 if (Objects.equals(broker.getConnectionUserName(), user)
                         && Objects.equals(broker.getConnectionPassword(), pass)) {
                     return broker;

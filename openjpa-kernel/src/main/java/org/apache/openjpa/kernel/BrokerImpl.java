@@ -237,6 +237,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     private boolean _multithreaded = false;
     private boolean _managed = false;
     private boolean _syncManaged = false;
+    private boolean _unsynchronized = false;
     private int _connRetainMode = CONN_RETAIN_DEMAND;
     private boolean _evictDataCache = false;
     private boolean _populateDataCache = true;
@@ -412,8 +413,10 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
             _factory.addListeners(this);
         }
 
-        // synch with the global transaction in progress, if any
-        if (_factory.syncWithManagedTransaction(this, false)) {
+        // synch with the global transaction in progress, if any; an
+        // unsynchronized broker is only synched again if it was serialized
+        // after it joined the transaction
+        if ((!_unsynchronized || (_flags & FLAG_ACTIVE) != 0) && _factory.syncWithManagedTransaction(this, false)) {
             beginInternal();
         }
     }
@@ -743,6 +746,24 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
     public void setSyncWithManagedTransactions(boolean sync) {
         assertOpen();
         _syncManaged = sync;
+    }
+
+    /**
+     * Whether this broker joins a managed transaction only when
+     * {@link #syncWithManagedTransaction()} is called. It then ignores
+     * {@link #getSyncWithManagedTransactions()}.
+     *
+     * @since 4.3.0
+     */
+    public boolean isUnsynchronized() {
+        return _unsynchronized;
+    }
+
+    /**
+     * Set by the factory before the broker is initialized.
+     */
+    void setUnsynchronized(boolean unsynchronized) {
+        _unsynchronized = unsynchronized;
     }
 
     @Override
@@ -2156,7 +2177,7 @@ public class BrokerImpl implements Broker, FindCallbacks, Cloneable, Serializabl
         try {
             assertOpen();
 
-            if (syncTrans && _operationCount == 0 && _syncManaged && (_flags & FLAG_ACTIVE) == 0) {
+            if (syncTrans && _operationCount == 0 && _syncManaged && !_unsynchronized && (_flags & FLAG_ACTIVE) == 0) {
                 syncWithManagedTransaction();
             }
             return _operationCount++ == 1;
