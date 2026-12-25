@@ -61,6 +61,7 @@ public class RelationHandlerMapTableFieldStrategy extends MapTableFieldStrategy 
     private static final Localizer _loc = Localizer.forPackage(RelationHandlerMapTableFieldStrategy.class);
 
     private Column[] _vcols = null;
+    private int[] _vtypes = null;
     private ColumnIO _vio = null;
     private boolean _vload = false;
 
@@ -147,7 +148,8 @@ public class RelationHandlerMapTableFieldStrategy extends MapTableFieldStrategy 
     public Object loadValue(
             OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
             throws SQLException {
-        return HandlerStrategies.loadObject(field.getElementMapping(), sm, store, fetch, res, joins, _vcols, _vload);
+        return HandlerStrategies.loadObject(
+                field.getElementMapping(), sm, store, fetch, res, joins, _vcols, _vtypes, _vload);
     }
 
     @Override
@@ -173,6 +175,7 @@ public class RelationHandlerMapTableFieldStrategy extends MapTableFieldStrategy 
         field.mapJoin(adapt, true);
         _vio = new ColumnIO();
         _vcols = HandlerStrategies.map(val, "value", _vio, adapt);
+        _vtypes = HandlerStrategies.getJavaTypes(_vcols);
 
         if (key.getTypeMapping().isMapped()) {
             ValueMappingInfo vinfo = key.getValueInfo();

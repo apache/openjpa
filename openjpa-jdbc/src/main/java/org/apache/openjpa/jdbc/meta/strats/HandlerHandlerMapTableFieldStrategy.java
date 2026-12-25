@@ -56,9 +56,11 @@ public class HandlerHandlerMapTableFieldStrategy extends MapTableFieldStrategy {
     private static final Localizer _loc = Localizer.forPackage(HandlerHandlerMapTableFieldStrategy.class);
 
     private Column[] _kcols = null;
+    private int[] _ktypes = null;
     private ColumnIO _kio = null;
     private boolean _kload = false;
     private Column[] _vcols = null;
+    private int[] _vtypes = null;
     private ColumnIO _vio = null;
     private boolean _vload = false;
     private Boolean _sharedEntityTable = null;
@@ -117,14 +119,16 @@ public class HandlerHandlerMapTableFieldStrategy extends MapTableFieldStrategy {
     public Object loadKey(
             OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
             throws SQLException {
-        return HandlerStrategies.loadObject(field.getKeyMapping(), sm, store, fetch, res, joins, _kcols, _kload);
+        return HandlerStrategies.loadObject(
+                field.getKeyMapping(), sm, store, fetch, res, joins, _kcols, _ktypes, _kload);
     }
 
     @Override
     public Object loadValue(
             OpenJPAStateManager sm, JDBCStore store, JDBCFetchConfiguration fetch, Result res, Joins joins)
             throws SQLException {
-        return HandlerStrategies.loadObject(field.getElementMapping(), sm, store, fetch, res, joins, _vcols, _vload);
+        return HandlerStrategies.loadObject(
+                field.getElementMapping(), sm, store, fetch, res, joins, _vcols, _vtypes, _vload);
     }
 
     @Override
@@ -144,9 +148,11 @@ public class HandlerHandlerMapTableFieldStrategy extends MapTableFieldStrategy {
         field.mapJoin(adapt, true);
         _kio = new ColumnIO();
         _kcols = HandlerStrategies.map(key, getDefaultKeyColumnName().getName(), _kio, adapt);
+        _ktypes = HandlerStrategies.getJavaTypes(_kcols);
 
         _vio = new ColumnIO();
         _vcols = HandlerStrategies.map(val, "value", _vio, adapt);
+        _vtypes = HandlerStrategies.getJavaTypes(_vcols);
         field.mapPrimaryKey(adapt);
     }
 

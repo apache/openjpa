@@ -1792,7 +1792,7 @@ public class DBDictionary
         }
 
         Sized s;
-        switch (type) {
+        switch (getTemporalType(type, val)) {
             case JavaTypes.BOOLEAN:
             case JavaTypes.BOOLEAN_OBJ:
                 setBoolean(stmnt, idx, (Boolean) val, col);
@@ -1964,6 +1964,73 @@ public class DBDictionary
                     setObject(stmnt, idx, val, col.getType(), col);
                 }
         }
+    }
+
+    /**
+     * Mappings that use the same column with different temporal types share the {@link Column}, so the given type can
+     * be that of another mapping. Return the type code that matches the given value if it is a date or time that
+     * cannot be set as the given type, otherwise the given type.
+     */
+    private static int getTemporalType(int type, Object val) {
+        switch (type) {
+            case JavaTypes.DATE:
+            case JavaTypes.CALENDAR:
+                if (val instanceof Date || val instanceof Calendar) {
+                    return type;
+                }
+                break;
+            case JavaSQLTypes.SQL_DATE:
+                if (val instanceof Date) {
+                    return type;
+                }
+                break;
+            case JavaSQLTypes.TIME:
+            case JavaSQLTypes.TIMESTAMP:
+            case JavaTypes.LOCAL_DATE:
+            case JavaTypes.LOCAL_TIME:
+            case JavaTypes.LOCAL_DATETIME:
+            case JavaTypes.OFFSET_TIME:
+            case JavaTypes.OFFSET_DATETIME:
+            case JavaTypes.INSTANT:
+                break;
+            default:
+                return type;
+        }
+
+        if (val instanceof Timestamp) {
+            return JavaSQLTypes.TIMESTAMP;
+        }
+        if (val instanceof Time) {
+            return JavaSQLTypes.TIME;
+        }
+        if (val instanceof java.sql.Date) {
+            return JavaSQLTypes.SQL_DATE;
+        }
+        if (val instanceof Date) {
+            return JavaTypes.DATE;
+        }
+        if (val instanceof Calendar) {
+            return JavaTypes.CALENDAR;
+        }
+        if (val instanceof LocalDate) {
+            return JavaTypes.LOCAL_DATE;
+        }
+        if (val instanceof LocalTime) {
+            return JavaTypes.LOCAL_TIME;
+        }
+        if (val instanceof LocalDateTime) {
+            return JavaTypes.LOCAL_DATETIME;
+        }
+        if (val instanceof OffsetTime) {
+            return JavaTypes.OFFSET_TIME;
+        }
+        if (val instanceof OffsetDateTime) {
+            return JavaTypes.OFFSET_DATETIME;
+        }
+        if (val instanceof Instant) {
+            return JavaTypes.INSTANT;
+        }
+        return type;
     }
 
     /**

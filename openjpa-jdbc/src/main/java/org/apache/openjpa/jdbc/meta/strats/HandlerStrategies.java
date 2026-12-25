@@ -84,6 +84,21 @@ public class HandlerStrategies {
     }
 
     /**
+     * Return the java types of the given columns of a mapping that was just
+     * mapped with {@link #map}. Another mapping can use the same columns with
+     * different java types and changes the types recorded in the shared
+     * columns when it is mapped, so strategies have to keep their own types to
+     * load values of the declared type.
+     */
+    static int[] getJavaTypes(Column[] cols) {
+        int[] types = new int[cols.length];
+        for (int i = 0; i < cols.length; i++) {
+            types[i] = cols[i].getJavaType();
+        }
+        return types;
+    }
+
+    /**
      * Set the given value into the given row.
      * Return false if the given value can not be set, for example, due to
      * null constraints on the columns.
@@ -225,11 +240,31 @@ public class HandlerStrategies {
             Column[] cols,
             boolean objectValueRequiresLoad)
             throws SQLException {
+        return loadObject(vm, sm, store, fetch, res, joins, cols, null, objectValueRequiresLoad);
+    }
+
+    /**
+     * Load the Object value from the given result.
+     *
+     * @param types the java types to read the columns with, or null to use
+     * the types recorded in the columns
+     */
+    static Object loadObject(
+            ValueMapping vm,
+            OpenJPAStateManager sm,
+            JDBCStore store,
+            JDBCFetchConfiguration fetch,
+            Result res,
+            Joins joins,
+            Column[] cols,
+            int[] types,
+            boolean objectValueRequiresLoad)
+            throws SQLException {
         if (cols.length == 0) {
             throw new InvalidStateException(_loc.get("cant-project-owned", vm));
         }
 
-        Object val = loadDataStore(vm, res, joins, cols);
+        Object val = loadDataStore(vm, res, joins, cols, types);
         if (objectValueRequiresLoad) {
             return vm.getHandler().toObjectValue(vm, val, sm, store, fetch);
         }
@@ -242,19 +277,32 @@ public class HandlerStrategies {
      * {@link ValueHandler#toObjectValue}.
      */
     public static Object loadDataStore(ValueMapping vm, Result res, Joins joins, Column[] cols) throws SQLException {
+        return loadDataStore(vm, res, joins, cols, null);
+    }
+
+    private static Object loadDataStore(ValueMapping vm, Result res, Joins joins, Column[] cols, int[] types)
+            throws SQLException {
         if (cols.length == 0) {
             return null;
         }
         if (cols.length == 1) {
-            return res.getObject(cols[0], vm.getHandler().getResultArgument(vm), joins);
+            return loadColumn(res, joins, cols, types, 0, vm.getHandler().getResultArgument(vm));
         }
 
         Object[] vals = new Object[cols.length];
         Object[] args = (Object[]) vm.getHandler().getResultArgument(vm);
         for (int i = 0; i < cols.length; i++) {
-            vals[i] = res.getObject(cols[i], (args == null) ? null : args[i], joins);
+            vals[i] = loadColumn(res, joins, cols, types, i, (args == null) ? null : args[i]);
         }
         return vals;
+    }
+
+    private static Object loadColumn(Result res, Joins joins, Column[] cols, int[] types, int i, Object arg)
+            throws SQLException {
+        if (types == null) {
+            return res.getObject(cols[i], arg, joins);
+        }
+        return res.getObject(cols[i], types[i], arg, joins);
     }
 
     /**

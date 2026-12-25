@@ -806,6 +806,11 @@ public abstract class AbstractResult implements Result {
         return getObjectInternal(col, col.getJavaType(), arg, joins);
     }
 
+    @Override
+    public Object getObject(Column col, int metaType, Object arg, Joins joins) throws SQLException {
+        return getObjectInternal(col, metaType, arg, joins);
+    }
+
     /**
      * Return the value stored in the given id or column.
      */
