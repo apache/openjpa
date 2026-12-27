@@ -202,11 +202,11 @@ The first is a `cron` style eviction schedule.
 The format of this property is a whitespace-separated list of five tokens, where the `\*` symbol (asterisk), indicates match all.
 The tokens are, in order:
 
-* Minute
-* Hour of Day
-* Day of Month
-* Month
-* Day of Week
+* Minute (0 to 59)
+* Hour of Day (0 to 23)
+* Day of Month (1 to 31)
+* Month (1 for January to 12 for December)
+* Day of Week (1 for Sunday to 7 for Saturday)
 
 For example, the following `openjpa.DataCache` setting schedules the default cache to evict values from the cache at 15 and 45 minutes past 3 PM on Sunday.
 
@@ -218,6 +218,7 @@ true(EvictionSchedule='15,45 15 * * 1')
 
 The second format for this property is an interval style eviction schedule.
 The format of this property is a `\+` followed by the number of minutes between each time that the cache should be evicted.
+The interval is counted from the time the cache is created.
 
 For example, the following `openjpa.DataCache` setting schedules the default cache to evict values from the cache every 120 minutes.
 
