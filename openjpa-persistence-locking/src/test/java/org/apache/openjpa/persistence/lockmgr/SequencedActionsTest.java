@@ -32,9 +32,13 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.persistence.EntityManager;
@@ -78,6 +82,10 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
     };
 
     private static final AtomicInteger UPDATE_COUNT = new AtomicInteger();
+
+    /** A thread that is in the same database action for this time is regarded as blocked by a lock. */
+    private static final long BLOCKED_AFTER_MS = 1500;
+
     protected static final int MinThreadWaitInMs = 10000;
 
     private static long waitInMsec = -1;
@@ -188,10 +196,22 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
         getDumpStackLog().trace(str.toString());
     }
 
-    private void notifyParent() {
-        getLog().trace("notifyParent:");
-        synchronized (this) {
-            notify();
+    /**
+     * Wait until the given thread is notified. A notify that came before the wait counts as well.
+     *
+     * @param unlessBlocked stop waiting when another thread is blocked in a database action. That thread cannot
+     * notify, because it waits for a lock that the waiting thread holds.
+     */
+    private void awaitNotify(TestThread waiting, long waitMs, boolean unlessBlocked) throws InterruptedException {
+        long end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(waitMs);
+        while (!waiting.notified.tryAcquire(50, TimeUnit.MILLISECONDS)) {
+            if (System.nanoTime() - end >= 0) {
+                return;
+            }
+            if (unlessBlocked && threads.stream().anyMatch(t -> t != waiting && t.isBlocked())) {
+                getLog().trace("another thread is blocked, stop waiting");
+                return;
+            }
         }
     }
 
@@ -233,6 +253,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
         StartThread, // (int thread)
         Notify, // (int thread, [int sleepTimeMs)] )
         Wait, // (int thread, [int sleepTimeMs)] )
+        WaitUnlessBlocked, // (int thread, [int sleepTimeMs)] ), ends early if another thread is blocked by a lock
 
         WaitAllChildren, // ()
         JoinParent, // ()
@@ -257,6 +278,18 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
 
         Test, // Open-ended testing actions
     }
+
+    /** The actions that can be blocked by a lock of another thread. */
+    private static final Set<Act> DATABASE_ACTIONS = EnumSet.of(
+            Act.Find,
+            Act.FindWithLock,
+            Act.NamedQueryWithLock,
+            Act.Refresh,
+            Act.RefreshWithLock,
+            Act.Lock,
+            Act.Flush,
+            Act.CommitTx,
+            Act.RollbackTx);
 
     public void launchActionSequence(String testName, Object parameters, Object[][]... actions) {
         Log log = getLog();
@@ -337,6 +370,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
             curAction = (Act) args[0];
             String curAct = "Act[t" + threadToRun + ":" + (++actIndex) + "]=" + Arrays.toString(args);
             log.trace("** " + curAct);
+            thisThread.startAction(curAction);
             try {
                 switch (curAction) {
                     case CreateEm:
@@ -548,10 +582,6 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                         threads.get((Integer) args[1]).start();
                         break;
                     case Notify:
-                        // sleep and let other threads has a chance to wait,
-                        // otherwise this notify may trigger before the other
-                        // thread has a chance to wait.
-                        Thread.sleep(500);
                         int notifyThreadid = 0;
                         if (args.length > 1 && args[1] != null) {
                             notifyThreadid = (Integer) args[1];
@@ -559,13 +589,10 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                         if (args.length > 2) {
                             Thread.sleep((Integer) args[2]);
                         }
-                        if (notifyThreadid == 0) {
-                            notifyParent();
-                        } else {
-                            threads.get(notifyThreadid).notifyThread();
-                        }
+                        threads.get(notifyThreadid).notified.release();
                         break;
                     case Wait:
+                    case WaitUnlessBlocked:
                         int waitThreadid = threadToRun;
                         if (args.length > 1 && args[1] != null) {
                             waitThreadid = (Integer) args[1];
@@ -578,13 +605,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                             waitTime = MinThreadWaitInMs / 2;
                         }
                         log.trace(">> Started wait for " + waitTime + " ms");
-                        if (waitThreadid != 0) {
-                            thisThread.wait(waitTime);
-                        } else {
-                            synchronized (this) {
-                                wait(waitTime);
-                            }
-                        }
+                        awaitNotify(threads.get(waitThreadid), waitTime, curAction == Act.WaitUnlessBlocked);
                         log.trace("<< Ended wait");
                         break;
 
@@ -874,6 +895,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                 logStack(err);
             }
         }
+        thisThread.startAction(null);
         if (em != null && em.isOpen()) {
             if (em.getTransaction().isActive()) {
                 if (thisThread != null) {
@@ -974,6 +996,10 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
         public Error assertError = null;
         public boolean systemRolledback = false;
 
+        private final Semaphore notified = new Semaphore(0);
+        /** Start of the current database action, or null outside of one. */
+        private volatile Long dbActionStart;
+
         public TestThread(int threadToRun, Object[][]... actions) {
             getLog().trace("create thread " + threadToRun);
             this.threadToRun = threadToRun;
@@ -982,19 +1008,18 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
             this.employees = new HashMap<>();
         }
 
-        public synchronized void notifyThread() {
-            notify();
+        void startAction(Act action) {
+            dbActionStart = action != null && DATABASE_ACTIONS.contains(action) ? System.nanoTime() : null;
         }
 
+        boolean isBlocked() {
+            Long start = dbActionStart;
+            return start != null && System.nanoTime() - start > TimeUnit.MILLISECONDS.toNanos(BLOCKED_AFTER_MS);
+        }
+
+        // not synchronized, because join() needs the monitor of the thread
         @Override
-        public synchronized void run() {
-            // sleep and let other threads has a chance to do stuffs,
-            // otherwise this new thread may perform a notify before
-            // the other thread has a chance to wait.
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-            }
+        public void run() {
             getLog().trace("Thread " + threadToRun + ": run()");
             launchCommonSequence(this);
         }
