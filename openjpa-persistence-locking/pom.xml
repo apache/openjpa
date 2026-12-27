@@ -36,9 +36,6 @@
     <description>OpenJPA Persistence Locking Tests</description>
 
     <properties>
-        <!-- have to use a larger waitTimeout to avoid lockmgr test failures -->
-        <derby.locks.waitTimeout>60</derby.locks.waitTimeout>
-        <derby.locks.deadlockTimeout>5</derby.locks.deadlockTimeout>
         <!-- set this =** on cmdline to skip all tests -->
         <surefire.excludes.locking />
     </properties>
