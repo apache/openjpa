@@ -32,10 +32,10 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -77,6 +77,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
         jakarta.persistence.PessimisticLockException.class, jakarta.persistence.LockTimeoutException.class
     };
 
+    private static final AtomicInteger UPDATE_COUNT = new AtomicInteger();
     protected static final int MinThreadWaitInMs = 10000;
 
     private static long waitInMsec = -1;
@@ -510,7 +511,7 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                         if (args.length > 2) {
                             newFirstName = (String) args[2];
                         } else {
-                            newFirstName = (new Date()).toString();
+                            newFirstName = "Updated FirstName " + UPDATE_COUNT.incrementAndGet();
                         }
                         employee.setFirstName(newFirstName);
                         log.trace("Employee (after) :" + employee);
@@ -771,9 +772,9 @@ public abstract class SequencedActionsTest extends SQLListenerTestCase {
                         while (proceedThread.size() > 0 && System.currentTimeMillis() < endTime) {
                             for (TestThread thread : proceedThread) {
                                 if (thread.isAlive()) {
-                                    log.trace(thread + " is still alive, wait" + " for 500ms and try again.");
+                                    log.trace(thread + " is still alive, wait up to 500ms and try again.");
                                     try {
-                                        Thread.sleep(500);
+                                        thread.join(500);
                                     } catch (InterruptedException e1) {
                                     }
                                     log.trace("waiting children thread ("
