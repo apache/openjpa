@@ -132,6 +132,7 @@
                                         <echo>Running OpenBooks genmodel</echo>
                                         <property name="openjpa.version" value="${project.version}" />
                                         <property name="maven.repos" value="${settings.localRepository}" />
+                                        <property name="openjpa.all.jar" value="${org.apache.openjpa:openjpa-all:jar}" />
                                         <ant antfile="${basedir}/build.xml">
                                             <target name="generate-canonical-model" />
                                         </ant>
@@ -150,6 +151,7 @@
                                         <echo>Running OpenBooks Enhance</echo>
                                         <property name="openjpa.version" value="${project.version}" />
                                         <property name="maven.repos" value="${settings.localRepository}" />
+                                        <property name="openjpa.all.jar" value="${org.apache.openjpa:openjpa-all:jar}" />
                                         <ant antfile="${basedir}/build.xml">
                                             <target name="enhance" />
                                         </ant>
@@ -168,6 +170,7 @@
                                         <echo>Running OpenBooks Generate Source</echo>
                                         <property name="openjpa.version" value="${project.version}" />
                                         <property name="maven.repos" value="${settings.localRepository}" />
+                                        <property name="openjpa.all.jar" value="${org.apache.openjpa:openjpa-all:jar}" />
                                         <ant antfile="${basedir}/build.xml">
                                             <target name="generate-source" />
                                         </ant>

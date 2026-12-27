@@ -26,6 +26,25 @@
 <project name="OpenBooks" default="package">
 
 	<!-- ================================================================== -->
+	<!-- The Maven build passes the openjpa-all jar that it resolved, so    -->
+	<!-- that OpenJPA does not have to be installed in the local repository. -->
+	<!-- It is a directory if the jar is not built yet, as in "mvn test".   -->
+	<!-- Then, and without Maven, openjpa.lib of build.properties is used.  -->
+	<dirname  property="openjpa.all.dir"  file="${openjpa.all.jar}"/>
+	<basename property="openjpa.all.name" file="${openjpa.all.jar}"/>
+	<condition property="openjpa.all.is.jar">
+		<and>
+			<isset property="openjpa.all.jar"/>
+			<matches string="${openjpa.all.jar}" pattern="\.jar$"/>
+		</and>
+	</condition>
+	<condition property="openjpa.lib" value="${openjpa.all.dir}">
+		<isset property="openjpa.all.is.jar"/>
+	</condition>
+	<condition property="openjpa.lib.includes" value="${openjpa.all.name}" else="*.jar">
+		<isset property="openjpa.all.is.jar"/>
+	</condition>
+	<!-- ================================================================== -->
 	<property file="build.properties" />
 	<!-- ================================================================== -->
 	<property name="jpa.provider" value="openjpa" />
@@ -70,7 +89,7 @@
 		<pathelement location="${classes.dir}" />
 		<pathelement location="${rsrc.dir}" />
 		<fileset dir="${openjpa.lib}">
-			<include name="*.jar" />
+			<include name="${openjpa.lib.includes}" />
 		</fileset>
 	</path>
 
