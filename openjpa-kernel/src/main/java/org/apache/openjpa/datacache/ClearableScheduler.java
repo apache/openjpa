@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.StringTokenizer;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.log.Log;
@@ -34,7 +35,6 @@ import org.apache.openjpa.lib.util.Clearable;
 import org.apache.openjpa.lib.util.J2DoPrivHelper;
 import org.apache.openjpa.lib.util.Localizer;
 import org.apache.openjpa.lib.util.StringUtil;
-import org.apache.openjpa.util.InvalidStateException;
 import org.apache.openjpa.util.UserException;
 
 /**
@@ -76,14 +76,12 @@ public class ClearableScheduler implements Runnable {
     }
 
     /**
-     * Stop the associated thread if there and stop the current runnable.
+     * Stop the associated thread if there and stop the current runnable. A waiting thread is woken up and ends
+     * without another eviction.
      */
     public synchronized void stop() {
         _stop = true;
-    }
-
-    private boolean isStopped() {
-        return _stop;
+        notifyAll();
     }
 
     /**
@@ -125,32 +123,59 @@ public class ClearableScheduler implements Runnable {
         }
 
         Date lastRun = new Date();
-        DateFormat fom = new SimpleDateFormat("E HH:mm:ss");
-        while (!isStopped()) {
-            try {
-                Thread.sleep(_interval * 60 * 1000);
-
-                Date now = new Date();
-                for (Entry<Clearable, Schedule> entry : _clearables.entrySet()) {
-                    Clearable clearable = entry.getKey();
-                    Schedule schedule = entry.getValue();
-                    if (schedule.matches(lastRun, now)) {
-                        if (_log.isTraceEnabled()) {
-                            _log.trace(_loc.get("scheduler-clear", clearable, fom.format(now)));
-                        }
-                        evict(clearable);
-                    }
-                }
-                lastRun = now;
-            } catch (Exception e) {
-                throw new InvalidStateException(_loc.get("scheduler-fail"), e).setFatal(true);
-            }
+        while (awaitNextRun()) {
+            Date now = new Date();
+            evictScheduled(lastRun, now);
+            lastRun = now;
         }
-
         _log.info(_loc.get("scheduler-stop"));
-        synchronized (this) {
-            if (isStopped()) {
-                _thread = null; // be sure to deref the thread so it can restart
+    }
+
+    /**
+     * Wait for the interval to pass.
+     *
+     * @return false if the scheduler was stopped. The thread is released under the same lock, so that
+     * {@link #scheduleEviction} either keeps this thread running or starts a new one.
+     */
+    private synchronized boolean awaitNextRun() {
+        long end = System.nanoTime() + TimeUnit.MINUTES.toNanos(_interval);
+        try {
+            long remaining = end - System.nanoTime();
+            while (!_stop && remaining > 0) {
+                TimeUnit.NANOSECONDS.timedWait(this, remaining);
+                remaining = end - System.nanoTime();
+            }
+        } catch (InterruptedException e) {
+            _log.warn(_loc.get("scheduler-fail"), e);
+            Thread.currentThread().interrupt();
+            _stop = true;
+        }
+        if (_stop) {
+            _thread = null; // be sure to deref the thread so it can restart
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Evict all clearables with a scheduled time from <code>lastRun</code> (inclusive) to <code>now</code>
+     * (exclusive). A clearable is evicted once, even if several of its scheduled times are in that range.
+     */
+    void evictScheduled(Date lastRun, Date now) {
+        for (Entry<Clearable, Schedule> entry : _clearables.entrySet()) {
+            if (!entry.getValue().matches(lastRun, now)) {
+                continue;
+            }
+            Clearable clearable = entry.getKey();
+            if (_log.isTraceEnabled()) {
+                DateFormat fom = new SimpleDateFormat("E HH:mm:ss");
+                _log.trace(_loc.get("scheduler-clear", clearable, fom.format(now)));
+            }
+            try {
+                evict(clearable);
+            } catch (RuntimeException e) {
+                // keep the schedule of the other clearables running
+                _log.warn(_loc.get("scheduler-clear-fail", clearable), e);
             }
         }
     }
