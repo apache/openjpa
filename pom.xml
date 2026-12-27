@@ -35,7 +35,7 @@
     <name>OpenJPA Parent POM</name>
     <description>Apache OpenJPA implementation of Jakarta JPA 4.2</description>
 
-    <version>4.3.0-SNAPSHOT</version>
+    <version>4.3.0</version>
 
     <properties>
         <javaVersion>17</javaVersion>
@@ -47,7 +47,7 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- Reproducible builds, see https://maven.apache.org/guides/mini/guide-reproducible-builds.html.
              maven-release-plugin sets it to the release time. -->
-        <project.build.outputTimestamp>2026-11-16T19:53:40Z</project.build.outputTimestamp>
+        <project.build.outputTimestamp>2026-12-27T14:40:14Z</project.build.outputTimestamp>
         <!-- apache-rat-plugin 0.17/0.18 are not thread safe (CME and ignored excludes in parallel builds, mvn -T).
              Fixed in RAT 1.0.0 (https://issues.apache.org/jira/browse/RAT-573); update once it is released -->
         <version.apache-rat-plugin>0.16.1</version.apache-rat-plugin>
@@ -174,7 +174,7 @@
         <connection>scm:git:https://gitbox.apache.org/repos/asf/openjpa.git</connection>
         <developerConnection>scm:git:https://gitbox.apache.org/repos/asf/openjpa.git</developerConnection>
         <url>https://gitbox.apache.org/repos/asf/openjpa.git</url>
-        <tag>HEAD</tag>
+        <tag>4.3.0</tag>
     </scm>
 
     <modules>
@@ -1663,7 +1663,7 @@
                             <checkstyleRules>
                                 <module name="Checker">
                                     <module name="TreeWalker">
-                                        <module name="NeedBraces"/>
+                                        <module name="NeedBraces" />
                                     </module>
 
                                     <!-- File location is specified in root pom.xml via ${checkstyle.suppressions.location} -->
@@ -2122,7 +2122,7 @@
                                 <!-- metamodel classes are kept as the annotation processor writes them -->
                                 <exclude>**/*_.java</exclude>
                             </excludes>
-                            <toggleOffOn/>
+                            <toggleOffOn />
                             <forbidRegex>
                                 <name>System.out/System.err</name>
                                 <searchRegex>System\.(out|err)\b</searchRegex>
