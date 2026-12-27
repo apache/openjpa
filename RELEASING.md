@@ -619,8 +619,8 @@ repository, so install first, as `release:prepare` does):
 
 ```bash
 mvn clean install -DskipTests
-mvn clean install -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip
-mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip artifact:compare
+mvn clean install -DskipTests -Dbuilddocs -DperformRelease -Ptest-derby,apache-release -Dgpg.skip
+mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Ptest-derby,apache-release -Dgpg.skip artifact:compare
 ```
 
 To check a release, check out its tag and compare with the artifacts on Maven Central, or with a staging
@@ -628,8 +628,13 @@ repository through `-Dreference.repo=<url>`:
 
 ```bash
 mvn clean install -DskipTests
-mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Papache-release -Dgpg.skip artifact:compare
+mvn clean verify  -DskipTests -Dbuilddocs -DperformRelease -Ptest-derby,apache-release -Dgpg.skip artifact:compare
 ```
+
+`-Ptest-derby` is needed because `release:perform` builds with it. It is active by default, but not together
+with `-Papache-release`. Without it, the Derby test dependencies are missing in the POM of
+`openjpa-fetch-statistics-was` and in `META-INF/DEPENDENCIES` of the `openjpa-junit-jupiter` jars, and these files
+differ.
 
 `artifact:compare` lists the files that differ in `target/*.buildcompare` and fails the build if there are any.
 
