@@ -35,10 +35,18 @@ import org.apache.openjpa.meta.MetaDataRepository;
 import org.apache.openjpa.persistence.InvalidStateException;
 import org.apache.openjpa.persistence.JPAFacadeHelper;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
+/*
+ * All tests share one factory. A new one compares every table of this large persistence unit with the database, which
+ * takes about ten seconds on Derby when the other tests have created their tables before.
+ */
 @DynamicEnhancementTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TestXmlOverrideEntity extends SingleEMFTestCase {
 
     @BeforeEach
@@ -51,6 +59,20 @@ class TestXmlOverrideEntity extends SingleEMFTestCase {
 
         // make sure that XmlOverrideEntity is registered for our metadata tests
         Class.forName(XmlOverrideEntity.class.getName(), true, XmlOverrideEntity.class.getClassLoader());
+    }
+
+    /**
+     * Deletes the data, but keeps the factory open for the next test.
+     */
+    @Override
+    @AfterEach
+    public void tearDown() {
+        clear(emf);
+    }
+
+    @AfterAll
+    void closeFactory() {
+        closeEMF(emf);
     }
 
     @Override

@@ -25,10 +25,18 @@ import static org.junit.jupiter.api.Assertions.fail;
 import org.apache.openjpa.DynamicEnhancementTest;
 import org.apache.openjpa.persistence.ArgumentException;
 import org.apache.openjpa.persistence.test.SingleEMTestCase;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 
+/*
+ * All tests share one factory. A new one compares every table of this large persistence unit with the database, which
+ * takes about ten seconds on Derby when the other tests have created their tables before.
+ */
 @DynamicEnhancementTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TestSimpleXmlEntity extends SingleEMTestCase {
 
     @BeforeEach
@@ -38,6 +46,22 @@ class TestSimpleXmlEntity extends SingleEMTestCase {
                 "openjpa.jdbc.DBDictionary",
                 "(dateFractionDigits=6)",
                 org.apache.openjpa.persistence.embed.attrOverrides.AnnoOverEmbed.class);
+    }
+
+    /**
+     * Deletes the data, but keeps the factory open for the next test.
+     */
+    @Override
+    @AfterEach
+    public void tearDown() {
+        closeEM(em);
+        em = null;
+        clear(emf);
+    }
+
+    @AfterAll
+    void closeFactory() {
+        closeEMF(emf);
     }
 
     @Override
