@@ -576,8 +576,7 @@ Everyone is welcome to check a release candidate and vote; votes of PMC members 
 say what you checked. A typical review:
 
 1. Get the files from the link in the vote email: the ATR vote page (which also shows ATR's check results;
-   the files can be downloaded in the browser or with `curl` without a login) or
-   https://dist.apache.org/repos/dist/dev/openjpa/x.y.z/.
+   the files can be downloaded in the browser or with `curl` without a login).
 2. Check the signatures and checksums, against the OpenJPA KEYS file:
 
    ```bash
