@@ -19,18 +19,23 @@
 package org.apache.openjpa.jdbc.sql;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import javax.sql.DataSource;
 
 import org.apache.openjpa.jdbc.identifier.DBIdentifier;
+import org.apache.openjpa.jdbc.identifier.DBIdentifier.DBIdentifierType;
 import org.apache.openjpa.jdbc.kernel.exps.FilterValue;
+import org.apache.openjpa.jdbc.schema.Column;
 import org.apache.openjpa.jdbc.schema.Sequence;
 import org.apache.openjpa.kernel.exps.DateTimeExtractField;
 import org.apache.openjpa.util.StoreException;
@@ -68,6 +73,10 @@ public class DerbyDictionary extends AbstractDB2Dictionary {
         ISO_WEEK_FUNCTION = "COALESCE(NULLIF((MOD(" + thursday + ", 365 + (" + leapYear + ")) + 371) / 7 - 52, 0),"
                 + " CASE WHEN MOD(" + jan1 + ", 7) = 4 OR MOD(" + prevJan1 + ", 7) = 3 THEN 53 ELSE 52 END)";
     }
+
+    private static final String TABLE_SCHEMAS_SQL =
+            "SELECT DISTINCT S.SCHEMANAME FROM SYS.SYSSCHEMAS S, SYS.SYSTABLES T"
+                    + " WHERE T.SCHEMAID = S.SCHEMAID AND T.TABLENAME LIKE ? ORDER BY S.SCHEMANAME";
 
     /**
      * If true, we will shutdown the embedded database when closing
@@ -388,6 +397,49 @@ public class DerbyDictionary extends AbstractDB2Dictionary {
         invalidColumnWordSet.addAll(Arrays.asList(new String[] {
             "COALESCE", "OVER", "ROW_NUMBER",
         }));
+    }
+
+    /**
+     * Without a schema name, Derby needs much longer to find the columns of a table if the database has many tables.
+     * The schemas that contain the table are therefore looked up first.
+     */
+    @Override
+    public Column[] getColumns(
+            DatabaseMetaData meta,
+            DBIdentifier catalog,
+            DBIdentifier schemaName,
+            DBIdentifier tableName,
+            DBIdentifier columnName,
+            Connection conn)
+            throws SQLException {
+        if (DBIdentifier.isNull(tableName)
+                || !supportsSchemaForGetColumns
+                || getSchemaNameForMetadata(schemaName) != null) {
+            return super.getColumns(meta, catalog, schemaName, tableName, columnName, conn);
+        }
+
+        List<Column> columns = new ArrayList<>();
+        for (DBIdentifier schema : findSchemas(tableName, conn)) {
+            columns.addAll(Arrays.asList(super.getColumns(meta, catalog, schema, tableName, columnName, conn)));
+        }
+        return columns.toArray(new Column[0]);
+    }
+
+    /**
+     * Returns the schemas that contain a table matching the given name pattern.
+     */
+    private List<DBIdentifier> findSchemas(DBIdentifier tableName, Connection conn) throws SQLException {
+        List<DBIdentifier> schemas = new ArrayList<>();
+        try (PreparedStatement stmnt = prepareStatement(conn, TABLE_SCHEMAS_SQL)) {
+            stmnt.setString(1, getTableNameForMetadata(tableName));
+            setQueryTimeout(stmnt, conf.getQueryTimeout());
+            try (ResultSet rs = executeQuery(conn, stmnt, TABLE_SCHEMAS_SQL)) {
+                while (rs.next()) {
+                    schemas.add(fromDBName(rs.getString(1), DBIdentifierType.SCHEMA));
+                }
+            }
+        }
+        return schemas;
     }
 
     /**
