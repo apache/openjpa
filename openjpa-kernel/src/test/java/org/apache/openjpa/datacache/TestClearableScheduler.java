@@ -21,6 +21,7 @@ package org.apache.openjpa.datacache;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
@@ -34,9 +35,13 @@ import java.util.concurrent.TimeUnit;
 import org.apache.openjpa.conf.OpenJPAConfiguration;
 import org.apache.openjpa.lib.log.NoneLogFactory;
 import org.apache.openjpa.lib.util.Clearable;
+import org.apache.openjpa.util.UserException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * Checks the schedules with fixed times, so that the test neither waits nor depends on the time it runs at.
@@ -127,6 +132,88 @@ class TestClearableScheduler {
         assertEquals(1, monday.count);
         assertEquals(0, tuesday.count);
         assertEquals(0, otherHour.count);
+    }
+
+    @Test
+    void month() {
+        CountingClearable may = schedule("21 10 * 5 *");
+        CountingClearable june = schedule("21 10 * 6 *");
+        CountingClearable july = schedule("21 10 * 7 *");
+
+        run(START, START.plusMinutes(1));
+        assertEquals(0, may.count);
+        assertEquals(1, june.count);
+        assertEquals(0, july.count);
+    }
+
+    @Test
+    void lastDayOfTheYear() {
+        CountingClearable cache = schedule("59 23 31 12 *");
+        LocalDateTime lastMinute = LocalDateTime.of(2026, 12, 31, 23, 59);
+
+        run(lastMinute.minusDays(1), lastMinute.minusDays(1).plusMinutes(1));
+        assertEquals(0, cache.count);
+        run(lastMinute, lastMinute.plusMinutes(1));
+        assertEquals(1, cache.count);
+    }
+
+    @Test
+    void sundayAndSaturday() {
+        CountingClearable sunday = schedule("21 10 * * 1");
+        CountingClearable saturday = schedule("21 10 * * 7");
+
+        run(START.minusDays(1), START.minusDays(1).plusMinutes(1));
+        assertEquals(1, sunday.count);
+        assertEquals(0, saturday.count);
+        run(START.minusDays(2), START.minusDays(2).plusMinutes(1));
+        assertEquals(1, sunday.count);
+        assertEquals(1, saturday.count);
+    }
+
+    @Test
+    void lateRunAfterChangeOfHour() {
+        CountingClearable cache = schedule("58 10 * * *");
+        run(START.withMinute(57), START.withMinute(57).plusMinutes(5));
+        assertEquals(1, cache.count);
+    }
+
+    @Test
+    void lateRunAfterChangeOfDay() {
+        CountingClearable cache = schedule("58 23 15 6 *");
+        LocalDateTime beforeMidnight = START.withHour(23).withMinute(57);
+        run(beforeMidnight, beforeMidnight.plusMinutes(5));
+        assertEquals(1, cache.count);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"+7, 60", "+45, 8", "+60, 6", "+90, 4", "+120, 3"})
+    void intervals(String times, int evictions) {
+        CountingClearable cache = schedule(times);
+        int interval = Integer.parseInt(times.substring(1));
+        runEveryMinute(START, interval * evictions);
+        assertEquals(evictions, cache.count);
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                "+0",
+                "+-5",
+                "+x",
+                "* * * *",
+                "60 * * * *",
+                "* 24 * * *",
+                "* * 0 * *",
+                "* * 32 * *",
+                "* * * 0 *",
+                "* * * 13 *",
+                "* * * * 0",
+                "* * * * 8",
+                "x * * * *"
+            })
+    void invalidSchedules(String times) {
+        CountingClearable cache = new CountingClearable();
+        assertThrows(UserException.class, () -> scheduler.scheduleEviction(cache, times));
     }
 
     @Test

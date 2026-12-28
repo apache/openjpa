@@ -20,8 +20,9 @@ package org.apache.openjpa.datacache;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.Arrays;
-import java.util.Calendar;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -44,7 +45,8 @@ import org.apache.openjpa.util.UserException;
  * For example:
  * <code>15,30 6,19 2,10 1 2 </code>
  * Would run at 15 and 30 past the 6AM and 7PM, on the 2nd and 10th
- * of January when its a Monday.
+ * of January when its a Monday. Months are 1 (January) to 12, days of the week are 1 (Sunday) to 7.
+ * <code>+90</code> would run every 90 minutes, counted from the time the clearable is scheduled.
  *
  */
 public class ClearableScheduler implements Runnable {
@@ -189,62 +191,52 @@ public class ClearableScheduler implements Runnable {
      */
     private static class Schedule {
 
-        static final int[] WILDCARD = new int[0];
-        static final int[] UNITS = {
-            Calendar.MONTH, Calendar.DAY_OF_MONTH, Calendar.DAY_OF_WEEK, Calendar.HOUR_OF_DAY, Calendar.MINUTE
-        };
-        final int[] month;
-        final int[] dayOfMonth;
-        final int[] dayOfWeek;
-        final int[] hour;
-        final int[] min;
+        private static final long MINUTE_IN_MS = TimeUnit.MINUTES.toMillis(1);
+        private static final int[] WILDCARD = new int[0];
+
+        private final int[] month;
+        private final int[] dayOfMonth;
+        private final int[] dayOfWeek;
+        private final int[] hour;
+        private final int[] min;
+
+        /** Minutes between two evictions, or 0 for a cron style schedule. */
+        private final int interval;
+        /** The minute, counted from the epoch, that the interval starts at. */
+        private final long startMinute;
 
         public Schedule(String date) {
-            int[] tmin = null;
-            if (date.startsWith("+")) {
-                Calendar cal = Calendar.getInstance();
-                int interval = Integer.parseInt(date.substring(1));
-                int currMin = cal.get(Calendar.MINUTE);
-
-                tmin = new int[60 / interval];
-                for (int i = 0; i < tmin.length; i++) {
-                    int temp;
-                    if (i == 0) {
-                        temp = currMin + interval;
-                    } else {
-                        temp = tmin[i - 1] + interval;
+            try {
+                if (date.startsWith("+")) {
+                    interval = Integer.parseInt(date.substring(1).trim());
+                    if (interval < 1) {
+                        throw new UserException(_loc.get("bad-interval", date));
                     }
-                    if (temp >= 60) {
-                        temp -= 60;
+                    startMinute = Math.floorDiv(System.currentTimeMillis(), MINUTE_IN_MS);
+                    min = WILDCARD;
+                    hour = WILDCARD;
+                    dayOfMonth = WILDCARD;
+                    month = WILDCARD;
+                    dayOfWeek = WILDCARD;
+                } else {
+                    StringTokenizer token = new StringTokenizer(date, " \t");
+                    if (token.countTokens() != 5) {
+                        throw new UserException(_loc.get("bad-count", date));
                     }
-                    tmin[i] = temp;
-                }
-                Arrays.sort(tmin);
-
-                min = tmin;
-                hour = WILDCARD;
-                dayOfMonth = WILDCARD;
-                month = WILDCARD;
-                dayOfWeek = WILDCARD;
-            } else {
-
-                StringTokenizer token = new StringTokenizer(date, " \t");
-                if (token.countTokens() != 5) {
-                    throw new UserException(_loc.get("bad-count", date)).setFatal(true);
-                }
-                try {
-                    min = parse(token.nextToken(), 0, 60);
-                    hour = parse(token.nextToken(), 0, 24);
+                    interval = 0;
+                    startMinute = 0;
+                    min = parse(token.nextToken(), 0, 59);
+                    hour = parse(token.nextToken(), 0, 23);
                     dayOfMonth = parse(token.nextToken(), 1, 31);
-                    month = parse(token.nextToken(), 1, 13);
-                    dayOfWeek = parse(token.nextToken(), 1, 8);
-                } catch (Throwable t) {
-                    throw new UserException(_loc.get("bad-schedule", date), t).setFatal(true);
+                    month = parse(token.nextToken(), 1, 12);
+                    dayOfWeek = parse(token.nextToken(), 1, 7);
                 }
+            } catch (RuntimeException e) {
+                throw new UserException(_loc.get("bad-schedule", date), e).setFatal(true);
             }
         }
 
-        private int[] parse(String token, int min, int max) {
+        private static int[] parse(String token, int min, int max) {
             if ("*".equals(token.trim())) {
                 return WILDCARD;
             }
@@ -253,10 +245,10 @@ public class ClearableScheduler implements Runnable {
             for (int i = 0; i < tokens.length; i++) {
                 try {
                     times[i] = Integer.parseInt(tokens[i]);
-                } catch (Throwable t) {
+                } catch (NumberFormatException e) {
                     throw new UserException(_loc.get("not-number", token)).setFatal(true);
                 }
-                if (times[i] < min || times[i] >= max) {
+                if (times[i] < min || times[i] > max) {
                     throw new UserException(_loc.get("not-range", token, String.valueOf(min), String.valueOf(max)))
                             .setFatal(true);
                 }
@@ -264,31 +256,43 @@ public class ClearableScheduler implements Runnable {
             return times;
         }
 
+        /**
+         * Whether a scheduled minute starts from <code>last</code> (inclusive) to <code>now</code> (exclusive).
+         */
         boolean matches(Date last, Date now) {
-            Calendar time = Calendar.getInstance();
-            time.setTime(now);
-            time.set(Calendar.SECOND, 0);
-            time.set(Calendar.MILLISECOND, 0);
-
-            int[][] all = new int[][] {month, dayOfMonth, dayOfWeek, hour, min};
-            return matches(last, now, time, all, 0);
-        }
-
-        private boolean matches(Date last, Date now, Calendar time, int[][] times, int depth) {
-            if (depth == UNITS.length) {
-                Date compare = time.getTime();
-                return compare.compareTo(last) >= 0 && compare.compareTo(now) < 0;
-            }
-
-            if (times[depth] != WILDCARD) {
-                for (int i = 0; i < times[depth].length; i++) {
-                    time.set(UNITS[depth], times[depth][i]);
-                    if (matches(last, now, time, times, depth + 1)) {
-                        return true;
-                    }
+            long minute = Math.floorDiv(last.getTime() + MINUTE_IN_MS - 1, MINUTE_IN_MS);
+            for (; minute * MINUTE_IN_MS < now.getTime(); minute++) {
+                if (matches(minute)) {
+                    return true;
                 }
             }
-            return matches(last, now, time, times, depth + 1);
+            return false;
+        }
+
+        private boolean matches(long epochMinute) {
+            if (interval > 0) {
+                return Math.floorMod(epochMinute - startMinute, interval) == 0;
+            }
+            ZonedDateTime time =
+                    Instant.ofEpochMilli(epochMinute * MINUTE_IN_MS).atZone(ZoneId.systemDefault());
+            return matches(min, time.getMinute())
+                    && matches(hour, time.getHour())
+                    && matches(dayOfMonth, time.getDayOfMonth())
+                    && matches(month, time.getMonthValue())
+                    // 1 is Sunday, as in java.util.Calendar
+                    && matches(dayOfWeek, time.getDayOfWeek().getValue() % 7 + 1);
+        }
+
+        private static boolean matches(int[] scheduled, int value) {
+            if (scheduled == WILDCARD) {
+                return true;
+            }
+            for (int candidate : scheduled) {
+                if (candidate == value) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

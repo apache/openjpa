@@ -23,6 +23,20 @@
 [[migration_considerations]]
 = Migration Considerations
 
+[[jpa_4.4]]
+== OpenJPA 4.4.0
+
+[[jpa_4.4_EvictionSchedule]]
+==== EvictionSchedule of the data cache
+Several schedules of the `EvictionSchedule` property now run at the documented times (OPENJPA-3183):
+
+* Months are counted from 1 for January. Before, `1` was February, so a schedule that was adapted to this has to be changed.
+* `+n` evicts the cache every `n` minutes for any `n`. Before, an interval of more than 60 minutes, such as `+120`, evicted the cache every minute, and an interval that does not divide 60, such as `+45`, was not kept.
+* Day 31 is accepted.
+* A scheduled time is no longer missed if the hour or the day changes before the next check.
+
+An interval that is not a number or is less than 1 is now reported as an invalid schedule.
+
 [[jpa_4.3]]
 == OpenJPA 4.3.0
 
