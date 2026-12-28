@@ -722,7 +722,6 @@ class TestMixedLockManagerLockPermutation extends SequencedActionsTest {
             {Act.SaveVersion},
             {Act.TestEmployee, 1, Default_FirstName},
             {Act.CloseEm},
-            {Act.Sleep, 100},
             {Act.CreateEm},
             {Act.StartTx},
             {Act.Find},
@@ -731,7 +730,7 @@ class TestMixedLockManagerLockPermutation extends SequencedActionsTest {
             {Act.TestException},
             {Act.NewThread, 1},
             {Act.StartThread, 1},
-            {Act.Wait},
+            {Act.WaitUnlessBlocked},
             {Act.UpdateEmployee},
             {t1IsCommit},
             {Act.Notify, 1},
@@ -752,12 +751,9 @@ class TestMixedLockManagerLockPermutation extends SequencedActionsTest {
             {Act.Lock, 1, t2Lock},
             {Act.TestException, 1, t2Exceptions},
             {Act.Notify, 0},
-            {Act.Wait},
-            {Act.Sleep, 2000}, // sleep for at least 2 sec so that the entity name updated with timestamp
-            // in each of the 2 threads are different.
+            {Act.WaitUnlessBlocked},
             {Act.UpdateEmployee},
             {t2IsCommit},
-            {Act.Sleep, 1000},
             {Act.Find},
             {Act.TestEmployee, 1, null, t2VersionInc},
             {Act.CloseEm}
