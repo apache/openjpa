@@ -61,7 +61,7 @@ starts. Override via environment variables:
 | `DB_PASSWORD`      | `TcktestPwd13`       | Database password                    |
 | `DB_NAME`          | `tcktest`            | Database name                        |
 | `OPENJPA_VERSION`  | `4.2.0-SNAPSHOT`     | OpenJPA version to test              |
-| `TCK_VERSION`      | `3.2.0`              | TCK version to download              |
+| `TCK_VERSION`      | `3.2.1`              | TCK version to download              |
 | `GF_VERSION`       | `8.0.0`              | GlassFish version for runtime        |
 
 Examples:
@@ -82,7 +82,7 @@ tests directly:
 ```bash
 cd target/tck32/persistence-tck/bin
 mvn verify -P "openjpa,postgresql" \
-  -Dglassfish.container.version=8.0.0 \
+  -Dglassfish.version=8.0.0 \
   -Dopenjpa.version=4.2.0-SNAPSHOT \
   -Djakarta.persistence.jdbc.user=tcktest \
   -Djakarta.persistence.jdbc.password=tcktest \
@@ -107,7 +107,7 @@ cp ~/.m2/repository/org/apache/openjpa/openjpa/4.2.0-SNAPSHOT/openjpa-4.2.0-SNAP
   target/tck32/persistence-tck/bin/target/glassfish8/glassfish/modules/openjpa.jar
 cd target/tck32/persistence-tck/bin
 mvn verify -P "openjpa,postgresql" \
-  -Dglassfish.container.version=8.0.0 \
+  -Dglassfish.version=8.0.0 \
   -Dopenjpa.version=4.2.0-SNAPSHOT \
   -Djakarta.persistence.jdbc.user=tcktest \
   -Djakarta.persistence.jdbc.password=TcktestPwd13 \

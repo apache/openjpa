@@ -18,7 +18,7 @@
 # under the License.
 #
 #set -x
-TCK_VERSION="${TCK_VERSION:-3.2.0}"
+TCK_VERSION="${TCK_VERSION:-3.2.1}"
 TCK_BASE="${TCK_VERSION:0:3}"
 
 SCRIPT_ROOT=$(cd -- $(dirname "${0}") && pwd)
@@ -217,13 +217,16 @@ if [[ ! -f "${TCK_ZIP}" ]]; then
     echo "Downloading JPA ${TCK_BASE} TCK..."
     curl -fsL -o "${TCK_ZIP}" "${TCK_URL}"
     curl -fsL -o "${TCK_SIG}" "${TCK_SIG_URL}"
+    # keys of the Jakarta EE Specification Committee: the first one signed TCK 3.2.1, the second one TCK 3.2.0
+    # https://jakarta.ee/specifications/jakartaee-spec-committee.pub
     for server in hkp://keyserver.ubuntu.com:80 \
                   hkp://ipv4.pool.sks-keyservers.net:80 \
                   hkp://ha.pool.sks-keyservers.net:80 \
                   hkp://pgp.mit.edu:80 \
                   hkp://keyserver.pgp.com:80 \
     ; do
-        gpg --keyserver "$server" --recv-keys ABE05725E77C2B44 && break || echo "Trying new server..."
+        gpg --keyserver "$server" --recv-keys 9CC7237BA4CACEA8E6AB16743F707642B1F9DAE0 \
+            0EBE2237AC8194941AD654C3E1C20D29AAAAC46C && break || echo "Trying new server..."
     done
     gpg --batch --verify "${TCK_SIG}" "${TCK_ZIP}"
     echo "Downloaded."
@@ -268,7 +271,7 @@ echo ""
 #    "-Dmysql.jdbc.version=9.7.0" \
 mvn -e -f "${TCK_POM}" -P "openjpa,${TCK_DB_TYPE}" verify \
     "-Dopenjpa.version=${OPENJPA_VERSION}" \
-    "-Dglassfish.container.version=${GF_VERSION}" \
+    "-Dglassfish.version=${GF_VERSION}" \
     "-Djakarta.persistence.jdbc.user=${DB_USER}" \
     "-Djakarta.persistence.jdbc.password=${DB_PASSWORD}" \
     "-Djakarta.persistence.jdbc.url=${DB_URL}" \
