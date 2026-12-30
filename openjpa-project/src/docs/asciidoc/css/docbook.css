@@ -17,302 +17,215 @@
  * under the License.
  */
 
-/* content styles */
+/*
+ * Theme of the HTML manual, in the colours of https://openjpa.apache.org.
+ * Used by the single page manual directly and by the multi page manual through multipage.css.
+ */
+:root {
+    --oj-navy: #0F1B3B;
+    --oj-navy-deep: #070F24;
+    --oj-gold: #E6B53C;
+    --oj-cream: #FBF3DC;
+    --oj-bg: #FBFCFF;
+    --oj-bg-soft: #EEF1F8;
+    --oj-border: #D9DFED;
+    --oj-text: #1B2230;
+    --oj-muted: #5E6880;
+    --oj-link: #2A4B9B;
+    --oj-header: 3.5rem;
+    --oj-sidebar: 20rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
 html {
-    background-color: white;
-    color: black;
-    font-family: Arial, Lucida Grande, sans-serif;
+    scroll-padding-top: calc(var(--oj-header) + 1rem);
+    -webkit-text-size-adjust: 100%;
 }
 
-
-/* links */
-a:hover {
-    color: #0044B3;
+body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--oj-text);
+    background: var(--oj-bg);
+    -webkit-font-smoothing: antialiased;
 }
 
-a {
-    color: #597BB3;
+/* ---- header bar ---- */
+#header > h1 {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 10;
+    height: var(--oj-header);
+    margin: 0;
+    padding: 0 1.5rem;
+    overflow: hidden;
+    font-size: 1.1rem;
+    font-weight: 650;
+    line-height: calc(var(--oj-header) - 3px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    background: linear-gradient(90deg, var(--oj-navy) 0%, var(--oj-navy-deep) 100%);
+    border-bottom: 3px solid var(--oj-gold);
 }
 
-a.nonexistent,
-a.badinterwiki {
-    color: gray;
+#header .details {
+    margin-left: var(--oj-sidebar);
+    padding: calc(var(--oj-header) + 1.25rem) 2.5rem 0;
+    font-size: 0.8rem;
+    color: var(--oj-muted);
 }
 
-/* Headings */
+/* ---- table of contents ---- */
+#toc {
+    position: fixed;
+    top: var(--oj-header);
+    bottom: 0;
+    left: 0;
+    width: var(--oj-sidebar);
+    padding: 1.25rem 1rem 2rem 1.25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    background: var(--oj-bg-soft);
+    border-right: 1px solid var(--oj-border);
+}
 
-h1 a {
+#toctitle {
+    margin-bottom: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--oj-muted);
+}
+
+#toc p { margin: 0 0 0.5rem; }
+#toc ul { margin: 0; padding: 0; list-style: none; }
+#toc ul ul { margin-left: 0.4rem; padding-left: 0.7rem; border-left: 1px solid var(--oj-border); }
+#toc li { margin: 0; }
+
+#toc a {
+    display: block;
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    font-weight: 400;
     text-decoration: none;
-    color: black;
+    color: var(--oj-text);
+    overflow-wrap: anywhere;
+}
+#toc ul.sectlevel1 > li > a { font-weight: 600; color: var(--oj-navy); }
+#toc a:hover { background: #fff; }
+#toc .toc-root { font-family: inherit; font-size: inherit; }
+#toc a:has(> .toc-current), #toc .toc-current > a {
+    font-weight: 700;
+    color: var(--oj-navy);
+    background: var(--oj-cream);
+    box-shadow: inset 3px 0 0 var(--oj-gold);
 }
 
-li p {
-    margin: .25em 0;
+/* ---- content ---- */
+#content, #footer {
+    margin-left: var(--oj-sidebar);
+    padding: 0.5rem 2.5rem 2rem;
+    max-width: calc(58rem + 5rem);
+}
+#content > * { max-width: 100%; }
+#footer { padding-top: 0; }
+
+h1, h2, h3, h4, h5, h6 { font-weight: 650; line-height: 1.25; color: var(--oj-navy); }
+#content h1, #content h2 { margin: 2.5rem 0 1rem; padding-bottom: 0.4rem; font-size: 1.75rem; border-bottom: 2px solid var(--oj-border); }
+#content h3 { margin: 2rem 0 0.75rem; font-size: 1.4rem; }
+#content h4 { margin: 1.75rem 0 0.6rem; font-size: 1.2rem; }
+#content h5 { margin: 1.5rem 0 0.5rem; font-size: 1.05rem; }
+#content h6 { margin: 1.25rem 0 0.5rem; font-size: 1rem; }
+#content > :first-child, #content > :first-child > :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0.75rem; }
+:is(h1, h2, h3, h4, h5, h6) a.link { color: inherit; text-decoration: none; }
+:is(h1, h2, h3, h4, h5, h6) a.link:hover { text-decoration: underline; text-decoration-color: var(--oj-gold); }
+
+p { margin: 0 0 1rem; }
+a { color: var(--oj-link); }
+#content a:not(.link) { text-decoration: underline; text-decoration-color: var(--oj-gold); text-underline-offset: 0.18em; }
+#content a:hover { color: var(--oj-navy); }
+a:focus-visible { outline: 2px solid var(--oj-gold); outline-offset: 2px; }
+
+#content ul, #content ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+#content li { margin: 0.25rem 0; }
+#content li > p { margin: 0 0 0.35rem; }
+dt { margin-top: 0.75rem; font-weight: 650; }
+dd { margin: 0.25rem 0 0.75rem 1.5rem; }
+hr { height: 1px; border: 0; background: var(--oj-border); }
+
+img { max-width: 100%; height: auto; }
+.imageblock { margin: 1.5rem 0; text-align: center; }
+.imageblock img { padding: 0.75rem; background: #fff; border: 1px solid var(--oj-border); border-radius: 0.5rem; }
+
+.title, caption.title {
+    margin-bottom: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--oj-muted);
 }
 
-li.gap {
-    margin-top: 0.5em;
-}
-
-a,
-img,
-img.drawing {
-    border: 0;
-}
-
-dt {
-    font-weight: bold;
-}
-
+/* ---- code ---- */
+code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+code { padding: 0.1em 0.35em; font-size: 0.875em; background: var(--oj-bg-soft); border-radius: 0.25rem; overflow-wrap: anywhere; }
 pre {
-    padding: 0.5em;
-    font-family: courier, monospace;
-    border: 1pt solid #c0c0c0;
-    margin-left: 1em;
-    background: #F0ECE6;
+    margin: 0 0 1.25rem;
+    padding: 0.9rem 1.1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
     white-space: pre;
-    /* begin css 3 or browser specific rules - do not remove!
-        see: http://forums.techguy.org/archive/index.php/t-249849.html */
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    white-space: -moz-pre-wrap;
-    white-space: -pre-wrap;
-    white-space: -o-pre-wrap;
-    /* end css 3 or browser specific rules */
+    background: var(--oj-bg-soft);
+    border: 1px solid var(--oj-border);
+    border-radius: 0.5rem;
+}
+pre code { padding: 0; font-size: inherit; background: none; border-radius: 0; overflow-wrap: normal; }
+/* darker than the comment colour of rouge-github.css, which is hard to read on this background */
+#content pre.rouge :is(.c, .c1, .cm, .cp, .cs, .cd) { color: #5E6880; }
+
+/* ---- blocks ---- */
+.exampleblock { margin: 1.25rem 0; }
+.exampleblock > .content > :last-child > .content > pre:last-child { margin-bottom: 0; }
+.quoteblock { margin: 1.25rem 0; padding: 0.25rem 1.25rem; border-left: 4px solid var(--oj-border); color: var(--oj-muted); }
+
+table { width: 100%; margin: 0 0 1.5rem; font-size: 0.925rem; border-collapse: collapse; }
+th, td { padding: 0.55rem 0.75rem; text-align: left; vertical-align: top; border: 1px solid var(--oj-border); overflow-wrap: anywhere; }
+th { font-weight: 650; background: var(--oj-bg-soft); }
+td p { margin: 0 0 0.5rem; }
+td p:last-child { margin-bottom: 0; }
+td > :last-child, td .content > :last-child { margin-bottom: 0; }
+
+.admonitionblock { margin: 1.25rem 0; background: #fff; border: 1px solid var(--oj-border); border-left: 4px solid var(--oj-link); border-radius: 0.5rem; }
+.admonitionblock.warning, .admonitionblock.caution { border-left-color: #B42318; }
+.admonitionblock.important { border-left-color: var(--oj-gold); }
+.admonitionblock > table { margin: 0; font-size: 1rem; }
+.admonitionblock > table > tbody > tr > td { padding: 0.8rem 1rem; border: 0; }
+.admonitionblock td.icon { width: 3.5rem; padding-right: 0 !important; }
+.admonitionblock td.icon img { display: block; width: 1.75rem; }
+
+/* ---- previous / next links of the multi page manual ---- */
+#content .nav-footer { margin-top: 2.5rem; padding-top: 1rem; font-size: 0.925rem; border-top: 1px solid var(--oj-border); }
+
+/* ---- small screens: contents above the text ---- */
+@media (max-width: 60rem) {
+    html { scroll-padding-top: 1rem; }
+    #header > h1 { position: static; height: auto; padding: 0.75rem 1rem; line-height: 1.35; white-space: normal; }
+    #header .details { margin-left: 0; padding: 0.75rem 1rem; }
+    #toc { position: static; width: auto; max-height: 45vh; border-right: 0; border-block: 1px solid var(--oj-border); }
+    #content, #footer { margin-left: 0; padding: 0.5rem 1rem 1.5rem; }
+    table.tableblock { display: block; overflow-x: auto; }
 }
 
-table {
-    margin: 0.5em 0;
-    border-collapse: collapse;
-}
-
-td {
-    padding: 0.25em;
-    border: 1px solid #ADB9CC;
-}
-
-td p {
-    margin: 0;
-    padding: 0;
-}
-
-/* standard rule ---- */
-hr {
-    height: 1px;
-    background-color: #c0c0c0;
-    border: none;
-}
-
-/* custom rules ----- to ---------- */
-.hr1 {
-    height: 2px;
-}
-
-.hr2 {
-    height: 3px;
-}
-
-.hr3 {
-    height: 4px;
-}
-
-.hr4 {
-    height: 5px;
-}
-
-.hr5 {
-    height: 6px;
-}
-
-.hr6 {
-    height: 7px;
-}
-
-/* Replacement for html 3 u tag */
-.u {
-    text-decoration: underline;
-}
-
-.footnotes ul {
-    padding: 0 2em;
-    margin: 0 0 1em;
-}
-
-.footnotes li {
-    list-style: none;
-}
-
-.info {
-    font-size: 0.85em;
-    color: gray;
-}
-
-#pageinfo {
-    margin-top: 2em;
-}
-
-/* eye catchers */
-.warning {
-    color: red;
-}
-
-.error {
-    color: red;
-}
-
-strong.highlight {
-    background-color: #CCE0FF;
-    padding: 1pt;
-}
-
-#credits img {
-    vertical-align: middle;
-}
-
-/* Recent changes */
-
-.recentchanges p {
-    margin: 0.25em;
-}
-
-.recentchanges td {
-    vertical-align: top;
-    border: none;
-    border-bottom: 1pt solid #F0ECE6;
-    background: #F7F6F2;
-}
-
-.rcdaybreak td {
-    background: #B8C5D9;
-    border: none;
-}
-
-.rcdaybreak td a {
-    font-size: 0.88em;
-}
-
-.rcicon1,
-.rcicon2 {
-    text-align: center;
-}
-
-.rcpagelink {
-    width: 33%;
-}
-
-.rctime {
-    font-size: 0.88em;
-    white-space: nowrap;
-}
-
-.rceditor {
-    white-space: nowrap;
-    font-size: 0.88em;
-}
-
-.rccomment {
-    width: 66%;
-    color: gray;
-    font-size: 0.88em;
-}
-
-.rcrss {
-    float: right;
-}
-
-.recentchanges[dir="rtl"] .rcrss {
-    float: left;
-}
-
-/* User Preferences */
-
-.userpref table,
-.userpref td {
-    border: none;
-}
-
-
-/* CSS for new code_area markup used by Colorizer and ParserBase */
-
-div.codearea {
-    /* the div makes the border */
-    margin: 0.5em 0;
-    padding: 0;
-    border: 1pt solid #AEBDCC;
-    background-color: #F3F5F7;
-    color: black;
-}
-
-div.codearea pre {
-    /* the pre has no border and is inside the div */
-    margin: 0;
-    padding: 10pt;
-    border: none;
-}
-
-a.codenumbers {
-    /* format of the line numbering link */
-    margin: 0 10pt;
-    font-size: 0.85em;
-    color: gray;
-}
-
-/* format of certain syntax spans */
-div.codearea pre span.LineNumber {
-    color: gray;
-}
-
-div.codearea pre span.ID {
-    color: #000000;
-}
-
-div.codearea pre span.Operator {
-    color: #0000C0;
-}
-
-div.codearea pre span.Char {
-    color: #004080;
-}
-
-div.codearea pre span.Comment {
-    color: #008000;
-}
-
-div.codearea pre span.Number {
-    color: #0080C0;
-}
-
-div.codearea pre span.String {
-    color: #004080;
-}
-
-div.codearea pre span.SPChar {
-    color: #0000C0;
-}
-
-div.codearea pre span.ResWord {
-    color: #A00000;
-}
-
-div.codearea pre span.ConsWord {
-    color: #008080;
-    font-weight: bold;
-}
-
-div.codearea pre span.Error {
-    color: #FF8080;
-    border: solid 1.5pt #FF0000;
-}
-
-div.codearea pre span.ResWord2 {
-    color: #0080ff;
-    font-weight: bold;
-}
-
-div.codearea pre span.Special {
-    color: #0000ff;
-}
-
-div.codearea pre span.Preprc {
-    color: #803999;
+@media print {
+    #toc { display: none; }
+    #header > h1 { position: static; color: #000; background: none; white-space: normal; }
+    #header .details, #content, #footer { margin-left: 0; max-width: none; padding: 0; }
+    pre { white-space: pre-wrap; }
 }
