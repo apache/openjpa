@@ -146,7 +146,8 @@ class TestPostgresDictionary {
         PostgresDictionary dict = newConfiguredDictionary("batchLimit=0");
         dict.connectedConfiguration(connection(18, 0));
         assertEquals(DBDictionary.NO_BATCH, dict.getBatchLimit());
-        assertEquals(DBDictionary.UNLIMITED, newConfiguredDictionary("batchLimit=-1").getBatchLimit());
+        assertEquals(
+                DBDictionary.UNLIMITED, newConfiguredDictionary("batchLimit=-1").getBatchLimit());
     }
 
     /**
