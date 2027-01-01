@@ -134,6 +134,22 @@ class TestPostgresDictionary {
         assertFalse(auto.storeCharsAsNumbers, "PostgreSQL 16 must default to native CHAR storage");
     }
 
+    @Test
+    void statementsAreBatchedByDefault() throws Exception {
+        PostgresDictionary dict = newConfiguredDictionary(null);
+        dict.connectedConfiguration(connection(18, 0));
+        assertEquals(100, dict.getBatchLimit());
+    }
+
+    @Test
+    void configuredBatchLimitReplacesTheDefault() throws Exception {
+        PostgresDictionary dict = newConfiguredDictionary("batchLimit=0");
+        dict.connectedConfiguration(connection(18, 0));
+        assertEquals(DBDictionary.NO_BATCH, dict.getBatchLimit());
+        assertEquals(
+                DBDictionary.UNLIMITED, newConfiguredDictionary("batchLimit=-1").getBatchLimit());
+    }
+
     /**
      * A column declared with <code>columnDefinition = "jsonb"</code> or
      * <code>"json"</code> must not get the column length appended, PostgreSQL

@@ -29,7 +29,6 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.Query;
 
 import org.apache.openjpa.jdbc.sql.DBDictionary;
-import org.apache.openjpa.jdbc.sql.OracleDictionary;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -189,9 +188,9 @@ class TestBiDirectionalJoinTable extends SQLListenerTestCase {
         em.getTransaction().commit();
         DBDictionary dict = getDbDictionary(emf);
         int size = sql.size();
-        if (dict instanceof OracleDictionary) {
-            // Oracle uses prepared statements with multiple inserts or deletes, so the number
-            // of SQL statements is either 3 or 4, depending on the order of execution
+        if (dict.getBatchLimit() != DBDictionary.NO_BATCH) {
+            // a batch is executed as one statement, so the number of SQL statements
+            // is either 3 or 4, depending on the order of execution
             assertTrue(size == 3 || size == 4, "Should be 3 or 4");
         } else {
             int expected = 1 + 2 * ADDRESS_COUNT;

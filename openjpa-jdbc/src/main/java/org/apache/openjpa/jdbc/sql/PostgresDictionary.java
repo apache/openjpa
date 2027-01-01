@@ -372,6 +372,10 @@ public class PostgresDictionary extends DBDictionary {
         backslashEscapesInStringLiterals = true;
         supportsUuidType = true;
         uuidTypeName = "UUID";
+
+        // the driver returns the update count of each row for a batch of
+        // UPDATE or DELETE statements, also with reWriteBatchedInserts=true
+        batchLimit = 100;
     }
 
     /**

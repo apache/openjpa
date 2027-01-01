@@ -194,8 +194,15 @@ public class DBDictionary
     protected static final int NAME_TABLE = DBIdentifierUtil.TABLE;
     protected static final int NAME_SEQUENCE = DBIdentifierUtil.SEQUENCE;
 
-    protected static final int UNLIMITED = -1;
-    protected static final int NO_BATCH = 0;
+    /**
+     * The {@link #batchLimit} for batches of any size.
+     */
+    public static final int UNLIMITED = -1;
+
+    /**
+     * The {@link #batchLimit} that switches statement batching off.
+     */
+    public static final int NO_BATCH = 0;
 
     private static final String ZERO_DATE_STR = "'" + new java.sql.Date(0) + "'";
     private static final String ZERO_TIME_STR = "'" + new Time(0) + "'";
@@ -7300,15 +7307,17 @@ public class DBDictionary
     /**
      * Validate the batch process. In some cases, we can't batch the statements
      * due to some restrictions. For example, if the GeneratedType=IDENTITY,
-     * we have to disable the batch process because we need to get the ID value
-     * right away for the in-memory entity to use.
+     * we have to disable the batch process because we need to get the generated
+     * value right away for the in-memory entity to use. This also applies to
+     * generated columns that are not the id or are part of an embedded id.
      */
     public boolean validateBatchProcess(RowImpl row, Column[] autoAssign, OpenJPAStateManager sm, ClassMapping cmd) {
         boolean disableBatch = false;
-        if (getBatchLimit() == 0) {
+        if (getBatchLimit() == NO_BATCH) {
             return false;
         }
         if (autoAssign != null && sm != null) {
+            disableBatch = autoAssign.length > 0;
             FieldMetaData[] fmd = cmd.getPrimaryKeyFields();
             int i = 0;
             while (!disableBatch && i < fmd.length) {

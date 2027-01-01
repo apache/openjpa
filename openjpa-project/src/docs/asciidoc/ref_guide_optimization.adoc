@@ -186,6 +186,16 @@ this bottleneck. In some cases, implementing your own sequence factory can
 further optimize sequence number retrieval.
 
 |**
+                            Use statement batching **
+
+_performance, scalability_
+|
+For transactions that insert, update or delete many rows, sending the
+statements in batches saves round trips to the database. Batching is enabled by
+default only for some databases. See <<ref_guide_dbsetup_stmtbatch>> for the
+defaults and for how to set the batch limit.
+
+|**
                             Use optimistic transactions **
 
 _performance, scalability_

@@ -37,6 +37,20 @@ Several schedules of the `EvictionSchedule` property now run at the documented t
 
 An interval that is not a number or is less than 1 is now reported as an invalid schedule.
 
+[[jpa_4.4_PostgresBatchLimit]]
+==== Statement batching on PostgreSQL
+[class]``PostgresDictionary`` now has a default `batchLimit` of 100, so inserts, updates and deletes are sent to the database in batches (OPENJPA-3192).
+Before, each row was sent on its own.
+Optimistic lock failures are still reported for each row.
+If a batch fails for another reason, such as a duplicate key, the failed object of the exception is no longer reliable, because the driver does not tell which row of the batch failed: it can be another row of the batch or the JDBC statement.
+A duplicate key among several inserts is now thrown as `EntityExistsException`. Before, it could be a `PersistenceException` with the `EntityExistsException` nested.
+The exception message of the driver contains the failed statement with its parameter values, unless the driver option `logServerErrorDetail` is set to `false`.
+Dictionaries that extend [class]``PostgresDictionary`` inherit the new default.
+Set `batchLimit=0` in the `openjpa.jdbc.DBDictionary` property to switch batching off, see <<ref_guide_dbsetup_stmtbatch>>.
+
+Inserts into a table with a `GenerationType.IDENTITY` column are no longer batched on any database.
+Before, if batching was enabled, which is the default for DB2 and Oracle, the generated value was not set in the entity when the field was not the id or was part of an embedded id.
+
 [[jpa_4.3]]
 == OpenJPA 4.3.0
 
