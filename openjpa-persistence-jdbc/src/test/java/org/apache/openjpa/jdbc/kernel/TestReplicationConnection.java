@@ -20,6 +20,8 @@ package org.apache.openjpa.jdbc.kernel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -30,7 +32,9 @@ import java.util.Map;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.PersistenceException;
 
+import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.persistence.OpenJPAEntityManager;
 import org.apache.openjpa.persistence.OpenJPAPersistence;
 import org.apache.openjpa.persistence.test.SingleEMFTestCase;
@@ -59,7 +63,9 @@ class TestReplicationConnection extends SingleEMFTestCase {
                 DROP_TABLES,
                 ReplicatedEntity.class,
                 "openjpa.jdbc.DBDictionary",
-                ReplicationDerbyDictionary.class.getName());
+                ReplicationDerbyDictionary.class.getName(),
+                "openjpa.jdbc.ConnectionDecorators",
+                ReadOnlyStateDecorator.class.getName());
     }
 
     private static boolean isDerby() {
@@ -136,6 +142,75 @@ class TestReplicationConnection extends SingleEMFTestCase {
                 }
             }
         }
+    }
+
+    /**
+     * A connection that is set read-only after the datastore transaction
+     * began is made writable by the flush.
+     */
+    @Test
+    void flushMakesConnectionWritable() throws Exception {
+        if (emf == null) {
+            return;
+        }
+        try (OpenJPAEntityManager em = OpenJPAPersistence.cast(emf.createEntityManager())) {
+            em.getTransaction().begin();
+            ReplicatedEntity e = new ReplicatedEntity("a");
+            em.persist(e);
+            em.beginStore();
+            setReadOnly(em, true);
+            em.flush();
+            try (Connection conn = (Connection) em.getConnection()) {
+                assertFalse(conn.isReadOnly());
+            }
+            em.getTransaction().commit();
+
+            em.clear();
+            assertEquals("a", em.find(ReplicatedEntity.class, e.getId()).getName());
+        }
+    }
+
+    /**
+     * The error of a connection that cannot be made writable is reported,
+     * instead of sending the writes to a replica.
+     */
+    @Test
+    void flushFailsIfConnectionStaysReadOnly() throws Exception {
+        if (emf == null) {
+            return;
+        }
+        ReadOnlyStateDecorator decorator = (ReadOnlyStateDecorator)
+                ((JDBCConfiguration) emf.getConfiguration()).getConnectionDecoratorInstances()[0];
+        SQLException failure = new SQLException("source is down");
+        try (OpenJPAEntityManager em = OpenJPAPersistence.cast(emf.createEntityManager())) {
+            em.getTransaction().begin();
+            em.persist(new ReplicatedEntity("a"));
+            em.beginStore();
+            setReadOnly(em, true);
+            decorator.failWritable(failure);
+            try {
+                PersistenceException e = assertThrows(PersistenceException.class, em::flush);
+                assertSame(failure, rootCause(e));
+                assertTrue(em.getTransaction().getRollbackOnly());
+            } finally {
+                decorator.failWritable(null);
+                setReadOnly(em, false);
+                em.getTransaction().rollback();
+            }
+        }
+    }
+
+    private static void setReadOnly(OpenJPAEntityManager em, boolean readOnly) throws SQLException {
+        try (Connection conn = (Connection) em.getConnection()) {
+            conn.setReadOnly(readOnly);
+        }
+    }
+
+    private static Throwable rootCause(Throwable t) {
+        while (t.getCause() != null) {
+            t = t.getCause();
+        }
+        return t;
     }
 
     /**

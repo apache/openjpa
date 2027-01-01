@@ -773,10 +773,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
     @Override
     public Collection flush(Collection<OpenJPAStateManager> sms) {
         try {
-            if (_conn != null && _conn.getInnermostDelegate().isReadOnly()) {
-                _conn.setReadOnly(false);
-            }
-        } catch (SQLException e) {
+            makeWritable();
+        } catch (SQLException se) {
+            throw SQLExceptions.getStore(se, _dict);
         }
         return _conf.getUpdateManagerInstance().flush(sms, this);
     }
@@ -1053,7 +1052,9 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     /**
      * Make a replication connection writable when a transaction begins, so
-     * that its writes, locks and reads go to the source.
+     * that its writes, locks and reads go to the source, and again before a
+     * flush, in case it was set read-only since. Other connections are not
+     * asked, as <code>isReadOnly()</code> is a round trip with some drivers.
      */
     private void makeWritable() throws SQLException {
         if (_replicated && _conn != null && _conn.isReadOnly()) {
