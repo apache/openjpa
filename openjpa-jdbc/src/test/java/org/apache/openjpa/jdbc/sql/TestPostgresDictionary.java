@@ -145,8 +145,8 @@ class TestPostgresDictionary {
     void configuredBatchLimitReplacesTheDefault() throws Exception {
         PostgresDictionary dict = newConfiguredDictionary("batchLimit=0");
         dict.connectedConfiguration(connection(18, 0));
-        assertEquals(0, dict.getBatchLimit());
-        assertEquals(-1, newConfiguredDictionary("batchLimit=-1").getBatchLimit());
+        assertEquals(DBDictionary.NO_BATCH, dict.getBatchLimit());
+        assertEquals(DBDictionary.UNLIMITED, newConfiguredDictionary("batchLimit=-1").getBatchLimit());
     }
 
     /**
