@@ -30,6 +30,7 @@ import java.sql.Statement;
  * <li>QueryTimeout</li>
  * <li>TransactionIsolation({@link Connection} constants)</li>
  * <li>AutoCommit</li>
+ * <li>RestoreAutoCommit</li>
  * </ul>
  *
  * @author Abe White
@@ -39,6 +40,7 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
     private int _isolation = -1;
     private int _queryTimeout = -1;
     private Boolean _autoCommit = null;
+    private boolean _restoreAutoCommit = false;
 
     /**
      * The number of seconds to wait for a query to execute before
@@ -86,9 +88,30 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
         _autoCommit = autoCommit;
     }
 
+    /**
+     * Whether a connection returns to its own auto commit mode, the one it had
+     * when it was decorated, after a commit or rollback. Only used if
+     * {@link #getAutoCommit()} is null. Defaults to false.
+     */
+    public boolean getRestoreAutoCommit() {
+        return _restoreAutoCommit;
+    }
+
+    /**
+     * Whether a connection returns to its own auto commit mode, the one it had
+     * when it was decorated, after a commit or rollback. Only used if
+     * {@link #getAutoCommit()} is null. Defaults to false.
+     */
+    public void setRestoreAutoCommit(boolean restoreAutoCommit) {
+        _restoreAutoCommit = restoreAutoCommit;
+    }
+
     @Override
     public Connection decorate(Connection conn) throws SQLException {
-        if (_isolation == Connection.TRANSACTION_NONE || _queryTimeout != -1 || _autoCommit != null) {
+        if (_isolation == Connection.TRANSACTION_NONE
+                || _queryTimeout != -1
+                || _autoCommit != null
+                || _restoreAutoCommit) {
             conn = new ConfiguringConnection(conn);
         }
         if (_isolation != -1 && _isolation != Connection.TRANSACTION_NONE) {
@@ -104,6 +127,9 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
 
         private boolean _curAutoCommit = false;
 
+        // the mode outside of a transaction, null to leave it alone
+        private Boolean _baseAutoCommit = _autoCommit;
+
         public ConfiguringConnection(Connection conn) throws SQLException {
             super(conn);
             if (_autoCommit != null) {
@@ -111,6 +137,9 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
                 if (_curAutoCommit != _autoCommit) {
                     setAutoCommit(_autoCommit);
                 }
+            } else if (_restoreAutoCommit) {
+                _curAutoCommit = ConfiguringConnection.this.getAutoCommit();
+                _baseAutoCommit = _curAutoCommit;
             }
         }
 
@@ -127,8 +156,8 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
             if (_isolation != TRANSACTION_NONE) {
                 super.commit();
             }
-            if (_autoCommit != null && _autoCommit != _curAutoCommit) {
-                setAutoCommit(_autoCommit);
+            if (_baseAutoCommit != null && _baseAutoCommit != _curAutoCommit) {
+                setAutoCommit(_baseAutoCommit);
             }
         }
 
@@ -137,8 +166,8 @@ public class ConfiguringConnectionDecorator implements ConnectionDecorator {
             if (_isolation != TRANSACTION_NONE) {
                 super.rollback();
             }
-            if (_autoCommit != null && _autoCommit != _curAutoCommit) {
-                setAutoCommit(_autoCommit);
+            if (_baseAutoCommit != null && _baseAutoCommit != _curAutoCommit) {
+                setAutoCommit(_baseAutoCommit);
             }
         }
 

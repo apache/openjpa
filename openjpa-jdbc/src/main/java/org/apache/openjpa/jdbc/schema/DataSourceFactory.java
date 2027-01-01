@@ -208,15 +208,18 @@ public class DataSourceFactory {
 
             Log log = conf.getLog(JDBCConfiguration.LOG_JDBC);
             if (factory2 || !conf.isConnectionFactoryModeManaged()) {
-                if (!dict.supportsMultipleNontransactionalResultSets) {
-                    ccd.setAutoCommit(Boolean.FALSE);
+                if (dict.keepsAutoCommitForReads()) {
+                    ccd.setRestoreAutoCommit(true);
+                    if (log.isTraceEnabled()) {
+                        log.trace(_loc.get("keep-auto-commit"));
+                    }
                 } else {
-                    ccd.setAutoCommit(Boolean.TRUE);
-                }
-                // add trace info for autoCommit setting
-                if (log.isTraceEnabled()) {
-                    log.trace(_loc.get(
-                            "set-auto-commit", new Object[] {dict.supportsMultipleNontransactionalResultSets}));
+                    ccd.setAutoCommit(dict.supportsMultipleNontransactionalResultSets);
+                    // add trace info for autoCommit setting
+                    if (log.isTraceEnabled()) {
+                        log.trace(_loc.get(
+                                "set-auto-commit", new Object[] {dict.supportsMultipleNontransactionalResultSets}));
+                    }
                 }
             }
             Options opts = Configurations.parseProperties(
