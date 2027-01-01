@@ -26,6 +26,7 @@ import java.util.List;
 import jakarta.persistence.EntityManager;
 
 import org.apache.openjpa.jdbc.sql.DBDictionary;
+import org.apache.openjpa.jdbc.sql.PostgresDictionary;
 import org.apache.openjpa.persistence.test.SQLListenerTestCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,8 +41,9 @@ class TestFetchJoinDelimitedColumns extends SQLListenerTestCase {
 
     @Override
     protected boolean isSupported(DBDictionary dict) {
-        // null until the first connection
-        return !Boolean.FALSE.equals(dict.supportsDelimitedIdentifiers);
+        // PostgresDictionary does not keep the delimiters of a reserved word,
+        // the flag is null until the first connection
+        return !(dict instanceof PostgresDictionary) && !Boolean.FALSE.equals(dict.supportsDelimitedIdentifiers);
     }
 
     @BeforeEach
