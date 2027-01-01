@@ -24,8 +24,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.openjpa.jdbc.kernel.JDBCStore;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
@@ -50,10 +49,13 @@ public class ValueMapDiscriminatorStrategy extends InValueDiscriminatorStrategy 
 
     private static final Localizer _loc = Localizer.forPackage(ValueMapDiscriminatorStrategy.class);
 
-    private Map<String, Class<?>> _vals;
-    private final ReentrantReadWriteLock rwl = new ReentrantReadWriteLock(true);
-    private final Lock _readLock = rwl.readLock();
-    private final Lock _writeLock = rwl.writeLock();
+    /**
+     * Classes by stringified discriminator value, with null as a valid key. A published map is never changed, so that
+     * it can be read without a lock; the field is only written while holding the lock.
+     */
+    private volatile Map<String, Class<?>> _vals;
+
+    private final ReentrantLock _lock = new ReentrantLock();
 
     @Override
     public String getAlias() {
@@ -91,50 +93,36 @@ public class ValueMapDiscriminatorStrategy extends InValueDiscriminatorStrategy 
 
     @Override
     protected Class getClass(Object val, JDBCStore store) throws ClassNotFoundException {
-
-        if (_vals == null) {
-            _writeLock.lock();
-            try {
-                if (_vals == null) {
-                    _vals = constructCache(disc);
-                }
-            } finally {
-                _writeLock.unlock();
-            }
-        }
-
         String className = (val == null) ? null : val.toString();
-        _readLock.lock();
-        try {
-            Class<?> clz = _vals.get(className);
-            if (clz != null) {
-                return clz;
-            }
-        } finally {
-            _readLock.unlock();
+        Map<String, Class<?>> vals = _vals;
+        Class<?> clz = (vals == null) ? null : vals.get(className);
+        if (clz != null) {
+            return clz;
         }
 
-        _writeLock.lock();
+        _lock.lock();
         try {
-            Class<?> clz = _vals.get(className);
+            // another thread may have built the map in the meantime
+            vals = _vals;
+            clz = (vals == null) ? null : vals.get(className);
             if (clz != null) {
                 return clz;
             }
 
-            // Rebuild the cache to check for updates
-            _vals = constructCache(disc);
+            // subclasses can be registered after the map was built
+            vals = constructCache(disc);
+            _vals = vals;
 
-            // Try get again
-            clz = _vals.get(className);
+            clz = vals.get(className);
             if (clz != null) {
                 return clz;
             }
             throw new ClassNotFoundException(_loc.get("unknown-discrim-value", new Object[] {
-                        className, disc.getClassMapping().getDescribedType().getName(), new TreeSet<>(_vals.keySet())
+                        className, disc.getClassMapping().getDescribedType().getName(), new TreeSet<>(vals.keySet())
                     })
                     .getMessage());
         } finally {
-            _writeLock.unlock();
+            _lock.unlock();
         }
     }
 
