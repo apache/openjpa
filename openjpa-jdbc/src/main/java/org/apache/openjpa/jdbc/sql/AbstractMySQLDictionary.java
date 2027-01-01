@@ -83,6 +83,18 @@ public abstract class AbstractMySQLDictionary extends DBDictionary {
      */
     public boolean optimizeMultiTableDeletes = false;
 
+    /**
+     * Whether reads outside of a datastore transaction keep the autocommit
+     * mode of the connections of the data source, instead of switching it off
+     * for each connection obtained. This saves round trips if the connections
+     * are in autocommit mode. Defaults to false, because each statement then
+     * reads its own snapshot, and a statement the application runs on the
+     * connection outside of a transaction, or in an optimistic transaction
+     * before its first flush, is committed immediately. The application cannot
+     * commit or roll back such a connection itself.
+     */
+    public boolean keepAutoCommitForReads = false;
+
     public static final String tinyBlobTypeName = "TINYBLOB";
     public static final String mediumBlobTypeName = "MEDIUMBLOB";
     public static final String longBlobTypeName = "LONGBLOB";
@@ -371,6 +383,11 @@ public abstract class AbstractMySQLDictionary extends DBDictionary {
         int maj = Integer.parseInt(arr[0]);
         int min = Integer.parseInt(arr[1]);
         return new int[] {maj, min};
+    }
+
+    @Override
+    public boolean keepsAutoCommitForReads() {
+        return keepAutoCommitForReads;
     }
 
     /**

@@ -6965,6 +6965,18 @@ public class DBDictionary
     }
 
     /**
+     * Whether the connections of the data source keep their own autocommit mode
+     * outside of a datastore transaction. Otherwise
+     * {@link #supportsMultipleNontransactionalResultSets} decides the mode.
+     * This implementation returns <code>false</code>.
+     *
+     * @since 4.4.0
+     */
+    public boolean keepsAutoCommitForReads() {
+        return false;
+    }
+
+    /**
      * Whether the given connection is a replication connection, whose driver
      * sends the statements of a read-only connection to a replica. The store
      * keeps such a connection read-only outside of a transaction, so that the

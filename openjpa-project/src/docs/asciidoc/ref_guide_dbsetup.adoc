@@ -733,6 +733,23 @@ result in a `DATETIME(6)` column.
 The number of fraction digits to be generated can also be tweaked via the `@Column(scale=n)` annotation, where n is the number of digits.
 This setting has primarily an impact on the generated SQL.
 * [[MySQLDictionary.DriverDeserializesBlobs]]``DriverDeserializesBlobs``: Many older MySQL drivers automatically deserialize BLOBs on calls to [method]``ResultSet.getObject``. The [class]``MySQLDictionary`` overrides the standard [method]``DBDictionary.getBlobObject`` method to take this into account. Defaults to `true` if driver version is less than 5.0, ``false`` otherwise. If your driver deserializes automatically, you may want to set this property to ``true``.
+* (((MySQL , KeepAutoCommitForReads)))[[MySQLDictionary.KeepAutoCommitForReads]]``KeepAutoCommitForReads``: When true, reads outside of a datastore transaction, which includes the reads of an optimistic transaction before its first flush, keep the autocommit mode of the connections of the data source.
+By default, OpenJPA switches autocommit off for each connection it obtains, so that a single `SELECT` takes four round trips with a connection pool that hands out connections in autocommit mode and rolls back on return.
+With this option it takes one.
+A datastore transaction still switches autocommit off and restores the mode when it ends.
+An `AutoCommit` setting in `openjpa.ConnectionFactoryProperties` has precedence.
+Defaults to ``false``.
+The `MariaDBDictionary` has the same option.
++
+With autocommit, each statement is a transaction of its own. Before setting this option, consider that:
+
+** The statements that load one result, such as a query and its parallel eager fetches, no longer read the same snapshot, nor do the reads of an optimistic transaction with a `ConnectionRetainMode` of `transaction` or ``always``.
+** A statement that the application runs on the connection of the `EntityManager`, outside of a transaction or in an optimistic transaction before its first flush, is committed immediately and cannot be rolled back.
+The same holds for the statements of a stored procedure that is called outside of a transaction.
+** Calling `commit()` or `rollback()` on such a connection has no effect in autocommit mode: MySQL Connector/J throws an [class]``SQLException``, MariaDB Connector/J ignores the call.
+
++
+A connection pool configured with autocommit off saves two of the four round trips without these effects.
 * (((MySQL , TableType)))[[MySQLDictionary.TableType]]``TableType``: The MySQL table type to use when creating tables.
 Defaults to ``"innodb"``.
 * [[MySQLDictionary.UseClobs]]``UseClobs``: Some older versions of MySQL do not handle CLOBs correctly. To disable CLOB functionality, set this to ``false``. Defaults to ``true``.
