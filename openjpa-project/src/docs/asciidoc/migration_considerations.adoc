@@ -37,6 +37,15 @@ Several schedules of the `EvictionSchedule` property now run at the documented t
 
 An interval that is not a number or is less than 1 is now reported as an invalid schedule.
 
+[[jpa_4.4_ReadOnlyConnection]]
+==== Read-only connections
+A flush no longer calls `isReadOnly()` on the connection, unless it is a replication connection of MySQL or MariaDB (OPENJPA-3194).
+Before, a flush made any read-only connection writable and ignored an error of the driver.
+Now a connection that the data source or the application set read-only stays read-only, and the database may reject the writes of the flush.
+Use a data source with writable connections for a persistence unit that writes.
+
+If a replication connection cannot be made writable, the flush now fails with the error of the driver.
+
 [[jpa_4.3]]
 == OpenJPA 4.3.0
 
