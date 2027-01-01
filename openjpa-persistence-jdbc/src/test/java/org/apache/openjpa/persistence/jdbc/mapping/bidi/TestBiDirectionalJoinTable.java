@@ -188,7 +188,7 @@ class TestBiDirectionalJoinTable extends SQLListenerTestCase {
         em.getTransaction().commit();
         DBDictionary dict = getDbDictionary(emf);
         int size = sql.size();
-        if (dict.getBatchLimit() != 0) {
+        if (dict.getBatchLimit() != DBDictionary.NO_BATCH) {
             // a batch is executed as one statement, so the number of SQL statements
             // is either 3 or 4, depending on the order of execution
             assertTrue(size == 3 || size == 4, "Should be 3 or 4");

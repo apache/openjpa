@@ -194,8 +194,15 @@ public class DBDictionary
     protected static final int NAME_TABLE = DBIdentifierUtil.TABLE;
     protected static final int NAME_SEQUENCE = DBIdentifierUtil.SEQUENCE;
 
-    protected static final int UNLIMITED = -1;
-    protected static final int NO_BATCH = 0;
+    /**
+     * The {@link #batchLimit} for batches of any size.
+     */
+    public static final int UNLIMITED = -1;
+
+    /**
+     * The {@link #batchLimit} that switches statement batching off.
+     */
+    public static final int NO_BATCH = 0;
 
     private static final String ZERO_DATE_STR = "'" + new java.sql.Date(0) + "'";
     private static final String ZERO_TIME_STR = "'" + new Time(0) + "'";
@@ -7306,7 +7313,7 @@ public class DBDictionary
      */
     public boolean validateBatchProcess(RowImpl row, Column[] autoAssign, OpenJPAStateManager sm, ClassMapping cmd) {
         boolean disableBatch = false;
-        if (getBatchLimit() == 0) {
+        if (getBatchLimit() == NO_BATCH) {
             return false;
         }
         if (autoAssign != null && sm != null) {
