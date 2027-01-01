@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +46,7 @@ public class DepthFirstAnalysis {
     private static final Localizer _loc = Localizer.forPackage(DepthFirstAnalysis.class);
 
     private final Graph _graph;
-    private final Map<Object, NodeInfo> _nodeInfo = new HashMap<>();
+    private final Map<Object, NodeInfo> _nodeInfo = new LinkedHashMap<>();
     private Comparator<Object> _comp;
 
     /**
@@ -132,6 +132,8 @@ public class DepthFirstAnalysis {
      * course, if the graph is cyclic (has back edges), then no such ordering
      * is possible, though this method will still return the correct order
      * as if edges creating the cycles did not exist.
+     * Nodes that are neither ordered by the edges nor by the node comparator
+     * are returned in the order in which they were added to the graph.
      */
     public List<Object> getSortedNodes() {
         Map.Entry<Object, NodeInfo>[] entries = _nodeInfo.entrySet().toArray(new Map.Entry[_nodeInfo.size()]);
