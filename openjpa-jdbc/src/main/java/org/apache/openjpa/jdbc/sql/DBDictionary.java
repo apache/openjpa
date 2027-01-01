@@ -7300,8 +7300,9 @@ public class DBDictionary
     /**
      * Validate the batch process. In some cases, we can't batch the statements
      * due to some restrictions. For example, if the GeneratedType=IDENTITY,
-     * we have to disable the batch process because we need to get the ID value
-     * right away for the in-memory entity to use.
+     * we have to disable the batch process because we need to get the generated
+     * value right away for the in-memory entity to use. This also applies to
+     * generated columns that are not the id or are part of an embedded id.
      */
     public boolean validateBatchProcess(RowImpl row, Column[] autoAssign, OpenJPAStateManager sm, ClassMapping cmd) {
         boolean disableBatch = false;
@@ -7309,6 +7310,7 @@ public class DBDictionary
             return false;
         }
         if (autoAssign != null && sm != null) {
+            disableBatch = autoAssign.length > 0;
             FieldMetaData[] fmd = cmd.getPrimaryKeyFields();
             int i = 0;
             while (!disableBatch && i < fmd.length) {
