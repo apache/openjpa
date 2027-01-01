@@ -2764,7 +2764,10 @@ public class SelectImpl implements Select, PathJoins {
     public static class SelectResult extends ResultSetResult implements PathJoins {
 
         private SelectImpl _sel = null;
-        private Map<CachedColumnAliasKey, Object> cachedColumnAlias_ = null;
+
+        // not synchronized: like the position below, only used by the thread
+        // that reads this result
+        private Map<ColumnAliasKey, String> _columnAliases = null;
 
         // position in selected columns list where we expect the next load
         private int _pos = 0;
@@ -2790,6 +2793,7 @@ public class SelectImpl implements Select, PathJoins {
          */
         public void setSelect(SelectImpl sel) {
             _sel = sel;
+            _columnAliases = null;
         }
 
         @Override
@@ -2854,13 +2858,7 @@ public class SelectImpl implements Select, PathJoins {
             // for cols with joins
             PathJoins pj = getJoins(joins);
             if (pj != null && pj.path() != null) {
-                Object columnAlias = getColumnAlias((Column) obj, pj);
-                if (joins == null) {
-                    if (cachedColumnAlias_ == null) {
-                        cachedColumnAlias_ = new HashMap<>();
-                    }
-                    cachedColumnAlias_.put(new CachedColumnAliasKey((Column) obj, pj), columnAlias);
-                }
+                String columnAlias = getCachedColumnAlias((Column) obj, pj);
                 return columnAlias != null && _sel._selects.contains(columnAlias);
             }
             return obj != null && _sel._selects.contains(obj);
@@ -2872,7 +2870,7 @@ public class SelectImpl implements Select, PathJoins {
             Object obj;
             for (Object o : objs) {
                 if (pj != null && pj.path() != null) {
-                    obj = getColumnAlias((Column) o, pj);
+                    obj = getCachedColumnAlias((Column) o, pj);
                 } else {
                     obj = o;
                 }
@@ -2915,14 +2913,7 @@ public class SelectImpl implements Select, PathJoins {
             if (pj != null && pj.path() != null) {
                 Column col = (Column) obj;
                 pk = (col.isPrimaryKey()) ? Boolean.TRUE : Boolean.FALSE;
-                if (joins == null && cachedColumnAlias_ != null) {
-                    obj = cachedColumnAlias_.get(new CachedColumnAliasKey((Column) obj, pj));
-                    if (obj == null) {
-                        obj = getColumnAlias(col, pj);
-                    }
-                } else {
-                    obj = getColumnAlias(col, pj);
-                }
+                obj = getCachedColumnAlias(col, pj);
                 if (obj == null) {
                     throw new SQLException(col.getTable() + ": " + pj.path() + " (" + _sel._aliases + ")");
                 }
@@ -2996,6 +2987,26 @@ public class SelectImpl implements Select, PathJoins {
                 return (PathJoins) _sel._preJoins.peek();
             }
             return null;
+        }
+
+        /**
+         * Return the alias of a column with a join path, which is built only
+         * once for all rows of this result.
+         */
+        private String getCachedColumnAlias(Column col, PathJoins pj) {
+            ColumnAliasKey key = new ColumnAliasKey(col, pj.getPathStr(), _sel.isPathInThisContext(pj));
+            String alias = (_columnAliases == null) ? null : _columnAliases.get(key);
+            if (alias == null) {
+                alias = getColumnAlias(col, pj);
+                // the select may still get an alias for a table without one
+                if (alias != null) {
+                    if (_columnAliases == null) {
+                        _columnAliases = new HashMap<>();
+                    }
+                    _columnAliases.put(key, alias);
+                }
+            }
+            return alias;
         }
 
         /**
@@ -3126,34 +3137,12 @@ public class SelectImpl implements Select, PathJoins {
         @Override
         public void moveJoinsToParent() {}
 
-        private record CachedColumnAliasKey(Column col, PathJoins pjs) {
-
-            @Override
-            public boolean equals(Object obj) {
-                if (this == obj) {
-                    return true;
-                }
-                if (obj == null) {
-                    return false;
-                }
-                if (getClass() != obj.getClass()) {
-                    return false;
-                }
-                CachedColumnAliasKey other = (CachedColumnAliasKey) obj;
-                if (col == null) {
-                    if (other.col != null) {
-                        return false;
-                    }
-                } else if (!col.equals(other.col)) {
-                    return false;
-                }
-                if (pjs == null) {
-                    return other.pjs == null;
-                } else {
-                    return pjs.equals(other.pjs);
-                }
-            }
-        }
+        /**
+         * All that the alias of a column depends on within one select. The
+         * joins themselves are no key: they are created again for each row,
+         * and their path can change.
+         */
+        private record ColumnAliasKey(Column col, String path, boolean pathInThisContext) {}
     }
 
     /**
