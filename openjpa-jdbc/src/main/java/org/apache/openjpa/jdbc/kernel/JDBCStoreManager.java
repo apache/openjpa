@@ -29,6 +29,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
@@ -40,7 +41,19 @@ import org.apache.openjpa.jdbc.conf.JDBCConfiguration;
 import org.apache.openjpa.jdbc.meta.ClassMapping;
 import org.apache.openjpa.jdbc.meta.Discriminator;
 import org.apache.openjpa.jdbc.meta.FieldMapping;
+import org.apache.openjpa.jdbc.meta.FieldStrategy;
 import org.apache.openjpa.jdbc.meta.ValueMapping;
+import org.apache.openjpa.jdbc.meta.strats.HandlerCollectionTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.HandlerHandlerMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.HandlerRelationMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.NoneVersionStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationCollectionInverseKeyFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationCollectionTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationHandlerMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationMapInverseKeyFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationMapTableFieldStrategy;
+import org.apache.openjpa.jdbc.meta.strats.RelationRelationMapTableFieldStrategy;
 import org.apache.openjpa.jdbc.meta.strats.SuperclassDiscriminatorStrategy;
 import org.apache.openjpa.jdbc.sql.DBDictionary;
 import org.apache.openjpa.jdbc.sql.JoinSyntaxes;
@@ -92,6 +105,22 @@ import org.apache.openjpa.util.UserException;
 public class JDBCStoreManager implements StoreManager, JDBCStore {
 
     private static final Localizer _loc = Localizer.forPackage(JDBCStoreManager.class);
+
+    /**
+     * The strategies whose {@link FieldStrategy#select} never returns a value greater than 0, so that a field never
+     * requires the primary select. Compared by exact class, because a subclass can override the method.
+     */
+    private static final Set<Class<? extends FieldStrategy>> SELF_LOADING_STRATEGIES = Set.of(
+            RelationFieldStrategy.class,
+            RelationCollectionInverseKeyFieldStrategy.class,
+            RelationCollectionTableFieldStrategy.class,
+            RelationMapInverseKeyFieldStrategy.class,
+            RelationMapTableFieldStrategy.class,
+            RelationRelationMapTableFieldStrategy.class,
+            RelationHandlerMapTableFieldStrategy.class,
+            HandlerCollectionTableFieldStrategy.class,
+            HandlerHandlerMapTableFieldStrategy.class,
+            HandlerRelationMapTableFieldStrategy.class);
 
     private StoreContext _ctx = null;
     private JDBCConfiguration _conf = null;
@@ -688,14 +717,10 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
                 removeLoadedFields(sm, fields);
             }
 
-            // ### select is kind of a big object, and in some cases we don't
-            // ### use it... would it be worth it to have a small shell select
-            // ### object that only creates a real select when actually used?
-            // ### Delayed proxy specific optimization: If the only fields that
-            // ### need to be loaded are delayed proxies, building the select is
-            // ### not necessary.
-
-            if (!isDelayedLoadOnly(sm, fields, mapping)) {
+            // building the select is expensive, skip it if it would not be
+            // executed: the fields load themselves below, or they are
+            // delayed proxies
+            if (!isSelfLoadingOnly(sm, fields, mapping) && !isDelayedLoadOnly(sm, fields, mapping)) {
                 Select sel = _sql.newSelect();
                 if (select(
                         sel, mapping, Select.SUBS_EXACT, sm, fields, jfetch, EagerFetchModes.EAGER_JOIN, true, false)) {
@@ -733,6 +758,40 @@ public class JDBCStoreManager implements StoreManager, JDBCStore {
         } catch (SQLException se) {
             throw SQLExceptions.getStore(se, _dict, lockLevel);
         }
+    }
+
+    /**
+     * Whether {@link #select} is known to return false for the given fields, because neither the instance nor one of
+     * the fields requires data of the primary select.
+     */
+    private static boolean isSelfLoadingOnly(OpenJPAStateManager sm, BitSet fields, ClassMapping mapping) {
+        // the discriminator may have to be selected
+        if (sm.getPCState() == PCState.TRANSIENT) {
+            return false;
+        }
+        ClassMapping base = mapping;
+        while (base.getJoinablePCSuperclassMapping() != null) {
+            base = base.getJoinablePCSuperclassMapping();
+        }
+        // select reports virtual mappings
+        if (!base.isMapped()) {
+            return false;
+        }
+        if (sm.getVersion() == null && base.getVersion().getStrategy() != NoneVersionStrategy.getInstance()) {
+            return false;
+        }
+        for (int i = fields.nextSetBit(0); i >= 0; i = fields.nextSetBit(i + 1)) {
+            FieldMapping fm = mapping.getFieldMapping(i);
+            // a custom field mapping can override select, too
+            if (fm.getClass() != FieldMapping.class) {
+                return false;
+            }
+            FieldStrategy strategy = fm.getStrategy();
+            if (strategy == null || !SELF_LOADING_STRATEGIES.contains(strategy.getClass())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private boolean isDelayedLoadOnly(OpenJPAStateManager sm, BitSet fields, ClassMapping mapping) {
