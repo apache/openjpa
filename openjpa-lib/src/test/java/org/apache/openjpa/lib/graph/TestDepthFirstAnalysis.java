@@ -21,6 +21,7 @@ package org.apache.openjpa.lib.graph;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -94,6 +95,51 @@ public class TestDepthFirstAnalysis extends AbstractTestCase {
             assertTrue(time <= _dfa.getFinishedTime(node));
             time = _dfa.getFinishedTime(node);
         }
+    }
+
+    /**
+     * The nodes are added in an order that differs from the one of their hash codes.
+     */
+    @Test
+    void independentNodesKeepInsertionOrder() {
+        assertEquals(List.of(4, 2, 9, 1, 7, 3), new DepthFirstAnalysis(newTwoLevelGraph()).getSortedNodes());
+    }
+
+    @Test
+    void nodeComparatorOnlyOrdersIndependentNodes() {
+        DepthFirstAnalysis dfa = new DepthFirstAnalysis(newTwoLevelGraph());
+        // odd nodes first; equal nodes keep the insertion order
+        dfa.setNodeComparator(Comparator.comparingInt(node -> (Integer) node % 2 == 0 ? 1 : 0));
+        assertEquals(List.of(9, 4, 2, 1, 7, 3), dfa.getSortedNodes());
+    }
+
+    @Test
+    void insertionOrderAfterRemovedEdge() {
+        Graph graph = new Graph();
+        for (int node : new int[] {5, 3, 8, 1}) {
+            graph.addNode(node);
+        }
+        Edge edge = new Edge(5, 3, true);
+        graph.addEdge(edge);
+        assertEquals(List.of(3, 8, 1, 5), new DepthFirstAnalysis(graph).getSortedNodes());
+
+        graph.removeEdge(edge);
+        graph.clearTraversal();
+        assertEquals(List.of(5, 3, 8, 1), new DepthFirstAnalysis(graph).getSortedNodes());
+    }
+
+    /**
+     * 1, 7 and 3 depend on 4, 2 and 9.
+     */
+    private Graph newTwoLevelGraph() {
+        Graph graph = new Graph();
+        for (int node : new int[] {1, 4, 7, 2, 3, 9}) {
+            graph.addNode(node);
+        }
+        graph.addEdge(new Edge(1, 4, true));
+        graph.addEdge(new Edge(7, 2, true));
+        graph.addEdge(new Edge(3, 9, true));
+        return graph;
     }
 
     @Test

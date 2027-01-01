@@ -21,6 +21,7 @@ package org.apache.openjpa.jdbc.kernel;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -558,10 +559,28 @@ public class ConstraintUpdateManager extends AbstractUpdateManager {
 
     /**
      * Create a new {@link DepthFirstAnalysis} suitable for the given graph
-     * and auto-assign settings.
+     * and auto-assign settings. Rows on the same dependency level are grouped
+     * by table, so that their statements can be batched, with deletes last.
      */
     protected DepthFirstAnalysis newDepthFirstAnalysis(Graph graph, boolean autoAssign) {
-        return new DepthFirstAnalysis(graph);
+        DepthFirstAnalysis dfa = new DepthFirstAnalysis(graph);
+        dfa.setNodeComparator(newRowComparator(graph));
+        return dfa;
+    }
+
+    /**
+     * Compares rows by action and table: deletes come after inserts and
+     * updates, and the tables are in the order of their first row in the
+     * graph. The graph has no edge between an update that gives up a reference
+     * and the delete of the row it referenced, so the delete has to wait.
+     */
+    private static Comparator<Object> newRowComparator(Graph graph) {
+        Map<Table, Integer> positions = new HashMap<>();
+        for (Object node : graph.getNodes()) {
+            positions.putIfAbsent(((Row) node).getTable(), positions.size());
+        }
+        return Comparator.<Object>comparingInt(node -> ((Row) node).getAction() == Row.ACTION_DELETE ? 1 : 0)
+                .thenComparingInt(node -> positions.get(((Row) node).getTable()));
     }
 
     /**
